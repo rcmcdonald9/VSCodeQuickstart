@@ -301,7 +301,7 @@ def vacuum_xml(gk, noise_a=(0, 0, 0), noise_b=(0, 0, 0)):
         Rn = Rotation.from_euler("ZYX", ypr + np.array([0, 0, nz[2]])).as_matrix()
         pos = P(s + nz[0]) + n * nz[1] - Rn @ tcp_local
         hands.append((p, pos, ypr + np.array([0, 0, nz[2]])))
-    floor = '<geom name="table" type="box" size="1 1 0.02" pos="0 0 -0.02" friction="0.4 0.005 0.0001" rgba=".55 .45 .35 1"/>'
+    floor = ''                                                       # scene_xml's table (top at z 0) is the floor
     return vac, floor, hands
 
 
@@ -309,7 +309,7 @@ def _f3(v):
     return " ".join(f"{x:.5f}" for x in v)
 
 
-def vacuum_trial(gk, seed=-1):
+def vacuum_trial(gk, seed=-1, record=None):
     if seed < 0:
         na = nb = (0, 0, 0)
     else:
@@ -323,6 +323,8 @@ def vacuum_trial(gk, seed=-1):
     xml = scene_xml(gk, None, extra_world=floor + vac, hands=mounts)
     xml = xml.replace("</worldbody>", "</worldbody>").replace("<actuator>", '<equality><weld name="hold" body1="obj" active="true"/></equality><actuator>', 1) \
         if "<equality>" not in xml else xml.replace("<equality>", '<equality><weld name="hold" body1="obj" active="true"/>', 1)
+    xml = xml.replace('size="0.5 0.5 0.02"', 'size="2 2 0.02"')             # a floor, not a table
+    XML_DIR.mkdir(exist_ok=True)
     (XML_DIR / f"{gk}__vacuum.xml").write_text(xml)
     m = mujoco.MjModel.from_xml_string(xml)
     d = mujoco.MjData(m)
@@ -341,10 +343,17 @@ def vacuum_trial(gk, seed=-1):
     mujoco.mj_forward(m, d)
     ob = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "obj")
     weld = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_EQUALITY, "hold")
-    tcp = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SITE, "h_tcp")
+    hb = {p: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, f"{p}hand") for p in tg}
+    s_of = {"h_": VAC["s_handle"], "g_": VAC["s_wand"]}
+    mat = {p: _vac_point(s_of[p]) for p in tg}                       # grasped wand points, in the vacuum frame (built at the origin)
     T = 4.4
-    rel0 = rot0 = None
+    h0 = rot0 = None
     worst_slip, worst_rot = 0.0, 0.0
+
+    def in_hand(p):
+        Ro = d.xmat[ob].reshape(3, 3)
+        w = d.xpos[ob] + Ro @ mat[p]
+        return d.xmat[hb[p]].reshape(3, 3).T @ (w - d.xpos[hb[p]])
     for i in range(int(T / DT)):
         t = i * DT
         if t >= 0.6:
@@ -357,15 +366,15 @@ def vacuum_trial(gk, seed=-1):
                 d.ctrl[_aid(m, f"{p}a_{a}")] = q[k]
             d.ctrl[_aid(m, f"{p}grip")] = g.cmd_close() if t > 0.05 else g.cmd_open(0.036)
         mujoco.mj_step(m, d)
+        if record is not None and i % 100 == 0:
+            record(m, d)
         if abs(t - 0.9) < DT / 2:
-            rel0 = d.site_xmat[tcp].reshape(3, 3).T @ (d.xpos[ob] - d.site_xpos[tcp])
-            rot0 = d.site_xmat[tcp].reshape(3, 3).T @ d.xmat[ob].reshape(3, 3)
+            h0 = {p: in_hand(p) for p in tg}
+            rot0 = d.xmat[hb["h_"]].reshape(3, 3).T @ d.xmat[ob].reshape(3, 3)
         if t > 0.9:
-            rel = d.site_xmat[tcp].reshape(3, 3).T @ (d.xpos[ob] - d.site_xpos[tcp])
-            rot = d.site_xmat[tcp].reshape(3, 3).T @ d.xmat[ob].reshape(3, 3)
-            worst_slip = max(worst_slip, float(np.linalg.norm(rel - rel0)))
-            ang = Rotation.from_matrix(rot0.T @ rot).magnitude()
-            worst_rot = max(worst_rot, math.degrees(ang))
+            worst_slip = max(worst_slip, max(float(np.linalg.norm(in_hand(p) - h0[p])) for p in tg))
+            rot = d.xmat[hb["h_"]].reshape(3, 3).T @ d.xmat[ob].reshape(3, 3)
+            worst_rot = max(worst_rot, math.degrees(Rotation.from_matrix(rot0.T @ rot).magnitude()))
     return dict(ok=worst_slip < 0.010 and worst_rot < 5.0, slip=round(worst_slip, 4), rot=round(worst_rot, 2), seed=seed)
 
 

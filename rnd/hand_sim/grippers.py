@@ -112,10 +112,14 @@ class Gripper:
             return dx * math.cos(th) + dz * math.sin(th), -dx * math.sin(th) + dz * math.cos(th)
         face = [(21, -140), (21, -178), (19, -178), (13, -170), (13, -140)]         # pad + nail, closed pose
         face_j = [to_jaw(x, z) for x, z in face]
-        web = [(21 - 2, -140), (13, -140), (13, -134), (-4, -126)]                  # side web up to the lever (y 22…30)
+        # the arm from the finger back to the horn: a web under the servo sleeve (closed pose z −146…−140, y ±12), then a
+        # bridge out to the lever at y 24…30, so a long object (a wand, a handle) can pass under it along y
+        web = [(19, -140), (-30, -140), (-30, -146), (19, -146)]
+        bridge = [(-30, -140), (-24, -140), (-24, -146), (-30, -146)]
         assets = _prism(f"{p}m_finray_fixed", [(21, -131), (39, -131), (21, -168)], -14, 14) + \
                  _prism(f"{p}m_face", face_j, -12, 12) + \
-                 _prism(f"{p}m_web", [to_jaw(*q) for q in web], 22, 30)
+                 _prism(f"{p}m_web", [to_jaw(*q) for q in web], -12, 12) + \
+                 _prism(f"{p}m_bridge", [to_jaw(*q) for q in bridge], 12, 30)
         body = self._common_body(p) + "".join([
             f'<geom name="{p}finray_fixed" type="mesh" mesh="{p}m_finray_fixed" class="pad"/>',
             _box(f"{p}nail_fixed", (21, -12, -178), (22.5, 12, -150), "nail"),
@@ -127,6 +131,7 @@ class Gripper:
             f'<inertial pos="0.02 0.01 -0.04" mass="0.04" diaginertia="2e-5 2e-5 2e-5"/>'
             f'<geom name="{p}face" type="mesh" mesh="{p}m_face" class="pad"/>',
             f'<geom name="{p}web" type="mesh" mesh="{p}m_web" class="hard"/>',
+            f'<geom name="{p}bridge" type="mesh" mesh="{p}m_bridge" class="hard"/>',
             _box(f"{p}jaw_lever", (-6, 24, -32.6), (6, 30, 11), "hard"),
             "</body>"])
         return body, self._pivot_act(p), "", assets
