@@ -696,7 +696,7 @@
     </comp>
     <comp ref="NT1">
       <value>VBUS sense tie</value>
-      <footprint>NetTie:NetTie-2_SMD_Pad0.5mm</footprint>
+      <footprint>NetTie:NetTie-2_SMD_Pad2.0mm</footprint>
       <fields>
         <field name="Location">board</field>
         <field name="NetlistRef">NT1</field>

@@ -179,7 +179,7 @@
    "ref": "NT1",
    "lib": "Device:NetTie_2",
    "value": "VBUS sense tie",
-   "fp": "NetTie:NetTie-2_SMD_Pad0.5mm",
+   "fp": "NetTie:NetTie-2_SMD_Pad2.0mm",
    "sheet": "power",
    "pins": {
     "1": "VBUS",

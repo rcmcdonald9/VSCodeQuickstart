@@ -69,7 +69,7 @@ Qty,References,Value,Footprint,Location,Variant,Origin,Netlist ref(s)
 1,JP1,WD_B=1 (M1 only),Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm,board,M1,added,U22
 1,K1,ALEV100 24V coil,,chassis,all,netlist v5,K1
 1,K2,G5LE-1 24VDC,Relay_THT:Relay_SPDT_Omron-G5LE-1,board,all,netlist v5,"K2, Q5, D9"
-1,NT1,VBUS sense tie,NetTie:NetTie-2_SMD_Pad0.5mm,board,all,added,NT1
+1,NT1,VBUS sense tie,NetTie:NetTie-2_SMD_Pad2.0mm,board,all,added,NT1
 1,NT2,Star point at C1-,NetTie:NetTie-2_SMD_Pad2.0mm,board,all,added,NT2
 4,Q1 Q2 Q3 Q6,IRFB7530,Package_TO_SOT_THT:TO-220-3_Vertical,board,all,netlist v5,"Q1–Q3 / R1–R3; U1, Q6"
 1,Q4,IRL540N 100V,Package_TO_SOT_THT:TO-220-3_Vertical,board,all,netlist v5,Q4

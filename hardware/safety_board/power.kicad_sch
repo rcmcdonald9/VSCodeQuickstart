@@ -4207,7 +4207,7 @@
     (uuid "c48bb514-c6ab-526f-ab7a-9cf3a8eca17b")
     (property "Reference" "NT1" (at 149.86 173.46 0) (effects (font (size 1.27 1.27))))
     (property "Value" "VBUS sense tie" (at 149.86 177.06 0) (effects (font (size 1.27 1.27))))
-    (property "Footprint" "NetTie:NetTie-2_SMD_Pad0.5mm" (at 149.86 175.26 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Footprint" "NetTie:NetTie-2_SMD_Pad2.0mm" (at 149.86 175.26 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "~" (at 149.86 175.26 0) (effects (font (size 1.27 1.27)) hide))
     (property "Origin" "added: Kelvin sense point for the comparator dividers (checklist: divider sense at the VBUS terminal)" (at 149.86 175.26 0) (effects (font (size 1.27 1.27)) hide))
     (property "NetlistRef" "NT1" (at 149.86 175.26 0) (effects (font (size 1.27 1.27)) hide))

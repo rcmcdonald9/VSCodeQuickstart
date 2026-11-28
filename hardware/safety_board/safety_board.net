@@ -568,7 +568,7 @@
       (tstamps "350b0e4b-46cf-51b3-b6d1-4abda975bc3a"))
     (comp (ref "NT1")
       (value "VBUS sense tie")
-      (footprint "NetTie:NetTie-2_SMD_Pad0.5mm")
+      (footprint "NetTie:NetTie-2_SMD_Pad2.0mm")
       (fields
         (field (name "Location") "board")
         (field (name "NetlistRef") "NT1")
