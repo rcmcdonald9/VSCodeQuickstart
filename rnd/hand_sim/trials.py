@@ -31,7 +31,7 @@ NOISE = dict(xy=0.008, z=0.004, yaw=math.radians(8))
 DT = 0.001
 T_SETTLE, T_DOWN, T_CLOSE, T_LIFT, T_HOLD = 0.4, 1.2, 1.9, 2.9, 3.6
 LIFT = 0.10
-C_ABOVE_LOWEST = dict(current=0.026, pivot_fixed=0.012, parallel_rack=0.012, parallel_finray=0.012)   # m: where each
+C_ABOVE_LOWEST = dict(current=0.026, pivot_fixed=0.012, parallel_rack=0.012, parallel_finray=0.012, parallel_fixed1=0.012)   # m: where each
 # gripper wants the object's contact height above its lowest point (current: 18 mm above the fixed tip + the 8 mm hook foot)
 
 
@@ -154,7 +154,7 @@ class Trial:
         if g.kind == "pivot":
             d.qpos[m.jnt_qposadr[_jid(m, "h_jaw")]] = open_cmd
         else:
-            for s in ("a", "b"):
+            for s in (("a", "b") if g.kind == "parallel" else ("a",)):
                 d.qpos[m.jnt_qposadr[_jid(m, f"h_slide_{s}")]] = open_cmd
         settle = o.get("settle", 0.0)
         if settle:                                               # let a dropped cloth crumple before the hand moves in
@@ -240,7 +240,7 @@ def _side(m, gi, p="h_"):
     bname = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, m.geom_bodyid[gi]) or ""
     if bname.startswith((f"{p}jaw", f"{p}finger_a", f"{p}fa")):
         return "A"
-    if bname.startswith((f"{p}finger_b", f"{p}fb")) or gname in (f"{p}finray_fixed", f"{p}nail_fixed"):
+    if bname.startswith((f"{p}finger_b", f"{p}fb")) or gname in (f"{p}finray_fixed", f"{p}nail_fixed", f"{p}finger_b"):
         return "B"
     return None
 
@@ -338,7 +338,7 @@ def vacuum_trial(gk, seed=-1, record=None):
         if g.kind == "pivot":
             d.qpos[jq] = g.cmd_open(0.036)
         else:
-            for s in ("a", "b"):
+            for s in (("a", "b") if g.kind == "parallel" else ("a",)):
                 d.qpos[m.jnt_qposadr[_jid(m, f"{p}slide_{s}")]] = g.cmd_open(0.036)
     mujoco.mj_forward(m, d)
     ob = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "obj")
@@ -392,7 +392,7 @@ def run_all(n=None, grippers=None, objects=None, procs=3):
     for gk in grippers:
         for ok in objects:
             heavy = OBJECTS[ok]["check"] == "cloth"
-            chunks = [seeds[i::3] for i in range(3)] if heavy else [seeds]
+            chunks = [seeds[i::6] for i in range(6)] if heavy else [seeds]
             jobs += [(gk, ok, c) for c in chunks]
     vjobs = [(gk, [s for s in seeds[:max(1, n // 2) + 1]]) for gk in grippers]
     t0 = time.time()

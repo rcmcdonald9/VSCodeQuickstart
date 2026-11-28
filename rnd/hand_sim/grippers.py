@@ -190,9 +190,27 @@ class Gripper:
                f'forcerange="{-self.f_cap} {self.f_cap}" ctrlrange="-0.004 {self.stroke_mm / 2 * MM}"/>')
         return body, act, eq, assets
 
+    def _mjcf_parallel_fixed1(self, p, mu):
+        """One fixed finger (b, inner face at x = −0.5 mm) + one finger on a rack (a), 0–100 mm (Fable's variant: the pad,
+        its cable, the hook and the camera view stay static; not self-centring)."""
+        assets = _prism(f"{p}m_fa", self._finger_xz("a"), -11, 11) + _prism(f"{p}m_fb", self._finger_xz("b"), -11, 11)
+        body = "".join([
+            _box(f"{p}palm", (-25, -23, -98), (35, 23, -40), "hard"),
+            _box(f"{p}housing", (-12, -20, -112), (112, 20, -96), "hard"),
+            _box(f"{p}servo", (-12, -21, -96), (16, 21, -70), "hard"),
+            _box(f"{p}wrist_cam", (-40, -15, -112), (-16, 15, -90), "hard"),
+            f'<geom name="{p}finger_b" type="mesh" mesh="{p}m_fb" pos="-0.0005 0 0" class="pad"/>',
+            f'<body name="{p}finger_a" pos="0.0005 0 0" gravcomp="1">'
+            f'<joint name="{p}slide_a" type="slide" axis="1 0 0" range="0 {self.stroke_mm * MM}" damping="3" armature="0.05"/>'
+            f'<inertial pos="0.003 0 -0.15" mass="0.025" diaginertia="1e-5 1e-5 1e-5"/>'
+            f'<geom name="{p}finger_a" type="mesh" mesh="{p}m_fa" class="pad"/></body>'])
+        act = (f'<position name="{p}grip" joint="{p}slide_a" kp="{self.f_cap / 0.002:.0f}" kv="40" '
+               f'forcerange="{-self.f_cap} {self.f_cap}" ctrlrange="-0.004 {self.stroke_mm * MM}"/>')
+        return body, act, "", assets
+
     # ---------------------------------------------------------------- commands
     def cmd_close(self):
-        if self.kind == "parallel":
+        if self.kind.startswith("parallel"):
             return -0.004                               # past contact: the force cap sets the grip
         return math.radians(self.jaw_range[1]) + 0.3
 
@@ -203,6 +221,8 @@ class Gripper:
             need += self.fixed_face_x - self.clear_x
         if self.kind == "parallel":
             return min(self.stroke_mm, need) / 2 * MM
+        if self.kind == "parallel1":
+            return min(self.stroke_mm, need + 3) * MM
         # pivot: smallest opening angle whose fingertip gap ≥ need (table from trials.calibrate)
         cand = [d for d, g in self._gap if g >= need]
         d = max(cand) if cand else min(d for d, _ in self._gap)
@@ -213,6 +233,8 @@ class Gripper:
         so the fixed side clears it on the way down and the moving jaw sweeps it onto the fixed face; parallel = 0."""
         if self.kind == "parallel":
             return 0.0
+        if self.kind == "parallel1":                   # fixed finger on −x: its face 3 mm off the object
+            return 2.5 * MM + width_m / 2
         return (min(self.fixed_face_x, self.clear_x) - 3) * MM - width_m / 2
 
 
@@ -222,9 +244,12 @@ GRIPPERS = {
     "pivot_fixed": Gripper("pivot_fixed", "(c) pivot, cranked jaw + nails", "pivot", mass_kg=0.38, cost_usd=3.0, lowest_mm=-178, flat_tilt=25.0,
                            notes="printed jaw + 2 stainless nail strips (ESTIMATE $3); D21 hook as a clip-on"),
     "parallel_rack": Gripper("parallel_rack", "(a) parallel, STS3215 rack", "parallel", mass_kg=0.40, cost_usd=25.0, lowest_mm=-182,
-                             notes="Robonine-class: rods, rack, pinion, 4 linear bushings (ESTIMATE +$25 vs today's gripper)"),
+                             notes="Robonine-class: 2 racks on one printed module-1 18T pinion (Ø18: 100 mm in one turn, "
+                                   "F = τ/18 mm), Ø6 rods, 4 bushings (ESTIMATE +$25 vs today's gripper)"),
     "parallel_finray": Gripper("parallel_finray", "(b) parallel, UMI fin-ray", "parallel", mass_kg=0.42, cost_usd=27.0, lowest_mm=-182,
                                notes="as (a) + TPU fin-ray fingers"),
+    "parallel_fixed1": Gripper("parallel_fixed1", "(a′) one fixed + one rack finger", "parallel1", mass_kg=0.39, cost_usd=20.0,
+                               lowest_mm=-182, notes="one rack, Ø36 pinion, one rod set; touch-then-close grasps (ESTIMATE +$20)"),
 }
 
 

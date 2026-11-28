@@ -522,6 +522,547 @@ def figure_section(geo, kin, path):
     plt.close(fig)
 
 
+
+# ---------------------------------------------------------------- wrist load of the alternatives
+def wrist_load():
+    """Wrist-pitch torque (hand horizontal, 1 kg at the grasp point) for each gripper model: hand mass × its COM lever
+    + payload × l_hand, against the DM-J4310's 3 N·m rated. The motor's output-bearing tilting load scales the same way
+    (its rating is the open seller question in M1_BENCH_ARM.md)."""
+    from .params import BASELINE as D
+    from .hand_sim.grippers import GRIPPERS
+    a = D.arm
+    sts = 0.055
+    base_m = sts * 2 + a.gripper_mech_mass + a.wrist_cam_mass          # wrist roll + gripper servo + mechanism + camera
+    r_com = 0.09                                                         # ESTIMATE: hand COM from the wrist-pitch axis
+    rows = []
+    for k, g in GRIPPERS.items():
+        dm = g.mass_kg - GRIPPERS["current"].mass_kg
+        dl = -(g.lowest_mm - GRIPPERS["current"].lowest_mm) * 1e-3 if g.kind == "parallel" else 0.002 if k == "pivot_fixed" else 0.0
+        m = base_m + dm
+        tau = (m * (r_com + dl / 2) + a.payload * (a.l_hand + dl)) * 9.81
+        rows.append(dict(key=k, label=g.label, mass=round(m, 3), dl_mm=round(dl * 1000, 1), tau=round(tau, 2),
+                         rated_frac=round(tau / 3.0, 2), cost=g.cost_usd, notes=g.notes))
+    t0 = rows[0]["tau"]
+    for r in rows:
+        r["d_tau_pct"] = round(100 * (r["tau"] / t0 - 1), 1)
+    return rows
+
+
+# ---------------------------------------------------------------- figures from the simulation
+SIM_ORDER = ["towel_edge", "sock", "fork_arched", "fork_flat", "plate_rack", "mug_rim", "shoe_heel", "remote", "bottle_neck",
+             "glass_rack", "mug_body", "drawer", "vacuum"]
+
+
+def figure_sim(sim, path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from .hand_sim.grippers import GRIPPERS
+    from .hand_sim.objects import OBJECTS
+    gks = [g for g in GRIPPERS if g in sim["summary"]]
+    objs = [o for o in SIM_ORDER if any(o in sim["summary"][g] for g in gks)]
+    A = np.array([[sim["summary"][g].get(o, {}).get("rate", np.nan) for o in objs] for g in gks])
+    fig, ax = plt.subplots(figsize=(12, 3.4))
+    im = ax.imshow(A, cmap="Blues", vmin=0, vmax=1, aspect="auto")
+    for i in range(len(gks)):
+        for j in range(len(objs)):
+            v = A[i, j]
+            nom = sim["summary"][gks[i]].get(objs[j], {}).get("nominal")
+            ax.text(j, i, "–" if np.isnan(v) else f"{v * 100:.0f}%" + ("" if nom else "*"), ha="center", va="center",
+                    fontsize=9, color="white" if (not np.isnan(v) and v > 0.55) else "#222222")
+    ax.set_xticks(range(len(objs)))
+    ax.set_xticklabels([OBJECTS[o]["label"].split(" (")[0] if o in OBJECTS else "stick vacuum, 2 hands" for o in objs],
+                       rotation=30, ha="right", fontsize=8)
+    ax.set_yticks(range(len(gks)))
+    ax.set_yticklabels([GRIPPERS[g].label for g in gks], fontsize=9)
+    ax.set_title(f"MuJoCo grasp success under pose noise (± {sim['noise']['xy_mm']:.0f} mm, ± {sim['noise']['z_mm']:.0f} mm z, "
+                 f"± {sim['noise']['yaw_deg']}°; {sim['trials']} trials, vacuum {len(next(iter(sim['summary'].values())).get('vacuum', {}).get('detail', [])) - 1}); "
+                 "* = fails even with no noise", fontsize=9)
+    fig.colorbar(im, ax=ax, fraction=0.02, pad=0.01)
+    fig.tight_layout()
+    fig.savefig(path, dpi=110)
+    plt.close(fig)
+
+
+def figure_frames(path, objs=("towel_edge", "fork_flat", "bottle_neck", "mug_body")):
+    """One frame per gripper × object at the end of the lift (nominal pose), side view."""
+    import os
+    os.environ.setdefault("MUJOCO_GL", "egl")
+    import mujoco
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from .hand_sim import trials as T
+    from .hand_sim.grippers import GRIPPERS
+    from .hand_sim.objects import OBJECTS
+    fig, axs = plt.subplots(len(GRIPPERS), len(objs), figsize=(3.0 * len(objs), 2.7 * len(GRIPPERS)))
+    for i, gk in enumerate(GRIPPERS):
+        for j, ok in enumerate(objs):
+            tr = T.Trial(gk, ok)
+            r = mujoco.Renderer(tr.m, 300, 300)
+            cam = mujoco.MjvCamera()
+            cam.lookat[:] = [0, 0, OBJECTS[ok]["grasp"]["c"][2] + 0.09]
+            cam.distance, cam.azimuth, cam.elevation = 0.42, 90 if OBJECTS[ok]["grasp"]["yaw"] == 0 else 0, -8
+            keep = {}
+
+            class Rec:
+                def update_scene(self, d, camera=-1):
+                    r.update_scene(d, camera=cam)
+
+                def render(self):
+                    keep["f"] = r.render().copy()
+                    return keep["f"]
+            res, frames = tr.run(record=Rec())
+            ax = axs[i, j]
+            ax.imshow(frames[int(len(frames) * (T.T_LIFT + 0.4) / T.T_HOLD)])
+            ax.set_xticks([]); ax.set_yticks([])
+            ax.set_title(f"{OBJECTS[ok]['label'].split(' (')[0]}: {'held' if res['ok'] else 'failed'}", fontsize=8)
+            if j == 0:
+                ax.set_ylabel(GRIPPERS[gk].label, fontsize=8)
+            r.close()
+    fig.suptitle("Nominal grasps (no pose noise), 0.4 s into the lift", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=90)
+    plt.close(fig)
+
+
+# ----------------------------------------------------------------------------------------------- markdown report
+# task (requirements row) → sim object key (rnd/hand_sim/objects.py); analysis verdicts for the tasks without a sim
+TASK_SIM = {"sock (floor)": "sock", "towel edge on a table": "towel_edge", "T-shirt (shoulder seam)": "towel_edge",
+            "mug body Ø 82": "mug_body", "mug rim (wall 5 mm)": "mug_rim", "1 L bottle, full, by the neck Ø 30": "bottle_neck",
+            "TV remote, flat on a table (48 × 22)": "remote", "shoe (heel counter wall 6 mm)": "shoe_heel",
+            "dinner plate rim, in a rack (3 mm)": "plate_rack", "fork / spoon flat on a table (3 × 22)": "fork_arched",
+            "glass inverted in the upper rack Ø 75": "glass_rack", "stick vacuum handle Ø 36 (2.5 kg, 2 hands)": "vacuum",
+            "drawer bar handle Ø 12, 30 mm stand-off": "drawer"}
+TASK_NOTE = {
+    "mug handle (loop 12 × 25)": ("❌", "both fingers are 28 mm wide, so neither passes through a ≈ 25 mm loop; holding the "
+                                       "mug level by pinching the handle needs ≈ 118 N"),
+    "1 L bottle, full, by the body Ø 85": ("❌", "Ø85 does not fit (largest ≈ Ø70, and past ≈ Ø60 the faces open toward the tips)"),
+    "door lever Ø 18": ("⚠️", "press down: the closed hand pushes, no grasp needed. Pull: as the drawer, it works only "
+                             "with the D21 hook foot behind the lever (friction alone needs ≈ 42 N)"),
+    "laundry basket handle slot (R2d)": ("✅", "D21 hook (rnd/basket.py, joints.md): the hook carries the load and the jaw "
+                                             "only retains it. Not simulated here"),
+}
+CUR_WHY = {"sock": "no flat pinch (§3.4); cloth lifted only by snagging under the hook foot is scored a failure",
+           "towel_edge": "no flat pinch (§3.4)", "fork_flat": "no flat pinch, and the tips never meet",
+           "plate_rack": "3 mm rim < 10 mm minimum gap", "mug_rim": "5 mm wall < 10 mm minimum gap; the hook foot lands on the rim",
+           "mug_body": "Ø82 does not fit", "glass_rack": "Ø75 does not fit (the faces eject past ≈ Ø60)",
+           "bottle_neck": "fits, but the hook foot forces a sideways sweep that topples the bottle under pose noise",
+           "remote": "48 mm sits in the good part of the range", "shoe_heel": "6 mm wall < 10 mm gap; it works only when the wall jams in the throat",
+           "drawer": "works because the hook foot catches behind the bar", "vacuum": "the Ø32–36 tubes wedge in the throat (≈ 1 N·m)"}
+# Mechanistic reading of the trials (written after looking at the runs and their renders; see §4)
+SIM_NOTES = []
+
+
+def _st(rate):
+    return "✅" if rate >= 0.8 else "⚠️" if rate >= 0.4 else "❌"
+
+
+def _pct(x):
+    return "–" if x is None else f"{x * 100:.0f} %"
+
+
+def report(res):
+    from .hand_sim.grippers import GRIPPERS
+    from .hand_sim.objects import OBJECTS
+    geo, kin, ft, fr, tr, req, sim, wr = (res[k] for k in ("geo", "kin", "force", "finray", "table", "req", "sim", "wrist"))
+    S = (sim or {}).get("summary", {})
+
+    def rate(g, o):
+        return S.get(g, {}).get(o, {}).get("rate")
+
+    def nom(g, o):
+        return S.get(g, {}).get(o, {}).get("nominal")
+
+    def npass(g):
+        return sum(1 for o in SIM_ORDER if (rate(g, o) or 0) >= 0.8)
+    n_obj = sum(1 for o in SIM_ORDER if rate("current", o) is not None)
+    wr_ = {r["key"]: r for r in wr}
+    L = []
+    w = L.append
+    w("# Hand capability study (W23a; generated by `python -m rnd.hand_study`; re-run the trials with `--sim`)")
+    w("")
+    w("Owner (2026-11-28): *\"I don't think there's been nearly enough development or simulation or testing, or … research "
+      "into publicly available stuff of the hand. I'm very dubious that … the hand [will] be able to handle the actual "
+      "useful tasks.\"* This is a study, not a redesign: rnd/parts/hand.py is unchanged. The alternatives are MuJoCo "
+      "models in rnd/hand_sim/, which rnd/tasks_sim can reuse. Numbers without a source are marked ESTIMATE.")
+    w("")
+    w("## Summary")
+    w("")
+    gaps = geo["cad_gap"]
+    w(f"- **The owner is right.** As drawn, the gripper **cannot close**. The moving jaw's mount plate hits the servo "
+      f"sleeve at **+{geo['close']}°** (CAD collision sweep), when the fingers are still **{gaps[max(gaps)]} mm** apart. Its "
+      f"fingertip swings on a {kin['r_tip']} mm arc about a shaft only 44.6 mm above the fixed fingertip, so it never meets "
+      f"the fixed face lower than 16 mm above the fixed tip. The thinnest pinch it can make is "
+      f"{min(g for _, g in kin['min_gap_vs_height'] if g)} mm, and only {dict(kin['min_gap_vs_height'])[2.0]} mm at 2 mm above the tip.")
+    w(f"- The D21 basket hook foot is the lowest point of the hand (8 mm under the fin-ray tips), and it reaches 9 mm under "
+      f"the fixed face. At any wrist tilt the pinch point stays ≥ {min(r['pinch_above'] for r in tr['rows'])} mm above a "
+      "table. So cloth, cutlery, plates and anything else flat cannot be picked up. The largest cylinder is ≈ Ø70, so a "
+      "Ø82 mug or a Ø85 bottle does not fit.")
+    if sim:
+        w(f"- MuJoCo trials ({sim['trials']} per cell, ± {sim['noise']['xy_mm']:.0f} mm / ± {sim['noise']['yaw_deg']}° pose noise): "
+          f"the current gripper reaches ≥ 80 % on **{npass('current')} of {n_obj}** tasks and gets 0 % on every laundry and dish "
+          f"task. A parallel jaw on the same STS3215 (rack and pinion, thin tips) reaches ≥ 80 % on **{npass('parallel_rack')}**; "
+          f"the $3 fix of the pivoting jaw reaches it on **{npass('pivot_fixed')}**.")
+    w("- **Recommendation: replace the jaw mechanism and keep the servo.** Option (a) is a parallel jaw on the existing STS3215 "
+      "through a printed rack and pinion (Robonine-class, 0–100 mm). Its grip is capped at 30 N, which the servo can hold "
+      "without overheating. It has thin PETG-CF fingers with grip tape and 2.5 mm tips, and a rigid lip on the back of one "
+      f"finger for the basket and for pulls. Cost ≈ +$25, mass ≈ +35 g, wrist torque {wr_['parallel_rack']['d_tau_pct']:+.0f} %. "
+      "Option (c), the printed fix of today's pivoting jaw, is cheaper at ≈ $3, but in simulation it still fails some of "
+      "the owner's tasks (§4). The jaw has to be fixed in CAD before anything is printed, because as drawn it does not "
+      "close. The choice between (a) and (c) can be settled at the Step 2 bench grip test for ≈ $35 of parts (§6).")
+    w("")
+    w("![section](img/hand_section.png)")
+    w("")
+    # ---- 1
+    w("## 1. Benchmark: public grippers and hands")
+    w("")
+    w("Web research on 2026-11-28, done through search summaries and vendor pages. arxiv.org and github.io could not be "
+      "fetched from this session, so the paper details come from search snippets. Rows marked ESTIMATE were not found in "
+      "any source.")
+    w("")
+    w("| Gripper / hand | Opening | Grip force | Actuator | Motion | Fingers | Mass | Cost | Shown doing | Sources |")
+    w("|---|---|---|---|---|---|---|---|---|---|")
+    for b in BENCH:
+        src = " ".join(f"[{i + 1}]({u})" for i, u in enumerate(b["src"]))
+        w(f"| **{b['name']}** | {b['opening']} | {b['force']} | {b['actuator']} | {b['motion']} | {b['finger']} | {b['mass']} | "
+          f"{b['cost']} | {b['tasks']} | {src} |")
+    w("")
+    w("**What the benchmark says:**")
+    for t in BENCH_TAKEAWAYS:
+        w(f"- {t}")
+    w("- The Pip gripper is SO-100-class: the same servo, a fixed jaw and a pivoting jaw. But the SO-100 jaw is long and "
+      "pivots near the wrist, so its tips meet. Pip's jaw pivots 45 mm from its tip, under a servo laid on its side to keep "
+      "the hand short, so its arc cannot reach the fixed tip (§3.1).")
+    w("")
+    # ---- 2
+    w("## 2. Task requirements")
+    w("")
+    w(f"Opening = object width + 2 × {CLEAR:.0f} mm approach clearance (± 5 mm pose error, ESTIMATE, plus 3 mm). Grip normal force "
+      f"N uses a safety factor of {SF:.0f}, which covers ≈ 1 g of acceleration. Pinch: N = SF·m·g/(2μ). The moment cases also give "
+      "the force needed to hold the object level (a couple over the contact depth). Pulls held by friction alone: "
+      "N = SF·F/(2μ). μ is pad (TPU or grip tape) on the object, ESTIMATE.")
+    w("")
+    w("| Object / task | Use case | Opening (mm) | Mass (kg) | μ | N to hold (N) | N to hold level (N) | Fingertip need | Parallel motion | Notes |")
+    w("|---|---|---|---|---|---|---|---|---|---|")
+    for r in req:
+        nl = "–" if r["n_level"] is None else f"{r['n_level']}"
+        nn = f"{r['n_req']}" if r["kind"] != "hook" else f"retain only (the hook carries {r['hook_load']} N)"
+        w(f"| {r['name']} | {r['use']} | {r['opening']} | {r['mass']} | {r['mu'] or '–'} | {nn} | {nl} | {r['tip']} | {r['parallel']} | {r['note']} |")
+    w("")
+    w("Derived requirements:")
+    w("- **Opening 0–100 mm.** The Ø82 mug and the Ø85 bottle body need ≈ 100 mm.")
+    w("- **Fingertips that meet at the support surface, ≤ 2–2.5 mm thick.** Cloth, cutlery and plate rims need them: "
+      "about half of the laundry and dish list.")
+    w("- **≈ 25–30 N of continuous grip.** That covers every friction pinch; the largest is the bottle neck at 22 N.")
+    w("- **Pulls must not rely on friction.** The drawer, the door and the vacuum push need 42–59 N by friction alone, "
+      "and ≈ 0 with a finger or lip behind the handle.")
+    w("- **A rigid hook for the basket**, carrying 67 N per hand.")
+    w("- **Parallel motion matters for thin items on a surface**, where both tips must stay on the table while they close.")
+    w("")
+    # ---- 3
+    w("## 3. The current gripper (rnd/parts/hand.py as drawn)")
+    w("")
+    w("### 3.1 Kinematics")
+    w("")
+    w(f"- **Jaw range**, from a build123d collision sweep of the moving jaw against every other hand part: **{geo['open']}° "
+      f"(blocked by {', '.join(geo['open_by'])}) to +{geo['close']}° (blocked by {', '.join(geo['close_by'])})**. The comment "
+      "in gripper_parts() says the mount plate sits \"low enough for ±40°\", but at +40° the jaw is not closed.")
+    w("- **Finger gap** (minimum distance from the moving fin-ray to the fixed fin-ray and pad): " + ", ".join(
+        f"{k}°: {v} mm (2-D section {kin['gap_2d'][k]})" for k, v in gaps.items()) + ". The 2-D section used below matches "
+      "the CAD.")
+    w("")
+    w(f"Moving fingertip track (shaft at x {geo['shaft'][0]:.0f}, z {geo['shaft'][1]:.1f} mm; fixed face at x 21, fixed tip at "
+      "z −168, hook foot bottom at −176):")
+    w("")
+    w("| Jaw angle (°) | Tip x (mm) | Tip z (mm) | Gap to the fixed face (mm) | Tip above the fixed tip (mm) |")
+    w("|---|---|---|---|---|")
+    for t in kin["tip_track"]:
+        w(f"| {t['th']} | {t['x']} | {t['z']} | {t['gap_x']} | {t['above_fixed_tip']} |")
+    w("")
+    w("Thinnest pinch the jaws can make anywhere in their range, by height above the fixed fingertip: " + ", ".join(
+        f"{dz:.0f} mm → {g} mm" for dz, g in kin["min_gap_vs_height"][:16] if g is not None) + ".")
+    w("")
+    w("The next table places cylinders (axis across the jaws) against the fixed face, as low as they fit. The angle at "
+      "contact is the angle between the two faces. If it is above 0, the faces open toward the palm and pull the object "
+      "in. If it is below 0, they open toward the tips and push the object out unless μ > tan(|θ|/2). Pad force is the "
+      "torque over the contact lever.")
+    w("")
+    w("| Ø (mm) | Centre above the fixed tip (mm) | Jaw / face angle (°) | Ejects unless μ ≥ | Lever (mm) | Pad force at 0.98 N·m rated / 1.47 N·m LeRobot cap / 2.94 N·m stall (N) |")
+    w("|---|---|---|---|---|---|")
+    for c in kin["cylinders"]:
+        if c.get("zc_above_tip") is None:
+            w(f"| {c['D']} | does not fit, or the jaw cannot close on it | | | | |")
+        else:
+            w(f"| {c['D']} | {c['zc_above_tip']} | {c['th']} | {c['eject_mu'] or '–'} | {c['arm']} | {c['f_rated']} / {c['f_cap']} / {c['f_stall']} |")
+    w("")
+    w("Levers under ≈ 15 mm are near-toggle contacts on the finger's corner. There the force rises steeply, and the "
+      "contact is on a corner, not the pad.")
+    w("")
+    w("### 3.2 Grip force, heat and back-drive")
+    w("")
+    w("| Servo torque | N·m | Pad force, contact at the face root (25 mm) | Pad force, contact at the tip (44.6 mm) |")
+    w("|---|---|---|---|")
+    for r in ft["rows"]:
+        w(f"| {r['case']} | {r['tau']} | {r['f_root']} N | {r['f_tip']} N |")
+    w("")
+    w(f"Holding a grasp. ESTIMATE thermal model: I ≈ {STS['i_idle']} + ({STS['i_stall']} − {STS['i_idle']})·τ/τ_stall, winding "
+      f"{R_W:.1f} Ω, {RTH:.0f} K/W case-to-air, ≤ {DT_OK:.0f} K rise allowed:")
+    w("")
+    w("| τ (N·m) | Current (A) | Winding heat (W) | Rise (K) | OK for minutes? | Pad force at mid-face (N) |")
+    w("|---|---|---|---|---|---|")
+    for h in ft["hold"]:
+        w(f"| {h['tau']} | {h['i']} | {h['p']} | {h['dT']} | {'✅' if h['ok'] else '❌'} | {h['f_mid']} |")
+    w("")
+    w(f"So the continuous grip is ≈ **{ft['tau_cont']} N·m, or {ft['f_cont_tip']}–{ft['f_cont_mid']} N** at the pads:")
+    w("- That holds the friction pinches in §2, except the bottle neck with no margin to spare.")
+    w("- It is nowhere near enough for the friction pulls.")
+    w("- The rated 0.98 N·m (22–39 N) is fine for a few seconds.")
+    w("- The STS3215 reports its own temperature, so the bench test (§6) will replace this estimate.")
+    w(f"- Back-drive: {ft['backdrive']}.")
+    w("- Option (a) gets 30 N from 0.24 N·m through an 8 mm pinion, which causes no heating problem. A lead screw would "
+      "also hold the grip with the power off.")
+    w("")
+    w("### 3.3 Fin-ray conformity (2-D frame FEA of the walls and ribs)")
+    w("")
+    w(f"Each finger is modelled as a linear Euler-Bernoulli frame, as drawn by hand.fin_ray: 1.6 mm walls, five 1.2 mm ribs "
+      f"rising 12° toward the back, 28 mm wide, TPU 95A with E = {E_TPU:.0f} MPa (ESTIMATE). The base is clamped and a "
+      "rigid cylinder is pressed into mid-face to 10 N, with frictionless active-set contact:")
+    w("")
+    w("| Finger | Cylinder R (mm) | Face push at 10 N (mm) | Face stiffness (N/mm) | Contact length (mm) | Tip motion (mm, + = toward the object) | Small-deflection valid |")
+    w("|---|---|---|---|---|---|---|")
+    for r in fr:
+        w(f"| {r['finger']} | {r['R']:.0f} | {r['face_defl']} | {r['k_face']} | {r['contact_len']} | {r['tip_curl']} | {'yes' if r['valid'] else 'no'} |")
+    w("")
+    w("Reading:")
+    w("- The **moving finger (19.6 mm long) is effectively rigid** at 18–24 N/mm. It conforms only through its TPU skin.")
+    w("- The fixed finger is 4–5× softer. Under a 30 N grip it gives way ≈ 6–8 mm, and the moving jaw has to make that up "
+      "from a range that is already too short.")
+    w("- Neither finger is long enough to wrap around an object the way UMI's fingers do.")
+    w("- **Limit:** a linear frame model does not reproduce the fin-ray curl, which needs geometric non-linearity and the "
+      "ribs' hinge action. It therefore under-predicts how far the long fingers wrap. Trust the stiffness ranking in this "
+      "table, not the absolute wrap.")
+    w("")
+    w("### 3.4 Reach to a table: tip thickness, wrist pitch and camera clearance")
+    w("")
+    w("Here the hand is tilted by the wrist pitch, which turns about the same axis as the jaw, and lowered until something "
+      "touches the table. The jaws are at their closing limit, taken from the tessellated CAD:")
+    w("")
+    w("| Wrist tilt (°) | First to touch | Pinch point above the table (mm) | Fixed fingertip above (mm) | Wrist camera above (mm) |")
+    w("|---|---|---|---|---|")
+    for r in tr["rows"]:
+        w(f"| {r['tilt']} | {r['lowest']} | {r['pinch_above']} | {r['fixed_tip_above']} | {r['cam_above']} |")
+    w("")
+    w(f"The pinch point, where the jaws come closest ({tr['gap_at_pinch']} mm apart), never gets nearer than ≈ 23 mm to the "
+      "table, so **no flat pinch is possible at any wrist pitch**. The camera is not the limit (≥ 7 mm clear at +60°); "
+      "the hook foot and the servo sleeve are.")
+    w("")
+    w("### 3.5 The D21 hook")
+    w("")
+    w("The hook does its job for the basket (rnd/basket.py; joints.md puts the wrist-roll bearings at 1.10× in the fault "
+      "case). In the drawer simulation it is also what makes the pull work, because the foot sits behind the bar. But it "
+      "costs a lot:")
+    w("- It is the lowest point of the hand.")
+    w("- It sits under the fixed pad, so a top-down grasp has to stand 9 mm off the fixed face and let the moving jaw "
+      "sweep the object across.")
+    w("- It adds 8 mm of thickness at the fingertip.")
+    w("")
+    w("Any redesign should keep a rigid hook but move it off the pinch line: onto the back of a finger, or as a lip on the "
+      "outer face of a parallel finger.")
+    w("")
+    w("### 3.6 Verdict per task (current gripper)")
+    w("")
+    w("| Task | Use case | Verdict | Why |")
+    w("|---|---|---|---|")
+    for r in req:
+        k = TASK_SIM.get(r["name"])
+        if k and rate("current", k) is not None:
+            rt = rate("current", k)
+            w(f"| {r['name']} | {r['use']} | {_st(rt)} {_pct(rt)} in sim | {CUR_WHY.get(k, '')} |")
+        elif r["name"] in TASK_NOTE:
+            st, why = TASK_NOTE[r["name"]]
+            w(f"| {r['name']} | {r['use']} | {st} (analysis) | {why} |")
+    w("")
+    vac = rate("current", "vacuum")
+    w("Owner deck tasks:")
+    w("- **Fold the laundry: ❌.** The gripper cannot pinch cloth from a table, and regrasping in the air needs tips that meet.")
+    w(f"- **Run a stick vacuum with both hands: {_st(vac) if vac is not None else '–'}.** It holds in simulation "
+      f"({_pct(vac)}), but that grip comes from the jaw's wedge, not a designed grip. A vacuum with a trigger cannot be "
+      "run, so choose a model with a button.")
+    w("")
+    # ---- 4
+    w("## 4. Simulation (MuJoCo, rnd/hand_sim/)")
+    w("")
+    if not sim:
+        w("(No simulation results yet: run `python -m rnd.hand_study --sim`.)")
+    else:
+        w("**Setup.** The models are in rnd/hand_sim/grippers.py, and the MJCF they produce is in rnd/hand_sim/xml/.")
+        w("- **Arm stand-in:** the hand floats on six compliant position joints (≈ 3 N/mm, ± 40 N, ± 3 N·m; ESTIMATEs), "
+          "with gravity compensation.")
+        w("- **Scripted grasps:** descend, close, lift 0.10 m, hold.")
+        w("- **Drawer:** approached horizontally and pulled 0.12 m.")
+        w("- **Vacuum:** held by two hands (handle and wand), lifted 5 cm, carried 0.15 m and set down.")
+        w(f"- **Pose noise** on the commanded hand pose: ± {sim['noise']['xy_mm']:.0f} mm in x/y, ± {sim['noise']['z_mm']:.0f} mm "
+          f"in z, ± {sim['noise']['yaw_deg']}° in yaw (uniform; perception plus arm error, ESTIMATE).")
+        w("- **Success:** the object rises ≥ 60 mm and moves < 15 mm in the hand. Cloth: ≥ 5 cloth vertices above 30 mm "
+          "**and the cloth touching both jaws**. Drawer: opened ≥ 80 mm. Vacuum: < 10 mm slip and < 5° rotation at both hands.")
+        w(f"- **Runs:** {sim['trials']} noisy trials per cell plus one with no noise (the vacuum: half as many); wall time "
+          f"{sim['wall_s']} s.")
+        w("")
+        w("| Model | What it stands for | Grip | Added cost / mass |")
+        w("|---|---|---|---|")
+        for k, g in GRIPPERS.items():
+            grip = f"STS3215 capped at {g.tau_cap} N·m" if g.kind == "pivot" else f"{g.f_cap:.0f} N per jaw, 0–{g.stroke_mm:.0f} mm"
+            w(f"| {g.label} | {g.notes} | {grip} | ${g.cost_usd:.0f} / {1000 * (g.mass_kg - GRIPPERS['current'].mass_kg):+.0f} g |")
+        w("")
+        w("![sim rates](img/hand_sim_rates.png)")
+        w("")
+        objs = [o for o in SIM_ORDER if rate("current", o) is not None]
+        w("| Gripper | " + " | ".join(OBJECTS[o]["label"] if o in OBJECTS else "stick vacuum, 2 hands" for o in objs) + " | ≥ 80 % |")
+        w("|---|" + "---|" * (len(objs) + 1))
+        for g in GRIPPERS:
+            if g in S:
+                w(f"| {GRIPPERS[g].label} | " + " | ".join(
+                    f"{_pct(rate(g, o))}{'' if nom(g, o) else ' (fails at 0 noise)'}" for o in objs) + f" | {npass(g)} / {len(objs)} |")
+        w("")
+        w("![frames](img/hand_sim_frames.png)")
+        w("")
+        if SIM_NOTES:
+            w("What the trials add to the analysis:")
+            for t in SIM_NOTES:
+                w(f"- {t}")
+            w("")
+    w("**Limits of this simulation (read these before trusting a number):**")
+    w("- **Contacts** are MuJoCo soft-rigid contacts with elliptic friction cones. The TPU pads are modelled as a contact "
+      "softness (solref), not a solid that deforms. The fin-ray of (b) is three rigid segments on sprung, coupled hinges "
+      "(stiffness ESTIMATE).")
+    w("- **Cloth** is a 2-D flex grid with inextensible edges, **no bending stiffness**, 1 mm vertex spheres and Coulomb "
+      "friction. Real towels are thicker and springier, and catch on edges and nails better or worse than this. A flex "
+      "vertex pressed under a hard part can embed and be dragged up, so cloth only counts when it touches both jaws.")
+    w("- **Grasps** are scripted top-down (the drawer horizontally), not planned or learned. Objects start upright and on "
+      "their own.")
+    w("- **The arm** is a compliant 6-DoF stand-in, with no reach limits or arm collisions; rnd/dexterity.py and "
+      "rnd/tasks_sim cover those.")
+    w("- **The vacuum's floor drag** (≈ 25 N on carpet, §2) is not modelled.")
+    w("- **Inputs** (masses, sizes, μ) are ESTIMATEs (§2). Rates come from 20 noisy trials, about ± 10 % at 80 %.")
+    w("- **The repo's other sims** (rnd/sim.py, sw/bench_env.py) model this gripper as two sliding fingers with 0–100 mm "
+      "of opening, which is option (a), not the CAD. Their fetch results are optimistic for the current jaw.")
+    w("")
+    # ---- 5
+    w("## 5. Recommendation")
+    w("")
+    w("Cost rule (RND_PLAN §1): add no cost without a demonstrated need, and use the cheapest adequate fix first. The need "
+      "is demonstrated: the CAD gripper cannot do the owner's laundry and kitchen tasks, and as drawn it cannot even "
+      "close. The options, ranked by cost:")
+    w("")
+    w("| # | Option | Unlocks | Still fails (< 80 % in sim) | Added cost | Mass | Wrist pitch torque, hand horizontal + 1 kg | Safety / pinch | Decide when |")
+    w("|---|---|---|---|---|---|---|---|---|")
+
+    def wt(k):
+        r = wr_[k]
+        return f"{r['tau']} N·m ({r['rated_frac'] * 100:.0f} % of the J4310's 3 N·m rated; {r['d_tau_pct']:+.1f} %)"
+
+    def fails(g):
+        return ", ".join((OBJECTS[o]["label"].split(" (")[0] if o in OBJECTS else "vacuum") + f" {_pct(rate(g, o))}"
+                         for o in SIM_ORDER if rate(g, o) is not None and rate(g, o) < 0.8) or "none"
+
+    def gains(g):
+        return ", ".join((OBJECTS[o]["label"].split(" (")[0] if o in OBJECTS else "vacuum") + f" {_pct(rate(g, o))}"
+                         for o in SIM_ORDER if (rate(g, o) or 0) >= 0.8 and (rate("current", o) or 0) < 0.8) or "–"
+    w("| 0 | Software or procedure only (slide flat items to an edge, push-grasps) | nothing: the jaws cannot close | "
+      "everything thin | $0 | 0 | " + wt("current") + " | – | now: not adequate |")
+    w("| 1 | **(c) Pivot fix**: a cranked printed moving jaw that meets the fixed face at 44°, 1.5–2 mm stainless nails, "
+      "the hook taken off the finger (clip-on), wrist pitched 25° for flat pinches | " + gains("pivot_fixed") + " | " +
+      fails("pivot_fixed") + " | ≈ $3 (nail strips) | +≈ 15 g | " + wt("pivot_fixed") + " | same jaw as today; the "
+      "clip-on hook has to be managed | at the bench, alongside (a) |")
+    w("| 2 | **(a) Parallel rack** on the same STS3215: 2 × Ø6 rods, printed rack and 8 mm pinion, 4 bushings, thin "
+      "PETG-CF fingers (2.5 mm tips) with grip tape, a rigid lip/hook on the back of one finger | " + gains("parallel_rack") +
+      " | " + fails("parallel_rack") + " | ≈ $25 | +≈ 35 g, tips 6 mm lower | " + wt("parallel_rack") +
+      " | 30 N cap, far below 140 N; two moving fingers closing at ≈ 76 mm/s, software-limited as today | "
+      "**CAD now** (the current jaw does not work as a gripper); bench-test against (c) |")
+    w("| 3 | (b) Parallel slide with UMI-style fin-ray fingers | " + gains("parallel_finray") + " | " + fails("parallel_finray") +
+      " | ≈ $27 | +≈ 55 g | " + wt("parallel_finray") + " | soft fingers | only if the bench shows (a) bruising or slipping "
+      "on round or fragile items |")
+    w("| – | Jaw driven by a DM-J4310, or a lead screw | not needed: the STS3215 through a pinion already gives 30 N "
+      "continuously | – | +$125–150 | +≈ 250 g at the wrist | worse | – | rejected |")
+    w("| – | Multi-finger hand (LEAP, AmazingHand) | dexterity that no task here needs | strength, the basket hook | "
+      "$200–2,000 | 0.4–0.6 kg | far worse | – | rejected |")
+    w("")
+    w("**Recommendation: replace the jaw mechanism with (a) and keep everything else**: the wrist-roll spindle, the "
+      "STS3215 and its cartridge, the tactile pads (moved onto the parallel fingers), the palm ToF, the wrist camera and a "
+      "rigid hook. Why:")
+    w("- (a) is the cheapest option that is adequate for the whole task list.")
+    w("- (c) is $22 cheaper but leaves owner use cases out (its row above).")
+    w("- (a) is also the gripper the repo's other simulations already assume.")
+    w("- If the owner wants to keep the pivot, (c) is the $3 minimum, and a fix like it is needed regardless, because as "
+      "drawn the jaw does not close.")
+    w("")
+    w(f"- **Wrist load:** (a) adds ≈ 35 g and puts the fingertips 6 mm further out. Wrist pitch torque goes from "
+      f"{wr_['current']['tau']} to {wr_['parallel_rack']['tau']} N·m (hand horizontal, 1 kg payload; COM is an ESTIMATE). "
+      "The DM-J4310's output-bearing tilting load grows by the same few percent. That is inside the margins in joints.md. "
+      "The bearing rating is still the open seller question, though, and with the basket on the hook the wrist sees "
+      "≈ 7.6 N·m of tilting load whichever gripper is fitted. The bearing question stays as it is: ask Damiao, then test "
+      "on the bench.")
+    w("- **Safety / pinch (R17):** rnd/pinch.py exempts the gripper from its sweep (SKIP_GAP: \"a gripper is meant to "
+      "pinch\"), but two things should be written into the rules:")
+    w("  1. Today's jaw has a **shear nip between the moving jaw's mount plate and the servo sleeve** at the closing limit "
+      "(0.7 mm, 2° before contact). A parallel slide with its rack covered has no such nip.")
+    w("  2. A grip-force cap in firmware: 30 N per jaw via the STS3215 torque-limit register (as LeRobot's 50 % cap), and "
+      "a closing speed ≤ 80 mm/s near people. Both stay well under the ISO/TS 15066-style 140 N.")
+    w("- **Hook:** the basket hook stays rigid (PETG-CF + Ø3 pin, D21) but moves off the pinch line. It becomes a downward "
+      "lip on the outer face of one parallel finger: that finger goes inside the basket wall, and the lip sits under the "
+      "slot edge. This needs a re-check in rnd/basket.py and joints.md, because the hook moves ≈ 20 mm further from the "
+      "roll axis.")
+    w("")
+    # ---- 6
+    w("## 6. Bench test plan (M1 Step 2: the gripper on the bench arm)")
+    w("")
+    w("Cheapest tests first. Tests 1–2 need no motor and confirm the CAD finding of §3, which says the fix is urgent. Tests "
+      "3–6 need the Step 2 STS3215 and a ≈ $10 load cell.")
+    w("")
+    w("| # | Test | Rig / parts | Pass |")
+    w("|---|---|---|---|")
+    w("| 1 | Print the current jaw and servo sleeve (no motor) and turn the jaw by hand | ≈ $1 of filament | confirms the "
+      "+45° stop and the ≈ 10 mm gap (expected result: the jaw does not close) |")
+    w("| 2 | Print the (a) and (c) fingers and (a)'s rack, rods and bushings | ≈ $25 of parts, ≈ 6 h of printing | both "
+      "assemble, and (a) runs 0–100 mm on the servo without binding |")
+    w("| 3 | Grip force vs torque limit and opening | 5 kg bar load cell + HX711 (≈ $10) between printed pads, at 10, 30, "
+      "50 and 80 mm openings; STS3215 torque limit at 20, 35 and 50 % | force within ± 20 % of §3.2 or of the 30 N cap, "
+      "repeatable to ± 2 N |")
+    w("| 4 | Holding heat | hold 30 N with (a), and 1.0 and 0.57 N·m with (c), for 10 min each; log the servo's "
+      "temperature register | case ≤ 60 °C and no overload trip at the chosen cap |")
+    w("| 5 | Object set, 10 tries each, hand placed with ± 5 mm / ± 5° jitter (printed jig) | sock, towel, T-shirt, fork, "
+      "spoon, dinner plate in a rack, mug (rim, body, handle), 1 L bottle full (neck, body), wet glass, remote, shoe, a "
+      "drawer and a door lever on a board, a stick vacuum (if owned), the basket handle slot | ≥ 9/10 on the must-haves "
+      "(cloth corner from a table, plate rim, mug, bottle, remote, shoe, drawer using the lip); cloth ≥ 8/10; record the rest |")
+    w("| 6 | Power-cut hold and the hook | cut the servo power while holding the bottle; hang 67 N on the hook for 1 min | "
+      "bottle retained or released slowly (record which); hook creeps < 2 mm and does not crack |")
+    w("")
+    w("Decision rule:")
+    w("- Choose (a) if it passes test 5 and (c) misses the fork or the large bodies, as the simulation predicts.")
+    w("- Choose (c) if it passes everything the owner needs from test 5.")
+    w("- Either way, then update rnd/parts/hand.py, params `gripper_mech_mass` and the twin, and re-run pinch and dexterity.")
+    w("")
+    # ---- 7
+    w("## 7. Fable consultation")
+    w("")
+    ans = DOCS / "hand_fable_answer.md"
+    w("The owner approved one Fable prompt: [hand_fable_prompt.md](hand_fable_prompt.md). The lead ran it, because this "
+      "session has no Agent tool. " + ("The answer and what was adopted or rejected:" if ans.exists() else
+                                        "**The answer is pending.** When it arrives, record it here with what was adopted "
+                                        "or rejected, and why."))
+    if ans.exists():
+        w("")
+        w(ans.read_text().strip())
+    w("")
+    w("## Files")
+    w("- rnd/hand_study.py: benchmark, requirements, CAD analysis, FEA, report.")
+    w("- rnd/hand_sim/: grippers.py, objects.py and trials.py (the gripper models and object set are reusable).")
+    w("- docs/rnd/hand_study.json and hand_sim.json: the numbers.")
+    w("- Figures: img/hand_section.png, img/hand_sim_rates.png, img/hand_sim_frames.png.")
+    return "\n".join(L) + "\n"
+
+
 # ----------------------------------------------------------------------------------------------- report
 def run(sim=False, trials=None):
     geo = cad_geometry()
@@ -542,8 +1083,13 @@ def run(sim=False, trials=None):
         simres = json.loads(sim_json.read_text())
     res = dict(geo={k: v for k, v in geo.items()}, kin=kin, force=ft, finray=fr, table=tr, req=req, sim=simres)
     (DOCS / "hand_study.json").write_text(json.dumps(res, indent=1, default=str))
-    from .hand_study_report import write
-    write(res, BENCH, BENCH_TAKEAWAYS)
+    if simres:
+        figure_sim(simres, IMG / "hand_sim_rates.png")
+        if sim or not (IMG / "hand_sim_frames.png").exists():
+            figure_frames(IMG / "hand_sim_frames.png")
+    res["wrist"] = wrist_load()
+    (DOCS / "hand_study.json").write_text(json.dumps(res, indent=1, default=str))
+    (DOCS / "hand_study.md").write_text(report(res))
     return res
 
 

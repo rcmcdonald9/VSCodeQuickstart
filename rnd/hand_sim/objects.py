@@ -71,6 +71,19 @@ def plate_rack(mu):
     return rack + _free("obj", (0, 0, 0.1305), g, mu)
 
 
+def fork_arched(mu):
+    """A real fork's arch (Fable review): tines 50 × 24 × 2 flat on the table, an 8 mm wide neck rising to 8 mm over 45 mm,
+    a 12 mm handle falling back to the table over 100 mm; 45 g (ESTIMATE)."""
+    def seg(x0, z0, x1, z1, w, t, m):
+        a = math.degrees(math.atan2(z1 - z0, x1 - x0))
+        ln = math.hypot(x1 - x0, z1 - z0)
+        return (f'<geom type="box" size="{_f(ln / 2, w / 2, t / 2)}" pos="{_f((x0 + x1) / 2, 0, (z0 + z1) / 2)}" euler="0 {-a:.3f} 0" '
+                f'mass="{m}" friction="{{mu}} 0.01 0.0005" condim="4" rgba=".75 .75 .78 1"/>')
+    g = seg(-0.095, 0.001, -0.045, 0.001, 0.024, 0.002, 0.012) + seg(-0.045, 0.0015, 0.0, 0.0085, 0.008, 0.003, 0.010) + \
+        seg(0.0, 0.0085, 0.10, 0.0015, 0.012, 0.003, 0.023)
+    return _free("obj", (0, 0, 0.0002), g, mu)
+
+
 def drawer(mu):
     """Drawer front at x 0.05…0.07, bar handle Ø12 at a 30 mm stand-off (bar centre x 0.02), z 0.30; opening = −x,
     30 N friction (ESTIMATE), damping."""
@@ -105,8 +118,10 @@ OBJECTS = {
                       grasp=dict(c=(-0.017, 0, 0.085), w=0.006, yaw=0.0, h=0.085), check="lift", task="shoe (heel counter wall 6 mm)"),
     "plate_rack": dict(label="plate rim in a rack (3 mm)", xml=plate_rack, mu=0.4,
                        grasp=dict(c=(0, 0, 0.255), w=0.003, yaw=0.0, h=0.255), check="lift", task="dinner plate rim, in a rack (3 mm)"),
-    "fork_flat": dict(label="fork flat on a table (22 × 3)", xml=_box(0.19, 0.022, 0.003, 0.04, ".75 .75 .78 1"), mu=0.5,
+    "fork_flat": dict(label="flat utensil 22 × 3 (worst case)", xml=_box(0.19, 0.022, 0.003, 0.04, ".75 .75 .78 1"), mu=0.5,
                       grasp=dict(c=(0, 0, 0.0), w=0.022, yaw=math.pi / 2, h=0.0), check="lift", task="fork / spoon flat on a table (3 × 22)"),
+    "fork_arched": dict(label="fork, arched neck (8 mm wide, 5–8 mm up)", xml=fork_arched, mu=0.5,
+                        grasp=dict(c=(-0.01, 0, 0.0), w=0.008, yaw=math.pi / 2, h=0.0), check="lift", task="fork / spoon flat on a table (3 × 22)"),
     "towel_edge": dict(label="towel edge flat on a table", xml=cloth(15, 0.01, 0.06), mu=0.7,
                        grasp=dict(c=(-0.06, 0, 0.0), w=0.004, yaw=0.0, h=0.0), check="cloth", task="towel edge on a table"),
     "sock": dict(label="sock-size cloth, crumpled", xml=cloth(9, 0.012, 0.04, z=0.03, name="cloth"), mu=0.7, settle=0.6,
