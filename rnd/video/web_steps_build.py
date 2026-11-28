@@ -96,7 +96,7 @@ S["2b"] = {
  "subs": [
   {"caption": "Slide a liner into each wheel well from outside, over the wheel shaft.",
    "moves": [mv(["liner_*"], "radial", 200, (0, 0.62), per="^(liner_w\\d+)", stagger=0.06),
-             mv(["liner_*"], [0, 0, 1], 3, (0.62, 0.76), per="^(liner_w\\d+)", stagger=0.06, exact=True)], "dur": 2.4},
+             mv(["liner_*"], [0, 0, 1], 6, (0.62, 0.76), per="^(liner_w\\d+)", stagger=0.06, exact=True)], "dur": 2.4},
   {"caption": "Slide each 6-inch omni wheel onto its shaft, inside its liner.",
    "moves": [mv(["w*_wheel"], "radial", 200, (0, 0.82), per="^(w\\d+)_", stagger=0.06)], "dur": 2.4},
   {"caption": "Fit the four skirt quarters around the sides.",
@@ -123,7 +123,7 @@ S[3] = s3
 
 s = old["Mast, lift drive and carriage"]
 s["parts"] = ["coupling", "plug", "cam_lever", "lift_bracket", "lift_belt", "lift_pawl"] + D26("lift") + [
-    "mast", "ratchet", "belt_duct", "carriage", "collar_bot", "collar_top", "head_bracket", "handle", "belt_idler", "fx_lift_*"]
+    "mast", "ratchet", "belt_duct", "carriage", "collar_top", "head_bracket", "handle", "belt_idler", "fx_lift_*"]
 s["subs"] = [
   {"caption": "Fit the mast coupling on the deck. Its blind-mate plug carries power (3 XT60 connectors) and signals (a 12-pin pogo block) up to the torso.",
    "moves": [mv(["coupling", "plug"], [0, 0, 1], 260)]},
@@ -135,9 +135,9 @@ s["subs"] = [
   {"caption": "Bolt the cartridge through its 4 ears.",
    "fasteners": ["Ears: 4 × M4 × 12 with washers (captive nuts not drawn)"],
    "moves": [fx(["fx_lift_ear_*"])], "dur": 2.4},
-  {"caption": "Lower the mast into the coupling and lock it with the cam lever. The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face, and the lift belt runs up beside it. Clip the belt duct over the belt and thread the lower torso collar down the mast.",
+  {"caption": "Lower the mast into the coupling and lock it with the cam lever. The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face, and the lift belt runs up beside it. Clip the belt duct over the belt.",
    "moves": [mv(["mast", "ratchet", "lift_belt"], [0, 0, 1], 700, (0, 0.5)), mv(["cam_lever"], [0, 1, 0], 90, (0.45, 0.62)),
-             mv(["belt_duct"], [-1, 0, 0], 160, (0.6, 0.8)), mv(["collar_bot"], [0, 0, 1], 640, (0.8, 1), exact=True)], "dur": 3.2},
+             mv(["belt_duct"], [-1, 0, 0], 160, (0.65, 0.95))], "dur": 3.0},
   {"caption": "Slide the carriage down the mast. It runs on 8 small bearings, and its spring pawl drops into the ratchet whenever the power is off. Then thread the upper torso collar on; both collars ride with the torso.",
    "moves": [mv(["carriage", "lift_pawl"], [0, 0, 1], 520, (0, 0.7)), mv(["collar_top"], [0, 0, 1], 420, (0.62, 1), exact=True)], "dur": 2.8},
   {"caption": "Fit the top bracket, with the belt idler and the carry handle, on top of the mast.",
@@ -151,6 +151,11 @@ s["body"] = ["The electronics tray (Raspberry Pi 5 and the DC-DC converter) and 
              "The e-stop button sits on top and the chest light on the front."]
 s["src"] = ["docs/BUILD_v4.md, step 8", "docs/RND_LOG.md, build-out step 3", "rnd/parts/shoulder.py and upper.py (the half-shells slide on outboard over the pitch modules)"]
 s["subs"][1]["caption"] = "Slide the two torso halves on from the sides, over the shoulder modules, and close them around the carriage. The pitch hubs come out through the round ports."
+s["parts"] = s["parts"] + ["collar_bot"]
+s["subs"][1]["moves"] = [mv(["collar_bot"], [0, 0, -1], 400, (0, 0.35), exact=True)] + [dict(m, t=[0.35 + 0.65 * m["t"][0], 0.35 + 0.65 * m["t"][1]]) for m in s["subs"][1]["moves"]]
+s["subs"][1]["caption"] = ("Slide the lower torso collar up the mast to the carriage; it is a closed ring, so it went onto the mast before the carriage. "
+                           "Then slide the two torso halves on from the sides, over the shoulder modules. The pitch hubs come out through the round ports.")
+s["subs"][1]["dur"] = 3.0
 S[5] = s
 
 s = old["Shoulder pitch modules"]
@@ -219,12 +224,14 @@ S[7] = s
 s = old["Upper-arm yaw stage"]
 s["title"] = "Yaw stage and upper arm"
 BENCHED = ["{s}_roll_yaw_block", "{s}_roll_yaw_shaft", "{s}_roll_yaw_spring_ring", "{s}_roll_yaw_enc_pcb", "{s}_roll_yaw_plate_bot",
-           "{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin", "{s}_fx_yaw_ear_*", "{s}_arm_upper_bone", "{s}_arm_cf_neck", "{s}_fx_yaw_tie_*"] + YW
+           "{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin", "{s}_fx_yaw_ear_*", "{s}_arm_upper_bone", "{s}_arm_cf_neck", "{s}_fx_yaw_tie_*",
+           "{s}_roll_yaw_band", "{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt"] + YW
 s["parts"] = ["{s}_roll_roll_arm_rear", "{s}_roll_yaw_block", "{s}_roll_yaw_brg_*", "{s}_roll_yaw_[!b]*", "{s}_fx_roll_clevis_*", "{s}_fx_yaw_ear_*",
-              "{s}_fx_yaw_cap_*", "{s}_fx_yaw_insert_*", "{s}_fx_yaw_stub_*", "{s}_arm_upper_bone", "{s}_arm_cf_neck", "{s}_fx_yaw_tie_*"]
+              "{s}_fx_yaw_cap_*", "{s}_fx_yaw_insert_*", "{s}_fx_yaw_stub_*", "{s}_arm_upper_bone", "{s}_arm_cf_neck", "{s}_fx_yaw_tie_*",
+              "{s}_roll_yaw_band", "{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt"]
 s["body"] = ["The yaw stage and the upper arm are built on the bench: the clevis and yaw block (one printed piece), the one-piece yaw shaft, the bottom plate and the yaw flange, then the motor cartridge.",
              "The carbon-fibre tube is bonded into the upper bone and tied to the yaw flange from the top of the tube, which is only reachable before the stage goes on the robot.",
-             "The finished stage then bolts to the roll motor's output. A steel pin stops the yaw at plus or minus 155 degrees."]
+             "The finished stage comes up from below onto the roll motor's output and bolts to it. A steel pin stops the yaw at plus or minus 155 degrees."]
 s["note"] = "In today's CAD the yaw flange's hex spigot overlaps the yaw shaft (its socket isn't cut), so the flange can't be shown going on cleanly. Four of the yaw ear screws can only be reached with a ball-end driver."
 s["src"] = ["docs/BUILD_v4.md, steps 5, 6 and 7b", "docs/rnd/assembly_seq.md (yaw shaft order, yaw tie on the bench, tool access)",
             "docs/rnd/assembly.md (clevis + yaw block)", "docs/M1_BENCH_ARM.md (yaw stops, belt, tie screws)"]
@@ -236,19 +243,23 @@ s["subs"] = [
   {"caption": "Bolt the bottom plate on underneath, then fit the yaw flange last, with the steel pin that stops the yaw at plus or minus 155 degrees.",
    "moves": [mv(["{s}_roll_yaw_plate_bot"], [0, 0, -1], 160, (0, 0.5), frame="pitch", rdelay=0.04),
              mv(["{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin"], [0, 0, -1], 160, (0.5, 0.94), frame="pitch", rdelay=0.04)], "dur": 2.6},
-  {"caption": "Drop the yaw motor cartridge in along its axis, with its tension ring on the centring lip, and bolt it through its 4 ears into side-fed nuts. Its rear cap and drive pinion are fitted first.",
+  {"caption": "Slide the band round the yaw stage from below. Drop the yaw motor cartridge in along its axis, with its tension ring on the centring lip, and bolt it through its 4 ears into side-fed nuts. Its rear cap and drive pinion are fitted first.",
    "fasteners": BENCH + ["Ears: 4 × M4 × 12 with washers (side-fed nuts not drawn)"],
-   "moves": [mv(YW, stage("{s}_yaw", [0, 0, 1]), 130, (0, 0.55), exact=True, rdelay=0.04), fx(["{s}_fx_yaw_ear_*"], (0.58, 0.85), 0.05, rdelay=0.04)], "dur": 3.0},
+   "moves": [mv(["{s}_roll_yaw_band"], [0, 0, -1], 140, (0, 0.3), frame="pitch", rdelay=0.04),
+             mv(YW, stage("{s}_yaw", [0, 0, 1]), 130, (0.3, 0.65), exact=True, rdelay=0.04), fx(["{s}_fx_yaw_ear_*"], (0.66, 0.9), 0.05, rdelay=0.04)], "dur": 3.2},
   {"caption": "Bond the carbon-fibre tube into the upper bone with structural epoxy and let it cure overnight. Raise the upper bone onto the yaw flange and tie it with 6 M3 × 45 screws in crush sleeves from the top of the tube, then fit the yaw encoder board over the tube end.",
    "fasteners": ["Structural epoxy", "Yaw flange tie: 6 × M3 × 45 (crush sleeves not drawn)"],
-   "moves": [mv(["{s}_arm_upper_bone", "{s}_arm_cf_neck"], [0, 0, -1], 260, (0, 0.55), frame="pitch", rdelay=0.04),
+   "moves": [mv(["{s}_arm_upper_bone", "{s}_arm_cf_neck"], [0, 0, -1], 150, (0, 0.55), frame="pitch", rdelay=0.04),
              fx(["{s}_fx_yaw_tie_*"], (0.5, 0.74), 0.03, dist=20, rdelay=0.04),
              mv(["{s}_roll_yaw_enc_pcb"], [0, 0, 1], 80, (0.76, 0.94), frame="pitch", rdelay=0.04)], "dur": 3.2},
-  {"caption": "Slide the finished stage onto the roll motor's output and close the clevis behind the motor. The clevis takes 8 M5 screws in crush sleeves.",
+  {"caption": "Fit the yaw hood with its soft TPU skirt over the yaw stage.",
+   "moves": [mv(["{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt"], [0, 0, 1], 140, (0, 0.94), frame="pitch", rdelay=0.04)]},
+  {"caption": "Bring the finished stage up from below onto the roll motor's output, so the clevis arm slides up the output flange's face. Fit the rear arm on the roll stub from behind and bolt the clevis with 8 M5 screws in crush sleeves.",
    "fasteners": ["Clevis: 8 × M5 in crush sleeves (length not stated; drawn 20 mm)"],
-   "moves": [mv(BENCHED, [1, 0, 0], 260, (0, 0.5), frame="pitch", exact=True, rdelay=0.04),
-             mv(["{s}_roll_roll_arm_rear"], [-1, 0, 0], 140, (0.4, 0.68), frame="pitch", rdelay=0.04),
-             fx(["{s}_fx_roll_clevis_*"], (0.66, 0.88), 0.015, rdelay=0.04)], "dur": 3.2},
+   "moves": [mv(BENCHED, [1, 0, 0], 220, (0, 0.35), frame="pitch", exact=True, rdelay=0.03),
+             mv(BENCHED, [0, 0, -1], 200, (0.35, 0.68), frame="pitch", exact=True, rdelay=0.03),
+             mv(["{s}_roll_roll_arm_rear"], [-1, 0, 0], 140, (0.68, 0.84), frame="pitch", rdelay=0.03),
+             fx(["{s}_fx_roll_clevis_*"], (0.84, 0.96), 0.004, rdelay=0.0)], "dur": 3.8},
 ]
 s["fasteners"] = ["Clevis: 8 × M5 in crush sleeves", "Rear cap: 2 × M3 × 10 into inserts, 3 × M3 × 8 into the motor (bench)",
                   "Drive pinion: 8 × M3 × 6 with threadlocker (bench)", "Ears: 4 × M4 × 12 with washers, side-fed nuts",
@@ -266,7 +277,8 @@ s["src"] = ["docs/BUILD_v4.md, steps 5b and 6", "docs/rnd/assembly_seq.md (elbow
 s["subs"] = [
   {"caption": "Fit the roll clock spring, a wound ribbon cassette that carries the cables across the joint: its hub on the clevis arm, then the static ring, with the roll encoder board on its bridge, onto the link's bar.",
    "moves": [mv(["{s}_roll_roll_spring_hub"], [1, 0, 0], 160, (0, 0.4), frame="pitch", rdelay=0.04),
-             mv(["{s}_roll_roll_spring_ring", "{s}_roll_roll_enc_pcb"], [0, 1, -1], 140, (0.48, 0.94), frame="pitch", exact=True, rdelay=0.04)], "dur": 2.8},
+             mv(["{s}_roll_roll_spring_ring", "{s}_roll_roll_enc_pcb"], [1, 0, 0], 100, (0.45, 0.75), frame="pitch", exact=True, rdelay=0.04),
+             mv(["{s}_roll_roll_spring_ring", "{s}_roll_roll_enc_pcb"], [0, 1, -1], 12, (0.75, 0.94), frame="pitch", exact=True, rdelay=0.04)], "dur": 3.0},
   {"caption": "Push the elbow belt cassette in from below, with the motor's end-bearing bushing loose in the seat of its far wall. The one-piece elbow shaft has an aluminium core tube bonded inside.",
    "moves": [mv(["{s}_arm_e_cassette", "{s}_arm_e_belt", "{s}_arm_e_shaft40", "{s}_arm_e_hub_core", "{s}_arm_e_brg_B_bushing"], [0, 0, -1], 220, (0, 0.94), frame="pitch", rdelay=0.04)], "dur": 2.2},
   {"caption": "Screw on the seat caps that hold the elbow shaft's bearings, with 2 M4 and 2 M3 screws from below.",
@@ -340,7 +352,7 @@ s["body"] = ["The pan motor sleeve sits on the top bracket, and the yoke goes on
 s["src"] = ["docs/BUILD_v4.md, step 8", "docs/RND_LOG.md, build-out step 3 (head)", "docs/RND_PLAN.md (7-inch face)", "rnd/parts/upper.py (head halves)"]
 s["subs"] = [
   {"caption": "Fit the mast cap round the top bracket from below, then the pan motor sleeve on top.", "fasteners": ["Head screws" + ND],
-   "moves": [mv(["mast_cap"], [0, 0, -1], 40, (0, 0.5), exact=True), mv(["pan_sleeve"], [0, 0, 1], 200, (0.5, 1))], "dur": 2.4},
+   "moves": [mv(["mast_cap"], [0, 0, -1], 12, (0, 0.5), exact=True), mv(["pan_sleeve"], [0, 0, 1], 200, (0.5, 1))], "dur": 2.4},
   {"caption": "Fit the yoke on the pan motor.", "moves": [mv(["yoke"], [0, 0, 1], 260)]},
   {"caption": "Fit the tilt motor sleeve on one side of the yoke and the bearing on the other.",
    "moves": [mv(["tilt_sleeve"], [0, 1, 0], 140, (0, 0.9)), mv(["tilt_bearing"], [0, -1, 0], 140, (0.1, 1))]},
@@ -403,11 +415,9 @@ s["subs"][0] = {"caption": "Fit the cover over the lift drive, then the spine po
                 "moves": [mv(["lift_cover"], [0, 0, 1], 200, (0, 0.34)), mv(["spine_pod"], [-1, 0, 0], 180, (0.36, 0.66)),
                           mv(["back_plate"], [0, -1, 0], 150, (0.68, 0.96))], "dur": 3.0}
 del s["subs"][1:3]
-s["parts"] = ["lift_cover", "spine_pod", "back_plate", "{s}_roll_cover_*", "{s}_roll_yaw_band", "{s}_arm_cover_*"]
-s["subs"][1] = {"caption": "On each arm, fit the yaw hood with its soft TPU skirt over the yaw stage, the band around it and the cover on the front of the roll stage.",
-                "moves": [mv(["{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt"], [0, 0, 1], 140, (0, 0.55), frame="pitch", rdelay=0.04),
-                          mv(["{s}_roll_yaw_band"], [0, 0, -1], 140, (0.3, 0.75), frame="pitch", rdelay=0.04),
-                          mv(["{s}_roll_cover_roll_front"], [1, 0, 0], 120, (0.5, 0.94), frame="pitch", rdelay=0.04)], "dur": 2.6}
+s["parts"] = ["lift_cover", "spine_pod", "back_plate", "{s}_roll_cover_roll_front", "{s}_arm_cover_*"]
+s["subs"][1] = {"caption": "On each arm, fit the cover round the front of the roll stage.",
+                "moves": [mv(["{s}_roll_cover_roll_front"], [-1, 0, 0], 120, (0, 0.94), frame="pitch", rdelay=0.04)], "dur": 2.2}
 S[15] = s
 S[16] = old["Finished robot"]
 d["steps"] = [S[1], S[2], S["2b"], S[3], S[4], S[6], S[5], S[7], S[8], S[9], S[10], S[11], S[12], W1, W2, S[15], S[16]]
@@ -417,10 +427,17 @@ d["colours"].update({"bolt": "#8E969F", "cable_power": "#B4432E", "cable_signal"
 d["split"] = [{"part": "torso_shell", "normal": [0, 1, 0], "into": ["torso_shell_l", "torso_shell_r"]},
               {"part": "head_shell", "normal": [0, 1, 0], "into": ["head_shell_l", "head_shell_r"]}]
 d["findings"] = [
-  {"moving": "mast_cap", "other": "belt_idler", "max_mm": 2.5,
+  {"moving": "lift_cover", "other": "lift_*", "max_mm": 1.6,
+   "why": "covers.lift_covers: the lift drive cover is a closed hood round the lift cartridge and bracket; it clears them in no straight "
+          "line (≈ 1–1.5 mm from above, more from the sides). It needs a split or a slot to go on after the drive."},
+  {"moving": "lift_cover", "other": "fx_lift_*", "max_mm": 1.6, "why": "as above (the cartridge's rear-cap screws inside the hood)."},
+  {"moving": "lift_cover", "other": "belt_duct", "max_mm": 1.6, "why": "as above (the duct's lowest segment runs into the hood)."},
+  {"moving": "mast_cap", "other": "ratchet", "max_mm": 1.5, "why": "as for the mast cap and the idler: the closed sleeve's mast opening."},
+  {"moving": "mast_cap", "other": "lift_belt", "max_mm": 1.5, "why": "as for the mast cap and the idler: the closed sleeve's duct opening."},
+  {"moving": "mast_cap", "other": "belt_idler", "max_mm": 6.5,
    "why": "covers.mast_cap is a closed sleeve round the head bracket and the belt idler (top plate, open below only round the mast and the "
           "belt duct): from above its top plate hits the bracket, idler and handle; from below its duct opening catches the idler by ≈ 1.7 mm. "
-          "As drawn it can't go on once the idler is fitted; it needs a split or a slot (the guide brings it up the last 40 mm from below)."},
+          "As drawn it can't go on once the idler is fitted; it needs a split or a slot (the guide brings it up the last 12 mm from below)."},
   {"moving": "*_arm_e_cassette", "other": "*_arm_upper_bone", "max_mm": 2.0,
    "why": "the elbow cassette goes in from below (BUILD_v4 step 6), but its outboard plate (y 301–312 on the left arm) catches the upper "
           "bone's bottom opening by ≈ 1–1.8 mm while it is 85–95 mm below its seat; no 2 mm sideways shift clears it. The opening needs "

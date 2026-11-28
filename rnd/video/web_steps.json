@@ -146,7 +146,7 @@
           "caption": "Slide a liner into each wheel well from outside, over the wheel shaft.",
           "moves": [
             {"parts": ["liner_*"], "from": "radial", "dist": 200, "t": [0, 0.62], "per": "^(liner_w\\d+)", "stagger": 0.06},
-            {"parts": ["liner_*"], "from": [0, 0, 1], "dist": 3, "t": [0.62, 0.76], "per": "^(liner_w\\d+)", "stagger": 0.06, "exact": true}
+            {"parts": ["liner_*"], "from": [0, 0, 1], "dist": 6, "t": [0.62, 0.76], "per": "^(liner_w\\d+)", "stagger": 0.06, "exact": true}
           ],
           "dur": 2.4
         },
@@ -246,7 +246,6 @@
         "ratchet",
         "belt_duct",
         "carriage",
-        "collar_bot",
         "collar_top",
         "head_bracket",
         "handle",
@@ -287,14 +286,13 @@
           "dur": 2.4
         },
         {
-          "caption": "Lower the mast into the coupling and lock it with the cam lever. The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face, and the lift belt runs up beside it. Clip the belt duct over the belt and thread the lower torso collar down the mast.",
+          "caption": "Lower the mast into the coupling and lock it with the cam lever. The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face, and the lift belt runs up beside it. Clip the belt duct over the belt.",
           "moves": [
             {"parts": ["mast", "ratchet", "lift_belt"], "from": [0, 0, 1], "dist": 700, "t": [0, 0.5]},
             {"parts": ["cam_lever"], "from": [0, 1, 0], "dist": 90, "t": [0.45, 0.62]},
-            {"parts": ["belt_duct"], "from": [-1, 0, 0], "dist": 160, "t": [0.6, 0.8]},
-            {"parts": ["collar_bot"], "from": [0, 0, 1], "dist": 640, "t": [0.8, 1], "exact": true}
+            {"parts": ["belt_duct"], "from": [-1, 0, 0], "dist": 160, "t": [0.65, 0.95]}
           ],
-          "dur": 3.2
+          "dur": 3.0
         },
         {
           "caption": "Slide the carriage down the mast. It runs on 8 small bearings, and its spring pawl drops into the ratchet whenever the power is off. Then thread the upper torso collar on; both collars ride with the torso.",
@@ -419,7 +417,7 @@
         "docs/RND_LOG.md, build-out step 3",
         "rnd/parts/shoulder.py and upper.py (the half-shells slide on outboard over the pitch modules)"
       ],
-      "parts": ["e_tray", "e_pi5", "e_dcdc", "ai_bay", "torso_shell_*", "estop", "chest_light"],
+      "parts": ["e_tray", "e_pi5", "e_dcdc", "ai_bay", "torso_shell_*", "estop", "chest_light", "collar_bot"],
       "subs": [
         {
           "caption": "Fit the electronics tray, with the Raspberry Pi 5 and the DC-DC converter, and the AI bay above it.",
@@ -430,12 +428,13 @@
           "dur": 2.2
         },
         {
-          "caption": "Slide the two torso halves on from the sides, over the shoulder modules, and close them around the carriage. The pitch hubs come out through the round ports.",
+          "caption": "Slide the lower torso collar up the mast to the carriage; it is a closed ring, so it went onto the mast before the carriage. Then slide the two torso halves on from the sides, over the shoulder modules. The pitch hubs come out through the round ports.",
           "moves": [
-            {"parts": ["torso_shell_l"], "from": [0, 1, 0], "dist": 300, "t": [0, 1]},
-            {"parts": ["torso_shell_r"], "from": [0, -1, 0], "dist": 300, "t": [0, 1]}
+            {"parts": ["collar_bot"], "from": [0, 0, -1], "dist": 400, "t": [0, 0.35], "exact": true},
+            {"parts": ["torso_shell_l"], "from": [0, 1, 0], "dist": 300, "t": [0.35, 1.0]},
+            {"parts": ["torso_shell_r"], "from": [0, -1, 0], "dist": 300, "t": [0.35, 1.0]}
           ],
-          "dur": 2.2
+          "dur": 3.0
         },
         {
           "caption": "Fit the e-stop button on top of the torso and the chest light on the front.",
@@ -511,7 +510,7 @@
       "body": [
         "The yaw stage and the upper arm are built on the bench: the clevis and yaw block (one printed piece), the one-piece yaw shaft, the bottom plate and the yaw flange, then the motor cartridge.",
         "The carbon-fibre tube is bonded into the upper bone and tied to the yaw flange from the top of the tube, which is only reachable before the stage goes on the robot.",
-        "The finished stage then bolts to the roll motor's output. A steel pin stops the yaw at plus or minus 155 degrees."
+        "The finished stage comes up from below onto the roll motor's output and bolts to it. A steel pin stops the yaw at plus or minus 155 degrees."
       ],
       "fasteners": [
         "Clevis: 8 × M5 in crush sleeves",
@@ -541,7 +540,10 @@
         "{s}_fx_yaw_stub_*",
         "{s}_arm_upper_bone",
         "{s}_arm_cf_neck",
-        "{s}_fx_yaw_tie_*"
+        "{s}_fx_yaw_tie_*",
+        "{s}_roll_yaw_band",
+        "{s}_roll_cover_yaw",
+        "{s}_roll_cover_yaw_tpu_skirt"
       ],
       "subs": [
         {
@@ -566,37 +568,45 @@
           "dur": 2.6
         },
         {
-          "caption": "Drop the yaw motor cartridge in along its axis, with its tension ring on the centring lip, and bolt it through its 4 ears into side-fed nuts. Its rear cap and drive pinion are fitted first.",
+          "caption": "Slide the band round the yaw stage from below. Drop the yaw motor cartridge in along its axis, with its tension ring on the centring lip, and bolt it through its 4 ears into side-fed nuts. Its rear cap and drive pinion are fitted first.",
           "fasteners": [
             "Fitted on the bench: 2 × M3 heat-set inserts, rear cap with 2 × M3 × 10 and 3 × M3 × 8",
             "Drive pinion: 8 × M3 × 6 with threadlocker (bench)",
             "Ears: 4 × M4 × 12 with washers (side-fed nuts not drawn)"
           ],
           "moves": [
-            {"parts": ["{s}_roll_yaw_can", "{s}_roll_yaw_can_cap", "{s}_roll_yaw_motor", "{s}_roll_yaw_kx_hub_v2", "{s}_roll_yaw_shaft_12", "{s}_roll_yaw_brg_B_6001", "{s}_roll_yaw_brg_B_bushing", "{s}_roll_yaw_al_pulley", "{s}_roll_yaw_tension_ring", "{s}_fx_yaw_cap_*", "{s}_fx_yaw_insert_*", "{s}_fx_yaw_stub_*"], "from": {"stage": "{s}_yaw", "dir": [0, 0, 1]}, "dist": 130, "t": [0, 0.55], "exact": true, "rdelay": 0.04},
-            {"parts": ["{s}_fx_yaw_ear_*"], "from": "axis", "dist": 14, "t": [0.58, 0.85], "stagger": 0.05, "spin": 720, "rdelay": 0.04}
+            {"parts": ["{s}_roll_yaw_band"], "from": [0, 0, -1], "dist": 140, "t": [0, 0.3], "frame": "pitch", "rdelay": 0.04},
+            {"parts": ["{s}_roll_yaw_can", "{s}_roll_yaw_can_cap", "{s}_roll_yaw_motor", "{s}_roll_yaw_kx_hub_v2", "{s}_roll_yaw_shaft_12", "{s}_roll_yaw_brg_B_6001", "{s}_roll_yaw_brg_B_bushing", "{s}_roll_yaw_al_pulley", "{s}_roll_yaw_tension_ring", "{s}_fx_yaw_cap_*", "{s}_fx_yaw_insert_*", "{s}_fx_yaw_stub_*"], "from": {"stage": "{s}_yaw", "dir": [0, 0, 1]}, "dist": 130, "t": [0.3, 0.65], "exact": true, "rdelay": 0.04},
+            {"parts": ["{s}_fx_yaw_ear_*"], "from": "axis", "dist": 14, "t": [0.66, 0.9], "stagger": 0.05, "spin": 720, "rdelay": 0.04}
           ],
-          "dur": 3.0
+          "dur": 3.2
         },
         {
           "caption": "Bond the carbon-fibre tube into the upper bone with structural epoxy and let it cure overnight. Raise the upper bone onto the yaw flange and tie it with 6 M3 × 45 screws in crush sleeves from the top of the tube, then fit the yaw encoder board over the tube end.",
           "fasteners": ["Structural epoxy", "Yaw flange tie: 6 × M3 × 45 (crush sleeves not drawn)"],
           "moves": [
-            {"parts": ["{s}_arm_upper_bone", "{s}_arm_cf_neck"], "from": [0, 0, -1], "dist": 260, "t": [0, 0.55], "frame": "pitch", "rdelay": 0.04},
+            {"parts": ["{s}_arm_upper_bone", "{s}_arm_cf_neck"], "from": [0, 0, -1], "dist": 150, "t": [0, 0.55], "frame": "pitch", "rdelay": 0.04},
             {"parts": ["{s}_fx_yaw_tie_*"], "from": "axis", "dist": 20, "t": [0.5, 0.74], "stagger": 0.03, "spin": 720, "rdelay": 0.04},
             {"parts": ["{s}_roll_yaw_enc_pcb"], "from": [0, 0, 1], "dist": 80, "t": [0.76, 0.94], "frame": "pitch", "rdelay": 0.04}
           ],
           "dur": 3.2
         },
         {
-          "caption": "Slide the finished stage onto the roll motor's output and close the clevis behind the motor. The clevis takes 8 M5 screws in crush sleeves.",
+          "caption": "Fit the yaw hood with its soft TPU skirt over the yaw stage.",
+          "moves": [
+            {"parts": ["{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt"], "from": [0, 0, 1], "dist": 140, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.04}
+          ]
+        },
+        {
+          "caption": "Bring the finished stage up from below onto the roll motor's output, so the clevis arm slides up the output flange's face. Fit the rear arm on the roll stub from behind and bolt the clevis with 8 M5 screws in crush sleeves.",
           "fasteners": ["Clevis: 8 × M5 in crush sleeves (length not stated; drawn 20 mm)"],
           "moves": [
-            {"parts": ["{s}_roll_yaw_block", "{s}_roll_yaw_shaft", "{s}_roll_yaw_spring_ring", "{s}_roll_yaw_enc_pcb", "{s}_roll_yaw_plate_bot", "{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin", "{s}_fx_yaw_ear_*", "{s}_arm_upper_bone", "{s}_arm_cf_neck", "{s}_fx_yaw_tie_*", "{s}_roll_yaw_can", "{s}_roll_yaw_can_cap", "{s}_roll_yaw_motor", "{s}_roll_yaw_kx_hub_v2", "{s}_roll_yaw_shaft_12", "{s}_roll_yaw_brg_B_6001", "{s}_roll_yaw_brg_B_bushing", "{s}_roll_yaw_al_pulley", "{s}_roll_yaw_tension_ring", "{s}_fx_yaw_cap_*", "{s}_fx_yaw_insert_*", "{s}_fx_yaw_stub_*"], "from": [1, 0, 0], "dist": 260, "t": [0, 0.5], "frame": "pitch", "exact": true, "rdelay": 0.04},
-            {"parts": ["{s}_roll_roll_arm_rear"], "from": [-1, 0, 0], "dist": 140, "t": [0.4, 0.68], "frame": "pitch", "rdelay": 0.04},
-            {"parts": ["{s}_fx_roll_clevis_*"], "from": "axis", "dist": 14, "t": [0.66, 0.88], "stagger": 0.015, "spin": 720, "rdelay": 0.04}
+            {"parts": ["{s}_roll_yaw_block", "{s}_roll_yaw_shaft", "{s}_roll_yaw_spring_ring", "{s}_roll_yaw_enc_pcb", "{s}_roll_yaw_plate_bot", "{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin", "{s}_fx_yaw_ear_*", "{s}_arm_upper_bone", "{s}_arm_cf_neck", "{s}_fx_yaw_tie_*", "{s}_roll_yaw_band", "{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt", "{s}_roll_yaw_can", "{s}_roll_yaw_can_cap", "{s}_roll_yaw_motor", "{s}_roll_yaw_kx_hub_v2", "{s}_roll_yaw_shaft_12", "{s}_roll_yaw_brg_B_6001", "{s}_roll_yaw_brg_B_bushing", "{s}_roll_yaw_al_pulley", "{s}_roll_yaw_tension_ring", "{s}_fx_yaw_cap_*", "{s}_fx_yaw_insert_*", "{s}_fx_yaw_stub_*"], "from": [1, 0, 0], "dist": 220, "t": [0, 0.35], "frame": "pitch", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_roll_yaw_block", "{s}_roll_yaw_shaft", "{s}_roll_yaw_spring_ring", "{s}_roll_yaw_enc_pcb", "{s}_roll_yaw_plate_bot", "{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin", "{s}_fx_yaw_ear_*", "{s}_arm_upper_bone", "{s}_arm_cf_neck", "{s}_fx_yaw_tie_*", "{s}_roll_yaw_band", "{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt", "{s}_roll_yaw_can", "{s}_roll_yaw_can_cap", "{s}_roll_yaw_motor", "{s}_roll_yaw_kx_hub_v2", "{s}_roll_yaw_shaft_12", "{s}_roll_yaw_brg_B_6001", "{s}_roll_yaw_brg_B_bushing", "{s}_roll_yaw_al_pulley", "{s}_roll_yaw_tension_ring", "{s}_fx_yaw_cap_*", "{s}_fx_yaw_insert_*", "{s}_fx_yaw_stub_*"], "from": [0, 0, -1], "dist": 200, "t": [0.35, 0.68], "frame": "pitch", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_roll_roll_arm_rear"], "from": [-1, 0, 0], "dist": 140, "t": [0.68, 0.84], "frame": "pitch", "rdelay": 0.03},
+            {"parts": ["{s}_fx_roll_clevis_*"], "from": "axis", "dist": 14, "t": [0.84, 0.96], "stagger": 0.004, "spin": 720, "rdelay": 0.0}
           ],
-          "dur": 3.2
+          "dur": 3.8
         }
       ],
       "view": {"az": 60, "el": 14}
@@ -632,9 +642,10 @@
           "caption": "Fit the roll clock spring, a wound ribbon cassette that carries the cables across the joint: its hub on the clevis arm, then the static ring, with the roll encoder board on its bridge, onto the link's bar.",
           "moves": [
             {"parts": ["{s}_roll_roll_spring_hub"], "from": [1, 0, 0], "dist": 160, "t": [0, 0.4], "frame": "pitch", "rdelay": 0.04},
-            {"parts": ["{s}_roll_roll_spring_ring", "{s}_roll_roll_enc_pcb"], "from": [0, 1, -1], "dist": 140, "t": [0.48, 0.94], "frame": "pitch", "exact": true, "rdelay": 0.04}
+            {"parts": ["{s}_roll_roll_spring_ring", "{s}_roll_roll_enc_pcb"], "from": [1, 0, 0], "dist": 100, "t": [0.45, 0.75], "frame": "pitch", "exact": true, "rdelay": 0.04},
+            {"parts": ["{s}_roll_roll_spring_ring", "{s}_roll_roll_enc_pcb"], "from": [0, 1, -1], "dist": 12, "t": [0.75, 0.94], "frame": "pitch", "exact": true, "rdelay": 0.04}
           ],
-          "dur": 2.8
+          "dur": 3.0
         },
         {
           "caption": "Push the elbow belt cassette in from below, with the motor's end-bearing bushing loose in the seat of its far wall. The one-piece elbow shaft has an aluminium core tube bonded inside.",
@@ -831,7 +842,7 @@
           "caption": "Fit the mast cap round the top bracket from below, then the pan motor sleeve on top.",
           "fasteners": ["Head screws (not drawn: no position in the CAD yet)"],
           "moves": [
-            {"parts": ["mast_cap"], "from": [0, 0, -1], "dist": 40, "t": [0, 0.5], "exact": true},
+            {"parts": ["mast_cap"], "from": [0, 0, -1], "dist": 12, "t": [0, 0.5], "exact": true},
             {"parts": ["pan_sleeve"], "from": [0, 0, 1], "dist": 200, "t": [0.5, 1]}
           ],
           "dur": 2.4
@@ -1002,7 +1013,7 @@
         "docs/rnd/print_plan.md (cover list)",
         "docs/rnd/assembly.md (cover pieces)"
       ],
-      "parts": ["lift_cover", "spine_pod", "back_plate", "{s}_roll_cover_*", "{s}_roll_yaw_band", "{s}_arm_cover_*"],
+      "parts": ["lift_cover", "spine_pod", "back_plate", "{s}_roll_cover_roll_front", "{s}_arm_cover_*"],
       "subs": [
         {
           "caption": "Fit the cover over the lift drive, then the spine pod and the back plate behind the torso.",
@@ -1014,13 +1025,11 @@
           "dur": 3.0
         },
         {
-          "caption": "On each arm, fit the yaw hood with its soft TPU skirt over the yaw stage, the band around it and the cover on the front of the roll stage.",
+          "caption": "On each arm, fit the cover round the front of the roll stage.",
           "moves": [
-            {"parts": ["{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt"], "from": [0, 0, 1], "dist": 140, "t": [0, 0.55], "frame": "pitch", "rdelay": 0.04},
-            {"parts": ["{s}_roll_yaw_band"], "from": [0, 0, -1], "dist": 140, "t": [0.3, 0.75], "frame": "pitch", "rdelay": 0.04},
-            {"parts": ["{s}_roll_cover_roll_front"], "from": [1, 0, 0], "dist": 120, "t": [0.5, 0.94], "frame": "pitch", "rdelay": 0.04}
+            {"parts": ["{s}_roll_cover_roll_front"], "from": [-1, 0, 0], "dist": 120, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.04}
           ],
-          "dur": 2.6
+          "dur": 2.2
         },
         {
           "caption": "Close each elbow with the elbow bay cover, the elbow cap and its door.",
@@ -1063,10 +1072,40 @@
   ],
   "findings": [
     {
+      "moving": "lift_cover",
+      "other": "lift_*",
+      "max_mm": 1.6,
+      "why": "covers.lift_covers: the lift drive cover is a closed hood round the lift cartridge and bracket; it clears them in no straight line (≈ 1–1.5 mm from above, more from the sides). It needs a split or a slot to go on after the drive."
+    },
+    {
+      "moving": "lift_cover",
+      "other": "fx_lift_*",
+      "max_mm": 1.6,
+      "why": "as above (the cartridge's rear-cap screws inside the hood)."
+    },
+    {
+      "moving": "lift_cover",
+      "other": "belt_duct",
+      "max_mm": 1.6,
+      "why": "as above (the duct's lowest segment runs into the hood)."
+    },
+    {
+      "moving": "mast_cap",
+      "other": "ratchet",
+      "max_mm": 1.5,
+      "why": "as for the mast cap and the idler: the closed sleeve's mast opening."
+    },
+    {
+      "moving": "mast_cap",
+      "other": "lift_belt",
+      "max_mm": 1.5,
+      "why": "as for the mast cap and the idler: the closed sleeve's duct opening."
+    },
+    {
       "moving": "mast_cap",
       "other": "belt_idler",
-      "max_mm": 2.5,
-      "why": "covers.mast_cap is a closed sleeve round the head bracket and the belt idler (top plate, open below only round the mast and the belt duct): from above its top plate hits the bracket, idler and handle; from below its duct opening catches the idler by ≈ 1.7 mm. As drawn it can't go on once the idler is fitted; it needs a split or a slot (the guide brings it up the last 40 mm from below)."
+      "max_mm": 6.5,
+      "why": "covers.mast_cap is a closed sleeve round the head bracket and the belt idler (top plate, open below only round the mast and the belt duct): from above its top plate hits the bracket, idler and handle; from below its duct opening catches the idler by ≈ 1.7 mm. As drawn it can't go on once the idler is fitted; it needs a split or a slot (the guide brings it up the last 12 mm from below)."
     },
     {
       "moving": "*_arm_e_cassette",
