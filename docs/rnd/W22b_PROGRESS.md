@@ -12,7 +12,7 @@ Base commit: 6d2bc0e
 ## Next
 1. (done) electrical.py v5
 2. (done) schematic regenerated
-3. python -m rnd.safety_board_sim (every row passes; safety_board_tests.md must stay byte-identical)
+3. (done) sim re-run: same 111 ✅ / 49 ❌ (the ❌ are the documented counter-examples); only the twin mass 31.9 → 32.0 kg (upstream) moved base-ramp numbers by ≤ 0.1; FOUND: tests_md() regenerated the pre-D30 G-SB text → generator fixed to emit the committed D30 text (tests.md byte-identical)
 4. PCB: Freerouting 1.9.0 (jar in the scratchpad; re-download: see below) + scripted power stubs, DRC, fab outputs
 5. docs: safety_board_kicad.md (what changed, For the reviewers, routing status, commit hash), electrical.md
 
