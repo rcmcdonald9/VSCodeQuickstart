@@ -1,0 +1,450 @@
+"""Whole-robot model for the task simulations (W23b): dynamic MuJoCo model, two-arm IK, supervisor caps.
+
+Built from the kinematic twin (rnd/twin.build_xml: CAD hulls, CAD masses, joint ranges), read-only:
+- **Base:** planar x / y / yaw joints, each a position servo force-limited to what the four GIM omni wheels give
+  (rnd/sim.wheel_limits). The base does not touch the floor in the model; tipping is measured (ZMP, runner.py).
+- **Arm joints:** torque actuators limited to each joint's **peak** (motor × belt × η, rnd/arm_sizing.capacity), driven
+  by a computed-torque law inside the supervisor's gain caps (kp ≤ KP_MAX 60 N·m/rad, kd ≤ KD_MAX 3, sw/safety.py) plus
+  the model's gravity / Coriolis / inertia feed-forward and the planner's payload estimate; the shoulder balancer
+  (τ = K·sin pitch) is a passive force. Reflected rotor inertia (armature) and Coulomb friction from
+  rnd/twin.ACTUATOR_DATASHEET. Wrist roll: STS3215 position servo. Lift: GIM6010-8 on the 20T HTD pulley.
+- **Gripper:** the CAD jaw geometry (rnd/parts/hand.py): a fixed fin-ray jaw (contact face x = +21 mm, with the D21 hook
+  foot) and a moving jaw on the gripper servo's horn, a hinge 24 mm on the other side of the roll axis, −40° (open) …
+  +65° (closed). Open, the gap is 44 mm at the finger root and ≈ 60–70 mm at the fingertips (a V). Grip torque: the
+  STS3215, 0.98 N·m rated / 2.94 N·m stall.
+"""
+from __future__ import annotations
+
+import dataclasses
+import math
+import os
+import xml.etree.ElementTree as ET
+
+import numpy as np
+from scipy.optimize import least_squares
+
+os.environ.setdefault("MUJOCO_GL", "egl")
+import mujoco  # noqa: E402
+
+from .. import twin  # noqa: E402
+from ..arm_sizing import capacity  # noqa: E402
+from ..params import BASELINE, act, with_arm_motors  # noqa: E402
+from ..sim import wheel_limits  # noqa: E402
+
+ARM = ("pitch", "roll", "yaw", "elbow", "wpitch", "wroll")
+FULL = {"pitch": "shoulder_pitch", "roll": "shoulder_roll", "yaw": "upper_yaw", "elbow": "elbow", "wpitch": "wrist_pitch", "wroll": "wrist_roll"}
+MIRROR = {"pitch": 1, "roll": 1, "yaw": -1, "elbow": 1, "wpitch": 1, "wroll": -1}    # left arm = mirror of the right (rnd/tip.py)
+SIDES = ("r", "l")
+MOTOR_SETS = {"gim6010": "default (GIM6010-8 pitch 3:1 / elbow 2:1)", "d20": "D20 (GIM8108-8 pitch + elbow, 3:1)"}
+
+# ---- gripper geometry, hand-body frame (the twin's hand body is 40 mm below the wrist-pitch axis; CAD z + 0.040)
+FACE_X = 0.021                       # fixed fin-ray contact face (hand.py fin_ray face_x 21)
+FIXED = dict(x=(0.021, 0.039), z=(-0.091, -0.128), y=0.014)           # CAD z −131 … −168
+HOOK = dict(x=(0.012, 0.0475), z=(-0.128, -0.136), y=0.0205)          # D21 hook foot: 9 mm past the face, 8 mm high
+SHAFT = (-0.024, -0.0834)            # moving-jaw hinge (x, z): CAD sx −24, zs −123.4
+MOVING = dict(x=(-0.0135, 0.0045), z=(-0.025, -0.0446), y=(-0.006, 0.022))   # relative to the shaft (fin_ray face 4.5, depth 18)
+JAW_OPEN, JAW_CLOSED = math.radians(-40), math.radians(65)
+JAW_TAU = (0.98, 2.94)               # STS3215 rated / stall (N·m)
+PALM = dict(pos=(0.005, 0, -0.0654), size=(0.052, 0.023, 0.005))      # grip base plate 104 × 46 × 10 (CAD zb − 5)
+KP, KD = 60.0, 3.0                   # sw/safety.py KP_MAX / KD_MAX (N·m/rad, N·m·s/rad at the joint)
+
+
+def design(motors="gim6010"):
+    return BASELINE if motors == BASELINE.arm.arm_motors else with_arm_motors(BASELINE, motors)
+
+
+def joint_limits(d):
+    """{joint: (rated, peak, speed rad/s)} at the joint output (wrist roll: the STS3215; lift in N, m/s)."""
+    out = {}
+    for j in ARM:
+        if j == "wroll":
+            a = act(d.arm.joints["wrist_roll"][0]); out[j] = (a["rated"], a["peak"], a["speed"])
+        else:
+            _, _, rated, peak, spd = capacity(d, FULL[j]); out[j] = (rated, peak, spd)
+    g = act(d.upper.lift_motor)
+    out["lift"] = (g["rated"] / 0.0159, g["peak"] / 0.0159, g["speed"] * 0.0159)
+    return out
+
+
+def jaw_gap(q, z):
+    """Gap (m) between the moving fin-ray face and the fixed face at hand-body height z, moving jaw at angle q (rad)."""
+    dz = z - SHAFT[1]                                    # below the shaft (negative)
+    x = SHAFT[0] + MOVING["x"][1] * math.cos(q) - dz * math.sin(q)   # point on the moving face (rotation about −Y by q)
+    return FACE_X - x
+
+
+def _hand_xml(hand, side, collide=True):
+    """Replace the twin's hand collision with the CAD jaw primitives (a convex hull of both jaws fills the gap)."""
+    for g in list(hand.findall("geom")):
+        if g.get("type") == "mesh" and "jaws" in (g.get("mesh") or ""):
+            g.set("contype", "0"); g.set("conaffinity", "0"); g.set("group", "3")
+    pay = hand.find(f"body[@name='payload_{side}']")
+    if pay is not None:
+        hand.remove(pay)
+    ct = "1" if collide else "0"
+    fr = dict(friction="0.9 0.02 0.002", condim="6", solref="0.005 1", solimp="0.95 0.99 0.001", contype=ct, conaffinity="0")
+    (x0, x1), (z0, z1) = FIXED["x"], FIXED["z"]
+    ET.SubElement(hand, "geom", name=f"jawfix_{side}", type="box", size=f"{(x1 - x0) / 2} {FIXED['y']} {abs(z1 - z0) / 2}",
+                  pos=f"{(x0 + x1) / 2} 0 {(z0 + z1) / 2}", mass="0.001", rgba=".95 .5 .1 1", **fr)
+    (x0, x1), (z0, z1) = HOOK["x"], HOOK["z"]
+    ET.SubElement(hand, "geom", name=f"hook_{side}", type="box", size=f"{(x1 - x0) / 2} {HOOK['y']} {abs(z1 - z0) / 2}",
+                  pos=f"{(x0 + x1) / 2} 0 {(z0 + z1) / 2}", mass="0.001", rgba=".2 .2 .2 1", **fr)
+    ET.SubElement(hand, "geom", name=f"palm_{side}", type="box", size=" ".join(map(str, PALM["size"])),
+                  pos=" ".join(map(str, PALM["pos"])), mass="0.001", rgba=".9 .9 .9 1", **fr)
+    jb = ET.SubElement(hand, "body", name=f"jaw_{side}", pos=f"{SHAFT[0]} 0 {SHAFT[1]}")
+    ET.SubElement(jb, "joint", name=f"jaw_{side}", axis="0 -1 0", range=f"{math.degrees(JAW_OPEN):.1f} {math.degrees(JAW_CLOSED):.1f}",
+                  damping="0.02", armature="0.002")
+    (x0, x1), (z0, z1), (y0, y1) = MOVING["x"], MOVING["z"], MOVING["y"]
+    ET.SubElement(jb, "geom", name=f"jawmov_{side}", type="box", size=f"{(x1 - x0) / 2} {(y1 - y0) / 2} {abs(z1 - z0) / 2}",
+                  pos=f"{(x0 + x1) / 2} {(y0 + y1) / 2} {(z0 + z1) / 2}", mass="0.02", rgba=".15 .15 .15 1", **fr)
+    ET.SubElement(jb, "geom", type="box", size="0.004 0.012 0.013", pos="-0.006 0.01 -0.012", mass="0.001", rgba=".15 .15 .15 1",
+                  contype="0", conaffinity="0")
+    ET.SubElement(hand, "site", name=f"tool_{side}", pos=f"{FACE_X} 0 -0.116", size="0.004", rgba="0 1 0 .5")
+
+
+def build_xml(d, extra_world="", extra_assets="", extra_root="", timestep=0.002):
+    """Dynamic MJCF: the twin + base joints + jaws + actuators. extra_world: furniture / objects (XML string)."""
+    root = ET.fromstring(twin.build_xml(d))
+    world = root.find("worldbody")
+    for g in world.findall("geom"):
+        if g.get("type") == "plane":
+            g.set("contype", "2"); g.set("conaffinity", "2"); g.set("friction", "0.8 0.01 0.001"); g.set("name", "floor")
+        elif g.get("name") == "table":
+            world.remove(g)
+    robot = world.find("body[@name='robot']")
+    for i, (n, t, ax) in enumerate((("base_x", "slide", "1 0 0"), ("base_y", "slide", "0 1 0"), ("base_yaw", "hinge", "0 0 1"))):
+        robot.insert(i, ET.Element("joint", name=n, type=t, axis=ax, damping="30" if t == "slide" else "10"))
+    for g in robot.iter("geom"):
+        if g.get("contype") != "0":
+            g.set("contype", "1"); g.set("conaffinity", "0")
+    for side in SIDES:
+        _hand_xml(robot.find(f".//body[@name='hand_{side}']"), side)
+    # joint friction / armature (reflected rotor inertia) from the datasheet actuator model
+    for side in SIDES:
+        for j in ARM:
+            jt = robot.find(f".//joint[@name='{j}_{side}']")
+            am = twin.actuator_model(j)
+            jt.set("armature", f"{am['armature']}"); jt.set("frictionloss", f"{am['coulomb_nm']}")
+    lim = joint_limits(d)
+    acts = ET.SubElement(root, "actuator")
+    wl = wheel_limits(d)
+    for n in ("base_x", "base_y"):
+        ET.SubElement(acts, "position", name=f"a_{n}", joint=n, kp="4000", kv="800", forcerange=f"{-wl['fx_peak']:.0f} {wl['fx_peak']:.0f}")
+    ET.SubElement(acts, "position", name="a_base_yaw", joint="base_yaw", kp="1500", kv="250", forcerange=f"{-wl['tz_peak']:.0f} {wl['tz_peak']:.0f}")
+    ET.SubElement(acts, "position", name="a_lift", joint="lift", kp="20000", kv="2500", forcerange=f"{-lim['lift'][1]:.0f} {lim['lift'][1]:.0f}")
+    for side in SIDES:
+        for j in ARM:
+            pk = lim[j][1]
+            if j == "wroll":
+                ET.SubElement(acts, "position", name=f"a_{j}_{side}", joint=f"{j}_{side}", kp="20", kv="0.6", forcerange=f"{-pk:.2f} {pk:.2f}")
+            else:
+                ET.SubElement(acts, "motor", name=f"a_{j}_{side}", joint=f"{j}_{side}", ctrllimited="true", ctrlrange=f"{-pk:.2f} {pk:.2f}")
+        ET.SubElement(acts, "position", name=f"a_jaw_{side}", joint=f"jaw_{side}", kp="8", kv="0.15",
+                      forcerange=f"{-JAW_TAU[1]} {JAW_TAU[1]}")
+    opt = root.find("option")
+    opt.set("timestep", str(timestep)); opt.set("integrator", "implicitfast"); opt.set("cone", "elliptic"); opt.set("impratio", "10")
+    ET.SubElement(opt, "flag", multiccd="enable")
+    vis = root.find("visual")
+    vis.find("global").set("offwidth", "1280"); vis.find("global").set("offheight", "960")
+    if extra_assets:
+        asset = root.find("asset")
+        for e in ET.fromstring(f"<a>{extra_assets}</a>"):
+            asset.append(e)
+    if extra_world:
+        for e in ET.fromstring(f"<w>{extra_world}</w>"):
+            world.append(e)
+    if extra_root:
+        for e in ET.fromstring(f"<r>{extra_root}</r>"):
+            root.append(e)
+    return ET.tostring(root, encoding="unicode")
+
+
+# ---------------------------------------------------------------------------------------------------------------- IK
+class Kin:
+    """Kinematic two-arm IK on the twin (CAD hulls for self-collision) with the task's furniture for clearance checks.
+    q vector: [lift, pitch_r … wroll_r, pitch_l … wroll_l] (13). Base pose (x, y, yaw) is set, not solved."""
+
+    def __init__(self, d, furniture_xml="", furn_clear=0.004):
+        root = ET.fromstring(twin.build_xml(d))
+        world = root.find("worldbody")
+        for g in world.findall("geom"):
+            if g.get("name") == "table":
+                world.remove(g)
+        robot = world.find("body[@name='robot']")
+        for i, (n, t, ax) in enumerate((("base_x", "slide", "1 0 0"), ("base_y", "slide", "0 1 0"), ("base_yaw", "hinge", "0 0 1"))):
+            robot.insert(i, ET.Element("joint", name=n, type=t, axis=ax))
+        for side in SIDES:
+            hand = robot.find(f".//body[@name='hand_{side}']")
+            _hand_xml(hand, side, collide=True)
+            jb = hand.find(f"body[@name='jaw_{side}']")
+            hand.remove(jb)                                   # jaws open, rigid: a box over the open moving jaw's sweep
+            ET.SubElement(hand, "geom", name=f"jawenv_{side}", type="box", size="0.009 0.014 0.011",
+                          pos=f"{SHAFT[0] - 0.012} 0.008 {SHAFT[1] - 0.034}", rgba=".2 .2 .2 1")
+        for g in robot.iter("geom"):
+            if g.get("contype") != "0":
+                g.set("contype", "1"); g.set("conaffinity", "1")
+        if furniture_xml:
+            for e in ET.fromstring(f"<w>{furniture_xml}</w>"):
+                for g in e.iter("geom"):
+                    g.set("contype", "2"); g.set("conaffinity", "1")
+                world.append(e)
+        self.m = mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
+        self.d = mujoco.MjData(self.m)
+        m = self.m
+        jn = ["lift"] + [f"{j}_{s}" for s in SIDES for j in ARM]
+        ids = [mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, j) for j in jn]
+        self.adr = np.array([m.jnt_qposadr[i] for i in ids])
+        self.lo = np.array([m.jnt_range[i][0] for i in ids]); self.hi = np.array([m.jnt_range[i][1] for i in ids])
+        self.badr = [m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, n)] for n in ("base_x", "base_y", "base_yaw")]
+        self.site = {s: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SITE, f"grasp_{s}") for s in SIDES}
+        self.hand = {s: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, f"hand_{s}") for s in SIDES}
+        self.robot = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "robot")
+        self.furn_clear = furn_clear
+        self.robot_bodies = set()
+        for b in range(m.nbody):
+            p = b
+            while p > 0 and p != self.robot:
+                p = m.body_parentid[p]
+            if p == self.robot:
+                self.robot_bodies.add(b)
+        self.hand_bodies = {s: {b for b in self.robot_bodies if self._under(b, self.hand[s])} for s in SIDES}
+        self.base = np.zeros(3)
+        self.allow_hand_contact = set()          # sides whose hand may touch furniture (cloth pinch on the table)
+
+    def _under(self, b, top):
+        while b > 0:
+            if b == top:
+                return True
+            b = self.m.body_parentid[b]
+        return False
+
+    def set_base(self, xyyaw):
+        self.base = np.asarray(xyyaw, float)
+
+    def fk(self, q):
+        self.d.qpos[self.badr] = self.base
+        self.d.qpos[self.adr] = q
+        mujoco.mj_kinematics(self.m, self.d)
+
+    def hand_pose(self, s):
+        """(tool point = grasp site, approach axis = hand −z, jaw axis = hand +x) in the world."""
+        R = self.d.xmat[self.hand[s]].reshape(3, 3)
+        return self.d.site_xpos[self.site[s]].copy(), -R[:, 2].copy(), R[:, 0].copy(), R
+
+    def collisions(self, q=None, pen=0.002):
+        """List of (kind, body1, body2, dist) for self-penetration > pen or furniture clearance < furn_clear."""
+        if q is not None:
+            self.fk(q)
+        m, d = self.m, self.d
+        mujoco.mj_collision(m, d)
+        out = []
+        for i in range(d.ncon):
+            c = d.contact[i]
+            b1, b2 = m.geom_bodyid[c.geom1], m.geom_bodyid[c.geom2]
+            r1, r2 = b1 in self.robot_bodies, b2 in self.robot_bodies
+            if r1 and r2:
+                if c.dist < -pen:
+                    out.append(("self", mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, b1), mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, b2), c.dist))
+            elif r1 or r2:
+                rb = b1 if r1 else b2
+                if any(rb in self.hand_bodies[s] for s in self.allow_hand_contact):
+                    continue
+                if c.dist < self.furn_clear:
+                    out.append(("furniture", mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, rb),
+                                mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, c.geom2 if r1 else c.geom1), c.dist))
+        return out
+
+    def seeds(self, sides, down=True):
+        r_ = math.radians
+        arm_seeds = [[r_(-90), r_(10), 0, r_(-10), r_(90 if down else 0), 0],
+                     [r_(-45), r_(10), 0, r_(-60), r_(100 if down else 10), 0],
+                     [r_(-120), r_(10), 0, r_(-30), r_(60 if down else -60), 0],
+                     [r_(-20), r_(20), 0, r_(-20), r_(40 if down else 0), 0],
+                     [r_(-60), r_(30), r_(-60), r_(-90), r_(30), 0],
+                     [r_(-100), r_(25), r_(60), r_(-70), r_(-20), 0]]
+        out = []
+        for lift in (0.5, 0.8, 1.0):
+            for a in arm_seeds:
+                q = np.zeros(13); q[0] = lift
+                for k, j in enumerate(ARM):
+                    q[1 + k] = a[k]; q[7 + k] = a[k] * MIRROR[j]
+                out.append(np.clip(q, self.lo, self.hi))
+        return out
+
+    def solve(self, targets, q0, free=None, seeds=True, flip=True, **kw):
+        """Wrapper: with flip, each jaw-axis target may be met either way round (the parallel jaw closes the same with
+        either jaw on either side; the tool offset stays in the hand frame), and the solution nearest q0 is kept."""
+        import itertools
+        sides = [s for s, t in targets.items() if t.get("x") is not None and t.get("flip", flip)]
+        best, info0 = None, None
+        for signs in itertools.product((1, -1), repeat=len(sides)):
+            tg = {s: dict(t) for s, t in targets.items()}
+            for s, sg in zip(sides, signs):
+                tg[s]["x"] = sg * np.asarray(targets[s]["x"], float)
+            q, info = self._solve(tg, q0, free=free, seeds=seeds, **kw)
+            if q is not None and (best is None or info["dist"] < info0["dist"]):
+                best, info0 = q, dict(info, signs=signs)
+            elif best is None and (info0 is None or info.get("err", 9) < info0.get("err", 9)):
+                info0 = info
+        return best, info0
+
+    def _solve(self, targets, q0, free=None, seeds=True, w_axis=0.15, w_jaw=0.10, w_reg=0.01, tol=(0.006, 10.0, 12.0),
+              bounds=None, check=True):
+        """targets: {side: dict(p=(3,), a=(3,) approach axis or None, x=(3,) jaw axis or None, off=(3,) tool offset in the
+        hand frame)}. free: indices of q that may move (default lift + the target sides' arms). Returns (q, info)."""
+        q0 = np.asarray(q0, float)
+        if free is None:
+            free = [0] + [i for s in targets for i in range(1 + 6 * SIDES.index(s), 7 + 6 * SIDES.index(s))]
+        free = np.array(sorted(set(free)))
+        lo, hi = (self.lo.copy(), self.hi.copy()) if bounds is None else bounds
+
+        def full(x):
+            q = q0.copy(); q[free] = x
+            return q
+
+        def res(x):
+            q = full(x)
+            self.fk(q)
+            r = []
+            for s, t in targets.items():
+                p, a, jx, R = self.hand_pose(s)
+                pt = p + R @ np.asarray(t.get("off", (0, 0, 0)))
+                r += list(pt - np.asarray(t["p"]))
+                if t.get("a") is not None:
+                    r += list(w_axis * (a - np.asarray(t["a"])))
+                if t.get("x") is not None:
+                    r += list(w_jaw * (jx - np.asarray(t["x"])))
+            r += list(w_reg * (x - q0[free]))
+            return np.array(r)
+
+        def errs(q):
+            self.fk(q)
+            e = []
+            for s, t in targets.items():
+                p, a, jx, R = self.hand_pose(s)
+                pt = p + R @ np.asarray(t.get("off", (0, 0, 0)))
+                ep = float(np.linalg.norm(pt - np.asarray(t["p"])))
+                ea = 0.0 if t.get("a") is None else math.degrees(math.acos(np.clip(a @ np.asarray(t["a"]), -1, 1)))
+                ex = 0.0 if t.get("x") is None else math.degrees(math.acos(np.clip(jx @ np.asarray(t["x"]), -1, 1)))
+                e.append((ep, ea, ex))
+            return e
+
+        starts = [np.clip(q0, lo, hi)]
+        if seeds:
+            starts += [np.where(np.isin(np.arange(13), free), s_, q0) for s_ in self.seeds(list(targets), down=True)]
+        best, best_info = None, dict(ok=False, why="no IK solution within tolerance")
+        for k, qs in enumerate(starts):
+            r = least_squares(res, qs[free], bounds=(lo[free], hi[free]), xtol=1e-8, ftol=1e-10, max_nfev=400)
+            q = full(r.x)
+            e = errs(q)
+            if not all(ep < tol[0] and ea < tol[1] and ex < tol[2] for ep, ea, ex in e):
+                if best is None and max(x[0] for x in e) < best_info.get("err", 9.0):
+                    best_info = dict(ok=False, why="no IK solution within tolerance (closest " + ", ".join(f"{ep * 1000:.0f} mm / {ea:.0f}°" for ep, ea, _ in e) + ")",
+                                     err=max(x[0] for x in e), q=q)
+                continue
+            col = self.collisions(q) if check else []
+            if col:
+                if best is None:
+                    best_info = dict(ok=False, why="collision: " + "; ".join(f"{c[0]} {c[1]}×{c[2]} {c[3] * 1000:.0f} mm" for c in col[:3]),
+                                     err=0.0, q=q, col=col)
+                continue
+            dist = float(np.linalg.norm(q - q0))
+            if best is None or dist < best_info["dist"]:
+                best, best_info = q, dict(ok=True, dist=dist, err=e)
+            if k == 0:
+                break                                        # the continuation from q0 is the preferred solution
+        return best, best_info
+
+    def line(self, targets_from, targets_to, q0, n=8, **kw):
+        """Waypoints along straight Cartesian lines for each side (continuation IK). Returns (list of q, info)."""
+        qs, q = [], np.asarray(q0, float)
+        for t in np.linspace(0, 1, n + 1)[1:]:
+            tg = {}
+            for s in targets_to:
+                a, b = targets_from[s], targets_to[s]
+                tg[s] = dict(b, p=np.asarray(a["p"]) + t * (np.asarray(b["p"]) - np.asarray(a["p"])))
+            qn, info = self.solve(tg, q, seeds=False, **kw)
+            if qn is None:
+                qn, info = self.solve(tg, q, seeds=True, **kw)
+                if qn is None:
+                    return qs, dict(info, at=float(t), ok=False)
+            q = qn
+            qs.append(q.copy())
+        return qs, dict(ok=True)
+
+
+def rest_q(lift=0.70, pose=None):
+    """Both arms parked at the twin's tuck (left mirrored), lift at `lift`."""
+    q = np.zeros(13); q[0] = lift
+    for k, j in enumerate(ARM):
+        v = (pose or twin.TUCK)[j]
+        q[1 + k] = v; q[7 + k] = v * MIRROR[j]
+    return q
+
+
+def to_world(base, p_robot):
+    """Robot-frame point → world, for a base pose (x, y, yaw)."""
+    c, s = math.cos(base[2]), math.sin(base[2])
+    p = np.asarray(p_robot, float)
+    return np.array([base[0] + c * p[0] - s * p[1], base[1] + s * p[0] + c * p[1], p[2]])
+
+
+def rot_world(base, v):
+    c, s = math.cos(base[2]), math.sin(base[2])
+    return np.array([c * v[0] - s * v[1], s * v[0] + c * v[1], v[2]])
+
+
+def to_robot(base, p_world):
+    c, s = math.cos(base[2]), math.sin(base[2])
+    dx, dy = p_world[0] - base[0], p_world[1] - base[1]
+    return np.array([c * dx + s * dy, -s * dx + c * dy, p_world[2]])
+
+
+# ------------------------------------------------------------------------------------------------ supervisor caps
+class Caps:
+    """The supervisor's rules a plan must respect (sw/safety.py, read-only): per-joint slew, people-near hand speed and
+    joint slew, workspace boxes (load mode, SW-T1), base speed / accel (SW-T1/T2/T6/T7/T8), torque bound (rated unless
+    allow_peak)."""
+
+    def __init__(self):
+        from sw import safety as S
+        self.S = S
+
+    def supervisor(self, payload=0.0, people="clear", area_clear=True, transit=False):
+        S = self.S
+        sv = S.Supervisor(power=False)
+        sv.set_payload(payload)
+        sv.set_area_clear(area_clear)
+        if people == "approach":
+            sv.set_person_approach(True)
+        elif people == "near":
+            sv.set_people_near(True)
+        if transit:
+            sv.release_casters("transit")
+        return sv
+
+    def base(self, payload=0.0, people="clear", area_clear=True, transit=False):
+        sv = self.supervisor(payload, people, area_clear, transit)
+        return sv.base_speed_limit(), sv.base_accel_limit(), sv.caster_state()["state"]
+
+    def joint_v(self, people="clear"):
+        return self.S.PN_JOINT_V if people == "near" else 1.5
+
+    def hand_v(self, payload, people):
+        if people != "near":
+            return math.inf
+        for kg, v in self.S.V_HAND_PN:
+            if payload <= kg + 1e-9:
+                return v
+        return self.S.V_HAND_PN[-1][1]
+
+    def workspace(self, payload, people="clear"):
+        """(lo, hi) hand box in the base frame (m), or None (no box beyond the joint limits)."""
+        S = self.S
+        box = None
+        if payload > S.LOAD_KG:
+            box = S.LOAD_WS
+        if people in ("approach", "near"):
+            pb = S.PERSON_WS
+            box = pb if box is None else (np.maximum(box[0], pb[0]), np.minimum(box[1], pb[1]))
+        return box
