@@ -126,7 +126,7 @@ Every joint between the shoulder and the hand, under the same cases (basket and 
 
 | Link (shoulder → hand) | Governing check | Case | Margin | |
 |---|---|---|---|---|
-| detach V-band (KX-V, D29 + W21 disc stack) | detach V-band: preload over life | service: basket / hug × 1.5 | 1.06× | ✅ (open: fit (recess): clamp vs the roll output (3-D, roll −15°) 1.33 mm, band vs the roll output (2-D section, −15°) 1.48 mm) |
+| detach V-band (KX-V, D29 + W21 disc stack) | detach V-band: preload over life | service: basket / hug × 1.5 | 1.06× | ✅ |
 | pitch hub ↔ pitch tube (C1 tie) | pitch hub ↔ tube | stall (pitch 63 / roll 103 / elbow 63 N·m) | 1.18× | ✅ |
 | roll output boss / rear mount / 61806 / stops (M1) | M1 output boss ↔ 7075 adapter (torque path) | stall | 1.03× | ✅ |
 | yaw flange ↔ yaw tube (C1 tie) | yaw flange ↔ tube | preload (assembly → life) | 1.61× | ✅ |
@@ -175,13 +175,13 @@ Model (vband()): rigid printed flanges on an elastic contact face, the band's lo
 
 **Fit of the drawn clamp** (roll.detach_clamp: band, hinge, T-bolt at r 57.5, disc stack, lever nut; clock 15°, the front, where the roll side is clear):
 - the roll link's ferrule boss and frame filled the band's lips (102 mm³): relieved r ≥ 39.6 to y 9.9 (roll_link_inline) → 1.1 mm; the hardware 3.5 mm; the pitch hub 0.07 mm (its own ferrule: the band clamps it, a mate). The static pitch spring ring's port shroud 2.17 mm (moving pair over pitch; W21a 1.17: shroud end face y1 10 → 9, shoulder.PORT_SHROUD) ✅
-- the roll output at full adduction: 1.33 mm (yaw_block at roll -15°; 2-D section 1.48 mm) at ROLL_Y 69 (W22a: 69 → 70 mm; at 69 the 2-D section was 0.48, W21a's 1.3 mm 3-D) ❌; at the −16.5° hard stop (over-travel past the −15° limit) 0.00 mm 3-D / 0.02 2-D (the bare ferrule had 0.97).
+- the roll output at full adduction: 2.30 mm (yaw_block at roll -15°; 2-D section 2.36 mm) at ROLL_Y 70 (W22a: 69 → 70 mm; at 69 the 2-D section was 1.48, W21a's 1.3 mm 3-D) ✅; at the −16.5° hard stop (over-travel past the −15° limit) 0.82 mm 3-D / 0.98 2-D (the bare ferrule had 0.97).
 - **the torso shell** (the clamp turns with pitch, −200 … 60° in 10° steps): W21a found the stock clamp's hinge, ears, T-bolt and stack (± 8 mm about the detach plane at r 47–66) and its one-wing lever nut (± 6 mm, out to r 98) 0.0 mm into the side wall, whose outer face stood 5 mm inboard of the plane. **`PIP_DETACH_FIT=recess`** (plane |y| 200, wall face |y| 189 where the clamp passes): hardware **3.00 mm** (worst at pitch -200°), band 7.51 mm ✅.
 
 | `PIP_DETACH_FIT` | What moves | Hardware ↔ torso (mm) | Band ↔ torso | Band ↔ port shroud | Clamp ↔ roll output (3-D / 2-D, −15°) | Gate (≥ 2 mm) |
 |---|---|---|---|---|---|---|
-| outboard | detach plane 6 mm out (shoulder.Y_FER, params shoulder_y + 6 mm): pitch hub spigot + 6 mm, stow and the twin follow | 3.00 | 7.51 | 2.17 | 1.33 / 1.48 | ❌ |
-| recess (default) | torso side wall dished 6 mm round the pitch axis out to r 100 (upper.DETACH_RECESS): the torso shell only | 3.00 | 7.51 | 2.17 | 1.33 / 1.48 | ❌ |
+| outboard | detach plane 6 mm out (shoulder.Y_FER, params shoulder_y + 6 mm): pitch hub spigot + 6 mm, stow and the twin follow | 3.00 | 7.51 | 2.17 | 2.30 / 2.36 | ✅ |
+| recess (default) | torso side wall dished 6 mm round the pitch axis out to r 100 (upper.DETACH_RECESS): the torso shell only | 3.00 | 7.51 | 2.17 | 2.30 / 2.36 | ✅ |
 
 Both pass the clamp's own gate; the rest of the comparison (stow, pinch, swept, spacing, R14, dexterity) is in RND_LOG (W22a). The default is the one with the least change: see params.DETACH_FIT.
 

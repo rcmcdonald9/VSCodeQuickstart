@@ -297,19 +297,19 @@
     "band_pitch_hub": 0.07,
     "band_spring_ring": 2.17,
     "roll_out": [
-     1.33,
+     2.3,
      "yaw_block",
      -15
     ],
     "roll_out_stop": [
-     0.0,
+     0.82,
      "yaw_block",
      -16.5
     ],
-    "sweep_2d": 1.48,
-    "sweep_2d_stop": 0.02,
-    "sweep_2d_w21a": 0.48,
-    "roll_y": 69.0,
+    "sweep_2d": 2.36,
+    "sweep_2d_stop": 0.98,
+    "sweep_2d_w21a": 1.48,
+    "roll_y": 70.0,
     "band_torso": 7.51,
     "hw_torso": 3.0,
     "hw_torso_at": -200,
@@ -326,19 +326,19 @@
     "band_pitch_hub": 0.07,
     "band_spring_ring": 2.17,
     "roll_out": [
-     1.33,
+     2.3,
      "yaw_block",
      -15
     ],
     "roll_out_stop": [
-     0.0,
+     0.82,
      "yaw_block",
      -16.5
     ],
-    "sweep_2d": 1.48,
-    "sweep_2d_stop": 0.02,
-    "sweep_2d_w21a": 0.48,
-    "roll_y": 69.0,
+    "sweep_2d": 2.36,
+    "sweep_2d_stop": 0.98,
+    "sweep_2d_w21a": 1.48,
+    "roll_y": 70.0,
     "band_torso": 7.51,
     "hw_torso": 3.0,
     "hw_torso_at": -200,
@@ -355,9 +355,7 @@
    "case": "service: basket / hug \u00d7 1.5",
    "what": "detach V-band: preload over life",
    "ok": true,
-   "open": [
-    "fit (recess): clamp vs the roll output (3-D, roll \u221215\u00b0) 1.33 mm, band vs the roll output (2-D section, \u221215\u00b0) 1.48 mm"
-   ],
+   "open": [],
    "src": "vband_rows"
   },
   {
