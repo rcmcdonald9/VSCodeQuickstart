@@ -404,30 +404,29 @@ def finray_fea(L, Dp, b=28.0, w=1.6, t_rib=1.2, ribs=5, R=15.0, z_load=0.5, F_ta
     def solve(delta):
         """Cylinder centre at (R − delta, zl): penetration gap g_i = |p_i − c| − R. Active nodes get u·n = −g0 (penalty)."""
         c = np.array([R - delta, zl])
-        active = set()
-        for _ in range(30):
+        kp = 1e3 * E_TPU * b
+        geo_ = {i: (np.array(nodes[i]) - c) for i in front_nodes}
+        active = {i for i in front_nodes if np.linalg.norm(geo_[i]) < R}
+        u = np.zeros(3 * n)
+        fi = {}
+        for _ in range(40):
             Kp = K.copy(); f = np.zeros(3 * n)
-            kp = 1e4 * E_TPU * b
             for i in active:
-                p = np.array(nodes[i]); d = p - c; g0 = np.linalg.norm(d) - R; nn = d / np.linalg.norm(d)
+                d = geo_[i]; g0 = np.linalg.norm(d) - R; nn = d / np.linalg.norm(d)
                 dof = [3 * i, 3 * i + 1]
                 Kp[np.ix_(dof, dof)] += kp * np.outer(nn, nn)
                 f[dof] += -kp * g0 * nn
             u = np.zeros(3 * n)
             u[free] = np.linalg.solve(Kp[np.ix_(free, free)], f[free])
-            new = set()
+            fi = {i: -kp * (np.dot(u[3 * i:3 * i + 2], geo_[i] / np.linalg.norm(geo_[i])) + np.linalg.norm(geo_[i]) - R) for i in active}
+            new = {i for i in active if fi[i] > 0}
             for i in front_nodes:
-                p = np.array(nodes[i]) + u[3 * i:3 * i + 2]
-                if np.linalg.norm(p - c) < R - 1e-4:
+                if i not in active and np.linalg.norm(np.array(nodes[i]) + u[3 * i:3 * i + 2] - c) < R - 1e-4:
                     new.add(i)
-            new |= {i for i in active if np.dot(u[3 * i:3 * i + 2] + np.array(nodes[i]) - c, np.array(nodes[i]) - c) < R * R}
             if new == active:
                 break
             active = new
-        F = 0.0
-        for i in active:
-            p = np.array(nodes[i]); d = p - c; g0 = np.linalg.norm(d) - R; nn = d / np.linalg.norm(d)
-            F += -kp * (np.dot(u[3 * i:3 * i + 2], nn) + g0)
+        F = sum(fi.get(i, 0.0) for i in active)
         zs = [nodes[i][1] for i in active]
         return F, (max(zs) - min(zs)) if zs else 0.0, u, len(active)
     lo, hi = 0.0, 0.2
@@ -438,8 +437,12 @@ def finray_fea(L, Dp, b=28.0, w=1.6, t_rib=1.2, ribs=5, R=15.0, z_load=0.5, F_ta
         (lo, hi) = (mid, hi) if solve(mid)[0] < F_target else (lo, mid)
     F, span, u, na = solve(hi)
     tip_i = min(front_nodes, key=lambda i: nodes[i][1])
-    return dict(L=L, Dp=Dp, R=R, F=round(F, 1), indent=round(hi, 2), k_face=round(F / hi, 1), contact_len=round(span, 1),
-                n_contact=na, tip_dx=round(float(u[3 * tip_i]), 2), wrap_deg=round(math.degrees(2 * math.asin(min(1, span / 2 / R))), 0))
+    li = min(front_nodes, key=lambda i: abs(nodes[i][1] - zl))
+    chord = 2 * math.sqrt(max(0.0, 2 * R * hi - hi * hi))             # what a rigid flat face would touch at the same indentation
+    return dict(L=L, Dp=Dp, R=R, F=round(float(F), 1), indent=round(hi, 2), k_face=round(float(F) / hi, 1),
+                face_defl=round(-float(u[3 * li]), 2), contact_len=round(span, 1), rigid_chord=round(chord, 1),
+                tip_curl=round(float(u[3 * tip_i]), 2), curl_ratio=round(float(u[3 * tip_i]) / max(1e-6, -float(u[3 * li])), 2),
+                valid=hi <= 0.15 * L)
 
 
 def finray_study():
@@ -447,7 +450,7 @@ def finray_study():
     for lab, L, Dp in (("current moving finger (19.6 × 18)", 19.6, 18.0), ("current fixed finger (37 × 18)", 37.0, 18.0),
                        ("UMI-class finger (80 × 25, ESTIMATE)", 80.0, 25.0), ("alt (b) finger (70 × 22)", 70.0, 22.0)):
         for R in (6.0, 15.0, 41.0):
-            r = finray_fea(L, Dp, R=R, F_target=20.0)
+            r = finray_fea(L, Dp, R=R, F_target=10.0)
             r["finger"] = lab
             rows.append(r)
     return rows
