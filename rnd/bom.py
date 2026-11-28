@@ -16,14 +16,33 @@ from .params import BASELINE, act
 
 TENSION_RING_SITES = ("elbow", "yaw")   # = rnd/parts/belt_stage.TENSION_RING_SITES (not imported: build123d is not needed for the BOM)
 # W22a: the W21a load-chain hardware (joints.md "Load chain"), unit prices
+# Owner rule "cost and scope discipline" (RND_PLAN §1): each line says the need it closes, cost, mass, the $0 alternatives
+# looked at, and whether it could wait for a bench test.
 WR_BRG = (10.0, "ESTIMATE: full-complement 6804 2RS, bike-pivot grade (Enduro MAX / generic full-complement 6804 listings ≈ $8–15 each); "
-                "confirm C0 on the datasheet (joints.py assumes ≈ 3.7 kN)")
-WR_SPINDLE = (10.0, "ESTIMATE: 6061-T6 turned Ø20 spindle with a Ø8 bore and 4 × M3 tapped (JLCCNC-class turning from $5 a part, as m1_kit SLEEVE)")
+                "confirm C0 on the datasheet (joints.py assumes ≈ 3.7 kN). NEED: joints.md wrist-roll bearings, FAULT row (stall couple 3.35 kN): "
+                "caged 61804 s0 0.69 ❌ → 1.10 (≥ 1.0); the SERVICE rows pass with the caged pair (s0 6.9). Cost +$36 a robot net (4 × $10 − 4 × $0.92), "
+                "mass +2 g a hand. $0 alternatives: keep the caged pair and accept brinelling at a shoulder-roll stall (a fault only), or a lower "
+                "roll stall current (sw); not taken: the fault criterion is the project's. Could wait: yes, for the M1 bench (wrist not on Step 1)")
+WR_SPINDLE = (10.0, "ESTIMATE: 6061-T6 turned Ø20 spindle with a Ø8 bore and 4 × M3 tapped (JLCCNC-class turning from $5 a part, as m1_kit SLEEVE). "
+                    "NEED: joints.md wrist-roll spindle, FAULT row: printed PETG 31 MPa vs 24 allowable ❌ → 3.1 / 31 MPa in 6061 (service passes in "
+                    "PETG). Cost $20 a robot, mass +7.4 g a hand. $0 alternatives: PETG-CF or a solid printed spindle (the Ø20 bearing bore caps the "
+                    "section; not enough), inserts in PETG for the gripper's M3 (pull-out). Could wait: yes, with the bearings (same fault case)")
 BONE_TIE_HW = (3.0 + 0.5 + 8.0, "ESTIMATE: 6 studs cut from M3 10.9 threaded rod ≈ $3, 6 M3 class 10 nuts ≈ $0.5; ring as m1_kit C45_RING ($8, "
-                                "turned C45+QT, 2 mm, holes drilled)")
-BONE_SLEEVE_TUBE = (10.0, "ESTIMATE: as m1_kit SLEEVE_TUBE (one 500 mm stick per size from EN 10305-1 stock listings + shipping share)")
+                                "turned C45+QT, 2 mm, holes drilled). NEED: the upper bone ↔ yaw flange joint was not drawn at all (no "
+                                "fastener: joints.md 'Before: not drawn'); every arm needs it, 1.31× (torque) / 1.65× (stall). Cost $23 a robot "
+                                "(2 arms) + the tube stick below, mass 40 g of hardware + 9 g of printed bosses an arm. $0 alternatives: "
+                                "screws from above (no access once the flange is on the tube), a tie through the 6 mm flange alone (≈ 14 µm "
+                                "stack vs ≈ 10 µm embedding: loses the preload). Margin only: the C45 ring ($16 a robot) could become 6 hardened "
+                                "washers if the nut-face row (2.06× on C45) is re-run for them: not checked. Could wait: no (the arm needs a joint)")
+BONE_SLEEVE_TUBE = (10.0, "ESTIMATE: as m1_kit SLEEVE_TUBE (one 500 mm stick per size from EN 10305-1 stock listings + shipping share). NEED: "
+                          "the bone tie's crush sleeves (without them the print is the clamped member and keeps ≈ 30 % preload, joints.md C1). "
+                          "$0 alternative: none (the stock tube is already the cheap route, turned ≈ +$84). Could wait: no (with the tie)")
 VBAND_STACK = (8 * 0.40 + 2.0 + 0.5, "ESTIMATE: DIN 2093 B 16 × 8.2 × 0.6 ≈ $0.40 each in 10 / 20-packs (Misumi / spring-stock class), "
-                                     "steel stop sleeve, turned ≈ $2, 5/16\"-18 nut $0.5; the lever nut is printed")
+                                     "steel stop sleeve, turned ≈ $2, 5/16\"-18 nut $0.5; the lever nut is printed. NEED: joints.md detach V-band, "
+                                     "SERVICE row: the wing nut on printed ferrules keeps ≈ 0 kN after embedding + creep vs 2.12 kN for no face "
+                                     "gap ❌ → 1.39 vs 1.30 kN (1.07×). Cost $11 a robot, mass 7 g a clamp. $0 alternatives: the Dixon squeeze "
+                                     "clamp (same stiff band, same loss), re-tightening in service (not a design). Could wait: partly: coupon C21 "
+                                     "tests the bare clamp too, so the stack could be bought with the C21 coupon and kept only if C21 confirms the loss")
 
 DOCS = Path(__file__).resolve().parent.parent / "docs" / "rnd"
 
