@@ -549,12 +549,11 @@
           ]
         },
         {
-          "caption": "Push the one-piece yaw shaft, with its 40-tooth pulley and spring hub, up into the top plate, then fit the yaw encoder board on top.",
+          "caption": "Push the one-piece yaw shaft, with its 40-tooth pulley and spring hub, up into the top plate.",
           "moves": [
-            {"parts": ["{s}_roll_yaw_shaft", "{s}_roll_yaw_spring_ring"], "from": [0, 0, -1], "dist": 180, "t": [0, 0.6], "frame": "pitch", "rdelay": 0.04},
-            {"parts": ["{s}_roll_yaw_enc_pcb"], "from": [0, 0, 1], "dist": 80, "t": [0.6, 0.94], "frame": "pitch", "rdelay": 0.04}
+            {"parts": ["{s}_roll_yaw_shaft", "{s}_roll_yaw_spring_ring"], "from": [0, 0, -1], "dist": 180, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.04}
           ],
-          "dur": 2.4
+          "dur": 2.2
         },
         {
           "caption": "Bolt the bottom plate on underneath, then fit the yaw flange last, with the steel pin that stops the yaw at plus or minus 155 degrees.",
@@ -578,13 +577,14 @@
           "dur": 3.0
         },
         {
-          "caption": "Bond the carbon-fibre tube into the upper bone with structural epoxy and let it cure overnight. Raise the upper bone onto the yaw flange and tie it with 6 M3 × 45 screws in crush sleeves from the top of the tube.",
+          "caption": "Bond the carbon-fibre tube into the upper bone with structural epoxy and let it cure overnight. Raise the upper bone onto the yaw flange and tie it with 6 M3 × 45 screws in crush sleeves from the top of the tube, then fit the yaw encoder board over the tube end.",
           "fasteners": ["Structural epoxy", "Yaw flange tie: 6 × M3 × 45 (crush sleeves not drawn)"],
           "moves": [
             {"parts": ["{s}_arm_upper_bone", "{s}_arm_cf_neck"], "from": [0, 0, -1], "dist": 260, "t": [0, 0.55], "frame": "pitch", "rdelay": 0.04},
-            {"parts": ["{s}_fx_yaw_tie_*"], "from": "axis", "dist": 20, "t": [0.58, 0.86], "stagger": 0.04, "spin": 720, "rdelay": 0.04}
+            {"parts": ["{s}_fx_yaw_tie_*"], "from": "axis", "dist": 20, "t": [0.5, 0.74], "stagger": 0.03, "spin": 720, "rdelay": 0.04},
+            {"parts": ["{s}_roll_yaw_enc_pcb"], "from": [0, 0, 1], "dist": 80, "t": [0.76, 0.94], "frame": "pitch", "rdelay": 0.04}
           ],
-          "dur": 3.0
+          "dur": 3.2
         },
         {
           "caption": "Slide the finished stage onto the roll motor's output and close the clevis behind the motor. The clevis takes 8 M5 screws in crush sleeves.",
@@ -627,11 +627,10 @@
       ],
       "subs": [
         {
-          "caption": "Fit the roll clock spring, a wound ribbon cassette that carries the cables across the joint: its hub on the clevis arm, then the static ring on the link's bar, then the roll encoder board on the ring.",
+          "caption": "Fit the roll clock spring, a wound ribbon cassette that carries the cables across the joint: its hub on the clevis arm, then the static ring, with the roll encoder board on its bridge, onto the link's bar.",
           "moves": [
             {"parts": ["{s}_roll_roll_spring_hub"], "from": [1, 0, 0], "dist": 160, "t": [0, 0.4], "frame": "pitch", "rdelay": 0.04},
-            {"parts": ["{s}_roll_roll_spring_ring"], "from": [0, 1, -1], "dist": 140, "t": [0.35, 0.7], "frame": "pitch", "exact": true, "rdelay": 0.04},
-            {"parts": ["{s}_roll_roll_enc_pcb"], "from": [0, 1, -1], "dist": 100, "t": [0.7, 0.94], "frame": "pitch", "exact": true, "rdelay": 0.04}
+            {"parts": ["{s}_roll_roll_spring_ring", "{s}_roll_roll_enc_pcb"], "from": [0, 1, -1], "dist": 140, "t": [0.48, 0.94], "frame": "pitch", "exact": true, "rdelay": 0.04}
           ],
           "dur": 2.8
         },
@@ -827,11 +826,11 @@
       "parts": ["mast_cap", "pan_sleeve", "yoke", "tilt_sleeve", "tilt_bearing", "head_*", "visor", "eye_*"],
       "subs": [
         {
-          "caption": "Fit the mast cap over the top bracket, then the pan motor sleeve on top.",
+          "caption": "Fit the mast cap round the top bracket from below, then the pan motor sleeve on top.",
           "fasteners": ["Head screws (not drawn: no position in the CAD yet)"],
           "moves": [
-            {"parts": ["mast_cap"], "from": [0, 0, 1], "dist": 200, "t": [0, 0.55]},
-            {"parts": ["pan_sleeve"], "from": [0, 0, 1], "dist": 200, "t": [0.45, 1]}
+            {"parts": ["mast_cap"], "from": [0, 0, -1], "dist": 40, "t": [0, 0.5], "exact": true},
+            {"parts": ["pan_sleeve"], "from": [0, 0, 1], "dist": 200, "t": [0.5, 1]}
           ],
           "dur": 2.4
         },
@@ -1069,6 +1068,18 @@
     }
   ],
   "findings": [
+    {
+      "moving": "mast_cap",
+      "other": "belt_idler",
+      "max_mm": 2.5,
+      "why": "covers.mast_cap is a closed sleeve round the head bracket and the belt idler (top plate, open below only round the mast and the belt duct): from above its top plate hits the bracket, idler and handle; from below its duct opening catches the idler by ≈ 1.7 mm. As drawn it can't go on once the idler is fitted; it needs a split or a slot (the guide brings it up the last 40 mm from below)."
+    },
+    {
+      "moving": "*_arm_e_cassette",
+      "other": "*_arm_upper_bone",
+      "max_mm": 2.0,
+      "why": "the elbow cassette goes in from below (BUILD_v4 step 6), but its outboard plate (y 301–312 on the left arm) catches the upper bone's bottom opening by ≈ 1–1.8 mm while it is 85–95 mm below its seat; no 2 mm sideways shift clears it. The opening needs ≈ 2 mm more room on that side (the upper bone mesh is also not watertight in the export: depths near it are approximate)."
+    },
     {
       "moving": "*_roll_roll_gim_housing",
       "other": "*_roll_roll_link",
