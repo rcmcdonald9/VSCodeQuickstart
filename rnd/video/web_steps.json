@@ -146,7 +146,7 @@
           "caption": "Slide a liner into each wheel well from outside, over the wheel shaft.",
           "moves": [
             {"parts": ["liner_*"], "from": "radial", "dist": 200, "t": [0, 0.62], "per": "^(liner_w\\d+)", "stagger": 0.06},
-            {"parts": ["liner_*"], "from": [0, 0, 1], "dist": 2.6, "t": [0.62, 0.76], "per": "^(liner_w\\d+)", "stagger": 0.06, "exact": true}
+            {"parts": ["liner_*"], "from": [0, 0, 1], "dist": 2.8, "t": [0.62, 0.76], "per": "^(liner_w\\d+)", "stagger": 0.06, "exact": true}
           ],
           "dur": 2.4
         },
@@ -501,8 +501,7 @@
           "moves": [
             {"parts": ["{s}_roll_cover_roll_front"], "from": [1, 0, 0], "dist": 100, "t": [0, 0.25], "frame": "pitch", "rdelay": 0.04},
             {"parts": ["{s}_fx_roll_dowel_*"], "from": "axis", "dist": 15, "t": [0.25, 0.42], "stagger": 0.04, "rdelay": 0.04},
-            {"parts": ["{s}_roll_roll_outflange"], "from": [0, 0, 1], "dist": 120, "t": [0.42, 0.74], "frame": "pitch", "exact": true, "rdelay": 0.04},
-            {"parts": ["{s}_roll_roll_outflange"], "from": [1, 0, 0], "dist": 12, "t": [0.74, 0.94], "frame": "pitch", "exact": true, "rdelay": 0.04}
+            {"parts": ["{s}_roll_roll_outflange"], "from": [1, 0, 0], "dist": 100, "t": [0.45, 0.94], "frame": "pitch", "exact": true, "rdelay": 0.04}
           ],
           "dur": 2.6
         }
@@ -512,9 +511,9 @@
     {
       "title": "Yaw stage and upper arm",
       "body": [
-        "The yaw stage and the upper arm are built on the bench: the clevis and yaw block (one printed piece), the one-piece yaw shaft, the bottom plate and the yaw flange, then the motor cartridge.",
+        "The yaw stage and the upper arm are built on the bench: the clevis and yaw block (one printed piece), the one-piece yaw shaft, the band, the bottom plate and the yaw flange.",
         "The carbon-fibre tube is bonded into the upper bone and tied to the yaw flange from the top of the tube, which is only reachable before the stage goes on the robot.",
-        "The finished stage comes up from below onto the roll motor's output and bolts to it. A steel pin stops the yaw at plus or minus 155 degrees."
+        "The stage comes up from below onto the roll motor's output and bolts to it; then the yaw motor cartridge drops in from above and the hood goes over it. A steel pin stops the yaw at plus or minus 155 degrees."
       ],
       "fasteners": [
         "Clevis: 8 × M5 in crush sleeves",
@@ -525,7 +524,7 @@
         "Belt: 315 mm closed belt, 20 : 40 teeth",
         "Structural epoxy"
       ],
-      "note": "In today's CAD the yaw flange's hex spigot overlaps the yaw shaft (its socket isn't cut), so the flange can't be shown going on cleanly. Four of the yaw ear screws can only be reached with a ball-end driver.",
+      "note": "In today's CAD the yaw flange's hex spigot overlaps the yaw shaft (its socket isn't cut), so the flange can't be shown going on cleanly. The guide fits the yaw motor cartridge and hood after the stage is mounted, because the rear arm has to pass where the cartridge sits; even so the hood and skirt brush the rear arm by up to ≈ 3.5 mm. Four of the yaw ear screws can only be reached with a ball-end driver.",
       "src": [
         "docs/BUILD_v4.md, steps 5, 6 and 7b",
         "docs/rnd/assembly_seq.md (yaw shaft order, yaw tie on the bench, tool access)",
@@ -573,7 +572,28 @@
           "dur": 3.0
         },
         {
-          "caption": "Drop the yaw motor cartridge in along its axis, with its tension ring on the centring lip, and bolt it through its 4 ears into side-fed nuts. Its rear cap and drive pinion are fitted first.",
+          "caption": "Bond the carbon-fibre tube into the upper bone with structural epoxy and let it cure overnight. Raise the upper bone onto the yaw flange and tie it with 6 M3 × 45 screws in crush sleeves from the top of the tube, then fit the yaw encoder board over the tube end.",
+          "fasteners": ["Structural epoxy", "Yaw flange tie: 6 × M3 × 45 (crush sleeves not drawn)"],
+          "moves": [
+            {"parts": ["{s}_arm_upper_bone", "{s}_arm_cf_neck"], "from": [0, 0, -1], "dist": 150, "t": [0, 0.55], "frame": "pitch", "rdelay": 0.04},
+            {"parts": ["{s}_fx_yaw_tie_*"], "from": "axis", "dist": 20, "t": [0.5, 0.74], "stagger": 0.03, "spin": 720, "rdelay": 0.04},
+            {"parts": ["{s}_roll_yaw_enc_pcb"], "from": [0, 0, 1], "dist": 80, "t": [0.76, 0.94], "frame": "pitch", "rdelay": 0.04}
+          ],
+          "dur": 3.2
+        },
+        {
+          "caption": "Fit the rear arm on the roll stub from behind, then bring the stage up from below onto the roll motor's output, so the clevis arm slides up the output flange's face. Bolt the clevis with 8 M5 screws in crush sleeves.",
+          "fasteners": ["Clevis: 8 × M5 in crush sleeves (length not stated; drawn 20 mm)"],
+          "moves": [
+            {"parts": ["{s}_roll_roll_arm_rear"], "from": [-1, 0, 0], "dist": 140, "t": [0, 0.2], "frame": "pitch", "rdelay": 0.03},
+            {"parts": ["{s}_roll_yaw_block", "{s}_roll_yaw_shaft", "{s}_roll_yaw_spring_ring", "{s}_roll_yaw_enc_pcb", "{s}_roll_yaw_plate_bot", "{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin", "{s}_arm_upper_bone", "{s}_arm_cf_neck", "{s}_fx_yaw_tie_*", "{s}_roll_yaw_band"], "from": [1, 0, 0], "dist": 220, "t": [0.2, 0.5], "frame": "pitch", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_roll_yaw_block", "{s}_roll_yaw_shaft", "{s}_roll_yaw_spring_ring", "{s}_roll_yaw_enc_pcb", "{s}_roll_yaw_plate_bot", "{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin", "{s}_arm_upper_bone", "{s}_arm_cf_neck", "{s}_fx_yaw_tie_*", "{s}_roll_yaw_band"], "from": [0, 0, -1], "dist": 200, "t": [0.5, 0.82], "frame": "pitch", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_fx_roll_clevis_*"], "from": "axis", "dist": 14, "t": [0.84, 0.96], "stagger": 0.004, "spin": 720, "rdelay": 0.0}
+          ],
+          "dur": 3.8
+        },
+        {
+          "caption": "Drop the yaw motor cartridge in along its axis, with its tension ring on the centring lip, and bolt it through its 4 ears into side-fed nuts. Its rear cap and drive pinion are fitted on the bench first.",
           "fasteners": [
             "Fitted on the bench: 2 × M3 heat-set inserts, rear cap with 2 × M3 × 10 and 3 × M3 × 8",
             "Drive pinion: 8 × M3 × 6 with threadlocker (bench)",
@@ -586,31 +606,10 @@
           "dur": 3.0
         },
         {
-          "caption": "Bond the carbon-fibre tube into the upper bone with structural epoxy and let it cure overnight. Raise the upper bone onto the yaw flange and tie it with 6 M3 × 45 screws in crush sleeves from the top of the tube, then fit the yaw encoder board over the tube end.",
-          "fasteners": ["Structural epoxy", "Yaw flange tie: 6 × M3 × 45 (crush sleeves not drawn)"],
-          "moves": [
-            {"parts": ["{s}_arm_upper_bone", "{s}_arm_cf_neck"], "from": [0, 0, -1], "dist": 150, "t": [0, 0.55], "frame": "pitch", "rdelay": 0.04},
-            {"parts": ["{s}_fx_yaw_tie_*"], "from": "axis", "dist": 20, "t": [0.5, 0.74], "stagger": 0.03, "spin": 720, "rdelay": 0.04},
-            {"parts": ["{s}_roll_yaw_enc_pcb"], "from": [0, 0, 1], "dist": 80, "t": [0.76, 0.94], "frame": "pitch", "rdelay": 0.04}
-          ],
-          "dur": 3.2
-        },
-        {
           "caption": "Fit the yaw hood with its soft TPU skirt over the yaw stage.",
           "moves": [
             {"parts": ["{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt"], "from": [0, 0, 1], "dist": 140, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.04}
           ]
-        },
-        {
-          "caption": "Fit the rear arm on the roll stub from behind, then bring the finished stage up from below onto the roll motor's output, so the clevis arm slides up the output flange's face. Bolt the clevis with 8 M5 screws in crush sleeves.",
-          "fasteners": ["Clevis: 8 × M5 in crush sleeves (length not stated; drawn 20 mm)"],
-          "moves": [
-            {"parts": ["{s}_roll_roll_arm_rear"], "from": [-1, 0, 0], "dist": 140, "t": [0, 0.2], "frame": "pitch", "rdelay": 0.03},
-            {"parts": ["{s}_roll_yaw_block", "{s}_roll_yaw_shaft", "{s}_roll_yaw_spring_ring", "{s}_roll_yaw_enc_pcb", "{s}_roll_yaw_plate_bot", "{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin", "{s}_fx_yaw_ear_*", "{s}_arm_upper_bone", "{s}_arm_cf_neck", "{s}_fx_yaw_tie_*", "{s}_roll_yaw_band", "{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt", "{s}_roll_yaw_can", "{s}_roll_yaw_can_cap", "{s}_roll_yaw_motor", "{s}_roll_yaw_kx_hub_v2", "{s}_roll_yaw_shaft_12", "{s}_roll_yaw_brg_B_6001", "{s}_roll_yaw_brg_B_bushing", "{s}_roll_yaw_al_pulley", "{s}_roll_yaw_tension_ring", "{s}_fx_yaw_cap_*", "{s}_fx_yaw_insert_*", "{s}_fx_yaw_stub_*"], "from": [1, 0, 0], "dist": 220, "t": [0.2, 0.5], "frame": "pitch", "exact": true, "rdelay": 0.03},
-            {"parts": ["{s}_roll_yaw_block", "{s}_roll_yaw_shaft", "{s}_roll_yaw_spring_ring", "{s}_roll_yaw_enc_pcb", "{s}_roll_yaw_plate_bot", "{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin", "{s}_fx_yaw_ear_*", "{s}_arm_upper_bone", "{s}_arm_cf_neck", "{s}_fx_yaw_tie_*", "{s}_roll_yaw_band", "{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt", "{s}_roll_yaw_can", "{s}_roll_yaw_can_cap", "{s}_roll_yaw_motor", "{s}_roll_yaw_kx_hub_v2", "{s}_roll_yaw_shaft_12", "{s}_roll_yaw_brg_B_6001", "{s}_roll_yaw_brg_B_bushing", "{s}_roll_yaw_al_pulley", "{s}_roll_yaw_tension_ring", "{s}_fx_yaw_cap_*", "{s}_fx_yaw_insert_*", "{s}_fx_yaw_stub_*"], "from": [0, 0, -1], "dist": 200, "t": [0.5, 0.82], "frame": "pitch", "exact": true, "rdelay": 0.03},
-            {"parts": ["{s}_fx_roll_clevis_*"], "from": "axis", "dist": 14, "t": [0.84, 0.96], "stagger": 0.004, "spin": 720, "rdelay": 0.0}
-          ],
-          "dur": 3.8
         }
       ],
       "view": {"az": 60, "el": 14}
@@ -1069,6 +1068,42 @@
     }
   ],
   "findings": [
+    {
+      "moving": "*_roll_cover_yaw_tpu_skirt",
+      "other": "*_roll_ferrule_m",
+      "max_mm": 2.0,
+      "why": "as for the TPU skirt and the yaw can: the soft skirt flexes ≈ 1 mm past the arm ferrule on its way down."
+    },
+    {
+      "moving": "*_roll_cover_yaw*",
+      "other": "*_roll_roll_arm_rear",
+      "max_mm": 3.5,
+      "why": "the yaw hood and its skirt come down over the yaw stage once it is on the roll output, and in the CAD they brush the rear arm by ≈ 2–3 mm on the way down from any direction (the hood wraps the stage just inside the rear arm's envelope). Before mounting, the rear arm can't pass the hood at all. A 3 mm relief in the hood's rear edge would clear it."
+    },
+    {
+      "moving": "*_roll_yaw_plate_bot",
+      "other": "*_roll_yaw_band",
+      "max_mm": 0.5,
+      "why": "the bottom plate and the band share a face with ≈ 0.2–0.4 mm of overlap in the CAD; any approach direction shows the same ≈ 0.36 mm, so it is a modelled line-on-line fit, not a path problem."
+    },
+    {
+      "moving": "*_roll_cover_roll_front",
+      "other": "*_roll_roll_link",
+      "max_mm": 6.5,
+      "why": "same root cause as the roll motor: the static front collar sits on the motor's face inside the link's front, and the link front (stop-block / collar region) leaves no straight axial path for it (≈ 6 mm from +X)."
+    },
+    {
+      "moving": "*_roll_roll_outflange",
+      "other": "*_roll_roll_link",
+      "max_mm": 1.0,
+      "why": "as above: the output adapter passes the link's front with ≈ 1 mm to spare on one side and ≈ 0.5 mm of overlap on the other."
+    },
+    {
+      "moving": "*_roll_roll_outflange",
+      "other": "*_roll_cover_roll_front",
+      "max_mm": 3.5,
+      "why": "the output adapter's dowel ring passes through the static front collar's bore, which in the CAD is ≈ 3 mm tighter than the adapter's rim. The collar's bore, or the adapter's rim, needs a clearance cut."
+    },
     {
       "moving": "*_roll_cover_yaw_tpu_skirt",
       "other": "*_roll_yaw_can",
