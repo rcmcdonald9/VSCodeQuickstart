@@ -1510,3 +1510,7 @@ One long push instead of half-hour runs. In order:
 
 ### 2026-11-28 D32: base OFF-delay timer = board timers
 - Owner: "definitely the timers for now". `PIP_BASE_TIMER=board` (two independent board-level timers cross-checked at power-up, ≈ $8, ±20 %, set 2.25 s); the certified Omron G9SA (+$593, 13-week lead) stays switchable. The BOM, M1 kit and readiness text no longer say "pending". Robot total unchanged at $6,543 (board option). D31 skirt-default checks: rnd.bom, basket, test_params and run_all pass; the full pinch run with the skirt default comes with W21b.
+
+### 2026-11-28 Web build guide round 3: interference-checked, fasteners, wiring
+- Guide (rnd/video/web_steps_build.py → web_steps.json, 17 steps / 75 sub-steps) re-exported from today's CAD; every animated path swept by rnd/video/web_assembly_check.py: **0 interferences**, 31 contacts no motion avoids reported as design findings (docs/video/assembly_check.md: belly-pan lip, roll link blocks the roll motor / front collar / adapter, yaw flange spigot vs shaft, elbow cassette catch, closed mast cap and lift cover, soft TPU skirt).
+- 243 fasteners drawn at CAD/data positions and driven in with a turn (missing positions stated per sub-step); two wiring steps with simplified, labelled cable routes and documented connectors.
