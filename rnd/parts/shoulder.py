@@ -46,7 +46,9 @@ W_IN = Y_F - (_V3["jA"][1] + _V3["jA"][0]) / 2 - 0.5               # 6 mm wall, 
 W_OUT = Y_F - (_V3["jB"][1] + _V3["jB"][0]) / 2 + 0.5              # 6 mm wall, bearing B flush on the pulley side (−20.3 … −14.3)
 Y_BELT = Y_F - _V3["belt_c"]                                       # belt plane
 Y_DISC = -3.0              # pitch hub shoulder plane (the loop-39 balancer disc; the balancer moved inboard 2026-11-27)
-Y_FER = 2.0                # ferrule spigot start; the detach plane (flat face) is at Y_FER + 18 = 20
+from ..params import DETACH_FITS as _DF, DETACH_FIT as _DFIT
+DETACH_DY = _DF[_DFIT]["plane_dy"] * 1000   # W22a PIP_DETACH_FIT=outboard: the pitch hub's spigot 6 mm longer, the detach plane 6 mm further out
+Y_FER = 2.0 + DETACH_DY    # ferrule spigot start; the detach plane (flat face) is at Y_FER + 18 = 20 (outboard: 26)
 FERRULE = dict(od=91.0, t=8.0, taper_deg=20.0, dowel_r=30.0)
 # D19 (2026-11-27): the 60T is printed in one piece with the pitch tube again. The tube's outboard end (double-D) carries
 # the separate pitch hub (balancer disc + lever + pin B + female ferrule), and

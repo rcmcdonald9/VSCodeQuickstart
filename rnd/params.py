@@ -140,6 +140,15 @@ assert CASTER_RELEASE in CASTER_RELEASES, f"PIP_CASTER_RELEASE must be one of {l
 # rnd/bom.py detach_recheck) = a generic 304 3" single-hinge wing-nut clamp (m1_kit DETACH_CLAMPS).
 DETACH_CLAMP = os.environ.get("PIP_DETACH_CLAMP", "wingnut")
 assert DETACH_CLAMP in ("dixon", "wingnut"), "PIP_DETACH_CLAMP must be dixon | wingnut"
+# W22a: fit of the drawn stock V-band clamp (rnd/parts/roll.py detach_clamp) against the torso side wall. The clamp's
+# hinge, ears, T-bolt, disc stack and lever nut stand ± 8 mm about the detach plane and sweep the whole circle round the
+# pitch axis out to r 98 (the lever nut); the side wall's outer face was 5 mm inboard of the plane (0.0 mm, W21a).
+# "outboard" = the detach plane 6 mm further out (shoulder.Y_FER + 6, shoulder_y + 6 mm; the torso and the pitch bracket
+# stay where they are); "recess" = the torso side wall dished 6 mm round the pitch axis over the clamp's sweep
+# (upper.DETACH_RECESS). rnd/joints.py detach_fit() checks both: docs/rnd/joints.md.
+DETACH_FIT = os.environ.get("PIP_DETACH_FIT", "outboard")
+DETACH_FITS = {"outboard": dict(plane_dy=0.006), "recess": dict(plane_dy=0.0)}
+assert DETACH_FIT in DETACH_FITS, "PIP_DETACH_FIT must be outboard | recess"
 
 
 @dataclass
@@ -147,7 +156,7 @@ class Arm:
     l_upper: float = 0.30          # shoulder pitch axis -> elbow axis (reach sweep: 0.25 -> 0.30)
     l_fore: float = 0.28           # elbow -> wrist pitch axis (reach sweep: 0.23 -> 0.28)
     l_hand: float = 0.156          # wrist pitch -> grasp point (loop 10 hand CAD: wrist roll + KX44 + gripper servo stack; was 0.13; loop 40 D16 wrist-roll spindle: +6 mm)
-    shoulder_y: float = 0.20       # |y| of shoulder pitch axis from robot centre line
+    shoulder_y: float = 0.20 + DETACH_FITS[DETACH_FIT]["plane_dy"]   # |y| of the detach plane (the pitch body origin, robot.build) from the robot centre line; W22a "outboard": + 6 mm (the pitch bracket stays at |y| 180)
     shoulder_x: float = 0.06       # x of shoulder axis relative to spine
     roll_drive: str = ROLL_DRIVE   # "belt" | "inline" (ROLL_DRIVES above; D24)
     roll_guard: str = ROLL_GUARD   # "none" | "latch" (R17 power-off roll latch, rnd/power_off.py O2; inline roll only)

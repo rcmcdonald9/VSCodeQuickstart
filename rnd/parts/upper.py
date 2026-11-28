@@ -227,13 +227,26 @@ TORSO_Z = (-75.0, 105.0)       # torso shell bottom / top relative to the lift h
 import os as _os
 TORSO_RECESS_ON = _os.environ.get("PIP_TORSO_RECESS", "0") == "1"
 TORSO_RECESS = dict(depth=22.7, r_floor=130.0, wall=2.0)
+# W22a, PIP_DETACH_FIT=recess (params.DETACH_FIT): the same revolved recess, shallow, for the stock V-band clamp's hardware
+# (rnd/parts/roll.py detach_clamp: hinge, ears, T-bolt, disc stack ± 8 mm about the detach plane at r 47–66, the one-wing
+# lever nut ± 6 mm out to r 98). The detach plane is 5 mm outboard of the side wall, so the floor 6 mm in gives the stack
+# 3.0 mm and the lever nut 5 mm (≥ 2 over the pitch range, rnd/joints.py detach_fit); r_floor 100 keeps the nut's tip
+# 4.9 mm off the 45° cone. The cut only removes wall that stands outboard of the floor, so the front corner (r 70 about
+# the pitch axis' x) and the top / bottom edge radii are left as they are: it dishes the flat side panel behind the axis.
+from ..params import DETACH_FIT as _DETACH_FIT
+DETACH_RECESS = dict(depth=6.0, r_floor=100.0, wall=2.0)
+DETACH_RECESS_ON = _DETACH_FIT == "recess" and not TORSO_RECESS_ON
+
+
+def _recess_dims():
+    return TORSO_RECESS if TORSO_RECESS_ON else DETACH_RECESS
 
 
 def _torso_recess_cut(lift_mm, s, grow=0.0):
     """Revolved recess region about the s-side pitch axis (robot frame): floor at |y| = 195 − depth − grow out to
     r_floor + grow, then a 45° cone to the side wall's plane."""
     from build123d import Cone
-    d, rf = TORSO_RECESS["depth"], TORSO_RECESS["r_floor"]
+    d, rf = _recess_dims()["depth"], _recess_dims()["r_floor"]
     yf = 195.0 - d - grow                                                        # floor (|y|)
     h = 30.0                                                                     # past the side wall
     r_top = rf + grow + (195.0 + h - yf)                                         # 45° cone: radius grows 1:1 with |y|
@@ -249,8 +262,8 @@ def torso(lift_mm: float):
     # lift v2: bottom at lift − 75 (was − 105; the pitch brackets reach − 65): ≥ 120 mm under the torso at lift_min
     # (D23 (3)) and room for the lift stage behind the mast coupling
     zc = lift_mm + TORSO_Z[0] + (TORSO_Z[1] - TORSO_Z[0]) / 2
-    if TORSO_RECESS_ON:
-        t = TORSO_RECESS["wall"]
+    if TORSO_RECESS_ON or DETACH_RECESS_ON:
+        t = _recess_dims()["wall"]
         outer = Pos(x0, 0, zc) * soft_box(230, 390, TORSO_Z[1] - TORSO_Z[0], 70, 30)
         inner = Pos(x0, 0, zc) * soft_box(230 - 2 * t, 390 - 2 * t, TORSO_Z[1] - TORSO_Z[0] - 2 * t, 70 - t, 30 - t)
         for s in (1, -1):
@@ -262,7 +275,7 @@ def torso(lift_mm: float):
     shell -= Pos(x0, 0, lift_mm) * Box(400, 1.0, 400)                                 # split line
     shell -= Pos(MAST_X, 0, lift_mm) * Box(W + 30, W + 30, 400)                       # mast + carriage passage
     for s in (1, -1):                                                                  # shoulder ports (pitch shaft + V-band)
-        shell -= Pos(D.arm.shoulder_x * 1000, s * 195, lift_mm) * Rot(90, 0, 0) * Cylinder(50, 2 * (TORSO_RECESS["depth"] + TORSO_RECESS["wall"] + 10) if TORSO_RECESS_ON else 40)
+        shell -= Pos(D.arm.shoulder_x * 1000, s * 195, lift_mm) * Rot(90, 0, 0) * Cylinder(50, 2 * (_recess_dims()["depth"] + _recess_dims()["wall"] + 10) if TORSO_RECESS_ON or DETACH_RECESS_ON else 40)
     # electronics in front of the pitch cartridges (they reach into the torso at x −53 … 33)
     tray = Pos(75, 0, lift_mm - 40) * Box(60, 150, 6)
     pi = Pos(75, -20, lift_mm - 25.5) * Box(56, 85, 22)

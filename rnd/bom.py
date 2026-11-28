@@ -15,6 +15,15 @@ from .budget import actuator_cost
 from .params import BASELINE, act
 
 TENSION_RING_SITES = ("elbow", "yaw")   # = rnd/parts/belt_stage.TENSION_RING_SITES (not imported: build123d is not needed for the BOM)
+# W22a: the W21a load-chain hardware (joints.md "Load chain"), unit prices
+WR_BRG = (10.0, "ESTIMATE: full-complement 6804 2RS, bike-pivot grade (Enduro MAX / generic full-complement 6804 listings ≈ $8–15 each); "
+                "confirm C0 on the datasheet (joints.py assumes ≈ 3.7 kN)")
+WR_SPINDLE = (10.0, "ESTIMATE: 6061-T6 turned Ø20 spindle with a Ø8 bore and 4 × M3 tapped (JLCCNC-class turning from $5 a part, as m1_kit SLEEVE)")
+BONE_TIE_HW = (3.0 + 0.5 + 8.0, "ESTIMATE: 6 studs cut from M3 10.9 threaded rod ≈ $3, 6 M3 class 10 nuts ≈ $0.5; ring as m1_kit C45_RING ($8, "
+                                "turned C45+QT, 2 mm, holes drilled)")
+BONE_SLEEVE_TUBE = (10.0, "ESTIMATE: as m1_kit SLEEVE_TUBE (one 500 mm stick per size from EN 10305-1 stock listings + shipping share)")
+VBAND_STACK = (8 * 0.40 + 2.0 + 0.5, "ESTIMATE: DIN 2093 B 16 × 8.2 × 0.6 ≈ $0.40 each in 10 / 20-packs (Misumi / spring-stock class), "
+                                     "steel stop sleeve, turned ≈ $2, 5/16\"-18 nut $0.5; the lever nut is printed")
 
 DOCS = Path(__file__).resolve().parent.parent / "docs" / "rnd"
 
@@ -105,7 +114,19 @@ def items(d=BASELINE, timer=None):
     A("Drive & structure", f"D23 consumer covers: TPU 95A gaiters/bumper skins (1 kg, incl. the D31 shoulder wedge skirts ≈ 62 g, each held by 12 integral TPU push-in pins through Ø3.2 holes in the PETG hood, no extra parts) + fasteners; the rigid PETG covers ({COVERS_KG} kg, covers.printed()) are in the PETG bundles below", 1, 30.0,
       "ESTIMATE (TPU 95A ≈ $20–25 / kg)")
     A("Bearings", "6808-2RS (40×52×7), no-name 10-pack (check the 2RS variant): 2 per wheel + 2 per arm belt stage", 8 + 2 * ns, 2.02, "AliExpress MOCHU snapshot (loop 14); Zoro generic $4.71")
-    A("Bearings", "61804-2RS (20×32×7): D16 wrist-roll spindles, 2 per hand (the lift's small hub pair went with the lift's D26 direct stage, W12)", 4, 0.92, "AliExpress MOCHU snapshot; Zoro $4.69")
+    # W21a (Fable #2 M5, wrist roll): the caged 61804 pair (s0 0.69 at the fault) → full-complement 6804s in the same envelope (hand.WR_BEARING)
+    A("Bearings", "6804 full complement (20×32×7, no cage, 2RS; bike-pivot grade, e.g. Enduro MAX 6804): W21a wrist-roll spindle, 2 per hand "
+      "(was 2 × caged 61804-2RS at $0.92: s0 0.69 → 1.10 at the stall row, joints.md)", 4, *WR_BRG)
+    A("Drive & structure", "W21a wrist-roll spindle: turned 6061-T6, Ø20 with a Ø8 wire bore, the gripper's 4 × M3 tapped in the metal (was printed PETG, "
+      "31 MPa vs 24 at the fault couple), 1 per hand", 2, *WR_SPINDLE)
+    # W21a bone ↔ yaw flange tie (roll.BONE_TIE, arm.bone_tie_column), per arm
+    A("Drive & structure", "W21a bone tie, per arm: 6 × M3 × 45 DIN 976-1 10.9 studs (Loctite 270 into the 7075 flange floor), 6 × ISO 4032 M3 class 10 nuts "
+      "(Loctite 243), a C45+QT ring r 23.6–29.6 × 2 under the nuts", 2, *BONE_TIE_HW)
+    A("Drive & structure", "W21a bone-tie crush sleeves: one 500 mm stick of 4.5 × 0.6 seamless E355+SR precision tube (EN 10305-1), 12 sleeves (6 per arm) "
+      "cut and faced to the measured print − 0.05 on the D26 facing jig", 1, *BONE_SLEEVE_TUBE)
+    # W21a V-band preload fix (roll.DETACH["stack"]): the wing nut alone kept ≈ 0 kN after creep on the printed ferrules
+    A("Drive & structure", "W21a V-band disc-spring stack, per clamp: 8 × DIN 2093 B 16 × 8.2 × 0.6 in series on the T-bolt, a steel stop sleeve inside "
+      "the stack (set at 0.75 h0: tighten until it stops → T-bolt 410 N), and a 5/16\" nut for the printed one-wing lever nut", 2, *VBAND_STACK)
     # D26: the 6801 pairs of the Oldham-driven Ø12 shafts go; one bearing per direct stage carries the stub's far end in wall B
     A("Bearings", f"6001-2RS (12×28×8): D26 direct stages, the drive stub's far end in wall B's bonded bushing ({ns} arm belt stages)", ns, *K.B6001)
     A("Bearings", "61901-2RS (12×24×6): the lift's direct stage, flush in wall B (the mast coupling is 2 mm behind it)", 1, *K.B61901)
@@ -482,6 +503,8 @@ D29_BEFORE, D29_BEFORE_D20 = 6713.0, 6888.0     # bom.json before D29 (W14c)
 W15_BEFORE, W15_BEFORE_D20 = 6366.16, 6632.96    # bom.json after D29 (W15a), before the W15b base-channel and W14b pinch lines
 W16C_BEFORE, W16C_BEFORE_D20 = 6484.56, 6751.36   # bom.json after W15b + W14b, before the W16c R17 roll-stop lines
 W17B_BEFORE, W17B_BEFORE_D20 = 6541.16, 6807.96   # bom.json after W16c (W17c merged), before the W17b safety-board v4 parts
+W22A_BEFORE, W22A_BEFORE_D20 = 6542.66, 6809.46   # bom.json after W17b + D32 (W21a/b merged), before the W22a load-chain lines
+W22A_KEYS = ("6804 full complement", "W21a ")      # the W22a lines (items() names)
 # W16c line changes (before → after, $ of lines, no contingency): (item, before, after)
 W16C_ROWS = [
     ("Stepped stop bushes, 42CrMo4+QT, 2 per arm (out)", 4 * K.STOP_BUSH_P[0], 0.0),
@@ -520,8 +543,14 @@ def w15_block(I, tot, d=BASELINE):
     w15 = sum(q * u for n, q, u, _ in new if n.startswith("Base channel"))
     w14 = sum(q * u for n, q, u, _ in new if n.startswith("W14b"))
     b, a = sum(r[1] for r in W16C_ROWS), sum(r[2] for r in W16C_ROWS)
-    L = [f"**W17b safety board netlist v4 (2026-11-28): ${W17B_BEFORE:,.0f} → ${tot:,.0f} landed ({_sd(tot - W17B_BEFORE)}); with D20 "
-         f"${W17B_BEFORE_D20:,.0f} → ${tot + HOLDS['d20']:,.0f}.** The board's logic line gets the race fix (Fable #2 M2): U28 SN74LVC1G74 RUN latch, "
+    w22 = sum(q * u for _, n, q, u, _ in I if n.startswith(W22A_KEYS)) - 4 * 0.92     # less the 4 caged 61804s they replace
+    L = [f"**W21a load chain, BOM lines (W22a, 2026-11-28): ${W22A_BEFORE:,.0f} → ${tot:,.0f} landed ({_sd(tot - W22A_BEFORE)}); with D20 "
+         f"${W22A_BEFORE_D20:,.0f} → ${tot + HOLDS['d20']:,.0f}.** The hardware W21a drew into the arm's load chain (joints.md *Load chain*): the bone ↔ yaw "
+         "flange tie (6 studs, 6 stock sleeves, 6 nuts, a C45+QT ring per arm), the wrist roll's full-complement 6804 pair and turned 6061 spindle (the caged "
+         f"61804s go), and the V-band clamp's DIN 2093 disc stack with its stop sleeve and lever-nut nut: {_sd(w22)} of lines ({_sd(w22 * (1 + CONTINGENCY))} landed; "
+         "W21a estimated ≈ +$95). All ESTIMATE until quoted.", ""]
+    L += [f"**W17b safety board netlist v4 (2026-11-28): ${W17B_BEFORE:,.0f} → ${W22A_BEFORE:,.0f} landed ({_sd(W22A_BEFORE - W17B_BEFORE)}); with D20 "
+         f"${W17B_BEFORE_D20:,.0f} → ${W22A_BEFORE_D20:,.0f}.** The board's logic line gets the race fix (Fable #2 M2): U28 SN74LVC1G74 RUN latch, "
          f"U29 74LVC1G17 AUX debounce, BAT54, 47 nF C0G, two 1 % resistors, +${K.BOARD_V4[0]:.2f} of lines (ESTIMATE). The three arm-clamp NH-50s and the "
          "base clamp leg's NH-50 name the RH-50 0.56 Ω with its freewheel Schottky as the accepted alternate (W17b; no price change). The G-SB board "
          "review (a hired EE ≈ $400–1,200 or community review $0) is a service on the M1 kit's Step 1b, outside this total.", ""]
@@ -665,7 +694,7 @@ def cost_down_report(I, tot):
           f"Owner: \"I don't love more belts. You can decide the best route for the other stuff\"; the lead's route: sourcing-only rows now, the rest only where "
           f"its re-check passes (each behind a params switch). **${D29_BEFORE:,.0f} → ${W15_BEFORE:,.0f} landed ({_sd(W15_BEFORE - D29_BEFORE)}); with D20 ${D29_BEFORE_D20:,.0f} → "
           f"${W15_BEFORE_D20:,.0f}** (D20's delta grows {_sd(d20 - (D29_BEFORE_D20 - D29_BEFORE))} because the GIM6010s it replaces got cheaper). "
-          f"Rows counted: −${s29:,.0f} landed. Since then the W15b base channel, the W14b pinch parts, the W16c roll stop and the W17b board v4 parts: **${tot:,.0f}** ({_sd(tot - W15_BEFORE)}, "
+          f"Rows counted: −${s29:,.0f} landed. Since then the W15b base channel, the W14b pinch parts, the W16c roll stop, the W17b board v4 parts and the W21a load-chain lines (W22a): **${tot:,.0f}** ({_sd(tot - W15_BEFORE)}, "
           f"U20 `{K.BASE_TIMER}` timer, D32: board timers for now; {tt_alt}), {_sd(tot - 5500)} against the $5,500 limit ({_sd(tot + d20 - 5500)} with D20). "
           f"M1: Step 1a ${kt0['s1a_c']:,.0f}, Step 1b ${kt0['s1b_c']:,.0f}, Step 2 ${kt0['s2_plan_c']:,.0f} (kit ${kt0['plan_c']:,.0f}).", "",
           "| # | Row | D29 | Re-check / sourcing result | Counted (landed) |", "|---|---|---|---|---|"]
@@ -832,6 +861,7 @@ if __name__ == "__main__":
                                                "w15b_w14b": {"before": W15_BEFORE, "before_d20": W15_BEFORE_D20},
                                                "w16c": {"before": W16C_BEFORE, "before_d20": W16C_BEFORE_D20},
                                                "w17b": {"before": W17B_BEFORE, "before_d20": W17B_BEFORE_D20},
+                                               "w22a": {"before": W22A_BEFORE, "before_d20": W22A_BEFORE_D20},
                                                "options": {n[:60]: q * u * (1 + CONTINGENCY) for n, q, u, _, _ in options()},
                                                "subsystems": {k: round(v * (1 + CONTINGENCY), 2) for k, v in subsystems(I).items()},
                                                "d29": {"before": D29_BEFORE, "before_d20": D29_BEFORE_D20,
