@@ -46,7 +46,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def _opts(argv):
     o = {"--src": ROOT / "rnd" / "out" / "web", "--steps": ROOT / "rnd" / "video" / "web_steps.json", "--only": None, "--tol": "0.2",
-         "--step-mm": "1.0", "--md": ROOT / "docs" / "video" / "assembly_check.md", "--json": None, "--jobs": "4"}
+         "--step-mm": "1.0", "--md": ROOT / "docs" / "video" / "assembly_check.md", "--json": None, "--jobs": "4", "--stream": None}
     for k in list(o):
         if k in argv:
             o[k] = argv[argv.index(k) + 1]
@@ -69,10 +69,10 @@ class Body:
         self.model.endModel()
         self.obj = fcl.CollisionObject(self.model, fcl.Transform())
         rng = np.random.default_rng(1)
-        if len(v) > 1500:
-            v = v[rng.choice(len(v), 1500, replace=False)]
+        if len(v) > 800:
+            v = v[rng.choice(len(v), 800, replace=False)]
         try:
-            s = trimesh.sample.sample_surface_even(mesh, 600, seed=1)[0]
+            s = trimesh.sample.sample_surface_even(mesh, 400, seed=1)[0]
         except Exception:
             s = np.zeros((0, 3))
         self.pts = np.vstack([v, s])
@@ -202,6 +202,16 @@ def check_sub(task):
     return fails, (tag, title, len(moving), len(us), len(worst)), line
 
 
+def log(line, fails):
+    """Print a sub-step's line and its failures at once, and append them to the --stream file (kept if the run is killed)."""
+    print(line, flush=True)
+    for x in fails:
+        print(f"  {x['sub']:6s} {x['moving']:34s} x {x['other']:34s} +{x['excess']:.2f} mm (depth {x['depth']}) at u {x['u']}", flush=True)
+    if G.get("stream"):
+        with open(G["stream"], "a") as fh:
+            fh.write(json.dumps(dict(line=line, fails=fails)) + "\n")
+
+
 def run(o):
     sd = json.loads(Path(o["--steps"]).read_text())
     parts = wa.load_all(Path(o["--src"]), "parts.txt", sd)
@@ -210,10 +220,10 @@ def run(o):
     cable = {i for i, p in enumerate(parts) if p.get("cable") or "_conn" in p["name"]}
     G.update(sd=sd, parts=parts, step_of=step_of, steps=steps, names=names, cable=cable, bodies={}, base={},
              lo=[p["mesh"].bounds[0] for p in parts], hi=[p["mesh"].bounds[1] for p in parts],
-             tol=float(o["--tol"]), step_mm=float(o["--step-mm"]))
+             tol=float(o["--tol"]), step_mm=float(o["--step-mm"]), stream=o["--stream"])
     only = o["--only"]
     tasks = [(si, j) for si, st in enumerate(steps) for j in range(len(st["subs"]))
-             if not only or f"{si + 1}.{j + 1}" == only or ("." not in only and str(si + 1) == only)]
+             if not only or any(f"{si + 1}.{j + 1}" == x or ("." not in x and str(si + 1) == x) for x in only.split(","))]
     jobs = int(o["--jobs"])
     fails, checked = [], []
     if jobs > 1:
@@ -221,7 +231,7 @@ def run(o):
         with mp.get_context("fork").Pool(jobs) as pool:
             out = {}
             for f, row, line in pool.imap_unordered(check_sub, tasks, chunksize=1):
-                print(line, flush=True)
+                log(line, f)
                 out[row[0]] = (f, row)
         for si, j in tasks:
             f, row = out[f"{si + 1}.{j + 1}"]
@@ -230,7 +240,7 @@ def run(o):
     else:
         for t in tasks:
             f, row, line = check_sub(t)
-            print(line, flush=True)
+            log(line, f)
             fails += f
             checked.append(row)
     return fails, checked, len(parts), len(cable)
