@@ -49,7 +49,7 @@ PAGE = Path(__file__).with_name("web_assembly_page.html")
 
 def _args(argv):
     out = Path(argv[0])
-    opt = {"--src": ROOT / "rnd" / "out", "--list": "asm_cmp_latestc.txt", "--steps": ROOT / "rnd" / "video" / "web_steps.json"}
+    opt = {"--src": ROOT / "rnd" / "out" / "web", "--list": "parts.txt", "--steps": ROOT / "rnd" / "video" / "web_steps.json"}
     for k in list(opt):
         if k in argv:
             opt[k] = argv[argv.index(k) + 1]
@@ -77,10 +77,161 @@ def split_parts(parts, splits):
             continue
         nrm = np.array(sp["normal"], float)
         org = np.array(sp.get("origin", [0, 0, 0]), float)
-        a = tint.slice_mesh_plane(p["mesh"], nrm, org)
-        b = tint.slice_mesh_plane(p["mesh"], -nrm, org)
+        a = tint.slice_mesh_plane(p["mesh"], nrm, org, cap=True)
+        b = tint.slice_mesh_plane(p["mesh"], -nrm, org, cap=True)
         out.append(dict(name=sp["into"][0], colour=p["colour"], mesh=a))
         out.append(dict(name=sp["into"][1], colour=p["colour"], mesh=b))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------------ fasteners
+# Simple ISO-proportioned geometry: socket head cap screw (ISO 4762: dk ≈ 1.5 d + 1, k = d, hex socket), low head
+# (DIN 7984), countersunk (ISO 10642), hex nut (ISO 4032), dowel, heat-set insert, and the V-band clamp ring. Local
+# frame: the fastener's axis is +Z (toward the driver), the head top at the origin, the shank toward -Z.
+SOCKET = {3.0: 2.5, 4.0: 3.0, 5.0: 4.0}
+NUT_AF = {3.0: 5.5, 4.0: 7.0, 5.0: 8.0}
+HEAD_D = {3.0: 5.5, 4.0: 7.0, 5.0: 8.5}
+
+
+def _cyl(r, z0, z1, sec=20):
+    c = trimesh.creation.cylinder(radius=r, height=z1 - z0, sections=sec)
+    c.apply_translation([0, 0, (z0 + z1) / 2])
+    return c
+
+
+def _hex(af, z0, z1):
+    return _cyl(af / math.sqrt(3), z0, z1, sec=6)
+
+
+def _minus(a, b):
+    try:
+        return trimesh.boolean.difference([a, b], engine="manifold")
+    except Exception:
+        return a
+
+
+def fastener_mesh(e):
+    d, L, k = e["d"], e["L"], e["kind"]
+    parts = []
+    if k.startswith("shcs"):
+        kh = d
+        parts.append(_minus(_cyl(HEAD_D.get(d, 1.6 * d) / 2, -kh, 0.0), _hex(SOCKET.get(d, 0.6 * d), -0.6 * kh, 1.0)))
+        z = -kh
+        if "washer" in k:
+            parts.append(_minus(_cyl(4.5, z - 0.8, z, 24), _cyl(2.15, z - 1.0, z + 0.2, 12)))
+            z -= 0.8
+        parts.append(_cyl(0.48 * d, z - L, z, 12))
+    elif k == "lowhead":
+        parts.append(_minus(_cyl(HEAD_D.get(d, 1.6 * d) / 2, -2.0, 0.0), _hex(SOCKET.get(d, 0.6 * d), -1.2, 1.0)))
+        parts.append(_cyl(0.48 * d, -2.0 - L, -2.0, 10))
+    elif k == "csk":
+        dk = 2 * d + 0.2
+        hk = (dk - d) / 2
+        cone = trimesh.creation.cone(radius=dk / 2, height=hk, sections=20)
+        cone.apply_transform(trimesh.transformations.rotation_matrix(math.pi, [1, 0, 0]))   # apex down, base at z 0
+        parts.append(_minus(cone, _hex(SOCKET.get(d, 0.6 * d), -0.75 * hk, 1.0)))
+        parts.append(_cyl(0.48 * d, -L, -hk + 0.3, 12))
+    elif k == "nut":
+        parts.append(_minus(_hex(NUT_AF.get(d, 1.7 * d), -L, 0.0), _cyl(d / 2, -L - 1, 1, 12)))
+    elif k == "dowel":
+        parts.append(_cyl(d / 2, -L, 0.0, 14))
+    elif k == "insert":
+        parts.append(_minus(_cyl(0.7 * d, -L, 0.0, 10), _cyl(d / 2, -L - 1, 1, 10)))
+    elif k == "vband":
+        ri, w = d / 2 + 0.5, L
+        parts.append(_minus(_cyl(ri + 5.5, -w / 2, w / 2, 48), _cyl(ri, -w / 2 - 1, w / 2 + 1, 48)))
+        latch = trimesh.creation.box((12.0, 14.0, w + 2))
+        latch.apply_translation([ri + 9.0, 0, 0])
+        parts.append(latch)
+    m = trimesh.util.concatenate(parts)
+    T = trimesh.geometry.align_vectors([0, 0, 1], e["axis"])
+    T[:3, 3] = e["head"]
+    m.apply_transform(T)
+    return m
+
+
+def load_fasteners(src: Path):
+    f = src / "fasteners.json"
+    if not f.exists():
+        return []
+    return [dict(name=e["name"], colour="bolt", mesh=fastener_mesh(e), pv=e["head"], ax=e["axis"], L=e["L"], fx=e)
+            for e in json.loads(f.read_text())]
+
+
+# --------------------------------------------------------------------------------------------------------------- cables
+def _anchor(a, by_name, side):
+    """A route point: [x, y, z] (y mirrored for the right arm) or [part, mode, offset]: mode c (bbox centre), top, bot,
+    +x/-x/+y/-y (centre of that bbox face; y faces mirror with the arm); "{s}" in the part name = this side."""
+    fy = -1.0 if side == "r" else 1.0
+    if isinstance(a[0], (int, float)):
+        return np.array(a, float) * [1, fy, 1]
+    name = a[0].replace("{s}", side) if side else a[0]
+    lo, hi = by_name[name]["mesh"].bounds
+    c = (lo + hi) / 2
+    mode = a[1] if len(a) > 1 else "c"
+    ax = {"x": 0, "y": 1, "z": 2}
+    if mode == "top":
+        c[2] = hi[2]
+    elif mode == "bot":
+        c[2] = lo[2]
+    elif mode != "c":
+        i = ax[mode[1]]
+        sign = (1 if mode[0] == "+" else -1) * (fy if i == 1 else 1)
+        c[i] = hi[i] if sign > 0 else lo[i]
+    off = np.array(a[2] if len(a) > 2 else (0, 0, 0), float) * [1, fy, 1]
+    return c + off
+
+
+def _smooth(P, it=3):
+    for _ in range(it):                                   # Chaikin corner cutting, ends kept
+        Q = [P[0]]
+        for i in range(len(P) - 1):
+            Q += [0.75 * P[i] + 0.25 * P[i + 1], 0.25 * P[i] + 0.75 * P[i + 1]]
+        Q.append(P[-1])
+        P = np.array(Q)
+    return P
+
+
+def tube(P, r, sec=8):
+    """A tube swept ring by ring along the route: faces run in order along it (the page grows it with drawRange)."""
+    P = _smooth(np.asarray(P, float))
+    T = np.gradient(P, axis=0)
+    T /= np.linalg.norm(T, axis=1)[:, None]
+    ref = np.array([0, 0, 1.0]) if abs(T[0][2]) < 0.9 else np.array([1.0, 0, 0])
+    N = np.cross(T[0], ref)
+    N /= np.linalg.norm(N)
+    verts = []
+    for i in range(len(P)):                               # parallel-transported frame
+        if i:
+            N = N - T[i] * (N @ T[i])
+            N /= np.linalg.norm(N)
+        B = np.cross(T[i], N)
+        for k in range(sec):
+            a = 2 * math.pi * k / sec
+            verts.append(P[i] + r * (math.cos(a) * N + math.sin(a) * B))
+    faces = []
+    for i in range(len(P) - 1):
+        for k in range(sec):
+            a, b = i * sec + k, i * sec + (k + 1) % sec
+            faces += [[a, b, b + sec], [a, b + sec, a + sec]]
+    return trimesh.Trimesh(np.array(verts), np.array(faces), process=False)
+
+
+CABLE_R = {"power": 2.6, "signal": 1.8, "usb": 1.8, "chain": 7.0, "ribbon": 3.0}
+
+
+def build_cables(spec, by_name):
+    """Cables (simplified routes through anchor points on the CAD) and their connector blocks."""
+    out = []
+    for c in spec:
+        for side in (("l", "r") if c.get("arm") else (None,)):
+            P = [_anchor(a, by_name, side) for a in c["route"]]
+            name = c["name"].replace("{s}", side) if side else c["name"]
+            out.append(dict(name=name, colour="cable_" + c["type"], mesh=tube(P, c.get("r", CABLE_R[c["type"]])), cable=True))
+            for k, (idx, size) in enumerate(c.get("conn", [])):          # connector blocks at route points
+                b = trimesh.creation.box(size)
+                b.apply_translation(P[idx])
+                out.append(dict(name=f"{name}_conn{k}", colour="conn", mesh=b))
     return out
 
 
@@ -106,7 +257,15 @@ def to_world(v, side, frame, poses):
     return v
 
 
-def resolve(steps_def, parts, poses):
+def stage_dir(f, side, frames):
+    """A direction in a cartridge's stage frame (rnd/out/web/frames.json: +Z = its axis, out on the cartridge side;
+    +X / +Y = the exit-slot angles 0° / 90° of rnd/assembly_seq.py) -> world."""
+    key = f["stage"].replace("{s}", side) if side else f["stage"]
+    fr = frames[key]
+    return sum(c * np.array(fr[a]) for c, a in zip(f["dir"], ("x", "y", "z")))
+
+
+def resolve(steps_def, parts, poses, frames=None):
     names = [p["name"] for p in parts]
     by_name = {p["name"]: p for p in parts}
     step_of = {}
@@ -139,6 +298,22 @@ def resolve(steps_def, parts, poses):
                     if side == "r":
                         t0, t1 = t0 + mv.get("rdelay", 0.0), t1 + mv.get("rdelay", 0.0)
                     groups = {}
+                    if mv.get("grow"):                            # cables: drawn along their route, no travel
+                        moves.append(dict(p=[names.index(n) for n in sel], v=[0, 0, 0], s=ki, g=1, t=[round(t0, 3), round(t1, 3)]))
+                        moved.update(sel)
+                        focus += sel
+                        continue
+                    if mv["from"] == "axis":                      # fasteners: each along its own axis, out by dist + its length
+                        for gi, n in enumerate(sel):
+                            v = unit(by_name[n]["ax"]) * (mv["dist"] + by_name[n]["L"])
+                            dt = mv.get("stagger", 0.0) * gi
+                            m = dict(p=[names.index(n)], v=[round(float(x), 2) for x in v], s=ki, t=[round(t0 + dt, 3), round(min(1.0, t1 + dt), 3)])
+                            if mv.get("spin"):
+                                m["spin"] = mv["spin"]
+                            moves.append(m)
+                        moved.update(sel)
+                        focus += sel
+                        continue
                     if "per" in mv:                               # one vector per regex group (e.g. per wheel module)
                         for n in sel:
                             k = re.match(mv["per"], n)
@@ -154,9 +329,9 @@ def resolve(steps_def, parts, poses):
                             c = (lo + hi) / 2
                             v = unit([c[0], c[1], 0.0]) * (1 if f == "radial" else -1)
                         else:
-                            v = unit(to_world(f, side, frame, poses))
+                            v = unit(stage_dir(f, side, frames) if isinstance(f, dict) else to_world(f, side, frame, poses))
                         dist = mv["dist"]
-                        if dist > 0:                              # travel at least about one part-length (capped), so it reads on a phone
+                        if dist > 0 and not mv.get("exact"):      # travel at least about one part-length (capped), so it reads on a phone
                             corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
                             ext = float(np.ptp(corners @ v))
                             dist = max(dist, min(ext, MAX_STRETCH), MIN_TRAVEL)
@@ -188,7 +363,8 @@ def resolve(steps_def, parts, poses):
                 boxes = [b for p in parts for b in p["mesh"].bounds]
             bx = np.array(boxes)
             sub["box"] = [[round(float(x), 1) for x in bx.min(axis=0)], [round(float(x), 1) for x in bx.max(axis=0)]]
-        ghost = [names.index(n) for n in names if step_of[n] < si and any(fnmatch.fnmatchcase(n, p) for p in st.get("ghost", []))]
+        gp = [g.replace("{s}", x) for g in st.get("ghost", []) for x in (("l", "r") if "{s}" in g else ("",))]
+        ghost = [names.index(n) for n in names if step_of[n] < si and any(fnmatch.fnmatchcase(n, p) for p in gp)]
         steps.append(dict(parts=[names.index(n) for n in mine], moves=moves, ghost=ghost, subs=subs))
     return step_of, steps
 
@@ -214,9 +390,10 @@ def crease_split(mesh):
     return mesh.submesh(comps, only_watertight=False, append=True)
 
 
-def encode(mesh):
-    """Crease-split, quantised: (int16 positions, int8 normals, uint16 indices, bbox min, bbox max)."""
-    m = crease_split(mesh)
+def encode(mesh, keep_order=False):
+    """Crease-split, quantised: (int16 positions, int8 normals, uint16 indices, bbox min, bbox max). keep_order: a cable
+    tube keeps its ring-by-ring face order (and its smooth normals) so the page can draw it growing along the route."""
+    m = mesh if keep_order else crease_split(mesh)
     v = np.asarray(m.vertices, float)
     f = np.asarray(m.faces, np.int64)
     n = np.asarray(m.vertex_normals, float)
@@ -233,11 +410,23 @@ def pad4(b: bytes) -> bytes:
     return b + b"\0" * (-len(b) % 4)
 
 
+def load_frames(src):
+    f = Path(src) / "frames.json"
+    return json.loads(f.read_text()) if f.exists() else {}
+
+
+def load_all(src, lst, sd):
+    """CAD parts (torso split), then the fasteners (fasteners.json) and the cables (web_steps.json "cables")."""
+    parts = split_parts(load_parts(src, lst), sd.get("split", []))
+    by_name = {p["name"]: p for p in parts}
+    return parts + load_fasteners(src) + build_cables(sd.get("cables", []), by_name)
+
+
 def main(argv):
     out, src, lst, steps_path = _args(argv)
     sd = json.loads(steps_path.read_text())
-    parts = split_parts(load_parts(src, lst), sd.get("split", []))
-    step_of, steps = resolve(sd["steps"], parts, sd["poses"])
+    parts = load_all(src, lst, sd)
+    step_of, steps = resolve(sd["steps"], parts, sd["poses"], load_frames(src))
     (out / "models").mkdir(parents=True, exist_ok=True)
     for old in list((out / "models").glob("s*.bin")) + list((out / "models").glob("s*.txt")):
         old.unlink()
@@ -246,13 +435,16 @@ def main(argv):
     tris = 0
     for i, p in enumerate(parts):
         si = step_of[p["name"]]
-        q, nq, f, lo, hi = encode(p["mesh"])
+        q, nq, f, lo, hi = encode(p["mesh"], keep_order=p.get("cable", False))
         buf = blobs[si]
         o = len(buf)
         buf += pad4(q.tobytes()) + pad4(nq.tobytes()) + pad4(f.tobytes())
         tris += len(f)
-        manifest.append(dict(n=p["name"], c=p["colour"], s=si, o=o, nv=int(len(q)), ni=int(f.size),
-                             lo=[round(float(x), 3) for x in lo], hi=[round(float(x), 3) for x in hi]))
+        e = dict(n=p["name"], c=p["colour"], s=si, o=o, nv=int(len(q)), ni=int(f.size),
+                 lo=[round(float(x), 3) for x in lo], hi=[round(float(x), 3) for x in hi])
+        if "pv" in p:                                     # fasteners: pivot (head top) and axis for the drive-in turn
+            e.update(pv=[round(float(x), 3) for x in p["pv"]], ax=[round(float(x), 5) for x in p["ax"]])
+        manifest.append(e)
     files = []
     for si, b in blobs.items():
         if not b:                                         # a step that adds no parts (the finished robot)

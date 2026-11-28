@@ -328,7 +328,11 @@ button { font: inherit; color: inherit; }
       black:  { roughness: 0.42, metalness: 0.35 },
       orange: { roughness: 0.45, metalness: 0.0, emissive: 0.12 },
       steel:  { roughness: 0.32, metalness: 0.55 },
-      green:  { roughness: 0.6,  metalness: 0.0 }
+      green:  { roughness: 0.6,  metalness: 0.0 },
+      bolt:   { roughness: 0.3,  metalness: 0.65 },
+      conn:   { roughness: 0.55, metalness: 0.0 },
+      cable_power: { roughness: 0.6, metalness: 0.0 }, cable_signal: { roughness: 0.6, metalness: 0.0 }, cable_usb: { roughness: 0.6, metalness: 0.0 },
+      cable_chain: { roughness: 0.7, metalness: 0.0 }, cable_ribbon: { roughness: 0.5, metalness: 0.0 }
     };
     const lime = new THREE.Color(LIME);
     for (const k of Object.keys(colours)) {
@@ -386,10 +390,18 @@ button { font: inherit; color: inherit; }
   function buildFile(fi, buf) {
     D.parts.forEach((p, i) => {
       if (p.s !== fi) return;
-      const m = new THREE.Mesh(decodePart(p, buf), (MAT[p.c] || MAT.dark).base);
+      const g = decodePart(p, buf);
+      const m = new THREE.Mesh(g, (MAT[p.c] || MAT.dark).base);
       m.castShadow = true; m.receiveShadow = true;
       m.visible = false;
       m.userData.c = MAT[p.c] ? p.c : "dark";
+      m.userData.ni = p.ni;
+      if (p.pv) {                              // fasteners turn about their own axis through the head
+        g.translate(-p.pv[0], -p.pv[1], -p.pv[2]);
+        g.computeBoundingSphere();
+        m.userData.pv = new THREE.Vector3().fromArray(p.pv);
+        m.userData.ax = new THREE.Vector3().fromArray(p.ax).normalize();
+      }
       meshes[i] = m;
       scene.add(m);
     });
@@ -450,7 +462,7 @@ button { font: inherit; color: inherit; }
       st.parts.forEach((i) => by.set(i, { i, moves: [], firstS: 1e9, firstT: 1, subs: new Set() }));
       st.moves.forEach((mv) => mv.p.forEach((i) => {
         const e = by.get(i);
-        e.moves.push({ v: mv.v, s: mv.s, t0: mv.t[0], t1: mv.t[1] });
+        e.moves.push({ v: mv.v, s: mv.s, t0: mv.t[0], t1: mv.t[1], spin: mv.spin || 0, g: mv.g || 0 });
         e.subs.add(mv.s);
         if (mv.s < e.firstS || (mv.s === e.firstS && mv.t[0] < e.firstT)) { e.firstS = mv.s; e.firstT = mv.t[0]; }
       }));
@@ -482,9 +494,12 @@ button { font: inherit; color: inherit; }
         const m = meshes[e.i];
         if (!m) continue;
         const M = MAT[m.userData.c];
+        const pv = m.userData.pv;
         if (s < cur) {
           const gh = ghost.has(e.i);
-          m.visible = true; m.position.set(0, 0, 0);
+          m.visible = true;
+          if (pv) { m.position.copy(pv); m.quaternion.identity(); } else m.position.set(0, 0, 0);
+          m.geometry.setDrawRange(0, Infinity);
           m.material = gh ? M.ghost : M.base;
           m.castShadow = !gh;
         } else if (s > cur) {
@@ -493,15 +508,21 @@ button { font: inherit; color: inherit; }
           m.visible = e.firstS < sub || (e.firstS === sub && u >= e.firstT);
           m.material = e.subs.has(sub) ? M.hl : M.placed;
           m.castShadow = true;
-          let x = 0, y = 0, z = 0;
+          let x = 0, y = 0, z = 0, spin = 0, grow = -1;
           for (const mv of e.moves) {
             let k;
             if (mv.s > sub) k = 1;
             else if (mv.s < sub) k = 0;
             else k = 1 - ease(clamp01((u - mv.t0) / Math.max(1e-6, mv.t1 - mv.t0)));
             x += mv.v[0] * k; y += mv.v[1] * k; z += mv.v[2] * k;
+            spin += mv.spin * k;
+            if (mv.g) grow = 1 - k;              // cables are drawn growing along their route
           }
-          m.position.set(x, y, z);
+          if (pv) {
+            m.position.set(pv.x + x, pv.y + y, pv.z + z);
+            m.quaternion.setFromAxisAngle(m.userData.ax, -spin * Math.PI / 180);   // right-hand thread: turns clockwise seen from the head
+          } else m.position.set(x, y, z);
+          m.geometry.setDrawRange(0, grow < 0 ? Infinity : Math.floor(m.userData.ni * grow / 3) * 3);
         }
       }
     }

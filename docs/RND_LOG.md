@@ -1526,3 +1526,15 @@ One long push instead of half-hour runs. In order:
 
 ### 2026-11-28 Wave-21 merged-tree check
 - All pass (bom, joints, assembly_seq, spacing, integration, assembly_check, swept, dexterity, harness, stiffness) except **R17 pinch: 4 → 5 rigid rows**. New: yaw `arm_upper_bone × roll_yaw_stop_pin` 7.9–9.2 mm at yaw −5° (W18a had closed it); likely W21a's bone-tie bosses on the upper-bone neck. Sent to W22a (owner of the detach clamp, same area) with arm.py bosses in scope; target back to 4 / 0.
+### 2026-11-28 Web build guide round 3: interference-checked, fasteners, wiring
+- Guide (rnd/video/web_steps_build.py → web_steps.json, 17 steps / 75 sub-steps) re-exported from today's CAD; every animated path swept by rnd/video/web_assembly_check.py: **0 interferences**, 31 contacts no motion avoids reported as design findings (docs/video/assembly_check.md: belly-pan lip, roll link blocks the roll motor / front collar / adapter, yaw flange spigot vs shaft, elbow cassette catch, closed mast cap and lift cover, soft TPU skirt).
+- 243 fasteners drawn at CAD/data positions and driven in with a turn (missing positions stated per sub-step); two wiring steps with simplified, labelled cable routes and documented connectors.
+
+### 2026-11-28 Build guide v3 published
+- Published (same link, v3): 17 steps / 79 sub-steps, 0 interferences on every animated path (docs/video/assembly_check.md), 243 fasteners driven in, two wiring steps (simplified, labelled routes; documented connectors). **31 unavoidable contacts are design findings**, queued for a design-fix track once W22a frees roll/arm/upper:
+  - the roll link blocks the roll motor, front collar and output adapter;
+  - the yaw flange hex socket isn't cut in the shaft (6.8 mm);
+  - the elbow cassette catches the upper bone (≈ 1.4 mm);
+  - the mast cap (6.5 mm) and lift cover (1.6 mm) are closed and need splits;
+  - the belly pan lip at the pods (≈ 1 mm);
+  - the battery can't slide out the back (service).
