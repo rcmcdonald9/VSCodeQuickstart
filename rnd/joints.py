@@ -1368,7 +1368,7 @@ def chain_report(chain, br, vr, vb, er, wr, loads, fit):
               f"{f['roll_y']:.0f} (W22a: 69 → 70 mm; at 69 the 2-D section was {f['sweep_2d_w21a']:.2f}, W21a's 1.3 mm 3-D) {mk2(g['clamp vs the roll output (3-D, roll −15°)'][0] and g['band vs the roll output (2-D section, −15°)'][0])}; "
               f"at the −16.5° hard stop (over-travel past the −15° limit) {f['roll_out_stop'][0]:.2f} mm 3-D / {f['sweep_2d_stop']:.2f} 2-D (the bare ferrule had 0.97).",
               f"- **the torso shell** (the clamp turns with pitch, −200 … 60° in {f['step']}° steps): W21a found the stock clamp's hinge, ears, T-bolt and stack "
-              f"(± 8 mm about the detach plane at r 47–66) and its one-wing lever nut (± 6 mm, out to r {f['r_hw']:.0f}) 0.0 mm into the side wall, whose outer face stood 5 mm "
+              f"(± 8 mm about the detach plane at r 47–66) and its one-wing lever nut (± 6 mm, parked radially out to r 98) 0.0 mm into the side wall (W22a: the lever folds flat over the stack, hardware r ≤ {f['r_hw']:.0f}; the shoulder plate upper.DETACH_PLATE carries the flat face over the torso's front corner), whose outer face stood 5 mm "
               f"inboard of the plane. **`PIP_DETACH_FIT={DETACH_FIT}`** (plane |y| {f['plane_y']:.0f}, wall face |y| {f['wall_y']:.0f} where the clamp passes): hardware "
               f"**{f['hw_torso']:.2f} mm** (worst at pitch {f['hw_torso_at']}°), band {f['band_torso']:.2f} mm {mk2(g['hardware vs torso over pitch'][0] and g['band vs torso over pitch'][0])}."]
         opts = (fit or {}).get("options", {})

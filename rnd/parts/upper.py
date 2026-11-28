@@ -228,14 +228,30 @@ import os as _os
 TORSO_RECESS_ON = _os.environ.get("PIP_TORSO_RECESS", "0") == "1"
 TORSO_RECESS = dict(depth=22.7, r_floor=130.0, wall=2.0)
 # W22a, PIP_DETACH_FIT=recess (params.DETACH_FIT): the same revolved recess, shallow, for the stock V-band clamp's hardware
-# (rnd/parts/roll.py detach_clamp: hinge, ears, T-bolt, disc stack ± 8 mm about the detach plane at r 47–66, the one-wing
-# lever nut ± 6 mm out to r 98). The detach plane is 5 mm outboard of the side wall, so the floor 6 mm in gives the stack
-# 3.0 mm and the lever nut 5 mm (≥ 2 over the pitch range, rnd/joints.py detach_fit); r_floor 100 keeps the nut's tip
-# 4.9 mm off the 45° cone. The cut only removes wall that stands outboard of the floor, so the front corner (r 70 about
-# the pitch axis' x) and the top / bottom edge radii are left as they are: it dishes the flat side panel behind the axis.
+# (rnd/parts/roll.py detach_clamp: hinge, ears, T-bolt, disc stack and the folded lever, ± 8 mm about the detach plane out
+# to r 73). The detach plane is 5 mm outboard of the side wall, so the floor 6 mm in gives the stack 3.0 mm and the lever
+# 5 mm (≥ 2 over the pitch range, rnd/joints.py detach_fit). The cut only removes wall that stands outboard of the floor.
+# DETACH_PLATE (both fits, R17): the clamp turns with pitch over the whole circle, and in front of the pitch axis the torso's
+# front corner (r 70 about a vertical axis through the pitch axis' x) falls away from the clamp, so its hardware passed from
+# 3–5 mm off the wall to 17–40 mm (rnd/pinch.py pitch row, a closing gap). A flat 2 mm annulus r 50…80 round the pitch axis,
+# in the plane of the recess floor (outboard: of the side wall), clipped to the torso's box and printed with the half-shell,
+# carries that face on over the corner: every clamp part then turns over the same flat face at every pitch angle (3–5 mm,
+# closed to a finger), as the band does inside the port. Over the flat panel it is the recess floor itself; over the corner
+# it stands proud of the rounded shell (up to 64 mm at the front face, x 70 from the axis), a round shoulder plate.
 from ..params import DETACH_FIT as _DETACH_FIT
-DETACH_RECESS = dict(depth=6.0, r_floor=100.0, wall=2.0)
+DETACH_RECESS = dict(depth=6.0, r_floor=80.0, wall=2.0)
 DETACH_RECESS_ON = _DETACH_FIT == "recess" and not TORSO_RECESS_ON
+DETACH_PLATE = dict(r_in=50.0, r_out=80.0, t=2.0)
+
+
+def detach_plate(lift_mm, s):
+    """W22a: the flat annulus round the s-side pitch axis (robot frame), outer face at |y| = the recess floor (or 195)."""
+    k = DETACH_PLATE
+    y_out = 195.0 - (DETACH_RECESS["depth"] if DETACH_RECESS_ON else 0.0)
+    ring = Cylinder(k["r_out"], k["t"]) - Cylinder(k["r_in"], k["t"])
+    p = Pos(D.arm.shoulder_x * 1000, s * (y_out - k["t"] / 2), lift_mm) * Rot(90, 0, 0) * ring
+    box = Pos(15.0, 0, lift_mm + (TORSO_Z[0] + TORSO_Z[1]) / 2) * Box(230, 400, TORSO_Z[1] - TORSO_Z[0])
+    return p & box
 
 
 def _recess_dims():
@@ -272,6 +288,9 @@ def torso(lift_mm: float):
         shell = outer - inner
     else:
         shell = Pos(x0, 0, zc) * soft_shell(230, 390, TORSO_Z[1] - TORSO_Z[0], 70, 30, 2.0)   # edge r 40 → 30: the shorter shell's bottom edge would cut the pitch brackets' lower corners (+0.12 cm³)
+    if not TORSO_RECESS_ON:
+        for s in (1, -1):
+            shell += detach_plate(lift_mm, s)                                              # W22a: flat face under the clamp's sweep
     shell -= Pos(x0, 0, lift_mm) * Box(400, 1.0, 400)                                 # split line
     shell -= Pos(MAST_X, 0, lift_mm) * Box(W + 30, W + 30, 400)                       # mast + carriage passage
     for s in (1, -1):                                                                  # shoulder ports (pitch shaft + V-band)

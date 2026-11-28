@@ -144,14 +144,15 @@ DETACH_CLAMP = os.environ.get("PIP_DETACH_CLAMP", "wingnut")
 assert DETACH_CLAMP in ("dixon", "wingnut"), "PIP_DETACH_CLAMP must be dixon | wingnut"
 # W22a: fit of the drawn stock V-band clamp (rnd/parts/roll.py detach_clamp) against the torso side wall. The clamp's
 # hinge, ears, T-bolt, disc stack and lever nut stand ± 8 mm about the detach plane and sweep the whole circle round the
-# pitch axis out to r 98 (the lever nut); the side wall's outer face was 5 mm inboard of the plane (0.0 mm, W21a).
+# pitch axis (W21a: the lever nut parked radially out to r 98; W22a: folded flat over the stack, r ≤ 73); the side wall's outer face was 5 mm inboard of the plane (0.0 mm, W21a).
 # "outboard" = the detach plane 6 mm further out (shoulder.Y_FER + 6, shoulder_y + 6 mm; the torso and the pitch bracket
 # stay where they are); "recess" = the torso side wall dished 6 mm round the pitch axis over the clamp's sweep
-# (upper.DETACH_RECESS). rnd/joints.py detach_fit() checks both: docs/rnd/joints.md.
+# (upper.DETACH_RECESS). Both carry the flat shoulder plate over the torso's front corner (upper.DETACH_PLATE, R17). rnd/joints.py detach_fit() checks both: docs/rnd/joints.md.
 # pitch_dm: kg per pitch module (the outboard plane's 6 mm longer pitch hub spigot + longer hub-tie studs and sleeves,
-# shoulder.masses 1.099 → 1.111); torso_dm: kg (the recess's 45° side walls, upper.torso volume 585.9 → 588.7 cm³).
+# shoulder.masses 1.099 → 1.111); torso_dm: kg, upper.torso_shell volume 585.9 cm³ → recess 608.8 (the recess walls + the
+# W22a R17 shoulder plates, upper.DETACH_PLATE) / outboard 610.8 (the plates) at 1.27 g/cm³.
 DETACH_FIT = os.environ.get("PIP_DETACH_FIT", "recess")
-DETACH_FITS = {"outboard": dict(plane_dy=0.006, pitch_dm=0.0125, torso_dm=0.0), "recess": dict(plane_dy=0.0, pitch_dm=0.0, torso_dm=0.0036)}
+DETACH_FITS = {"outboard": dict(plane_dy=0.006, pitch_dm=0.0125, torso_dm=0.032), "recess": dict(plane_dy=0.0, pitch_dm=0.0, torso_dm=0.029)}
 assert DETACH_FIT in DETACH_FITS, "PIP_DETACH_FIT must be outboard | recess"
 
 

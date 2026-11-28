@@ -1038,7 +1038,7 @@ def yaw_flange() -> Part:
 #    adduction (ferrule_sweep_gap 2.39 mm at −15°, 0.97 at the −16.5° stop): see clamp_sweep_gap(). W22a: ROLL_Y + 1 mm
 #    (params ROLL_DRIVES inline roll_offset_y 0.069 → 0.070) gives the band 2.36 mm (2-D) at −15°.
 # 4. W22a (2026-11-28): the hinge, ears, T-bolt, disc stack (± 8 mm about the detach plane at r 47–66) and the lever nut
-#    (± 6 mm, out to r 98) turn with pitch over the whole circle, and met the torso's side wall (0.0 mm). params.DETACH_FIT
+#    (W21a: ± 6 mm, out to r 98; folded over the stack since W22a, r ≤ 73) turn with pitch over the whole circle, and met the torso's side wall (0.0 mm). params.DETACH_FIT
 #    picks the fit: "recess" (default) dishes the torso wall 6 mm round the pitch axis (upper.DETACH_RECESS), "outboard"
 #    moves the detach plane 6 mm out (shoulder.Y_FER); both 3.0 mm (rnd/joints.py detach_fit). In module_inline() since W22a
 #    (inline roll only: the belt roll's link is not relieved for the band's lips).
