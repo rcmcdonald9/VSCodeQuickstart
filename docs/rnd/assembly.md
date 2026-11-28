@@ -10,9 +10,9 @@
 | cover belly_0 | 2 × 246 × 246 | 74 | ✅ |
 | cover belly_1 | 2 × 246 × 246 | 74 | ✅ |
 | cover belly_3 | 2 × 246 × 246 | 74 | ✅ |
-| upper bone | 98 × 136 × 233 | 291 | ✅ |
-| torso_shell [1] | 180 × 195 × 230 | 293 | ✅ |
-| torso_shell [2] | 180 × 195 × 230 | 293 | ✅ |
+| upper bone | 98 × 136 × 233 | 298 | ✅ |
+| torso_shell [1] | 180 × 195 × 230 | 304 | ✅ |
+| torso_shell [2] | 180 × 195 × 230 | 304 | ✅ |
 | head_shell | 176 × 230 × 230 | 245 | ✅ |
 | cover forearm_f | 18 × 31 × 214 | 16 | ✅ |
 | cover forearm_r | 18 × 31 × 214 | 16 | ✅ |
@@ -43,7 +43,7 @@
 | elbow cassette plate | 5 × 81 × 129 | 19 | ✅ |
 | wheel pod | 26 × 80 × 124 | 114 | ✅ |
 | palm | 63 × 75 × 122 | 194 | ✅ |
-| roll link | 110 × 112 × 121 | 190 | ✅ |
+| roll link | 110 × 113 × 121 | 195 | ✅ |
 | lift cover | 89 × 109 × 118 | 95 | ✅ |
 | pulley 72T | 16 × 113 × 113 | 155 | ✅ |
 | cover collar_bot | 2 × 110 × 110 | 15 | ✅ |
@@ -71,7 +71,7 @@
 | roll arm rear | 18 × 71 × 88 | 32 | ✅ |
 | cartridge M can | 44 × 87 × 87 | 50 | ✅ |
 | KX56 collar | 19 × 78 × 85 | 28 | ✅ |
-| cover yaw hood TPU skirt (PIP_WEDGE_GUARD=skirt, TPU 95A) | 39 × 69 × 82 | 25 | ✅ |
+| cover yaw hood TPU skirt (PIP_WEDGE_GUARD=skirt, TPU 95A) | 39 × 69 × 82 | 26 | ✅ |
 | KX74 male | 8 × 80 × 80 | 29 | ✅ |
 | cartridge M adapter | 12 × 80 × 80 | 45 | ✅ |
 | cartridge M rear cap (D24) | 4 × 80 × 80 | 18 | ✅ |
@@ -114,7 +114,7 @@
 | Piece | kg |
 |---|---|
 | base | 7.70 |
-| upper core | 8.88 |
-| arm (each) | 4.94 |
+| upper core | 8.92 |
+| arm (each) | 5.01 |
 | battery | 1.10 |
-| total robot | 27.55 |
+| total robot | 27.73 |

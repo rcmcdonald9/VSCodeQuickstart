@@ -43,6 +43,9 @@ Whole robot (rnd/parts/robot.py), left arm, service pose lift 0.75, pitch 0, elb
 | lift | 4 | 0/4 (4 only by ball-end) ❌ | flange ear screw +40° (M4, site lift4) (lift_can); flange ear screw -40° (M4, site lift4) (lift_can); flange ear screw +140° (M4, site lift4) (lift_can); flange ear screw -140° (M4, site lift4) (lift_can) |
 | wrist | 12 | 12/12 ✅ | — |
 | roll (inline) | 16 | 16/16 ✅ | — |
+| yaw: bone ↔ yaw flange tie nuts (W21a; spanner, not the straight probe) | 6 | 6/6 ✅ | — |
+
+Bone-tie nuts (roll.BONE_TIE, W21a): under the C45 ring round the neck socket, the housing 34 mm below them, so no Ø12 fits along the stud; probed instead with a 5.5 mm open-end spanner (head 13 × 2.3 mm, 100 mm handle) at the nut's height, jaw along the flats, clear over ± 15° of swing (a 15°-offset spanner flipped each stroke; assembly_seq.SPANNER).
 
 <details><summary>Every fastener</summary>
 
@@ -118,6 +121,12 @@ Whole robot (rnd/parts/robot.py), left arm, service pose lift 0.75, pitch 0, elb
 | roll (inline) | clevis M5 247° (spring ring + hub off) | service | ✅ straight Ø12 × 50 | — |
 | roll (inline) | clevis M5 292° (spring ring + hub off) | service | ✅ straight Ø12 × 50 | — |
 | roll (inline) | clevis M5 338° (spring ring + hub off) | service | ✅ straight Ø12 × 50 | — |
+| yaw (bone tie) | bone-tie nut M3 0° | service | ✅ 5.5 mm open-end spanner from the side, handle radial, ± 15° swing | — |
+| yaw (bone tie) | bone-tie nut M3 60° | service | ✅ 5.5 mm open-end spanner from the side, handle radial, ± 15° swing | — |
+| yaw (bone tie) | bone-tie nut M3 120° | service | ✅ 5.5 mm open-end spanner from the side, handle radial, ± 15° swing | — |
+| yaw (bone tie) | bone-tie nut M3 180° | service | ✅ 5.5 mm open-end spanner from the side, handle radial, ± 15° swing | — |
+| yaw (bone tie) | bone-tie nut M3 240° | service | ✅ 5.5 mm open-end spanner from the side, handle radial, ± 15° swing | — |
+| yaw (bone tie) | bone-tie nut M3 300° | service | ✅ 5.5 mm open-end spanner from the side, handle radial, ± 15° swing | — |
 
 </details>
 
