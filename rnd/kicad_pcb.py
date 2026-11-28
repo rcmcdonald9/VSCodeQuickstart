@@ -107,6 +107,8 @@ def zone_specs():
     add("F1_OUT", "B.Cu", rect(1, 7.5, 17, 44), 5)
     add("VIN", "F.Cu", [(5.6, 7.5), (7.5, 7.5), (7.5, 12), (17, 12), (17, 20.9), (22.6, 20.9), (22.6, 26.0), (21, 26.0), (21, 60), (1, 60), (1, 12), (5.6, 12)], 5)
     add("VIN", "B.Cu", rect(1, 45.5, 21, 60), 5)
+    # pin fingers between two power pins of another net: 0.5 mm (power-to-power) instead of the 1.0 mm logic creepage
+    add("VIN", "F.Cu", rect(5.6, 7.5, 7.5, 12.5), 6, 0.5)                  # Q6 drain (middle pin) into the VIN copper
     # ---- base switch: Q9_D finger from Q9's drain to R79 pad 2; VBUS_B from Q9 S (B.Cu) and over the base leg (F.Cu)
     add("Q9_D", "F.Cu", [(19.6, 7.5), (21.5, 7.5), (21.5, 14.2), (22.4, 14.2), (22.4, 15.4), (18.7, 15.4), (18.7, 14.2), (19.6, 14.2)], 6)
     add("VBUS_B", "B.Cu", rect(22.3, 7.5, 30.8, 60), 4)
@@ -125,6 +127,7 @@ def zone_specs():
         add(f"DRN{i}", "B.Cu", [(xd - 1.3, 7.5), (xd + 1.3, 7.5), (xd + 1.3, 12.3), (xd + 9.6, 12.3), (xd + 9.6, 7.5), (xd + 12.2, 7.5), (xd + 12.2, 17.0),
                                 (xd - 1.3, 17.0)], 6)
     # ---- VBUS on F.Cu: the arm clamp, J5, J10, C1+, R6, D3 cathode, the U19 IP+ finger; NT1 pad 1
+    add("VBUS", "F.Cu", rect(205.3, 59.0, 208.5, 62.6), 4, 0.5)             # U19 IP+ (pins 1, 2) next to IP- (ARM_F)
     add("VBUS", "F.Cu", [(88.4, 7.5), (217.6, 7.5), (217.6, 60), (208.5, 60), (208.5, 62.6), (205.3, 62.6), (205.3, 60), (88.4, 60)], 3)
     # ---- PGND on F.Cu at the right: J3, D3 anode, NT2 pad 1, J12, C1- side
     add("PGND", "F.Cu", [(219.4, 7.5), (239, 7.5), (239, 95), (220.5, 95), (220.5, 60.8), (219.4, 60.8)], 2)

@@ -9,6 +9,10 @@ Base commit: 6d2bc0e
 - electrical.py netlist v5 (N1–N13 rows, LM5069 values + checks, brown-out U34, TL431 470 pF / 560 Ω, CASTER GPIO26); electrical.md regenerated
 - kicad_board.py / kicad_check.py on netlist v5: no "issue Nx" patches left; 304 parts, 153 nets; cross-check 0 differences (186/186 claims, 19/19 chains); netlist ERC 0/0; KiCad GUI ERC 0/0 (python -m rnd.kicad_erc_gui)
 
+- PCB generator rewritten; trial route (Freerouting -mp 4, 25 min): 74 unconnected, 3 clearance; Kelvin taps OK. Net classes were lost by pcbnew's Save (also at base): fixed (restore_pro).
+- Full route running in the background: `cd hardware/safety_board/out/route && xvfb-run -a java -jar ~/.cache/pip_freerouting/freerouting-1.9.0.jar -de safety_board.dsn -do safety_board.ses -mp 30 -mt 1 -oit 100` (≈ 1 h), then `/usr/bin/python3 -m rnd.kicad_pcb --ses hardware/safety_board/out/route/safety_board.ses`
+- Doc drafts for safety_board_kicad.md in the scratchpad (w22b/*.md + build_doc.py); final doc assembled after routing.
+
 ## Next
 1. (done) electrical.py v5
 2. (done) schematic regenerated
