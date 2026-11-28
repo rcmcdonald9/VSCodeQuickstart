@@ -1250,6 +1250,35 @@ def chain_summary(jr, rr, br, vr, er, wr, fit=None):
 
 
 FIT_MIN = 2.0          # mm: the clamp vs a part it moves against (R15 moving target), over the joint's range
+# W22a (2026-11-28): the two fits run through the whole tree (PIP_DETACH_FIT=outboard in a scratch copy, so its stow ran with
+# stow.SH_Y0 = the outboard shoulder_y and its own collision hulls). Recorded here for the report; re-run by hand to refresh.
+W22A_ROWS = ["what changes", "R5 stow W(45°) (≤ 570 mm; W21b 553)", "R17 pinch: rigid fails / exposed (W21b 4 / 0)", "R17 people near: fails (soft-guarded)",
+             "R15 spacing (under target / hard)", "R15 swept (under target)", "integration clashes",
+             "R14 tool access (W21b: pitch 12/16, elbow 8/12, yaw 6/10, lift 0/4) / swap", "R16 dexterity (≥ 30 / 63 / 62 / 54 %)", "mass"]
+W22A_COMPARE = {
+    "recess (default)": {"what changes": "the torso half-shells only: a 6 mm dish r ≤ 80 + the shoulder plate (upper.DETACH_RECESS / DETACH_PLATE)",
+                         "R5 stow W(45°) (≤ 570 mm; W21b 553)": "554 (ROLL_Y + 1)",
+                         "R17 pinch: rigid fails / exposed (W21b 4 / 0)": "5 / 0: the 4 W21b roll rows + elbow cover_forearm_r × e_seat_cap_p 18.1–19.1 "
+                         "(1.0 mm variation on the 1.0 SHEAR_TOL; W21b read the pair 19.4–20.4 shear, and at ROLL_Y 69 it reads 15.4–16.0 shear: "
+                         "the 20 mm cell grid moves with the arm)",
+                         "R17 people near: fails (soft-guarded)": "3 (2: the two hood rows) + the elbow row",
+                         "R15 spacing (under target / hard)": "10 / 0 (as W21b)", "R15 swept (under target)": "0",
+                         "integration clashes": "0", "R14 tool access (W21b: pitch 12/16, elbow 8/12, yaw 6/10, lift 0/4) / swap": "unchanged; + the bone-tie nuts 6/6 (spanner) / all",
+                         "R16 dexterity (≥ 30 / 63 / 62 / 54 %)": "35 / 78 / 76 / 66 (W21b 35 / 78 / 78 / 71: the ferrule hull now carries the clamp)",
+                         "mass": "torso + 29 g"},
+    "outboard": {"what changes": "shoulder.Y_FER + 6 (pitch hub spigot, C1 studs 78.8 → 84.8), params shoulder_y + 6 mm (twin, stow, reach), stow.SH_Y0 (not edited), the shoulder plate",
+                 "R5 stow W(45°) (≤ 570 mm; W21b 553)": "558",
+                 "R17 pinch: rigid fails / exposed (W21b 4 / 0)": "5 / 0: the 4 roll rows + elbow cf_fore × e_seat_cap_p 15.5–16.5 (the same grid effect)",
+                 "R17 people near: fails (soft-guarded)": "3 (1: cover_yaw × roll_link 2.8–9.6 is no longer closed by the skirt) + the elbow row",
+                 "R15 spacing (under target / hard)": "10 / 0", "R15 swept (under target)": "0", "integration clashes": "0",
+                 "R14 tool access (W21b: pitch 12/16, elbow 8/12, yaw 6/10, lift 0/4) / swap": "unchanged; + the bone-tie nuts 6/6 / all",
+                 "R16 dexterity (≥ 30 / 63 / 62 / 54 %)": "not re-run (the bench arm has no shoulder_y)",
+                 "mass": "pitch module + 12.5 g per arm, torso + 32 g"},
+}
+W22A_CHOICE = ("**Default `recess`:** both fits clear the clamp by 3.0 mm, but `outboard` moves the arm 6 mm out (stow 558 vs 554 mm, a longer pitch hub "
+               "spigot in the C1 tie, the twin and stow.py's SH_Y0 must follow) and loses one soft-guarded hood row with people near; `recess` changes "
+               "the torso half-shells only. Both need the shoulder plate: with the clamp in the module its hardware turned over the torso's rounded front "
+               "corner (a closing gap, the pinch pitch row 4–9 mm), so the corner carries the recess floor's flat face on out to r 80.")
 
 
 def _fit_now(fit):
@@ -1381,8 +1410,12 @@ def chain_report(chain, br, vr, vb, er, wr, loads, fit):
                 gg = fit_gate(v)
                 L.append(f"| {k}{' (default)' if k == DETACH_FIT else ''} | {what.get(k, '')} | {v['hw_torso']:.2f} | {v['band_torso']:.2f} | {v['band_spring_ring']:.2f} | "
                          f"{v['roll_out'][0]:.2f} / {v['sweep_2d']:.2f} | {mk2(all(x[0] for x in gg.values()))} |")
-            L += ["", "Both pass the clamp's own gate; the rest of the comparison (stow, pinch, swept, spacing, R14, dexterity) is in RND_LOG (W22a). "
-                  "The default is the one with the least change: see params.DETACH_FIT."]
+            L += ["", "Both pass the clamp's own gate. The rest of the comparison (W22a runs, each option on the whole tree; recorded in "
+                  "joints.W22A_COMPARE, not re-run by this script):", "",
+                  "| Check | " + " | ".join(W22A_COMPARE) + " |", "|---|" + "---|" * len(W22A_COMPARE)]
+            for row in W22A_ROWS:
+                L.append(f"| {row} | " + " | ".join(W22A_COMPARE[k].get(row, "—") for k in W22A_COMPARE) + " |")
+            L += ["", W22A_CHOICE]
     else:
         L += ["- not computed in this run (python -m rnd.joints --fit)."]
     # elbow
