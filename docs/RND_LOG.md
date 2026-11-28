@@ -1538,3 +1538,7 @@ One long push instead of half-hour runs. In order:
   - the mast cap (6.5 mm) and lift cover (1.6 mm) are closed and need splits;
   - the belly pan lip at the pods (≈ 1 mm);
   - the battery can't slide out the back (service).
+
+### 2026-11-28 Cost and scope discipline (owner) + cost ledger since D29
+- New RND_PLAN §1 rule: cost only to close a real, current need; cheapest adequate fix first; every BOM addition states need, cost, alternatives and deferral; challenge the driving requirement; defer to bench tests when the deciding number is an estimate; stop when a gate passes; freeze v4 after the current fixes and shift to the build.
+- **Ledger since D29 ($6,366):** W16b base power channel and board timers +$115 landed (basket tip during e-stop; driven by the D28 carry rules); W16b pinch parts +$3; W16c front stop rings +$57 (R17 gate); W17b board v4 logic +$2; W21 load chain ≈ +$95 (pending in W22a: real failures, V-band slip and wrist bearing). Robot ≈ $6,640 vs the $5,500 limit.

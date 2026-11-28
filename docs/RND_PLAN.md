@@ -48,6 +48,17 @@ Each scheduled run (and any interactive session) does one **loop**:
 - Keep `rnd/params.py` the single source of truth.
 - Only the owner decides to **buy hardware**. Milestones below end with a buy/no-buy question.
 
+**Cost and scope discipline (owner, 2026-11-28: "avoid adding cost to the BOM for safety and features that were not needed just because we did R&D on it … I don't want to be in an endless loop of adding stuff for no reason").** Every engineer and every heartbeat follows this:
+
+1. **Add cost or parts only to close a real, current need:** a failing hard gate or requirement row, a failure found by analysis at a realistic load case, or an owner decision. "Nice to have", "more margin than needed" or "a reviewer suggested it" is not enough on its own.
+2. **Cheapest adequate fix first.** Before adding hardware, try in this order: a software rule or limit, an assembly-order or procedure change, a geometry change to printed parts ($0), then purchased parts. Say which of these you tried.
+3. **Every BOM addition states:** the need it closes (row or finding), its cost and mass, the $0 alternatives considered and why they don't work, and whether it could be deferred until a bench test shows it's needed. Additions under about $20 can be batched in one line.
+4. **Challenge the requirement too.** If a fix is expensive, ask whether the requirement or rule driving it is worth it, and put that question to the owner instead of quietly adding the part (e.g. the basket-carry rules driving the base braking channel).
+5. **Defer to hardware when analysis is uncertain.** If the deciding number is an estimate (bounce, friction, stiffness, grip force), prefer a cheap bench test before buying or designing around it, and don't add margin hardware "just in case".
+6. **Stop when a gate passes.** Don't keep optimising a passing row; move on.
+7. **Maturity:** the design is close to a freeze point. After the current fixes (the 31 assembly findings, base fasteners, harness/pre-wiring, the safety-board review, the hand study), the default is to **freeze v4** and shift effort to the build: Step 0/1a, coupons, bench results feeding back into the design. New analysis then has to be triggered by a bench result, a real failure, or an owner request.
+8. **Ledger:** keep a running "cost since D29" line in RND_LOG (D29 baseline $6,366) with each addition and its reason, so drift is visible.
+
 ## 2. Requirements (measurable)
 
 | ID | Requirement | Target | Hard limit |
