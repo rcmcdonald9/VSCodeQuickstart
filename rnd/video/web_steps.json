@@ -11,77 +11,45 @@
     "black": "#1E2229",
     "orange": "#F2913A",
     "steel": "#A9AFB7",
-    "green": "#2F7A4D"
+    "green": "#2F7A4D",
+    "bolt": "#8E969F",
+    "cable_power": "#B4432E",
+    "cable_signal": "#3A414C",
+    "cable_usb": "#2D5CA8",
+    "cable_chain": "#4B515B",
+    "cable_ribbon": "#C99A2E",
+    "conn": "#E8E3D3"
   },
   "split": [
     {"part": "torso_shell", "normal": [0, 1, 0], "into": ["torso_shell_l", "torso_shell_r"]}
   ],
   "steps": [
     {
-      "title": "Wheel modules",
+      "title": "Wheel pods, belly and battery",
       "body": [
-        "Pip drives on four 6-inch omni wheels in a plus layout, one pointing forward.",
-        "Each module holds a wheel on a 40 mm shaft that runs in two bearings inside a two-plate pod, so wheel loads never reach the motor's bearing.",
-        "Each motor goes into its printed can, which points inward and drives the wheel hub."
+        "Pip drives on four 6-inch omni wheels in a plus layout, one pointing forward. Each pod holds a 40 mm shaft in two bearings, so wheel loads never reach the motor's bearing.",
+        "The belly pan closes the bottom in four quarters. The base electronics sit in a diagonal bay and the power board on the belly.",
+        "The 6S battery sits in the centre bay between the four motor cans."
       ],
-      "fasteners": ["Motor into its can: 3 screws", "Torque pin, then the hub adapter: 4 screws"],
-      "src": ["docs/BUILD_v4.md, step 4c", "docs/RND_LOG.md, build-out step 4: base"],
-      "parts": ["w*_*"],
+      "fasteners": [],
+      "src": [
+        "docs/BUILD_v4.md, steps 4c and 9 and safety notes",
+        "docs/RND_LOG.md, build-out step 4: base",
+        "docs/video/assembly_check.md (battery path)"
+      ],
+      "parts": ["w[0-9]*_pod", "w[0-9]*_shaft", "w[0-9]*_hub", "belly_*", "base_electronics", "power_board", "battery"],
       "subs": [
         {
-          "caption": "Set out the four wheel modules in a plus shape, with one wheel pointing forward. Each wheel turns on a 40 mm shaft that runs in two bearings inside its two-plate pod.",
+          "caption": "Set out the four wheel pods in a plus shape, with one pointing forward. Each pod holds its 40 mm shaft in two bearings.",
           "moves": [
-            {"parts": ["w*_pod", "w*_shaft", "w*_hub", "w*_wheel"], "from": "radial", "dist": 220, "t": [0, 0.76], "per": "^(w\\d+)_", "stagger": 0.08}
+            {"parts": ["w*_pod", "w*_shaft", "w*_hub"], "from": "radial", "dist": 220, "t": [0, 0.76], "per": "^(w\\d+)_", "stagger": 0.08}
           ],
           "dur": 2.4
         },
         {
-          "caption": "Set a printed motor can on each module. The can points inward, toward the middle of the base, and drives the wheel hub.",
+          "caption": "Fit the four belly pan quarters from underneath. They close the bottom of the base.",
           "moves": [
-            {"parts": ["w*_can", "w*_torque_hanger"], "from": [0, 0, 1], "dist": 240, "t": [0, 0.82], "per": "^(w\\d+)_", "stagger": 0.06}
-          ],
-          "dur": 2.2
-        },
-        {
-          "caption": "Slide each motor into its can and fix it with 3 screws, then fit the torque pin and bolt on the hub adapter with 4 screws.",
-          "fasteners": ["Motor into its can: 3 screws", "Hub adapter: 4 screws"],
-          "moves": [
-            {"parts": ["w*_motor"], "from": "-radial", "dist": 70, "t": [0, 0.4], "per": "^(w\\d+)_", "stagger": 0.2}
-          ],
-          "dur": 2.2
-        }
-      ],
-      "view": {"az": 35, "el": 30}
-    },
-    {
-      "title": "Belly, casters and deck",
-      "body": [
-        "The belly pan closes the bottom in four quarters. The base electronics sit in a diagonal bay and the power board on the belly.",
-        "Four lockable ball casters go into their guides, and the two ballast cradles go in at the back.",
-        "The ribbed deck and the skirt are each printed in four quarters, so every piece fits a 256 mm printer bed."
-      ],
-      "fasteners": [],
-      "src": [
-        "docs/BUILD_v4.md, step 9",
-        "docs/RND_LOG.md, build-out step 4 and loop notes on casters and ballast",
-        "docs/rnd/assembly.md (print fit)"
-      ],
-      "parts": [
-        "belly_*",
-        "base_electronics",
-        "power_board",
-        "caster*",
-        "ballast_cradle_*",
-        "deck*",
-        "rim",
-        "skirt*",
-        "liner_*"
-      ],
-      "subs": [
-        {
-          "caption": "Lay out the four belly pan quarters that close the bottom of the base.",
-          "moves": [
-            {"parts": ["belly_*"], "from": "radial", "dist": 200, "t": [0, 0.85], "per": "^(belly_\\d)", "stagger": 0.05}
+            {"parts": ["belly_*"], "from": [0, 0, -1], "dist": 120, "t": [0, 0.85], "per": "^(belly_\\d)", "stagger": 0.05}
           ],
           "dur": 2.2
         },
@@ -92,9 +60,58 @@
           ]
         },
         {
-          "caption": "Fit the four lockable ball casters, each in its own guide.",
+          "caption": "Set the 6S battery in the centre bay, between the four wheel pods.",
           "moves": [
-            {"parts": ["caster*"], "from": "radial", "dist": 200, "t": [0, 0.85], "per": "^(caster\\d+)_", "stagger": 0.05}
+            {"parts": ["battery"], "from": [0, 0, 1], "dist": 300, "t": [0, 1]}
+          ],
+          "dur": 2.2
+        }
+      ],
+      "view": {"az": 35, "el": 32},
+      "caution": "24 V lithium battery: use the specified BMS (30 A or more), fuse every branch, and charge on a non-flammable surface.",
+      "note": "The docs say the battery slides out from the back, but in the CAD the rear wheel module blocks that path and the four torque hangers overhang the bay by about 2 mm, so here the battery goes in before the motor cartridges."
+    },
+    {
+      "title": "Wheel motors and casters",
+      "body": [
+        "Each motor goes into its printed can, which points inward and drives the wheel hub.",
+        "Four lockable ball casters go into their guides, and the two ballast cradles go in at the back."
+      ],
+      "fasteners": ["Motor into its can: 3 screws", "Torque pin, then the hub adapter: 4 screws"],
+      "src": [
+        "docs/BUILD_v4.md, steps 4c and 9",
+        "docs/RND_LOG.md, build-out step 4 and loop notes on casters and ballast"
+      ],
+      "parts": ["w[0-9]*_can", "w[0-9]*_motor", "w[0-9]*_torque_hanger", "caster*", "ballast_cradle_*"],
+      "subs": [
+        {
+          "caption": "Slide each motor into its printed can from the hub end and fix it with 3 screws.",
+          "fasteners": ["Motor into its can: 3 screws (not drawn: no position in the CAD yet)"],
+          "moves": [
+            {"parts": ["w*_can"], "from": [0, 0, 1], "dist": 0, "t": [0, 0.01]},
+            {"parts": ["w*_motor"], "from": "radial", "dist": 70, "t": [0, 0.4], "per": "^(w\\d+)_", "stagger": 0.18}
+          ],
+          "dur": 2.4
+        },
+        {
+          "caption": "Fit the torque pin and lower each motor cartridge onto its pod, with the can pointing inward to the middle of the base, then bolt on the hub adapter with 4 screws.",
+          "fasteners": ["Hub adapter: 4 screws (not drawn: no position in the CAD yet)"],
+          "moves": [
+            {"parts": ["w*_can", "w*_motor", "w*_torque_hanger"], "from": [0, 0, 1], "dist": 240, "t": [0, 0.82], "per": "^(w\\d+)_", "stagger": 0.06}
+          ],
+          "dur": 2.4
+        },
+        {
+          "caption": "Set the four caster guides in place from above.",
+          "moves": [
+            {"parts": ["caster*_guide"], "from": [0, 0, 1], "dist": 220, "t": [0, 0.85], "per": "^(caster\\d+)_", "stagger": 0.05}
+          ],
+          "dur": 2.2
+        },
+        {
+          "caption": "Push the four lockable ball casters up into their guides from underneath.",
+          "moves": [
+            {"parts": ["caster*_unit"], "from": [0, 0, -1], "dist": 150, "t": [0, 0.85], "per": "^(caster\\d+)_", "stagger": 0.05}
           ],
           "dur": 2.2
         },
@@ -103,47 +120,72 @@
           "moves": [
             {"parts": ["ballast_cradle_*"], "from": [0, 0, 1], "dist": 260, "t": [0, 1]}
           ]
-        },
-        {
-          "caption": "Lay the four ribbed deck quarters on top of the wheel pods and fit the rim around them. Each quarter fits a 256 mm printer bed.",
-          "moves": [
-            {"parts": ["deck*", "rim"], "from": [0, 0, 1], "dist": 320, "t": [0, 0.8], "per": "^(deck\\d|rim)", "stagger": 0.05}
-          ],
-          "dur": 2.4
-        },
-        {
-          "caption": "Fit the four skirt quarters around the sides and the liners into the wheel wells.",
-          "moves": [
-            {"parts": ["skirt*", "liner_*"], "from": "radial", "dist": 200, "t": [0, 0.86], "per": "^(skirt\\d|liner_w\\d+)", "stagger": 0.02}
-          ],
-          "dur": 2.4
         }
       ],
       "view": {"az": 35, "el": 34}
     },
     {
-      "title": "Battery, ballast and lidar",
+      "title": "Wheels, skirt and deck",
       "body": [
-        "The 6S battery slides into the centre bay from the back, between the four motor cans.",
-        "Two removable steel ballast stacks are bolted up and dropped into their cradles.",
-        "The lidar sits on the front edge of the deck; the bumper light ring goes round the skirt."
+        "A liner lines each wheel well. Its inner wall has a hole for the wheel shaft, so it goes on before the wheel.",
+        "The wheels slide onto their shafts, inside the liners.",
+        "The ribbed deck and the skirt are each printed in four quarters, so every piece fits a 256 mm printer bed."
       ],
       "fasteners": [],
-      "tools": [],
-      "caution": "24 V lithium battery: use the specified BMS (30 A or more), fuse every branch, and charge on a non-flammable surface.",
-      "src": ["docs/BUILD_v4.md, step 9 and safety notes", "docs/RND_LOG.md, build-out step 4 and the ballast loop note"],
-      "ghost": ["deck*", "rim", "skirt*", "liner_*"],
-      "parts": ["battery", "ballast_l", "ballast_r", "ballast_lid_*", "lidar", "bumper_light"],
+      "src": [
+        "docs/BUILD_v4.md, step 9",
+        "docs/RND_LOG.md, build-out step 4",
+        "docs/rnd/assembly.md (print fit)",
+        "rnd/parts/covers.py (wheel-well liners)"
+      ],
+      "view": {"az": 35, "el": 30},
+      "parts": ["liner_*", "w[0-9]*_wheel", "skirt*", "deck*", "rim"],
       "subs": [
         {
-          "caption": "Slide the 6S battery into the centre bay from the back, between the four motor cans.",
+          "caption": "Slide a liner into each wheel well from outside, over the wheel shaft.",
           "moves": [
-            {"parts": ["battery"], "from": [-1, 0, 0], "dist": 420, "t": [0, 1]}
+            {"parts": ["liner_*"], "from": "radial", "dist": 200, "t": [0, 0.62], "per": "^(liner_w\\d+)", "stagger": 0.06},
+            {"parts": ["liner_*"], "from": [0, 0, 1], "dist": 3, "t": [0.62, 0.76], "per": "^(liner_w\\d+)", "stagger": 0.06, "exact": true}
+          ],
+          "dur": 2.4
+        },
+        {
+          "caption": "Slide each 6-inch omni wheel onto its shaft, inside its liner.",
+          "moves": [
+            {"parts": ["w*_wheel"], "from": "radial", "dist": 200, "t": [0, 0.82], "per": "^(w\\d+)_", "stagger": 0.06}
+          ],
+          "dur": 2.4
+        },
+        {
+          "caption": "Fit the four skirt quarters around the sides.",
+          "moves": [
+            {"parts": ["skirt*"], "from": [0, 0, 1], "dist": 260, "t": [0, 0.85], "per": "^(skirt\\d)", "stagger": 0.05}
           ],
           "dur": 2.2
         },
         {
-          "caption": "Bolt up the two removable steel ballast stacks and drop them into their cradles at the back.",
+          "caption": "Lay the four ribbed deck quarters on top and fit the rim around them.",
+          "moves": [
+            {"parts": ["deck*", "rim"], "from": [0, 0, 1], "dist": 320, "t": [0, 0.8], "per": "^(deck\\d|rim)", "stagger": 0.05}
+          ],
+          "dur": 2.4
+        }
+      ]
+    },
+    {
+      "title": "Ballast, lidar and light ring",
+      "body": [
+        "Two removable steel ballast stacks are bolted up and dropped into their cradles at the back.",
+        "The lidar sits on the front edge of the deck, and the bumper light ring goes round the skirt."
+      ],
+      "fasteners": [],
+      "tools": [],
+      "src": ["docs/BUILD_v4.md, step 9 and safety notes", "docs/RND_LOG.md, build-out step 4 and the ballast loop note"],
+      "ghost": ["deck*", "rim", "skirt*", "liner_*"],
+      "parts": ["ballast_l", "ballast_r", "ballast_lid_*", "lidar", "bumper_light"],
+      "subs": [
+        {
+          "caption": "Bolt up the two removable steel ballast stacks and drop them into their cradles at the back, then close the lids.",
           "moves": [
             {"parts": ["ballast_l", "ballast_r"], "from": [0, 0, 1], "dist": 300, "t": [0, 0.7]},
             {"parts": ["ballast_lid_*"], "from": [0, 0, 1], "dist": 160, "t": [0.6, 1]}
@@ -151,12 +193,16 @@
           "dur": 2.4
         },
         {
-          "caption": "Fit the lidar on the front edge of the deck and the bumper light ring around the skirt.",
+          "caption": "Fit the lidar on the front edge of the deck.",
           "moves": [
-            {"parts": ["lidar"], "from": [0, 0, 1], "dist": 220, "t": [0, 0.6]},
-            {"parts": ["bumper_light"], "from": [0, 0, 1], "dist": 260, "t": [0.35, 1]}
-          ],
-          "dur": 2.4
+            {"parts": ["lidar"], "from": [0, 0, 1], "dist": 220, "t": [0, 1]}
+          ]
+        },
+        {
+          "caption": "Fit the bumper light ring around the skirt from underneath.",
+          "moves": [
+            {"parts": ["bumper_light"], "from": [0, 0, -1], "dist": 120, "t": [0, 1]}
+          ]
         }
       ],
       "view": {"az": 150, "el": 32}
@@ -169,7 +215,10 @@
         "The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face. The carriage rides it on 8 small bearings; its spring pawl drops into the ratchet whenever power is off.",
         "The top bracket carries the belt idler and the carry handle."
       ],
-      "fasteners": ["Lift cartridge: 4 ear screws, M4 × 12 with washers"],
+      "fasteners": [
+        "Lift cartridge ears: 4 × M4 × 12 with washers",
+        "Rear cap: 2 × M3 × 10 into heat-set inserts, 3 × M3 × 8 into the motor (fitted on the bench)"
+      ],
       "src": [
         "docs/BUILD_v4.md, steps 5 and 8",
         "docs/rnd/lift.md",
@@ -181,23 +230,24 @@
         "coupling",
         "plug",
         "cam_lever",
-        "lift_can*",
-        "lift_motor",
-        "lift_kx*",
-        "lift_oldham*",
-        "lift_flange*",
-        "lift_shaft*",
-        "lift_brg*",
-        "lift_al*",
-        "lift_belt",
         "lift_bracket",
+        "lift_belt",
         "lift_pawl",
+        "lift_can",
+        "lift_can_cap",
+        "lift_motor",
+        "lift_kx_hub_v2",
+        "lift_shaft_12",
+        "lift_brg_B_6001",
+        "lift_brg_B_bushing",
+        "lift_al_pulley",
         "mast",
         "ratchet",
         "carriage",
         "head_bracket",
         "handle",
-        "belt_idler"
+        "belt_idler",
+        "fx_lift_*"
       ],
       "subs": [
         {
@@ -209,15 +259,28 @@
         {
           "caption": "Fit the lift drive bracket on the deck, behind the mast coupling.",
           "moves": [
-            {"parts": ["lift_bracket", "lift_shaft_12", "lift_brg_*", "lift_al_pulley"], "from": [0, 0, 1], "dist": 240, "t": [0, 1]}
+            {"parts": ["lift_bracket"], "from": [0, 0, 1], "dist": 240, "t": [0, 1]}
           ]
         },
         {
-          "caption": "Slide the lift motor cartridge into its bracket and fix it through its 4 ears.",
-          "fasteners": ["Ears: 4 × M4 × 12 with washers"],
+          "caption": "Lower the lift motor cartridge through the exit slot in the bracket wall, then push it a few millimetres along its axis into its seat. The cartridge carries its own drive pinion and end bearing.",
+          "fasteners": [
+            "Fitted on the bench: 2 × M3 heat-set inserts, rear cap with 2 × M3 × 10 and 3 × M3 × 8",
+            "Drive pinion: 8 × M3 × 6 with threadlocker (bench)"
+          ],
           "moves": [
-            {"parts": ["lift_can", "lift_can_cap", "lift_motor", "lift_kx_hub_v2", "lift_oldham_disc", "lift_flange_coupling"], "from": [-1, 0, 0], "dist": 170, "t": [0, 1]}
-          ]
+            {"parts": ["lift_can", "lift_can_cap", "lift_motor", "lift_kx_hub_v2", "lift_shaft_12", "lift_brg_B_6001", "lift_brg_B_bushing", "lift_al_pulley", "fx_lift_cap_*", "fx_lift_insert_*", "fx_lift_stub_*"], "from": {"stage": "lift", "dir": [1, 0, 0]}, "dist": 150, "t": [0, 0.62], "exact": true},
+            {"parts": ["lift_can", "lift_can_cap", "lift_motor", "lift_kx_hub_v2", "lift_shaft_12", "lift_brg_B_6001", "lift_brg_B_bushing", "lift_al_pulley", "fx_lift_cap_*", "fx_lift_insert_*", "fx_lift_stub_*"], "from": {"stage": "lift", "dir": [0, 0, 1]}, "dist": 8.5, "t": [0.62, 1], "exact": true}
+          ],
+          "dur": 2.6
+        },
+        {
+          "caption": "Bolt the cartridge through its 4 ears.",
+          "fasteners": ["Ears: 4 × M4 × 12 with washers (captive nuts not drawn)"],
+          "moves": [
+            {"parts": ["fx_lift_ear_*"], "from": "axis", "dist": 14, "t": [0, 0.75], "stagger": 0.06, "spin": 720}
+          ],
+          "dur": 2.4
         },
         {
           "caption": "Lower the mast into the coupling and lock it with the cam lever. The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face, and the lift belt runs up beside it.",
@@ -244,14 +307,111 @@
       "view": {"az": 145, "el": 12}
     },
     {
+      "title": "Shoulder pitch modules",
+      "body": [
+        "Each shoulder is a printed bracket with a one-piece pitch shaft and its big pulley. The torso halves slide on over it afterwards.",
+        "Fit the outer wall, then the pitch hub and the spring balancer (die spring, cord and pulley) that offsets the arm's weight.",
+        "The motor cartridge comes up through a slot in the bracket wall and slides into place along its axis; the belt goes on its small pulley and is tensioned with the idler."
+      ],
+      "fasteners": [
+        "Outer wall: 3 × M4",
+        "Tie rods: 4 × M4 nuts",
+        "Rear cap: 2 × M3 × 10 into inserts, 3 × M3 × 8 into the motor (bench)",
+        "Drive pinion: 8 × M3 × 6 with threadlocker (bench)",
+        "Ears: 2 × M4 × 12 and 2 × M4 × 16 with washers and nuts",
+        "Exit-slot strap: 4 × M4 × 12",
+        "Idler: M4 jack screw, then lock the M5 axle"
+      ],
+      "src": [
+        "docs/BUILD_v4.md, steps 5 and 7",
+        "docs/rnd/assembly_seq.md (pitch cartridge route)",
+        "rnd/parts/shoulder.py (torso halves slide on over the module)",
+        "docs/M1_BENCH_ARM.md (balancer)"
+      ],
+      "note": "Four of the pitch screws can't yet be reached with a straight driver on the assembled robot.",
+      "parts": ["{s}_sh_*", "{s}_fx_pitch_*"],
+      "subs": [
+        {
+          "caption": "Bring each shoulder bracket in from the side and set it in place beside the carriage. The torso halves slide on over it later.",
+          "moves": [
+            {"parts": ["{s}_sh_bracket"], "from": [0, 1, 0], "dist": 330, "t": [0, 0.94], "rdelay": 0.06}
+          ],
+          "dur": 2.2
+        },
+        {
+          "caption": "Fit the one-piece pitch shaft, with its big pulley, into the bracket, then the pitch encoder board and the belt idler's roller.",
+          "moves": [
+            {"parts": ["{s}_sh_shaft", "{s}_sh_pitch_hub_crank"], "from": [0, 1, 0], "dist": 220, "t": [0, 0.55], "rdelay": 0.06},
+            {"parts": ["{s}_sh_enc_pcb"], "from": [0, -1, 0], "dist": 80, "t": [0.5, 0.8], "rdelay": 0.06},
+            {"parts": ["{s}_sh_idler_roller"], "from": [0, 0, 1], "dist": 120, "t": [0.6, 0.94], "rdelay": 0.06}
+          ],
+          "dur": 2.6
+        },
+        {
+          "caption": "Close the bracket with its outer wall, with the pitch clock spring on it, and 3 M4 screws.",
+          "fasteners": ["Outer wall: 3 × M4 (length not stated in the docs; drawn 12 mm)"],
+          "moves": [
+            {"parts": ["{s}_sh_bracket_wall", "{s}_sh_bracket_wall_spring_ring"], "from": [0, 1, 0], "dist": 180, "t": [0, 0.55], "rdelay": 0.06},
+            {"parts": ["{s}_fx_pitch_wall_*"], "from": "axis", "dist": 14, "t": [0.55, 0.85], "stagger": 0.04, "spin": 720, "rdelay": 0.06}
+          ],
+          "dur": 2.6
+        },
+        {
+          "caption": "Fit the pitch hub on the outer end of the shaft and tighten the 4 tie-rod nuts, then fit the spring balancer (a die spring, a cord and a pulley) that offsets the arm's weight.",
+          "fasteners": ["Tie rods: 4 × M4 nuts on the studs"],
+          "moves": [
+            {"parts": ["{s}_sh_pitch_hub"], "from": [0, 1, 0], "dist": 180, "t": [0, 0.45], "rdelay": 0.06},
+            {"parts": ["{s}_fx_pitch_tie_*"], "from": "axis", "dist": 10, "t": [0.45, 0.72], "stagger": 0.04, "spin": 720, "rdelay": 0.06},
+            {"parts": ["{s}_sh_pulleyA"], "from": [1, 0, 0], "dist": 100, "t": [0.7, 0.94], "rdelay": 0.06}
+          ],
+          "dur": 2.8
+        },
+        {
+          "caption": "Bring the motor cartridge up through the exit slot in the bracket wall, then push it about 8.5 mm along its axis into its seat. Its rear cap and drive pinion are fitted on the bench first.",
+          "fasteners": [
+            "Fitted on the bench: 2 × M3 heat-set inserts, rear cap with 2 × M3 × 10 and 3 × M3 × 8",
+            "Drive pinion: 8 × M3 × 6 with threadlocker (bench)"
+          ],
+          "moves": [
+            {"parts": ["{s}_sh_can", "{s}_sh_can_cap", "{s}_sh_motor", "{s}_sh_kx_hub_v2", "{s}_sh_shaft_12", "{s}_sh_brg_B_6001", "{s}_sh_brg_B_bushing", "{s}_sh_al_pulley", "{s}_fx_pitch_cap_*", "{s}_fx_pitch_insert_*", "{s}_fx_pitch_stub_*"], "from": {"stage": "{s}_pitch", "dir": [0, -1, 0]}, "dist": 150, "t": [0, 0.6], "exact": true, "rdelay": 0.04},
+            {"parts": ["{s}_sh_can", "{s}_sh_can_cap", "{s}_sh_motor", "{s}_sh_kx_hub_v2", "{s}_sh_shaft_12", "{s}_sh_brg_B_6001", "{s}_sh_brg_B_bushing", "{s}_sh_al_pulley", "{s}_fx_pitch_cap_*", "{s}_fx_pitch_insert_*", "{s}_fx_pitch_stub_*"], "from": {"stage": "{s}_pitch", "dir": [0, 0, 1]}, "dist": 8.5, "t": [0.6, 0.94], "exact": true, "rdelay": 0.04}
+          ],
+          "dur": 2.6
+        },
+        {
+          "caption": "Bolt the cartridge through its 4 ears: the front pair from the cartridge side, the rear pair from the pulley side.",
+          "fasteners": ["Ears: 2 × M4 × 12 and 2 × M4 × 16, with washers (nuts not drawn)"],
+          "moves": [
+            {"parts": ["{s}_fx_pitch_ear_*"], "from": "axis", "dist": 14, "t": [0, 0.7], "stagger": 0.07, "spin": 720, "rdelay": 0.04}
+          ],
+          "dur": 2.4
+        },
+        {
+          "caption": "Fit the key and the aluminium strap across the exit slot with 4 M4 screws. Put the belt on the small pulley, set its tension with the idler's jack screw and lock the idler's M5 axle.",
+          "fasteners": ["Strap across the exit slot: 4 × M4 × 12", "Idler: M4 jack screw (not drawn), M5 axle"],
+          "moves": [
+            {"parts": ["{s}_sh_bracket_slot_key", "{s}_sh_bracket_slot_strap"], "from": [0, 0, -1], "dist": 120, "t": [0, 0.45], "rdelay": 0.04},
+            {"parts": ["{s}_fx_pitch_strap_*"], "from": "axis", "dist": 14, "t": [0.4, 0.75], "stagger": 0.05, "spin": 720, "rdelay": 0.04},
+            {"parts": ["{s}_sh_idler_axle"], "from": [0, 1, 0], "dist": 120, "t": [0.6, 0.94], "rdelay": 0.04}
+          ],
+          "dur": 2.8
+        }
+      ],
+      "view": {"az": 60, "el": 18}
+    },
+    {
       "title": "Torso",
       "body": [
         "The electronics tray (Raspberry Pi 5 and the DC-DC converter) and the AI bay sit inside the torso.",
-        "The two torso halves close around the carriage. Their side windows are where the shoulder modules go next.",
+        "The two torso halves slide on from the sides, over the shoulder modules, and close around the carriage. The pitch hubs come out through the round ports in their sides.",
         "The e-stop button sits on top and the chest light on the front."
       ],
       "fasteners": [],
-      "src": ["docs/BUILD_v4.md, step 8", "docs/RND_LOG.md, build-out step 3"],
+      "src": [
+        "docs/BUILD_v4.md, step 8",
+        "docs/RND_LOG.md, build-out step 3",
+        "rnd/parts/shoulder.py and upper.py (the half-shells slide on outboard over the pitch modules)"
+      ],
       "parts": ["e_tray", "e_pi5", "e_dcdc", "ai_bay", "torso_shell_*", "estop", "chest_light"],
       "subs": [
         {
@@ -263,7 +423,7 @@
           "dur": 2.2
         },
         {
-          "caption": "Close the two torso halves around the carriage. Their side windows are where the shoulders go.",
+          "caption": "Slide the two torso halves on from the sides, over the shoulder modules, and close them around the carriage. The pitch hubs come out through the round ports.",
           "moves": [
             {"parts": ["torso_shell_l"], "from": [0, 1, 0], "dist": 300, "t": [0, 1]},
             {"parts": ["torso_shell_r"], "from": [0, -1, 0], "dist": 300, "t": [0, 1]}
@@ -279,77 +439,6 @@
         }
       ],
       "view": {"az": 40, "el": 18}
-    },
-    {
-      "title": "Shoulder pitch modules",
-      "body": [
-        "Each shoulder is a printed bracket with a one-piece pitch shaft and its big pulley. It goes into the torso's side window.",
-        "Fit the outer wall, then the pitch hub and the spring balancer (die spring, cord and pulley) that offsets the arm's weight.",
-        "The motor cartridge comes up through a slot in the bracket wall and slides into place along its axis; the belt goes on its small pulley and is tensioned with the idler."
-      ],
-      "fasteners": [
-        "Outer wall: 3 × M4",
-        "Motor ears: 2 × M4 × 12 and 2 × M4 × 16 (from the pulley side), washers and nuts",
-        "Belt idler: M4 jack screw, then lock the M5 axle",
-        "Strap across the exit slot: 4 × M4"
-      ],
-      "src": [
-        "docs/BUILD_v4.md, steps 5 and 7",
-        "docs/rnd/assembly_seq.md (pitch cartridge route)",
-        "docs/RND_LOG.md, build-out step 3 (side windows)",
-        "docs/M1_BENCH_ARM.md (balancer)"
-      ],
-      "note": "Four of the pitch screws can't yet be reached with a straight driver on the assembled robot.",
-      "ghost": ["torso_shell_*"],
-      "parts": ["{s}_sh_*"],
-      "subs": [
-        {
-          "caption": "Slide each shoulder bracket into the side window of the torso.",
-          "moves": [
-            {"parts": ["{s}_sh_bracket"], "from": [0, 1, 0], "dist": 330, "t": [0, 0.94], "rdelay": 0.06}
-          ],
-          "dur": 2.2
-        },
-        {
-          "caption": "Fit the one-piece pitch shaft, with its big pulley, into the bracket.",
-          "moves": [
-            {"parts": ["{s}_sh_shaft", "{s}_sh_pitch_hub_crank", "{s}_sh_enc_pcb"], "from": [0, 1, 0], "dist": 220, "t": [0, 0.94], "rdelay": 0.06}
-          ]
-        },
-        {
-          "caption": "Close the bracket with its outer wall and 3 M4 screws.",
-          "fasteners": ["Outer wall: 3 × M4"],
-          "moves": [
-            {"parts": ["{s}_sh_bracket_wall", "{s}_sh_bracket_wall_spring_ring"], "from": [0, 1, 0], "dist": 180, "t": [0, 0.94], "rdelay": 0.06}
-          ]
-        },
-        {
-          "caption": "Fit the pitch hub on the outer end of the shaft, and the spring balancer (a die spring, a cord and a pulley) that offsets the arm's weight.",
-          "moves": [
-            {"parts": ["{s}_sh_pitch_hub"], "from": [0, 1, 0], "dist": 180, "t": [0, 0.7], "rdelay": 0.06},
-            {"parts": ["{s}_sh_pulleyA"], "from": [0, 0, 1], "dist": 160, "t": [0.3, 0.94], "rdelay": 0.06}
-          ],
-          "dur": 2.4
-        },
-        {
-          "caption": "Bring the motor cartridge up through the slot in the bracket wall.",
-          "moves": [
-            {"parts": ["{s}_sh_can", "{s}_sh_can_cap", "{s}_sh_motor", "{s}_sh_kx_hub_v2", "{s}_sh_oldham_disc", "{s}_sh_flange_coupling", "{s}_sh_shaft_12", "{s}_sh_brg_*", "{s}_sh_al_pulley"], "from": [0, 0, -1], "dist": 200, "t": [0, 0.94], "rdelay": 0.06}
-          ]
-        },
-        {
-          "caption": "Push the cartridge along its axis into its seat and bolt it through its 4 ears. Then put the belt on its small pulley and tension it with the idler.",
-          "fasteners": [
-            "Ears: 2 × M4 × 12, and 2 × M4 × 16 from the pulley side, with washers and nuts",
-            "Idler: M4 jack screw, then lock the M5 axle",
-            "Strap across the exit slot: 4 × M4"
-          ],
-          "moves": [
-            {"parts": ["{s}_sh_can", "{s}_sh_can_cap", "{s}_sh_motor", "{s}_sh_kx_hub_v2", "{s}_sh_oldham_disc", "{s}_sh_flange_coupling", "{s}_sh_shaft_12", "{s}_sh_brg_*", "{s}_sh_al_pulley"], "from": [0, -1, 0], "dist": 20, "t": [0, 0.94], "rdelay": 0.06}
-          ]
-        }
-      ],
-      "view": {"az": 60, "el": 18}
     },
     {
       "title": "Shoulder roll",
@@ -376,36 +465,43 @@
         "{s}_roll_roll_outflange",
         "{s}_roll_roll_enc_pcb",
         "{s}_roll_roll_spring_hub",
-        "{s}_roll_roll_spring_ring"
+        "{s}_roll_roll_spring_ring",
+        "{s}_fx_vband_*",
+        "{s}_fx_roll_motor_*",
+        "{s}_fx_roll_dowel_*"
       ],
       "subs": [
         {
-          "caption": "Slide the roll link's ferrule onto the pitch hub. One V-band clamp holds the whole arm on, so an arm comes off in one move.",
+          "caption": "Slide the roll link's ferrule onto the pitch hub and close the V-band clamp around the two ferrules. This one clamp holds the whole arm on, so an arm comes off in one move.",
           "fasteners": ["Arm clamp: 3-inch quick-release V-band"],
           "moves": [
-            {"parts": ["{s}_roll_ferrule_m", "{s}_roll_roll_link"], "from": [0, 1, 0], "dist": 260, "t": [0, 0.94], "rdelay": 0.06}
+            {"parts": ["{s}_fx_vband_*"], "from": [0, 1, 0], "dist": 150, "t": [0, 0.4], "rdelay": 0.04},
+            {"parts": ["{s}_roll_ferrule_m", "{s}_roll_roll_link"], "from": [0, 1, 0], "dist": 260, "t": [0.3, 0.94], "rdelay": 0.04}
           ],
-          "dur": 2.2
+          "dur": 2.6
         },
         {
-          "caption": "Fit the roll motor inside the roll link, in line with the shoulder, so it drives the arm directly with no belt. Screw it in from the back through a rear plate with crush sleeves and two steel stop bushes.",
-          "fasteners": ["Motor: 6 × M4 × 25 countersunk and 2 × M4 × 25 cap screws"],
+          "caption": "Fit the roll motor inside the roll link, in line with the shoulder, so it drives the arm directly with no belt. Screw it in from the back through the rear plate (crush sleeves, stop bushes) with 8 M4 × 25 screws.",
+          "fasteners": ["Motor: 8 × M4 × 25 countersunk (rear plate not drawn separately)"],
           "moves": [
-            {"parts": ["{s}_roll_roll_gim_housing"], "from": [1, 0, 0], "dist": 200, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.06}
+            {"parts": ["{s}_roll_roll_gim_housing"], "from": [1, 0, 0], "dist": 200, "t": [0, 0.5], "frame": "pitch", "rdelay": 0.04},
+            {"parts": ["{s}_fx_roll_motor_*"], "from": "axis", "dist": 14, "t": [0.5, 0.75], "stagger": 0.03, "spin": 720, "rdelay": 0.04}
           ],
-          "dur": 2.2
+          "dur": 2.8
         },
         {
-          "caption": "Fit the output adapter to the front of the motor on 3 dowels bonded with retaining compound.",
-          "fasteners": ["3 dowels with retaining compound"],
+          "caption": "Set 3 dowels in the motor's output face with retaining compound, then fit the output adapter on them.",
+          "fasteners": ["3 dowels with retaining compound (Ø4 × 10 drawn; size ESTIMATE)"],
           "moves": [
-            {"parts": ["{s}_roll_roll_outflange", "{s}_roll_roll_enc_pcb"], "from": [1, 0, 0], "dist": 160, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.06}
-          ]
+            {"parts": ["{s}_fx_roll_dowel_*"], "from": "axis", "dist": 15, "t": [0, 0.4], "stagger": 0.05, "rdelay": 0.04},
+            {"parts": ["{s}_roll_roll_outflange", "{s}_roll_roll_enc_pcb"], "from": [1, 0, 0], "dist": 160, "t": [0.45, 0.94], "frame": "pitch", "rdelay": 0.04}
+          ],
+          "dur": 2.4
         },
         {
           "caption": "Fit the roll clock spring, a wound ribbon cassette that carries the cables across the joint.",
           "moves": [
-            {"parts": ["{s}_roll_roll_spring_hub", "{s}_roll_roll_spring_ring"], "from": [1, 0, 0], "dist": 160, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.06}
+            {"parts": ["{s}_roll_roll_spring_hub", "{s}_roll_roll_spring_ring"], "from": [1, 0, 0], "dist": 160, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.04}
           ]
         }
       ],
@@ -419,8 +515,10 @@
         "The yaw motor cartridge drops in along its axis. A steel pin stops the yaw at ±155°."
       ],
       "fasteners": [
-        "Clevis: M5 screws in 8 crush sleeves",
-        "Motor ears: 4 × M4 × 12 with washers, side-fed nuts",
+        "Clevis: 8 × M5 in crush sleeves",
+        "Rear cap: 2 × M3 × 10 into inserts, 3 × M3 × 8 into the motor (bench)",
+        "Drive pinion: 8 × M3 × 6 with threadlocker (bench)",
+        "Ears: 4 × M4 × 12 with washers, side-fed nuts",
         "Belt: 315 mm closed belt, 20 : 40 teeth"
       ],
       "note": "Four of the yaw ear screws can only be reached with a ball-end driver at an angle so far.",
@@ -430,42 +528,64 @@
         "docs/rnd/assembly.md (clevis + yaw block)",
         "docs/M1_BENCH_ARM.md (yaw stops, belt)"
       ],
-      "parts": ["{s}_roll_roll_arm_rear", "{s}_roll_yaw_block", "{s}_roll_yaw_brg_*", "{s}_roll_yaw_[!b]*"],
+      "parts": [
+        "{s}_roll_roll_arm_rear",
+        "{s}_roll_yaw_block",
+        "{s}_roll_yaw_brg_*",
+        "{s}_roll_yaw_[!b]*",
+        "{s}_fx_roll_clevis_*",
+        "{s}_fx_yaw_ear_*",
+        "{s}_fx_yaw_cap_*",
+        "{s}_fx_yaw_insert_*",
+        "{s}_fx_yaw_stub_*"
+      ],
       "subs": [
         {
-          "caption": "Bolt the clevis and yaw block, which are one printed piece, to the roll motor's output, then close the clevis behind the motor. The clevis takes M5 screws in 8 crush sleeves.",
-          "fasteners": ["Clevis: M5 screws in 8 crush sleeves"],
+          "caption": "Bolt the clevis and yaw block, which are one printed piece, to the roll motor's output, then close the clevis behind the motor. The clevis takes 8 M5 screws in crush sleeves.",
+          "fasteners": ["Clevis: 8 × M5 in crush sleeves (length not stated; drawn 20 mm)"],
           "moves": [
-            {"parts": ["{s}_roll_yaw_block"], "from": [1, 0, 0], "dist": 200, "t": [0, 0.65], "frame": "pitch", "rdelay": 0.06},
-            {"parts": ["{s}_roll_roll_arm_rear"], "from": [-1, 0, 0], "dist": 140, "t": [0.45, 0.94], "frame": "pitch", "rdelay": 0.06}
+            {"parts": ["{s}_roll_yaw_block"], "from": [1, 0, 0], "dist": 200, "t": [0, 0.45], "frame": "pitch", "rdelay": 0.04},
+            {"parts": ["{s}_roll_roll_arm_rear"], "from": [-1, 0, 0], "dist": 140, "t": [0.3, 0.65], "frame": "pitch", "rdelay": 0.04},
+            {"parts": ["{s}_fx_roll_clevis_*"], "from": "axis", "dist": 14, "t": [0.62, 0.86], "stagger": 0.015, "spin": 720, "rdelay": 0.04}
           ],
-          "dur": 2.6
+          "dur": 3.0
         },
         {
           "caption": "Push the one-piece yaw shaft, with its 40-tooth pulley and spring hub, up into the top plate.",
           "moves": [
-            {"parts": ["{s}_roll_yaw_shaft", "{s}_roll_yaw_spring_ring", "{s}_roll_yaw_enc_pcb"], "from": [0, 0, -1], "dist": 180, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.06}
+            {"parts": ["{s}_roll_yaw_shaft", "{s}_roll_yaw_spring_ring", "{s}_roll_yaw_enc_pcb"], "from": [0, 0, -1], "dist": 180, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.04}
           ]
         },
         {
           "caption": "Bolt the bottom plate on underneath.",
           "moves": [
-            {"parts": ["{s}_roll_yaw_plate_bot"], "from": [0, 0, -1], "dist": 160, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.06}
+            {"parts": ["{s}_roll_yaw_plate_bot"], "from": [0, 0, -1], "dist": 160, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.04}
           ]
         },
         {
           "caption": "Fit the yaw flange last. A steel pin stops the yaw at plus or minus 155 degrees.",
           "moves": [
-            {"parts": ["{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin"], "from": [0, 0, -1], "dist": 160, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.06}
+            {"parts": ["{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin"], "from": [0, 0, -1], "dist": 160, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.04}
           ]
         },
         {
-          "caption": "Drop the yaw motor cartridge in along its axis and fix it through its 4 ears with side-fed nuts. Its belt is a 315 mm closed loop from a 20-tooth to a 40-tooth pulley.",
-          "fasteners": ["Ears: 4 × M4 × 12 with washers and side-fed nuts"],
-          "moves": [
-            {"parts": ["{s}_roll_yaw_can", "{s}_roll_yaw_can_cap", "{s}_roll_yaw_motor", "{s}_roll_yaw_kx_hub_v2", "{s}_roll_yaw_oldham_disc", "{s}_roll_yaw_flange_coupling", "{s}_roll_yaw_shaft_12", "{s}_roll_yaw_brg_*", "{s}_roll_yaw_al_pulley"], "from": [0, 0, 1], "dist": 200, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.06}
+          "caption": "Drop the yaw motor cartridge in along its axis, with its tension ring on the centring lip. Its rear cap and drive pinion are fitted on the bench first.",
+          "fasteners": [
+            "Fitted on the bench: 2 × M3 heat-set inserts, rear cap with 2 × M3 × 10 and 3 × M3 × 8",
+            "Drive pinion: 8 × M3 × 6 with threadlocker (bench)"
           ],
-          "dur": 2.2
+          "moves": [
+            {"parts": ["{s}_roll_yaw_can", "{s}_roll_yaw_can_cap", "{s}_roll_yaw_motor", "{s}_roll_yaw_kx_hub_v2", "{s}_roll_yaw_shaft_12", "{s}_roll_yaw_brg_B_6001", "{s}_roll_yaw_brg_B_bushing", "{s}_roll_yaw_al_pulley", "{s}_roll_yaw_tension_ring", "{s}_fx_yaw_cap_*", "{s}_fx_yaw_insert_*", "{s}_fx_yaw_stub_*"], "from": {"stage": "{s}_yaw", "dir": [0, 0, 1]}, "dist": 130, "t": [0, 0.94], "exact": true, "rdelay": 0.04}
+          ],
+          "dur": 2.4
+        },
+        {
+          "caption": "Bolt the cartridge through its 4 ears into side-fed nuts. Its belt is a 315 mm closed loop from a 20-tooth to a 40-tooth pulley.",
+          "fasteners": ["Ears: 4 × M4 × 12 with washers (side-fed nuts not drawn)"],
+          "moves": [
+            {"parts": ["{s}_fx_yaw_ear_*"], "from": "axis", "dist": 14, "t": [0, 0.7], "stagger": 0.07, "spin": 720, "rdelay": 0.04}
+          ],
+          "dur": 2.4
         }
       ],
       "view": {"az": 70, "el": 12}
@@ -492,36 +612,49 @@
         "{s}_arm_e_seat_cap_*",
         "{s}_arm_e_shaft40",
         "{s}_arm_e_hub_core",
-        "{s}_arm_enc_*"
+        "{s}_arm_enc_*",
+        "{s}_fx_yaw_tie_*",
+        "{s}_fx_elbow_seat_*",
+        "{s}_arm_e_brg_B_bushing"
       ],
       "subs": [
         {
-          "caption": "Bond the carbon-fibre tube into the upper bone with structural epoxy and let it cure overnight. Then raise the upper bone onto the yaw flange and tie it with 6 screws in crush sleeves from the top of the tube.",
-          "fasteners": ["Yaw flange tie: 6 × M3 × 45 in crush sleeves", "Structural epoxy"],
+          "caption": "Bond the carbon-fibre tube into the upper bone with structural epoxy and let it cure overnight. Then raise the upper bone onto the yaw flange.",
+          "fasteners": ["Structural epoxy"],
           "moves": [
-            {"parts": ["{s}_arm_upper_bone", "{s}_arm_cf_neck"], "from": [0, 0, -1], "dist": 260, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.06}
+            {"parts": ["{s}_arm_upper_bone", "{s}_arm_cf_neck"], "from": [0, 0, -1], "dist": 260, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.04}
           ],
           "dur": 2.4
         },
         {
-          "caption": "Push the elbow belt cassette in from below. Its one-piece shaft has an aluminium core tube bonded inside.",
+          "caption": "Tie the tube to the yaw flange with 6 M3 × 45 screws in crush sleeves, driven from the top of the tube.",
+          "fasteners": ["Yaw flange tie: 6 × M3 × 45 (crush sleeves not drawn)"],
           "moves": [
-            {"parts": ["{s}_arm_e_cassette", "{s}_arm_e_belt", "{s}_arm_e_shaft40", "{s}_arm_e_hub_core"], "from": [0, 0, -1], "dist": 220, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.06}
+            {"parts": ["{s}_fx_yaw_tie_*"], "from": "axis", "dist": 20, "t": [0, 0.7], "stagger": 0.05, "spin": 720, "rdelay": 0.04}
+          ],
+          "dur": 2.4
+        },
+        {
+          "caption": "Push the elbow belt cassette in from below, with the motor's end-bearing bushing loose in the seat of its far wall. The one-piece elbow shaft has an aluminium core tube bonded inside.",
+          "moves": [
+            {"parts": ["{s}_arm_e_cassette", "{s}_arm_e_belt", "{s}_arm_e_shaft40", "{s}_arm_e_hub_core", "{s}_arm_e_brg_B_bushing"], "from": [0, 0, -1], "dist": 220, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.04}
           ],
           "dur": 2.2
         },
         {
-          "caption": "Screw on the seat caps that hold the elbow shaft's bearings.",
-          "fasteners": ["Seat caps: 2 × M4 and 2 × M3"],
+          "caption": "Screw on the seat caps that hold the elbow shaft's bearings, with 2 M4 and 2 M3 screws from below.",
+          "fasteners": ["Seat caps: 2 × M4 and 2 × M3 (lengths not stated; drawn 10 mm)"],
           "moves": [
-            {"parts": ["{s}_arm_e_seat_cap_*"], "from": [0, 0, -1], "dist": 120, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.06}
-          ]
+            {"parts": ["{s}_arm_e_seat_cap_*"], "from": [0, 0, -1], "dist": 120, "t": [0, 0.5], "frame": "pitch", "rdelay": 0.04},
+            {"parts": ["{s}_fx_elbow_seat_*"], "from": "axis", "dist": 14, "t": [0.5, 0.8], "stagger": 0.04, "spin": 720, "rdelay": 0.04}
+          ],
+          "dur": 2.6
         },
         {
           "caption": "Close the bottom of the upper arm with the bone cap, and fit the elbow's joint encoder on the inner side.",
           "moves": [
-            {"parts": ["{s}_arm_bone_cap"], "from": [0, 0, -1], "dist": 140, "t": [0, 0.7], "frame": "pitch", "rdelay": 0.06},
-            {"parts": ["{s}_arm_enc_*"], "from": [0, -1, 0], "dist": 90, "t": [0.35, 0.94], "frame": "pitch", "rdelay": 0.06}
+            {"parts": ["{s}_arm_bone_cap"], "from": [0, 0, -1], "dist": 140, "t": [0, 0.7], "frame": "pitch", "rdelay": 0.04},
+            {"parts": ["{s}_arm_enc_*"], "from": [0, -1, 0], "dist": 90, "t": [0.35, 0.94], "frame": "pitch", "rdelay": 0.04}
           ],
           "dur": 2.2
         }
@@ -531,18 +664,20 @@
     {
       "title": "Elbow motor cartridge",
       "body": [
-        "Fit the motor into its printed can from the rear, then close it with the rear cap.",
-        "Fit the steel drive stub to the motor output, then add the key, the 20-tooth pulley and the end bearing.",
-        "The cartridge slides straight in along its axis, stub first, and bolts on through its 4 ears. To swap a motor later, undo those 4 screws; the belt stays on, and the swap takes about 3 minutes."
+        "Press two heat-set inserts into the can's lugs, slide the motor in from the rear and close it with the rear cap.",
+        "Bolt the steel drive pinion, one turned part with its 20 teeth cut on the shaft, to the motor output, and press the end bearing on with its bushing.",
+        "The cartridge slides straight in along its axis, pinion first, and bolts on through its 4 ears. To swap a motor later, undo those 4 screws; the belt stays on, and the swap takes about 3 minutes."
       ],
       "fasteners": [
-        "Rear cap: 3 × M3 × 8 into the motor, 2 × M3 × 10 into the can's inserts",
-        "Drive stub: 8 × M3 × 6 with threadlocker",
+        "Inserts: 2 × M3 heat-set",
+        "Rear cap: 3 × M3 × 8 into the motor, 2 × M3 × 10 into the inserts",
+        "Drive pinion: 8 × M3 × 6 with threadlocker",
         "Ears: 4 × M4 × 12 with washers into captive nuts"
       ],
       "src": [
         "docs/BUILD_v4.md, intro and steps 4a and 5",
-        "docs/rnd/assembly_seq.md (elbow swap: straight out along its axis)"
+        "docs/rnd/assembly_seq.md (elbow swap: straight out along its axis)",
+        "rnd/parts/belt_stage.py (one-piece pinion shaft, tension ring)"
       ],
       "note": "These four ear screws can't yet be reached with a straight driver on the assembled arm.",
       "parts": [
@@ -550,47 +685,65 @@
         "{s}_arm_e_can_cap",
         "{s}_arm_e_motor",
         "{s}_arm_e_kx_hub_v2",
-        "{s}_arm_e_oldham_disc",
-        "{s}_arm_e_flange_coupling",
         "{s}_arm_e_shaft_12",
-        "{s}_arm_e_brg_*",
-        "{s}_arm_e_al_pulley"
+        "{s}_arm_e_brg_B_6001",
+        "{s}_arm_e_brg_B_bushing",
+        "{s}_arm_e_al_pulley",
+        "{s}_arm_e_tension_ring",
+        "{s}_fx_elbow_cap_*",
+        "{s}_fx_elbow_insert_*",
+        "{s}_fx_elbow_stub_*",
+        "{s}_fx_elbow_ear_*"
       ],
       "subs": [
         {
-          "caption": "Slide the motor into its printed can from the rear.",
+          "caption": "Press 2 M3 heat-set inserts into the can's lugs, then slide the motor into the can from the rear.",
+          "fasteners": ["Inserts: 2 × M3 heat-set"],
           "moves": [
             {"parts": ["{s}_arm_e_can"], "from": [0, -1, 0], "dist": 0, "t": [0, 0.01], "frame": "pitch"},
-            {"parts": ["{s}_arm_e_motor"], "from": [0, -1, 0], "dist": 110, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.06}
-          ]
+            {"parts": ["{s}_fx_elbow_insert_*"], "from": "axis", "dist": 12, "t": [0, 0.4], "stagger": 0.1, "spin": 0, "rdelay": 0.03},
+            {"parts": ["{s}_arm_e_motor"], "from": {"stage": "{s}_elbow", "dir": [0, 0, 1]}, "dist": 110, "t": [0.4, 0.94], "exact": true, "rdelay": 0.03}
+          ],
+          "dur": 2.6
         },
         {
-          "caption": "Close the can with the rear cap, using 3 M3 × 8 screws into the motor and 2 M3 × 10 screws into the can's inserts.",
-          "fasteners": ["Rear cap: 3 × M3 × 8 into the motor and 2 × M3 × 10 into the can's inserts"],
+          "caption": "Close the can with the rear cap: 3 M3 × 8 screws into the motor and 2 M3 × 10 screws into the inserts.",
+          "fasteners": ["Rear cap: 3 × M3 × 8 into the motor", "2 × M3 × 10 into the inserts"],
           "moves": [
-            {"parts": ["{s}_arm_e_can_cap"], "from": [0, -1, 0], "dist": 120, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.06}
-          ]
+            {"parts": ["{s}_arm_e_can_cap"], "from": {"stage": "{s}_elbow", "dir": [0, 0, 1]}, "dist": 120, "t": [0, 0.45], "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_fx_elbow_cap_*"], "from": "axis", "dist": 14, "t": [0.45, 0.8], "stagger": 0.04, "spin": 720, "rdelay": 0.03}
+          ],
+          "dur": 2.6
         },
         {
-          "caption": "Bolt the steel drive stub to the motor output with 8 M3 × 6 screws and threadlocker.",
-          "fasteners": ["Drive stub: 8 × M3 × 6 with threadlocker"],
+          "caption": "Bolt the steel drive pinion, one turned part with its 20 teeth cut on the shaft, to the motor output with 8 M3 × 6 screws and threadlocker.",
+          "fasteners": ["Drive pinion: 8 × M3 × 6 with threadlocker"],
           "moves": [
-            {"parts": ["{s}_arm_e_kx_hub_v2", "{s}_arm_e_oldham_disc", "{s}_arm_e_flange_coupling", "{s}_arm_e_shaft_12"], "from": [0, 1, 0], "dist": 90, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.06}
-          ]
+            {"parts": ["{s}_arm_e_kx_hub_v2", "{s}_arm_e_shaft_12", "{s}_arm_e_al_pulley"], "from": {"stage": "{s}_elbow", "dir": [0, 0, -1]}, "dist": 110, "t": [0, 0.45], "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_fx_elbow_stub_*"], "from": "axis", "dist": 14, "t": [0.45, 0.8], "stagger": 0.02, "spin": 720, "rdelay": 0.03}
+          ],
+          "dur": 2.6
         },
         {
-          "caption": "Fit the key and the 20-tooth pulley on the stub, then press the end bearing on.",
+          "caption": "Press the end bearing onto the pinion and fit the tension ring on the can's centring lip.",
           "moves": [
-            {"parts": ["{s}_arm_e_al_pulley"], "from": [0, 1, 0], "dist": 110, "t": [0, 0.6], "frame": "pitch", "rdelay": 0.06},
-            {"parts": ["{s}_arm_e_brg_*"], "from": [0, 1, 0], "dist": 120, "t": [0.4, 0.94], "frame": "pitch", "rdelay": 0.06}
+            {"parts": ["{s}_arm_e_brg_B_6001"], "from": {"stage": "{s}_elbow", "dir": [0, 0, -1]}, "dist": 120, "t": [0, 0.5], "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_arm_e_tension_ring"], "from": {"stage": "{s}_elbow", "dir": [0, 0, -1]}, "dist": 90, "t": [0.25, 0.7], "exact": true, "rdelay": 0.03}
+          ],
+          "dur": 2.6
+        },
+        {
+          "caption": "Slide the cartridge straight in along its axis, pinion first, through the belt loop and into the bushing seat in the far wall.",
+          "moves": [
+            {"parts": ["{s}_arm_e_can", "{s}_arm_e_can_cap", "{s}_arm_e_motor", "{s}_arm_e_kx_hub_v2", "{s}_arm_e_shaft_12", "{s}_arm_e_brg_B_6001", "{s}_arm_e_al_pulley", "{s}_arm_e_tension_ring", "{s}_fx_elbow_cap_*", "{s}_fx_elbow_insert_*", "{s}_fx_elbow_stub_*"], "from": {"stage": "{s}_elbow", "dir": [0, 0, 1]}, "dist": 190, "t": [0, 0.94], "exact": true, "rdelay": 0.03}
           ],
           "dur": 2.4
         },
         {
-          "caption": "Slide the cartridge straight in along its axis, stub first, and bolt it through its 4 ears into captive nuts. To swap the motor later you undo only these 4 screws, and the belt stays on.",
-          "fasteners": ["Ears: 4 × M4 × 12 with washers into captive nuts"],
+          "caption": "Bolt the cartridge through its 4 ears into captive nuts. To swap the motor later you undo only these 4 screws, and the belt stays on.",
+          "fasteners": ["Ears: 4 × M4 × 12 with washers (captive nuts not drawn)"],
           "moves": [
-            {"parts": ["{s}_arm_e_can", "{s}_arm_e_can_cap", "{s}_arm_e_motor", "{s}_arm_e_kx_hub_v2", "{s}_arm_e_oldham_disc", "{s}_arm_e_flange_coupling", "{s}_arm_e_shaft_12", "{s}_arm_e_brg_*", "{s}_arm_e_al_pulley"], "from": [0, -1, 0], "dist": 190, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.06}
+            {"parts": ["{s}_fx_elbow_ear_*"], "from": "axis", "dist": 14, "t": [0, 0.7], "stagger": 0.07, "spin": 720, "rdelay": 0.03}
           ],
           "dur": 2.4
         }
@@ -604,41 +757,53 @@
         "The wrist motor goes into its can, with bolted can and output flanges, and slides into the forearm end.",
         "The hand goes on the wrist: palm, wrist-roll spindle and end cap, then the gripper with its servo, fin-ray finger, palm distance sensor and wrist camera."
       ],
-      "fasteners": ["Forearm clamp: 2 × M5", "Wrist can flange and output flange: 6 × M3 each, into inserts", "Palm: 6 × M3"],
+      "fasteners": ["Forearm clamp: 2 × M5", "Wrist can flange and output flange: 6 × M3 each", "Palm: 6 × M3 × 60"],
       "src": [
         "docs/BUILD_v4.md, steps 4b and 6",
         "docs/rnd/assembly_seq.md (wrist and palm screws, wrist-roll spindle)",
         "docs/M1_BENCH_ARM.md (gripper servo, fin-ray, sensors)"
       ],
-      "parts": ["{s}_arm_forearm", "{s}_arm_cf_fore", "{s}_arm_wrist_*", "{s}_arm_hand_*"],
+      "parts": [
+        "{s}_arm_forearm",
+        "{s}_arm_cf_fore",
+        "{s}_arm_wrist_*",
+        "{s}_arm_hand_*",
+        "{s}_fx_forearm_pinch_*",
+        "{s}_fx_wrist_flange_*",
+        "{s}_fx_palm_*"
+      ],
       "subs": [
         {
           "caption": "Bond the carbon tube into the two printed forearm ends, then clamp the forearm onto the elbow shaft with 2 M5 screws.",
-          "fasteners": ["Forearm clamp: 2 × M5"],
+          "fasteners": ["Forearm clamp: 2 × M5 (length not stated; drawn 25 mm)"],
           "moves": [
-            {"parts": ["{s}_arm_forearm", "{s}_arm_cf_fore"], "from": [0, 1, 0], "dist": 200, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.06}
+            {"parts": ["{s}_arm_forearm", "{s}_arm_cf_fore"], "from": [0, 1, 0], "dist": 200, "t": [0, 0.55], "frame": "pitch", "rdelay": 0.04},
+            {"parts": ["{s}_fx_forearm_pinch_*"], "from": "axis", "dist": 14, "t": [0.55, 0.85], "stagger": 0.06, "spin": 720, "rdelay": 0.04}
           ],
-          "dur": 2.2
+          "dur": 2.6
         },
         {
-          "caption": "Fit the wrist motor into its can with its bolted can and output flanges, and slide it into the end of the forearm.",
-          "fasteners": ["Can flange and output flange: 6 × M3 each, into inserts"],
+          "caption": "Fit the wrist motor into its can with its bolted can and output flanges, and slide it into the end of the forearm from the hand side. 6 M3 × 12 screws hold the can flange.",
+          "fasteners": ["Can flange: 6 × M3 × 12 (nuts not drawn)", "Output flange: 6 × M3 (no position in the CAD yet, not drawn)"],
           "moves": [
-            {"parts": ["{s}_arm_wrist_*"], "from": [0, 1, 0], "dist": 150, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.06}
-          ]
+            {"parts": ["{s}_arm_wrist_*"], "from": [0, -1, 0], "dist": 100, "t": [0, 0.55], "frame": "pitch", "rdelay": 0.04},
+            {"parts": ["{s}_fx_wrist_flange_*"], "from": "axis", "dist": 14, "t": [0.55, 0.85], "stagger": 0.03, "spin": 720, "rdelay": 0.04}
+          ],
+          "dur": 2.6
         },
         {
-          "caption": "Fit the hand to the wrist: the palm with 6 M3 screws, then the wrist-roll spindle, its bearings and the end cap.",
-          "fasteners": ["Palm: 6 × M3"],
+          "caption": "Fit the hand to the wrist with 6 M3 × 60 screws from the palm side, with the wrist-roll spindle, its bearings and the end cap.",
+          "fasteners": ["Palm: 6 × M3 × 60 (nuts not drawn)"],
           "moves": [
-            {"parts": ["{s}_arm_hand_palm", "{s}_arm_hand_wr_*"], "from": [0, -1, 0], "dist": 170, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.06}
+            {"parts": ["{s}_arm_hand_palm", "{s}_arm_hand_wr_*"], "from": [0, -1, 0], "dist": 170, "t": [0, 0.55], "frame": "pitch", "rdelay": 0.04},
+            {"parts": ["{s}_fx_palm_*"], "from": "axis", "dist": 20, "t": [0.55, 0.88], "stagger": 0.03, "spin": 720, "rdelay": 0.04}
           ],
-          "dur": 2.2
+          "dur": 2.6
         },
         {
           "caption": "Fit the gripper with its servo and fin-ray finger, the palm distance sensor and the wrist camera.",
           "moves": [
-            {"parts": ["{s}_arm_hand_grip_*", "{s}_arm_hand_jaw_*", "{s}_arm_hand_finray_fixed", "{s}_arm_hand_pad_fixed", "{s}_arm_hand_finger_hook", "{s}_arm_hand_palm_tof", "{s}_arm_hand_wrist_cam"], "from": [0, 0, -1], "dist": 110, "t": [0, 0.94], "frame": "wrist", "rdelay": 0.06}
+            {"parts": ["{s}_arm_hand_grip_*", "{s}_arm_hand_jaw_*", "{s}_arm_hand_finray_fixed", "{s}_arm_hand_pad_fixed", "{s}_arm_hand_finger_hook", "{s}_arm_hand_palm_tof", "{s}_arm_hand_wrist_cam"], "from": [0, 0, -1], "dist": 110, "t": [0, 0.94], "frame": "wrist", "rdelay": 0.04}
           ]
         }
       ],
@@ -659,7 +824,8 @@
           "caption": "Fit the pan motor sleeve on the top bracket.",
           "moves": [
             {"parts": ["pan_sleeve"], "from": [0, 0, 1], "dist": 200, "t": [0, 1]}
-          ]
+          ],
+          "fasteners": ["Head screws (not drawn: no position in the CAD yet)"]
         },
         {
           "caption": "Fit the yoke on the pan motor.",
@@ -691,6 +857,129 @@
       "view": {"az": 30, "el": 12}
     },
     {
+      "title": "Wiring: base and lift",
+      "body": [
+        "The harness comes as pre-made segments: JST-GH for CAN and TTL, JST-VH for power, and one detach plug per arm.",
+        "The battery, the main fuse, the e-stop contactor and the branch fuses are in the base; the Raspberry Pi is in the torso. A lift umbilical in a drag chain joins them.",
+        "The cable routes are drawn simplified: the CAD has no harness geometry yet. The caster lock solenoid has no position in the CAD, so it is not drawn."
+      ],
+      "fasteners": [
+        "XT90 (battery)",
+        "4-pin JST-GH and 2-pin JST-VH at each cartridge",
+        "3 × XT60 + 12-pin pogo block (coupling)"
+      ],
+      "src": [
+        "docs/BUILD_v4.md, step 10",
+        "docs/rnd/electrical.md (power distribution, data buses, connectors)",
+        "docs/rnd/harness.md (harness kit, lift umbilical)"
+      ],
+      "view": {"az": 35, "el": 40},
+      "ghost": ["deck*", "rim", "skirt*", "liner_*", "battery", "ballast_*", "coupling", "torso_shell_*"],
+      "parts": ["w_batt*", "w_wheels*", "w_lidar*", "w_plug*", "w_umbilical*"],
+      "subs": [
+        {
+          "caption": "Plug the battery into the power board with its keyed XT90 connector. The main 60 A fuse and every branch fuse sit in the base.",
+          "fasteners": ["XT90, keyed (40 A continuous)"],
+          "moves": [
+            {"parts": ["w_batt*"], "grow": true, "t": [0, 1]}
+          ]
+        },
+        {
+          "caption": "Daisy-chain the four wheel cartridges on CAN bus A with their 24 V feed: a 4-pin JST-GH for CAN and a 2-pin JST-VH for power at each cartridge.",
+          "fasteners": ["4 × 4-pin JST-GH (CAN)", "4 × 2-pin JST-VH (24 V)"],
+          "moves": [
+            {"parts": ["w_wheels*"], "grow": true, "t": [0, 1]}
+          ],
+          "dur": 2.4
+        },
+        {
+          "caption": "Run the lidar's USB cable and the power board's leads to the plug under the mast coupling. The coupling carries 3 XT60 connectors (left arm, right arm, lift and 12 V) and a 12-pin pogo block for CAN A, the e-stop loop and the safety signals.",
+          "fasteners": ["3 × XT60", "12-pin pogo block"],
+          "moves": [
+            {"parts": ["w_lidar*"], "grow": true, "t": [0, 0.6]},
+            {"parts": ["w_plug*"], "grow": true, "t": [0.3, 1]}
+          ],
+          "dur": 2.4
+        },
+        {
+          "caption": "Lay the lift umbilical in its drag chain beside the mast, from the coupling up to the electronics tray in the torso. It carries both arm feeds, the lift and 12 V feeds, logic power, CAN A, the e-stop loop and the lidar's USB cable.",
+          "moves": [
+            {"parts": ["w_umbilical*"], "grow": true, "t": [0, 1]}
+          ],
+          "dur": 2.6
+        }
+      ]
+    },
+    {
+      "title": "Wiring: torso, head and arms",
+      "body": [
+        "Each arm gets two CAN buses and its own 20 A branch; the head runs on CAN A and the TTL servo bus.",
+        "The arm harness is a flat ribbon wound into a clock spring at every joint, so the cables bend but never twist.",
+        "The cable routes are drawn simplified: the CAD has no harness geometry yet."
+      ],
+      "fasteners": [
+        "XT60 + 10-pin pogo block (arm detach plug)",
+        "4-pin JST-GH and 2-pin JST-VH at each cartridge",
+        "Camera flat cable to a CSI-to-USB bridge"
+      ],
+      "src": [
+        "docs/BUILD_v4.md, steps 5b and 10",
+        "docs/rnd/electrical.md (data buses, connectors)",
+        "docs/rnd/harness.md (harness kit, arm power, USB)"
+      ],
+      "view": {"az": 45, "el": 18},
+      "ghost": [
+        "torso_shell_*",
+        "{s}_roll_roll_link",
+        "{s}_roll_yaw_block",
+        "{s}_arm_upper_bone",
+        "{s}_arm_forearm",
+        "{s}_sh_bracket*",
+        "head_shell"
+      ],
+      "parts": ["w_estop*", "w_head*", "{s}_w_*"],
+      "subs": [
+        {
+          "caption": "Wire the e-stop button's two channels to the electronics tray.",
+          "moves": [
+            {"parts": ["w_estop*"], "grow": true, "t": [0, 1]}
+          ]
+        },
+        {
+          "caption": "Run the head cable up the mast in its cable chain: 24 V on a 1 A fuse, CAN A for the face screen, the TTL bus for the head servos and the head camera's USB 3 cable.",
+          "fasteners": ["JST-GH"],
+          "moves": [
+            {"parts": ["w_head*"], "grow": true, "t": [0, 1]}
+          ],
+          "dur": 2.6
+        },
+        {
+          "caption": "Run each arm's harness from the electronics tray through the shoulder's clock spring to the arm's detach plug. The plug mates beside the V-band clamp with an XT60 for power and a 10-pin pogo block for two CAN pairs and USB.",
+          "fasteners": ["XT60", "10-pin pogo block"],
+          "moves": [
+            {"parts": ["{s}_w_shoulder*"], "grow": true, "t": [0, 0.94], "rdelay": 0.06}
+          ],
+          "dur": 2.4
+        },
+        {
+          "caption": "From the detach plug the ribbon runs through the roll and yaw clock springs to the elbow, with a JST-GH and JST-VH daisy chain at each motor cartridge. It carries 24 V on two 16 AWG wires, two CAN pairs and a shielded USB cable.",
+          "fasteners": ["4-pin JST-GH + 2-pin JST-VH per cartridge"],
+          "moves": [
+            {"parts": ["{s}_w_upper*"], "grow": true, "t": [0, 0.94], "rdelay": 0.06}
+          ],
+          "dur": 2.6
+        },
+        {
+          "caption": "The last segment crosses the elbow clock spring to the wrist and the hand: 24 V for the wrist motor, 12 V and TTL for the servos, and the camera's flat cable to a CSI-to-USB bridge on the forearm.",
+          "fasteners": ["CSI-to-USB bridge board", "JST-GH"],
+          "moves": [
+            {"parts": ["{s}_w_fore*"], "grow": true, "t": [0, 0.94], "rdelay": 0.06}
+          ],
+          "dur": 2.6
+        }
+      ]
+    },
+    {
       "title": "Covers",
       "body": [
         "The covers close the robot in: every belt, pulley, coupling and motor can is enclosed, with openings of 8 mm or less so fingers can't reach them.",
@@ -710,7 +999,7 @@
         "back_plate",
         "collar_*",
         "mast_cap",
-        "{s}_roll_cover_yaw",
+        "{s}_roll_cover_*",
         "{s}_roll_yaw_band",
         "{s}_arm_cover_*"
       ],
@@ -740,12 +1029,13 @@
           ]
         },
         {
-          "caption": "On each arm, fit the yaw hood over the yaw stage and the band around it.",
+          "caption": "On each arm, fit the yaw hood with its soft TPU skirt over the yaw stage, the band around it and the cover on the front of the roll stage.",
           "moves": [
-            {"parts": ["{s}_roll_cover_yaw"], "from": [0, 0, 1], "dist": 140, "t": [0, 0.6], "frame": "pitch", "rdelay": 0.06},
-            {"parts": ["{s}_roll_yaw_band"], "from": [0, 0, -1], "dist": 140, "t": [0.35, 0.94], "frame": "pitch", "rdelay": 0.06}
+            {"parts": ["{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt"], "from": [0, 0, 1], "dist": 140, "t": [0, 0.55], "frame": "pitch", "rdelay": 0.04},
+            {"parts": ["{s}_roll_yaw_band"], "from": [0, 0, -1], "dist": 140, "t": [0.3, 0.75], "frame": "pitch", "rdelay": 0.04},
+            {"parts": ["{s}_roll_cover_roll_front"], "from": [1, 0, 0], "dist": 120, "t": [0.5, 0.94], "frame": "pitch", "rdelay": 0.04}
           ],
-          "dur": 2.4
+          "dur": 2.6
         },
         {
           "caption": "Close each elbow with the elbow bay cover, the elbow cap and its door.",
@@ -778,9 +1068,265 @@
       "src": ["docs/BUILD_v4.md (intro, steps 5b, 10 and 11, safety notes)"],
       "parts": [],
       "subs": [
-        {"caption": "This is the finished robot as the design files describe it. Turn it around to look at it from every side.", "moves": []}
+        {
+          "caption": "This is the finished robot as the design files describe it. Turn it around to look at it from every side.",
+          "moves": []
+        }
       ],
       "view": {"az": 35, "el": 12}
+    }
+  ],
+  "cables": [
+    {
+      "name": "w_batt",
+      "type": "power",
+      "route": [
+        [
+          "battery",
+          "+x",
+          [0, 10, 0]
+        ],
+        [100, -30, 92],
+        [
+          "power_board",
+          "top",
+          [0, 0, 2]
+        ]
+      ],
+      "conn": [
+        [
+          0,
+          [8, 16, 12]
+        ],
+        [
+          -1,
+          [10, 12, 8]
+        ]
+      ]
+    },
+    {
+      "name": "w_wheels",
+      "type": "signal",
+      "route": [
+        [
+          "power_board",
+          "top",
+          [-20, 10, 2]
+        ],
+        [40, -100, 124],
+        [104, -40, 124],
+        [104, 40, 124],
+        [40, 100, 124],
+        [-40, 100, 124],
+        [-104, 40, 124],
+        [-104, -20, 124]
+      ],
+      "conn": [
+        [
+          1,
+          [10, 6, 6]
+        ],
+        [
+          3,
+          [6, 10, 6]
+        ],
+        [
+          5,
+          [10, 6, 6]
+        ],
+        [
+          -1,
+          [6, 10, 6]
+        ]
+      ]
+    },
+    {
+      "name": "w_lidar",
+      "type": "usb",
+      "route": [
+        [
+          "lidar",
+          "bot",
+          [0, 0, -4]
+        ],
+        [120, 0, 142],
+        [40, 8, 138],
+        [
+          "plug",
+          "bot",
+          [0, 8, -2]
+        ]
+      ]
+    },
+    {
+      "name": "w_plug",
+      "type": "power",
+      "route": [
+        [
+          "power_board",
+          "top",
+          [10, 20, 2]
+        ],
+        [60, -30, 120],
+        [10, -15, 136],
+        [
+          "plug",
+          "bot",
+          [0, -8, -2]
+        ]
+      ],
+      "conn": [
+        [
+          -1,
+          [24, 30, 8]
+        ]
+      ]
+    },
+    {
+      "name": "w_umbilical",
+      "type": "chain",
+      "route": [
+        [
+          "plug",
+          "top",
+          [0, 0, 2]
+        ],
+        [-20, 42, 200],
+        [-50, 46, 260],
+        [-50, 46, 640],
+        [-20, 46, 700],
+        [
+          "e_tray",
+          "top",
+          [0, 40, 4]
+        ]
+      ]
+    },
+    {
+      "name": "w_estop",
+      "type": "signal",
+      "route": [
+        [
+          "e_tray",
+          "top",
+          [-10, 30, 4]
+        ],
+        [20, 60, 800],
+        [
+          "estop",
+          "bot",
+          [0, 0, -2]
+        ]
+      ]
+    },
+    {
+      "name": "w_head",
+      "type": "signal",
+      "route": [
+        [
+          "e_tray",
+          "top",
+          [0, -40, 4]
+        ],
+        [-10, -40, 850],
+        [-40, -36, 1000],
+        [-40, -36, 1200],
+        [
+          "pan_sleeve",
+          "bot",
+          [0, -10, 2]
+        ],
+        ["yoke", "c"],
+        [
+          "head_shell",
+          "c",
+          [10, 0, 0]
+        ]
+      ],
+      "conn": [
+        [
+          -1,
+          [12, 10, 6]
+        ]
+      ]
+    },
+    {
+      "name": "{s}_w_shoulder",
+      "type": "ribbon",
+      "arm": true,
+      "route": [
+        [
+          "e_tray",
+          "top",
+          [10, 50, 4]
+        ],
+        [40, 100, 760],
+        ["{s}_sh_bracket_wall_spring_ring", "c"],
+        [
+          "{s}_roll_ferrule_m",
+          "top",
+          [0, 0, 10]
+        ]
+      ],
+      "conn": [
+        [
+          -1,
+          [16, 10, 14]
+        ]
+      ]
+    },
+    {
+      "name": "{s}_w_upper",
+      "type": "ribbon",
+      "arm": true,
+      "route": [
+        [
+          "{s}_roll_ferrule_m",
+          "top",
+          [0, 0, 10]
+        ],
+        ["{s}_roll_roll_spring_ring", "c"],
+        ["{s}_roll_yaw_spring_ring", "c"],
+        ["{s}_arm_cf_neck", "c"],
+        ["{s}_arm_e_can", "c"]
+      ],
+      "conn": [
+        [
+          1,
+          [8, 8, 8]
+        ],
+        [
+          2,
+          [8, 8, 8]
+        ],
+        [
+          -1,
+          [10, 8, 8]
+        ]
+      ]
+    },
+    {
+      "name": "{s}_w_fore",
+      "type": "ribbon",
+      "arm": true,
+      "route": [
+        ["{s}_arm_e_can", "c"],
+        ["{s}_arm_enc_pcb", "c"],
+        ["{s}_arm_cf_fore", "c"],
+        ["{s}_arm_wrist_can", "c"],
+        ["{s}_arm_hand_palm", "c"],
+        ["{s}_arm_hand_wrist_cam", "c"]
+      ],
+      "conn": [
+        [
+          2,
+          [22, 14, 8]
+        ],
+        [
+          -1,
+          [8, 8, 6]
+        ]
+      ]
     }
   ]
 }
