@@ -275,9 +275,11 @@ def ferrule_sweep_gap(roll_y, roll_deg=ROLL_MIN):
     return gap
 
 
+CLAMP_ROLL_DY = 1.0                    # W22a: the drawn V-band (detach_clamp, r 47.5: 2 mm over the ferrule's rim) needs this much more
 if INLINE:                             # ROLL_Y derived: the motor clearance (above), raised in 0.5 mm steps until the sweep clears
     while ferrule_sweep_gap(ROLL_Y) < 2.0:
         ROLL_Y += 0.5
+    ROLL_Y += CLAMP_ROLL_DY            # 69 → 70: clamp_sweep_gap() ≥ 2 at −15° (1.48 at 69); checked by _check_clamp() below
 YAW_T = Pos(-YAW_C, ROLL_Y, ZF)
 # Yaw stack below the 40T (2026-11-27, R16 belt across-body): 40T underside → RING_GAP → spring ring top → cavity CAV_H
 # (rnd/harness.py: 9.8 mm ribbon) → bottom-plate top (= cavity floor, yaw bearing B flush on it) → plate 6 mm, but only
@@ -1104,6 +1106,15 @@ def clamp_sweep_gap(roll_y=None, roll_deg=ROLL_MIN):
         if 8 <= Y <= FER_FACE + 2 and Z > -28 - 2:                                  # roll link boss / frame (z ≥ −28), as ferrule_sweep_gap
             gap = min(gap, -28 - Z)
     return gap
+
+
+def _check_clamp():
+    import warnings
+    if INLINE and clamp_sweep_gap() < 2.0:
+        warnings.warn(f"roll.clamp_sweep_gap() {clamp_sweep_gap():.2f} mm < 2 at roll {ROLL_MIN}°: raise CLAMP_ROLL_DY")
+
+
+_check_clamp()
 
 
 def detach_ferrule_male() -> Part:
