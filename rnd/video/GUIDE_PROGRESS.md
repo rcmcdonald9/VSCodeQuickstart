@@ -46,8 +46,9 @@ in a doctype/head/body skeleton for local testing.
 
 ## Interferences
 
-Last full run: see `docs/video/assembly_check.md` (written when a full run finishes). Open items are fixed in
-web_steps_build.py and re-checked with `--only`.
+Full run on 83b4cf6 (2026-11-28): **0 interferences**, 31 design-finding contacts (all listed in `web_steps.json`
+"findings" and in `docs/video/assembly_check.md`). Last fixes: yaw cartridge and hood fitted after the stage is
+mounted; hood lowered 8 mm behind its seat then slid forward (clears the rear arm); roll output adapter purely axial.
 
 ## Design findings (listed in web_steps.json "findings", reported in the check, not hidden)
 
@@ -65,6 +66,6 @@ web_steps_build.py and re-checked with `--only`.
 
 ## Next
 
-1. Full check run → docs/video/assembly_check.md; fix whatever is left that isn't a finding.
-2. (done: ear-screw sub-step views; yaw cartridge + hood moved after the stage is mounted, 5d9282a)
-3. Screenshots (desktop + phone, mid-motion fastener, wiring), RND_LOG entry, final commit, report.
+1. Done: full check at 0, page rebuilt (≈ 14 MB, 18 files), screenshots in the scratchpad `shots3/`.
+2. Open (owner/lead): the design findings above; fastener positions not in the CAD (wheel/base/head/mast screws,
+   captive and side-fed nuts, roll rear plate, wrist output flange screws); real harness routes for the wiring steps.
