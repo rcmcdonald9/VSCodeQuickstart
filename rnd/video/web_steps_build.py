@@ -123,7 +123,7 @@ S[3] = s3
 
 s = old["Mast, lift drive and carriage"]
 s["parts"] = ["coupling", "plug", "cam_lever", "lift_bracket", "lift_belt", "lift_pawl"] + D26("lift") + [
-    "mast", "ratchet", "carriage", "collar_bot", "collar_top", "head_bracket", "handle", "belt_idler", "fx_lift_*"]
+    "mast", "ratchet", "belt_duct", "carriage", "collar_bot", "collar_top", "head_bracket", "handle", "belt_idler", "fx_lift_*"]
 s["subs"] = [
   {"caption": "Fit the mast coupling on the deck. Its blind-mate plug carries power (3 XT60 connectors) and signals (a 12-pin pogo block) up to the torso.",
    "moves": [mv(["coupling", "plug"], [0, 0, 1], 260)]},
@@ -135,9 +135,9 @@ s["subs"] = [
   {"caption": "Bolt the cartridge through its 4 ears.",
    "fasteners": ["Ears: 4 × M4 × 12 with washers (captive nuts not drawn)"],
    "moves": [fx(["fx_lift_ear_*"])], "dur": 2.4},
-  {"caption": "Lower the mast into the coupling and lock it with the cam lever. The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face, and the lift belt runs up beside it. Thread the lower torso collar down the mast.",
-   "moves": [mv(["mast", "ratchet", "lift_belt"], [0, 0, 1], 700, (0, 0.6)), mv(["cam_lever"], [0, 1, 0], 90, (0.55, 0.75)),
-             mv(["collar_bot"], [0, 0, 1], 640, (0.72, 1), exact=True)], "dur": 3.0},
+  {"caption": "Lower the mast into the coupling and lock it with the cam lever. The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face, and the lift belt runs up beside it. Clip the belt duct over the belt and thread the lower torso collar down the mast.",
+   "moves": [mv(["mast", "ratchet", "lift_belt"], [0, 0, 1], 700, (0, 0.5)), mv(["cam_lever"], [0, 1, 0], 90, (0.45, 0.62)),
+             mv(["belt_duct"], [-1, 0, 0], 160, (0.6, 0.8)), mv(["collar_bot"], [0, 0, 1], 640, (0.8, 1), exact=True)], "dur": 3.2},
   {"caption": "Slide the carriage down the mast. It runs on 8 small bearings, and its spring pawl drops into the ratchet whenever the power is off. Then thread the upper torso collar on; both collars ride with the torso.",
    "moves": [mv(["carriage", "lift_pawl"], [0, 0, 1], 520, (0, 0.7)), mv(["collar_top"], [0, 0, 1], 420, (0.62, 1), exact=True)], "dur": 2.8},
   {"caption": "Fit the top bracket, with the belt idler and the carry handle, on top of the mast.",
@@ -399,11 +399,11 @@ W2 = {
 }
 
 s = old["Covers"]
-s["subs"][0] = {"caption": "Fit the spine pod and the back plate behind the torso, then the belt duct up the back of the mast and the cover over the lift drive.",
-                "moves": [mv(["spine_pod", "back_plate"], [-1, 0, 0], 180, (0, 0.4)), mv(["belt_duct"], [-1, 0, 0], 160, (0.35, 0.7)),
-                          mv(["lift_cover"], [-1, 0, 0], 200, (0.6, 1))], "dur": 2.8}
+s["subs"][0] = {"caption": "Fit the cover over the lift drive, then the spine pod and the back plate behind the torso.",
+                "moves": [mv(["lift_cover"], [0, 0, 1], 200, (0, 0.34)), mv(["spine_pod"], [-1, 0, 0], 180, (0.36, 0.66)),
+                          mv(["back_plate"], [0, -1, 0], 150, (0.68, 0.96))], "dur": 3.0}
 del s["subs"][1:3]
-s["parts"] = ["lift_cover", "belt_duct", "spine_pod", "back_plate", "{s}_roll_cover_*", "{s}_roll_yaw_band", "{s}_arm_cover_*"]
+s["parts"] = ["lift_cover", "spine_pod", "back_plate", "{s}_roll_cover_*", "{s}_roll_yaw_band", "{s}_arm_cover_*"]
 s["subs"][1] = {"caption": "On each arm, fit the yaw hood with its soft TPU skirt over the yaw stage, the band around it and the cover on the front of the roll stage.",
                 "moves": [mv(["{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt"], [0, 0, 1], 140, (0, 0.55), frame="pitch", rdelay=0.04),
                           mv(["{s}_roll_yaw_band"], [0, 0, -1], 140, (0.3, 0.75), frame="pitch", rdelay=0.04),

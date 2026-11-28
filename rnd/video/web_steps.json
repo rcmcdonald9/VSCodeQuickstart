@@ -244,6 +244,7 @@
         "lift_al_pulley",
         "mast",
         "ratchet",
+        "belt_duct",
         "carriage",
         "collar_bot",
         "collar_top",
@@ -286,13 +287,14 @@
           "dur": 2.4
         },
         {
-          "caption": "Lower the mast into the coupling and lock it with the cam lever. The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face, and the lift belt runs up beside it. Thread the lower torso collar down the mast.",
+          "caption": "Lower the mast into the coupling and lock it with the cam lever. The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face, and the lift belt runs up beside it. Clip the belt duct over the belt and thread the lower torso collar down the mast.",
           "moves": [
-            {"parts": ["mast", "ratchet", "lift_belt"], "from": [0, 0, 1], "dist": 700, "t": [0, 0.6]},
-            {"parts": ["cam_lever"], "from": [0, 1, 0], "dist": 90, "t": [0.55, 0.75]},
-            {"parts": ["collar_bot"], "from": [0, 0, 1], "dist": 640, "t": [0.72, 1], "exact": true}
+            {"parts": ["mast", "ratchet", "lift_belt"], "from": [0, 0, 1], "dist": 700, "t": [0, 0.5]},
+            {"parts": ["cam_lever"], "from": [0, 1, 0], "dist": 90, "t": [0.45, 0.62]},
+            {"parts": ["belt_duct"], "from": [-1, 0, 0], "dist": 160, "t": [0.6, 0.8]},
+            {"parts": ["collar_bot"], "from": [0, 0, 1], "dist": 640, "t": [0.8, 1], "exact": true}
           ],
-          "dur": 3.0
+          "dur": 3.2
         },
         {
           "caption": "Slide the carriage down the mast. It runs on 8 small bearings, and its spring pawl drops into the ratchet whenever the power is off. Then thread the upper torso collar on; both collars ride with the torso.",
@@ -1000,24 +1002,16 @@
         "docs/rnd/print_plan.md (cover list)",
         "docs/rnd/assembly.md (cover pieces)"
       ],
-      "parts": [
-        "lift_cover",
-        "belt_duct",
-        "spine_pod",
-        "back_plate",
-        "{s}_roll_cover_*",
-        "{s}_roll_yaw_band",
-        "{s}_arm_cover_*"
-      ],
+      "parts": ["lift_cover", "spine_pod", "back_plate", "{s}_roll_cover_*", "{s}_roll_yaw_band", "{s}_arm_cover_*"],
       "subs": [
         {
-          "caption": "Fit the spine pod and the back plate behind the torso, then the belt duct up the back of the mast and the cover over the lift drive.",
+          "caption": "Fit the cover over the lift drive, then the spine pod and the back plate behind the torso.",
           "moves": [
-            {"parts": ["spine_pod", "back_plate"], "from": [-1, 0, 0], "dist": 180, "t": [0, 0.4]},
-            {"parts": ["belt_duct"], "from": [-1, 0, 0], "dist": 160, "t": [0.35, 0.7]},
-            {"parts": ["lift_cover"], "from": [-1, 0, 0], "dist": 200, "t": [0.6, 1]}
+            {"parts": ["lift_cover"], "from": [0, 0, 1], "dist": 200, "t": [0, 0.34]},
+            {"parts": ["spine_pod"], "from": [-1, 0, 0], "dist": 180, "t": [0.36, 0.66]},
+            {"parts": ["back_plate"], "from": [0, -1, 0], "dist": 150, "t": [0.68, 0.96]}
           ],
-          "dur": 2.8
+          "dur": 3.0
         },
         {
           "caption": "On each arm, fit the yaw hood with its soft TPU skirt over the yaw stage, the band around it and the cover on the front of the roll stage.",
