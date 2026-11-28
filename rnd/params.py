@@ -160,8 +160,9 @@ assert DETACH_FIT in DETACH_FITS, "PIP_DETACH_FIT must be outboard | recess"
 # bone; the wrist roll's turned 6061 spindle over the printed one (+7.4 g), the full-complement 6804 pair over the caged
 # 61804s (+2 g) and the cap's screw lugs (+1.6 g) on the hand; the V-band's disc stack (8 × DIN 2093 B 16 × 8.2 × 0.6,
 # 5.6 g) + stop sleeve (≈ 1.5 g, ESTIMATE) on the clamp, carried with the pitch module (D1 counts the clamp there).
-# Applied in Arm below and in with_arm_motors(), so every motor set carries it. Total 68 g per arm (W21a: "+68 g").
-LOAD_CHAIN_DM = dict(bone_mass_upper=0.050, gripper_mech_mass=0.011, pitch_module_mass=0.007)
+# Applied in Arm below and in with_arm_motors(), so every motor set carries it. Total 68 g per arm (W21a: "+68 g"); + the W22a
+# R17 neck cup on the upper bone (arm.neck_cup, 7.4 cm³ PETG solid, 9.4 g) = 77 g per arm.
+LOAD_CHAIN_DM = dict(bone_mass_upper=0.050 + 0.009, gripper_mech_mass=0.011, pitch_module_mass=0.007)
 
 
 @dataclass

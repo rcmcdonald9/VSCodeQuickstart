@@ -130,6 +130,7 @@ def upper_bone() -> Part:
     zn = h["z1"] - (WALL if D20 else 2)                                               # D20: the can top is 1.5 mm under the skin
     p += Pos(0, 0, zn) * (Cylinder(23, -4 - zn, align=MIN) - Cylinder(20.1, -4 - zn, align=MIN))
     p += bone_tie_column()                                                              # Fable #2 major 5: the bone ↔ yaw flange tie (roll.BONE_TIE)
+    p += neck_cup()                                                                     # W22a (R17): round cup under the flange over the tie column
     hz = h["z1"] - h["z0"]
     p += housing_shell()                                                                 # looks pass: soft on every edge (loop 23: two corner radii)
     p += housing_stiffener()                                                             # loop 40 (A8): P2 FEA found the 1.2 mm shell far too soft
@@ -172,6 +173,30 @@ def upper_bone() -> Part:
     p -= bone_tie_holes()
     # bottom cap is a separate print (bone_cap()): the cassette goes in from below
     return p - Pos(0, 0, CAP_Z) * Box(200, 200, 100, align=(Align.CENTER, Align.CENTER, Align.MAX))
+
+
+# W22a (R17, rnd/pinch.py yaw row arm_upper_bone × roll_yaw_stop_pin 7.9 … 9.2 mm, reopened after W21a/W21b merged): the
+# bone flange's underside (z −6, open to the probe from below) faced the plate's yaw skirt bottom edge (roll.YAW_SKIRT, round,
+# ≈ 9.0 mm, the same at every yaw) and, through the 6 mm flange, the stop pin above it (7.8 mm when it passes over): a
+# 20 mm cell there saw 7.9 … 9.2 with the yaw angle. Not the tie bosses: the row stays with the column taken out (pinch
+# yaw-only runs). Now a round 1.2 mm cup continues the flange rim (r 45) down to z −16 and closes inward on a 45° cone to
+# r NECK_CUP["r_in"] at z −29.5: the underside, the column's top and the neck behind it are out of the Ø12 probe's reach
+# (the 8.4 mm annulus left between the cone and the neck sleeve is too narrow for it), and the cup's own outer face is a
+# surface of revolution about the yaw axis, so its gaps to the round skirt are the same at every yaw angle. The bosses'
+# lower 6 mm, the C45 ring and the nuts stay below the cup (z −29.5 … −41.6): the 5.5 mm spanner still reaches them from
+# the side (rnd/assembly_seq.py bone_tie_spanner). Inside the yaw skirt's bore (r 47.3) on assembly, 2.3 mm radial.
+NECK_CUP = dict(R=45.0, t=1.2, r_in=31.5, z_top=-6.0, z_cone=-16.0, z_bot=-29.5)
+
+
+def neck_cup() -> Part:
+    """W22a: round cup under the bone flange (NECK_CUP above), one print with the upper bone."""
+    from build123d import Cone
+    k = NECK_CUP
+    R, t, r_in = k["R"], k["t"], k["r_in"]
+    h_cyl, h_cone = k["z_top"] - k["z_cone"] + 0.5, k["z_cone"] - k["z_bot"]
+    outer = Pos(0, 0, k["z_cone"]) * Cylinder(R, h_cyl, align=MIN) + Pos(0, 0, k["z_bot"]) * Cone(r_in + t, R, h_cone, align=MIN)
+    inner = Pos(0, 0, k["z_cone"]) * Cylinder(R - t, h_cyl + 0.1, align=MIN) + Pos(0, 0, k["z_bot"] - 0.01) * Cone(r_in, R - t, h_cone + 0.02, align=MIN)
+    return outer - inner
 
 
 def bone_tie_column() -> Part:
