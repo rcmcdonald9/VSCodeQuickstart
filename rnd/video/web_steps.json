@@ -1076,6 +1076,14 @@
       "view": {"az": 35, "el": 12}
     }
   ],
+  "findings": [
+    {
+      "moving": "belly_*",
+      "other": "w*_pod",
+      "max_mm": 1.2,
+      "why": "covers.base_frame cuts the belly pan round the pod solid with zero clearance; in the export a lip of the pan stays over each pod plate's foot (≈ 1 mm), so the pan cannot pass the pod plates from below, above or the side. Needs a clearance cut (e.g. the pod plates grown 0.5 mm before the subtraction)."
+    }
+  ],
   "cables": [
     {
       "name": "w_batt",

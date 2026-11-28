@@ -18,7 +18,10 @@ undersized tapped holes, the mates rnd/spacing.py lists as MATE, nominal-zero cl
 sample fails when its depth exceeds that seated overlap by more than tol (0.2 mm). Cables are not checked: their routes
 are simplified and they are drawn growing in place, not moved.
 
-Writes the Markdown report (default docs/video/assembly_check.md) and prints a summary; exit status 1 on any failure.
+Contacts that no motion can avoid because of the CAD as drawn are listed in web_steps.json under "findings" (with the
+depth they may reach and why); they are reported in their own section as design findings, not counted as passes and
+not hidden. Writes the Markdown report (default docs/video/assembly_check.md) and prints a summary; exit status 1 on
+any other failure.
 """
 from __future__ import annotations
 
@@ -43,7 +46,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def _opts(argv):
     o = {"--src": ROOT / "rnd" / "out" / "web", "--steps": ROOT / "rnd" / "video" / "web_steps.json", "--only": None, "--tol": "0.2",
-         "--step-mm": "1.0", "--md": ROOT / "docs" / "video" / "assembly_check.md", "--json": None}
+         "--step-mm": "1.0", "--md": ROOT / "docs" / "video" / "assembly_check.md", "--json": None, "--jobs": "4"}
     for k in list(o):
         if k in argv:
             o[k] = argv[argv.index(k) + 1]
@@ -109,101 +112,127 @@ def overlap(lo1, hi1, lo2, hi2, pad=0.0):
     return bool(np.all(lo1 - pad < hi2) and np.all(lo2 - pad < hi1))
 
 
+G = {}                                            # the loaded guide, shared with forked workers
+
+
+def _body(i):
+    b = G["bodies"].get(i)
+    if b is None:
+        b = G["bodies"][i] = Body(G["names"][i], G["parts"][i]["mesh"])
+    return b
+
+
+def _baseline(i, k):
+    key = (min(i, k), max(i, k))
+    if key not in G["base"]:
+        a, b = _body(i), _body(k)
+        G["base"][key] = pair_depth(a, (0, 0, 0), b, (0, 0, 0)) if collide(a, (0, 0, 0), b, (0, 0, 0)) else 0.0
+    return G["base"][key]
+
+
+def check_sub(task):
+    """One sub-step: sweep its moving parts; returns (fails, checked row, log line)."""
+    si, j = task
+    t_start = time.time()
+    st, sd, names, step_of, cable = G["steps"][si], G["sd"], G["names"], G["step_of"], G["cable"]
+    tol, step_mm = G["tol"], G["step_mm"]
+    tag, title = f"{si + 1}.{j + 1}", sd["steps"][si]["title"]
+    mv = [m for m in st["moves"] if m["s"] == j and not m.get("g")]
+    moving = sorted({i for m in mv for i in m["p"]} - cable)
+    if not moving:
+        return [], (tag, title, 0, 0, 0), f"{tag:6s} nothing moves (cables only)"
+    pm = {}
+    for m in st["moves"]:
+        if not m.get("g"):
+            for i in m["p"]:
+                pm.setdefault(i, []).append(m)
+    first = {i: min((m["s"], m["t"][0]) for m in ms) for i, ms in pm.items()}
+
+    def offset(i, u):
+        off = np.zeros(3)
+        for m in pm.get(i, []):
+            if m["s"] > j:
+                off += m["v"]
+            elif m["s"] == j:
+                t0, t1 = m["t"]
+                x = np.clip((u - t0) / max(1e-6, t1 - t0), 0, 1)
+                off += np.asarray(m["v"]) * (1 - ease(x))
+        return off
+
+    static = [k for k in range(len(names)) if k not in cable and (step_of[names[k]] < si or (
+        step_of[names[k]] == si and k not in moving and k in first and first[k] < (j, 0.0)))]
+    s_off = np.array([offset(k, 0.0) if step_of[names[k]] == si else np.zeros(3) for k in static]).reshape(-1, 3)
+    s_lo = np.array([G["lo"][k] for k in static]).reshape(-1, 3) + s_off
+    s_hi = np.array([G["hi"][k] for k in static]).reshape(-1, 3) + s_off
+    # samples: ≤ step_mm of travel between them (the ease runs up to 1.5 × the mean speed; ×3 margin), plus breakpoints
+    L = max(sum(np.linalg.norm(m["v"]) for m in pm[i] if m["s"] == j) for i in moving)
+    n = int(min(4000, max(20, math.ceil(3 * L / step_mm))))
+    us = sorted(set(np.linspace(0, 1, n + 1).round(5)) | {round(x, 5) for m in mv for x in m["t"]})
+    worst, last_eval, tests = {}, {}, 0
+    for u in us:
+        offs = {i: offset(i, u) for i in moving}
+        vis = [i for i in moving if first[i] <= (j, u + 1e-9)]
+        for a_i in vis:
+            a = _body(a_i)
+            lo, hi = a.lo + offs[a_i], a.hi + offs[a_i]
+            cand = np.nonzero(np.all(lo < s_hi, axis=1) & np.all(s_lo < hi, axis=1))[0]
+            others = [(static[c], s_off[c]) for c in cand] + [(k, offs[k]) for k in vis if k > a_i and
+                                                                overlap(lo, hi, G["lo"][k] + offs[k], G["hi"][k] + offs[k])]
+            for k, ok in others:
+                rel = offs[a_i] - ok
+                key = (a_i, k)
+                if key in last_eval:                       # re-measure after 0.5 step of relative travel (2 mm in seated contact)
+                    d_last, rel_last = last_eval[key]
+                    gap = 2.0 if abs(d_last) < tol / 2 else 0.5 * step_mm
+                    if np.linalg.norm(rel - rel_last) < gap:
+                        continue
+                b = _body(k)
+                tests += 1
+                if not collide(a, offs[a_i], b, ok):
+                    last_eval[key] = (-1.0, rel)
+                    continue
+                d = pair_depth(a, offs[a_i], b, ok)
+                ex = d - _baseline(a_i, k)
+                last_eval[key] = (ex, rel)
+                if ex > tol and ex > worst.get(key, (0,))[0]:
+                    worst[key] = (ex, d, u, offs[a_i].round(1).tolist())
+    fails = [dict(sub=tag, title=title, moving=names[a_i], other=names[k], excess=round(ex, 2), depth=round(d, 2), u=round(u, 3), offset=off)
+             for (a_i, k), (ex, d, u, off) in sorted(worst.items(), key=lambda kv: -kv[1][0])]
+    line = f"{tag:6s} {len(moving):3d} moving, {len(us):4d} samples, {tests:6d} pair tests -> {len(worst)} fail  ({time.time() - t_start:.0f} s)"
+    return fails, (tag, title, len(moving), len(us), len(worst)), line
+
+
 def run(o):
     sd = json.loads(Path(o["--steps"]).read_text())
     parts = wa.load_all(Path(o["--src"]), "parts.txt", sd)
     step_of, steps = wa.resolve(sd["steps"], parts, sd["poses"], wa.load_frames(o["--src"]))
     names = [p["name"] for p in parts]
-    cable = {i for i, p in enumerate(parts) if p.get("cable") or p["name"].endswith(("_conn0", "_conn1"))}
-    bodies = {}
-
-    def body(i):
-        if i not in bodies:
-            bodies[i] = Body(names[i], parts[i]["mesh"])
-        return bodies[i]
-
-    tol, step_mm = float(o["--tol"]), float(o["--step-mm"])
+    cable = {i for i, p in enumerate(parts) if p.get("cable") or "_conn" in p["name"]}
+    G.update(sd=sd, parts=parts, step_of=step_of, steps=steps, names=names, cable=cable, bodies={}, base={},
+             lo=[p["mesh"].bounds[0] for p in parts], hi=[p["mesh"].bounds[1] for p in parts],
+             tol=float(o["--tol"]), step_mm=float(o["--step-mm"]))
     only = o["--only"]
-    base_cache = {}
-
-    def baseline(i, k):
-        key = (min(i, k), max(i, k))
-        if key not in base_cache:
-            a, b = body(i), body(k)
-            base_cache[key] = pair_depth(a, (0, 0, 0), b, (0, 0, 0)) if collide(a, (0, 0, 0), b, (0, 0, 0)) else 0.0
-        return base_cache[key]
-
+    tasks = [(si, j) for si, st in enumerate(steps) for j in range(len(st["subs"]))
+             if not only or f"{si + 1}.{j + 1}" == only or ("." not in only and str(si + 1) == only)]
+    jobs = int(o["--jobs"])
     fails, checked = [], []
-    t_start = time.time()
-    for si, st in enumerate(steps):
-        for j, sub in enumerate(st["subs"]):
-            tag = f"{si + 1}.{j + 1}"
-            if only and not (tag == only or (("." not in only) and tag.split(".")[0] == only)):
-                continue
-            mv = [m for m in st["moves"] if m["s"] == j and not m.get("g")]
-            moving = sorted({i for m in mv for i in m["p"]} - cable)
-            if not moving:
-                checked.append((tag, sd["steps"][si]["title"], 0, 0, 0))
-                continue
-            # per part in this step: its moves; first appearance (sub, t0)
-            pm = {}
-            for m in st["moves"]:
-                if m.get("g"):
-                    continue
-                for i in m["p"]:
-                    pm.setdefault(i, []).append(m)
-            first = {i: min((m["s"], m["t"][0]) for m in ms) for i, ms in pm.items()}
-
-            def offset(i, u):
-                off = np.zeros(3)
-                for m in pm.get(i, []):
-                    if m["s"] > j:
-                        off += m["v"]
-                    elif m["s"] == j:
-                        t0, t1 = m["t"]
-                        x = np.clip((u - t0) / max(1e-6, t1 - t0), 0, 1)
-                        off += np.asarray(m["v"]) * (1 - ease(x))
-                return off
-
-            static = [k for k in range(len(parts)) if k not in cable and (step_of[names[k]] < si or (
-                step_of[names[k]] == si and k not in moving and k in first and first[k] < (j, 0.0)))]
-            static_off = {k: (offset(k, 0.0) if step_of[names[k]] == si else np.zeros(3)) for k in static}
-            # samples: ≤ step_mm of travel between them (the ease runs up to 1.5 × the mean speed; ×3 margin), plus breakpoints
-            L = max(sum(np.linalg.norm(m["v"]) for m in pm[i] if m["s"] == j) for i in moving)
-            n = int(min(4000, max(20, math.ceil(3 * L / step_mm))))
-            us = sorted(set(np.linspace(0, 1, n + 1).round(5)) | {round(x, 5) for m in mv for x in m["t"]})
-            worst = {}
-            last_eval = {}
-            pairs_tested = 0
-            for u in us:
-                offs = {i: offset(i, u) for i in moving}
-                vis = [i for i in moving if first[i] <= (j, u + 1e-9)]
-                for a_i in vis:
-                    a = body(a_i)
-                    lo, hi = a.lo + offs[a_i], a.hi + offs[a_i]
-                    others = [(k, static_off[k]) for k in static] + [(k, offs[k]) for k in vis if k > a_i]
-                    for k, ok in others:
-                        b = body(k)
-                        if not overlap(lo, hi, b.lo + ok, b.hi + ok):
-                            continue
-                        rel = offs[a_i] - ok
-                        key = (a_i, k)
-                        if key in last_eval and np.linalg.norm(rel - last_eval[key]) < 0.5 * step_mm:
-                            continue
-                        pairs_tested += 1
-                        if not collide(a, offs[a_i], b, ok):
-                            continue
-                        last_eval[key] = rel
-                        d = pair_depth(a, offs[a_i], b, ok)
-                        ex = d - baseline(a_i, k)
-                        if ex > tol and ex > worst.get(key, (0,))[0]:
-                            worst[key] = (ex, d, u, offs[a_i].round(1).tolist())
-            for (a_i, k), (ex, d, u, off) in sorted(worst.items(), key=lambda kv: -kv[1][0]):
-                fails.append(dict(sub=tag, title=sd["steps"][si]["title"], moving=names[a_i], other=names[k], excess=round(ex, 2),
-                                  depth=round(d, 2), u=round(u, 3), offset=off))
-            checked.append((tag, sd["steps"][si]["title"], len(moving), len(us), len(worst)))
-            print(f"{tag:6s} {len(moving):3d} moving, {len(us):4d} samples, {pairs_tested:6d} pair tests -> {len(worst)} fail  "
-                  f"({time.time() - t_start:.0f} s)", flush=True)
+    if jobs > 1:
+        import multiprocessing as mp
+        with mp.get_context("fork").Pool(jobs) as pool:
+            out = {}
+            for f, row, line in pool.imap_unordered(check_sub, tasks, chunksize=1):
+                print(line, flush=True)
+                out[row[0]] = (f, row)
+        for si, j in tasks:
+            f, row = out[f"{si + 1}.{j + 1}"]
+            fails += f
+            checked.append(row)
+    else:
+        for t in tasks:
+            f, row, line = check_sub(t)
+            print(line, flush=True)
+            fails += f
+            checked.append(row)
     return fails, checked, len(parts), len(cable)
 
 
