@@ -17,6 +17,17 @@ Base commit: 8c8a816 (branch worktree-agent-ab632250346958965)
 - assembly_seq.py: bone-tie spanner probe, 6/6.
 - collision hulls regenerated (recess default).
 
+## Done after the usage-limit stop (20:10 UTC)
+- Yaw stop-pin row (lead's addition): NOT the bosses (yaw-only pinch with the column removed keeps 7.8/9.3). Cause: the
+  bone flange's open underside sees the round yaw skirt edge (≈ 9.0, constant) and the stop pin through the flange (7.9 at
+  one yaw) → 1.3 mm variation. Fix: arm.neck_cup (round 1.2 mm cup under the flange, r 45 → cone to r 31.5 at z −29.5),
+  +9.4 g (LOAD_CHAIN_DM bone 0.059). Yaw-only pinch with it: 0 tier-1 fails (row back to 1.8/2.3 ✅). Spanner path below it.
+- Full pinch with the clamp as its own part (recess): 10 rigid rows. New: clamp × torso (pitch, the r 98 lever nut
+  crossing the torso's front corner), yaw_block/band/cover_yaw × clamp (same nips as the ferrule's), + seed-shift noise
+  (collar_top × mast, yaw_block × roll_link). Changes: clamp merged into the "ferrule_m" part (no new part → no seed
+  shift; same nip locations), spacing.py MATE reverted, lever folded flat over the stack (r_hw 98 → 73).
+- Scratch diagnostics: scratchpad/w22a/ (cell_diag.py, variant.py, pinch_yaw_diag.py).
+
 ## Next
 1. CAD checks on the recess default: spacing, swept, integration, assembly_check, assembly_seq, dexterity.
 2. Full pinch (recess), stow (recess). Then outboard: hulls with PIP_DETACH_FIT=outboard, stow with stow.SH_Y0 = 0.206

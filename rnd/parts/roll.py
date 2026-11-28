@@ -716,7 +716,9 @@ def _enc_static():
 
 def module_inline():
     # W22a: the drawn V-band clamp is in the module (its fit against the torso wall is params.DETACH_FIT; rnd/joints.py detach_fit)
-    out = [("ferrule_m", detach_ferrule_male(), "orange"), ("detach_clamp", detach_clamp(), "steel"),
+    # (one part with the arm-side ferrule it clamps: the same nips as the ferrule's for rnd/pinch.py, the band's mate for rnd/spacing.py,
+    # and no new part in the robot list, so the pinch sampling seeds of every other part stay as they were)
+    out = [("ferrule_m", detach_ferrule_male() + detach_clamp(), "orange"),
            ("roll_link", roll_link_inline(), "white"), ("roll_gim_housing", roll_motor_housing(), "dark"),
            ("roll_outflange", roll_outflange(), "steel"), ("roll_arm_rear", roll_arm_rear(), "white"),
            ("roll_spring_hub", roll_spring_hub() + _enc_rot("roll"), "dark"), ("roll_spring_ring", roll_spring_ring(), "dark"),
@@ -742,7 +744,7 @@ def dome(mod=None):
     """Shoulder dome = the static, arm-side roll body (ferrule, roll link, roll actuator, cap, spring ring): extents in mm,
     fore-aft (x) × height (z) × outboard of the detach plane (y), from the CAD bounding box."""
     mod = mod or module()
-    st = [p for n, p, _ in mod if n not in ROLL_OUT and not n.startswith("yaw_") and n != "detach_clamp"]   # the clamp turns with pitch about the detach axis (r 98 lever nut): not the dome
+    st = [detach_ferrule_male() if n == "ferrule_m" else p for n, p, _ in mod if n not in ROLL_OUT and not n.startswith("yaw_")]   # the clamp (in "ferrule_m" since W22a) is not the dome
     bb = [p.bounding_box() for p in st]
     x0, x1 = min(b.min.X for b in bb), max(b.max.X for b in bb)
     z0, z1 = min(b.min.Z for b in bb), max(b.max.Z for b in bb)
@@ -1044,7 +1046,13 @@ DETACH = dict(profile=[(40.8, 8.0), (45.6, 3.0), (46.0, 3.0), (46.0, -3.0), (45.
                        (47.5, -3.83), (47.5, 3.83), (46.47, 3.83), (41.67, 8.83)],
               band_t=1.2, band_A=17.0, crown_r=47.5, alpha=20.0, E_band=193e3, bolt_d=7.9, bolt_As=33.6, bolt_L=40.0, bolt_Rp=450.0, k_hinge=20e3,
               r_bolt=57.5, ear_dang=5.0, clock=15.0, knob_d=44.0, knob_t=10.0, knob_h=12.0, land=(41.0, 45.5), land_relief=0.2,
-              relief_r=39.6, relief_y=9.9, stack=dict(De=16.0, Di=8.2, t=0.6, h0=0.45, n=8, s_set=0.75, din="DIN 2093 B 16 × 8.2 × 0.6"))
+              relief_r=39.6, relief_y=9.9, stack=dict(De=16.0, Di=8.2, t=0.6, h0=0.45, n=8, s_set=0.75, din="DIN 2093 B 16 × 8.2 × 0.6"),
+              lever="folded", fold=dict(L=44.0, w=10.0, t=4.0, gap=0.5, hub_r=8.0))
+# W22a (R17, rnd/pinch.py pitch row): the W21a lever nut parked pointing radially out stood to r 98 round the pitch axis, so
+# turning with pitch it passed from over the torso's side wall to beyond its front corner (a closing gap, 4 … 9 mm and open).
+# The lever (same 44 mm, 0.65 N·m) now hinges on the nut's hub and folds back flat along the T-bolt over the disc stack
+# (DETACH["fold"]: 4 mm thick, 0.5 mm over the stack, y ± 5), like a quick-release skewer lever: the hardware stays inside
+# r ≈ 70 and ± 8 mm of the detach plane. Unfolded only to tighten / release (R3: by hand, no tools).
 
 
 def detach_clamp(clock=None) -> Part:
@@ -1079,8 +1087,16 @@ def detach_clamp_parts(clock=None):
     h_stack = st["n"] * (st["t"] + st["h0"] * (1 - st["s_set"]))
     p += rod(-L0 - 2.0, c["bolt_L"], c["bolt_d"] / 2)                                          # T-bolt (eye at ear A)
     p += rod(L0, h_stack, st["De"] / 2)                                                        # disc stack + stop sleeve
-    kx, kz = bx - (L0 + h_stack + c["knob_t"] / 2) * tx, bz - (L0 + h_stack + c["knob_t"] / 2) * tz
-    p += Pos(kx, 0, kz) * Rot(0, -math.degrees(th), 0) * Pos(c["knob_d"] / 2 - c["knob_h"] / 2, 0, 0) * Box(c["knob_d"], c["knob_h"], c["knob_t"])   # one-wing lever nut, parked pointing out (y ± 6)
+    if c["lever"] == "radial":                                                                 # W21a: the one-wing lever nut parked pointing out (y ± 6, to r 98)
+        kx, kz = bx - (L0 + h_stack + c["knob_t"] / 2) * tx, bz - (L0 + h_stack + c["knob_t"] / 2) * tz
+        p += Pos(kx, 0, kz) * Rot(0, -math.degrees(th), 0) * Pos(c["knob_d"] / 2 - c["knob_h"] / 2, 0, 0) * Box(c["knob_d"], c["knob_h"], c["knob_t"])
+    else:                                                                                      # W22a: hub on the nut + the lever folded back flat over the stack
+        lv = c["fold"]
+        p += rod(L0 + h_stack, c["knob_t"], lv["hub_r"])
+        s_c = L0 + h_stack + c["knob_t"] - lv["L"] / 2                                          # lever centre along the bolt (from the bolt point, −t)
+        off = st["De"] / 2 + lv["gap"] + lv["t"] / 2                                             # over the stack, radially out
+        nx, nz = math.cos(th), math.sin(th)
+        p += Pos(bx - s_c * tx + off * nx, 0, bz - s_c * tz + off * nz) * Rot(0, -(math.degrees(th) + 90.0), 0) * Box(lv["L"], lv["w"], lv["t"])
     return band, p
 
 
