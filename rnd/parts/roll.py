@@ -713,7 +713,8 @@ def _enc_static():
 
 
 def module_inline():
-    out = [("ferrule_m", detach_ferrule_male(), "orange"),
+    # W22a: the drawn V-band clamp is in the module (its fit against the torso wall is params.DETACH_FIT; rnd/joints.py detach_fit)
+    out = [("ferrule_m", detach_ferrule_male(), "orange"), ("detach_clamp", detach_clamp(), "steel"),
            ("roll_link", roll_link_inline(), "white"), ("roll_gim_housing", roll_motor_housing(), "dark"),
            ("roll_outflange", roll_outflange(), "steel"), ("roll_arm_rear", roll_arm_rear(), "white"),
            ("roll_spring_hub", roll_spring_hub() + _enc_rot("roll"), "dark"), ("roll_spring_ring", roll_spring_ring(), "dark"),
@@ -739,7 +740,7 @@ def dome(mod=None):
     """Shoulder dome = the static, arm-side roll body (ferrule, roll link, roll actuator, cap, spring ring): extents in mm,
     fore-aft (x) × height (z) × outboard of the detach plane (y), from the CAD bounding box."""
     mod = mod or module()
-    st = [p for n, p, _ in mod if n not in ROLL_OUT and not n.startswith("yaw_")]
+    st = [p for n, p, _ in mod if n not in ROLL_OUT and not n.startswith("yaw_") and n != "detach_clamp"]   # the clamp turns with pitch about the detach axis (r 98 lever nut): not the dome
     bb = [p.bounding_box() for p in st]
     x0, x1 = min(b.min.X for b in bb), max(b.max.X for b in bb)
     z0, z1 = min(b.min.Z for b in bb), max(b.max.Z for b in bb)
@@ -1030,7 +1031,13 @@ def yaw_flange() -> Part:
 #    band millimetres of stroke for the creep. The male face is relieved inside r DETACH["land"][0] by 0.2 mm (the faces
 #    touch on an outer land: a longer lever for the preload against the arm's moment).
 # 3. the band stands 2.0 mm outside the ferrule's rim (r 47.5 vs 45.5), where the roll output passes the ferrule at full
-#    adduction (ferrule_sweep_gap 2.39 mm at −15°, 0.97 at the −16.5° stop): see clamp_sweep_gap(). Not in module() yet.
+#    adduction (ferrule_sweep_gap 2.39 mm at −15°, 0.97 at the −16.5° stop): see clamp_sweep_gap(). W22a: ROLL_Y + 1 mm
+#    (params ROLL_DRIVES inline roll_offset_y 0.069 → 0.070) gives the band 2.36 mm (2-D) at −15°.
+# 4. W22a (2026-11-28): the hinge, ears, T-bolt, disc stack (± 8 mm about the detach plane at r 47–66) and the lever nut
+#    (± 6 mm, out to r 98) turn with pitch over the whole circle, and met the torso's side wall (0.0 mm). params.DETACH_FIT
+#    picks the fit: "recess" (default) dishes the torso wall 6 mm round the pitch axis (upper.DETACH_RECESS), "outboard"
+#    moves the detach plane 6 mm out (shoulder.Y_FER); both 3.0 mm (rnd/joints.py detach_fit). In module_inline() since W22a
+#    (inline roll only: the belt roll's link is not relieved for the band's lips).
 DETACH = dict(profile=[(40.8, 8.0), (45.6, 3.0), (46.0, 3.0), (46.0, -3.0), (45.6, -3.0), (40.8, -8.0), (41.67, -8.83), (46.47, -3.83),
                        (47.5, -3.83), (47.5, 3.83), (46.47, 3.83), (41.67, 8.83)],
               band_t=1.2, band_A=17.0, crown_r=47.5, alpha=20.0, E_band=193e3, bolt_d=7.9, bolt_As=33.6, bolt_L=40.0, bolt_Rp=450.0, k_hinge=20e3,

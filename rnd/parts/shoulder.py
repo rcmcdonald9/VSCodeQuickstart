@@ -328,7 +328,10 @@ def crank() -> Part:
 # head (r 66.8), outer-wall M4 (r ≥ 136) and ear driver holes (r ≥ 103) are outside r 45.1. The pitch hub goes in
 # through its bore before the arm (ferrule rim r 45.5 outboard of y 17). Pre-existing, not changed: the ring's own r 46.5
 # reaches 0.4 mm into the shell's front corner just inboard of the port (0.5 mm³).
-PORT_SHROUD = dict(r_in=43.1, r_out=45.1, face_r_in=34.0, t=2.0, y1=10.0)   # module frame (world y − 180 on the left arm)
+# W22a (2026-11-28): the drawn V-band's inboard lip (detach plane − 8.83 at r ≥ 41.7) turns with pitch 1.17 mm off the shroud's
+# end face (R15 moving: target 2): y1 10 → 9 gives 2.17, the face now 3 mm short of the taper. With PIP_DETACH_FIT=outboard
+# the shroud follows the ferrule out (y1 + DETACH_DY), so the port stays closed the same way.
+PORT_SHROUD = dict(r_in=43.1, r_out=45.1, face_r_in=34.0, t=2.0, y1=9.0 + DETACH_DY)   # module frame (world y − 180 on the left arm)
 
 
 def spring_ring() -> Part:
