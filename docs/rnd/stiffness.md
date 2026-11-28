@@ -33,10 +33,10 @@ the loop for grasping in any case. Target R2b: uncompensated ≤ 6 mm, after the
 
 | Part | Elements | Seat rotation P1 → P2 (mrad, static) | P2/P1 | Seat translation (mm) | Lever to hand (mm) | Hand (mm) | Von Mises P2 max / 99.5 % (P1 99.5 %) |
 |---|---|---|---|---|---|---|---|
-| Upper bone / elbow housing | 42,099 | 0.89 → 3.94 | 4.45 | 0.17 | 436 | 1.89 | 2.9 / 1.3 (0.4) MPa |
+| Upper bone / elbow housing | 45,111 | 0.90 → 3.96 | 4.43 | 0.17 | 436 | 1.90 | 3.0 / 1.3 (0.4) MPa |
 | Shoulder pitch bracket | 34,378 | 0.88 → 1.85 | 2.11 | 0.14 | 736 | 1.50 | 35.7 / 3.3 (1.8) MPa |
-| Roll link | 17,429 | 0.53 → 0.81 | 1.53 | 0.03 | 736 | 0.63 | 6.0 / 1.0 (0.6) MPa |
-| Clevis + yaw block | 37,890 | 0.29 → 0.46 | 1.56 | 0.03 | 736 | 0.37 | 2.6 / 0.8 (0.5) MPa |
+| Roll link | 17,506 | 0.52 → 0.78 | 1.50 | 0.03 | 736 | 0.60 | 5.0 / 1.0 (0.6) MPa |
+| Clevis + yaw block | 37,884 | 0.30 → 0.46 | 1.56 | 0.03 | 736 | 0.38 | 2.7 / 0.8 (0.5) MPa |
 
 ## 2. Bearing play (shimmed pairs, 30 % of 10 µm C0 clearance)
 
@@ -47,8 +47,8 @@ the loop for grasping in any case. Target R2b: uncompensated ≤ 6 mm, after the
 | yaw (61808 pair) | 36 | 0.12 |
 | elbow (61808 + 6708) | 108 | 0.02 |
 
-## 3. Carbon tubes (rnd/bones.py, CF segments only): 0.97 mm (bones.py's whole beam, incl. the printed boxes the FEA already solves: 1.85 mm)
+## 3. Carbon tubes (rnd/bones.py, CF segments only): 0.98 mm (bones.py's whole beam, incl. the printed boxes the FEA already solves: 1.87 mm)
 
-Static arm moments, 1 kg straight out (point masses): 16.3 N·m at the roll link, 13.1 N·m at the yaw seats. Cases solved: Upper bone / elbow housing; Shoulder pitch bracket; Roll link (D24 inline); Clevis + yaw block (D24 inline, + rear arm).
+Static arm moments, 1 kg straight out (point masses): 16.5 N·m at the roll link, 13.2 N·m at the yaw seats. Cases solved: Upper bone / elbow housing; Shoulder pitch bracket; Roll link (D24 inline); Clevis + yaw block (D24 inline, + rear arm).
 
 **Reading:** P2 elements roughly double the P1 bending rotations here, as the review said; P1 FEA alone under-states the deflection. The stress margins in fea.md (P1, 99.5th percentile) are re-checked by the P2 column: compare with the 12 MPa across-layer allowable.
