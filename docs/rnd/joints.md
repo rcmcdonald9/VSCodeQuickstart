@@ -50,7 +50,7 @@ shaft's 6061 core and its bond, and the wrist bearings under the basket hook loa
 φ = 2.0 design / 1.0 nominal (ESTIMATE, bounded from printed-PETG creep data: Aerospace 2022 9(3) 124, PMC12349189; Findley t^n + 1–2 decades of 40–50 °C shift); PETG α 68e-6/K (datasheet range 60–70e-6, ESTIMATE) vs steel 11.5e-6, assembled at 20 °C, coldest service 10 °C; embedding 10 µm per printed interface (ESTIMATE: FDM layer peaks; VDI 2230 gives ≈ 2–3 µm per machined metal interface, used for the metal joints).
 
 - **pitch hub ↔ tube:** 4 × M4 10.9 at 1.50 kN in Ø7.0/4.3 steel crush sleeves (69.6 mm, 69 kN/mm; the print sandwiched with a 0.05 mm squeeze ≈ 1.3 MPa that may creep away): metal stack, embedding only → life preload **1.33 kN (88 %)** vs 0.73 kN for no gap under the worst service wrench (30.6 N·m, 0 N) → **1.82×**. Before: wave 3 as designed (print as the clamped member, 1.5 kN): bolt 43 vs print 183 µm/kN per bolt (69.6 mm of PETG: 274 µm of elastic squeeze, so the springs are bolt + print, not the bolt alone), life preload 0.46 kN (30 %; φ 1: 0.66 kN) vs 0.41 kN needed → 1.11×. Not chosen: the review's disc springs (3 × DIN 6796-M4 in series, 0.28 mm travel): life 0.71 kN but the softer bolts need 0.86 kN → 0.83× (the stiff bolts carried the bending). ✅
-- **yaw flange ↔ tube:** 6 × M3 12.9 at 1.20 kN in Ø4.6/3.2 steel crush sleeves (29.7 mm, 58 kN/mm; the print sandwiched with a 0.05 mm squeeze ≈ 2.4 MPa that may creep away): metal stack, embedding only → life preload **1.05 kN (87 %)** vs 0.65 kN for no gap under the worst service wrench (32.7 N·m, 103 N) → **1.61×**. Before: wave 3 as designed (print as the clamped member, 1.0 kN): bolt 36 vs print 145 µm/kN per bolt (37.7 mm of PETG: 145 µm of elastic squeeze, so the springs are bolt + print, not the bolt alone), life preload 0.30 kN (30 %; φ 1: 0.43 kN) vs 0.35 kN needed → 0.86×. Not chosen: the review's disc springs (3 × DIN 6796-M3 in series, 0.53 mm travel): life 0.68 kN but the softer bolts need 0.70 kN → 0.98× (the stiff bolts carried the bending). ✅
+- **yaw flange ↔ tube:** 6 × M3 12.9 at 1.20 kN in Ø4.6/3.2 steel crush sleeves (29.7 mm, 58 kN/mm; the print sandwiched with a 0.05 mm squeeze ≈ 2.4 MPa that may creep away): metal stack, embedding only → life preload **1.05 kN (87 %)** vs 0.65 kN for no gap under the worst service wrench (32.8 N·m, 103 N) → **1.61×**. Before: wave 3 as designed (print as the clamped member, 1.0 kN): bolt 36 vs print 145 µm/kN per bolt (37.7 mm of PETG: 145 µm of elastic squeeze, so the springs are bolt + print, not the bolt alone), life preload 0.30 kN (30 %; φ 1: 0.43 kN) vs 0.35 kN needed → 0.85×. Not chosen: the review's disc springs (3 × DIN 6796-M3 in series, 0.53 mm travel): life 0.68 kN but the softer bolts need 0.70 kN → 0.98× (the stiff bolts carried the bending). ✅
 - **bone ↔ yaw flange:** 6 × M3 10.9 at 1.30 kN in Ø4.5/3.3 steel crush sleeves (35.5 mm, 41 kN/mm; the print sandwiched with a 0.05 mm squeeze ≈ 2.5 MPa that may creep away): metal stack, embedding only → life preload **1.14 kN (88 %)** vs 0.26 kN for no gap under the worst service wrench (32.5 N·m, 103 N) → **4.43×**. Before: not drawn (the 6 mm printed bone flange only touched the 7075 flange; Fable #2 major 5). Not chosen: a short tie through the 6 mm bone flange alone (14 µm of elastic stack against ≈ 10 µm of metal embedding: it loses most of its preload). ✅
 
 ## C1: capacity per load case
@@ -59,17 +59,17 @@ Before = the wave-2 joint (6 × M3 into heat-set inserts, ≈ 1.0 kN pull-out ES
 
 | Joint | Case | Pull-off (N) | Bending (N·m) | Worst pose | Before: inserts | After | Margin | |
 |---|---|---|---|---|---|---|---|---|
-| pitch hub ↔ tube | basket × 1.5 | 0 | 17.4 | floor pick, x 0.50 | 2.67× | no gap up to 56 N·m at the life preload; bolt 1.64 kN; print contact 4.1 MPa (≤ 12) | 2.94× | ✅ |
-| pitch hub ↔ tube | hug × 1.5 | 0 | 30.6 | yaw -45°, elbow -90° | 1.52× | no gap up to 56 N·m at the life preload; bolt 1.74 kN; print contact 4.4 MPa (≤ 12) | 1.82× | ✅ |
+| pitch hub ↔ tube | basket × 1.5 | 0 | 17.5 | floor pick, x 0.50 | 2.66× | no gap up to 56 N·m at the life preload; bolt 1.64 kN; print contact 4.1 MPa (≤ 12) | 2.94× | ✅ |
+| pitch hub ↔ tube | hug × 1.5 | 0 | 30.6 | yaw 45°, elbow 90° | 1.52× | no gap up to 56 N·m at the life preload; bolt 1.74 kN; print contact 4.4 MPa (≤ 12) | 1.82× | ✅ |
 | pitch hub ↔ tube | bump 140 N | 140 | 131.3 | abducted 90°, -Z | 0.35× | gaps; bolt 3.25 kN vs proof 7.29 kN; thread strip (the weaker of the 7075-T6 crank (4 mm tapped through, 2.95 effective) and the 10.9 stud) 7.6 kN (2.35× the bolt, need 1.5×); sleeve 213 MPa (≤ 750); print contact 8.2 MPa (≤ 40) | 1.57× | ✅ |
 | pitch hub ↔ tube | stall (pitch 63 / roll 103 / elbow 63 N·m) | 343 | 184.3 | roll stall, elbow 90° | 0.25× | gaps; bolt 4.32 kN vs proof 7.29 kN; thread strip (the weaker of the 7075-T6 crank (4 mm tapped through, 2.95 effective) and the 10.9 stud) 7.6 kN (1.77× the bolt, need 1.5×); sleeve 282 MPa (≤ 750); print contact 10.6 MPa (≤ 40) | 1.18× | ✅ |
-| yaw flange ↔ tube | basket × 1.5 | 103 | 32.7 | floor pick, x 0.50 | 1.47× | no gap up to 53 N·m at the life preload; bolt 1.49 kN; print contact 6.3 MPa (≤ 12) | 1.62× | ✅ |
+| yaw flange ↔ tube | basket × 1.5 | 103 | 32.8 | floor pick, x 0.50 | 1.47× | no gap up to 53 N·m at the life preload; bolt 1.49 kN; print contact 6.3 MPa (≤ 12) | 1.62× | ✅ |
 | yaw flange ↔ tube | hug × 1.5 | 104 | 24.1 | yaw 45°, elbow 90° | 1.98× | no gap up to 53 N·m at the life preload; bolt 1.41 kN; print contact 5.9 MPa (≤ 12) | 2.03× | ✅ |
-| yaw flange ↔ tube | bump 140 N | 164 | 96.3 | abducted 90°, -Z | 0.51× | gaps; bolt 2.32 kN vs proof 4.88 kN; thread strip (the weaker of the 7075-T6 flange (8.3 mm tapped, 7.8 effective) and the 12.9 screw) 14.3 kN (6.17× the bolt, need 1.5×); sleeve 346 MPa (≤ 750); print contact 10.0 MPa (≤ 40) | 2.10× | ✅ |
+| yaw flange ↔ tube | bump 140 N | 165 | 96.3 | abducted 90°, -Z | 0.51× | gaps; bolt 2.32 kN vs proof 4.88 kN; thread strip (the weaker of the 7075-T6 flange (8.3 mm tapped, 7.8 effective) and the 12.9 screw) 14.3 kN (6.17× the bolt, need 1.5×); sleeve 346 MPa (≤ 750); print contact 10.0 MPa (≤ 40) | 2.10× | ✅ |
 | yaw flange ↔ tube | stall (pitch 63 / roll 103 / elbow 63 N·m) | 168 | 98.8 | elbow stall, forward | 0.49× | gaps; bolt 2.38 kN vs proof 4.88 kN; thread strip (the weaker of the 7075-T6 flange (8.3 mm tapped, 7.8 effective) and the 12.9 screw) 14.3 kN (6.01× the bolt, need 1.5×); sleeve 353 MPa (≤ 750); print contact 10.2 MPa (≤ 40) | 2.05× | ✅ |
 | bone ↔ yaw flange | basket × 1.5 | 103 | 32.5 | floor pick, x 0.50 | — (not drawn) | no gap up to 149 N·m at the life preload; bolt 1.61 kN; print contact 5.5 MPa (≤ 12) | 2.20× | ✅ |
 | bone ↔ yaw flange | hug × 1.5 | 104 | 24.1 | yaw 45°, elbow 90° | — (not drawn) | no gap up to 149 N·m at the life preload; bolt 1.56 kN; print contact 5.2 MPa (≤ 12) | 2.30× | ✅ |
-| bone ↔ yaw flange | bump 140 N | 164 | 95.7 | abducted 90°, -Z | — (not drawn) | gaps; bolt 1.96 kN vs proof 4.17 kN; thread strip (the weaker of the 7075-T6 flange floor (3.4 mm tapped through, 2.65 effective) and the 10.9 stud) 4.9 kN (2.49× the bolt, need 1.5×); sleeve 241 MPa (≤ 440); print contact 6.8 MPa (≤ 40) | 1.66× | ✅ |
+| bone ↔ yaw flange | bump 140 N | 165 | 95.8 | abducted 90°, -Z | — (not drawn) | gaps; bolt 1.96 kN vs proof 4.17 kN; thread strip (the weaker of the 7075-T6 flange floor (3.4 mm tapped through, 2.65 effective) and the 10.9 stud) 4.9 kN (2.49× the bolt, need 1.5×); sleeve 241 MPa (≤ 440); print contact 6.8 MPa (≤ 40) | 1.66× | ✅ |
 | bone ↔ yaw flange | stall (pitch 63 / roll 103 / elbow 63 N·m) | 168 | 98.2 | elbow stall, forward | — (not drawn) | gaps; bolt 1.97 kN vs proof 4.17 kN; thread strip (the weaker of the 7075-T6 flange floor (3.4 mm tapped through, 2.65 effective) and the 10.9 stud) 4.9 kN (2.47× the bolt, need 1.5×); sleeve 243 MPa (≤ 440); print contact 6.9 MPa (≤ 40) | 1.65× | ✅ |
 
 ## C1: contact faces, clamp rings, sleeve lengths (Astra #3 major 9)
@@ -115,8 +115,8 @@ Roll support reactions per load case (N, N·m; worst pose by the motor-bearing l
 |---|---|---|---|---|---|---|
 | basket × 1.5 | 539 | 623 | 120 | 37.2 | 3.0 | floor pick, x 0.50 |
 | hug × 1.5 | 413 | 406 | 120 | 28.5 | 17.1 | yaw 0°, elbow -90° |
-| bump 140 N | 1640 | 1640 | 176 | 113.2 | 113.2 | forward, -Z |
-| stall (pitch 63 / roll 103 / elbow 63 N·m) | 1986 | 2330 | 345 | 137.0 | 113.0 | roll stall, elbow 90° |
+| bump 140 N | 1641 | 1641 | 176 | 113.2 | 113.2 | forward, -Z |
+| stall (pitch 63 / roll 103 / elbow 63 N·m) | 1986 | 2330 | 345 | 137.0 | 113.1 | roll stall, elbow 90° |
 
 Coupons (docs/COUPONS.md, defined 2026-11-28): C15 creep φ of a print-clamped tube, C16 the sleeved ties' moment to gap, C17 the 7075 tapped threads (yaw tie and bone studs), C18 the front stop's dog on its block, C19 the output dowels' slip torque, C20 the elbow core bond, C21 the V-band clamp.
 
@@ -152,7 +152,7 @@ Open in the chain: the DM-J4310's output bearing has no published rating (seller
 |---|---|---|---|---|
 | basket × 1.5 | 103 | 32.5 | 2.4 | floor pick, x 0.50 |
 | hug × 1.5 | 104 | 24.1 | 0.0 | yaw 45°, elbow 90° |
-| bump 140 N | 164 | 95.7 | 61.0 | abducted 90°, -Z |
+| bump 140 N | 165 | 95.8 | 61.0 | abducted 90°, -Z |
 | stall (pitch 63 / roll 103 / elbow 63 N·m) | 168 | 98.2 | 149.6 | elbow stall, forward |
 
 ## Load chain: arm detach V-band (KX-V, D29 wing-nut 3" clamp; drawn 2026-11-28)
@@ -169,14 +169,14 @@ Model (vband()): rigid printed flanges on an elastic contact face, the band's lo
 | Case | Pull-off (N) | Bending (N·m) | Pitch torque, twin (N·m) | Pose |
 |---|---|---|---|---|
 | basket × 1.5 | 0 | 13.8 | 40.2 | floor pick, x 0.50 |
-| hug × 1.5 | 0 | 27.0 | 24.1 | yaw 45°, elbow 90° |
+| hug × 1.5 | 0 | 27.0 | 24.1 | yaw -45°, elbow -90° |
 | bump 140 N | 140 | 126.5 | 113.2 | abducted 90°, -Z |
 | stall (pitch 63 / roll 103 / elbow 63 N·m) | 343 | 183.5 | 116.0 | roll stall, elbow 90° |
 
 **Fit of the drawn clamp** (roll.detach_clamp: band, hinge, T-bolt at r 57.5, disc stack, lever nut; clock 15°, the front, where the roll side is clear):
 - the roll link's ferrule boss and frame filled the band's lips (102 mm³): relieved r ≥ 39.6 to y 9.9 (roll_link_inline) → 1.1 mm; the hardware 3.5 mm; the pitch hub 0.07 mm (its own ferrule: the band clamps it, a mate). The static pitch spring ring's port shroud 2.17 mm (moving pair over pitch; W21a 1.17: shroud end face y1 10 → 9, shoulder.PORT_SHROUD) ✅
 - the roll output at full adduction: 2.30 mm (yaw_block at roll -15°; 2-D section 2.36 mm) at ROLL_Y 70 (W22a: 69 → 70 mm; at 69 the 2-D section was 1.48, W21a's 1.3 mm 3-D) ✅; at the −16.5° hard stop (over-travel past the −15° limit) 0.82 mm 3-D / 0.98 2-D (the bare ferrule had 0.97).
-- **the torso shell** (the clamp turns with pitch, −200 … 60° in 10° steps): W21a found the stock clamp's hinge, ears, T-bolt and stack (± 8 mm about the detach plane at r 47–66) and its one-wing lever nut (± 6 mm, out to r 98) 0.0 mm into the side wall, whose outer face stood 5 mm inboard of the plane. **`PIP_DETACH_FIT=recess`** (plane |y| 200, wall face |y| 189 where the clamp passes): hardware **3.00 mm** (worst at pitch -200°), band 7.51 mm ✅.
+- **the torso shell** (the clamp turns with pitch, −200 … 60° in 10° steps): W21a found the stock clamp's hinge, ears, T-bolt and stack (± 8 mm about the detach plane at r 47–66) and its one-wing lever nut (± 6 mm, parked radially out to r 98) 0.0 mm into the side wall (W22a: the lever folds flat over the stack, hardware r ≤ 73; the shoulder plate upper.DETACH_PLATE carries the flat face over the torso's front corner), whose outer face stood 5 mm inboard of the plane. **`PIP_DETACH_FIT=recess`** (plane |y| 200, wall face |y| 189 where the clamp passes): hardware **3.00 mm** (worst at pitch 60°), band 7.51 mm ✅.
 
 | `PIP_DETACH_FIT` | What moves | Hardware ↔ torso (mm) | Band ↔ torso | Band ↔ port shroud | Clamp ↔ roll output (3-D / 2-D, −15°) | Gate (≥ 2 mm) |
 |---|---|---|---|---|---|---|
