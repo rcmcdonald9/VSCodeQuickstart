@@ -283,7 +283,8 @@
           "moves": [
             {"parts": ["fx_lift_ear_*"], "from": "axis", "dist": 14, "t": [0, 0.75], "stagger": 0.06, "spin": 720}
           ],
-          "dur": 2.4
+          "dur": 2.4,
+          "view": {"az": 180, "el": 20}
         },
         {
           "caption": "Lower the mast into the coupling and lock it with the cam lever. The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face, and the lift belt runs up beside it. Clip the belt duct over the belt.",
@@ -389,7 +390,8 @@
           "moves": [
             {"parts": ["{s}_fx_pitch_ear_*"], "from": "axis", "dist": 14, "t": [0, 0.7], "stagger": 0.07, "spin": 720, "rdelay": 0.04}
           ],
-          "dur": 2.4
+          "dur": 2.4,
+          "view": {"az": 20, "el": 30}
         },
         {
           "caption": "Fit the key and the aluminium strap across the exit slot with 4 M4 screws. Put the belt on the small pulley, set its tension with the idler's jack screw and lock the idler's M5 axle.",
@@ -760,7 +762,8 @@
           "moves": [
             {"parts": ["{s}_fx_elbow_ear_*"], "from": "axis", "dist": 14, "t": [0, 0.7], "stagger": 0.07, "spin": 720, "rdelay": 0.03}
           ],
-          "dur": 2.4
+          "dur": 2.4,
+          "view": {"az": -40, "el": 22}
         }
       ],
       "view": {"az": -20, "el": 6}

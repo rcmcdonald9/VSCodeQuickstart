@@ -134,7 +134,7 @@ s["subs"] = [
    "moves": [mv(LF, stage("lift", [1, 0, 0]), 150, (0, 0.62), exact=True), mv(LF, stage("lift", [0, 0, 1]), 8.5, (0.62, 1), exact=True)], "dur": 2.6},
   {"caption": "Bolt the cartridge through its 4 ears.",
    "fasteners": ["Ears: 4 × M4 × 12 with washers (captive nuts not drawn)"],
-   "moves": [fx(["fx_lift_ear_*"])], "dur": 2.4},
+   "moves": [fx(["fx_lift_ear_*"])], "dur": 2.4, "view": {"az": 180, "el": 20}},
   {"caption": "Lower the mast into the coupling and lock it with the cam lever. The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face, and the lift belt runs up beside it. Clip the belt duct over the belt.",
    "moves": [mv(["mast", "ratchet", "lift_belt"], [0, 0, 1], 700, (0, 0.5)), mv(["cam_lever"], [0, 1, 0], 90, (0.45, 0.62)),
              mv(["belt_duct"], [-1, 0, 0], 160, (0.65, 0.95))], "dur": 3.0},
@@ -184,7 +184,7 @@ s["subs"] = [
              mv(SH, stage("{s}_pitch", [0, 0, 1]), 8.5, (0.6, 0.94), exact=True, rdelay=0.04)], "dur": 2.6},
   {"caption": "Bolt the cartridge through its 4 ears: the front pair from the cartridge side, the rear pair from the pulley side.",
    "fasteners": ["Ears: 2 × M4 × 12 and 2 × M4 × 16, with washers (nuts not drawn)"],
-   "moves": [fx(["{s}_fx_pitch_ear_*"], (0, 0.7), 0.07, rdelay=0.04)], "dur": 2.4},
+   "moves": [fx(["{s}_fx_pitch_ear_*"], (0, 0.7), 0.07, rdelay=0.04)], "dur": 2.4, "view": {"az": 20, "el": 30}},
   {"caption": "Fit the key and the aluminium strap across the exit slot with 4 M4 screws. Put the belt on the small pulley, set its tension with the idler's jack screw and lock the idler's M5 axle.",
    "fasteners": ["Strap across the exit slot: 4 × M4 × 12", "Idler: M4 jack screw (not drawn), M5 axle"],
    "moves": [mv(["{s}_sh_bracket_slot_key", "{s}_sh_bracket_slot_strap"], [0, 0, -1], 120, (0, 0.45), rdelay=0.04),
@@ -323,7 +323,7 @@ s["subs"] = [
    "moves": [mv([x for x in E if "bushing" not in x], stage("{s}_elbow", [0, 0, 1]), 190, (0, 0.94), exact=True, rdelay=0.03)], "dur": 2.4},
   {"caption": "Bolt the cartridge through its 4 ears into captive nuts. To swap the motor later you undo only these 4 screws, and the belt stays on.",
    "fasteners": ["Ears: 4 × M4 × 12 with washers (captive nuts not drawn)"],
-   "moves": [fx(["{s}_fx_elbow_ear_*"], (0, 0.7), 0.07, rdelay=0.03)], "dur": 2.4},
+   "moves": [fx(["{s}_fx_elbow_ear_*"], (0, 0.7), 0.07, rdelay=0.03)], "dur": 2.4, "view": {"az": -40, "el": 22}},
 ]
 S[10] = s
 
