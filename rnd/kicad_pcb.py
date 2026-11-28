@@ -366,6 +366,7 @@ def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
     """DSN with keepouts for the power copper, power pins the zones already join left out, anchors kept; SES back."""
     WORK.mkdir(parents=True, exist_ok=True)
     b = pcbnew.LoadBoard(str(board_path))
+    netclasses(b, margin=0.02)
     netmap = {n: b.FindNet(n) for n in nets_all}
     specs = zone_specs()
     full = []
@@ -399,6 +400,17 @@ def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
             sp.BooleanSubtract(esc, pcbnew.SHAPE_POLY_SET.PM_FAST)
         if sp.OutlineCount():
             add_keepout(b, layer, sp)
+    for ref in ("NT1", "NT2"):            # no foreign track across the net-tie copper between the two pads
+        fp = b.FindFootprintByReference(ref)
+        pa = [pd.GetPosition() for pd in fp.Pads()]
+        cx, cy = (pa[0].x + pa[1].x) // 2, (pa[0].y + pa[1].y) // 2
+        horiz = abs(pa[0].x - pa[1].x) > abs(pa[0].y - pa[1].y)
+        hx, hy = (MM(1.0), MM(1.3)) if horiz else (MM(1.3), MM(1.0))
+        sp = pcbnew.SHAPE_POLY_SET()
+        sp.NewOutline()
+        for x, y in ((cx - hx, cy - hy), (cx + hx, cy - hy), (cx + hx, cy + hy), (cx - hx, cy + hy)):
+            sp.Append(int(x), int(y))
+        add_keepout(b, "F.Cu", sp)
     dsn, ses = WORK / "safety_board.dsn", WORK / "safety_board.ses"
     if not pcbnew.ExportSpecctraDSN(b, str(dsn)):
         raise SystemExit("DSN export failed")
@@ -427,9 +439,49 @@ def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
     return ses, len(drop)
 
 
+# ------------------------------------------------------------------ net classes
+PRO = OUT / "safety_board.kicad_pro"
+_NETSET = {}
+
+
+def netclasses(board, margin=0.0):
+    """Net classes from the project file rnd/kicad_board.py wrote (pcbnew's standalone LoadBoard does not apply them,
+    and its Save rewrites the .kicad_pro without them: main() puts them back). margin adds to every clearance (router)."""
+    ns_json = _NETSET.get("v")
+    if ns_json is None:
+        return
+    ns = board.GetDesignSettings().m_NetSettings
+    classes = {}
+    for c in ns_json["classes"]:
+        nc = ns.m_DefaultNetClass if c["name"] == "Default" else pcbnew.NETCLASS(c["name"])
+        nc.SetClearance(MM(c["clearance"] + margin))
+        nc.SetTrackWidth(MM(c["track_width"]))
+        nc.SetViaDiameter(MM(c["via_diameter"]))
+        nc.SetViaDrill(MM(c["via_drill"]))
+        if c["name"] != "Default":
+            ns.m_NetClasses[c["name"]] = nc
+        classes[c["name"]] = nc
+    pat = {a["pattern"]: a["netclass"] for a in (ns_json.get("netclass_patterns") or [])}
+    for name, ni in board.GetNetsByName().items():
+        ni.SetNetClass(classes.get(pat.get(str(name), "Default"), classes["Default"]))
+
+
+def restore_pro():
+    """pcbnew's Save rewrites the .kicad_pro without the net classes: put them back after every save"""
+    if "v" in _NETSET:
+        pro2 = json.loads(PRO.read_text())
+        pro2["net_settings"] = _NETSET["v"]
+        PRO.write_text(json.dumps(pro2, indent=2) + "\n")
+
+
 # ------------------------------------------------------------------ main
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    pro = json.loads(PRO.read_text())
+    if len(pro.get("net_settings", {}).get("classes", [])) > 1:
+        _NETSET["v"] = pro["net_settings"]
+    else:
+        raise SystemExit("safety_board.kicad_pro has no net classes: run python -m rnd.kicad_board first")
     model = json.loads((OUT / "out" / "model.json").read_text())
     comps, pads = board_nets()
     board, nets, fps = place(model, comps, pads)
@@ -450,6 +502,7 @@ def main(argv=None):
                 y += p
             x += p
     board.Save(str(PCB))
+    restore_pro()
     t = PCB.read_text()     # stackup: 2 oz outer copper (text edit of the saved setup block; KiCad reads it back)
     stack = ('(stackup\n      (layer "F.SilkS" (type "Top Silk Screen"))\n      (layer "F.Paste" (type "Top Solder Paste"))\n'
              '      (layer "F.Mask" (type "Top Solder Mask") (thickness 0.01))\n'
@@ -466,10 +519,10 @@ def main(argv=None):
         ses_in = argv[argv.index("--ses") + 1] if "--ses" in argv else None
         ses, dropped = route(PCB, list(nets), passes=int(os.environ.get("PIP_FR_PASSES", "30")), ses_in=ses_in, dsn_only="--dsn-only" in argv)
         board = pcbnew.LoadBoard(str(PCB))
-        if not pcbnew.ImportSpecctraSES(board, str(ses)):
-            raise SystemExit("SES import failed")
+        import_ses(board, ses)
         prune_anchors(board)
         board.Save(str(PCB))
+        restore_pro()
         routed = True
     # power zones + logic ground pours, then fill
     board = pcbnew.LoadBoard(str(PCB))
@@ -491,15 +544,67 @@ def main(argv=None):
             z.SetDoNotAllowVias(False)
             z.SetDoNotAllowCopperPour(True)
     board.Save(str(PCB))
+    restore_pro()
     board = pcbnew.LoadBoard(str(PCB))
+    netclasses(board)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     board.Save(str(PCB))
+    restore_pro()
     summary = drc(board)
+    restore_pro()
     summary.update(routed=bool(routed), dropped_pins=dropped)
     (OUT / "out" / "pcb_summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     fab()
     print(f"PCB: {BW:.0f} x {BH:.0f} mm, 2 layers, {CU * 1000:.0f} µm copper, {len(fps)} footprints; "
           f"tracks {summary['tracks']} ({summary['track_m']:.2f} m), vias {summary['vias']}; DRC: {summary['drc']}; {summary['kinds']}")
+
+
+def import_ses(board, ses):
+    """Freerouting's session file → tracks and vias (pcbnew.ImportSpecctraSES needs the GUI's board in KiCad 7).
+    SES coordinates: resolution units (um 10 → 0.1 µm), y up."""
+    root = parse(Path(ses).read_text())
+    routes = find(root, "routes")
+    res = find(routes, "resolution")
+    k = {"um": 1e-3, "mm": 1.0, "mil": 0.0254}[str(res[1])] / float(res[2])     # mm per unit
+    stacks = {}
+    for ps in find_all(find(routes, "library_out") or [], "padstack"):
+        name = str(ps[1])
+        m = re.search(r"_(\d+):(\d+)_um", name)
+        stacks[name] = (int(m.group(1)) / 1000, int(m.group(2)) / 1000) if m else (0.8, 0.4)
+    nets = {}
+    for n in find_all(find(routes, "network_out"), "net"):
+        name = str(n[1])
+        ni = board.FindNet(name)
+        if ni is None:
+            raise SystemExit(f"SES net {name} not on the board")
+        for w in find_all(n, "wire"):
+            path = find(w, "path")
+            layer = pcbnew.F_Cu if str(path[1]) == "F.Cu" else pcbnew.B_Cu
+            width = float(path[2]) * k
+            xy = [float(v) * k for v in path[3:] if not isinstance(v, list)]
+            pts = [(xy[i], -xy[i + 1]) for i in range(0, len(xy) - 1, 2)]
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                tr = pcbnew.PCB_TRACK(board)
+                tr.SetStart(pcbnew.VECTOR2I(MM(x0), MM(y0)))
+                tr.SetEnd(pcbnew.VECTOR2I(MM(x1), MM(y1)))
+                tr.SetWidth(MM(width))
+                tr.SetLayer(layer)
+                tr.SetNet(ni)
+                board.Add(tr)
+        for v in find_all(n, "via"):
+            d, drill = stacks.get(str(v[1]), (0.8, 0.4))
+            x, y = float(v[2]) * k, -float(v[3]) * k
+            if any(abs(pcbnew.ToMM(o.GetPosition().x) - x) < 0.01 and abs(pcbnew.ToMM(o.GetPosition().y) - y) < 0.01
+                   for o in board.GetTracks() if o.GetClass() == "PCB_VIA"):
+                continue                         # an anchor / stitch via already on the board
+            via = pcbnew.PCB_VIA(board)
+            via.SetPosition(pcbnew.VECTOR2I(MM(x), MM(y)))
+            via.SetWidth(MM(d))
+            via.SetDrill(MM(drill))
+            via.SetNet(ni)
+            board.Add(via)
+        nets[name] = True
+    return len(nets)
 
 
 def prune_anchors(board):
