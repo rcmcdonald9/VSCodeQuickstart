@@ -96,7 +96,7 @@ S["2b"] = {
  "subs": [
   {"caption": "Slide a liner into each wheel well from outside, over the wheel shaft.",
    "moves": [mv(["liner_*"], "radial", 200, (0, 0.62), per="^(liner_w\\d+)", stagger=0.06),
-             mv(["liner_*"], [0, 0, 1], 6, (0.62, 0.76), per="^(liner_w\\d+)", stagger=0.06, exact=True)], "dur": 2.4},
+             mv(["liner_*"], [0, 0, 1], 2.6, (0.62, 0.76), per="^(liner_w\\d+)", stagger=0.06, exact=True)], "dur": 2.4},
   {"caption": "Slide each 6-inch omni wheel onto its shaft, inside its liner.",
    "moves": [mv(["w*_wheel"], "radial", 200, (0, 0.82), per="^(w\\d+)_", stagger=0.06)], "dur": 2.4},
   {"caption": "Fit the four skirt quarters around the sides.",
@@ -197,7 +197,7 @@ s["fasteners"] = ["Outer wall: 3 × M4", "Tie rods: 4 × M4 nuts", "Rear cap: 2 
 S[6] = s
 
 s = old["Shoulder roll"]
-s["parts"] = ["{s}_roll_ferrule_m", "{s}_roll_roll_link", "{s}_roll_roll_gim_housing", "{s}_roll_roll_outflange",
+s["parts"] = ["{s}_roll_ferrule_m", "{s}_roll_roll_link", "{s}_roll_roll_gim_housing", "{s}_roll_roll_outflange", "{s}_roll_cover_roll_front",
               "{s}_fx_vband_*", "{s}_fx_roll_motor_*", "{s}_fx_roll_dowel_*"]
 s["body"] = ["The roll link's ferrule slides onto the pitch hub. One V-band clamp holds the whole arm on, so an arm comes off in one move.",
              "The roll motor fits inside the roll link, in line with the shoulder: a direct drive with no belt. A rear plate with crush sleeves bolts it in.",
@@ -211,9 +211,10 @@ s["subs"] = [
   {"caption": "Fit the roll motor inside the roll link, in line with the shoulder, so it drives the arm directly with no belt. Screw it in from the back through the rear plate and its crush sleeves with 8 M4 × 25 screws.",
    "fasteners": ["Motor: 8 × M4 × 25 countersunk (rear plate not drawn separately)"],
    "moves": [mv(["{s}_roll_roll_gim_housing"], [1, 0, 0], 200, (0, 0.5), frame="pitch", rdelay=0.04), fx(["{s}_fx_roll_motor_*"], (0.5, 0.75), 0.03, rdelay=0.04)], "dur": 2.8},
-  {"caption": "Set 3 dowels in the motor's output face with retaining compound, then fit the output adapter on them.",
+  {"caption": "Fit the static front collar on the motor's face, set 3 dowels in the output face with retaining compound, then fit the output adapter on them.",
    "fasteners": ["3 dowels with retaining compound (Ø4 × 10 drawn; size ESTIMATE)"],
-   "moves": [mv(["{s}_fx_roll_dowel_*"], "axis", 15, (0, 0.4), stagger=0.05, rdelay=0.04),
+   "moves": [mv(["{s}_roll_cover_roll_front"], [1, 0, 0], 100, (0, 0.25), frame="pitch", rdelay=0.04),
+             mv(["{s}_fx_roll_dowel_*"], "axis", 15, (0.25, 0.42), stagger=0.04, rdelay=0.04),
              mv(["{s}_roll_roll_outflange"], [0, 0, 1], 120, (0.42, 0.74), frame="pitch", exact=True, rdelay=0.04),
              mv(["{s}_roll_roll_outflange"], [1, 0, 0], 12, (0.74, 0.94), frame="pitch", exact=True, rdelay=0.04)], "dur": 2.6},
 ]
@@ -240,13 +241,13 @@ s["subs"] = [
    "moves": [mv(["{s}_roll_yaw_block"], [0, 0, 1], 0, (0, 0.01), frame="pitch")]},
   {"caption": "Push the one-piece yaw shaft, with its 40-tooth pulley and spring hub, up into the top plate.",
    "moves": [mv(["{s}_roll_yaw_shaft", "{s}_roll_yaw_spring_ring"], [0, 0, -1], 180, (0, 0.94), frame="pitch", rdelay=0.04)], "dur": 2.2},
-  {"caption": "Bolt the bottom plate on underneath, then fit the yaw flange last, with the steel pin that stops the yaw at plus or minus 155 degrees.",
-   "moves": [mv(["{s}_roll_yaw_plate_bot"], [0, 0, -1], 160, (0, 0.5), frame="pitch", rdelay=0.04),
-             mv(["{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin"], [0, 0, -1], 160, (0.5, 0.94), frame="pitch", rdelay=0.04)], "dur": 2.6},
-  {"caption": "Slide the band round the yaw stage from below. Drop the yaw motor cartridge in along its axis, with its tension ring on the centring lip, and bolt it through its 4 ears into side-fed nuts. Its rear cap and drive pinion are fitted first.",
-   "fasteners": BENCH + ["Ears: 4 × M4 × 12 with washers (side-fed nuts not drawn)"],
+  {"caption": "Slide the band round the yaw stage from below, bolt the bottom plate on underneath, then fit the yaw flange last, with the steel pin that stops the yaw at plus or minus 155 degrees.",
    "moves": [mv(["{s}_roll_yaw_band"], [0, 0, -1], 140, (0, 0.3), frame="pitch", rdelay=0.04),
-             mv(YW, stage("{s}_yaw", [0, 0, 1]), 130, (0.3, 0.65), exact=True, rdelay=0.04), fx(["{s}_fx_yaw_ear_*"], (0.66, 0.9), 0.05, rdelay=0.04)], "dur": 3.2},
+             mv(["{s}_roll_yaw_plate_bot"], [0, 0, -1], 160, (0.3, 0.6), frame="pitch", rdelay=0.04),
+             mv(["{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin"], [0, 0, -1], 160, (0.6, 0.94), frame="pitch", rdelay=0.04)], "dur": 3.0},
+  {"caption": "Drop the yaw motor cartridge in along its axis, with its tension ring on the centring lip, and bolt it through its 4 ears into side-fed nuts. Its rear cap and drive pinion are fitted first.",
+   "fasteners": BENCH + ["Ears: 4 × M4 × 12 with washers (side-fed nuts not drawn)"],
+   "moves": [mv(YW, stage("{s}_yaw", [0, 0, 1]), 130, (0, 0.55), exact=True, rdelay=0.04), fx(["{s}_fx_yaw_ear_*"], (0.58, 0.85), 0.05, rdelay=0.04)], "dur": 3.0},
   {"caption": "Bond the carbon-fibre tube into the upper bone with structural epoxy and let it cure overnight. Raise the upper bone onto the yaw flange and tie it with 6 M3 × 45 screws in crush sleeves from the top of the tube, then fit the yaw encoder board over the tube end.",
    "fasteners": ["Structural epoxy", "Yaw flange tie: 6 × M3 × 45 (crush sleeves not drawn)"],
    "moves": [mv(["{s}_arm_upper_bone", "{s}_arm_cf_neck"], [0, 0, -1], 150, (0, 0.55), frame="pitch", rdelay=0.04),
@@ -254,11 +255,11 @@ s["subs"] = [
              mv(["{s}_roll_yaw_enc_pcb"], [0, 0, 1], 80, (0.76, 0.94), frame="pitch", rdelay=0.04)], "dur": 3.2},
   {"caption": "Fit the yaw hood with its soft TPU skirt over the yaw stage.",
    "moves": [mv(["{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt"], [0, 0, 1], 140, (0, 0.94), frame="pitch", rdelay=0.04)]},
-  {"caption": "Bring the finished stage up from below onto the roll motor's output, so the clevis arm slides up the output flange's face. Fit the rear arm on the roll stub from behind and bolt the clevis with 8 M5 screws in crush sleeves.",
+  {"caption": "Fit the rear arm on the roll stub from behind, then bring the finished stage up from below onto the roll motor's output, so the clevis arm slides up the output flange's face. Bolt the clevis with 8 M5 screws in crush sleeves.",
    "fasteners": ["Clevis: 8 × M5 in crush sleeves (length not stated; drawn 20 mm)"],
-   "moves": [mv(BENCHED, [1, 0, 0], 220, (0, 0.35), frame="pitch", exact=True, rdelay=0.03),
-             mv(BENCHED, [0, 0, -1], 200, (0.35, 0.68), frame="pitch", exact=True, rdelay=0.03),
-             mv(["{s}_roll_roll_arm_rear"], [-1, 0, 0], 140, (0.68, 0.84), frame="pitch", rdelay=0.03),
+   "moves": [mv(["{s}_roll_roll_arm_rear"], [-1, 0, 0], 140, (0, 0.2), frame="pitch", rdelay=0.03),
+             mv(BENCHED, [1, 0, 0], 220, (0.2, 0.5), frame="pitch", exact=True, rdelay=0.03),
+             mv(BENCHED, [0, 0, -1], 200, (0.5, 0.82), frame="pitch", exact=True, rdelay=0.03),
              fx(["{s}_fx_roll_clevis_*"], (0.84, 0.96), 0.004, rdelay=0.0)], "dur": 3.8},
 ]
 s["fasteners"] = ["Clevis: 8 × M5 in crush sleeves", "Rear cap: 2 × M3 × 10 into inserts, 3 × M3 × 8 into the motor (bench)",
@@ -278,7 +279,7 @@ s["subs"] = [
   {"caption": "Fit the roll clock spring, a wound ribbon cassette that carries the cables across the joint: its hub on the clevis arm, then the static ring, with the roll encoder board on its bridge, onto the link's bar.",
    "moves": [mv(["{s}_roll_roll_spring_hub"], [1, 0, 0], 160, (0, 0.4), frame="pitch", rdelay=0.04),
              mv(["{s}_roll_roll_spring_ring", "{s}_roll_roll_enc_pcb"], [1, 0, 0], 100, (0.45, 0.75), frame="pitch", exact=True, rdelay=0.04),
-             mv(["{s}_roll_roll_spring_ring", "{s}_roll_roll_enc_pcb"], [0, 1, -1], 12, (0.75, 0.94), frame="pitch", exact=True, rdelay=0.04)], "dur": 3.0},
+             mv(["{s}_roll_roll_spring_ring", "{s}_roll_roll_enc_pcb"], [0, 1, -1], 8, (0.75, 0.94), frame="pitch", exact=True, rdelay=0.04)], "dur": 3.0},
   {"caption": "Push the elbow belt cassette in from below, with the motor's end-bearing bushing loose in the seat of its far wall. The one-piece elbow shaft has an aluminium core tube bonded inside.",
    "moves": [mv(["{s}_arm_e_cassette", "{s}_arm_e_belt", "{s}_arm_e_shaft40", "{s}_arm_e_hub_core", "{s}_arm_e_brg_B_bushing"], [0, 0, -1], 220, (0, 0.94), frame="pitch", rdelay=0.04)], "dur": 2.2},
   {"caption": "Screw on the seat caps that hold the elbow shaft's bearings, with 2 M4 and 2 M3 screws from below.",
@@ -415,9 +416,8 @@ s["subs"][0] = {"caption": "Fit the cover over the lift drive, then the spine po
                 "moves": [mv(["lift_cover"], [0, 0, 1], 200, (0, 0.34)), mv(["spine_pod"], [-1, 0, 0], 180, (0.36, 0.66)),
                           mv(["back_plate"], [0, -1, 0], 150, (0.68, 0.96))], "dur": 3.0}
 del s["subs"][1:3]
-s["parts"] = ["lift_cover", "spine_pod", "back_plate", "{s}_roll_cover_roll_front", "{s}_arm_cover_*"]
-s["subs"][1] = {"caption": "On each arm, fit the cover round the front of the roll stage.",
-                "moves": [mv(["{s}_roll_cover_roll_front"], [-1, 0, 0], 120, (0, 0.94), frame="pitch", rdelay=0.04)], "dur": 2.2}
+s["parts"] = ["lift_cover", "spine_pod", "back_plate", "{s}_arm_cover_*"]
+del s["subs"][1]
 S[15] = s
 S[16] = old["Finished robot"]
 d["steps"] = [S[1], S[2], S["2b"], S[3], S[4], S[6], S[5], S[7], S[8], S[9], S[10], S[11], S[12], W1, W2, S[15], S[16]]
@@ -427,6 +427,9 @@ d["colours"].update({"bolt": "#8E969F", "cable_power": "#B4432E", "cable_signal"
 d["split"] = [{"part": "torso_shell", "normal": [0, 1, 0], "into": ["torso_shell_l", "torso_shell_r"]},
               {"part": "head_shell", "normal": [0, 1, 0], "into": ["head_shell_l", "head_shell_r"]}]
 d["findings"] = [
+  {"moving": "*_roll_cover_yaw_tpu_skirt", "other": "*_roll_yaw_can", "max_mm": 2.0,
+   "why": "the yaw hood's TPU 95A skirt is soft: in the CAD it sits ≈ 0.5 mm into the yaw can and has to stretch ≈ 1.5 mm over it on the way "
+          "down. Expected for a flexible part; listed so the rigid-part check stays strict."},
   {"moving": "lift_cover", "other": "lift_*", "max_mm": 1.6,
    "why": "covers.lift_covers: the lift drive cover is a closed hood round the lift cartridge and bracket; it clears them in no straight "
           "line (≈ 1–1.5 mm from above, more from the sides). It needs a split or a slot to go on after the drive."},
