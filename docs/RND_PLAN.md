@@ -56,7 +56,11 @@ Each scheduled run (and any interactive session) does one **loop**:
 4. **Challenge the requirement too.** If a fix is expensive, ask whether the requirement or rule driving it is worth it, and put that question to the owner instead of quietly adding the part (e.g. the basket-carry rules driving the base braking channel).
 5. **Defer to hardware when analysis is uncertain.** If the deciding number is an estimate (bounce, friction, stiffness, grip force), prefer a cheap bench test before buying or designing around it, and don't add margin hardware "just in case".
 6. **Stop when a gate passes.** Don't keep optimising a passing row; move on.
-7. **Maturity:** the design is close to a freeze point. After the current fixes (the 31 assembly findings, base fasteners, harness/pre-wiring, the safety-board review, the hand study), the default is to **freeze v4** and shift effort to the build: Step 0/1a, coupons, bench results feeding back into the design. New analysis then has to be triggered by a bench result, a real failure, or an owner request.
+7. **Maturity (owner clarification, 2026-11-28: "the assembly findings … bear significant attention … simulating the actual activities it will be performing with the dexterity that it needs, and then the actual assembly … I do want that research to be thorough").** The cost rule limits what gets *added to the robot*; it doesn't limit investigation. Before any v4 freeze, three things must be true:
+   - (a) **The robot really assembles:** all assembly findings fixed, base fasteners designed, a CAD harness with pre-wiring per module, and the build guide at 0 interferences with no findings left.
+   - (b) **Task simulation** shows the robot can do its use cases end to end, with the reach, dexterity, grasp and force each needs: laundry basket, folding, stick vacuum, fetch/tidy, floor pickup, kitchen/dishwasher, shelves.
+   - (c) **The hand study is complete and thorough,** and its recommendation is applied under rules 1–5.
+   Only then shift to the build (Step 0/1a, coupons, bench feedback).
 8. **Ledger:** keep a running "cost since D29" line in RND_LOG (D29 baseline $6,366) with each addition and its reason, so drift is visible.
 
 ## 2. Requirements (measurable)
