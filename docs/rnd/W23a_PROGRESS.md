@@ -23,6 +23,16 @@ redesign: the default CAD (rnd/parts/hand.py) is not changed.
   2-hand vacuum). MC run 1 started (n 20): scratchpad hand_sim_run1.json → docs/rnd/hand_sim.json.
 - Requirements: "moment" kind (level vs swing-to-hang).
 - Fable prompt written: docs/rnd/hand_fable_prompt.md (no Agent tool here: the lead runs it and returns the answer).
+- Fable answer in docs/rnd/hand_fable_answer.md (verbatim); FABLE_NOTES in hand_study.py: adopted Ø18 module-1 pinion,
+  fingertip spec, palm hook, B1–B7, ≥ 50 trials, arched fork, one-fixed-finger variant (a′); rejected the 10.3 N·m
+  wrist claim (basket is carried hands-down, basket.md ≤ 0.1 N·m) and the wrist-roll-servo-as-bearing claim (D16 spindle).
+- Report writer done (docs/rnd/hand_study.md, sections 1–7). MC run 2 (n 50, 5 grippers × 12 objects + vacuum) running:
+  scratchpad hand_sim_run2.json.
+
+## Next (after run 2)
+1. cp the run-2 JSON to docs/rnd/hand_sim.json; `python -m rnd.hand_study` (report + rates figure + frames figure).
+2. Fill SIM_NOTES (mechanistic reading of the runs) in rnd/hand_study.py; re-generate; commit.
+3. `python -m rnd.check --since fdcc3c3`; hand back (benchmark, requirements, verdicts, sim, recommendation, RND_LOG lines).
 
 ## Next
 1. Benchmark public grippers/hands (web, cited) → docs/rnd/hand_study.md §1.
@@ -35,6 +45,7 @@ redesign: the default CAD (rnd/parts/hand.py) is not changed.
 ```
 cd /home/user/VSCodeQuickstart/.claude/worktrees/agent-ad9f4445edf3a0a35
 git log --oneline fdcc3c3..HEAD
-python -m rnd.hand_study            # analysis + sim → docs/rnd/hand_study.md/.json, docs/rnd/img/hand_*.png
+python -m rnd.hand_study            # analysis + report from the cached docs/rnd/hand_sim.json
+python -m rnd.hand_sim.trials --n 50 --out docs/rnd/hand_sim.json   # the MuJoCo matrix (≈ 40 min on 3 cores)
 python -m rnd.check --since fdcc3c3
 ```

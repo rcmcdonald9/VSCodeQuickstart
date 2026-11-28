@@ -1,0 +1,974 @@
+{
+ "geo": {
+  "shaft": [
+   -24.0,
+   -123.39999999999999
+  ],
+  "L_hand": 156.0,
+  "moving": [
+   [
+    4.5,
+    -25.0
+   ],
+   [
+    -13.5,
+    -25.0
+   ],
+   [
+    4.5,
+    -44.60000000000001
+   ]
+  ],
+  "fixed": [
+   [
+    21.0,
+    -131.0
+   ],
+   [
+    39.0,
+    -131.0
+   ],
+   [
+    21.0,
+    -168.0
+   ]
+  ],
+  "hook_foot": [
+   12.0,
+   -176.0,
+   47.5,
+   -168.0
+  ],
+  "pad_z": [
+   -161.0,
+   -147.0
+  ],
+  "close": 45.4,
+  "close_by": [
+   "grip_servo_sleeve"
+  ],
+  "open": -93.9,
+  "open_by": [
+   "grip_base"
+  ],
+  "cad_gap": {
+   "0.0": 40.5,
+   "25.0": 22.07,
+   "40.0": 12.88,
+   "45.4": 10.08
+  }
+ },
+ "kin": {
+  "range": [
+   -93.9,
+   45.4
+  ],
+  "shaft": [
+   -24.0,
+   -123.39999999999999
+  ],
+  "gap_2d": {
+   "0.0": 40.5,
+   "25.0": 22.07,
+   "40.0": 12.88,
+   "45.4": 10.08
+  },
+  "r_tip": 44.8,
+  "min_gap_vs_height": [
+   [
+    0.0,
+    40.8
+   ],
+   [
+    2.0,
+    31.3
+   ],
+   [
+    4.0,
+    26.2
+   ],
+   [
+    6.0,
+    22.4
+   ],
+   [
+    8.0,
+    19.5
+   ],
+   [
+    10.0,
+    16.6
+   ],
+   [
+    12.0,
+    14.7
+   ],
+   [
+    14.0,
+    12.3
+   ],
+   [
+    16.0,
+    11.0
+   ],
+   [
+    18.0,
+    11.9
+   ],
+   [
+    20.0,
+    13.9
+   ],
+   [
+    22.0,
+    15.9
+   ],
+   [
+    24.0,
+    18.0
+   ],
+   [
+    26.0,
+    20.0
+   ],
+   [
+    28.0,
+    22.0
+   ],
+   [
+    30.0,
+    24.0
+   ],
+   [
+    32.0,
+    66.6
+   ],
+   [
+    34.0,
+    67.6
+   ],
+   [
+    36.0,
+    68.5
+   ],
+   [
+    38.0,
+    69.1
+   ],
+   [
+    40.0,
+    69.6
+   ]
+  ],
+  "tip_track": [
+   {
+    "th": -93.9,
+    "x": -68.8,
+    "z": -124.9,
+    "gap_x": 89.8,
+    "above_fixed_tip": 43.1
+   },
+   {
+    "th": -60,
+    "x": -60.4,
+    "z": -149.6,
+    "gap_x": 81.4,
+    "above_fixed_tip": 18.4
+   },
+   {
+    "th": -40,
+    "x": -49.2,
+    "z": -160.5,
+    "gap_x": 70.2,
+    "above_fixed_tip": 7.5
+   },
+   {
+    "th": -20,
+    "x": -35.0,
+    "z": -166.8,
+    "gap_x": 56.0,
+    "above_fixed_tip": 1.2
+   },
+   {
+    "th": 0,
+    "x": -19.5,
+    "z": -168.0,
+    "gap_x": 40.5,
+    "above_fixed_tip": 0.0
+   },
+   {
+    "th": 20,
+    "x": -4.5,
+    "z": -163.8,
+    "gap_x": 25.5,
+    "above_fixed_tip": 4.2
+   },
+   {
+    "th": 40,
+    "x": 8.1,
+    "z": -154.7,
+    "gap_x": 12.9,
+    "above_fixed_tip": 13.3
+   },
+   {
+    "th": 45.4,
+    "x": 10.9,
+    "z": -151.5,
+    "gap_x": 10.1,
+    "above_fixed_tip": 16.5
+   }
+  ],
+  "cylinders": [
+   {
+    "D": 5,
+    "zc_above_tip": null
+   },
+   {
+    "D": 10,
+    "zc_above_tip": 16.0,
+    "th": 45.1,
+    "wedge": 45.1,
+    "arm": 26.2,
+    "contact_above_tip": 16.3,
+    "eject_mu": 0.0,
+    "f_rated": 37.4,
+    "f_stall": 112.1,
+    "f_cap": 56.1
+   },
+   {
+    "D": 15,
+    "zc_above_tip": 8.0,
+    "th": 38.1,
+    "wedge": 38.1,
+    "arm": 9.7,
+    "contact_above_tip": 12.3,
+    "eject_mu": 0.0,
+    "f_rated": 100.8,
+    "f_stall": 302.3,
+    "f_cap": 151.1
+   },
+   {
+    "D": 20,
+    "zc_above_tip": 10.0,
+    "th": 28.6,
+    "wedge": 28.6,
+    "arm": 42.0,
+    "contact_above_tip": 7.6,
+    "eject_mu": 0.0,
+    "f_rated": 23.3,
+    "f_stall": 70.0,
+    "f_cap": 35.0
+   },
+   {
+    "D": 30,
+    "zc_above_tip": 14.0,
+    "th": 17.1,
+    "wedge": 17.1,
+    "arm": 38.1,
+    "contact_above_tip": 9.5,
+    "eject_mu": 0.0,
+    "f_rated": 25.7,
+    "f_stall": 77.2,
+    "f_cap": 38.6
+   },
+   {
+    "D": 40,
+    "zc_above_tip": 17.0,
+    "th": 0.6,
+    "wedge": 0.6,
+    "arm": 27.9,
+    "contact_above_tip": 16.8,
+    "eject_mu": 0.0,
+    "f_rated": 35.2,
+    "f_stall": 105.5,
+    "f_cap": 52.8
+   },
+   {
+    "D": 50,
+    "zc_above_tip": 19.0,
+    "th": -21.9,
+    "wedge": -21.9,
+    "arm": 25.0,
+    "contact_above_tip": 19.7,
+    "eject_mu": 0.19,
+    "f_rated": 39.2,
+    "f_stall": 117.5,
+    "f_cap": 58.8
+   },
+   {
+    "D": 60,
+    "zc_above_tip": 22.0,
+    "th": -46.9,
+    "wedge": -46.9,
+    "arm": 21.4,
+    "contact_above_tip": 24.2,
+    "eject_mu": 0.43,
+    "f_rated": 45.7,
+    "f_stall": 137.2,
+    "f_cap": 68.6
+   },
+   {
+    "D": 70,
+    "zc_above_tip": 23.0,
+    "th": -76.9,
+    "wedge": -76.9,
+    "arm": 17.1,
+    "contact_above_tip": 34.6,
+    "eject_mu": 0.79,
+    "f_rated": 57.2,
+    "f_stall": 171.6,
+    "f_cap": 85.8
+   },
+   {
+    "D": 82,
+    "zc_above_tip": null
+   }
+  ]
+ },
+ "force": {
+  "rows": [
+   {
+    "case": "stall (12 V, datasheet)",
+    "tau": 2.94,
+    "f_root": 117.6,
+    "f_tip": 65.9
+   },
+   {
+    "case": "LeRobot gripper cap 50 %",
+    "tau": 1.47,
+    "f_root": 58.8,
+    "f_tip": 33.0
+   },
+   {
+    "case": "rated (continuous, datasheet)",
+    "tau": 0.98,
+    "f_root": 39.2,
+    "f_tip": 22.0
+   }
+  ],
+  "hold": [
+   {
+    "tau": 0.25,
+    "i": 0.39,
+    "p": 0.7,
+    "dT": 14,
+    "ok": true,
+    "f_mid": 7.1
+   },
+   {
+    "tau": 0.5,
+    "i": 0.61,
+    "p": 1.6,
+    "dT": 33,
+    "ok": true,
+    "f_mid": 14.3
+   },
+   {
+    "tau": 0.75,
+    "i": 0.82,
+    "p": 3.0,
+    "dT": 60,
+    "ok": false,
+    "f_mid": 21.4
+   },
+   {
+    "tau": 1.0,
+    "i": 1.04,
+    "p": 4.8,
+    "dT": 96,
+    "ok": false,
+    "f_mid": 28.6
+   },
+   {
+    "tau": 1.47,
+    "i": 1.44,
+    "p": 9.2,
+    "dT": 184,
+    "ok": false,
+    "f_mid": 42.0
+   },
+   {
+    "tau": 2.94,
+    "i": 2.7,
+    "p": 32.4,
+    "dT": 648,
+    "ok": false,
+    "f_mid": 84.0
+   }
+  ],
+  "tau_cont": 0.57,
+  "f_cont_mid": 16.4,
+  "f_cont_tip": 12.8,
+  "backdrive": "345:1 spur train: back-drivable by hand when unpowered, \u2248 0.2\u20130.4 N\u00b7m (ESTIMATE) \u2192 \u2248 5\u201315 N left on the pads at an e-stop (servo power is behind the contactor, A5)"
+ },
+ "finray": [
+  {
+   "L": 19.6,
+   "Dp": 18.0,
+   "R": 6.0,
+   "F": 10.0,
+   "indent": 0.54,
+   "k_face": 18.4,
+   "face_defl": 0.54,
+   "contact_len": 0.5,
+   "rigid_chord": 5.0,
+   "tip_curl": -0.13,
+   "curl_ratio": -0.24,
+   "valid": true,
+   "finger": "current moving finger (19.6 \u00d7 18)"
+  },
+  {
+   "L": 19.6,
+   "Dp": 18.0,
+   "R": 15.0,
+   "F": 10.0,
+   "indent": 0.52,
+   "k_face": 19.3,
+   "face_defl": 0.53,
+   "contact_len": 0.5,
+   "rigid_chord": 7.8,
+   "tip_curl": -0.12,
+   "curl_ratio": -0.24,
+   "valid": true,
+   "finger": "current moving finger (19.6 \u00d7 18)"
+  },
+  {
+   "L": 19.6,
+   "Dp": 18.0,
+   "R": 41.0,
+   "F": 10.0,
+   "indent": 0.42,
+   "k_face": 23.9,
+   "face_defl": 0.42,
+   "contact_len": 2.0,
+   "rigid_chord": 11.7,
+   "tip_curl": -0.09,
+   "curl_ratio": -0.22,
+   "valid": true,
+   "finger": "current moving finger (19.6 \u00d7 18)"
+  },
+  {
+   "L": 37.0,
+   "Dp": 18.0,
+   "R": 6.0,
+   "F": 10.0,
+   "indent": 2.83,
+   "k_face": 3.5,
+   "face_defl": 2.86,
+   "contact_len": 0.0,
+   "rigid_chord": 10.2,
+   "tip_curl": -0.45,
+   "curl_ratio": -0.16,
+   "valid": true,
+   "finger": "current fixed finger (37 \u00d7 18)"
+  },
+  {
+   "L": 37.0,
+   "Dp": 18.0,
+   "R": 15.0,
+   "F": 10.0,
+   "indent": 2.85,
+   "k_face": 3.5,
+   "face_defl": 2.85,
+   "contact_len": 2.8,
+   "rigid_chord": 17.6,
+   "tip_curl": -0.47,
+   "curl_ratio": -0.17,
+   "valid": true,
+   "finger": "current fixed finger (37 \u00d7 18)"
+  },
+  {
+   "L": 37.0,
+   "Dp": 18.0,
+   "R": 41.0,
+   "F": 10.0,
+   "indent": 2.04,
+   "k_face": 4.9,
+   "face_defl": 2.04,
+   "contact_len": 10.2,
+   "rigid_chord": 25.6,
+   "tip_curl": -0.33,
+   "curl_ratio": -0.16,
+   "valid": true,
+   "finger": "current fixed finger (37 \u00d7 18)"
+  },
+  {
+   "L": 80.0,
+   "Dp": 25.0,
+   "R": 6.0,
+   "F": 10.0,
+   "indent": 5.14,
+   "k_face": 1.9,
+   "face_defl": 9.7,
+   "contact_len": 4.0,
+   "rigid_chord": 11.9,
+   "tip_curl": -0.62,
+   "curl_ratio": -0.06,
+   "valid": true,
+   "finger": "UMI-class finger (80 \u00d7 25, ESTIMATE)"
+  },
+  {
+   "L": 80.0,
+   "Dp": 25.0,
+   "R": 15.0,
+   "F": 10.0,
+   "indent": 10.03,
+   "k_face": 1.0,
+   "face_defl": 11.31,
+   "contact_len": 16.0,
+   "rigid_chord": 28.3,
+   "tip_curl": -0.88,
+   "curl_ratio": -0.08,
+   "valid": true,
+   "finger": "UMI-class finger (80 \u00d7 25, ESTIMATE)"
+  },
+  {
+   "L": 80.0,
+   "Dp": 25.0,
+   "R": 41.0,
+   "F": 10.0,
+   "indent": 12.55,
+   "k_face": 0.8,
+   "face_defl": 12.65,
+   "contact_len": 36.0,
+   "rigid_chord": 59.0,
+   "tip_curl": -1.23,
+   "curl_ratio": -0.1,
+   "valid": false,
+   "finger": "UMI-class finger (80 \u00d7 25, ESTIMATE)"
+  },
+  {
+   "L": 70.0,
+   "Dp": 22.0,
+   "R": 6.0,
+   "F": 10.0,
+   "indent": 4.58,
+   "k_face": 2.2,
+   "face_defl": 6.04,
+   "contact_len": 7.0,
+   "rigid_chord": 11.7,
+   "tip_curl": -0.5,
+   "curl_ratio": -0.08,
+   "valid": true,
+   "finger": "alt (b) finger (70 \u00d7 22)"
+  },
+  {
+   "L": 70.0,
+   "Dp": 22.0,
+   "R": 15.0,
+   "F": 10.0,
+   "indent": 8.98,
+   "k_face": 1.1,
+   "face_defl": 9.46,
+   "contact_len": 14.0,
+   "rigid_chord": 27.5,
+   "tip_curl": -0.97,
+   "curl_ratio": -0.1,
+   "valid": true,
+   "finger": "alt (b) finger (70 \u00d7 22)"
+  },
+  {
+   "L": 70.0,
+   "Dp": 22.0,
+   "R": 41.0,
+   "F": 10.0,
+   "indent": 9.34,
+   "k_face": 1.1,
+   "face_defl": 9.37,
+   "contact_len": 28.0,
+   "rigid_chord": 52.1,
+   "tip_curl": -1.1,
+   "curl_ratio": -0.12,
+   "valid": true,
+   "finger": "alt (b) finger (70 \u00d7 22)"
+  }
+ ],
+ "table": {
+  "rows": [
+   {
+    "tilt": -60,
+    "lowest": "grip_servo_sleeve",
+    "pinch_above": 38.3,
+    "fixed_tip_above": 34.4,
+    "cam_above": 68.9
+   },
+   {
+    "tilt": -45,
+    "lowest": "grip_servo_sleeve",
+    "pinch_above": 27.2,
+    "fixed_tip_above": 19.1,
+    "cam_above": 57.8
+   },
+   {
+    "tilt": -30,
+    "lowest": "finger_hook",
+    "pinch_above": 23.2,
+    "fixed_tip_above": 11.4,
+    "cam_above": 51.9
+   },
+   {
+    "tilt": -15,
+    "lowest": "finger_hook",
+    "pinch_above": 24.7,
+    "fixed_tip_above": 10.1,
+    "cam_above": 49.4
+   },
+   {
+    "tilt": 0,
+    "lowest": "finger_hook",
+    "pinch_above": 24.5,
+    "fixed_tip_above": 8.0,
+    "cam_above": 43.6
+   },
+   {
+    "tilt": 15,
+    "lowest": "finger_hook",
+    "pinch_above": 31.8,
+    "fixed_tip_above": 14.6,
+    "cam_above": 37.8
+   },
+   {
+    "tilt": 30,
+    "lowest": "finger_hook",
+    "pinch_above": 37.0,
+    "fixed_tip_above": 20.2,
+    "cam_above": 29.4
+   },
+   {
+    "tilt": 45,
+    "lowest": "finger_hook",
+    "pinch_above": 39.6,
+    "fixed_tip_above": 24.4,
+    "cam_above": 19.0
+   },
+   {
+    "tilt": 60,
+    "lowest": "finger_hook",
+    "pinch_above": 39.6,
+    "fixed_tip_above": 26.9,
+    "cam_above": 7.3
+   }
+  ],
+  "pinch": [
+   16.0,
+   0.0,
+   -151.5
+  ],
+  "gap_at_pinch": 10.1
+ },
+ "req": [
+  {
+   "name": "sock (floor)",
+   "use": "floor pickup / laundry",
+   "width": 4,
+   "opening": 20,
+   "mass": 0.05,
+   "mu": 0.7,
+   "kind": "pinch",
+   "n_req": 0.7,
+   "n_level": null,
+   "tip": "\u2264 2 mm tip meets the floor",
+   "parallel": "yes",
+   "note": "thin and soft: the tips must meet at floor level",
+   "hook_load": null
+  },
+  {
+   "name": "towel edge on a table",
+   "use": "fold the laundry",
+   "width": 3,
+   "opening": 19,
+   "mass": 0.4,
+   "mu": 0.7,
+   "kind": "pinch",
+   "n_req": 5.6,
+   "n_level": null,
+   "tip": "\u2264 2 mm tips that meet on the table",
+   "parallel": "yes",
+   "note": "lift a corner of a 0.4 kg bath towel; flinging \u00d71.5 more",
+   "hook_load": null
+  },
+  {
+   "name": "T-shirt (shoulder seam)",
+   "use": "fold the laundry",
+   "width": 3,
+   "opening": 19,
+   "mass": 0.2,
+   "mu": 0.7,
+   "kind": "pinch",
+   "n_req": 2.8,
+   "n_level": null,
+   "tip": "\u2264 2 mm tips that meet",
+   "parallel": "yes",
+   "note": "regrasp in the air",
+   "hook_load": null
+  },
+  {
+   "name": "mug body \u00d8 82",
+   "use": "kitchen / tidy",
+   "width": 82,
+   "opening": 98,
+   "mass": 0.35,
+   "mu": 0.5,
+   "kind": "pinch",
+   "n_req": 6.9,
+   "n_level": null,
+   "tip": "\u2013",
+   "parallel": "helps",
+   "note": "ceramic, glazed (\u03bc 0.5)",
+   "hook_load": null
+  },
+  {
+   "name": "mug rim (wall 5 mm)",
+   "use": "kitchen / dishwasher",
+   "width": 5,
+   "opening": 21,
+   "mass": 0.35,
+   "mu": 0.5,
+   "kind": "moment",
+   "n_req": 6.9,
+   "n_level": 41,
+   "tip": "\u2264 4 mm finger inside the cup",
+   "parallel": "yes",
+   "note": "one finger inside; COM 45 mm off the pinch; level over 15 mm of contact",
+   "hook_load": null
+  },
+  {
+   "name": "mug handle (loop 12 \u00d7 25)",
+   "use": "kitchen",
+   "width": 12,
+   "opening": 28,
+   "mass": 0.6,
+   "mu": 0.5,
+   "kind": "moment",
+   "n_req": 11.8,
+   "n_level": 118,
+   "tip": "finger through the loop (\u2264 20 mm)",
+   "parallel": "no",
+   "note": "full mug held level by a pinch on the handle is hard (0.35 N\u00b7m over a 12 mm bar); a finger through the loop needs no friction",
+   "hook_load": null
+  },
+  {
+   "name": "1 L bottle, full, by the neck \u00d8 30",
+   "use": "kitchen / fetch",
+   "width": 30,
+   "opening": 46,
+   "mass": 1.1,
+   "mu": 0.5,
+   "kind": "pinch",
+   "n_req": 21.6,
+   "n_level": null,
+   "tip": "\u2013",
+   "parallel": "no",
+   "note": "PET, wet-ish (\u03bc 0.5)",
+   "hook_load": null
+  },
+  {
+   "name": "1 L bottle, full, by the body \u00d8 85",
+   "use": "fetch",
+   "width": 85,
+   "opening": 101,
+   "mass": 1.1,
+   "mu": 0.5,
+   "kind": "pinch",
+   "n_req": 21.6,
+   "n_level": null,
+   "tip": "\u2013",
+   "parallel": "helps",
+   "note": "",
+   "hook_load": null
+  },
+  {
+   "name": "TV remote, flat on a table (48 \u00d7 22)",
+   "use": "fetch / tidy",
+   "width": 48,
+   "opening": 64,
+   "mass": 0.15,
+   "mu": 0.6,
+   "kind": "pinch",
+   "n_req": 2.5,
+   "n_level": null,
+   "tip": "tips 10 mm above the table",
+   "parallel": "helps",
+   "note": "",
+   "hook_load": null
+  },
+  {
+   "name": "shoe (heel counter wall 6 mm)",
+   "use": "floor pickup / tidy",
+   "width": 6,
+   "opening": 22,
+   "mass": 0.45,
+   "mu": 0.6,
+   "kind": "moment",
+   "n_req": 7.4,
+   "n_level": 88,
+   "tip": "\u2264 5 mm finger into the heel",
+   "parallel": "helps",
+   "note": "pinch the heel wall; letting it swing to hang is fine for tidying",
+   "hook_load": null
+  },
+  {
+   "name": "dinner plate rim, in a rack (3 mm)",
+   "use": "kitchen / dishwasher",
+   "width": 3,
+   "opening": 19,
+   "mass": 0.55,
+   "mu": 0.4,
+   "kind": "pinch",
+   "n_req": 13.5,
+   "n_level": null,
+   "tip": "tips that meet",
+   "parallel": "yes",
+   "note": "vertical in a rack; flat on a table it needs a slide-to-edge first",
+   "hook_load": null
+  },
+  {
+   "name": "fork / spoon flat on a table (3 \u00d7 22)",
+   "use": "kitchen / tidy",
+   "width": 3,
+   "opening": 19,
+   "mass": 0.05,
+   "mu": 0.5,
+   "kind": "pinch",
+   "n_req": 1.0,
+   "n_level": null,
+   "tip": "\u2264 2 mm tips that meet on the table",
+   "parallel": "yes",
+   "note": "",
+   "hook_load": null
+  },
+  {
+   "name": "glass inverted in the upper rack \u00d8 75",
+   "use": "dishwasher",
+   "width": 75,
+   "opening": 91,
+   "mass": 0.25,
+   "mu": 0.4,
+   "kind": "pinch",
+   "n_req": 6.1,
+   "n_level": null,
+   "tip": "\u2013",
+   "parallel": "helps",
+   "note": "wet glass \u03bc 0.4",
+   "hook_load": null
+  },
+  {
+   "name": "stick vacuum handle \u00d8 36 (2.5 kg, 2 hands)",
+   "use": "vacuum (deck)",
+   "width": 36,
+   "opening": 52,
+   "mass": 1.25,
+   "mu": 0.6,
+   "kind": "pull",
+   "n_req": 59.4,
+   "n_level": null,
+   "tip": "\u2013",
+   "parallel": "no",
+   "note": "per hand: half the weight along a 60\u00b0 wand + 25 N push/pull (ESTIMATE); a triggerless model (button) is assumed",
+   "hook_load": null
+  },
+  {
+   "name": "drawer bar handle \u00d8 12, 30 mm stand-off",
+   "use": "kitchen / shelves",
+   "width": 12,
+   "opening": 28,
+   "mass": 0.0,
+   "mu": 0.6,
+   "kind": "pull",
+   "n_req": 50.0,
+   "n_level": null,
+   "tip": "finger behind the bar (\u2264 20 mm)",
+   "parallel": "no",
+   "note": "pull 30 N (ESTIMATE; ADA's operable-part limit is 22 N)",
+   "hook_load": null
+  },
+  {
+   "name": "door lever \u00d8 18",
+   "use": "fetch (rooms)",
+   "width": 18,
+   "opening": 34,
+   "mass": 0.0,
+   "mu": 0.6,
+   "kind": "pull",
+   "n_req": 41.7,
+   "n_level": null,
+   "tip": "\u2013",
+   "parallel": "no",
+   "note": "press down \u2248 20 N (push, no grasp), pull the door 22\u201325 N",
+   "hook_load": null
+  },
+  {
+   "name": "laundry basket handle slot (R2d)",
+   "use": "laundry basket",
+   "width": 4,
+   "opening": 20,
+   "mass": 4.54,
+   "mu": 0.0,
+   "kind": "hook",
+   "n_req": 5.0,
+   "n_level": null,
+   "tip": "rigid hook \u2265 8 mm deep",
+   "parallel": "no",
+   "note": "D21: 4.5 kg per hand \u00d7 1.5 dynamic on the hook; the jaw only retains",
+   "hook_load": 66.8
+  }
+ ],
+ "sim": null,
+ "wrist": [
+  {
+   "key": "current",
+   "label": "current (CAD as drawn)",
+   "mass": 0.44,
+   "dl_mm": 0.0,
+   "tau": 1.92,
+   "rated_frac": 0.64,
+   "cost": 0.0,
+   "notes": "hook foot is the lowest point",
+   "d_tau_pct": 0.0
+  },
+  {
+   "key": "pivot_fixed",
+   "label": "(c) pivot, cranked jaw + nails",
+   "mass": 0.455,
+   "dl_mm": 2.0,
+   "tau": 1.96,
+   "rated_frac": 0.65,
+   "cost": 3.0,
+   "notes": "printed jaw + 2 stainless nail strips (ESTIMATE $3); D21 hook as a clip-on",
+   "d_tau_pct": 2.1
+  },
+  {
+   "key": "parallel_rack",
+   "label": "(a) parallel, STS3215 rack",
+   "mass": 0.475,
+   "dl_mm": 6.0,
+   "tau": 2.02,
+   "rated_frac": 0.67,
+   "cost": 25.0,
+   "notes": "Robonine-class: 2 racks on one printed module-1 18T pinion (\u00d818: 100 mm in one turn, F = \u03c4/18 mm), \u00d86 rods, 4 bushings (ESTIMATE +$25 vs today's gripper)",
+   "d_tau_pct": 5.2
+  },
+  {
+   "key": "parallel_finray",
+   "label": "(b) parallel, UMI fin-ray",
+   "mass": 0.495,
+   "dl_mm": 6.0,
+   "tau": 2.04,
+   "rated_frac": 0.68,
+   "cost": 27.0,
+   "notes": "as (a) + TPU fin-ray fingers",
+   "d_tau_pct": 6.2
+  },
+  {
+   "key": "parallel_fixed1",
+   "label": "(a\u2032) one fixed + one rack finger",
+   "mass": 0.465,
+   "dl_mm": 6.0,
+   "tau": 2.01,
+   "rated_frac": 0.67,
+   "cost": 20.0,
+   "notes": "one rack, \u00d836 pinion, one rod set; touch-then-close grasps (ESTIMATE +$20)",
+   "d_tau_pct": 4.7
+  }
+ ]
+}
