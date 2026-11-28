@@ -426,7 +426,7 @@ def design():
     P("K1", f"{PLIB}:ALEV100", "ALEV100 24V coil", "", {"A1": "VIN", "A2": "VBUS", "X1": "COIL+", "X2": "COIL-", "3": "AUX_A", "4": "AUX_B"},
       loc="chassis", nl="K1", basis="electrical.py CONTACTOR")
     STUD("J5", "VBUS", "M5 stud VBUS (from K1 A2)")
-    P("NT1", "Device:NetTie_2", "VBUS sense tie", "NetTie:NetTie-2_SMD_Pad0.5mm", {1: "VBUS", 2: "VBUS_SNS"},
+    P("NT1", "Device:NetTie_2", "VBUS sense tie", "NetTie:NetTie-2_SMD_Pad2.0mm", {1: "VBUS", 2: "VBUS_SNS"},
       origin="added: Kelvin sense point for the comparator dividers (checklist: divider sense at the VBUS terminal)")
     P("D1", "Device:D", "1N4007", "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal", {1: "COIL+", 2: "K1_SNUB"}, nl="D1, Z1")
     P("Z1", "Device:D_Zener", "1N5359B 24V 5W", "Diode_THT:D_DO-201AE_P15.24mm_Horizontal", {1: "COIL-", 2: "K1_SNUB"}, nl="D1, Z1",
@@ -1092,11 +1092,11 @@ def write_project():
                  "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25, "diff_pair_width": 0.2, "microvia_diameter": 0.3,
                  "microvia_drill": 0.1, "wire_width": 6, "bus_width": 12, "line_style": 0, "pcb_color": "rgba(0, 0, 0, 0.000)",
                  "schematic_color": "rgba(0, 0, 0, 0.000)"},
-                {"name": "POWER", "clearance": 0.5, "track_width": 6.0, "via_diameter": 1.6, "via_drill": 0.8,
+                {"name": "POWER", "clearance": 0.5, "track_width": 0.6, "via_diameter": 1.0, "via_drill": 0.5,
                  "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25, "diff_pair_width": 0.2, "microvia_diameter": 0.3,
                  "microvia_drill": 0.1, "wire_width": 6, "bus_width": 12, "line_style": 0, "pcb_color": "rgba(0, 0, 0, 0.000)",
                  "schematic_color": "rgba(0, 0, 0, 0.000)"},
-                {"name": "GATE", "clearance": 0.25, "track_width": 0.8, "via_diameter": 1.0, "via_drill": 0.5,
+                {"name": "GATE", "clearance": 0.25, "track_width": 0.4, "via_diameter": 0.8, "via_drill": 0.4,
                  "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25, "diff_pair_width": 0.2, "microvia_diameter": 0.3,
                  "microvia_drill": 0.1, "wire_width": 6, "bus_width": 12, "line_style": 0, "pcb_color": "rgba(0, 0, 0, 0.000)",
                  "schematic_color": "rgba(0, 0, 0, 0.000)"}],
