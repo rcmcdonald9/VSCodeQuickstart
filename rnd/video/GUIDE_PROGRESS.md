@@ -58,9 +58,13 @@ web_steps_build.py and re-checked with `--only`.
 - Mast cap: closed sleeve round the head bracket and idler; can't go on once the idler is fitted.
 - Battery (resolved by order, still a finding): can't slide out the back (rear wheel module, torque hangers ≈ 2 mm).
 - Wheel-well liners: the inner wall has only a shaft hole, so a liner goes on before the wheel (fine, worth knowing).
+- Roll front collar and output adapter × roll link: same root cause as the motor (the link's front leaves no axial path).
+- Yaw hood / TPU skirt × rear arm (≈ 3 mm) and TPU skirt × yaw can / ferrule (soft part, ≈ 1–2 mm).
+- Yaw bottom plate × band: ≈ 0.36 mm line-on-line overlap in the CAD, any direction.
+- Lift cover: closed hood round the lift drive (≈ 1.6 mm).
 
 ## Next
 
 1. Full check run → docs/video/assembly_check.md; fix whatever is left that isn't a finding.
-2. Camera views for the ear-screw sub-steps (screws hidden behind the cans at the step's view angle).
+2. (done: ear-screw sub-step views; yaw cartridge + hood moved after the stage is mounted, 5d9282a)
 3. Screenshots (desktop + phone, mid-motion fastener, wiring), RND_LOG entry, final commit, report.

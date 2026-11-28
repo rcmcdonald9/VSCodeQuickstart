@@ -524,7 +524,7 @@
         "Belt: 315 mm closed belt, 20 : 40 teeth",
         "Structural epoxy"
       ],
-      "note": "In today's CAD the yaw flange's hex spigot overlaps the yaw shaft (its socket isn't cut), so the flange can't be shown going on cleanly. The guide fits the yaw motor cartridge and hood after the stage is mounted, because the rear arm has to pass where the cartridge sits; even so the hood and skirt brush the rear arm by up to ≈ 3.5 mm. Four of the yaw ear screws can only be reached with a ball-end driver.",
+      "note": "In today's CAD the yaw flange's hex spigot overlaps the yaw shaft (its socket isn't cut), so the flange can't be shown going on cleanly. The guide fits the yaw motor cartridge and hood after the stage is mounted, because the rear arm has to pass where the cartridge sits; the hood only clears the rear arm if it comes down 8 mm behind its seat and then slides forward. Four of the yaw ear screws can only be reached with a ball-end driver.",
       "src": [
         "docs/BUILD_v4.md, steps 5, 6 and 7b",
         "docs/rnd/assembly_seq.md (yaw shaft order, yaw tie on the bench, tool access)",
@@ -606,10 +606,12 @@
           "dur": 3.0
         },
         {
-          "caption": "Fit the yaw hood with its soft TPU skirt over the yaw stage.",
+          "caption": "Lower the yaw hood, with its soft TPU skirt, over the yaw stage just behind its seat so it clears the rear arm, then slide it 8 mm forward into place.",
           "moves": [
-            {"parts": ["{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt"], "from": [0, 0, 1], "dist": 140, "t": [0, 0.94], "frame": "pitch", "rdelay": 0.04}
-          ]
+            {"parts": ["{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt"], "from": [0, 0, 1], "dist": 140, "t": [0, 0.66], "frame": "pitch", "exact": true, "rdelay": 0.04},
+            {"parts": ["{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt"], "from": [-1, 0, 0], "dist": 8, "t": [0.66, 0.94], "frame": "pitch", "exact": true, "rdelay": 0.04}
+          ],
+          "dur": 2.6
         }
       ],
       "view": {"az": 60, "el": 14}
@@ -1070,15 +1072,27 @@
   "findings": [
     {
       "moving": "*_roll_cover_yaw_tpu_skirt",
+      "other": "*_roll_yaw_can_cap",
+      "max_mm": 2.0,
+      "why": "as for the TPU skirt and the yaw can: the soft skirt flexes ≈ 1.1 mm over the can's rear cap on its way down."
+    },
+    {
+      "moving": "*_roll_cover_yaw_tpu_skirt",
+      "other": "*_fx_yaw_ear_*",
+      "max_mm": 1.0,
+      "why": "as for the TPU skirt and the yaw can: the soft skirt brushes two of the yaw ear-screw heads (≈ 0.3–0.4 mm) on its way down."
+    },
+    {
+      "moving": "*_roll_cover_yaw_tpu_skirt",
       "other": "*_roll_ferrule_m",
       "max_mm": 2.0,
       "why": "as for the TPU skirt and the yaw can: the soft skirt flexes ≈ 1 mm past the arm ferrule on its way down."
     },
     {
-      "moving": "*_roll_cover_yaw*",
-      "other": "*_roll_roll_arm_rear",
-      "max_mm": 3.5,
-      "why": "the yaw hood and its skirt come down over the yaw stage once it is on the roll output, and in the CAD they brush the rear arm by ≈ 2–3 mm on the way down from any direction (the hood wraps the stage just inside the rear arm's envelope). Before mounting, the rear arm can't pass the hood at all. A 3 mm relief in the hood's rear edge would clear it."
+      "moving": "liner_*",
+      "other": "belly_*",
+      "max_mm": 0.4,
+      "why": "each wheel-well liner sits ≈ 0.8 mm into its belly quarter in the CAD; in the last 1 mm of any approach (down, out, or diagonal) the depth reads 0.14–0.26 mm over that seated overlap. A modelled overlap, not a path problem (the liner is raised 2.8 mm and dropped straight onto its seat)."
     },
     {
       "moving": "*_roll_yaw_plate_bot",
@@ -1096,13 +1110,7 @@
       "moving": "*_roll_roll_outflange",
       "other": "*_roll_roll_link",
       "max_mm": 1.0,
-      "why": "as above: the output adapter passes the link's front with ≈ 1 mm to spare on one side and ≈ 0.5 mm of overlap on the other."
-    },
-    {
-      "moving": "*_roll_roll_outflange",
-      "other": "*_roll_cover_roll_front",
-      "max_mm": 3.5,
-      "why": "the output adapter's dowel ring passes through the static front collar's bore, which in the CAD is ≈ 3 mm tighter than the adapter's rim. The collar's bore, or the adapter's rim, needs a clearance cut."
+      "why": "as above: sliding in along the roll axis, the output adapter's rim catches the link's front by ≈ 0.5 mm."
     },
     {
       "moving": "*_roll_cover_yaw_tpu_skirt",
