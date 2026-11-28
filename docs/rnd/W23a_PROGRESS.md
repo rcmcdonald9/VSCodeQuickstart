@@ -16,7 +16,13 @@ redesign: the default CAD (rnd/parts/hand.py) is not changed.
   - the D21 hook foot is the lowest point (8 mm under the fin-ray tips): the pinch point is ≥ 23 mm above a table
     at any wrist tilt; max cylinder ≈ Ø70 (wedge ejects past ≈ Ø60), Ø82 does not fit.
   - force: 22–39 N at rated torque (lever 25–45 mm); continuous ≈ 0.57 N·m (ESTIMATE thermal) → ≈ 13–16 N.
-- Fin-ray frame FEA written (finray_fea), being checked.
+- Fin-ray frame FEA (finray_fea): linear 2-D frame; gives face stiffness (moving 18–24 N/mm, fixed 3.5–5 N/mm at
+  10 N); it does NOT reproduce the fin-ray curl (geometric nonlinearity / rib hinging), stated as a limit.
+- rnd/hand_sim/: grippers.py (current, pivot_fixed (c), parallel_rack (a), parallel_finray (b)), objects.py (11
+  objects incl. flex cloth, drawer), trials.py (scripted grasps, pose noise, cloth pinch needs both jaws in contact,
+  2-hand vacuum). MC run 1 started (n 20): scratchpad hand_sim_run1.json → docs/rnd/hand_sim.json.
+- Requirements: "moment" kind (level vs swing-to-hang).
+- Fable prompt written: docs/rnd/hand_fable_prompt.md (no Agent tool here: the lead runs it and returns the answer).
 
 ## Next
 1. Benchmark public grippers/hands (web, cited) → docs/rnd/hand_study.md §1.

@@ -122,9 +122,10 @@ G = 9.81
 CLEAR = 8.0      # mm per side for the approach: pose error ± 5 mm (perception ESTIMATE; arm 0.9 mm, accuracy.md) + 3 mm
 SF = 2.0         # safety factor on friction holds (ESTIMATE; dynamic carry ≈ 0.5 g on top of 1 g is inside it)
 # Objects: size grasped (mm), mass (kg), friction pad↔object (TPU / grip tape on the surface; ESTIMATE ranges), grasp kind
-#   kind "pinch": load shears the pads (2 contacts: N = SF·m·g·(1 + a)/(2 μ)); "torque": moment M about the pad normal,
-#   soft-finger torsional friction ≈ μ·N·(2/3)·a_patch per pad; "hook": the load hangs on a rigid hook, the jaw only retains;
-#   "pull": a pull force F along the pads
+#   kind "pinch": load shears the pads (2 contacts: N = SF·m·g/(2 μ), SF covers ≈ 1 g of acceleration); "moment": the
+#   COM sits off the grip, a moment M about an axis in the pad plane: holding the object level needs the pads to make a
+#   couple over the contact depth d, N ≈ SF·M/(d/2) (letting it swing to hang needs only the pinch value); "hook": the
+#   load hangs on a rigid hook, the jaw only retains; "pull": a pull force F along the pads
 TASKS = [
     # name, use case, width mm, mass kg, mu, kind, extra (force N / moment N·m), tip need, parallel need, notes
     ("sock (floor)", "floor pickup / laundry", 4, 0.05, 0.7, "pinch", 0, "≤ 2 mm tip meets the floor", "yes",
@@ -133,15 +134,15 @@ TASKS = [
      "lift a corner of a 0.4 kg bath towel; flinging ×1.5 more"),
     ("T-shirt (shoulder seam)", "fold the laundry", 3, 0.2, 0.7, "pinch", 0, "≤ 2 mm tips that meet", "yes", "regrasp in the air"),
     ("mug body Ø 82", "kitchen / tidy", 82, 0.35, 0.5, "pinch", 0, "–", "helps", "ceramic, glazed (μ 0.5)"),
-    ("mug rim (wall 5 mm)", "kitchen / dishwasher", 5, 0.35, 0.5, "torque", 0.35 * G * 0.045, "≤ 4 mm finger inside the cup", "yes",
-     "one finger inside; COM 45 mm off the pinch → moment"),
-    ("mug handle (loop 12 × 25)", "kitchen", 12, 0.6, 0.5, "torque", 0.6 * G * 0.06, "finger through the loop (≤ 20 mm)", "no",
-     "full mug: a pinch must resist ≈ 0.35 N·m; hooking a finger through the loop needs no friction"),
+    ("mug rim (wall 5 mm)", "kitchen / dishwasher", 5, 0.35, 0.5, "moment", (0.35 * G * 0.045, 15), "≤ 4 mm finger inside the cup", "yes",
+     "one finger inside; COM 45 mm off the pinch; level over 15 mm of contact"),
+    ("mug handle (loop 12 × 25)", "kitchen", 12, 0.6, 0.5, "moment", (0.6 * G * 0.06, 12), "finger through the loop (≤ 20 mm)", "no",
+     "full mug held level by a pinch on the handle is hard (0.35 N·m over a 12 mm bar); a finger through the loop needs no friction"),
     ("1 L bottle, full, by the neck Ø 30", "kitchen / fetch", 30, 1.1, 0.5, "pinch", 0, "–", "no", "PET, wet-ish (μ 0.5)"),
     ("1 L bottle, full, by the body Ø 85", "fetch", 85, 1.1, 0.5, "pinch", 0, "–", "helps", ""),
     ("TV remote, flat on a table (48 × 22)", "fetch / tidy", 48, 0.15, 0.6, "pinch", 0, "tips 10 mm above the table", "helps", ""),
-    ("shoe (heel counter wall 6 mm)", "floor pickup / tidy", 6, 0.45, 0.6, "torque", 0.45 * G * 0.10, "≤ 5 mm finger into the heel", "helps",
-     "pinch the heel wall, the shoe hangs (moment until it swings)"),
+    ("shoe (heel counter wall 6 mm)", "floor pickup / tidy", 6, 0.45, 0.6, "moment", (0.45 * G * 0.10, 20), "≤ 5 mm finger into the heel", "helps",
+     "pinch the heel wall; letting it swing to hang is fine for tidying"),
     ("dinner plate rim, in a rack (3 mm)", "kitchen / dishwasher", 3, 0.55, 0.4, "pinch", 0, "tips that meet", "yes",
      "vertical in a rack; flat on a table it needs a slide-to-edge first"),
     ("fork / spoon flat on a table (3 × 22)", "kitchen / tidy", 3, 0.05, 0.5, "pinch", 0, "≤ 2 mm tips that meet on the table", "yes", ""),
@@ -160,18 +161,20 @@ def requirements():
     rows = []
     for name, use, w, m, mu, kind, extra, tip, par, note in TASKS:
         opening = w + 2 * CLEAR
+        n_level = None
         if kind == "pinch":
             n_req = SF * m * G / (2 * mu) if m else 0.0
-        elif kind == "torque":       # moment about the pad normal on two soft pads, patch radius ≈ 5 mm (ESTIMATE)
-            a = 5.0e-3
-            n_req = SF * extra / (2 * mu * (2 / 3) * a)
+        elif kind == "moment":       # swing-to-hang needs the pinch value; level needs a couple over the contact depth
+            M, depth = extra
+            n_req = SF * m * G / (2 * mu)
+            n_level = SF * M / (depth / 2 * 1e-3)
         elif kind == "pull":         # force along the pads (+ half the vacuum's weight along a 60° wand)
             f = extra + (m * G * math.sin(math.radians(60)) if m else 0.0)
             n_req = SF * f / (2 * mu)
         else:                         # hook: the jaw only has to keep the bar in the hook
             n_req = 5.0
         rows.append(dict(name=name, use=use, width=w, opening=round(opening), mass=m, mu=mu, kind=kind,
-                         n_req=round(n_req, 1), tip=tip, parallel=par, note=note,
+                         n_req=round(n_req, 1), n_level=None if n_level is None else round(n_level), tip=tip, parallel=par, note=note,
                          hook_load=round(extra, 1) if kind == "hook" else None))
     return rows
 
