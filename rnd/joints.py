@@ -1240,20 +1240,74 @@ def chain_summary(jr, rr, br, vr, er, wr, fit=None):
         w = worst(rows)
         ok = all((r.get("verdict", r.get("ok")) is not False) for r in rows)
         opn = [r["item"] for r in rows if r.get("open")]
-        if src == "vband_rows" and fit:
-            t0 = list(fit["hw_torso_shift"].values())[0]
-            if t0 < 2.0:
-                opn.append(f"fit: the stock clamp's hardware meets the torso wall ({t0:.1f} mm), lead / owner call")
+        f = _fit_now(fit)
+        if src == "vband_rows" and f:
+            bad = [k for k, v in fit_gate(f).items() if not v[0]]
+            if bad:
+                opn.append(f"fit ({f.get('option', '?')}): " + ", ".join(f"{k} {fit_gate(f)[k][1]:.2f} mm" for k in bad))
         out.append(dict(link=item, margin=round(w["margin"], 2), case=w.get("case", "stall" if src == "roll_rows" else ""), what=w.get("item", w.get("joint", "")), ok=ok, open=opn, src=src))
     return out
 
 
-def detach_fit(step=20):
-    """Where the drawn clamp (roll.detach_clamp) meets its neighbours: the roll link, the pitch hub and spring ring, the roll
-    output over the roll range, and the torso shell over the pitch range (the clamp turns with pitch). Slow (≈ 2 min):
-    python -m rnd.joints --fit; the report reads the last result from joints.json."""
+FIT_MIN = 2.0          # mm: the clamp vs a part it moves against (R15 moving target), over the joint's range
+# W22a (2026-11-28): the two fits run through the whole tree (PIP_DETACH_FIT=outboard in a scratch copy, so its stow ran with
+# stow.SH_Y0 = the outboard shoulder_y and its own collision hulls). Recorded here for the report; re-run by hand to refresh.
+W22A_ROWS = ["what changes", "R5 stow W(45°) (≤ 570 mm; W21b 553)", "R17 pinch: rigid fails / exposed (W21b 4 / 0)", "R17 people near: fails (soft-guarded)",
+             "R15 spacing (under target / hard)", "R15 swept (under target)", "integration clashes",
+             "R14 tool access (W21b: pitch 12/16, elbow 8/12, yaw 6/10, lift 0/4) / swap", "R16 dexterity (≥ 30 / 63 / 62 / 54 %)", "mass"]
+W22A_COMPARE = {
+    "recess (default)": {"what changes": "the torso half-shells only: a 6 mm dish r ≤ 80 + the shoulder plate (upper.DETACH_RECESS / DETACH_PLATE)",
+                         "R5 stow W(45°) (≤ 570 mm; W21b 553)": "554 (ROLL_Y + 1)",
+                         "R17 pinch: rigid fails / exposed (W21b 4 / 0)": "5 / 0: the 4 W21b roll rows + elbow cover_forearm_r × e_seat_cap_p 18.1–19.1 "
+                         "(1.0 mm variation on the 1.0 SHEAR_TOL; W21b read the pair 19.4–20.4 shear, and at ROLL_Y 69 it reads 15.4–16.0 shear: "
+                         "the 20 mm cell grid moves with the arm)",
+                         "R17 people near: fails (soft-guarded)": "3 (2: the two hood rows) + the elbow row",
+                         "R15 spacing (under target / hard)": "10 / 0 (as W21b)", "R15 swept (under target)": "0",
+                         "integration clashes": "0", "R14 tool access (W21b: pitch 12/16, elbow 8/12, yaw 6/10, lift 0/4) / swap": "unchanged; + the bone-tie nuts 6/6 (spanner) / all",
+                         "R16 dexterity (≥ 30 / 63 / 62 / 54 %)": "35 / 78 / 76 / 66 (W21b 35 / 78 / 78 / 71: the ferrule hull now carries the clamp)",
+                         "mass": "torso + 29 g"},
+    "outboard": {"what changes": "shoulder.Y_FER + 6 (pitch hub spigot, C1 studs 78.8 → 84.8), params shoulder_y + 6 mm (twin, stow, reach), stow.SH_Y0 (not edited), the shoulder plate",
+                 "R5 stow W(45°) (≤ 570 mm; W21b 553)": "558",
+                 "R17 pinch: rigid fails / exposed (W21b 4 / 0)": "5 / 0: the 4 roll rows + elbow cf_fore × e_seat_cap_p 15.5–16.5 (the same grid effect)",
+                 "R17 people near: fails (soft-guarded)": "3 (1: cover_yaw × roll_link 2.8–9.6 is no longer closed by the skirt) + the elbow row",
+                 "R15 spacing (under target / hard)": "10 / 0", "R15 swept (under target)": "0", "integration clashes": "0",
+                 "R14 tool access (W21b: pitch 12/16, elbow 8/12, yaw 6/10, lift 0/4) / swap": "unchanged; + the bone-tie nuts 6/6 / all",
+                 "R16 dexterity (≥ 30 / 63 / 62 / 54 %)": "not re-run (the bench arm has no shoulder_y)",
+                 "mass": "pitch module + 12.5 g per arm, torso + 32 g"},
+}
+W22A_CHOICE = ("**Default `recess`:** both fits clear the clamp by 3.0 mm, but `outboard` moves the arm 6 mm out (stow 558 vs 554 mm, a longer pitch hub "
+               "spigot in the C1 tie, the twin and stow.py's SH_Y0 must follow) and loses one soft-guarded hood row with people near; `recess` changes "
+               "the torso half-shells only. Both need the shoulder plate: with the clamp in the module its hardware turned over the torso's rounded front "
+               "corner (a closing gap, the pinch pitch row 4–9 mm), so the corner carries the recess floor's flat face on out to r 80.")
+
+
+def _fit_now(fit):
+    """The detach_fit() result for the active PIP_DETACH_FIT (joints.json keeps one per option)."""
+    from .params import DETACH_FIT
+    if not fit:
+        return None
+    if "options" in fit:
+        return fit["options"].get(DETACH_FIT)
+    return fit if fit.get("option") == DETACH_FIT else None
+
+
+def fit_gate(f):
+    """{check: (ok, mm)} of a detach_fit() result: every moving pair of the clamp ≥ FIT_MIN (2-D roll section at −15°: the
+    same, the −16.5° stop over-travel only ≥ 0.5 as the bare ferrule had 0.97)."""
+    return {"hardware vs torso over pitch": (f["hw_torso"] >= FIT_MIN, f["hw_torso"]),
+            "band vs torso over pitch": (f["band_torso"] >= FIT_MIN, f["band_torso"]),
+            "band vs the static pitch spring ring / port shroud": (f["band_spring_ring"] >= FIT_MIN, f["band_spring_ring"]),
+            "clamp vs the roll output (3-D, roll −15°)": (f["roll_out"][0] >= FIT_MIN, f["roll_out"][0]),
+            "band vs the roll output (2-D section, −15°)": (f["sweep_2d"] >= FIT_MIN, f["sweep_2d"])}
+
+
+def detach_fit(step=10):
+    """Where the drawn clamp (roll.detach_clamp, in roll.module() since W22a) meets its neighbours: the roll link, the pitch hub
+    and the static spring ring (its port shroud), the roll output over the roll range, and the torso shell over the pitch range
+    (the clamp turns with pitch), for the active PIP_DETACH_FIT. Slow (≈ 3 min): python -m rnd.joints --fit, once per option
+    (PIP_DETACH_FIT=outboard python -m rnd.joints --fit); joints.json keeps the last result of each."""
     from build123d import Axis, Pos, Rot
-    from .params import BASELINE as d
+    from .params import BASELINE as d, DETACH_FIT
     from .parts import roll, shoulder, upper
     from .twin import JR
     band, hw = roll.detach_clamp_parts()
@@ -1263,17 +1317,23 @@ def detach_fit(step=20):
     ax = Axis((0, roll.ROLL_Y, 0), (1, 0, 0))
     mv = [(n, p) for n, p in mod.items() if n in roll.ROLL_OUT or n.startswith("yaw_")]
     clamp = band + hw
-    roll_gap = min((clamp.distance_to(p.rotate(ax, t)), n, t) for t in (JR["roll"][0], JR["roll"][0] + 5, 0) for n, p in mv
-                   if p.rotate(ax, t).bounding_box().min.Y < 30)
+    def roll_min(angles):
+        return min((clamp.distance_to(p.rotate(ax, t)), n, t) for t in angles for n, p in mv if p.rotate(ax, t).bounding_box().min.Y < 30)
+    roll_gap = roll_min((JR["roll"][0], JR["roll"][0] + 5, 0))
+    roll_stop = roll_min((roll.STOP_AT[0],))
     sh = Pos(d.arm.shoulder_x * 1000, d.arm.shoulder_y * 1000, 750)
     torso = [sh.inverse() * p for n, p, _ in upper.module(0.75) if n == "torso_shell"][0]
     pitches = list(range(JR["pitch"][0], JR["pitch"][1] + 1, step))
-    tor = lambda part, dy=0.0: min((Rot(0, a, 0) * (Pos(0, dy, 0) * part)).distance_to(torso) for a in pitches)
-    shift = {dy: round(tor(hw, dy), 2) for dy in (0.0, 4.0, 5.0, 6.0)}
-    return dict(band_roll_link=round(band.distance_to(rl), 2), hw_roll_link=round(hw.distance_to(rl), 2),
+    tor = lambda part: min(((Rot(0, a, 0) * part).distance_to(torso), a) for a in pitches)
+    hwt, bt = tor(hw), tor(band)
+    return dict(option=DETACH_FIT, plane_y=round(d.arm.shoulder_y * 1000, 1), wall_y=195.0 - (upper._recess_dims()["depth"] if upper.DETACH_RECESS_ON else 0.0),
+                band_roll_link=round(band.distance_to(rl), 2), hw_roll_link=round(hw.distance_to(rl), 2),
                 band_pitch_hub=round(band.distance_to(shm["pitch_hub"]), 2), band_spring_ring=round(band.distance_to(shm["bracket_wall_spring_ring"]), 2),
-                roll_out=(round(roll_gap[0], 2), roll_gap[1], roll_gap[2]), sweep_2d=round(roll.clamp_sweep_gap(), 2), sweep_2d_stop=round(roll.clamp_sweep_gap(roll_deg=roll.STOP_AT[0]), 2),
-                sweep_2d_y1=round(roll.clamp_sweep_gap(roll.ROLL_Y + 1.0), 2), band_torso=round(tor(band), 2), hw_torso_shift=shift, clock=roll.DETACH["clock"])
+                roll_out=(round(roll_gap[0], 2), roll_gap[1], roll_gap[2]), roll_out_stop=(round(roll_stop[0], 2), roll_stop[1], roll_stop[2]),
+                sweep_2d=round(roll.clamp_sweep_gap(), 2), sweep_2d_stop=round(roll.clamp_sweep_gap(roll_deg=roll.STOP_AT[0]), 2),
+                sweep_2d_w21a=round(roll.clamp_sweep_gap(roll.ROLL_Y - 1.0), 2), roll_y=roll.ROLL_Y,
+                band_torso=round(bt[0], 2), hw_torso=round(hwt[0], 2), hw_torso_at=hwt[1], r_hw=round(max((v.X ** 2 + v.Z ** 2) ** 0.5 for v in hw.vertices()), 1),
+                step=step, clock=roll.DETACH["clock"])
 
 
 def chain_report(chain, br, vr, vb, er, wr, loads, fit):
@@ -1289,8 +1349,8 @@ def chain_report(chain, br, vr, vb, er, wr, loads, fit):
     for c in chain:
         flag = mk(c["ok"]) + (f" (open: {'; '.join(c['open'])})" if c["open"] else "")
         L.append(f"| {c['link']} | {c['what']} | {c['case']} | {c['margin']:.2f}× | {flag} |")
-    L += ["", "Open in the chain: the DM-J4310's output bearing has no published rating (seller question, the row lists what it must carry); "
-          "the clamp's fit (below) needs a lead / owner call before it goes into roll.module().", ""]
+    L += ["", "Open in the chain: the DM-J4310's output bearing has no published rating (seller question, the row lists what it must carry). "
+          "The clamp's fit (below) is settled by params.DETACH_FIT (W22a).", ""]
     # bone tie
     b = loads["bone ↔ yaw flange"]
     L += ["## Load chain: upper bone ↔ yaw flange (drawn 2026-11-28)", "",
@@ -1324,20 +1384,38 @@ def chain_report(chain, br, vr, vb, er, wr, loads, fit):
     L += [f"| {k} | {x['N']:.0f} | {x['M']:.1f} | {x['T']:.1f} | {x['note']} |" for k, x in v.items()]
     L += ["", "**Fit of the drawn clamp** (roll.detach_clamp: band, hinge, T-bolt at r " + f"{c['r_bolt']}" + ", disc stack, lever nut; clock "
           + f"{c['clock']:.0f}°, the front, where the roll side is clear):"]
-    if fit:
-        sh = fit["hw_torso_shift"]
+    f = _fit_now(fit)
+    if f:
+        from .params import DETACH_FIT
+        g = fit_gate(f)
+        mk2 = lambda ok: "✅" if ok else "❌"
         L += [f"- the roll link's ferrule boss and frame filled the band's lips (102 mm³): relieved r ≥ {c['relief_r']} to y {c['relief_y']} (roll_link_inline) → "
-              f"{fit['band_roll_link']:.1f} mm; the hardware {fit['hw_roll_link']:.1f} mm; the pitch hub {fit['band_pitch_hub']:.2f} mm (its own ferrule), the static pitch "
-              f"spring ring {fit['band_spring_ring']:.2f} mm (moving pair over pitch: target 2.0) ⚠️",
-              f"- the roll output at full adduction: {fit['roll_out'][0]:.1f} mm ({fit['roll_out'][1]} at roll {fit['roll_out'][2]}°; 2-D section {fit['sweep_2d']:.2f} mm, "
-              f"{fit['sweep_2d_stop']:.2f} at the −16.5° stop; the bare ferrule had 2.39 / 0.97). ROLL_Y + 1 mm gives {fit['sweep_2d_y1']:.2f} mm ⚠️",
-              f"- **the torso shell** (the clamp turns with pitch, −200 … 60°): the band clears its port by {fit['band_torso']:.1f} mm, but the stock clamp's hinge, ears, "
-              f"T-bolt and nut stand ± 7 mm about the detach plane at r 47–64 and the torso's side wall is ≈ 5 mm inboard of it: **{sh.get('0.0', sh.get(0.0))} mm** "
-              f"❌ (hardware moved 4 / 5 / 6 mm outboard: {sh.get('4.0', sh.get(4.0))} / {sh.get('5.0', sh.get(5.0))} / {sh.get('6.0', sh.get(6.0))} mm). Options "
-              "(lead / owner): the detach plane 5–6 mm outboard (the pitch hub's ferrule spigot, shoulder.py; stow + 10–12 mm), a 6 mm recess round the "
-              "pitch axis in the torso wall (covers / upper), or a clamp whose hardware is all on the arm side (custom band ears; not a stock part).",
-              "- So the clamp is drawn and checked but not in roll.module() yet: adding it moves R15 (1 pair under target), the pinch rows near the "
-              "ferrule and the torso check; that waits for the call above."]
+              f"{f['band_roll_link']:.1f} mm; the hardware {f['hw_roll_link']:.1f} mm; the pitch hub {f['band_pitch_hub']:.2f} mm (its own ferrule: the band clamps it, a mate). "
+              f"The static pitch spring ring's port shroud {f['band_spring_ring']:.2f} mm (moving pair over pitch; W21a 1.17: shroud end face y1 10 → 9, shoulder.PORT_SHROUD) "
+              f"{mk2(g['band vs the static pitch spring ring / port shroud'][0])}",
+              f"- the roll output at full adduction: {f['roll_out'][0]:.2f} mm ({f['roll_out'][1]} at roll {f['roll_out'][2]}°; 2-D section {f['sweep_2d']:.2f} mm) at ROLL_Y "
+              f"{f['roll_y']:.0f} (W22a: 69 → 70 mm; at 69 the 2-D section was {f['sweep_2d_w21a']:.2f}, W21a's 1.3 mm 3-D) {mk2(g['clamp vs the roll output (3-D, roll −15°)'][0] and g['band vs the roll output (2-D section, −15°)'][0])}; "
+              f"at the −16.5° hard stop (over-travel past the −15° limit) {f['roll_out_stop'][0]:.2f} mm 3-D / {f['sweep_2d_stop']:.2f} 2-D (the bare ferrule had 0.97).",
+              f"- **the torso shell** (the clamp turns with pitch, −200 … 60° in {f['step']}° steps): W21a found the stock clamp's hinge, ears, T-bolt and stack "
+              f"(± 8 mm about the detach plane at r 47–66) and its one-wing lever nut (± 6 mm, parked radially out to r 98) 0.0 mm into the side wall (W22a: the lever folds flat over the stack, hardware r ≤ {f['r_hw']:.0f}; the shoulder plate upper.DETACH_PLATE carries the flat face over the torso's front corner), whose outer face stood 5 mm "
+              f"inboard of the plane. **`PIP_DETACH_FIT={DETACH_FIT}`** (plane |y| {f['plane_y']:.0f}, wall face |y| {f['wall_y']:.0f} where the clamp passes): hardware "
+              f"**{f['hw_torso']:.2f} mm** (worst at pitch {f['hw_torso_at']}°), band {f['band_torso']:.2f} mm {mk2(g['hardware vs torso over pitch'][0] and g['band vs torso over pitch'][0])}."]
+        opts = (fit or {}).get("options", {})
+        if len(opts) > 1:
+            L += ["", "| `PIP_DETACH_FIT` | What moves | Hardware ↔ torso (mm) | Band ↔ torso | Band ↔ port shroud | Clamp ↔ roll output (3-D / 2-D, −15°) | Gate (≥ 2 mm) |",
+                  "|---|---|---|---|---|---|---|"]
+            what = {"outboard": "detach plane 6 mm out (shoulder.Y_FER, params shoulder_y + 6 mm): pitch hub spigot + 6 mm, stow and the twin follow",
+                    "recess": "torso side wall dished 6 mm round the pitch axis out to r 100 (upper.DETACH_RECESS): the torso shell only"}
+            for k, v in opts.items():
+                gg = fit_gate(v)
+                L.append(f"| {k}{' (default)' if k == DETACH_FIT else ''} | {what.get(k, '')} | {v['hw_torso']:.2f} | {v['band_torso']:.2f} | {v['band_spring_ring']:.2f} | "
+                         f"{v['roll_out'][0]:.2f} / {v['sweep_2d']:.2f} | {mk2(all(x[0] for x in gg.values()))} |")
+            L += ["", "Both pass the clamp's own gate. The rest of the comparison (W22a runs, each option on the whole tree; recorded in "
+                  "joints.W22A_COMPARE, not re-run by this script):", "",
+                  "| Check | " + " | ".join(W22A_COMPARE) + " |", "|---|" + "---|" * len(W22A_COMPARE)]
+            for row in W22A_ROWS:
+                L.append(f"| {row} | " + " | ".join(W22A_COMPARE[k].get(row, "—") for k in W22A_COMPARE) + " |")
+            L += ["", W22A_CHOICE]
     else:
         L += ["- not computed in this run (python -m rnd.joints --fit)."]
     # elbow
@@ -1434,14 +1512,15 @@ def report(loads=None, fit=None):
 def main(argv=None):
     import sys
     argv = sys.argv[1:] if argv is None else argv
-    fit = None
+    try:
+        fit = json.loads((DOCS / "joints.json").read_text()).get("detach_fit")
+    except (OSError, ValueError):
+        fit = None
+    if fit and "options" not in fit:                  # before W22a: one result, the W21a clamp without a fit option
+        fit = None
     if "--fit" in argv:
-        fit = detach_fit()
-    else:
-        try:
-            fit = json.loads((DOCS / "joints.json").read_text()).get("detach_fit")
-        except (OSError, ValueError):
-            fit = None
+        f = detach_fit()
+        fit = dict(options=dict((fit or {}).get("options", {}), **{f["option"]: f}))
     md, ok, jr, rr, lb, ch = report(fit=fit)
     (DOCS / "joints.md").write_text(md + "\n")
     (DOCS / "joints.json").write_text(json.dumps(dict(ok=ok, joints=jr, roll=rr, roll_bearings=lb, detach_fit=fit, **ch), default=str, indent=1))

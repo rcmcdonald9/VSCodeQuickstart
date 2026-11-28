@@ -4,7 +4,7 @@
 
 **Step-1 coupons (M1 exit criterion 6, Fable review #2 M4): C12 insert pull-out, C13 4-ear flange, C14 drive stub**, plus C9 (the bolt circles C14 needs). Pass numbers come from the repo's load cases (`rnd/coupons.py step1_coupons()`).
 
-**Total:** 458 g, 35.9 h with PrusaSlicer's generic profile ≈ **12.6 h on the P2S** (ESTIMATE).
+**Total:** 467 g, 36.8 h with PrusaSlicer's generic profile ≈ **12.9 h on the P2S** (ESTIMATE).
 
 STLs: `rnd/out/coupons/`.
 
@@ -24,6 +24,8 @@ STLs: `rnd/out/coupons/`.
 | C20_bond_sleeve | PETG | 1.7 | 22 | The elbow shaft's Ø40 tube over the 16 mm bond + a 36 AF hex collar; axis vertical (as the shaft) |
 | C21_ferrule_male | PETG | 2.6 | 39 | Arm-side KX-V ferrule with the 0.2 mm land relief; face down |
 | C21_ferrule_female | PETG | 2.7 | 40 | Pitch-side KX-V ferrule (as the pitch hub's); face down |
+| C22_skirt_pin_strip | TPU 95A | 0.4 | 4 | 6 push-in pins on a 1.6 mm TPU strip (the skirt's sheet), pins straight up, as the skirt prints |
+| C22_skirt_pin_plate | PETG | 0.5 | 5 | 2.2 mm plate (the hood wall), 6 × Ø3.2 holes; flat, holes vertical: print a second one on its edge (holes horizontal, as most of the hood's) and ream both to Ø3.2 |
 
 ## Step-1 coupons (C12–C14)
 
@@ -88,7 +90,7 @@ STLs: `rnd/out/coupons/`.
 | measured | |
 | pass / fail | |
 
-## Load-chain coupons (C15–C21; Fable #2 majors 4–5, a Step-2 gate)
+## Load-chain coupons (C15–C21; Fable #2 majors 4–5, a Step-2 gate) and C22 (the D31 skirt pins, W21b)
 
 Pass numbers from the load-chain rows of [rnd/joints.md](rnd/joints.md) (`rnd/coupons.py joint_coupons()`).
 
@@ -116,7 +118,7 @@ Pass numbers from the load-chain rows of [rnd/joints.md](rnd/joints.md) (`rnd/co
 
 **Pass:**
 
-- pitch hub ↔ tube: no gap (≤ 5 µm at the tension edge) at **30 N·m** (the worst service row), gap onset ≥ 39 N·m (0.7 × the model's 56 N·m at the life preload); yaw flange ↔ tube: no gap (≤ 5 µm at the tension edge) at **33 N·m** (the worst service row), gap onset ≥ 37 N·m (0.7 × the model's 54 N·m at the life preload); bone ↔ yaw flange: no gap (≤ 5 µm at the tension edge) at **32 N·m** (the worst service row), gap onset ≥ 105 N·m (0.7 × the model's 151 N·m at the life preload)
+- pitch hub ↔ tube: no gap (≤ 5 µm at the tension edge) at **31 N·m** (the worst service row), gap onset ≥ 39 N·m (0.7 × the model's 56 N·m at the life preload); yaw flange ↔ tube: no gap (≤ 5 µm at the tension edge) at **33 N·m** (the worst service row), gap onset ≥ 37 N·m (0.7 × the model's 54 N·m at the life preload); bone ↔ yaw flange: no gap (≤ 5 µm at the tension edge) at **33 N·m** (the worst service row), gap onset ≥ 105 N·m (0.7 × the model's 151 N·m at the life preload)
 - after 72 h at 50 °C under the preload alone, the same no-gap moment within 10 % and each nut's breakaway ≥ its build torque
 
 **Print and test:** Assemble each joint on its real printed parts (pitch tube + hub; yaw tube + flange; the upper bone's top piece + the yaw flange) with the bought studs, sleeves and rings at the build torque. Clamp the metal side in the vise, hang the luggage scale on a 300 mm lever bolted to the printed side, a dial test indicator across the interface at the far edge from the load: the gap moment is where the reading leaves the linear (closed-joint) slope.
@@ -206,15 +208,35 @@ Pass numbers from the load-chain rows of [rnd/joints.md](rnd/joints.md) (`rnd/co
 
 **Pass:**
 
-- stack to its stop: T-bolt **410 N** (stack height on the calibration curve, ± 10 %); the face (outer land r 41–45.5) shows no gap at the rim (dial, ≤ 5 µm) up to **26.7 N·m** (the hug row × 1.5), fresh and after 72 h at 50 °C (the model keeps 1.39 kN, gap at 29 N·m)
+- stack to its stop: T-bolt **410 N** (stack height on the calibration curve, ± 10 %); the face (outer land r 41–45.5) shows no gap at the rim (dial, ≤ 5 µm) up to **27.0 N·m** (the hug row × 1.5), fresh and after 72 h at 50 °C (the model keeps 1.39 kN, gap at 29 N·m)
 - stack height after the hold: ≥ the stop minus 0.5 mm (the creep budget of the 2.7 mm stroke)
-- fault: 183 N·m for 10 s (the stall row): no disengagement, no lip crack, the faces re-close
+- fault: 184 N·m for 10 s (the stall row): no disengagement, no lip crack, the faces re-close
 - as designed (D29 wing nut, no stack, full face): record the gap moment fresh at a light hand and after the hold (the model: 13 N·m fresh, ≈ 0 after)
 - a timed two-arm join with the lever nut ≤ 30 s (R3)
 
 **Print and test:** Print `C21_ferrule_male` (with the 0.2 mm land relief) and `C21_ferrule_female` in the arm's PETG; three Ø6 dowels; the clamp with the stack and the stop sleeve. Calibrate the stack height against load on the 5:1 lever first. Bolt the female to the stand through its spigot, a 1 m lever on the male: the luggage scale gives the moment (1 kg = 9.8 N·m).
 
 **Updates:** roll.DETACH (stack, land, band ESTIMATEs); joints.py vband; bom D29 line.
+
+| Result | |
+|---|---|
+| measured | |
+| pass / fail | |
+
+### C22: D31 wedge-skirt push-in pins (TPU 95A) in the PETG hood wall (W21b) — with the first TPU print (Step 2), before the skirts are printed
+
+**Proves:** that the skirt's 12 integral pins go in by hand and stay in: W21b's worst pin load is 11.3 N against a 20 N retention it assumed (ESTIMATE), and the skirt is meant to be peeled off and refitted from outside with the arm assembled.
+
+**Pass:**
+
+- push-in: each pin seats through its Ø3.2 hole with **≤ 40 N** (blunt 3 mm tool on a luggage scale; the head audibly / visibly snaps behind the wall)
+- pull-out: each pin holds **≥ 20 N** (hook on the tab, the strip peeled pin by pin, the plate on the stand; record the peak), so the worst pin load 11.3 N keeps ≥ 1.76×
+- refits: the same strip **5 times** in and out of the same holes: every pin still ≥ 20 N on the 5th pull, no torn stem, no head lost; the holes stay ≤ Ø3.4 (pin gauge)
+- both plate orientations (holes printed vertical and horizontal, reamed Ø3.2): record which is worse; the hood has both
+
+**Print and test:** Print `C22_skirt_pin_strip` in the skirt's TPU 95A (1.6 mm sheet, pins up) and `C22_skirt_pin_plate` twice in the hood's PETG (2.2 mm; one flat, one on its edge), ream the holes Ø3.2. Push each pin home with a blunt 3 mm rod on the luggage scale, then pull from the tab at 90° to the plate, one pin at a time; repeat 5 times. 20 °C, then once after 24 h at 50 °C (the hood next to the yaw can).
+
+**Updates:** covers.SKIRT_PIN (hole, head, head_h; hold_n / push_n are the ESTIMATEs this replaces); skirt_attachment() sf.
 
 | Result | |
 |---|---|

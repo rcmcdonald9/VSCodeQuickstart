@@ -310,6 +310,57 @@ def tool_access(parts=None, fr=None):
     return rows
 
 
+# W22a (W21a queue): the bone ↔ yaw flange tie's 6 M3 nuts (roll.BONE_TIE) sit under the C45 ring round the neck socket,
+# with the upper bone's housing 33 mm below them: no straight Ø12 along the stud axis (−Z) fits, by design. They are
+# tightened from the side with a 5.5 mm open-end spanner (DIN 894 class: head 13 wide, 2.3 thick at the nut, handle 8 wide)
+# in the free annulus between the ring and the housing top. The probe: the jaw along the nut's 5.5 mm flats (tips 1.6 mm wide,
+# as long as the flats: a DIN 894 jaw does not reach past the nut's corners, which stand 0.3 mm off the neck sleeve), the head
+# behind it and a 100 mm handle, at the nut's height, in the service pose with covers off; a nut passes when for some handle
+# direction (radial, or ± 45° from it) the spanner is clear over ± 15° of swing about it (a 15°-offset open-end spanner,
+# flipped each stroke, turns a hex nut 30° a stroke).
+SPANNER = dict(s=5.5, head_w=13.0, head_L=8.0, tip_w=1.6, t=2.3, handle_w=8.0, handle_L=100.0, swing=15.0, bases=(0.0, 45.0, -45.0))
+
+
+def _spanner(T, c, theta):
+    """The spanner probe in the robot frame: nut centre c (arm frame, mm), handle direction theta (rad, in the arm's x–y plane)."""
+    import math as _m
+    from build123d import Align, Box, Pos, Rot
+    k = SPANNER
+    a = k["s"] / 2
+    MINX = (Align.MIN, Align.CENTER, Align.CENTER)
+    sp = Pos(a, 0, 0) * Box(k["head_L"], k["head_w"], k["t"], align=MINX)                                    # head behind the flats
+    fl = k["s"] / 3 ** 0.5                                                                              # flat length (3.2 mm)
+    for sy in (-1, 1):                                                                                   # jaw tips along the flats
+        sp += Pos(-fl / 2, sy * (a + k["tip_w"] / 2), 0) * Box(a + fl / 2, k["tip_w"], k["t"], align=MINX)
+    sp += Pos(a + k["head_L"], 0, 0) * Box(k["handle_L"], k["handle_w"], k["t"], align=MINX)
+    return T * Pos(*c) * Rot(0, 0, _m.degrees(theta)) * sp
+
+
+def bone_tie_spanner(parts=None, fr=None):
+    """[(nut label, ok, how, blockers)] for the 6 bone-tie nuts (SPANNER above)."""
+    import math as _m
+    from .parts import roll
+    parts = parts if parts is not None else _robot()
+    fr = fr or _frames()
+    P = [q for q in parts if not any(k in q[0] for k in REMOVED_ALWAYS)]
+    t, lv = roll.BONE_TIE, roll.bone_tie_levels()
+    z = (lv["nut"] + lv["nut_bot"]) / 2
+    rows = []
+    for a in roll._bone_tie_angles():
+        c = (t["r"] * _m.cos(a), t["r"] * _m.sin(a), z)
+        how, hit0 = None, None
+        for b in SPANNER["bases"]:
+            hits = set()
+            for sw in (-SPANNER["swing"], 0.0, SPANNER["swing"]):
+                hits |= set(_hits(_spanner(fr["arm"], c, a + _m.radians(b + sw)), P))
+            if not hits:
+                how = f"5.5 mm open-end spanner from the side, handle {'radial' if b == 0 else f'{b:+.0f}° off radial'}, ± {SPANNER['swing']:.0f}° swing"
+                break
+            hit0 = hit0 or sorted(hits)
+        rows.append((f"bone-tie nut M3 {_m.degrees(a):.0f}°", how is not None, how or "blocked", [] if how else hit0))
+    return rows
+
+
 def _shift(T, d, x=0.0, y=0.0):
     """Location that moves stage-frame parts d along stage +Z (and x, y sideways), expressed in the robot frame."""
     from build123d import Pos
@@ -445,6 +496,7 @@ def main():
         L.append(f"| {r['name']} | {bl} | {r['insertion'] or '✅'} | {'✅' if r['ok'] else '❌'} |")
     parts = _robot()
     tc = tool_access(parts)
+    bt = bone_tie_spanner(parts)
     sw = cartridge_swap(parts)
     pose = ", ".join(f"{k} {v:g}" for k, v in SERVICE_POSE.items())
     joints = list(dict.fromkeys(r[0] for r in tc))
@@ -459,8 +511,15 @@ def main():
         bad = [f"{r[1]} ({', '.join(x.replace('l_', '') for x in r[5][:3])})" for r in rs if not r[3]]
         ball = sum(1 for r in rs if r[4].startswith("ball"))
         L.append(f"| {j} | {len(rs)} | {sum(r[3] for r in rs)}/{len(rs)}{f' ({ball} only by ball-end)' if ball else ''} {'✅' if not bad else '❌'} | {'; '.join(bad) or '—'} |")
+    bad_bt = [f"{lab} ({', '.join(x.replace('l_', '') for x in b[:3])})" for lab, ok, _, b in bt if not ok]
+    L.append(f"| yaw: bone ↔ yaw flange tie nuts (W21a; spanner, not the straight probe) | {len(bt)} | {sum(r[1] for r in bt)}/{len(bt)} "
+             f"{'✅' if not bad_bt else '❌'} | {'; '.join(bad_bt) or '—'} |")
+    L += ["", f"Bone-tie nuts (roll.BONE_TIE, W21a): under the C45 ring round the neck socket, the housing {abs(-73.5 - (-39.9)):.0f} mm below them, so no Ø12 "
+          f"fits along the stud; probed instead with a {SPANNER['s']} mm open-end spanner (head {SPANNER['head_w']:.0f} × {SPANNER['t']} mm, {SPANNER['handle_L']:.0f} mm handle) "
+          f"at the nut's height, jaw along the flats, clear over ± {SPANNER['swing']:.0f}° of swing (a 15°-offset spanner flipped each stroke; assembly_seq.SPANNER)."]
     L += ["", "<details><summary>Every fastener</summary>", "", "| Joint | Fastener | Kind | Result | Blocked by (straight) |", "|---|---|---|---|---|"]
     L += [f"| {j} | {lab} | {k} | {'✅' if ok else '❌'} {how} | {', '.join(b) or '—'} |" for j, lab, k, ok, how, b in tc]
+    L += [f"| yaw (bone tie) | {lab} | service | {'✅' if ok else '❌'} {how} | {', '.join(b) or '—'} |" for lab, ok, how, b in bt]
     from .parts import cartridge_m as cm
     er = [(j, site, cm.EAR_SITES[site], cm.ear_gaps(site)[0], cm.ear_rule_ok(site)) for j, _, _, site in ear_sites()]
     L += ["", "</details>", "", "## Flange-ear distribution (Neon #2 finding 2)", "",
@@ -483,6 +542,7 @@ def main():
     per = {j: dict(ok=sum(r[3] for r in tc if r[0] == j), n=sum(1 for r in tc if r[0] == j)) for j in joints}
     (DOCS / "assembly_seq.json").write_text(json.dumps({"ok": n_ok, "n": len(rows),
                                                         "tool_access": per, "tool_ok": all(r[3] for r in tc),
+                                                        "bone_tie_spanner": dict(ok=sum(r[1] for r in bt), n=len(bt)), "bone_tie_ok": all(r[1] for r in bt),
                                                         "swap": {j: ok for j, ok, _, _ in sw}, "swap_ok": all(ok for _, ok, _, _ in sw),
                                                         "ear_rule": {j: ok for j, _, _, _, ok in er}, "ear_rule_ok": all(r[4] for r in er)}))
     print("\n".join(L[4:]))

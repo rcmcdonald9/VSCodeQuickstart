@@ -49,9 +49,9 @@ shaft's 6061 core and its bond, and the wrist bearings under the basket hook loa
 
 φ = 2.0 design / 1.0 nominal (ESTIMATE, bounded from printed-PETG creep data: Aerospace 2022 9(3) 124, PMC12349189; Findley t^n + 1–2 decades of 40–50 °C shift); PETG α 68e-6/K (datasheet range 60–70e-6, ESTIMATE) vs steel 11.5e-6, assembled at 20 °C, coldest service 10 °C; embedding 10 µm per printed interface (ESTIMATE: FDM layer peaks; VDI 2230 gives ≈ 2–3 µm per machined metal interface, used for the metal joints).
 
-- **pitch hub ↔ tube:** 4 × M4 10.9 at 1.50 kN in Ø7.0/4.3 steel crush sleeves (69.6 mm, 69 kN/mm; the print sandwiched with a 0.05 mm squeeze ≈ 1.3 MPa that may creep away): metal stack, embedding only → life preload **1.33 kN (88 %)** vs 0.72 kN for no gap under the worst service wrench (30.3 N·m, 0 N) → **1.83×**. Before: wave 3 as designed (print as the clamped member, 1.5 kN): bolt 43 vs print 183 µm/kN per bolt (69.6 mm of PETG: 274 µm of elastic squeeze, so the springs are bolt + print, not the bolt alone), life preload 0.46 kN (30 %; φ 1: 0.66 kN) vs 0.41 kN needed → 1.12×. Not chosen: the review's disc springs (3 × DIN 6796-M4 in series, 0.28 mm travel): life 0.71 kN but the softer bolts need 0.85 kN → 0.83× (the stiff bolts carried the bending). ✅
-- **yaw flange ↔ tube:** 6 × M3 12.9 at 1.20 kN in Ø4.6/3.2 steel crush sleeves (29.7 mm, 58 kN/mm; the print sandwiched with a 0.05 mm squeeze ≈ 2.4 MPa that may creep away): metal stack, embedding only → life preload **1.05 kN (87 %)** vs 0.65 kN for no gap under the worst service wrench (32.6 N·m, 102 N) → **1.61×**. Before: wave 3 as designed (print as the clamped member, 1.0 kN): bolt 36 vs print 145 µm/kN per bolt (37.7 mm of PETG: 145 µm of elastic squeeze, so the springs are bolt + print, not the bolt alone), life preload 0.30 kN (30 %; φ 1: 0.43 kN) vs 0.35 kN needed → 0.86×. Not chosen: the review's disc springs (3 × DIN 6796-M3 in series, 0.53 mm travel): life 0.68 kN but the softer bolts need 0.69 kN → 0.98× (the stiff bolts carried the bending). ✅
-- **bone ↔ yaw flange:** 6 × M3 10.9 at 1.30 kN in Ø4.5/3.3 steel crush sleeves (35.5 mm, 41 kN/mm; the print sandwiched with a 0.05 mm squeeze ≈ 2.5 MPa that may creep away): metal stack, embedding only → life preload **1.14 kN (88 %)** vs 0.26 kN for no gap under the worst service wrench (32.5 N·m, 102 N) → **4.44×**. Before: not drawn (the 6 mm printed bone flange only touched the 7075 flange; Fable #2 major 5). Not chosen: a short tie through the 6 mm bone flange alone (14 µm of elastic stack against ≈ 10 µm of metal embedding: it loses most of its preload). ✅
+- **pitch hub ↔ tube:** 4 × M4 10.9 at 1.50 kN in Ø7.0/4.3 steel crush sleeves (69.6 mm, 69 kN/mm; the print sandwiched with a 0.05 mm squeeze ≈ 1.3 MPa that may creep away): metal stack, embedding only → life preload **1.33 kN (88 %)** vs 0.73 kN for no gap under the worst service wrench (30.6 N·m, 0 N) → **1.82×**. Before: wave 3 as designed (print as the clamped member, 1.5 kN): bolt 43 vs print 183 µm/kN per bolt (69.6 mm of PETG: 274 µm of elastic squeeze, so the springs are bolt + print, not the bolt alone), life preload 0.46 kN (30 %; φ 1: 0.66 kN) vs 0.41 kN needed → 1.11×. Not chosen: the review's disc springs (3 × DIN 6796-M4 in series, 0.28 mm travel): life 0.71 kN but the softer bolts need 0.86 kN → 0.83× (the stiff bolts carried the bending). ✅
+- **yaw flange ↔ tube:** 6 × M3 12.9 at 1.20 kN in Ø4.6/3.2 steel crush sleeves (29.7 mm, 58 kN/mm; the print sandwiched with a 0.05 mm squeeze ≈ 2.4 MPa that may creep away): metal stack, embedding only → life preload **1.05 kN (87 %)** vs 0.65 kN for no gap under the worst service wrench (32.8 N·m, 103 N) → **1.61×**. Before: wave 3 as designed (print as the clamped member, 1.0 kN): bolt 36 vs print 145 µm/kN per bolt (37.7 mm of PETG: 145 µm of elastic squeeze, so the springs are bolt + print, not the bolt alone), life preload 0.30 kN (30 %; φ 1: 0.43 kN) vs 0.35 kN needed → 0.85×. Not chosen: the review's disc springs (3 × DIN 6796-M3 in series, 0.53 mm travel): life 0.68 kN but the softer bolts need 0.70 kN → 0.98× (the stiff bolts carried the bending). ✅
+- **bone ↔ yaw flange:** 6 × M3 10.9 at 1.30 kN in Ø4.5/3.3 steel crush sleeves (35.5 mm, 41 kN/mm; the print sandwiched with a 0.05 mm squeeze ≈ 2.5 MPa that may creep away): metal stack, embedding only → life preload **1.14 kN (88 %)** vs 0.26 kN for no gap under the worst service wrench (32.5 N·m, 103 N) → **4.43×**. Before: not drawn (the 6 mm printed bone flange only touched the 7075 flange; Fable #2 major 5). Not chosen: a short tie through the 6 mm bone flange alone (14 µm of elastic stack against ≈ 10 µm of metal embedding: it loses most of its preload). ✅
 
 ## C1: capacity per load case
 
@@ -59,18 +59,18 @@ Before = the wave-2 joint (6 × M3 into heat-set inserts, ≈ 1.0 kN pull-out ES
 
 | Joint | Case | Pull-off (N) | Bending (N·m) | Worst pose | Before: inserts | After | Margin | |
 |---|---|---|---|---|---|---|---|---|
-| pitch hub ↔ tube | basket × 1.5 | 0 | 17.3 | floor pick, x 0.50 | 2.69× | no gap up to 56 N·m at the life preload; bolt 1.63 kN; print contact 4.1 MPa (≤ 12) | 2.94× | ✅ |
-| pitch hub ↔ tube | hug × 1.5 | 0 | 30.3 | yaw 45°, elbow 90° | 1.53× | no gap up to 56 N·m at the life preload; bolt 1.74 kN; print contact 4.4 MPa (≤ 12) | 1.83× | ✅ |
-| pitch hub ↔ tube | bump 140 N | 140 | 130.9 | abducted 90°, -Z | 0.35× | gaps; bolt 3.24 kN vs proof 7.29 kN; thread strip (the weaker of the 7075-T6 crank (4 mm tapped through, 2.95 effective) and the 10.9 stud) 7.6 kN (2.36× the bolt, need 1.5×); sleeve 212 MPa (≤ 750); print contact 8.2 MPa (≤ 40) | 1.57× | ✅ |
-| pitch hub ↔ tube | stall (pitch 63 / roll 103 / elbow 63 N·m) | 343 | 184.2 | roll stall, elbow 90° | 0.25× | gaps; bolt 4.32 kN vs proof 7.29 kN; thread strip (the weaker of the 7075-T6 crank (4 mm tapped through, 2.95 effective) and the 10.9 stud) 7.6 kN (1.77× the bolt, need 1.5×); sleeve 282 MPa (≤ 750); print contact 10.6 MPa (≤ 40) | 1.18× | ✅ |
-| yaw flange ↔ tube | basket × 1.5 | 102 | 32.6 | floor pick, x 0.50 | 1.48× | no gap up to 53 N·m at the life preload; bolt 1.49 kN; print contact 6.3 MPa (≤ 12) | 1.62× | ✅ |
-| yaw flange ↔ tube | hug × 1.5 | 103 | 24.1 | yaw -45°, elbow -90° | 1.99× | no gap up to 53 N·m at the life preload; bolt 1.41 kN; print contact 5.9 MPa (≤ 12) | 2.03× | ✅ |
-| yaw flange ↔ tube | bump 140 N | 164 | 96.2 | abducted 90°, -Z | 0.51× | gaps; bolt 2.32 kN vs proof 4.88 kN; thread strip (the weaker of the 7075-T6 flange (8.3 mm tapped, 7.8 effective) and the 12.9 screw) 14.3 kN (6.17× the bolt, need 1.5×); sleeve 346 MPa (≤ 750); print contact 10.0 MPa (≤ 40) | 2.10× | ✅ |
-| yaw flange ↔ tube | stall (pitch 63 / roll 103 / elbow 63 N·m) | 168 | 98.7 | elbow stall, forward | 0.49× | gaps; bolt 2.38 kN vs proof 4.88 kN; thread strip (the weaker of the 7075-T6 flange (8.3 mm tapped, 7.8 effective) and the 12.9 screw) 14.3 kN (6.02× the bolt, need 1.5×); sleeve 353 MPa (≤ 750); print contact 10.2 MPa (≤ 40) | 2.05× | ✅ |
-| bone ↔ yaw flange | basket × 1.5 | 102 | 32.5 | floor pick, x 0.50 | — (not drawn) | no gap up to 149 N·m at the life preload; bolt 1.61 kN; print contact 5.5 MPa (≤ 12) | 2.20× | ✅ |
-| bone ↔ yaw flange | hug × 1.5 | 103 | 24.1 | yaw -45°, elbow -90° | — (not drawn) | no gap up to 149 N·m at the life preload; bolt 1.56 kN; print contact 5.2 MPa (≤ 12) | 2.30× | ✅ |
-| bone ↔ yaw flange | bump 140 N | 164 | 95.6 | abducted 90°, -Z | — (not drawn) | gaps; bolt 1.96 kN vs proof 4.17 kN; thread strip (the weaker of the 7075-T6 flange floor (3.4 mm tapped through, 2.65 effective) and the 10.9 stud) 4.9 kN (2.49× the bolt, need 1.5×); sleeve 241 MPa (≤ 440); print contact 6.8 MPa (≤ 40) | 1.66× | ✅ |
-| bone ↔ yaw flange | stall (pitch 63 / roll 103 / elbow 63 N·m) | 168 | 98.1 | elbow stall, forward | — (not drawn) | gaps; bolt 1.97 kN vs proof 4.17 kN; thread strip (the weaker of the 7075-T6 flange floor (3.4 mm tapped through, 2.65 effective) and the 10.9 stud) 4.9 kN (2.47× the bolt, need 1.5×); sleeve 243 MPa (≤ 440); print contact 6.9 MPa (≤ 40) | 1.65× | ✅ |
+| pitch hub ↔ tube | basket × 1.5 | 0 | 17.5 | floor pick, x 0.50 | 2.66× | no gap up to 56 N·m at the life preload; bolt 1.64 kN; print contact 4.1 MPa (≤ 12) | 2.94× | ✅ |
+| pitch hub ↔ tube | hug × 1.5 | 0 | 30.6 | yaw 45°, elbow 90° | 1.52× | no gap up to 56 N·m at the life preload; bolt 1.74 kN; print contact 4.4 MPa (≤ 12) | 1.82× | ✅ |
+| pitch hub ↔ tube | bump 140 N | 140 | 131.3 | abducted 90°, -Z | 0.35× | gaps; bolt 3.25 kN vs proof 7.29 kN; thread strip (the weaker of the 7075-T6 crank (4 mm tapped through, 2.95 effective) and the 10.9 stud) 7.6 kN (2.35× the bolt, need 1.5×); sleeve 213 MPa (≤ 750); print contact 8.2 MPa (≤ 40) | 1.57× | ✅ |
+| pitch hub ↔ tube | stall (pitch 63 / roll 103 / elbow 63 N·m) | 343 | 184.3 | roll stall, elbow 90° | 0.25× | gaps; bolt 4.32 kN vs proof 7.29 kN; thread strip (the weaker of the 7075-T6 crank (4 mm tapped through, 2.95 effective) and the 10.9 stud) 7.6 kN (1.77× the bolt, need 1.5×); sleeve 282 MPa (≤ 750); print contact 10.6 MPa (≤ 40) | 1.18× | ✅ |
+| yaw flange ↔ tube | basket × 1.5 | 103 | 32.8 | floor pick, x 0.50 | 1.47× | no gap up to 53 N·m at the life preload; bolt 1.49 kN; print contact 6.3 MPa (≤ 12) | 1.62× | ✅ |
+| yaw flange ↔ tube | hug × 1.5 | 104 | 24.1 | yaw 45°, elbow 90° | 1.98× | no gap up to 53 N·m at the life preload; bolt 1.41 kN; print contact 5.9 MPa (≤ 12) | 2.03× | ✅ |
+| yaw flange ↔ tube | bump 140 N | 165 | 96.3 | abducted 90°, -Z | 0.51× | gaps; bolt 2.32 kN vs proof 4.88 kN; thread strip (the weaker of the 7075-T6 flange (8.3 mm tapped, 7.8 effective) and the 12.9 screw) 14.3 kN (6.17× the bolt, need 1.5×); sleeve 346 MPa (≤ 750); print contact 10.0 MPa (≤ 40) | 2.10× | ✅ |
+| yaw flange ↔ tube | stall (pitch 63 / roll 103 / elbow 63 N·m) | 168 | 98.8 | elbow stall, forward | 0.49× | gaps; bolt 2.38 kN vs proof 4.88 kN; thread strip (the weaker of the 7075-T6 flange (8.3 mm tapped, 7.8 effective) and the 12.9 screw) 14.3 kN (6.01× the bolt, need 1.5×); sleeve 353 MPa (≤ 750); print contact 10.2 MPa (≤ 40) | 2.05× | ✅ |
+| bone ↔ yaw flange | basket × 1.5 | 103 | 32.5 | floor pick, x 0.50 | — (not drawn) | no gap up to 149 N·m at the life preload; bolt 1.61 kN; print contact 5.5 MPa (≤ 12) | 2.20× | ✅ |
+| bone ↔ yaw flange | hug × 1.5 | 104 | 24.1 | yaw 45°, elbow 90° | — (not drawn) | no gap up to 149 N·m at the life preload; bolt 1.56 kN; print contact 5.2 MPa (≤ 12) | 2.30× | ✅ |
+| bone ↔ yaw flange | bump 140 N | 165 | 95.8 | abducted 90°, -Z | — (not drawn) | gaps; bolt 1.96 kN vs proof 4.17 kN; thread strip (the weaker of the 7075-T6 flange floor (3.4 mm tapped through, 2.65 effective) and the 10.9 stud) 4.9 kN (2.49× the bolt, need 1.5×); sleeve 241 MPa (≤ 440); print contact 6.8 MPa (≤ 40) | 1.66× | ✅ |
+| bone ↔ yaw flange | stall (pitch 63 / roll 103 / elbow 63 N·m) | 168 | 98.2 | elbow stall, forward | — (not drawn) | gaps; bolt 1.97 kN vs proof 4.17 kN; thread strip (the weaker of the 7075-T6 flange floor (3.4 mm tapped through, 2.65 effective) and the 10.9 stud) 4.9 kN (2.47× the bolt, need 1.5×); sleeve 243 MPa (≤ 440); print contact 6.9 MPa (≤ 40) | 1.65× | ✅ |
 
 ## C1: contact faces, clamp rings, sleeve lengths (Astra #3 major 9)
 
@@ -78,12 +78,12 @@ Contact pressure on each face that a bolt head, nut or sleeve end stands on, at 
 
 | Joint | Face | Area | p service / fault | Before | After | |
 |---|---|---|---|---|---|---|
-| pitch hub ↔ tube | M4 nut (d_w 5.9) on the clamp ring | 11.4 mm² | 152 / 377 MPa | 6061-T6: 0.70× ❌ | C45+QT: 1.43× | ✅ |
+| pitch hub ↔ tube | M4 nut (d_w 5.9) on the clamp ring | 11.4 mm² | 152 / 378 MPa | 6061-T6: 0.70× ❌ | C45+QT: 1.43× | ✅ |
 | pitch hub ↔ tube | sleeve end on the clamp ring | 22.6 mm² | 90 / 299 MPa | 6061-T6: 0.88× ❌ | C45+QT: 1.80× | ✅ |
 | pitch hub ↔ tube | sleeve end on the 7075-T6 crank | 24.0 mm² | 85 / 282 MPa | 7075-T6: 1.79× ✅ | 7075-T6: 1.79× | ✅ |
-| pitch hub ↔ tube | sleeve ↔ sleeve butt (hub ↔ tube face) | 24.0 mm² | 85 / 282 MPa | 42CrMo4+QT: 2.93× ✅ | 42CrMo4+QT: 2.93× | ✅ |
-| yaw flange ↔ tube | M3 head (d_w 5.07) on the clamp ring | 11.1 mm² | 134 / 214 MPa | S235: 1.21× ✅ | C45+QT: 2.52× | ✅ |
-| yaw flange ↔ tube | sleeve end on the clamp ring | 7.5 mm² | 218 / 401 MPa | S235: 0.64× ❌ | C45+QT: 1.34× | ✅ |
+| pitch hub ↔ tube | sleeve ↔ sleeve butt (hub ↔ tube face) | 24.0 mm² | 85 / 282 MPa | 42CrMo4+QT: 2.92× ✅ | 42CrMo4+QT: 2.92× | ✅ |
+| yaw flange ↔ tube | M3 head (d_w 5.07) on the clamp ring | 11.1 mm² | 134 / 214 MPa | S235: 1.21× ✅ | C45+QT: 2.51× | ✅ |
+| yaw flange ↔ tube | sleeve end on the clamp ring | 7.5 mm² | 218 / 402 MPa | S235: 0.64× ❌ | C45+QT: 1.34× | ✅ |
 | yaw flange ↔ tube | sleeve foot on the flange's spigot top | 8.6 mm² | 192 / 353 MPa | 6061-T6: 0.75× ❌ | 7075-T6: 1.43× | ✅ |
 | bone ↔ yaw flange | M3 nut (d_w 4.6) on the clamp ring | 7.5 mm² | 214 / 261 MPa | — | C45+QT: 2.06× | ✅ |
 | bone ↔ yaw flange | sleeve end on the clamp ring | 6.8 mm² | 198 / 262 MPa | — | C45+QT: 2.06× | ✅ |
@@ -92,7 +92,7 @@ Contact pressure on each face that a bolt head, nut or sleeve end stands on, at 
 - yaw flange ↔ tube: clamp ring r 8.5–16.8 × 2 between studs on the print (beam on an elastic foundation): it imposes 95% of the 0.05 mm squeeze between studs in 6061 (38 MPa), 98% in steel (39 MPa). The sleeves and the nut or head are coaxial, so the clamp load goes through the ring's thickness, not its span; only the print's light squeeze bends it, and the service rows already take that squeeze as crept away.
 - bone ↔ yaw flange: clamp ring r 23.6–29.6 × 2 between studs on the print (beam on an elastic foundation): it imposes 37% of the 0.05 mm squeeze between studs in 6061 (90 MPa), 64% in steel (155 MPa). The sleeves and the nut or head are coaxial, so the clamp load goes through the ring's thickness, not its span; only the print's light squeeze bends it, and the service rows already take that squeeze as crept away.
 - Squeeze, one dimension: the pitch's two sleeves per stud (tube + hub) are faced so that TOGETHER they are 0.05 ± 0.02 mm shorter than the measured tube + hub print stack (the tube sleeve to the tube print − 0.025, then the hub sleeve to the remainder, micrometer); before, each was specified 0.05 short, i.e. 0.10 in total against the model's 0.05. The yaw and bone ties have one sleeve per screw / stud: 0.05 ± 0.02 under the print, the same micrometer check.
-- Unequal sleeves and preload scatter: each stud's nut closes its own bolt ↔ sleeve loop, so a ± 0.02 mm sleeve-length spread changes only the local print squeeze, not the sleeve preload. The real scatter is the tightening: a click wrench gives ± 20 % (VDI 2230 α_A ≈ 1.6, ESTIMATE). With every bolt at −20 % the service preload margins become pitch hub ↔ tube 1.47×; yaw flange ↔ tube 1.31×; bone ↔ yaw flange 3.71× (no gap); a single low bolt is between that and nominal.
+- Unequal sleeves and preload scatter: each stud's nut closes its own bolt ↔ sleeve loop, so a ± 0.02 mm sleeve-length spread changes only the local print squeeze, not the sleeve preload. The real scatter is the tightening: a click wrench gives ± 20 % (VDI 2230 α_A ≈ 1.6, ESTIMATE). With every bolt at −20 % the service preload margins become pitch hub ↔ tube 1.45×; yaw flange ↔ tube 1.31×; bone ↔ yaw flange 3.70× (no gap); a single low bolt is between that and nominal.
 - The rest of the chain (Fable #2 major 5: the bone ↔ yaw flange tie, the detach clamp, the elbow core, the wrist bearings) is in the *Load chain* sections below.
 
 ## M1: inline GIM8108-36
@@ -101,22 +101,22 @@ Contact pressure on each face that a bolt head, nut or sleeve end stands on, at 
 |---|---|---|---|
 | M1 output boss ↔ 7075 adapter (torque path) | dowels alone 164 N·m = 1.60× stall at a 240 MPa bearing allowable, equal sharing assumed | 106 N·m = 1.03× the 102.9 N·m stall, 3.0× the 35.1 N·m drive limit (dowels bonded into the adapter; dry: 69 N·m = 0.67×) | ✅ |
 | M1 rear mount: 8 × M4 into the 3.5 mm housing threads | 8 × M4 × 18 + washer + picked shim through 13.9 mm of PETG at 0.5 kN (4 µm of bolt stretch; friction 38 N·m at × 0.75 creep) | metal clamp: M4 × 25 ISO 10642 10.9 (8) through a 3 mm 7075 rear plate and Ø6/4.4 steel sleeves onto the motor at 1.6 kN → 1.12 kN after embedding (no print in the stack); friction 56 N·m = 1.60× the drive limit; engagement 3.0 ± 0.49 (never bottoms in 3.5) | ✅ |
-| M1 roll support: 61806 (rear) + the motor's output bearing | 61806 on a printed stub, located axially, 68 mm from the motor bearing: hyperstatic (review: binds or idles) | 61806 floats axially (± 0.3 mm on the stub) and is bonded into an oversize seat in situ; the misalignment preload is bounded by the printed support's radial stiffness: ≤ 800 N (worst) / 240 N (RSS). 61806 s0 2.2 service / 1.0 fault (need 1.5 / 1.0); the motor bearing needs ≥ 1417 N radial in service, 3130 N at a fault | ✅ |
+| M1 roll support: 61806 (rear) + the motor's output bearing | 61806 on a printed stub, located axially, 68 mm from the motor bearing: hyperstatic (review: binds or idles) | 61806 floats axially (± 0.3 mm on the stub) and is bonded into an oversize seat in situ; the misalignment preload is bounded by the printed support's radial stiffness: ≤ 800 N (worst) / 240 N (RSS). 61806 s0 2.2 service / 1.0 fault (need 1.5 / 1.0); the motor bearing needs ≥ 1423 N radial in service, 3130 N at a fault | ✅ |
 | M1 roll hard stops (both ends) | W13: steel stop bushes (Ø10 × 8 proud) on two of the 8 rear M4, against stainless strips in roll_arm_rear's edges: 1.81× at stall, but they stood 8 mm proud of the rear plate, the one non-round static feature in front of the yaw hood (rnd/pinch.py R17: cover_yaw × roll_gim_housing 0.1 … 8.0 mm) | two 7075-T6 dogs on the output adapter (r 31–36.5, 25°) against two blocks on a 3 mm ring under the front collar (34.5°), 180° apart (a couple: no radial load on the motor bearing): at stall, one dog taking it all, dog 111 MPa, block 38 MPa, contact 53 MPa, ring screws 16 MPa → 3.91× (worst of four) | ✅ |
 
 - **M1 output boss ↔ 7075 adapter (torque path):** bearing allowable 150 MPa (reverted from 240: cast A380-class σ_y ≈ 160 MPa with no bearing factor, ESTIMATE until the seller names the boss material; a steel or wrought 6061-T6 boss would justify ≈ 240). 3 × Ø4 × 4 mm on r 14.25: 2.40 kN each; dowel stiffness 41 kN/mm (Huth, Ø4 steel in 4 mm Al + 7 mm 7075); the first dowel takes k·δ before the others touch: δ 8 µm (H7/m6 spread, ISO 286) when the dowels are bonded (Loctite 638) into Ø4.1 adapter holes while seated in the motor (the adapter's hole positions drop out) → 93 N·m; dry in jig-bored holes δ ≈ 40 µm (± 0.02 true position each side, ESTIMATE) → 56 N·m (the review's ≈ 55 N·m); equal sharing 103 N·m. + 3 × M4 × 10 csk at 2.0 kN, μ 0.15, metal on metal (no creep): 13 N·m (strip of 2.65 mm effective M4 in the cast boss ≈ 3.9 kN). Dowel shear 242 N·m (ISO 8734). Criterion: stall is a fault, checked at a yield-level bearing allowable at ≥ 1.0× (as bolts ≤ proof); the 7075 adapter side is 7 mm deep. The 140 N bump puts up to 113 N·m on the roll output (1.07× this capacity): below the stall only if the actuator backdrives at its current limit (open: backdrive torque, seller / bench)
 - **M1 rear mount: 8 × M4 into the 3.5 mm housing threads:** stack per screw: bolt 13 + sleeve 7 + plate 1 µm/kN, 5 metal interfaces × 2 µm embedding (VDI 2230, ESTIMATE) → 70 % left, no creep term (the printed floor + cup ring are sandwiched between the plate and the motor face, sleeves -0.05 mm vs the print: located, not clamped). Friction μ 0.15 steel/Al (ESTIMATE). Engagement 25 − 22 = 3.0 mm, worst ± 0.49 (screw length js15 ± 0.42, ISO 4759-1; plate ± 0.05, sleeve ± 0.02): 2.51–3.49 in 3.5 mm, so no shim picking; strip at the shortest (2.16 mm effective) 3.2 kN vs the worst bolt 1.82 kN (1.8×; motor bearing 2330 N × 40 mm → 94 N·m on the bolt circle, under the 310 N·m that opens it, load factor 0.39). Stall reaction through the sleeves into the print: 2.7 MPa bearing (Ø6 × 19 mm, 8 sleeves). Sleeve yield (D26 stock tube): rear 6 × 0.8 seamless E235+C precision tube 139 MPa at the worst bolt vs 235 (1.69×); clevis M5 8 × 1.2 seamless E235+C precision tube (press fit in the print: the bearing path) 100 MPa at 1.5 kN + the 137 N·m worst output moment on PCD 64 vs 235 (2.34×)
-- **M1 roll support: 61806 (rear) + the motor's output bearing:** reactions from the twin wrench of the roll output (the static roll stage taken off) on supports -32.5 / 36.5 mm (69 mm apart): service (basket, hug × 1.5) 61806 530 N, motor 617 N; fault (bump, stall) 1986 / 2330 N. Misalignment: the stub and the cup's driver pilot are one print (Ø75.2 pilot on the Ø75 driver, 0.1 radial) → static offset ≤ 0.25 worst / 0.15 RSS mm (pilot fit + print coaxiality 0.1 + motor 0.05, ESTIMATE); the rotating seat's own error (the clevis/arm print loop) is taken out by bonding the outer race (Loctite 660, 0.3 mm radial gap) with the arm bolted at mid-travel. Radial stiffness of the printed rear support 1.6–3.2 kN/mm (fea.md: stub 288 N → 0.13 mm, rear arm 525 N → 0.09 mm, in series; × 2 upper bound, ESTIMATE). The extra 61806 friction at 800 N is 18 mN·m (SKF μ 0.0015): it does not bind or blind the collision observer. **Deleting the 61806** (the review's option) needs the motor's output bearing to carry 119 N radial + 36.6 N·m tilting in service and 345 N + 137 N·m at a fault (about its own centre): only a crossed-roller or a preloaded pair with M0 ≥ 137 N·m qualifies. Seller question still open (output bearing type, C0, M0) — until then the 61806 stays
+- **M1 roll support: 61806 (rear) + the motor's output bearing:** reactions from the twin wrench of the roll output (the static roll stage taken off) on supports -32.5 / 36.5 mm (69 mm apart): service (basket, hug × 1.5) 61806 539 N, motor 623 N; fault (bump, stall) 1986 / 2330 N. Misalignment: the stub and the cup's driver pilot are one print (Ø75.2 pilot on the Ø75 driver, 0.1 radial) → static offset ≤ 0.25 worst / 0.15 RSS mm (pilot fit + print coaxiality 0.1 + motor 0.05, ESTIMATE); the rotating seat's own error (the clevis/arm print loop) is taken out by bonding the outer race (Loctite 660, 0.3 mm radial gap) with the arm bolted at mid-travel. Radial stiffness of the printed rear support 1.6–3.2 kN/mm (fea.md: stub 288 N → 0.13 mm, rear arm 525 N → 0.09 mm, in series; × 2 upper bound, ESTIMATE). The extra 61806 friction at 800 N is 18 mN·m (SKF μ 0.0015): it does not bind or blind the collision observer. **Deleting the 61806** (the review's option) needs the motor's output bearing to carry 120 N radial + 37.2 N·m tilting in service and 345 N + 137 N·m at a fault (about its own centre): only a crossed-roller or a preloaded pair with M0 ≥ 137 N·m qualifies. Seller question still open (output bearing type, C0, M0) — until then the 61806 stays
 - **M1 roll hard stops (both ends):** F = τ / r: 1040 N at 35.1 N·m, 3049 N at stall (r 33.75, both dogs; the check puts it all on one). Contact band x 29.0–39.5 (10.5 mm) × 5.5 mm radial. Dog: cantilever from the adapter's back face, 7.25 mm to the contact centre, root 5.5 × 14.7 mm; block: from the ring top, 6.25 mm, root 7.2 × 20.4 mm; 7075-T6 σ_y 435 MPa (as the rear plate), contact against σ_y. Stop angles: blocks at 27.75…62.25°, 207.75…242.25°; contact at -16.5° / 104°. Load path: dog → block → ring → M4 × 6 ISO 10642 10.9 (8) (friction 56.4 N·m at 70 % of 1.6 kN each, the rest in shear on the M4 stress area; the Ø60.6 bore on the motor's Ø60 step pilots it) → housing; the adapter ↔ output-boss joint (row (a)) carried the stop torque before too. The printed clevis / yaw block / rear arm no longer carry the motor's stall torque into the stop. 7075 on 7075 at a rare hard-stop contact: hard-anodise both (ESTIMATE; wear coupon)
 
 Roll support reactions per load case (N, N·m; worst pose by the motor-bearing load):
 
 | Case | 61806 | Motor bearing (with the 61806) | Motor alone: radial | Motor alone: tilting | Roll torque | Pose |
 |---|---|---|---|---|---|---|
-| basket × 1.5 | 530 | 617 | 119 | 36.6 | 3.1 | set on a bed (0.55 m), x 0.50 |
-| hug × 1.5 | 412 | 405 | 119 | 28.4 | 17.0 | yaw 0°, elbow -90° |
-| bump 140 N | 1638 | 1638 | 175 | 113.0 | 113.0 | forward, -Z |
-| stall (pitch 63 / roll 103 / elbow 63 N·m) | 1986 | 2330 | 345 | 137.0 | 112.9 | roll stall, elbow 90° |
+| basket × 1.5 | 539 | 623 | 120 | 37.2 | 3.0 | floor pick, x 0.50 |
+| hug × 1.5 | 413 | 406 | 120 | 28.5 | 17.1 | yaw 0°, elbow -90° |
+| bump 140 N | 1641 | 1641 | 176 | 113.2 | 113.2 | forward, -Z |
+| stall (pitch 63 / roll 103 / elbow 63 N·m) | 1986 | 2330 | 345 | 137.0 | 113.1 | roll stall, elbow 90° |
 
 Coupons (docs/COUPONS.md, defined 2026-11-28): C15 creep φ of a print-clamped tube, C16 the sleeved ties' moment to gap, C17 the 7075 tapped threads (yaw tie and bone studs), C18 the front stop's dog on its block, C19 the output dowels' slip torque, C20 the elbow core bond, C21 the V-band clamp.
 
@@ -126,16 +126,16 @@ Every joint between the shoulder and the hand, under the same cases (basket and 
 
 | Link (shoulder → hand) | Governing check | Case | Margin | |
 |---|---|---|---|---|
-| detach V-band (KX-V, D29 + W21 disc stack) | detach V-band: preload over life | service: basket / hug × 1.5 | 1.07× | ✅ (open: fit: the stock clamp's hardware meets the torso wall (0.0 mm), lead / owner call) |
+| detach V-band (KX-V, D29 + W21 disc stack) | detach V-band: preload over life | service: basket / hug × 1.5 | 1.06× | ✅ |
 | pitch hub ↔ pitch tube (C1 tie) | pitch hub ↔ tube | stall (pitch 63 / roll 103 / elbow 63 N·m) | 1.18× | ✅ |
 | roll output boss / rear mount / 61806 / stops (M1) | M1 output boss ↔ 7075 adapter (torque path) | stall | 1.03× | ✅ |
 | yaw flange ↔ yaw tube (C1 tie) | yaw flange ↔ tube | preload (assembly → life) | 1.61× | ✅ |
 | upper bone ↔ yaw flange (bone tie) | bone ↔ yaw flange: torque | rated hold 9.5 / yaw peak 20.9 N·m | 1.31× | ✅ |
 | elbow shaft: 6061 core + bond + 61808 | elbow core + bond (service) | basket × 1.5/hug × 1.5: M 14.3 N·m at the +Y 61808 (floor pick, x 0.50), T 24.1 N·m (max of the rows and the elbow rated hold) | 1.10× | ✅ |
 | wrist-pitch output (flange screws; motor bearing open) | wrist-pitch output flange screws | fault tilting 54 N·m | 1.08× | ✅ (open: wrist-pitch output support (DM-J4310 bearing)) |
-| wrist-roll spindle (bearings, spindle, cap) | wrist-roll spindle bearings | basket hook 335 N + 73 N axial / fault 3352 N | 1.10× | ✅ |
+| wrist-roll spindle (bearings, spindle, cap) | wrist-roll spindle bearings | basket hook 334 N + 73 N axial / fault 3352 N | 1.10× | ✅ |
 
-Open in the chain: the DM-J4310's output bearing has no published rating (seller question, the row lists what it must carry); the clamp's fit (below) needs a lead / owner call before it goes into roll.module().
+Open in the chain: the DM-J4310's output bearing has no published rating (seller question, the row lists what it must carry). The clamp's fit (below) is settled by params.DETACH_FIT (W22a).
 
 ## Load chain: upper bone ↔ yaw flange (drawn 2026-11-28)
 
@@ -146,14 +146,14 @@ Open in the chain: the DM-J4310's output bearing has no published rating (seller
 | Check | Case | Result | Margin | |
 |---|---|---|---|---|
 | bone ↔ yaw flange: torque | rated hold 9.5 / yaw peak 20.9 N·m | sleeve-end friction 6 × 1.14 kN (life) × μ 0.15 (steel on 7075, ESTIMATE) × r 26.5 = 27.3 N·m vs 1.5 × the service torsion 9.5 N·m (the yaw's rated hold; the twin's service rows 2.4) and the yaw's 20.9 N·m peak (a stop hit or stall: the joint backdrives beyond it; the twin's rigid-joint fault torsion is 150 N·m); behind it the 6 studs as dowels in shear, 499 N·m (0.15 mm radial lash in the sleeves) | 1.31× | ✅ |
-| bone ↔ yaw flange: 7075 floor | worst service / fault stud force | the 3.6 mm recess floor carries the most-loaded stud's share of the joint load (the preload closes in the stud ↔ sleeve loop), 0.43 / 1.26 kN (service / fault), 15.5 mm in to the yaw tie's taps (a 19.6 mm strip, both ends guided: M = F·L/2): 78 / 231 MPa vs 7075-T6 R_p 460 (service ≤ R_p / 1.5); the stud ends stand 0.2 mm under the floor (bearing B's outer race is 0.5 mm above it) | 2.00× | ✅ |
+| bone ↔ yaw flange: 7075 floor | worst service / fault stud force | the 3.6 mm recess floor carries the most-loaded stud's share of the joint load (the preload closes in the stud ↔ sleeve loop), 0.43 / 1.26 kN (service / fault), 15.5 mm in to the yaw tie's taps (a 19.6 mm strip, both ends guided: M = F·L/2): 78 / 231 MPa vs 7075-T6 R_p 460 (service ≤ R_p / 1.5); the stud ends stand 0.2 mm under the floor (bearing B's outer race is 0.5 mm above it) | 1.99× | ✅ |
 
 | Case | Pull-off (N) | Bending (N·m) | Torsion, twin (N·m) | Pose |
 |---|---|---|---|---|
-| basket × 1.5 | 102 | 32.5 | 2.4 | floor pick, x 0.50 |
-| hug × 1.5 | 103 | 24.1 | 0.0 | yaw -45°, elbow -90° |
-| bump 140 N | 164 | 95.6 | 61.0 | abducted 90°, -Z |
-| stall (pitch 63 / roll 103 / elbow 63 N·m) | 168 | 98.1 | 149.6 | elbow stall, forward |
+| basket × 1.5 | 103 | 32.5 | 2.4 | floor pick, x 0.50 |
+| hug × 1.5 | 104 | 24.1 | 0.0 | yaw 45°, elbow 90° |
+| bump 140 N | 165 | 95.8 | 61.0 | abducted 90°, -Z |
+| stall (pitch 63 / roll 103 / elbow 63 N·m) | 168 | 98.2 | 149.6 | elbow stall, forward |
 
 ## Load chain: arm detach V-band (KX-V, D29 wing-nut 3" clamp; drawn 2026-11-28)
 
@@ -161,23 +161,44 @@ Model (vband()): rigid printed flanges on an elastic contact face, the band's lo
 
 | Check | Case | Before (as D29) | After (W21) | Margin | |
 |---|---|---|---|---|---|
-| detach V-band: preload over life | service: basket / hug × 1.5 | D29 wing nut by hand: 1.0–5.8 kN fresh (bom.detach_recheck) → **0.00–0.00 kN** after embedding + creep (the band is 1.0 µm/kN axially, the two printed flanges 1.6, 3 printed interfaces × 10 µm) vs **2.12 kN** for no face gap under the worst service row (26.7 N·m; full face r 15–45.5: lever 12.6 mm) ❌. The D29 row's 832 N used the face as a ring at r 40 (P·r: 3.2× the face's real lever) and kx_check's 22.2 N·m (the static socket moment × 1.5), under this file's hug row; fresh at a light hand it gaps at 13 N·m | 8 × DIN 2093 B 16 × 8.2 × 0.6 in series under a one-wing lever nut, a steel stop sleeve inside the stack at 0.75 h0: tighten until it stops → T-bolt 410 N (F(s) of the stack, not the hand), 0.65 N·m on the lever (≤ 1.3); P 2.2–3.8 kN (μ 0.30–0.15); the stack's 2.7 mm of stroke makes the band 63 µm/kN axially → life **1.39 kN** vs **1.30 kN** (faces on the outer land r 41–45.5: lever 20.6 mm) | 1.07× | ✅ |
+| detach V-band: preload over life | service: basket / hug × 1.5 | D29 wing nut by hand: 1.0–5.8 kN fresh (bom.detach_recheck) → **0.00–0.00 kN** after embedding + creep (the band is 1.0 µm/kN axially, the two printed flanges 1.6, 3 printed interfaces × 10 µm) vs **2.14 kN** for no face gap under the worst service row (27.0 N·m; full face r 15–45.5: lever 12.6 mm) ❌. The D29 row's 832 N used the face as a ring at r 40 (P·r: 3.2× the face's real lever) and kx_check's 22.3 N·m (the static socket moment × 1.5), under this file's hug row; fresh at a light hand it gaps at 13 N·m | 8 × DIN 2093 B 16 × 8.2 × 0.6 in series under a one-wing lever nut, a steel stop sleeve inside the stack at 0.75 h0: tighten until it stops → T-bolt 410 N (F(s) of the stack, not the hand), 0.65 N·m on the lever (≤ 1.3); P 2.2–3.8 kN (μ 0.30–0.15); the stack's 2.7 mm of stroke makes the band 63 µm/kN axially → life **1.39 kN** vs **1.31 kN** (faces on the outer land r 41–45.5: lever 20.6 mm) | 1.06× | ✅ |
 | detach V-band: printed flanges (service) | fresh preload, high end | — | flank 2.0 MPa (P 3.8 kN on a 6.9 mm slant over r 43), land 3.1 MPa (≤ 12); FEA: fea.md *KX-V ferrule* | 3.88× | ✅ |
-| detach V-band: fault (bump / stall) | M 183 N·m, pull-off 343 N | — | the face opens; tipping about the land's far edge needs P = M / R_o + N = 4.4 kN from the band (stack solid on its sleeve): band yield / T-bolt / hinge limit T 3.5 kN → 19.0 kN at μ 0.30; flank 5 MPa on the tension half (≤ 40); the band grows 9 µm radially (4.8 mm of lip overlap): it does not ride off | 4.35× | ✅ |
-| detach V-band: pitch torque | rated hold 39.6 / pitch peak 62.7 N·m | — | 3 × Ø6 dowels at r 30 in bearing on the printed holes (≈ 8 mm a side, ESTIMATE): 9.2 / 14.5 MPa (≤ 12 / 40); land friction at the life preload 15 N·m helps | 1.31× | ✅ |
+| detach V-band: fault (bump / stall) | M 184 N·m, pull-off 343 N | — | the face opens; tipping about the land's far edge needs P = M / R_o + N = 4.4 kN from the band (stack solid on its sleeve): band yield / T-bolt / hinge limit T 3.5 kN → 19.0 kN at μ 0.30; flank 5 MPa on the tension half (≤ 40); the band grows 9 µm radially (4.8 mm of lip overlap): it does not ride off | 4.35× | ✅ |
+| detach V-band: pitch torque | rated hold 40.2 / pitch peak 62.7 N·m | — | 3 × Ø6 dowels at r 30 in bearing on the printed holes (≈ 8 mm a side, ESTIMATE): 9.3 / 14.5 MPa (≤ 12 / 40); land friction at the life preload 15 N·m helps | 1.29× | ✅ |
 
 | Case | Pull-off (N) | Bending (N·m) | Pitch torque, twin (N·m) | Pose |
 |---|---|---|---|---|
-| basket × 1.5 | 0 | 13.7 | 39.6 | floor pick, x 0.50 |
-| hug × 1.5 | 0 | 26.7 | 24.1 | yaw -45°, elbow -90° |
-| bump 140 N | 140 | 126.1 | 113.0 | abducted 90°, -Z |
-| stall (pitch 63 / roll 103 / elbow 63 N·m) | 343 | 183.5 | 115.8 | roll stall, elbow 90° |
+| basket × 1.5 | 0 | 13.8 | 40.2 | floor pick, x 0.50 |
+| hug × 1.5 | 0 | 27.0 | 24.1 | yaw -45°, elbow -90° |
+| bump 140 N | 140 | 126.5 | 113.2 | abducted 90°, -Z |
+| stall (pitch 63 / roll 103 / elbow 63 N·m) | 343 | 183.5 | 116.0 | roll stall, elbow 90° |
 
 **Fit of the drawn clamp** (roll.detach_clamp: band, hinge, T-bolt at r 57.5, disc stack, lever nut; clock 15°, the front, where the roll side is clear):
-- the roll link's ferrule boss and frame filled the band's lips (102 mm³): relieved r ≥ 39.6 to y 9.9 (roll_link_inline) → 1.1 mm; the hardware 3.5 mm; the pitch hub 0.07 mm (its own ferrule), the static pitch spring ring 1.17 mm (moving pair over pitch: target 2.0) ⚠️
-- the roll output at full adduction: 1.3 mm (yaw_block at roll -15°; 2-D section 1.48 mm, 0.02 at the −16.5° stop; the bare ferrule had 2.39 / 0.97). ROLL_Y + 1 mm gives 2.36 mm ⚠️
-- **the torso shell** (the clamp turns with pitch, −200 … 60°): the band clears its port by 2.8 mm, but the stock clamp's hinge, ears, T-bolt and nut stand ± 7 mm about the detach plane at r 47–64 and the torso's side wall is ≈ 5 mm inboard of it: **0.0 mm** ❌ (hardware moved 4 / 5 / 6 mm outboard: 1.0 / 2.0 / 3.0 mm). Options (lead / owner): the detach plane 5–6 mm outboard (the pitch hub's ferrule spigot, shoulder.py; stow + 10–12 mm), a 6 mm recess round the pitch axis in the torso wall (covers / upper), or a clamp whose hardware is all on the arm side (custom band ears; not a stock part).
-- So the clamp is drawn and checked but not in roll.module() yet: adding it moves R15 (1 pair under target), the pinch rows near the ferrule and the torso check; that waits for the call above.
+- the roll link's ferrule boss and frame filled the band's lips (102 mm³): relieved r ≥ 39.6 to y 9.9 (roll_link_inline) → 1.1 mm; the hardware 3.5 mm; the pitch hub 0.07 mm (its own ferrule: the band clamps it, a mate). The static pitch spring ring's port shroud 2.17 mm (moving pair over pitch; W21a 1.17: shroud end face y1 10 → 9, shoulder.PORT_SHROUD) ✅
+- the roll output at full adduction: 2.30 mm (yaw_block at roll -15°; 2-D section 2.36 mm) at ROLL_Y 70 (W22a: 69 → 70 mm; at 69 the 2-D section was 1.48, W21a's 1.3 mm 3-D) ✅; at the −16.5° hard stop (over-travel past the −15° limit) 0.82 mm 3-D / 0.98 2-D (the bare ferrule had 0.97).
+- **the torso shell** (the clamp turns with pitch, −200 … 60° in 10° steps): W21a found the stock clamp's hinge, ears, T-bolt and stack (± 8 mm about the detach plane at r 47–66) and its one-wing lever nut (± 6 mm, parked radially out to r 98) 0.0 mm into the side wall (W22a: the lever folds flat over the stack, hardware r ≤ 73; the shoulder plate upper.DETACH_PLATE carries the flat face over the torso's front corner), whose outer face stood 5 mm inboard of the plane. **`PIP_DETACH_FIT=recess`** (plane |y| 200, wall face |y| 189 where the clamp passes): hardware **3.00 mm** (worst at pitch 60°), band 7.51 mm ✅.
+
+| `PIP_DETACH_FIT` | What moves | Hardware ↔ torso (mm) | Band ↔ torso | Band ↔ port shroud | Clamp ↔ roll output (3-D / 2-D, −15°) | Gate (≥ 2 mm) |
+|---|---|---|---|---|---|---|
+| outboard | detach plane 6 mm out (shoulder.Y_FER, params shoulder_y + 6 mm): pitch hub spigot + 6 mm, stow and the twin follow | 3.00 | 7.51 | 2.17 | 2.30 / 2.36 | ✅ |
+| recess (default) | torso side wall dished 6 mm round the pitch axis out to r 100 (upper.DETACH_RECESS): the torso shell only | 3.00 | 7.51 | 2.17 | 2.30 / 2.36 | ✅ |
+
+Both pass the clamp's own gate. The rest of the comparison (W22a runs, each option on the whole tree; recorded in joints.W22A_COMPARE, not re-run by this script):
+
+| Check | recess (default) | outboard |
+|---|---|---|
+| what changes | the torso half-shells only: a 6 mm dish r ≤ 80 + the shoulder plate (upper.DETACH_RECESS / DETACH_PLATE) | shoulder.Y_FER + 6 (pitch hub spigot, C1 studs 78.8 → 84.8), params shoulder_y + 6 mm (twin, stow, reach), stow.SH_Y0 (not edited), the shoulder plate |
+| R5 stow W(45°) (≤ 570 mm; W21b 553) | 554 (ROLL_Y + 1) | 558 |
+| R17 pinch: rigid fails / exposed (W21b 4 / 0) | 5 / 0: the 4 W21b roll rows + elbow cover_forearm_r × e_seat_cap_p 18.1–19.1 (1.0 mm variation on the 1.0 SHEAR_TOL; W21b read the pair 19.4–20.4 shear, and at ROLL_Y 69 it reads 15.4–16.0 shear: the 20 mm cell grid moves with the arm) | 5 / 0: the 4 roll rows + elbow cf_fore × e_seat_cap_p 15.5–16.5 (the same grid effect) |
+| R17 people near: fails (soft-guarded) | 3 (2: the two hood rows) + the elbow row | 3 (1: cover_yaw × roll_link 2.8–9.6 is no longer closed by the skirt) + the elbow row |
+| R15 spacing (under target / hard) | 10 / 0 (as W21b) | 10 / 0 |
+| R15 swept (under target) | 0 | 0 |
+| integration clashes | 0 | 0 |
+| R14 tool access (W21b: pitch 12/16, elbow 8/12, yaw 6/10, lift 0/4) / swap | unchanged; + the bone-tie nuts 6/6 (spanner) / all | unchanged; + the bone-tie nuts 6/6 / all |
+| R16 dexterity (≥ 30 / 63 / 62 / 54 %) | 35 / 78 / 76 / 66 (W21b 35 / 78 / 78 / 71: the ferrule hull now carries the clamp) | not re-run (the bench arm has no shoulder_y) |
+| mass | torso + 29 g | pitch module + 12.5 g per arm, torso + 32 g |
+
+**Default `recess`:** both fits clear the clamp by 3.0 mm, but `outboard` moves the arm 6 mm out (stow 558 vs 554 mm, a longer pitch hub spigot in the C1 tie, the twin and stow.py's SH_Y0 must follow) and loses one soft-guarded hood row with people near; `recess` changes the torso half-shells only. Both need the shoulder plate: with the clamp in the module its hardware turned over the torso's rounded front corner (a closing gap, the pinch pitch row 4–9 mm), so the corner carries the recess floor's flat face on out to r 80.
 
 ## Load chain: elbow shaft core (6061 Ø30 × 1.5, cut 158 mm since W18a) and its bond
 
@@ -190,9 +211,9 @@ The forearm's wrench enters the shaft at its clamp (y 77.5 … 101.5) and crosse
 
 | Case | 61808 −Y / +Y (N) | Bending at +Y 61808 (N·m) | Torsion, twin (N·m) | Pose |
 |---|---|---|---|---|
-| basket × 1.5 | 137 / 139 | 14.3 | 22.2 | floor pick, x 0.50 |
-| hug × 1.5 | 42 / 45 | 4.4 | 24.1 | yaw -45°, elbow -90° |
-| bump 140 N | 610 / 610 | 63.7 | 63.7 | abducted 90°, -Z |
+| basket × 1.5 | 137 / 139 | 14.3 | 22.0 | floor pick, x 0.50 |
+| hug × 1.5 | 43 / 45 | 4.4 | 24.1 | yaw 45°, elbow 90° |
+| bump 140 N | 610 / 610 | 63.8 | 63.8 | abducted 90°, -Z |
 | stall (pitch 63 / roll 103 / elbow 63 N·m) | 1431 / 1431 | 149.6 | 65.4 | roll stall, elbow 90° |
 
 ## Load chain: wrist under the basket hook load
@@ -203,13 +224,13 @@ The basket's 4.54 kg × 1.5 hangs on the D21 finger hook, 13 mm off the hand axi
 |---|---|---|---|---|---|
 | wrist-pitch output support (DM-J4310 bearing) | service 7.6 / fault 53.5 N·m tilting | — | the hand hangs on the motor's own output bearing ≈ 5 mm inside its face (ESTIMATE): it needs 73 N radial + 25 N axial + **7.6 N·m** tilting in service (basket hook, floor pick, x 0.45), 148 N + 343 N + **54 N·m** at a fault (wrist torsion capped at the 7 N·m peak: it backdrives). No rating is published (actuators.yaml); **open: seller question** (output bearing type, C0, tilting M0), as the GIM8108's | — | open |
 | wrist-pitch output flange screws | fault tilting 54 N·m | — | 6 × M3 12.9 on PCD 24 into the motor output at ≈ 1.0 kN: + 1.49 kN at the fault tilt → 2.49 kN vs proof 4.88; strip in ≈ 4 mm of the output's thread (wrought-Al τ, ESTIMATE) 4.0 kN (1.6×). The printed ASA flange between them: fea.md *Wrist output flange* | 1.08× | ✅ |
-| wrist-roll spindle bearings | basket hook 335 N + 73 N axial / fault 3352 N | 2 × SKF 61804 (20 × 32 × 7): s0 6.9 service / **0.69** fault ❌ (the pair is 7 mm apart, so a hand load becomes a big radial couple) | 2 × 6804 full complement (full-complement 6804 (20 × 32 × 7, no cage; bike-pivot grade, e.g. Enduro MAX): C0 ≈ 1.6 × the caged 61804's 2.32 kN, ESTIMATE until a datasheet is in hand): s0 11.0 service / 1.10 fault (≥ 1.5 / 1.0); the printed skirt seat 15.0 MPa at the fault (≤ 40; FEA: fea.md *Wrist-roll skirt*) | 1.10× | ✅ |
+| wrist-roll spindle bearings | basket hook 334 N + 73 N axial / fault 3352 N | 2 × SKF 61804 (20 × 32 × 7): s0 6.9 service / **0.69** fault ❌ (the pair is 7 mm apart, so a hand load becomes a big radial couple) | 2 × 6804 full complement (full-complement 6804 (20 × 32 × 7, no cage; bike-pivot grade, e.g. Enduro MAX): C0 ≈ 1.6 × the caged 61804's 2.32 kN, ESTIMATE until a datasheet is in hand): s0 11.1 service / 1.10 fault (≥ 1.5 / 1.0); the printed skirt seat 15.0 MPa at the fault (≤ 40; FEA: fea.md *Wrist-roll skirt*) | 1.10× | ✅ |
 | wrist-roll spindle + cap | fault couple 23.5 N·m; hanging 73 N | printed PETG spindle (D16): 31 MPa at the fault couple vs 24 MPa ❌ | spindle turned 6061-T6 (Ø20, Ø8 wire bore; the gripper's 4 × M3 tapped in metal): 3.1 / 31 MPa (≤ 96 / 240); the hanging load goes lower outer race → cap → 3 × M2.5 inserts, now in lugs at r 21.5 (they cut the r 16 bearing seat at r 17.4): 24 N each in pull-out (C12-class, ≥ 0.4 kN ESTIMATE) | 7.83× | ✅ |
 
 | Case | Wrist pitch: radial / axial (N), tilting (N·m) | Wrist roll: bearings (N), axial (N) | Pose |
 |---|---|---|---|
-| basket × 1.5 | 73 / 25, 7.6 | 313 / 335, 73 | floor pick, x 0.45 / floor pick, x 0.45 |
-| hug × 1.5 | 7 / 0, 0.3 | 18 / 11, 0 | yaw 45°, elbow 90° / yaw -45°, elbow -90° |
+| basket × 1.5 | 73 / 25, 7.6 | 313 / 334, 73 | floor pick, x 0.45 / floor pick, x 0.45 |
+| hug × 1.5 | 7 / 0, 0.3 | 18 / 12, 0 | yaw -45°, elbow -90° / yaw 45°, elbow 90° |
 | bump 140 N | 144 / 140, 22.2 | 1240 / 1376, 144 | abducted 90°, -Z / elbow 90°, +Z |
 | stall (pitch 63 / roll 103 / elbow 63 N·m) | 148 / 343, 53.5 | 3009 / 3352, 67 | roll stall, elbow 90° / roll stall, elbow 90° |
 

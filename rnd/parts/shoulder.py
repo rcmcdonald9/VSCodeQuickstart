@@ -46,7 +46,9 @@ W_IN = Y_F - (_V3["jA"][1] + _V3["jA"][0]) / 2 - 0.5               # 6 mm wall, 
 W_OUT = Y_F - (_V3["jB"][1] + _V3["jB"][0]) / 2 + 0.5              # 6 mm wall, bearing B flush on the pulley side (−20.3 … −14.3)
 Y_BELT = Y_F - _V3["belt_c"]                                       # belt plane
 Y_DISC = -3.0              # pitch hub shoulder plane (the loop-39 balancer disc; the balancer moved inboard 2026-11-27)
-Y_FER = 2.0                # ferrule spigot start; the detach plane (flat face) is at Y_FER + 18 = 20
+from ..params import DETACH_FITS as _DF, DETACH_FIT as _DFIT
+DETACH_DY = _DF[_DFIT]["plane_dy"] * 1000   # W22a PIP_DETACH_FIT=outboard: the pitch hub's spigot 6 mm longer, the detach plane 6 mm further out
+Y_FER = 2.0 + DETACH_DY    # ferrule spigot start; the detach plane (flat face) is at Y_FER + 18 = 20 (outboard: 26)
 FERRULE = dict(od=91.0, t=8.0, taper_deg=20.0, dowel_r=30.0)
 # D19 (2026-11-27): the 60T is printed in one piece with the pitch tube again. The tube's outboard end (double-D) carries
 # the separate pitch hub (balancer disc + lever + pin B + female ferrule), and
@@ -326,7 +328,10 @@ def crank() -> Part:
 # head (r 66.8), outer-wall M4 (r ≥ 136) and ear driver holes (r ≥ 103) are outside r 45.1. The pitch hub goes in
 # through its bore before the arm (ferrule rim r 45.5 outboard of y 17). Pre-existing, not changed: the ring's own r 46.5
 # reaches 0.4 mm into the shell's front corner just inboard of the port (0.5 mm³).
-PORT_SHROUD = dict(r_in=43.1, r_out=45.1, face_r_in=34.0, t=2.0, y1=10.0)   # module frame (world y − 180 on the left arm)
+# W22a (2026-11-28): the drawn V-band's inboard lip (detach plane − 8.83 at r ≥ 41.7) turns with pitch 1.17 mm off the shroud's
+# end face (R15 moving: target 2): y1 10 → 9 gives 2.17, the face now 3 mm short of the taper. With PIP_DETACH_FIT=outboard
+# the shroud follows the ferrule out (y1 + DETACH_DY), so the port stays closed the same way.
+PORT_SHROUD = dict(r_in=43.1, r_out=45.1, face_r_in=34.0, t=2.0, y1=9.0 + DETACH_DY)   # module frame (world y − 180 on the left arm)
 
 
 def spring_ring() -> Part:

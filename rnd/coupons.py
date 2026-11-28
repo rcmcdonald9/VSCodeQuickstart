@@ -12,6 +12,8 @@ Fable review #2 (2026-11-28, M4): Step-1 exit criterion 6 had no coupons behind 
 - C15–C21 (2026-11-28, Fable #2 major 5): the joints.md coupons, defined (joint_coupons()), pass numbers read from the
   load-chain rows in docs/rnd/joints.json (rnd/joints.py writes them): the creep coefficient, the sleeved ties' moment to
   gap, the tapped 7075 threads, the front-stop dog, the output dowels, the elbow core bond and the V-band clamp. A Step-2 gate.
+- C22 (W22a, queued by W21b): the D31 wedge skirt's integral TPU push-in pins (covers.SKIRT_PIN) in a 2.2 mm PETG plate:
+  push-in, pull-out and refits against the numbers skirt_attachment() assumes (docs/rnd/skirt_attach.json).
 """
 from __future__ import annotations
 
@@ -250,6 +252,9 @@ def parts():
         "C20_bond_sleeve": (bond_sleeve(), "PETG", "The elbow shaft's Ø40 tube over the 16 mm bond + a 36 AF hex collar; axis vertical (as the shaft)"),
         "C21_ferrule_male": (Rot(90, 0, 0) * __import__("rnd.parts.roll", fromlist=["x"]).detach_ferrule_male(), "PETG", "Arm-side KX-V ferrule with the 0.2 mm land relief; face down"),
         "C21_ferrule_female": (__import__("rnd.parts.shoulder", fromlist=["x"]).ferrule(male=False), "PETG", "Pitch-side KX-V ferrule (as the pitch hub's); face down"),
+        "C22_skirt_pin_strip": (skirt_pin_strip(), "TPU 95A", f"{C22['n']} push-in pins on a {C22['sheet']} mm TPU strip (the skirt's sheet), pins straight up, as the skirt prints"),
+        "C22_skirt_pin_plate": (skirt_pin_plate(), "PETG", f"{C22['plate_t']} mm plate (the hood wall), {C22['n']} × Ø{C22['hole']} holes; flat, holes vertical: "
+                                "print a second one on its edge (holes horizontal, as most of the hood's) and ream both to Ø3.2"),
     }
 
 
@@ -275,6 +280,73 @@ RETIRED = [
 ]
 # joints.md "coupons to add" (Fable #2 M4) are defined since 2026-11-28 as C15–C21 (joint_coupons()); nothing is queued
 QUEUED = []
+
+
+def _skirt_pin():
+    from .parts import covers
+    return covers.SKIRT_PIN, covers.WEDGE_SKIRT, covers.WALL
+
+
+def _c22():
+    k, w, wall = _skirt_pin()
+    return dict(n=6, pitch=k["row_pitch"], sheet=w["sheet"], plate_t=wall, hole=k["hole"], strip_w=14.0, tab=12.0, edge=8.0,
+                push_n=k["push_n"], hold_n=k["hold_n"], refits=5)
+
+
+C22 = _c22()
+
+
+def skirt_pin_strip():
+    """C22 (W21b queue): a strip of the skirt's TPU sheet with C22 n of its push-in pins (covers.skirt_pin(), the same stem and
+    barbed head) at the hood's row pitch, and a pull tab at each end."""
+    from .parts import covers
+    c = C22
+    L = (c["n"] - 1) * c["pitch"] + 2 * c["edge"] + 2 * c["tab"]
+    s = Pos(0, 0, -c["sheet"]) * Box(L, c["strip_w"], c["sheet"], align=MIN)
+    for i in range(c["n"]):
+        s += Pos((i - (c["n"] - 1) / 2) * c["pitch"], 0, 0) * covers.skirt_pin()
+    for sx in (-1, 1):                                                       # pull tabs: Ø5 holes for a hook
+        s -= Pos(sx * (L / 2 - c["tab"] / 2), 0, -c["sheet"] - 0.5) * Cylinder(2.5, c["sheet"] + 1.0, align=MIN)
+    return s
+
+
+def skirt_pin_plate():
+    """C22: the hood wall as a flat PETG plate (covers.WALL thick) with the n Ø3.2 holes at the row pitch, and two Ø5 holes
+    to bolt it to the stand."""
+    c = C22
+    L = (c["n"] - 1) * c["pitch"] + 2 * c["edge"] + 2 * 12.0
+    p = Box(L, 24.0, c["plate_t"], align=MIN)
+    for i in range(c["n"]):
+        p -= Pos((i - (c["n"] - 1) / 2) * c["pitch"], 0, -0.5) * Cylinder(c["hole"] / 2, c["plate_t"] + 1.0, align=MIN)
+    for sx in (-1, 1):
+        p -= Pos(sx * (L / 2 - 6.0), 0, -0.5) * Cylinder(2.6, c["plate_t"] + 1.0, align=MIN)
+    return p
+
+
+def skirt_pin_coupon():
+    """C22 definition, pass numbers from covers.SKIRT_PIN and the W21b load cases (docs/rnd/skirt_attach.json)."""
+    c = C22
+    try:
+        sa = json.loads((DOCS / "rnd" / "skirt_attach.json").read_text())
+        worst = sa.get("worst", 11.3)
+    except (OSError, ValueError):
+        worst = 11.3
+    return dict(id="C22", name="D31 wedge-skirt push-in pins (TPU 95A) in the PETG hood wall (W21b)", when="with the first TPU print (Step 2), before the skirts are printed",
+                proves=f"that the skirt's {len(__import__('rnd.parts.covers', fromlist=['x']).SKIRT_PINS)} integral pins go in by hand and stay in: W21b's worst pin load is "
+                       f"{worst:.1f} N against a {c['hold_n']:.0f} N retention it assumed (ESTIMATE), and the skirt is meant to be peeled off and refitted from outside "
+                       "with the arm assembled",
+                passes=[f"push-in: each pin seats through its Ø{c['hole']} hole with **≤ {c['push_n']:.0f} N** (blunt 3 mm tool on a luggage scale; the head audibly / "
+                        "visibly snaps behind the wall)",
+                        f"pull-out: each pin holds **≥ {c['hold_n']:.0f} N** (hook on the tab, the strip peeled pin by pin, the plate on the stand; record the peak), "
+                        f"so the worst pin load {worst:.1f} N keeps ≥ {c['hold_n'] / worst:.2f}×",
+                        f"refits: the same strip **{c['refits']} times** in and out of the same holes: every pin still ≥ {c['hold_n']:.0f} N on the {c['refits']}th pull, "
+                        "no torn stem, no head lost; the holes stay ≤ Ø3.4 (pin gauge)",
+                        "both plate orientations (holes printed vertical and horizontal, reamed Ø3.2): record which is worse; the hood has both"],
+                method=f"Print `C22_skirt_pin_strip` in the skirt's TPU 95A ({c['sheet']} mm sheet, pins up) and `C22_skirt_pin_plate` twice in the hood's PETG "
+                       f"({c['plate_t']} mm; one flat, one on its edge), ream the holes Ø3.2. Push each pin home with a blunt 3 mm rod on the luggage scale, "
+                       "then pull from the tab at 90° to the plate, one pin at a time; repeat 5 times. 20 °C, then once after 24 h at 50 °C (the hood next to the yaw can).",
+                updates="covers.SKIRT_PIN (hole, head, head_h; hold_n / push_n are the ESTIMATEs this replaces); skirt_attachment() sf")
+
 C15_TUBE = dict(r=(11.0, 20.0), L=69.6)      # the pitch tube's clamped wall (shoulder.HUB_TIE tube_r_in … 20, the C1 stack length)
 C20_BOND = dict(od=40.0, bore=30.2, L=16.0, collar=24.0)   # the elbow shaft's printed tube, bonded over the 40T's 16 mm
 
@@ -399,7 +471,7 @@ def joint_coupons():
                       "and the stop sleeve. Calibrate the stack height against load on the 5:1 lever first. Bolt the female to the stand through its spigot, "
                       "a 1 m lever on the male: the luggage scale gives the moment (1 kg = 9.8 N·m).",
                updates="roll.DETACH (stack, land, band ESTIMATEs); joints.py vband; bom D29 line")
-    return [c15, c16, c17, c18, c19, c20, c21]
+    return [c15, c16, c17, c18, c19, c20, c21, skirt_pin_coupon()]
 
 
 def main():
@@ -430,7 +502,7 @@ def main():
         L += [f"- {p}" for p in c["passes"]]
         L += ["", f"**Print and test:** {c['method']}", "", f"**Updates:** {c['updates']}.", "",
               "| Result | |", "|---|---|", "| measured | |", "| pass / fail | |", ""]
-    L += ["## Load-chain coupons (C15–C21; Fable #2 majors 4–5, a Step-2 gate)", "",
+    L += ["## Load-chain coupons (C15–C21; Fable #2 majors 4–5, a Step-2 gate) and C22 (the D31 skirt pins, W21b)", "",
           "Pass numbers from the load-chain rows of [rnd/joints.md](rnd/joints.md) (`rnd/coupons.py joint_coupons()`).", ""]
     for c in JC:
         L += [f"### {c['id']}: {c['name']} — {c['when']}", "", f"**Proves:** {c['proves']}.", "", "**Pass:**", ""]

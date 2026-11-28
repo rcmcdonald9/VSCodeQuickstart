@@ -61,9 +61,11 @@ ROLL_DRIVES = {
     # roll actuator mass.
     # Seller drawing (2026-11-27): Ø96 × 57 with the driver, 8 × M4 PCD 84, Ø30 output boss → ROLL_Y 70 → 69, yaw_drop 99.3;
     # roll body + 61 g 7075 output adapter + steel clamp ring + cup ring; neck 14.1 mm longer than the belt arm's (+ 10 g).
+    # W22a (2026-11-28): ROLL_Y 69 → 70: the drawn V-band clamp (roll.detach_clamp, in the module since W22a) stands 2 mm outside
+    # the ferrule's rim, and the yaw block at roll −15° came within 1.3 mm of it; + 1 mm gives ≈ 2.4 (R15 moving ≥ 2, rnd.swept).
     # Neon review (2026-11-27, findings 3/6): 7075 rear plate + steel sleeves + 2 stop bushes (+50 g), motor stack 3 mm to +X
     # (rear arm half-width 26 → 28.2, yaw block +X end wall + 3 mm), yaw tie crush sleeves: roll.masses 0.35 → 0.41, yaw 0.67 → 0.69.
-    "inline": dict(roll_offset_y=0.069, yaw_drop=0.0993, shoulder_roll=("GIM8108-36", 1.0), roll_stage_mass=0.45, yaw_stage_mass=0.74, bone_upper_dm=0.010),   # Astra #3 m7 (2026-11-28): yaw D26 stub → C45+QT integral pinion shaft, roll.masses yaw 0.665 → 0.718 (+0.05)   # D26: yaw Oldham out, stub + 6001 in (roll.masses −18 g)   # + metal yaw Oldham hub (+17 g, Neon #2 F2)   # D24 v2: yaw D50 Oldham, roll.masses yaw 0.552 → 0.579; + C1 6061 flange → 0.65. R2b (2026-11-27): roll link side block + 53 g (roll.masses 0.297 → 0.350), yaw block +X end wall + 26 g (0.641 → 0.667)
+    "inline": dict(roll_offset_y=0.070, yaw_drop=0.0993, shoulder_roll=("GIM8108-36", 1.0), roll_stage_mass=0.45, yaw_stage_mass=0.74, bone_upper_dm=0.010),   # Astra #3 m7 (2026-11-28): yaw D26 stub → C45+QT integral pinion shaft, roll.masses yaw 0.665 → 0.718 (+0.05)   # D26: yaw Oldham out, stub + 6001 in (roll.masses −18 g)   # + metal yaw Oldham hub (+17 g, Neon #2 F2)   # D24 v2: yaw D50 Oldham, roll.masses yaw 0.552 → 0.579; + C1 6061 flange → 0.65. R2b (2026-11-27): roll link side block + 53 g (roll.masses 0.297 → 0.350), yaw block +X end wall + 26 g (0.641 → 0.667)
 }
 assert ROLL_DRIVE in ROLL_DRIVES, f"PIP_ROLL_DRIVE must be one of {list(ROLL_DRIVES)}"
 _RD = ROLL_DRIVES[ROLL_DRIVE]
@@ -140,6 +142,28 @@ assert CASTER_RELEASE in CASTER_RELEASES, f"PIP_CASTER_RELEASE must be one of {l
 # rnd/bom.py detach_recheck) = a generic 304 3" single-hinge wing-nut clamp (m1_kit DETACH_CLAMPS).
 DETACH_CLAMP = os.environ.get("PIP_DETACH_CLAMP", "wingnut")
 assert DETACH_CLAMP in ("dixon", "wingnut"), "PIP_DETACH_CLAMP must be dixon | wingnut"
+# W22a: fit of the drawn stock V-band clamp (rnd/parts/roll.py detach_clamp) against the torso side wall. The clamp's
+# hinge, ears, T-bolt, disc stack and lever nut stand ± 8 mm about the detach plane and sweep the whole circle round the
+# pitch axis (W21a: the lever nut parked radially out to r 98; W22a: folded flat over the stack, r ≤ 73); the side wall's outer face was 5 mm inboard of the plane (0.0 mm, W21a).
+# "outboard" = the detach plane 6 mm further out (shoulder.Y_FER + 6, shoulder_y + 6 mm; the torso and the pitch bracket
+# stay where they are); "recess" = the torso side wall dished 6 mm round the pitch axis over the clamp's sweep
+# (upper.DETACH_RECESS). Both carry the flat shoulder plate over the torso's front corner (upper.DETACH_PLATE, R17). rnd/joints.py detach_fit() checks both: docs/rnd/joints.md.
+# pitch_dm: kg per pitch module (the outboard plane's 6 mm longer pitch hub spigot + longer hub-tie studs and sleeves,
+# shoulder.masses 1.099 → 1.111); torso_dm: kg, upper.torso_shell volume 585.9 cm³ → recess 608.8 (the recess walls + the
+# W22a R17 shoulder plates, upper.DETACH_PLATE) / outboard 610.8 (the plates) at 1.27 g/cm³.
+DETACH_FIT = os.environ.get("PIP_DETACH_FIT", "recess")
+DETACH_FITS = {"outboard": dict(plane_dy=0.006, pitch_dm=0.0125, torso_dm=0.032), "recess": dict(plane_dy=0.0, pitch_dm=0.0, torso_dm=0.029)}
+assert DETACH_FIT in DETACH_FITS, "PIP_DETACH_FIT must be outboard | recess"
+
+
+# W21a load chain (Fable #2 M5), kg per arm, FROM CAD (W22a roll-up): the bone ↔ yaw flange tie (roll.bone_tie_hardware_mass
+# 40.4 g: 6 studs, 6 E355 sleeves, 6 nuts, the C45+QT ring) + its 6 printed bosses (arm.bone_tie_column, 9.3 g) on the upper
+# bone; the wrist roll's turned 6061 spindle over the printed one (+7.4 g), the full-complement 6804 pair over the caged
+# 61804s (+2 g) and the cap's screw lugs (+1.6 g) on the hand; the V-band's disc stack (8 × DIN 2093 B 16 × 8.2 × 0.6,
+# 5.6 g) + stop sleeve (≈ 1.5 g, ESTIMATE) on the clamp, carried with the pitch module (D1 counts the clamp there).
+# Applied in Arm below and in with_arm_motors(), so every motor set carries it. Total 68 g per arm (W21a: "+68 g"); + the W22a
+# R17 neck cup on the upper bone (arm.neck_cup, 7.4 cm³ PETG solid, 9.4 g) = 77 g per arm.
+LOAD_CHAIN_DM = dict(bone_mass_upper=0.050 + 0.009, gripper_mech_mass=0.011, pitch_module_mass=0.007)
 
 
 @dataclass
@@ -147,7 +171,7 @@ class Arm:
     l_upper: float = 0.30          # shoulder pitch axis -> elbow axis (reach sweep: 0.25 -> 0.30)
     l_fore: float = 0.28           # elbow -> wrist pitch axis (reach sweep: 0.23 -> 0.28)
     l_hand: float = 0.156          # wrist pitch -> grasp point (loop 10 hand CAD: wrist roll + KX44 + gripper servo stack; was 0.13; loop 40 D16 wrist-roll spindle: +6 mm)
-    shoulder_y: float = 0.20       # |y| of shoulder pitch axis from robot centre line
+    shoulder_y: float = 0.20 + DETACH_FITS[DETACH_FIT]["plane_dy"]   # |y| of the detach plane (the pitch body origin, robot.build) from the robot centre line; W22a "outboard": + 6 mm (the pitch bracket stays at |y| 180)
     shoulder_x: float = 0.06       # x of shoulder axis relative to spine
     roll_drive: str = ROLL_DRIVE   # "belt" | "inline" (ROLL_DRIVES above; D24)
     roll_guard: str = ROLL_GUARD   # "none" | "latch" (R17 power-off roll latch, rnd/power_off.py O2; inline roll only)
@@ -168,18 +192,18 @@ class Arm:
     })
     spring_k_nm: float = 4.5       # shoulder balancer torque at the horizontal arm, τ = K·sin(pitch). Loop 5 (rnd/spring.py):
                                    # replaces the "85 % everywhere" assumption; K tuned for a 0.5 kg typical payload
-    bone_mass_upper: float = _AM["bone_mass_upper"] + _RD["bone_upper_dm"]  # + roll drive delta (ROLL_DRIVES bone_upper_dm; inline: longer neck); ARM_MOTOR_SETS (D20). GIM6010: D24/D19 (2026-11-27, rnd/parts/arm.py masses): 98 mm housing, no elbow KX74 socket / torque arm, Oldham drive + bolted-can nose/flange/cap, integral 40T = −0.06; + 0.10 for the D13 elbow stage metal (steel shaft, alu pulley, 6801s) the loop-38 roll-up never counted. Loop 40: +98 g housing stiffener (A8, P2 FEA; rnd/parts/arm.py housing_stiffener). FROM CAD (loop 23 roll-up: shell + cap + torque arm 216 g, cassette 52 g, CF neck 10 g, 40T hub 92 g, elbow small hub + KX74 108 g, bearings 90 g, hardware 70 g ESTIMATE = 0.638 kg; +9 g for the 110 mm housing = 0.647), rounded up
+    bone_mass_upper: float = _AM["bone_mass_upper"] + _RD["bone_upper_dm"] + LOAD_CHAIN_DM["bone_mass_upper"]  # W22a: + the W21a bone tie (LOAD_CHAIN_DM); + roll drive delta (ROLL_DRIVES bone_upper_dm; inline: longer neck); ARM_MOTOR_SETS (D20). GIM6010: D24/D19 (2026-11-27, rnd/parts/arm.py masses): 98 mm housing, no elbow KX74 socket / torque arm, Oldham drive + bolted-can nose/flange/cap, integral 40T = −0.06; + 0.10 for the D13 elbow stage metal (steel shaft, alu pulley, 6801s) the loop-38 roll-up never counted. Loop 40: +98 g housing stiffener (A8, P2 FEA; rnd/parts/arm.py housing_stiffener). FROM CAD (loop 23 roll-up: shell + cap + torque arm 216 g, cassette 52 g, CF neck 10 g, 40T hub 92 g, elbow small hub + KX74 108 g, bearings 90 g, hardware 70 g ESTIMATE = 0.638 kg; +9 g for the 110 mm housing = 0.647), rounded up
     bone_mass_fore: float = 0.28   # D24 (2026-11-27): wrist KX56 socket (57 g) → bolted output flange + can flange + forearm rim (+23 g). FROM CAD (loop 9): side link with CF Ø30 tube + wrist KX56 socket + bearings + fasteners
     bone_wall_mm: float = 1.2      # printed shell wall (rnd/bones.py: strength is never binding)
     cf_tubes: bool = True          # carbon-tube neck + forearm (loop 9: bone-bending sag at the hand 4.1 → 1.5 mm)
-    gripper_mech_mass: float = 0.28  # D24 (2026-11-27, hand.masses 0.390 → 0.365): KX56 hub + collar → palm boss extension + 6 × M3. FROM CAD (loop 16 gripper v2: fin-ray TPU fingers, tactile pads, palm ToF; rnd/parts/hand.py)
+    gripper_mech_mass: float = 0.28 + LOAD_CHAIN_DM["gripper_mech_mass"]  # W22a: + the W21a wrist roll (6061 spindle, full-complement 6804s; LOAD_CHAIN_DM). D24 (2026-11-27, hand.masses 0.390 → 0.365): KX56 hub + collar → palm boss extension + 6 × M3. FROM CAD (loop 16 gripper v2: fin-ray TPU fingers, tactile pads, palm ToF; rnd/parts/hand.py)
     wrist_cam_mass: float = 0.05
     payload: float = 1.0           # kg at the grasp point (R2)
     # Elbow motor placement: None = at the elbow; a distance (m from the shoulder pitch axis) = motor sits up the
     # upper arm, just past the yaw joint, and drives the elbow through a long belt (precedent: Berkeley Blue moves
     # motors back along belts). The elbow then carries only a pulley hub + bearings.
     elbow_motor_at: float | None = None
-    pitch_module_mass: float = _AM["pitch_module_mass"]    # ARM_MOTOR_SETS (D20). GIM6010: D24/D19 (2026-11-27, shoulder.masses 0.758 → 0.729): bolted cartridge + Oldham, no KX74 socket / torque fork, integral 60T, bolted pitch hub + outer wall. FROM CAD (loop 7; loop 8 lightening 0.81 → 0.76; loop 10 60T pulley 0.79, rnd/parts/shoulder.py): bracket, pitch shaft + 50T pulley + balancer lever +
+    pitch_module_mass: float = _AM["pitch_module_mass"] + LOAD_CHAIN_DM["pitch_module_mass"] + DETACH_FITS[DETACH_FIT]["pitch_dm"]    # W22a: + the V-band disc stack (LOAD_CHAIN_DM) + the outboard plane's longer hub (DETACH_FITS); ARM_MOTOR_SETS (D20). GIM6010: D24/D19 (2026-11-27, shoulder.masses 0.758 → 0.729): bolted cartridge + Oldham, no KX74 socket / torque fork, integral 60T, bolted pitch hub + outer wall. FROM CAD (loop 7; loop 8 lightening 0.81 → 0.76; loop 10 60T pulley 0.79, rnd/parts/shoulder.py): bracket, pitch shaft + 50T pulley + balancer lever +
                                        # KX-V ferrule, small hub + KX74 socket, bearings, spring/cable/pulley A, V-band clamp. Torso side.
     roll_stage_mass: float = _RD["roll_stage_mass"]      # inline: ROLL_DRIVES. Belt: FROM CAD (loop 40, rnd/parts/roll.py masses(split=True)): ferrule, roll link + spring ring, roll shaft + split 72T + spring hub, D13 stage + KX74 socket, 2×61808. Loop 10: 0.58
     yaw_stage_mass: float = _RD["yaw_stage_mass"] + _AM.get("yaw_stage_dm", 0.0)       # (+ ARM_MOTOR_SETS yaw_stage_dm: inline-yaw sets only) # inline: ROLL_DRIVES. Belt: FROM CAD (loop 40, incl. the A8 box walls): clevis + yaw block, yaw shaft + flange + split 40T + spring ring, D13 stage + KX74 socket, 2×61808. Loop 10: 0.47
@@ -234,7 +258,7 @@ class Upper:
     lift_motor_mass: float = 1.48  # D24 v2 (2026-11-27): D50 Oldham +0.03. Lift v2 (2026-11-27, upper.masses): GIM6010-8 0.39 + printed bracket, cover, bolted can/cap 0.24 + D13 stage metal, belt 2.4 m, idler 0.20 (ESTIMATE) + A15 steel rack m1 10 × 10 × 800 mm 0.63 (FROM CAD volume × 7.85). Was 0.81 (KX cartridge, printed ratchet strip)
     lift_motor: str = "GIM6010-8"
     carriage_mass: float = 0.58    # FROM CAD: printed sleeve + 8×625 bearings + pawl + solenoid
-    torso_struct_mass: float = 0.813 # FROM CAD (upper.masses, lift v2: bottom at lift − 75, edge r 30; was 0.867): rounded two-piece body enclosing the pitch modules + electronics tray
+    torso_struct_mass: float = 0.813 + DETACH_FITS[DETACH_FIT]["torso_dm"] # W22a: + the recess walls (DETACH_FITS); FROM CAD (upper.masses, lift v2: bottom at lift − 75, edge r 30; was 0.867): rounded two-piece body enclosing the pitch modules + electronics tray
     compute_mass: float = 0.45     # Pi 5 + Jetson option + CAN + DC-DC
     head_mass: float = 0.94        # FROM CAD (looks pass) 0.82 + D11 (loop 28): 4.3" screen board ~90 g (ESTIMATE), shell +16 mm ~25 g, larger bezel ~8 g, − eye LEDs
     head_on_mast: bool = True      # owner suggestion (2026-11-25): head fixed on top of the spine; torso + arms ride the lift below it
@@ -286,9 +310,12 @@ def with_arm_motors(d: Design, name: str) -> Design:
     j = dict(d.arm.joints)
     j["shoulder_pitch"], j["elbow"] = v["shoulder_pitch"], v["elbow"]
     keep = {k: v[k] for k in ("elbow_teeth", "elbow_belt_c", "bone_mass_upper", "pitch_module_mass")}
+    # W22a: + the W21a load-chain hardware on every set, summed in the same order as Arm's defaults (bit-equal for the default set)
+    keep["pitch_module_mass"] = v["pitch_module_mass"] + LOAD_CHAIN_DM["pitch_module_mass"] + DETACH_FITS[DETACH_FIT]["pitch_dm"]
     # Astra review #3 major 15 (2026-11-28): keep the roll drive's upper-bone delta (inline roll: +0.010 kg longer neck), as the
     # env-var path does (Arm.bone_mass_upper = _AM + _RD), so PIP_ARM_MOTORS=<set> and with_arm_motors(<set>) give the same arm.
     keep["bone_mass_upper"] += ROLL_DRIVES[d.arm.roll_drive]["bone_upper_dm"]
+    keep["bone_mass_upper"] += LOAD_CHAIN_DM["bone_mass_upper"]
     old = ARM_MOTOR_SETS[d.arm.arm_motors]                                   # inline-yaw sets (inline study): yaw actuator + deltas
     j["upper_yaw"] = v.get("upper_yaw") or (("GIM6010-8", 2.0) if "upper_yaw" in old else d.arm.joints["upper_yaw"])
     keep["yaw_stage_mass"] = d.arm.yaw_stage_mass - old.get("yaw_stage_dm", 0.0) + v.get("yaw_stage_dm", 0.0)
