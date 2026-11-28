@@ -4,6 +4,8 @@ interpreter:
 
     /usr/bin/python3 -m rnd.kicad_pcb            # place + route + fill + DRC + fab (python -m rnd.kicad_board --pcb calls it)
     /usr/bin/python3 -m rnd.kicad_pcb --no-route # placement and copper only (no Freerouting)
+    /usr/bin/python3 -m rnd.kicad_pcb --dsn-only # write out/route/safety_board.dsn and print the Freerouting command
+    /usr/bin/python3 -m rnd.kicad_pcb --ses hardware/safety_board/out/route/safety_board.ses   # import a finished route
 
 Layout (W22b; docs/rnd/safety_board_kicad.md *PCB*):
 - One heatsink row along the top edge (pins at y = 9, tabs to the edge): Q6 (ideal diode), Q9 (base switch), D7 + Q10
@@ -360,7 +362,7 @@ def jar():
     return p
 
 
-def route(board_path, nets_all, passes=30):
+def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
     """DSN with keepouts for the power copper, power pins the zones already join left out, anchors kept; SES back."""
     WORK.mkdir(parents=True, exist_ok=True)
     b = pcbnew.LoadBoard(str(board_path))
@@ -407,9 +409,15 @@ def route(board_path, nets_all, passes=30):
         return m.group(1) + " ".join(pins) + ")"
     t = re.sub(r"(\(pins )([^)]*)\)", fix_pins, t)
     dsn.write_text(t)
+    (WORK / "dropped_pins.txt").write_text("\n".join(sorted(drop)) + "\n")
+    if ses_in:                       # a SES routed earlier from this same DSN (long runs go in the background)
+        return Path(ses_in), len(drop)
     if ses.exists():
         ses.unlink()
-    cmd = ["xvfb-run", "-a", "java", "-jar", str(jar()), "-de", str(dsn), "-do", str(ses), "-mp", str(passes), "-mt", "1"]
+    cmd = ["xvfb-run", "-a", "java", "-jar", str(jar()), "-de", str(dsn), "-do", str(ses), "-mp", str(passes), "-mt", "1", "-oit", "100"]
+    if dsn_only:
+        print("DSN written; route it with:", " ".join(cmd), f"(cwd {WORK}), then /usr/bin/python3 -m rnd.kicad_pcb --ses {ses}")
+        raise SystemExit(0)
     print("freerouting:", " ".join(cmd[3:]))
     log = WORK / "freerouting.log"
     with open(log, "w") as fh:
@@ -455,7 +463,8 @@ def main(argv=None):
     PCB.write_text(t)
     routed = dropped = None
     if "--no-route" not in argv:
-        ses, dropped = route(PCB, list(nets), passes=int(os.environ.get("PIP_FR_PASSES", "30")))
+        ses_in = argv[argv.index("--ses") + 1] if "--ses" in argv else None
+        ses, dropped = route(PCB, list(nets), passes=int(os.environ.get("PIP_FR_PASSES", "30")), ses_in=ses_in, dsn_only="--dsn-only" in argv)
         board = pcbnew.LoadBoard(str(PCB))
         if not pcbnew.ImportSpecctraSES(board, str(ses)):
             raise SystemExit("SES import failed")
