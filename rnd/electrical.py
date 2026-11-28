@@ -100,7 +100,7 @@ INERTIA_MARGIN = 1.15                # distributed-body inertia on top of the po
 # Price ESTIMATE: no 0.56 Ω NH-50 listing seen; IBS NH05050R00FE02 $15.01 (10-wk lead), Future NH05025R00FE02 $42.30
 # (2026-11-27 search snapshots) → $30.
 NH50 = dict(p_rated=50.0, overload=5.0, t_overload=5.0, price=30.0, L=1.0e-6)   # L: non-inductive winding + leads, ESTIMATE
-RH50 = dict(p_rated=50.0, overload=5.0, t_overload=5.0, price=15.0, L=5.0e-6)   # RH: still the pre-charge R3 + dummy load (relay-switched); L ESTIMATE (2–5 µH, not published)
+RH50 = dict(p_rated=50.0, overload=5.0, t_overload=5.0, price=15.0, L=5.0e-6)   # RH: still the pre-charge R5 (netlist v4: 'R3') + dummy load (relay-switched); L ESTIMATE (2–5 µH, not published)
 # Freewheel path (finding 1): a Schottky across each clamp resistor carries the winding + lead current when the MOSFET
 # turns off, so the drain sees V_bus + V_F + L_loop·di/dt instead of L_res·di/dt.
 FREEWHEEL = dict(name="Vishay VS-40CPQ060-N3 (60 V, 2 × 20 A common-cathode Schottky, TO-247AC, both legs in parallel)",
@@ -220,7 +220,7 @@ BASE_SS1 = dict(t_set=2.0, tol=0.10, name="Omron G9SA-321-T075 AC/DC24 time-dela
                     "± 10 % ESTIMATE, board test T17 measures it")
 BASE_SS1_ALT = dict(name="board-level dual timer (SN74LVC1G123 RC + an independent crystal-timed counter, either one drops the enable), set 2.25 s", tol=0.20,
                     price=8.0, src="ESTIMATE (DigiKey-class); not a rated part: the cost-down option the owner may trade the G9SA for")
-BASE_SWITCH = dict(name="TI LM5069-1 hot-swap controller (latch-off) + IRFB7530 (60 V, 2 mΩ) + 1 mΩ sense", i_limit=35.0, t_soft=0.050,
+BASE_SWITCH = dict(name="TI LM5069-1 hot-swap controller (latch-off) + IRFB7530 (60 V, 2 mΩ) + 1.5 mΩ sense", i_limit=35.0, t_soft=0.050,
                    price=9.0, src="ESTIMATE (DigiKey-class: LM5069 ≈ $4, IRFB7530 ≈ $3, shunt + passives ≈ $2)")
 BASE_CLAMP_LEG = dict(name="1 × IRFB7530 + 1 × Vishay NH-50 0.56 Ω ∥ VS-40CPQ060-N3, TLV3202 (on 26.0 / off 25.7 V) + 2 µs filter + 50 µs "
                            "min on-time + UCC27517 gate driver; FORCE_B 100 ms on the base switch's opening edge", price=48.0,
@@ -234,6 +234,66 @@ C_VIN_ROBOT = 1.0e-3                 # F on the robot's VIN side (BMS output, DC
 CASTER_SOL = {"cable": dict(n=1, i_each=1.1, part="one 55 N JF-1264B pull solenoid pulling the 4 lock plates through Ø1 cables (D29 #9)", refs="Q11"),
               "four": dict(n=4, i_each=0.4, part="4 × 25 N JF-1039 pull solenoids, one per caster", refs="Q11–Q14")}[CASTER_RELEASE]
 CASTER_SOLENOID_A = CASTER_SOL["n"] * CASTER_SOL["i_each"]     # A on VBUS_B while the casters are released
+
+
+# ---- LM5069-1 support values (W22b, safety_board_kicad.md issue R4: "1 mΩ sense" gave ≈ 55 A, not the 35 A intent).
+# Datasheet numbers: TI SNVS452G (LM5069), read from web-search extracts of its electrical table on 2026-11-28 (ti.com itself
+# is not reachable from this environment): current-limit threshold VIN−SENSE 48.5 / 55 / 61.5 mV; circuit breaker 80 / 105 /
+# 130 mV; fault-timer current 51 / 85 / 120 µA and insertion-time current 3 / 5.5 / 8 µA, both to the 4.0 V TIMER threshold;
+# GATE charge current 16 µA; UVLO / OVLO thresholds 2.5 V (2.45–2.55 / 2.4–2.6) with a 21 µA (12–30) hysteresis current;
+# power limit P_FET = R_PWR / (1.25e5 · R_S) (eval-board text; it reproduces the table's test point 25 mV at 48 V / 150 kΩ),
+# power-limit sense 19 / 25 / 31 mV at that point (taken as ± 24 % on P_FET). The reviewer re-reads them from the PDF.
+LM5069 = dict(v_cl=(48.5e-3, 55e-3, 61.5e-3), v_cb=(80e-3, 105e-3, 130e-3), i_flt=(51e-6, 85e-6, 120e-6), i_ins=(3e-6, 5.5e-6, 8e-6),
+              v_tmr=4.0, i_gate=16e-6, v_uv=(2.45, 2.5, 2.55), v_ov=(2.4, 2.5, 2.6), i_hys=(12e-6, 21e-6, 30e-6), k_pwr=1.25e5,
+              p_tol=(19 / 25, 31 / 25), src="TI SNVS452G via web-search extracts (2026-11-28); datasheet host unreachable here")
+# Chosen values (drawn by rnd/kicad_board.py: R79, R82, C56, C55 + R81, R83/R84, R85/R86). R_S = 1.5 mΩ puts the minimum
+# limit (48.5 mV) above the base's threshold-climb peak + the caster solenoid; P_FET 100 W keeps the dv/dt start (≈ 28 W)
+# out of power limiting even at the − 24 % corner, so the fault timer only runs on a real fault; C_T 100 nF ends a fault in
+# ≤ 7.8 ms (Q9 SOA: ESTIMATE, reviewer); C_dvdt 33 nF: 16 µA → 0.49 V/ms, 25.2 V in ≈ 52 ms (BASE_SWITCH t_soft 50 ms).
+BASE_SW = dict(r_s=1.5e-3, r_pwr=18.7e3, c_t=100e-9, c_dvdt=33e-9, r_uv=(38.3e3, 10e3), r_ov=(102e3, 10e3), c_base=4 * 470e-6 + 10e-6,
+               i_idle=0.20, r_bleed=1000.0)
+
+
+def base_switch_values():
+    """LM5069-1 base switch: current limit, breaker, power limit, timers, ramp, UVLO / OVLO from BASE_SW (min, typ, max)."""
+    L, S = LM5069, BASE_SW
+    i_lim = tuple(v / S["r_s"] for v in L["v_cl"])
+    i_cb = tuple(v / S["r_s"] for v in L["v_cb"])
+    p_fet = S["r_pwr"] / (L["k_pwr"] * S["r_s"])
+    p_rng = (p_fet * L["p_tol"][0], p_fet, p_fet * L["p_tol"][1])
+    t_flt = tuple(S["c_t"] * L["v_tmr"] / i for i in reversed(L["i_flt"]))     # min, typ, max
+    t_ins = tuple(S["c_t"] * L["v_tmr"] / i for i in reversed(L["i_ins"]))
+    slew = L["i_gate"] / S["c_dvdt"]                                         # V/s at VBUS_B (Q9 as a source follower)
+    t_ramp = V_FULL / slew
+    i_inrush = S["c_base"] * slew
+    p_start = V_FULL * (i_inrush + S["i_idle"] + V_FULL / S["r_bleed"])
+    base_peak = next(r[2] for r in branches() if r[0].startswith("Base")) + CASTER_SOLENOID_A
+    uv_on = L["v_uv"][1] * (1 + S["r_uv"][0] / S["r_uv"][1])
+    ov_off = tuple(v * (1 + S["r_ov"][0] / S["r_ov"][1]) for v in L["v_ov"])
+    checks = [("current limit, low corner ≥ base peak (threshold climb) + caster solenoid (A)", i_lim[0], base_peak, i_lim[0] >= base_peak),
+              ("current limit, typical ≈ the 35 A intent (BASE_SWITCH i_limit) ± 10 % (A)", i_lim[1], BASE_SWITCH["i_limit"], abs(i_lim[1] / BASE_SWITCH["i_limit"] - 1) <= 0.10),
+              ("soft-start FET power (V_FULL × inrush + idle + bleeder) ≤ power limit, low corner: the timer never runs at start (W)", p_start, p_rng[0], p_start <= p_rng[0]),
+              ("ramp 0 → 25.2 V ≈ BASE_SWITCH t_soft ± 20 % (ms)", 1e3 * t_ramp, 1e3 * BASE_SWITCH["t_soft"], abs(t_ramp / BASE_SWITCH["t_soft"] - 1) <= 0.20),
+              ("OVLO, low corner > the clamp's highest VIN (V)", ov_off[0], 26.3, ov_off[0] > 26.3)]
+    return dict(i_lim=i_lim, i_cb=i_cb, p_fet=p_rng, t_flt=t_flt, t_ins=t_ins, slew=slew, t_ramp=t_ramp, i_inrush=i_inrush, p_start=p_start,
+                base_peak=base_peak, uv_on=uv_on, uv_hys=L["i_hys"][1] * S["r_uv"][0], ov_off=ov_off,
+                e_fault_max=p_rng[2] * t_flt[2], checks=checks, ok=all(c[3] for c in checks))
+
+
+# ---- Brown-out supervisor (W22b; G-SB checklist "brown-out below 2.5 V clears it too"): an open-drain reset on U10's CLR̄
+# node, in parallel with the R9·C9 POR. Trip ≈ 2.9–3.0 V (suffix -300), i.e. before the TLV3202 comparators leave their
+# 2.7 V minimum supply and well under the 3.3 V rail's − 3 % (T0). Reset hold-off ≥ 140 ms class: ESTIMATE (Microchip DS21373).
+BROWNOUT = dict(ref="U34", part="Microchip MCP120-300 (open-drain active-low supervisor, SOT-23-3)", v_trip=3.0, v_trip_tol=0.03,
+                src="Microchip MCP120 family (thresholds by suffix; datasheet not reachable here: ESTIMATE, reviewer confirms)")
+# ---- TL431B (U33) decoupling (W22b): the TL431 is unconditionally stable for C_L < 1 nF or > 10 µF (the TI stability-boundary
+# chart as summarised on Wikipedia; a TI E2E answer puts the unstable region's start near 6.5 nF at 2.6 mA): 470 pF C0G
+# directly at K–A, half the 1 nF bound so the comparator inputs and copper (≈ 20 pF) cannot push it over. Bias R43 560 Ω:
+# (3.2 − 2.507) / 560 = 1.24 mA at the 3.3 V rail's − 3 % ≥ the 1 mA minimum cathode current (was 680 Ω: 1.03 mA).
+TL431_DEC = dict(c=470e-12, r_bias=560.0, i_k_min=1.0e-3, v_ref_max=2.507, v_rail_min=3.2,
+                 src="TI TL431 stability boundary chart (Wikipedia summary: stable < 1 nF or > 10 µF); TI E2E (≈ 6.5 nF at 2.6 mA)")
+# ---- Pi interface: the caster-release line (W22b, N8). GPIO17 heartbeat, 27 AUX_OK, 22 ESTOP_SENSE, 23 base heartbeat,
+# 24 DISC_B; the caster release takes GPIO26 (BCM; header pin 37), clear of the SPI / CAN-HAT interrupt pins (GPIO25).
+CASTER_GPIO = "GPIO26"
 
 
 def _ms(x):
@@ -412,7 +472,7 @@ def precharge(which="robot"):
     tau_dis = R_cl * C
     return dict(C=C, tau=tau, t95=3 * tau, i_in=V_FULL / R_PRE, p_in=V_FULL ** 2 / R_PRE, E=0.5 * C * V_FULL ** 2,
                 droop=N_DRIVERS[which] * I_IDLE_DRIVER * R_PRE, e_fault=V_FULL ** 2 / R_PRE * T_PRE_TIMEOUT,
-                e_rating=RH50["overload"] * RH50["p_rated"] * RH50["t_overload"],   # R3 stays an RH-50 (relay-switched, no fast edge)
+                e_rating=RH50["overload"] * RH50["p_rated"] * RH50["t_overload"],   # R5 (the pre-charge resistor) stays an RH-50 (relay-switched, no fast edge)
                 R_clamp=R_cl, v_fight=V_FULL * R_cl / (R_cl + R_PRE), tau_dis=tau_dis, n_tau_force=T_FORCE / tau_dis,
                 E_dis=0.5 * C * V_FULL ** 2, t_bleed=R_BLEED * C * math.log(V_FULL / 10.0), i_bleed=V_FULL / R_BLEED,
                 droop_bleed=V_FULL / R_BLEED * R_PRE)
@@ -520,94 +580,135 @@ def safety_board_lines():
     r_os = T_FORCE / 1e-6                # discharge one-shot: C = 1 µF C0G/film
     art = [
         "```",
-        "PSU+ ─F1 60A MIDI─┬─[U1 LM74700 + Q6 IRFB7530: ideal diode]─ VIN ──┬───────────── K1 main (ALEV100) ─────────────┬─ VBUS ─F3 20A─► arm lead",
-        "                  │                                               └─ K2 contact ─ R3 3.3Ω RH-50 (pre-charge) ───┤",
+        "PSU+ ─F1 60A MIDI─┬─[U1 LM74700 + Q6 IRFB7530: ideal diode]─ VIN ──┬───────────── K1 main (ALEV100) ─────────────┬─ VBUS ─ U19 ─F3 20A─► arm lead",
+        "                  │                                               └─ K2 contact ─ R5 3.3Ω RH-50 (pre-charge) ───┤",
         "                  │                                                                                             ├─ C1 4.7mF 35V ┬ C2 10µF film ┬ D3 SMDJ33A (edge snubber)",
         "                  │                                                                                             ├─ R6 1kΩ 3W bleeder (permanent)",
-        "                  │                                                                                             ├─ R1–R3 0.56Ω NH-50 ∥ D4–D6 VS-40CPQ060 ── Q1–Q3 IRFB7530 (R_G) ── GND",
+        "                  │                                                                                             ├─ R1–R3 0.56Ω NH-50 ∥ D4–D6 VS-40CPQ060 ── Q1–Q3 IRFB7530 (R11–R13) ── GND",
         "                  │                                                                                             └─ divider + 2µs RC ─► U4 TLV3202: OV (on 26.0 / off 25.7V) ∨ U16 50µs min on-time; PRE_OK (VBUS ≥ VIN−3V)",
-        "                  └─F2 1A─ U2 24→12V buck ─ U3 3.3V LDO (watchdog / logic only)",
+        "                  └─ (VIN) ─F2 1A─ U2 24→12V buck ─ U3 3.3V LDO (watchdog / logic only) + U32 5V LDO (U19 only);  (VIN) ─F5 2A─ +24V_L",
         "",
-        "Coil loop (hardware only):  +24V_L ─ S1a NC ─ S2a NC ─ K1 coil (D1 + Z1 suppression) ─ Q4 drain;  Q4 gate = U8: LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB)",
-        "K_PRE:                      +24V_L ─ S1a/S2a (same chain) ─ K2 coil ─ Q5;  Q5 gate = K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT   (v4: was LATCH ∧ ¬AUX)",
-        "AUX debounce (v4):          K1 aux (NO) ─ U12 PC817 ─ AUX_RAW (TP8) ─ R_c 100k ∥ (BAT54 + R_d 4.7k) ─ C_db 47nF C0G ─ U29 74LVC1G17 → AUX_DB (TP12): rises after ≥ 2.1 ms closed, falls in ≤ 0.5 ms",
+        "+24V_L (v5):                VIN ─ F5 2A ─ +24V_L: the S1a–S2a coil chain (K1 + K2 coils), the K1 aux loop (R59 → U12), U20 supply and its delayed contacts → U21 EN",
+        "Coil loop (hardware only):  +24V_L ─ S1a NC ─ S2a NC ─ K1 coil (D1 + Z1 suppression) ─ Q4 drain;  Q4 gate = U9 OUTB (12 V) ← U8_OUT = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB)",
+        "K_PRE:                      +24V_L ─ S1a/S2a (same chain) ─ K2 coil (D9 flyback) ─ Q5 MMBTA06 (80 V);  Q5 base = K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT   (v4: was LATCH ∧ ¬AUX)",
+        "AUX debounce (v4):          K1 aux (NO) ─ U12 PC817 ─ U58 74LVC1G14 ─ AUX_RAW (TP8) ─ R20 100k ∥ (D20 BAT54 + R21 4.7k) ─ C20 47nF C0G ─ U29 74LVC1G17 → AUX_DB (TP12): rises after ≥ 2.1 ms closed, falls in ≤ 0.5 ms",
         "RUN latch (v4):             U28 SN74LVC1G74: D = 3V3, CLK = AUX_DB ↑, CLR̄ = LATCH → RUN (TP13) = K1 has closed in this arm cycle; only a new ARM can start a pre-charge again",
-        "Clamp gate:                 U7 OR( OV , FORCE ) → U9 UCC27524 → R_G → Q1–Q3;   FORCE = U6 one-shot, Ā = AUX_DB (falling edge), B = 3V3, CLR̄ = ¬K2_DRIVE (U15)",
-        "Watchdog:                   GPIO17 heartbeat ─ U5a 74LVC1G17 ─ U5 SN74LVC1G123 B (rising edge), Ā = GND, CLR̄ = 3V3 (R4·C3) → WD_OK",
-        f"Monitored reset:            SB1 ARM (NO) → U10 SN74LVC1G74 D-FF, D = {U10_D}; CLR̄ = {U10_CLR}; POR = R9·C9",
-        f"Discrepancy (v4):           U17 XOR(Q4 gate, AUX_DB) > {DISC_WINDOW['t'] * 1e3:.0f} ms ± {DISC_WINDOW['tol']:.0%} → DISC → U6 trigger + U10 CLR̄ (was 30 ms on a raw AUX)",
+        "Clamp gate:                 U7 OR3( OV , U16 , FORCE ) → U9 UCC27524 OUTA → R11–R13 → Q1–Q3;   FORCE = U6 one-shot, Ā = AUX_DB ∧ ¬DISC (U52, falling edge), B = 3V3, CLR̄ = ¬K2_DRIVE (U15)",
+        "Watchdog:                   GPIO17 heartbeat ─ U30 74LVC1G17 ─ U5 SN74LVC1G123 B (rising edge), Ā = GND, CLR̄ = 3V3 (R4·C3) → WD_OK",
+        f"Monitored reset:            SB1 ARM (NO) ─ R62·C49 + U59 74LVC1G17 (1 ms debounce) → U10 SN74LVC1G74 D-FF, D = {U10_D}; CLR̄ = {U10_CLR}; POR = R9·C9 ∨ {BROWNOUT['ref']} brown-out",
+        f"Discrepancy (v4):           U17 XOR(U8_OUT = the Q4 gate command, AUX_DB) > {DISC_WINDOW['t'] * 1e3:.0f} ms ± {DISC_WINDOW['tol']:.0%} → DISC → U6 trigger + U10 CLR̄ (was 30 ms on a raw AUX)",
         "Feedback to the Pi:         AUX_RAW → GPIO27 (AUX_OK, undebounced: the supervisor filters it);  S1b/S2b ch2 ─ U13 PC817 ─ GPIO22 (ESTOP_SENSE)",
         "",
         "Base channel (robot board, W15; not populated on the M1 bench):",
-        f"VIN ─ Q9 IRFB7530 (U21 LM5069-1: soft-start, 35 A breaker) ─ VBUS_B ─┬─ F 20A ─► 4 wheel cartridges;  {_sol_short()} ({CASTER_SOL['refs']}, gate from the Pi, pull-down)",
-        "                                                                    ├─ R7 0.56Ω NH-50 ∥ D7 VS-40CPQ060 ── Q10 IRFB7530 ── GND   (U23 TLV3202 on 26.0 / off 25.7 V + 2µs RC ∨ U24 50µs ∨ FORCE_B → U22b UCC27517)",
+        f"VIN ─ R79 1.5mΩ ─ Q9 IRFB7530 (U21 LM5069-1: soft-start, 35 A breaker) ─ VBUS_B ─┬─ F4 20A ─► 4 wheel cartridges;  {_sol_short()} ({CASTER_SOL['refs']} + D8, gate {CASTER_GPIO} CASTER_REL, pull-down)",
+        "                                                                    ├─ R7 0.56Ω NH-50 ∥ D7 VS-40CPQ060 ── Q10 IRFB7530 ── GND; C4 10µF film   (U23 TLV3202 on 26.0 / off 25.7 V + 2µs RC ∨ U24 50µs ∨ FORCE_B → U56 OR3 → U31 UCC27517)",
         "                                                                    └─ R8 1kΩ bleeder; divider → U26 DISC_B (VBUS_B up ∧ ¬EN for > 50 ms → GPIO24 + BMS discharge-off request)",
         "U21 EN ← +24V_L ─ U20 delayed contact 1 ─ U20 delayed contact 2   (U20 G9SA-321-T075, OFF-delay 2.0 s; ch1 = S1c ─ S2c ─ U27 photoMOS (LATCH), ch2 = S1d ─ S2d; reset = SB1b)",
         "Base watchdog:              GPIO23 base heartbeat ─ U22 SN74LVC1G123 (25 ms) → WD_B: STOP term on U10 CLR̄ and a term of U10 D (ARM)",
         "FORCE_B:                    U25 SN74LVC1G123 100 ms one-shot on U21 EN falling → Q10 gate",
         "```"]
+    bs = base_switch_values()
+    S = BASE_SW
     nets = [
         ("F1", MAIN_FUSE["name"], "PSU+ / pack+ → F1_OUT", "sized for the robot pack (≥ 1.25 × 37 A sustained, carries the 74 A peak, backs up the BMS short-circuit trip); "
                                                          "on the bench the SE-1000-24's latched shutdown (43.8–52 A) acts first"),
         ("U1, Q6", "LM74700-Q1 ideal-diode controller + IRFB7530 (60 V, 2 mΩ)", "F1_OUT → VIN", "blocks regen into the PSU (a PSU cannot sink)"),
         ("K1", "TE Kilovac ALEV100, 24 V coil, 100 A, 1 Form A aux", "VIN ↔ VBUS; coil COIL+ / COIL−; aux AUX_A / AUX_B", "main contactor (category-0 stop)"),
         ("D1, Z1", "1N4007 + 24 V Zener (e.g. 1N5359B) in series across the K1 coil", "COIL+ / COIL−", "coil suppression that keeps the release time short (diode alone slows it)"),
-        ("Q4", "**100 V** logic-level N-MOSFET (IRL540N class; was the 30 V IRLB8721: the D1 + Z1 suppression puts ≈ 52 V on the drain at every turn-off, "
-               "safety_board_sim.md)", "COIL− → GND, gate U8_OUT", "coil driver: closes on LATCH ∧ WD_OK ∧ PRE_OK, then holds on AUX_DB (finding 1: PRE_OK alone in the hold term)"),
-        ("U8", "SN74LVC1G11 3-input AND + SN74LVC1G32 OR (PRE_OK ∨ AUX_DB)", "LATCH, WD_OK, PRE_OK, AUX_DB → Q4 gate", "close on a charged bus, hold on the aux contact"),
-        ("S1, S2", "2 × two-channel latching mushroom, 2 NC each", "S1a/S2a: +24V_L → COIL+ (series); S1b/S2b: 3V3 → U10 / U13", "ch1 opens the coil loop directly; ch2 tells the logic and the Pi"),
-        ("SB1", "ARM / reset pushbutton, NO", "3V3 → U10 CLK", "monitored manual reset (never re-closes on its own)"),
+        ("Q4", "**100 V** N-MOSFET IRL540N (R_DS(on) specified at V_GS 10 V; was the 30 V IRLB8721: the D1 + Z1 suppression puts ≈ 52 V on the drain at every turn-off, "
+               "safety_board_sim.md)", "COIL− → PGND, gate U9 OUTB (12 V) via R15 10 Ω, R16 10 kΩ pull-down; U9 INB = U8_OUT",
+         "coil driver (v5, N10: 12 V gate drive from the UCC27524's second channel, not the 3.3 V logic): closes on LATCH ∧ WD_OK ∧ PRE_OK, then holds on AUX_DB "
+         "(finding 1: PRE_OK alone in the hold term)"),
+        ("U8, U57", "U8 SN74LVC1G11 3-input AND + U57 SN74LVC1G32 OR (PRE_OK ∨ AUX_DB)", "LATCH, WD_OK, PRE_OK, AUX_DB → U8_OUT (→ U9 INB → Q4 gate, and U17)",
+         "close on a charged bus, hold on the aux contact"),
+        ("S1, S2", "2 × two-channel latching mushroom, **4 NC blocks each** (v5, N13: a and b on every board; c and d to U20 on the robot)",
+         "S1a/S2a: +24V_L → COIL+ (series); S1b/S2b: 3V3 → U10 / U13; S1c/S2c: U20 ch1 (with U27); S1d/S2d: U20 ch2",
+         "ch1 (a) opens the coil loop directly; ch2 (b) tells the logic and the Pi; c, d start the base delay from the button itself, not from the logic"),
+        ("SB1", "ARM / reset pushbutton, 2 NO (a: logic, b: U20 reset on the robot)", "3V3 → SB1a → ARM_RAW → U10 CLK (through the debounce below); SB1b: U20 T31–T32",
+         "monitored manual reset (never re-closes on its own)"),
+        ("R62, R63, C49, U59", "R63 100 kΩ pull-down, R62 10 kΩ + C49 100 nF (τ 1 ms), U59 74LVC1G17 Schmitt (v5, N9)", "ARM_RAW → ARM_RC → U59 → ARM_CLK (U10 CLK)",
+         "SB1 debounce: one clean clock edge per press (checklist 'SB1 is the clock, debounced')"),
         ("U10", "SN74LVC1G74 D flip-flop", f"D = {U10_D} (¬AUX_DB: a stuck AUX would bypass pre-charge), CLK = SB1, CLR̄ = {U10_CLR}",
          "LATCH: armed state; **any K1 opening clears it** (FORCE fires on every AUX_DB falling edge, cleanly since v4 because K2_DRIVE no longer follows AUX), and K2 cannot re-close because RUN holds K2_DRIVE low"),
+        ("U40, U41, U60, U61", "glue (v5, N11): U40 SN74LVC1G11, U41 / U61 SN74LVC1G08, U60 SN74LVC1G04",
+         "U40: S1b ∧ S2b (ESTOP_CH2) ∧ WD_OK ∧ TH1 → OK3; U41: OK3 ∧ WD_B → RUN_OK (= ¬STOP); U60: AUX_DB → AUX_DB_N; U61: RUN_OK ∧ AUX_DB_N → ARM_OK (U10 D)",
+         "U10's D term and the STOP term"),
+        ("U43, U44, U62, U63, D21", "glue (v5, N11): U43 / U44 SN74LVC1G332 3-input OR, U62 SN74LVC1G04, U63 SN74LVC1G08, D21 BAT54",
+         "U43: FORCE ∨ PRE_TIMEOUT ∨ DISC → FAULT_A; U44: FAULT_A ∨ UV12 ∨ OC → FAULT; U62: → FAULT_N; U63: RUN_OK ∧ FAULT_N → CLR_CMD; D21: CLR_CMD wired-AND onto LATCH_CLRn (the R9·C9 POR node)",
+         "U10's CLR̄ term: the gate output pulls the POR node low through D21, so either a fault or the POR clears LATCH"),
         ("U28", "SN74LVC1G74 D flip-flop (v4)", "D = 3V3, CLK = AUX_DB (rising), CLR̄ = LATCH → RUN", "RUN: K1 has closed in this arm cycle. K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT, so "
          "an opening of K1 that the logic did not command can neither re-close K2 nor race U6's CLR̄ (Fable #2 M2); cleared only with LATCH, set again only after a new ARM's pre-charge"),
-        ("U29, R_c, R_d, D_db, C_db", f"74LVC1G17 Schmitt buffer; {AUX_DEBOUNCE['parts']}", "AUX_RAW → AUX_DB (to U6, U8, U10, U11, U17, U28)",
+        ("U29, R20, R21, D20, C20", f"74LVC1G17 Schmitt buffer; {AUX_DEBOUNCE['parts']} (R20 = R_c, R21 = R_d, D20 = the BAT54, C20 = C_db)", "AUX_RAW → AUX_DB (to U6, U8, U10, U11, U17, U28)",
          "AUX debounce (v4): asymmetric RC: AUX_DB rises only after the contact has stayed closed ≥ 2.1 ms (each bounce gap empties C_db through R_d), falls ≤ 0.5 ms after a real opening"),
-        ("R9, C9", "100 kΩ + 1 µF (τ 0.1 s) on U10 CLR̄", "3V3 → CLR̄", "power-on reset: after a supply trip the board powers up disarmed"),
-        ("K2, Q5", "10 A / 30 VDC relay (24 V coil, e.g. Omron G5LE-1) + IRLML6344", "VIN → K2_C → R3 → VBUS; gate = K2_DRIVE", "pre-charge, opens as soon as K1's aux closes"),
-        ("R3", f"Vishay RH-50 {R_PRE} Ω (relay-switched: no fast edge, wirewound is fine)", "K2_C → VBUS", f"pre-charge resistor (τ {R_PRE * c_bus('M1') * 1e3:.0f} ms on the M1 bus)"),
-        ("U11", "RC + comparator (or a third LVC1G123), 1 s", "starts on LATCH ↑, output PRE_TIMEOUT clears U10 if RUN is still low (K1 never closed)", "pre-charge timeout (latched fault)"),
-        ("U4", f"{COMP['name']} + TL431B reference", f"VBUS divider (0.1 % resistors) + {CMP_FILTER * 1e6:.0f} µs RC → OV (on {CLAMP['v_on'] + CLAMP['hyst']:.1f} V, "
-               f"off {CLAMP['v_on'] - CLAMP['hyst']:.1f} V by positive feedback; was 27.0 / 25.8 V) and PRE_OK (VBUS ≥ VIN − 3 V)",
+        ("R9, C9", "100 kΩ + 1 µF (τ 0.1 s) on U10 CLR̄", "3V3 → CLR̄ (LATCH_CLRn)", "power-on reset: after a supply trip the board powers up disarmed"),
+        (BROWNOUT["ref"], f"{BROWNOUT['part']}, trip ≈ {BROWNOUT['v_trip']:.1f} V (v5)", "+3V3 → open-drain RESET̄ on LATCH_CLRn (∥ R9·C9)",
+         "brown-out: any dip of the 3.3 V rail below ≈ 3.0 V (so below 2.5 V too, as the G-SB checklist asks) clears LATCH before the TLV3202s leave their 2.7 V minimum supply"),
+        ("K2, Q5, D9", "10 A / 30 VDC relay (24 V coil, Omron G5LE-1) + Q5 **MMBTA06** (80 V NPN, v5, N5: was the 30 V IRLML6344) + D9 1N4148W flyback across the coil",
+         "VIN → K2_C → R5 → VBUS; Q5 base = K2_DRIVE via R17 1.5 kΩ (I_B ≈ 1.7 mA: forced β ≈ 10 at the ≈ 17 mA coil), R18 10 kΩ to PGND",
+         "pre-charge, opens as soon as RUN is set; V_CEO 80 V ≥ 2 × the 28 V supply; drive specified at 3.3 V (V_BE(sat), not a MOSFET threshold); D9 holds the collector at COIL+ + 0.7 V"),
+        ("R5", f"Vishay RH-50 {R_PRE} Ω (relay-switched: no fast edge, wirewound is fine; v5, N1: was ref R3, which the clamp's NH-50 R3 also used)", "K2_C → VBUS",
+         f"pre-charge resistor (τ {R_PRE * c_bus('M1') * 1e3:.0f} ms on the M1 bus)"),
+        ("U11", "U11 TLV3202: R64·C50 RC (1 s) + R65/R66 reference + D22 reset diode", "starts on K2X = LATCH ∧ ¬RUN ↑ (U47), output PRE_TIMEOUT (and PRE_TO_N) clears U10 if RUN is still low (K1 never closed)",
+         "pre-charge timeout (latched fault)"),
+        ("U46, U47", "glue (v5, N11): 2 × SN74LVC1G08", "U47: LATCH ∧ RUN_N → K2X (starts U11); U46: K2X ∧ PRE_TO_N → K2_DRIVE", "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT"),
+        ("U4", f"{COMP['name']} + U33 TL431B reference (R43 {TL431_DEC['r_bias']:.0f} Ω bias, C44 {TL431_DEC['c'] * 1e12:.0f} pF C0G)",
+         f"VBUS divider (0.1 % resistors) + {CMP_FILTER * 1e6:.0f} µs RC → OV (on {CLAMP['v_on'] + CLAMP['hyst']:.1f} V, "
+         f"off {CLAMP['v_on'] - CLAMP['hyst']:.1f} V by positive feedback; was 27.0 / 25.8 V) and PRE_OK (VBUS ≥ VIN − 3 V)",
          "clamp threshold; closes K1 only on a charged bus (was the 36 µs TLV3702)"),
-        ("U16", f"SN74LVC1G123 one-shot, {T_ON_MIN * 1e6:.0f} µs", "B = OV (rising), output ORed into U7", "minimum clamp on-time: as drawn the 55 ns comparator rang at MHz on the "
+        ("U16", f"SN74LVC1G123 one-shot, {T_ON_MIN * 1e6:.0f} µs (R52 · C46 C0G)", "B = OV (rising), output ORed into U7", "minimum clamp on-time: as drawn the 55 ns comparator rang at MHz on the "
                "clamp's own ESR step (safety_board_sim.md)"),
-        ("U17", f"K1 discrepancy monitor: SN74LVC1G86 XOR + RC ({DISC_WINDOW['t'] * 1e3:.0f} ms ± {DISC_WINDOW['tol']:.0%}) + comparator", "XOR(Q4 gate, AUX_DB) → DISC",
+        ("U17, U51, D23", f"K1 discrepancy monitor: U17 SN74LVC1G86 XOR + R68·C52 RC ({DISC_WINDOW['t'] * 1e3:.0f} ms ± {DISC_WINDOW['tol']:.0%}) + D23 reset + U51 TLV3202 comparator",
+         "XOR(U8_OUT, AUX_DB) → DISC (and DISC_N); U8_OUT is the logic-level Q4 gate command (v5, N10: the 12 V gate itself would overdrive the 5.5 V XOR)",
          f"coil command ≠ AUX_DB for > {DISC_WINDOW['t'] * 1e3:.0f} ms (welded K1, stuck AUX, K1 failed to close) → FORCE (U6 trigger) and LATCH cleared; with a welded K1 the clamp loads "
          "the bench supply until it latches off. A K1 that drops out by itself no longer waits for it (v4: the AUX_DB edge fires FORCE at once); the window grew from 30 ms "
          "so that operate + bounce + debounce cannot trip it at ARM"),
-        ("U18", "12 V UVLO (TLV3012-class comparator + reference, 10.5 V)", "U2 output → UV12", "no gate-driver supply → STOP (a dead U2 otherwise leaves K1 closed with no clamp)"),
-        ("U19", "ACS724-30A Hall sensor + 5 s RC + comparator (16 A)", "VBUS → F3 branch → OC", "arm-branch overload trip: the 20 A slow-blow leaves the in-arm 16 AWG "
-               "unprotected at 18–35 A (Step 2 gate; safety_board_sim.md *Fuse coordination*)"),
-        ("U6", f"SN74LVC1G123 one-shot, R {r_os / 1e3:.0f} kΩ, C 1 µF", "**Ā = AUX_DB** (falling edge = K1 opened), B = 3V3, CLR̄ = ¬K2_DRIVE",
+        ("U52", "glue (v5, N11): SN74LVC1G08", "AUX_DB ∧ DISC_N → U6_TRIG (U6 Ā)", "'DISC → U6 trigger': DISC pulls U6's falling-edge input low, an AUX_DB opening does the same"),
+        ("U18", "12 V UVLO (TLV3012 comparator + 1.242 V reference, 10.5 V; R71 / R72, R73 pull-up)", "U2 output → UV12", "no gate-driver supply → STOP (a dead U2 otherwise leaves K1 closed with no clamp)"),
+        ("U19, U53", "ACS724LLCTR-30AB Hall sensor (5 V, from U32) + R74/R75·C54 5 s RC + U53 TLV3202 comparator (16 A; R76/R77)", "VBUS → U19 → F3 branch; U19 output → OC",
+         "arm-branch overload trip: the 20 A slow-blow leaves the in-arm 16 AWG unprotected at 18–35 A (Step 2 gate; safety_board_sim.md *Fuse coordination*)"),
+        ("U6", f"SN74LVC1G123 one-shot, R67 {r_os / 1e3:.0f} kΩ, C51 1 µF", "**Ā = AUX_DB** ∧ ¬DISC (U6_TRIG, falling edge = K1 opened), B = 3V3, CLR̄ = ¬K2_DRIVE",
          f"FORCE: {T_FORCE * 1e3:.0f} ms forced discharge on the opening edge (B is the rising-edge input: finding 1), never while K2 is driven. The '123 also triggers on CLR̄ ↑ "
          "with Ā low and B high (TI function table): when a pre-charge is aborted (PRE_TIMEOUT, a stop during pre-charge) K2_DRIVE falls and FORCE empties the partly charged bus once (intended)"),
         ("U15", "SN74LVC1G04 inverter", "K2_DRIVE → U6 CLR̄", "the old netlist tied CLR̄ to K2_DRIVE itself, which held the one-shot cleared whenever K2 was off: FORCE could never fire"),
-        ("U7, U9", "SN74LVC1G32 OR + UCC27524 gate driver (12 V)", "OV ∨ FORCE → R_G → Q1–Q3 gates", "clamp gate"),
-        ("R_G", f"gate resistors (≈ 10–22 Ω, set on the scope for ≈ {T_SW * 1e6:.1f} µs edges)", "U9 → Q1–Q3", "limits di/dt: drain overshoot ≈ 5 V with the 30 nH loop"),
+        ("U7, U9", "SN74LVC1G332 3-input OR (v5, N4: the 2-input '32 could not take three terms) + UCC27524 dual gate driver (12 V)",
+         "OV ∨ U16 ∨ FORCE → U9 OUTA → R11–R13 → Q1–Q3 gates; U8_OUT → U9 OUTB → R15 → Q4 gate", "clamp gate and K1 coil gate"),
+        ("R11–R13, R14", f"gate resistors 10 Ω 1206 (≈ 10–22 Ω, set on the scope for ≈ {T_SW * 1e6:.1f} µs edges)", "U9 OUTA → Q1–Q3 (R11–R13); U31 → Q10 (R14)",
+         "limits di/dt: drain overshoot ≈ 5 V with the 30 nH loop"),
         ("Q1–Q3 / R1–R3", "3 × IRFB7530 / 3 × **Vishay NH-50 0.56 Ω** on an Al plate, 10 AWG leads", "VBUS → R → Q → GND", "regen clamp + bus discharge (0.19 Ω; robot peak regen 2.8 kW)"),
         ("D4–D6", FREEWHEEL["name"], "anode at Q drain, cathode at VBUS (across each resistor)", "freewheel path for the resistor + lead inductance at every turn-off (finding 1)"),
         ("TH1", "85 °C NC thermal switch on the resistor plate", "in series with U10 D (opens → STOP)", "clamp over-temperature latches a stop"),
         ("R6", f"{R_BLEED / 1000:.0f} kΩ 3 W", "VBUS → GND", "permanent bleeder (bus < 10 V within ≈ 7–11 s after any stop, M1 / robot)"),
         ("C1, C2, D3", "4.7 mF 35 V electrolytic + 10 µF film at Q1–Q3 + SMDJ33A TVS", "VBUS → GND", "bulk, switching overshoot, edge snubber only (not the clamp)"),
-        ("U5", f"SN74LVC1G123, R4 {r_wd / 1e3:.0f} kΩ 1 %, C3 100 nF C0G", "B = heartbeat (rising edges; GPIO17 via 74LVC1G17), Ā = GND, Q = WD_OK",
+        ("U5, U30", f"U5 SN74LVC1G123, R4 {r_wd / 1e3:.0f} kΩ 1 %, C3 100 nF C0G; U30 74LVC1G17 input buffer (was 'U5a')", "B = heartbeat (rising edges; GPIO17 via U30), Ā = GND, Q = WD_OK",
          f"hardware watchdog, {t_wd * 1e3:.0f} ms (bringup.yaml watchdog_s): needs ≥ 1 rising edge per timeout (a 500 Hz toggle gives one every 4 ms)"),
-        ("U2, U3", "24 → 12 V 1 A buck + 3.3 V LDO (e.g. MCP1703A-3302)", "F2 (1 A) from VIN", "logic supply of its own (the watchdog must not share the Pi's rail); nothing else may hang on it"),
-        ("U12, U13", "2 × PC817 opto", "K1 aux → AUX_RAW (→ the debounce U29 → AUX_DB) and GPIO27 (AUX_OK); S1b/S2b → GPIO22 (ESTOP_SENSE)", "sw/bringup.py `--estop gpiod:gpiochip0:17:27`; 22 for the button sense"),
+        ("U2, U3", "24 → 12 V 1 A buck (RECOM R-78B12-2.0, 32 V input) + 3.3 V LDO (e.g. MCP1703A-3302)", "F2 (1 A) from VIN", "logic supply of its own (the watchdog must not share the Pi's rail); "
+         "nothing else may hang on F2 but U32"),
+        ("U32", "MCP1703A-5002 5 V LDO (v5, N3: the ACS724 is a 5 V part)", "+12V → +5V (U19 only)", "U19's supply; its output is halved into the 3.3 V comparator U53"),
+        ("F5", "2 A slow-blow 1206 (v5, N2)", "VIN → +24V_L", "+24V_L had no source: the K1 / K2 coils, the aux loop and U20 (≈ 0.4 A ESTIMATE), fused apart from F2 so the logic supply stays alone"),
+        ("U12, U13, U58", "2 × PC817 opto + U58 74LVC1G14 Schmitt inverter (v5, N12)", "K1 aux → U12 (R59 from +24V_L) → R60 pull-up → U58 → AUX_RAW push-pull (→ the debounce U29 → AUX_DB) and GPIO27 (AUX_OK); "
+         "S1b/S2b → U13 → GPIO22 (ESTOP_SENSE)", "sw/bringup.py `--estop gpiod:gpiochip0:17:27`; 22 for the button sense. U58 makes AUX_RAW a stiff source, as the debounce model assumes "
+         "(an opto emitter with a pull-down would add ≈ 10 kΩ to R_d)"),
         ("F3", f"{BENCH_FUSE} A ATO", "VBUS → arm lead (14 AWG)", "arm branch (sustained ≈ 15 A, Bench supply above)"),
         ("U20", BASE_SS1["name"], "ch1: S1c/S2c + U27 photoMOS (LATCH); ch2: S1d/S2d; reset SB1b; 2 OFF-delay N/O in series → U21 EN",
-         f"hardware SS1 ceiling: base power off {BASE_SS1['t_set']:.1f} s ± {BASE_SS1['tol']:.0%} (ESTIMATE until T17) after any e-stop or board STOP; a rated relay, not a capacitor hold-up"),
-        ("S1c/d, S2c/d", "2 more NC contact blocks per mushroom", "U20 channels 1 and 2", "the base delay starts from the button itself, not from the logic"),
-        ("U27", "photoMOS relay (AQV252G class, 60 V 2.5 A)", "in U20 ch1, LED driven by LATCH", "any board STOP (watchdog, WD_B, TH1, UV12, OC, DISC, POR) also starts the base delay"),
-        ("Q9, U21", BASE_SWITCH["name"], "VIN → VBUS_B; EN through U20", f"base switch: soft-start {BASE_SWITCH['t_soft'] * 1e3:.0f} ms into the drives' 1.9 mF (the base pre-charge), "
+         f"hardware SS1 ceiling: base power off {BASE_SS1['t_set']:.1f} s ± {BASE_SS1['tol']:.0%} (ESTIMATE until T17) after any e-stop or board STOP; a rated relay, not a capacitor hold-up. "
+         "D32 chose the board-level timer pair for the robot BOM; it is not drawn yet and takes this place (same inputs, same two contacts in series)"),
+        ("U27", "photoMOS relay (AQV252G class, 60 V 2.5 A)", "in U20 ch1, LED driven by LATCH (R78)", "any board STOP (watchdog, WD_B, TH1, UV12, OC, DISC, POR) also starts the base delay"),
+        ("Q9, U21", BASE_SWITCH["name"], f"VIN → R79 → VBUS_B; EN through U20; R79 {S['r_s'] * 1e3:.1f} mΩ: limit {bs['i_lim'][1]:.1f} A ({bs['i_lim'][0]:.1f}–{bs['i_lim'][2]:.1f}), "
+         f"breaker {bs['i_cb'][1]:.0f} A; R82 {S['r_pwr'] / 1e3:.1f} kΩ: P_FET {bs['p_fet'][1]:.0f} W; C56 {S['c_t'] * 1e9:.0f} nF: fault {bs['t_flt'][1] * 1e3:.1f} ms "
+         f"({bs['t_flt'][0] * 1e3:.1f}–{bs['t_flt'][2] * 1e3:.1f}); C55 {S['c_dvdt'] * 1e9:.0f} nF + R81: ramp {bs['t_ramp'] * 1e3:.0f} ms; UVLO R83/R84 on at {bs['uv_on']:.1f} V of EN, "
+         f"OVLO R85/R86 off at {bs['ov_off'][1]:.1f} V",
+         f"base switch: soft-start {BASE_SWITCH['t_soft'] * 1e3:.0f} ms into the drives' 1.9 mF (the base pre-charge), "
          f"{BASE_SWITCH['i_limit']:.0f} A circuit breaker (latch-off); its body diode returns base regen to VIN after it opens"),
-        ("U22", "SN74LVC1G123, 25 ms (as U5)", "B = GPIO23 base heartbeat (`base_heartbeat_ok()`), Q = WD_B", "base watchdog: WD_B low = STOP; ARM needs it"),
-        ("Q10, R7, D7, U23, U24, U22b", BASE_CLAMP_LEG["name"], "VBUS_B → R7 → Q10 → GND", "base clamp leg: holds VBUS_B ≤ 26.3 V when the pack cannot sink the ramp's regen (safety_board_sim.md §6)"),
-        ("U25", "SN74LVC1G123 one-shot, 100 ms", "Ā = U21 EN (falling)", "FORCE_B: empties VBUS_B in ≈ 1.5 ms once the base switch opens"),
-        ("U26", "comparator + RC (50 ms)", "VBUS_B divider ∧ ¬EN → DISC_B (GPIO24)", "shorted Q9: the Pi sends the BMS discharge-off request (the robot's second break, as for a welded K1)"),
+        ("U22", "SN74LVC1G123, 25 ms (as U5: R96, C62)", "B = GPIO23 base heartbeat (`base_heartbeat_ok()`), Q = WD_B", "base watchdog: WD_B low = STOP; ARM needs it"),
+        ("Q10, R7, D7, C4, U23, U24, U56, U31", BASE_CLAMP_LEG["name"] + "; C4 10 µF film (v5, N7); U24 50 µs (R94 · C59); U56 SN74LVC1G332 OR3; U31 UCC27517 (was 'U22b')",
+         "VBUS_B → R7 → Q10 → GND", "base clamp leg: holds VBUS_B ≤ 26.3 V when the pack cannot sink the ramp's regen (safety_board_sim.md §6); C4 closes its MOSFET–diode loop as C2 does the arm's"),
+        ("U25", "SN74LVC1G123 one-shot, 100 ms (R95 100 kΩ, C60 1 µF)", "Ā = U21 EN (falling; through the R88/R89 divider BEN_L)", "FORCE_B: empties VBUS_B in ≈ 1.5 ms once the base switch opens"),
+        ("U26, U54, U55", "U26 TLV3202 + R101·C63 RC (50 ms) + D24; glue (v5, N11): U54 SN74LVC1G04, U55 SN74LVC1G08", "VBUS_B divider ∧ ¬EN → DISC_B (GPIO24)",
+         "shorted Q9: the Pi sends the BMS discharge-off request (the robot's second break, as for a welded K1)"),
         ("R8", "1 kΩ 3 W", "VBUS_B → GND", "base bus bleeder"),
-        (CASTER_SOL["refs"], f"{CASTER_SOL['n']} × logic-level MOSFET + flyback diode (BOM line 'D18b solenoid driver')", f"VBUS_B → {CASTER_SOL['part']} "
-         f"(≈ {CASTER_SOLENOID_A:.1f} A while released, ESTIMATE); gate from the Pi with a 100 kΩ pull-down",
+        ("F4", "20 A ATO (v5, N6: was 'F 20A' with no ref)", "VBUS_B → BASE_OUT (the 4 wheel cartridges)", "base branch fuse"),
+        (CASTER_SOL["refs"] + ", D8", f"{CASTER_SOL['n']} × logic-level MOSFET (IRLML2060, 60 V) + D8 1N4007 flyback diode (BOM line 'D18b solenoid driver')", f"VBUS_B → {CASTER_SOL['part']} "
+         f"(≈ {CASTER_SOLENOID_A:.1f} A while released, ESTIMATE); gate from the Pi: {CASTER_GPIO} (CASTER_REL, v5, N8) via R105 100 Ω, R106 100 kΩ pull-down",
          "caster release only while VBUS_B is up: U20 opening (≤ 2.2 s) or any power loss locks the casters"),
     ]
     seq = [
@@ -639,6 +740,20 @@ def safety_board_lines():
          "LATCH) makes K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT, so after K1 has closed only a new ARM can drive K2 and an AUX edge never moves U6's CLR̄: the falling "
          "edge fires FORCE, FORCE clears LATCH. The aux is **debounced** (U29) from the contactor's bounce, every logic input reads AUX_DB, and the discrepancy window "
          "becomes 40 ms so that operate + bounce + debounce cannot trip it at ARM. Numbers: *Debounce* below and safety_board_sim.md §5.", "",
+         "**Netlist v5 (W22b): the KiCad drawing's issues N1–N13 fixed here, so the drawing no longer patches the netlist** ([safety_board_kicad.md](safety_board_kicad.md)). "
+         "N1 the pre-charge resistor is **R5** (R3 is the third clamp NH-50); N2 **F5** 2 A feeds **+24V_L** from VIN; N3 **U32** 5 V LDO for the ACS724; N4 U7 is a "
+         "**3-input OR** (SN74LVC1G332: OV ∨ U16 ∨ FORCE); N5 **Q5 MMBTA06** (80 V NPN, drive specified at 3.3 V) and **D9** across K2's coil; N6 refs for every part "
+         "(F4, D8, R11–R14, R52/C46, R67/C51, R94/C59, R95/C60, R96/C62, U30, U31, U57, U51, U53); N7 **C4** film cap on the base clamp leg; N8 the caster release on "
+         f"**{CASTER_GPIO}**; N9 **SB1 debounce** R62/R63/C49 + U59; N10 **Q4 gate from U9 OUTB at 12 V**, U17 reads the logic-level U8_OUT; N11 the boolean terms on "
+         "named glue gates (U40, U41, U43, U44, U46, U47, U52, U54, U55, U56, U60–U63, D21); N12 **U58** Schmitt buffer makes AUX_RAW push-pull; N13 **4 NC blocks** per "
+         f"mushroom. Also: a **brown-out supervisor {BROWNOUT['ref']}** on U10's CLR̄ node, the TL431 decoupling at {TL431_DEC['c'] * 1e12:.0f} pF (stable region), and the LM5069 "
+         "support values below. Logic terms, thresholds and timers are unchanged, so safety_board_sim.md's rows are unchanged.", "",
+         "| LM5069-1 base switch (v5; TI SNVS452G, ESTIMATE until re-read from the PDF) | Value | Limit | |", "|---|---|---|---|"] + [
+         f"| {a} | {v:.2f} | {lim:.2f} | {'✅' if g else '❌'} |" for a, v, lim, g in base_switch_values()["checks"]] + [
+         f"| current limit / breaker / power limit / fault time / insertion delay (min … max) | {base_switch_values()['i_lim'][0]:.1f} … {base_switch_values()['i_lim'][2]:.1f} A / "
+         f"{base_switch_values()['i_cb'][0]:.0f} … {base_switch_values()['i_cb'][2]:.0f} A / {base_switch_values()['p_fet'][0]:.0f} … {base_switch_values()['p_fet'][2]:.0f} W / "
+         f"{base_switch_values()['t_flt'][0] * 1e3:.1f} … {base_switch_values()['t_flt'][2] * 1e3:.1f} ms / {base_switch_values()['t_ins'][0] * 1e3:.0f} … {base_switch_values()['t_ins'][2] * 1e3:.0f} ms | "
+         f"R_S {BASE_SW['r_s'] * 1e3:.1f} mΩ, R_PWR {BASE_SW['r_pwr'] / 1e3:.1f} kΩ, C_T {BASE_SW['c_t'] * 1e9:.0f} nF; Q9 energy at a fault ≤ {base_switch_values()['e_fault_max']:.2f} J (SOA: reviewer) | |", "",
          "| AUX debounce (v4) | Value | Limit | |", "|---|---|---|---|"] + [
          f"| {a} | {v * 1e3:.2f} ms | {'≥' if v >= lim else '≤'} {lim * 1e3:.2f} ms | {'✅' if g else '❌'} |" for a, v, lim, g in aux_debounce()["checks"]] + [
          f"| AUX_DB rises / falls (fast … slow corner) | {aux_debounce()['t_stable'][0] * 1e3:.1f} … {aux_debounce()['t_stable'][1] * 1e3:.1f} ms / "
@@ -677,7 +792,7 @@ def base_channel_lines():
          "the arm clamp) holds VBUS_B ≤ 26.3 V; never a diode into the arm clamp (FORCE would empty the base bus) | ✅ |",
          "| 6. odometry into the supervisor | software (sw/); the board only needs the base heartbeat | – |",
          "", f"**Cost (BOM owner):** U20 ${S['price']:.0f} is most of it; the board-level alternative ({BASE_SS1_ALT['name']}, ≈ ${BASE_SS1_ALT['price']:.0f}, ± 20 %, not rated) "
-         f"is the owner's trade. The caster release ({CASTER_SOL['part']}, ≈ {CASTER_SOLENOID_A:.1f} A while released, ESTIMATE) sits on VBUS_B; the base branch's fuse "
+         f"was the owner's trade: **D32 (2026-11-28) chose it for now** (the KiCad drawing still shows the G9SA in U20's place; the board timer pair is drawn next). The caster release ({CASTER_SOL['part']}, ≈ {CASTER_SOLENOID_A:.1f} A while released, ESTIMATE) sits on VBUS_B; the base branch's fuse "
          "stays 20 A. Its duty rating at 24 V is not in the listing: if the JF-1264B is intermittent-rated, the Pi holds it with PWM after pull-in (check on arrival).", ""]
     if B:
         L += ["| E-stop sequence (safety_board_sim.md §6) | Arm torque off | Base stopped | Base power off | Speed left |", "|---|---|---|---|---|"]

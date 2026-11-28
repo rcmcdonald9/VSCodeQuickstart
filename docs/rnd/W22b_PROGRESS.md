@@ -6,7 +6,7 @@ produces the revision; it does not review it and does not touch the G-SB section
 Base commit: 6d2bc0e
 
 ## Done
-- (nothing yet) plan written
+- electrical.py netlist v5 (N1–N13 rows, LM5069 values + checks, brown-out U34, TL431 470 pF / 560 Ω, CASTER GPIO26); electrical.md regenerated
 
 ## Next
 1. electrical.py netlist v5: N1–N13 at the source, LM5069 values, brown-out supervisor, TL431 decoupling
