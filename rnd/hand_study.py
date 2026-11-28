@@ -537,7 +537,7 @@ def wrist_load():
     rows = []
     for k, g in GRIPPERS.items():
         dm = g.mass_kg - GRIPPERS["current"].mass_kg
-        dl = -(g.lowest_mm - GRIPPERS["current"].lowest_mm) * 1e-3 if g.kind == "parallel" else 0.002 if k == "pivot_fixed" else 0.0
+        dl = -(g.lowest_mm - GRIPPERS["current"].lowest_mm) * 1e-3 if g.kind.startswith("parallel") else 0.002 if k == "pivot_fixed" else 0.0
         m = base_m + dm
         tau = (m * (r_com + dl / 2) + a.payload * (a.l_hand + dl)) * 9.81
         rows.append(dict(key=k, label=g.label, mass=round(m, 3), dl_mm=round(dl * 1000, 1), tau=round(tau, 2),
@@ -650,6 +650,53 @@ CUR_WHY = {"sock": "no flat pinch (§3.4); cloth lifted only by snagging under t
            "bottle_neck": "fits, but the hook foot forces a sideways sweep that topples the bottle under pose noise",
            "remote": "48 mm sits in the good part of the range", "shoe_heel": "6 mm wall < 10 mm gap; it works only when the wall jams in the throat",
            "drawer": "works because the hook foot catches behind the bar", "vacuum": "the Ø32–36 tubes wedge in the throat (≈ 1 N·m)"}
+FABLE_NOTES = [
+    ("A single pivot cannot cover thin flat items and Ø75–85; the wet Ø75 glass forces the decision",
+     "§3.1 wedge analysis; sim (c) on the glass, mug body and vacuum handle",
+     "**Adopted**: it matches the analysis and the simulation"),
+    ("Print (c) first (≈ $3) as the cheap test of the cloth question",
+     "cost rule", "**Adopted** as bench B4–B5"),
+    ("My 8 mm pinion is wrong: the STS3215 is absolute only within one turn and loses its multi-turn count at power-off, so "
+     "a 2-turn jaw loses its position at every e-stop; stall gives ≈ 370 N; module 0.5 printed teeth are weak. Use module 1, "
+     "18T, Ø18: F = τ/18 mm",
+     "the arithmetic (two racks on one pinion: τ = 2·F·r, so F = τ/d) checks out. A seller listing for the STS3250 (same "
+     "family) states 'multi-turn count is not retained after a power cycle'; not confirmed on the STS3215 itself",
+     "**Adopted** (model (a) now specifies Ø18). Single-turn behaviour is to be confirmed in B3. The consequence, 30 N at "
+     "0.54 N·m, sits at the thermal ESTIMATE, so B1/B2 decide between Ø18 and Ø12"),
+    ("Reject the lead screw (a trapped finger stays trapped after the contactor opens); keep a parallelogram linkage as a fallback",
+     "R17 / e-stop behaviour", "**Adopted**"),
+    ("Fingertips: chamfered hard edge, silicone/EPDM inner pad starting 1 mm above it, no grit tape, no sponge mat, "
+     "passive vertical give; non-magnetic nails near the magnetic tactile pad",
+     "the SpeedFolding / ALOHA details in §1; the MLX90393 pad in hand.py",
+     "**Adopted** (§5). The non-magnetic nail point is a real catch: the pad is a magnetometer"),
+    ("Move the hook to the palm, ≥ 25 mm up; 67 N at 0.156 m is 10.3 N·m, over the DM-J4310's 7 N·m peak",
+     "docs/rnd/basket.md: the basket is carried hands-down, and the wrist pitch sees ≤ 0.1 N·m in every pose",
+     "**Hook move adopted.** The 10.3 N·m figure is **rejected** as stated: it assumes a horizontal hand, which D21 never "
+     "uses. Its 'load line within 30 mm of the pitch axis' rule is adopted as the constraint on where the moved hook goes"),
+    ("The wrist-roll servo acts as a structural bearing for the 67 N and the bottle's bending",
+     "rnd/parts/hand.py D16: the gripper bolts to a 6061 spindle in two full-complement 6804s, the servo drives through a "
+     "torque-only dog coupling, and joints.md checks those bearings at the basket fault case (1.10×)",
+     "**Rejected for forces.** The torque half is adopted: an off-axis load can exceed the roll servo's 0.98 N·m rating "
+     "(S2, queued)"),
+    ("Pinch pressure: the thin tip, not 140 N, sets the cap (≈ 300 N/cm² finger limit × 0.1 cm² ≈ 30 N)",
+     "web: the Mainz volunteer study behind Annex A gives 65–196 N/cm² pain thresholds across sites (PMC6497239); the "
+     "Table A.2 value was not found",
+     "**Adopted, with a lower number**: close at ≤ 15 N until an object is confirmed (§5)"),
+    ("Missed failure modes: lint in the racks, the moving tactile cable, fin-ray twist, camera and ToF occlusion, "
+     "backlash vs position-based grasp detection, hand width in a plate rack",
+     "–", "**Adopted** as CAD checks (§5). The fin-ray twist agrees with (b) losing the vacuum in the simulation"),
+    ("20 trials per cell is too few to rank candidates (60 % → 36–81 % CI); use ≥ 50 and a real arched fork",
+     "binomial CI", "**Adopted**: the matrix was re-run at 50 per cell with an arched fork. The flat 22 × 3 bar stays as "
+     "a worst case"),
+    ("Simulate a one-fixed + one-moving parallel variant",
+     "–", "**Adopted**: model (a′)"),
+    ("Arm torques for the basket may remove that task",
+     "basket.md (D20 motors: shoulder pitch ≤ 21 N·m, ≥ 3.0× peak)", "**Out of scope** here; already covered by basket.md"),
+    ("The cloth simulation cannot decide the cloth pinch either way", "§4 limits",
+     "**Adopted**: the bench (B4) decides the cloth question"),
+]
+
+
 # Mechanistic reading of the trials (written after looking at the runs and their renders; see §4)
 SIM_NOTES = []
 
@@ -704,13 +751,17 @@ def report(res):
           f"the current gripper reaches ≥ 80 % on **{npass('current')} of {n_obj}** tasks and gets 0 % on every laundry and dish "
           f"task. A parallel jaw on the same STS3215 (rack and pinion, thin tips) reaches ≥ 80 % on **{npass('parallel_rack')}**; "
           f"the $3 fix of the pivoting jaw reaches it on **{npass('pivot_fixed')}**.")
-    w("- **Recommendation: replace the jaw mechanism and keep the servo.** Option (a) is a parallel jaw on the existing STS3215 "
-      "through a printed rack and pinion (Robonine-class, 0–100 mm). Its grip is capped at 30 N, which the servo can hold "
-      "without overheating. It has thin PETG-CF fingers with grip tape and 2.5 mm tips, and a rigid lip on the back of one "
-      f"finger for the basket and for pulls. Cost ≈ +$25, mass ≈ +35 g, wrist torque {wr_['parallel_rack']['d_tau_pct']:+.0f} %. "
-      "Option (c), the printed fix of today's pivoting jaw, is cheaper at ≈ $3, but in simulation it still fails some of "
-      "the owner's tasks (§4). The jaw has to be fixed in CAD before anything is printed, because as drawn it does not "
-      "close. The choice between (a) and (c) can be settled at the Step 2 bench grip test for ≈ $35 of parts (§6).")
+    w("- **Recommendation: replace the jaw mechanism and keep the servo.**")
+    w("  - **The fix:** a parallel jaw on the existing STS3215, through a printed module-1 rack and pinion (Robonine-class, "
+      "0–100 mm in one pinion turn). It is either symmetric, (a), or one fixed finger plus one moving finger, (a′).")
+    w("  - **Grip:** capped at 25–30 N. Fingertips 2 mm, chamfered, with silicone/EPDM pads.")
+    w("  - **Hook:** a rigid hook moved from the fingertip to the palm.")
+    w(f"  - **Cost and mass:** ≈ +$20–25 and +25–35 g; wrist torque {wr_['parallel_rack']['d_tau_pct']:+.0f} %.")
+    w("- **The CAD fix is needed whichever way the owner goes**, because as drawn the jaw does not close. The cheapest "
+      "honest path follows the cost rule:")
+    w("  1. Run B1–B3 on one STS3215 ($0–3): heat, grip-then-relax and power-off behaviour.")
+    w("  2. Print the $3 pivot fix (c) and test cloth, glass and mug (B4–B5).")
+    w("  3. Build the parallel jaw only if (c) fails the glass or mug, as the simulation predicts (§4, §6).")
     w("")
     w("![section](img/hand_section.png)")
     w("")
@@ -820,7 +871,8 @@ def report(res):
     w("- The rated 0.98 N·m (22–39 N) is fine for a few seconds.")
     w("- The STS3215 reports its own temperature, so the bench test (§6) will replace this estimate.")
     w(f"- Back-drive: {ft['backdrive']}.")
-    w("- Option (a) gets 30 N from 0.24 N·m through an 8 mm pinion, which causes no heating problem. A lead screw would "
+    w("- Option (a) with an Ø18 pinion (two racks: F = τ/18 mm) needs 0.54 N·m for 30 N, right at this limit, which is "
+      "why B1/B2 (§6) come first. A lead screw would "
       "also hold the grip with the power off.")
     w("")
     w("### 3.3 Fin-ray conformity (2-D frame FEA of the walls and ribs)")
@@ -912,7 +964,7 @@ def report(res):
         w("| Model | What it stands for | Grip | Added cost / mass |")
         w("|---|---|---|---|")
         for k, g in GRIPPERS.items():
-            grip = f"STS3215 capped at {g.tau_cap} N·m" if g.kind == "pivot" else f"{g.f_cap:.0f} N per jaw, 0–{g.stroke_mm:.0f} mm"
+            grip = f"STS3215 capped at {g.tau_cap} N·m" if g.kind == "pivot" else f"{g.f_cap:.0f} N, 0–{g.stroke_mm:.0f} mm"
             w(f"| {g.label} | {g.notes} | {grip} | ${g.cost_usd:.0f} / {1000 * (g.mass_kg - GRIPPERS['current'].mass_kg):+.0f} g |")
         w("")
         w("![sim rates](img/hand_sim_rates.png)")
@@ -955,110 +1007,172 @@ def report(res):
       "is demonstrated: the CAD gripper cannot do the owner's laundry and kitchen tasks, and as drawn it cannot even "
       "close. The options, ranked by cost:")
     w("")
-    w("| # | Option | Unlocks | Still fails (< 80 % in sim) | Added cost | Mass | Wrist pitch torque, hand horizontal + 1 kg | Safety / pinch | Decide when |")
+    w("| # | Option | Reaches ≥ 80 % in sim (where today's does not) | Still < 80 % in sim | Added cost | Mass | Wrist pitch torque, hand horizontal + 1 kg | Safety / pinch | Decide when |")
     w("|---|---|---|---|---|---|---|---|---|")
 
     def wt(k):
         r = wr_[k]
         return f"{r['tau']} N·m ({r['rated_frac'] * 100:.0f} % of the J4310's 3 N·m rated; {r['d_tau_pct']:+.1f} %)"
 
+    def lab(o):
+        return OBJECTS[o]["label"].split(" (")[0] if o in OBJECTS else "vacuum"
+
     def fails(g):
-        return ", ".join((OBJECTS[o]["label"].split(" (")[0] if o in OBJECTS else "vacuum") + f" {_pct(rate(g, o))}"
-                         for o in SIM_ORDER if rate(g, o) is not None and rate(g, o) < 0.8) or "none"
+        return ", ".join(f"{lab(o)} {_pct(rate(g, o))}" for o in SIM_ORDER if rate(g, o) is not None and rate(g, o) < 0.8) or "none"
 
     def gains(g):
-        return ", ".join((OBJECTS[o]["label"].split(" (")[0] if o in OBJECTS else "vacuum") + f" {_pct(rate(g, o))}"
-                         for o in SIM_ORDER if (rate(g, o) or 0) >= 0.8 and (rate("current", o) or 0) < 0.8) or "–"
-    w("| 0 | Software or procedure only (slide flat items to an edge, push-grasps) | nothing: the jaws cannot close | "
-      "everything thin | $0 | 0 | " + wt("current") + " | – | now: not adequate |")
-    w("| 1 | **(c) Pivot fix**: a cranked printed moving jaw that meets the fixed face at 44°, 1.5–2 mm stainless nails, "
-      "the hook taken off the finger (clip-on), wrist pitched 25° for flat pinches | " + gains("pivot_fixed") + " | " +
-      fails("pivot_fixed") + " | ≈ $3 (nail strips) | +≈ 15 g | " + wt("pivot_fixed") + " | same jaw as today; the "
-      "clip-on hook has to be managed | at the bench, alongside (a) |")
-    w("| 2 | **(a) Parallel rack** on the same STS3215: 2 × Ø6 rods, printed rack and 8 mm pinion, 4 bushings, thin "
-      "PETG-CF fingers (2.5 mm tips) with grip tape, a rigid lip/hook on the back of one finger | " + gains("parallel_rack") +
-      " | " + fails("parallel_rack") + " | ≈ $25 | +≈ 35 g, tips 6 mm lower | " + wt("parallel_rack") +
-      " | 30 N cap, far below 140 N; two moving fingers closing at ≈ 76 mm/s, software-limited as today | "
-      "**CAD now** (the current jaw does not work as a gripper); bench-test against (c) |")
-    w("| 3 | (b) Parallel slide with UMI-style fin-ray fingers | " + gains("parallel_finray") + " | " + fails("parallel_finray") +
-      " | ≈ $27 | +≈ 55 g | " + wt("parallel_finray") + " | soft fingers | only if the bench shows (a) bruising or slipping "
-      "on round or fragile items |")
-    w("| – | Jaw driven by a DM-J4310, or a lead screw | not needed: the STS3215 through a pinion already gives 30 N "
-      "continuously | – | +$125–150 | +≈ 250 g at the wrist | worse | – | rejected |")
+        return ", ".join(f"{lab(o)} {_pct(rate(g, o))}" for o in SIM_ORDER
+                         if (rate(g, o) or 0) >= 0.8 and (rate("current", o) or 0) < 0.8) or "–"
+    w("| 0 | Software or procedure only (slide flat items to an edge, press the tines to lift the handle, push-grasps) | "
+      "nothing: the jaws cannot close below 10 mm | everything thin | $0 | 0 | " + wt("current") + " | – | now: not adequate |")
+    w("| 1 | **(c) Pivot fix**: a cranked printed moving jaw whose face lands flush on the fixed face at 44°, 1.5 mm "
+      "non-magnetic nails (304 stainless, brass or Ti, next to the magnetic tactile pad), the hook moved to the palm, "
+      "wrist pitched 25° for flat pinches | " + gains("pivot_fixed") + " | " + fails("pivot_fixed") +
+      " | ≈ $3 | +≈ 15 g | " + wt("pivot_fixed") + " | same jaw as today; up to 66–118 N at stall, so cap it in firmware | "
+      "bench B4–B5: the cheapest test of the cloth question |")
+    w("| 2 | **(a′) Parallel, one fixed finger + one rack finger** on the same STS3215 (Ø36 pinion, one rod set) | " +
+      gains("parallel_fixed1") + " | " + fails("parallel_fixed1") + " | ≈ $20 | +≈ 25 g | " + wt("parallel_fixed1") +
+      " | one moving finger; the tactile pad, its cable, the hook and the camera view stay on fixed parts | CAD with (a), "
+      "decide on the bench |")
+    w("| 3 | **(a) Parallel rack**, symmetric: two racks on one printed module-1 18T pinion (Ø18: 100 mm in one turn, "
+      "F = τ/18 mm), 2 × Ø6 steel rods, 4 bushings (≥ 25 mm span), PETG-CF fingers thinned only over the last 8–10 mm "
+      "(2 mm × 28 mm tip, 30–45° outer chamfer, 0.5–0.8 mm land), silicone/EPDM 30–40A inner pad starting 1 mm above the "
+      "edge | " + gains("parallel_rack") + " | " + fails("parallel_rack") + " | ≈ $25 | +≈ 35 g, tips 6 mm lower | " +
+      wt("parallel_rack") + " | two moving fingers, self-centring; shroud the pinion against lint | CAD with (a′), decide on "
+      "the bench |")
+    w("| 4 | (b) Parallel slide with UMI-style fin-ray fingers | " + gains("parallel_finray") + " | " + fails("parallel_finray") +
+      " | ≈ $27 | +≈ 55 g | " + wt("parallel_finray") + " | soft fingers, but they twist | only if the bench shows (a) "
+      "bruising or slipping on round or fragile items (a reprint on the same carriage) |")
+    w("| – | Lead screw | rejected: it does not back-drive, so a trapped finger stays trapped after the contactor opens; "
+      "≈ 6 mm/s | – | – | – | – | – | rejected |")
+    w("| – | Jaw driven by a DM-J4310 | not needed: the STS3215 through a pinion gives 25–30 N | – | +$125–150 | +≈ 250 g at "
+      "the wrist | worse | – | rejected |")
     w("| – | Multi-finger hand (LEAP, AmazingHand) | dexterity that no task here needs | strength, the basket hook | "
       "$200–2,000 | 0.4–0.6 kg | far worse | – | rejected |")
     w("")
-    w("**Recommendation: replace the jaw mechanism with (a) and keep everything else**: the wrist-roll spindle, the "
-      "STS3215 and its cartridge, the tactile pads (moved onto the parallel fingers), the palm ToF, the wrist camera and a "
-      "rigid hook. Why:")
-    w("- (a) is the cheapest option that is adequate for the whole task list.")
-    w("- (c) is $22 cheaper but leaves owner use cases out (its row above).")
-    w("- (a) is also the gripper the repo's other simulations already assume.")
-    w("- If the owner wants to keep the pivot, (c) is the $3 minimum, and a fix like it is needed regardless, because as "
-      "drawn the jaw does not close.")
+    w("**Recommendation: replace the jaw mechanism with a parallel rack jaw, (a) or (a′), and keep everything else**: the "
+      "wrist-roll spindle, the STS3215 and its cartridge, the tactile pad, the palm ToF, the wrist camera and a rigid hook. "
+      "Why:")
+    w("- **The pivot cannot cover both ends of the list.** With a jaw long enough to meet the fixed tip (c), a 3 mm "
+      "fingertip pinch works with the wrist tilted, but at Ø36–85 the faces open into a wedge that ejects the object, "
+      "and the wet Ø75 glass has no other grasp. Fable reached the same conclusion independently (§7).")
+    w("- **A parallel rack on the same servo is the cheapest adequate option** for the whole task list, at ≈ $20–25.")
+    w("- **(c) costs ≈ $3, and it is the right first print**, because it tests the cloth question cheaply (bench B4). If "
+      "the bench shows (c) passes everything the owner needs (B4 and B5), keep the pivot with (c) and spend nothing more.")
+    w("- **Whatever is chosen, the CAD has to change before printing**: as drawn the jaw does not close.")
     w("")
-    w(f"- **Wrist load:** (a) adds ≈ 35 g and puts the fingertips 6 mm further out. Wrist pitch torque goes from "
+    w("Details that come with the recommendation:")
+    w("- **Force and heat.** With the Ø18 pinion, 30 N needs 0.54 N·m, which is at the ESTIMATE thermal limit (0.57 N·m), "
+      "and rack and bushing friction take 20–30 % (ESTIMATE). That leaves ≈ 22–25 N continuous: enough for every pinch in "
+      "§2, but only just for the 22 N bottle neck.")
+    w("  - Bench B1 measures the real heating and B2 tests \"grip, then relax\" (squeeze, then drop the current and let the "
+      "gear friction hold). Those two decide whether Ø18 is enough or Ø12 is needed (47 N at 0.57 N·m; the 1.3 turns "
+      "tracked on the host).")
+    w("  - Firmware caps: hold 25–30 N; 45 N for ≤ 2 s only with an object confirmed; hard limit ≈ 60 N "
+      "(Max_Torque_Limit ≈ 370).")
+    w("- **Reduce the force needed, not the heat.** The friction pulls of §2 (42–59 N) go away with shape:")
+    w("  - a 3 mm step on the back of one finger hooks a drawer bar or door lever;")
+    w("  - a shallow 90° V-groove at the finger roots holds Ø12–36 handles about 1.4× better against lifting and twisting;")
+    w("  - the mug is carried hanging, not level.")
+    w("  All of these are printed geometry, $0.")
+    w("- **Fingertips.** Grip tape is dropped: it sheds, snags knits, loads with lint and scratches glazed plates. The tips "
+      "get:")
+    w("  - a low-friction outer face;")
+    w("  - siping (0.5 mm grooves) on the pad for wet glass;")
+    w("  - 0.5–1° of toe-in, so the tips touch first;")
+    w("  - ± 2–3 mm of passive vertical give, from a root flexure or the arm's own compliance, so the tips can drag along "
+      "a table without a sponge mat.")
+    w(f"- **Wrist load.** (a) adds ≈ 35 g and puts the fingertips 6 mm further out. Wrist pitch torque goes from "
       f"{wr_['current']['tau']} to {wr_['parallel_rack']['tau']} N·m (hand horizontal, 1 kg payload; COM is an ESTIMATE). "
-      "The DM-J4310's output-bearing tilting load grows by the same few percent. That is inside the margins in joints.md. "
-      "The bearing rating is still the open seller question, though, and with the basket on the hook the wrist sees "
-      "≈ 7.6 N·m of tilting load whichever gripper is fitted. The bearing question stays as it is: ask Damiao, then test "
-      "on the bench.")
-    w("- **Safety / pinch (R17):** rnd/pinch.py exempts the gripper from its sweep (SKIP_GAP: \"a gripper is meant to "
-      "pinch\"), but two things should be written into the rules:")
+      "The DM-J4310's output-bearing tilting load grows by the same few percent. The bearing rating stays the open seller "
+      "question in M1_BENCH_ARM.md.")
+    w("- **The hook** stays rigid (PETG-CF with a Ø3 pin, D21) but moves off the fingertips. It goes onto the static palm "
+      "body, on the back, ≥ 25 mm above the tips and ≥ 8 mm deep, so the 67 N never passes through rods, racks or thin "
+      "tips.")
+    w("  - In the hands-down carry posture of basket.md, the load line must pass within ≈ 30 mm of the wrist-pitch axis "
+      "(≤ 2 N·m). Today it is 13 mm off the hand axis and the wrist pitch sees ≤ 0.1 N·m.")
+    w("  - Re-check this in rnd/basket.py and joints.md once the hook is drawn.")
+    w("- **Safety / pinch (R17).** rnd/pinch.py exempts the jaws (SKIP_GAP: \"a gripper is meant to pinch\"), so the rules "
+      "need three additions:")
     w("  1. Today's jaw has a **shear nip between the moving jaw's mount plate and the servo sleeve** at the closing limit "
-      "(0.7 mm, 2° before contact). A parallel slide with its rack covered has no such nip.")
-    w("  2. A grip-force cap in firmware: 30 N per jaw via the STS3215 torque-limit register (as LeRobot's 50 % cap), and "
-      "a closing speed ≤ 80 mm/s near people. Both stay well under the ISO/TS 15066-style 140 N.")
-    w("- **Hook:** the basket hook stays rigid (PETG-CF + Ø3 pin, D21) but moves off the pinch line. It becomes a downward "
-      "lip on the outer face of one parallel finger: that finger goes inside the basket wall, and the lip sits under the "
-      "slot edge. This needs a re-check in rnd/basket.py and joints.md, because the hook moves ≈ 20 mm further from the "
-      "roll axis.")
+      "(0.7 mm, 2° before contact). A parallel slide with a covered rack has no such nip.")
+    w("  2. **The thin tip sets the force cap, not 140 N.** The Mainz study behind ISO/TS 15066 Annex A measured pressure "
+      "pain thresholds of ≈ 65–196 N/cm² across body sites (PMC6497239). Fable quoted ≈ 300 N/cm² for the finger from "
+      "memory; I could not confirm the table value. A 0.5 × 20 mm land is 0.1 cm², so a fingertip caught edge-on should "
+      "see ≤ 7–20 N.")
+    w("     Rule: close at ≤ 15 N and ≤ 50 mm/s over the last 25 mm until the tactile pad or motor current confirms an "
+      "object, and only then squeeze to the hold force.")
+    w("  3. **Behaviour at e-stop.** The servo power is cut, so the jaw holds only on gear friction. Bench B3 measures "
+      "whether a full mug or bottle stays held. A lead screw would trap a finger, which is why it is rejected.")
+    w("- **Design checks for the CAD of (a)/(a′):**")
+    w("  - the STS3215 encoder is absolute within one turn only (verify, B3), so keep the jaw single-turn;")
+    w("  - a high-flex loop (≥ 15 mm bend radius) for the tactile cable on a moving finger;")
+    w("  - the camera 30–40 mm out of the jaw plane, tilted ≈ 30°, so closed fingers don't hide the pinch;")
+    w("  - mask the fingers in the palm ToF cone;")
+    w("  - finger ≤ 10 mm thick over 30 mm of depth, for plates at 25–30 mm pitch in a rack;")
+    w("  - detect grasps by current, not position (≈ 0.3–0.5 mm printed backlash);")
+    w("  - the wrist-roll torque from off-axis loads (a bottle held sideways ≈ 100 mm off the roll axis is ≈ 1.08 N·m, "
+      "against 0.98 N·m rated) is a planner or posture rule to add. The bending loads already go into the D16 spindle "
+      "bearings (§7).")
     w("")
     # ---- 6
-    w("## 6. Bench test plan (M1 Step 2: the gripper on the bench arm)")
+    w("## 6. Bench test plan (proposed for M1 Step 2; B1–B3 first, as they need only one STS3215)")
     w("")
-    w("Cheapest tests first. Tests 1–2 need no motor and confirm the CAD finding of §3, which says the fix is urgent. Tests "
-      "3–6 need the Step 2 STS3215 and a ≈ $10 load cell.")
+    w("Cheapest first. B1–B3 need one STS3215 (the Step 2 line, or any SO-100 servo), a printed lever and a kitchen scale: "
+      "$0–3. They fix the pinion size and the e-stop behaviour before any design is chosen. T0 needs no motor. "
+      "B4–B7 use the printed candidates.")
     w("")
     w("| # | Test | Rig / parts | Pass |")
     w("|---|---|---|---|")
-    w("| 1 | Print the current jaw and servo sleeve (no motor) and turn the jaw by hand | ≈ $1 of filament | confirms the "
+    w("| T0 | Print the current jaw and servo sleeve (no motor) and turn the jaw by hand | ≈ $1 of filament | confirms the "
       "+45° stop and the ≈ 10 mm gap (expected result: the jaw does not close) |")
-    w("| 2 | Print the (a) and (c) fingers and (a)'s rack, rods and bushings | ≈ $25 of parts, ≈ 6 h of printing | both "
-      "assemble, and (a) runs 0–100 mm on the servo without binding |")
-    w("| 3 | Grip force vs torque limit and opening | 5 kg bar load cell + HX711 (≈ $10) between printed pads, at 10, 30, "
-      "50 and 80 mm openings; STS3215 torque limit at 20, 35 and 50 % | force within ± 20 % of §3.2 or of the 30 N cap, "
-      "repeatable to ± 2 N |")
-    w("| 4 | Holding heat | hold 30 N with (a), and 1.0 and 0.57 N·m with (c), for 10 min each; log the servo's "
-      "temperature register | case ≤ 60 °C and no overload trip at the chosen cap |")
-    w("| 5 | Object set, 10 tries each, hand placed with ± 5 mm / ± 5° jitter (printed jig) | sock, towel, T-shirt, fork, "
-      "spoon, dinner plate in a rack, mug (rim, body, handle), 1 L bottle full (neck, body), wet glass, remote, shoe, a "
-      "drawer and a door lever on a board, a stick vacuum (if owned), the basket handle slot | ≥ 9/10 on the must-haves "
-      "(cloth corner from a table, plate rim, mug, bottle, remote, shoe, drawer using the lip); cloth ≥ 8/10; record the rest |")
-    w("| 6 | Power-cut hold and the hook | cut the servo power while holding the bottle; hang 67 N on the hook for 1 min | "
-      "bottle retained or released slowly (record which); hook creeps < 2 mm and does not crack |")
+    w("| B1 | Holding heat: hold 0.25 / 0.4 / 0.57 / 0.8 N·m on a lever for 10 min each at ≈ 25 °C; log the servo's "
+      "temperature and current registers | printed lever, kitchen scale | ≤ 60 °C steady at the chosen hold torque; gives "
+      "the real K/W (replaces §3.2's ESTIMATE) and picks the pinion (Ø18 vs Ø12) |")
+    w("| B2 | Grip, then relax: squeeze to 30 N, cut the current limit to 35 % | same | ≥ 70 % of the force retained after 60 s |")
+    w("| B3 | Unpowered back-drive torque at the horn; power-cycle after 1.5 turns and read the position | same | ≤ 0.36 N·m "
+      "(≤ 20 N to pry the jaws at Ø18); record whether a 1.1 kg bottle stays held; confirm single-turn-only absolute position |")
+    w("| B4 | Print (c) on the pivot gripper: 20 tries each of a sock on a hard floor, a sock on carpet, a towel edge, a "
+      "single T-shirt layer, a real fork and spoon, with ± 8 mm offsets | ≈ $3 | ≥ 18/20 per cloth item, ≥ 16/20 "
+      "single-layer selection, ≥ 16/20 cutlery |")
+    w("| B5 | Same build: Ø36 handle with a 25 N axial pull; wet Ø75 glass; Ø82 mug | – | no slip over 10 s. A failure on the "
+      "glass or mug is the demonstrated need for the parallel jaw (the simulation predicts it) |")
+    w("| B6 | Pad friction coupons (silicone/EPDM, TPU 85A) on wet glass, glazed plate and PET bottle, at a known normal force "
+      "with a pull scale | ≈ $5 of sheet | μ ≥ the §2 values (wet glass ≥ 0.4) |")
+    w("| B7 | Hook: 100 N static for 60 s, then 200 cycles at 67 N | – | no crack, < 1 mm permanent set; wrist-pitch "
+      "torque ≤ 3 N·m in the carry posture |")
+    w("| B8 | If B5 fails: build (a) or (a′) (≈ $20–25 of rods, bushings and screws) and run the force rig (5 kg bar load "
+      "cell + HX711, ≈ $10) at 10 / 30 / 50 / 80 mm openings, then the full object set of §2 with ± 5 mm / ± 5° jitter, "
+      "10 tries each | ≈ $35 | force within ± 20 % of the cap; ≥ 9/10 on every must-have, cloth ≥ 8/10 |")
     w("")
     w("Decision rule:")
-    w("- Choose (a) if it passes test 5 and (c) misses the fork or the large bodies, as the simulation predicts.")
-    w("- Choose (c) if it passes everything the owner needs from test 5.")
-    w("- Either way, then update rnd/parts/hand.py, params `gripper_mech_mass` and the twin, and re-run pinch and dexterity.")
+    w("- **Keep the pivot with (c)** if B4 and B5 pass, accepting bottle-by-neck and mug-by-rim only.")
+    w("- **Replace it with the parallel jaw** if B5 fails on the glass or the mug, which the simulation predicts. B1 picks "
+      "the pinion, and B8 picks between (a) and (a′).")
+    w("- **Buy nothing beyond rods and screws** until B1–B3 are in.")
+    w("- Then update rnd/parts/hand.py, params `gripper_mech_mass` and the twin, and re-run pinch, dexterity and basket.")
+    w("")
+    w("Still to simulate (not done here): S2, the static wrist pitch and roll torque over the workspace for the bottle and "
+      "the basket (pass: ≤ 3 N·m continuous on pitch, ≤ 0.98 N·m on roll). It needs the arm model, so it belongs with "
+      "rnd/tasks_sim.")
     w("")
     # ---- 7
-    w("## 7. Fable consultation")
+    w("## 7. Fable consultation (one prompt, owner-approved)")
     w("")
-    ans = DOCS / "hand_fable_answer.md"
-    w("The owner approved one Fable prompt: [hand_fable_prompt.md](hand_fable_prompt.md). The lead ran it, because this "
-      "session has no Agent tool. " + ("The answer and what was adopted or rejected:" if ans.exists() else
-                                        "**The answer is pending.** When it arrives, record it here with what was adopted "
-                                        "or rejected, and why."))
-    if ans.exists():
-        w("")
-        w(ans.read_text().strip())
+    w("Prompt: [hand_fable_prompt.md](hand_fable_prompt.md). This session has no Agent tool, so the lead ran it. The answer "
+      "is kept verbatim in [hand_fable_answer.md](hand_fable_answer.md). Each claim was checked against this study before "
+      "it was used:")
+    w("")
+    w("| Fable's point | Checked against | Verdict |")
+    w("|---|---|---|")
+    for a, b, c in FABLE_NOTES:
+        w(f"| {a} | {b} | {c} |")
     w("")
     w("## Files")
     w("- rnd/hand_study.py: benchmark, requirements, CAD analysis, FEA, report.")
     w("- rnd/hand_sim/: grippers.py, objects.py and trials.py (the gripper models and object set are reusable).")
     w("- docs/rnd/hand_study.json and hand_sim.json: the numbers.")
+    w("- docs/rnd/hand_fable_prompt.md and hand_fable_answer.md: the Fable consultation.")
     w("- Figures: img/hand_section.png, img/hand_sim_rates.png, img/hand_sim_frames.png.")
     return "\n".join(L) + "\n"
 

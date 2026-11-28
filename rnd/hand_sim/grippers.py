@@ -14,8 +14,9 @@ Models (see docs/rnd/hand_study.md §4 for what each one stands for and its limi
   fixed face at 44° (inside today's range), both fingertips get 1.5–2 mm nails reaching 2 mm below everything else,
   the D21 hook comes off the finger (a clip-on). Flat objects are pinched with the wrist pitched 25° so the jaw's
   70.8 mm arc dips ≤ 2.3 mm under the meeting point. A concept: its sweep has not been checked in CAD.
-- parallel_rack (alt a): two thin tapered fingers (70 mm, 2.5 mm tips, grip tape) on a rack and pinion driven by the
-  STS3215 (Robonine-style), 0–100 mm, grip force capped at 30 N (0.24 N·m at an 8 mm pinion).
+- parallel_rack (alt a): two thin tapered fingers (70 mm, 2.5 mm tips, silicone/EPDM pads) on two racks and one Ø18
+  module-1 pinion on the STS3215 (Robonine-style), 0–100 mm in one turn, grip capped at 30 N (0.54 N·m).
+- parallel_fixed1 (alt a′): one fixed finger, one finger on a rack (Fable's suggestion), same stroke and cap.
 - parallel_finray (alt b): UMI-style, the same slide and force cap, 70 mm TPU fin-ray fingers modelled as three
   segments on sprung hinges with a coupled tip curl.
 """
