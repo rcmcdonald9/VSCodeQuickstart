@@ -18,8 +18,11 @@ Base commit: 8c8a816 (branch worktree-agent-ab632250346958965)
 - Outboard (scratch copy scratchpad/w22a/ob): stow 558, pinch 5 / 0 (people near 1 soft-guarded only), spacing / swept /
   integration / R14 as recess.
 
+- BOM lines carry need / cost / mass / $0 alternatives / bench-wait (owner cost rule).
+- rnd.bom, rnd.coupons re-run; `rnd.check --since 8c8a816`: 14/14 pass (SCORECARD.md left to the lead).
+
 ## Next
-1. rnd.bom, rnd.coupons re-run; `python -m rnd.check --since 8c8a816`; report.
+- Nothing: reported to the lead (W22a done). Open: the elbow cover × seat-cap SHEAR_TOL-edge row (not my files).
 
 ## Resume
 ```
