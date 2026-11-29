@@ -301,6 +301,7 @@ def r1_parts(opening=STROKE, cam=True):
     base -= Pos(F + 7.85, yc, -150.5) * Rot(0, -50.0, 0) * Box(10.5, TAC_CH[1] - TAC_CH[0], 3.2)
     base -= B(F + 7.0, F + FINGER["t"] + 0.1, TAC_CH[0], TAC_CH[1], -151.0, -145.0)
     # (W33a: the W25b Ø4 channel at (F + 8, 0) is gone: the tactile lead goes straight up from the back channel, HARNESS_R1 tac)
+    base -= B(F + 5.0, F + 8.5, -8.5, 1.5, -112.0, zb + 0.01)                                     # W33a: end-block lightening pocket between the ToF and tactile lanes, over the rod seats (keeps the harness cuts mass-neutral)
     for z in HOOK_SCREW_Z:
         base -= cyl_x(0.0, z, 2.0, F + 4.0, F + FINGER["t"] + 0.1)                                  # hook screw inserts (M3 heat-set)
     for y in g["rod_y"]:
@@ -694,17 +695,17 @@ def pivot_gripper_mass(density=1.27):
 
 # Harness features cut in the CAD above (docs/rnd/harness.md "Harness as built": hand-side rows), hand frame, mm.
 HARNESS_FEATURES = {
-    "rack1": [
+    "rack1": [  # W33a (HARNESS_R1): one lane per lead, plugs in the breakout bay / at the camera
         ("grip_base", "Ø8 wire pass (spindle bore) through the plate", (0, 0, -103), "L/R-TRK-W"),
-        ("grip_base", "plate-top groove 5 × 4 from the wire pass to the lead slot (the lead ≥ 2 mm under the static palm cap)", (-14, -16, -101.6), "L/R-GRP"),
-        ("grip_base", "lead slot through the plate at x −34 … −12, y −29 … −23: down into the loop layer", (-23, -26, -103), "L/R-GRP"),
+        ("grip_base", "ribbon groove 4.2 wide from the wire pass under the spindle face and the cap (centre z −103.4: ≥ 2 mm under the static cap over the roll), a 4 mm gap in the spacer boss over it, a 5.6 mm through-slot from x −18 into the bay", (-20, 0, -103.4), "L/R-TRK-W"),
+        ("grip_base", "breakout bay = the lightening pocket x −68.5 … −38 behind the palm: the ribbon ends there (floor cut under its end); 3 sockets (GRP, TOF, TAC) on its floor, plugged from above", (-53, -5, -103.2), "L/R-TRK-W, GRP, TOF, TAC"),
+        ("grip_base", "GRP riser slot through the plate at x −53.5 … −48, y −29 … −23.5 (the loop's fixed end, now behind the palm)", (-50, -26, -103), "L/R-GRP"),
         ("grip_base", "6 mm loop layer under the plate (enclosed by the plate, the carriage top, the end wall): the servo lead's rolling loop lies flat, fixed run at y −26 under the plate, moving run at y 0 on the carriage, bend toward −X, R 13, ±55 mm", (-80, -13, -109.4), "L/R-GRP"),
-        ("jaw_moving", "Ø5 lead hole through the carriage top into the servo pocket (the loop's moving end, 14 mm behind the pad face)", (-94, 0, -116), "L/R-GRP"),
-        ("grip_base", "tactile lead channel 1.5 × 4 up the fixed finger's back + Ø4 up through the end block and the plate", (39, 0, -135), "L/R-TAC"),
-        ("grip_base", "MLX90393 pocket behind the fixed pad + lead slot to the back channel", (33, 0, -157), "L/R-TAC"),
-        ("finger_hook", "matching 4 × 1.6 groove in the hook plate over the finger's back channel", (40.8, 0, -140), "L/R-TAC"),
-        ("grip_base", "ToF seat under the end block + lead groove to the tactile channel; plate-top groove to the wire pass", (37, -19, -118), "L/R-TOF"),
-        ("grip_base", "camera USB lead: plate-top groove from the wire pass to the camera cheeks on the −Y edge", (18, -18, -101.6), "L/R-CAM"),
+        ("jaw_moving", "Ø6 lead hole through the carriage top into the servo pocket (the loop's moving end, 14 mm behind the pad face; W33a: Ø5 → Ø6)", (-94, 0, -116), "L/R-GRP"),
+        ("grip_base", "ToF: its own Ø3.2 hole from the board pocket up through the end block, an R 5 turn pocket, a 2 × 1.8 plate-top groove x 33 → the +Y lane y 28.2 (R 10 arc)", (33, -19, -110), "L/R-TOF"),
+        ("grip_base", "tactile: channel 1.5 × 3 up the fixed finger's back beside the hook screws (y 2.6 … 5.6; W25b's y 0 channel crossed both screws), a diagonal slot from the MLX90393 pocket (1.2 mm deeper), a Ø2.6 hole straight up through the end block; the W25b Ø4 channel at x 38 is gone", (40.3, 4.1, -135), "L/R-TAC"),
+        ("finger_hook", "matching groove in the hook plate over the finger's back channel (y 2.6 … 5.6)", (40.8, 4.1, -140), "L/R-TAC"),
+        ("grip_base", "camera USB lead (the ribbon's USB tail): open lane on the plate top along the −Y edge (y −29.2), no cut; plugs into the camera's back", (-10, -29.2, -99), "L/R-CAM"),
     ],
     "rack2": [
         ("grip_base", "Ø8 wire pass (spindle bore) through the plate", (0, 0, -103), "L/R-TRK-W"),
@@ -1468,9 +1469,9 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
         mass_old = 0.0056
         w(f"- **Mass:** hook {r1['masses']['hook (PETG-CF 80 %) + Ø3 pin'] * 1000:.1f} g with its pin (W25b {mass_old * 1000:.1f} g): the longer lip (+1.2 g) is paid "
           f"for by two lightening windows in the plate between the M3s (|y| {hp['win'][0][0]} … {hp['win'][0][1]}, z {_mz(hp['win'][1][0])} … {_mz(hp['win'][1][1])}), "
-          f"and the tapered underside; the plate's top is at z {_mz(hp['top'])}, 0.6 mm under the end block, so it closes the ToF lead groove "
-          f"(x 39.6 … 42 under the end block, moved off rod 0's end at x 38: harness_cad L/R-TOF ran 1.1 mm into the rod) from below "
-          f"(+0.4 g; the lead is laid in before the hook goes on); gripper {r1['mass_kg'] * 1000:.1f} g, params.GRIPPERS dm unchanged (0.051).")
+          f"and the tapered underside; the plate's top is at z {_mz(hp['top'])}, 0.6 mm under the end block (W29a: it closed W29b's ToF groove "
+          f"from below; W33a: the ToF lead has its own hole, so nothing runs under the hook any more but the tactile lead in its back channel); "
+          f"gripper {r1['mass_kg'] * 1000:.1f} g, params.GRIPPERS dm unchanged (0.051).")
         cap = [c for c in hk["capture"] if c["lip"] == "new"]
         cap0 = [c for c in hk["capture"] if c["lip"] == "old"]
         w(f"- **Capture under a 20 % side load** (`lip_capture()`, MuJoCo: one hand's 67 N on the bar, the bar free to translate as the rigid "
@@ -1497,9 +1498,8 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
           f"{(hp['proud'] - ho['proud']) / 1000:.3f} m (tasks_sim Basket.lip_extra()) so the up-stand clears the bar going down and coming up. "
           f"tasks_sim/robot.R1 carries the lip (hook_proud {hp['proud']:.0f}, hook_h {hp['h']:.0f}, seat, up-stand, rise, plate top; check_r1 "
           "compares them with this CAD) and hand_sim's cad_rack1 has the same boxes (§4 re-run on them).")
-        w("- **ToF lead groove (W29b):** moved from x 36 … 38 to x 39.6 … 42 under the end block: at x 36 … 38 it crossed rod 0's end "
-          "(rods end at x 38, 8 mm into the end block; harness_cad L/R-TOF ran 1.1 mm into the rod). The rods keep their 8 mm seat (stroke "
-          "and carriage support unchanged); the hook plate now rises to z −118.6, 0.6 mm under the end block, and closes the groove from below.")
+        w("- **ToF lead (W29b → W33a):** W29b moved its groove under the end block off rod 0's end; W33a replaces it with the lead's own "
+          "Ø3.2 hole straight up from the board pocket (x 33, y −19), clear of both rod seats.")
         w("")
     w("### Camera, harness and pads")
     w("")
@@ -1520,14 +1520,19 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
       "wrist rim (arm.py, another track), and it sits over the six can-flange screws at r 36, so the wrist can comes off only after the "
       "ribbon is unwound. Between the palm and the can flange there are only 18.5 mm of axial room (y 20.5 … 39) for a 22.8 mm ribbon. "
       "For the arm track: make room in the rim, or two narrower ribbons.")
-    w("- Static routing for the tactile pad (a′): the pad and its MLX90393 sit in the fixed finger; the lead runs up a 1.5 × 4 channel on the "
-      "finger's back (under the hook plate, which has the matching groove), through a Ø4 hole in the end block and the plate, and along a "
-      "plate-top groove to the Ø8 wire pass. The ToF joins it from its pocket under the end block. Nothing on the moving side but the servo lead.")
-    w("- The servo lead (rack1's only flexing lead): plate-top groove → a slot down into a 6 mm layer between the plate and the carriage "
-      "top → a rolling loop lying flat in that layer (fixed run under the plate at y −26, moving run on the carriage top at y 0, R 13, "
-      "the bend toward −X travels x −120 … −65 over the stroke) → a hole in the carriage top into the servo pocket. The layer is closed by "
-      "the plate, the carriage and the end wall, so the loop needs no channel beside the jaw. harness_cad.py has rack1's four hand routes "
-      "(GRP, TOF, TAC, CAM).")
+    w("- **Harness as built (W33a, guide v5's harness sweep: the hand's 167 interferences → 0).** W25b's routes ran through uncut "
+      "plate, shared one lane from the wire pass (ToF, tactile, camera), crossed the hook screws and plugged inside closed parts. Now each "
+      "lead has its own lane and every plug is where a Ø20 finger reaches it (HARNESS_R1, harness_cad.py's rack1 routes):")
+    w("  - the hand ribbon goes down the spindle bore, turns (R 12) into a groove under the spindle face and the static cap (≥ 2 mm "
+      "under it over the roll), through a slot into the **breakout bay**: the lightening pocket behind the palm, open to the sky;")
+    w("  - the servo, ToF and tactile leads are plugged (or soldered) at their part on the bench, laid in their lanes once the gripper "
+      "is built, and plugged DOWN into the bay's three sockets (STS, 2 × Qwiic) through a service loop above the plate's back;")
+    w("  - servo: rolling loop in the 6 mm layer as before (fixed run y −26, moving run y 0, R 13, bend x −120 … −65 over the stroke; "
+      "its fixed end now rises through a slot at x −50); ToF: its own hole up through the end block, a plate-top groove to the +Y "
+      "edge lane; tactile: up the finger's back channel beside the hook screws, a hole through the end block, the plate's +Y edge "
+      "outboard of the ToF groove; camera: the ribbon's USB tail along the open −Y edge lane, over the camera into its back;")
+    w("  - the leads on the plate top run outside r 28 (the cap's lugs reach r 25.5) and under nothing: the palm body is 32 mm above "
+      "the plate there, so they are laid from the side after the gripper is built; nothing new hangs in the jaw or below the rods.")
     w("- **v2 (this CAD) vs v1:** v1 had a static pinion guard (+Y) and a flex-loop channel (−Y) hanging beside the jaw to z −153 / −147; "
       "a pole or handle lying across the jaw (the vacuum wand in hand_sim) rested on them and on the rods, and the drawn rack1 lost the "
       "vacuum (0 %) with ≈ 10 N·m median roll moments. v2 moves the loop into the layer above the carriage and the guard onto the carriage "
