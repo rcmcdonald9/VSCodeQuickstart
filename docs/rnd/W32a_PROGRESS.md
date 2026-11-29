@@ -21,6 +21,12 @@ rnd/arm_sizing.py, rnd/spring.py, rnd/pinch.py, docs. Base commit: 97db9bb.
   scratch): tier-1 0 → 0; stop-pin row old 1.8 … 2.3 ✅ → no row; cf_neck × yaw plate shear 16.0 … 16.2 → no row; upper bone ×
   yaw plate 2.2 … 2.3 → 2.2 … 2.5 ✅; tier-2 clamping rows' minima 0.1–0.2 → 0.3–0.4 (still listed ❌). On this tree the old
   aggregation no longer reads the stop-pin row ❌ (W30a's base parts shift pinch's sample seeds; the 14.8 … 16.4 was sampling).
+- Main (790a015, merged-tree reports: R4 1.49, pinch 6 rows) merged in (docs only; my track's docs kept).
+- pinch roll + yaw (v2 rule, scratch w32a/pinch_ry): 5 tier-1 fails = the 4 known roll rows + cover_yaw × rear plate
+  (old rule 20.4 … 21.4 at 45° → new 8.8 … 9.9 at 75°); stop-pin row: old 1.8 … 2.3 ✅ → no row. The plate row is not a
+  closing gap: every hood point's distance to the plate is rotation-invariant (the plate is a ring about the roll axis);
+  at 10 × pinch's sample density (scratch w32a/hood_plate.py) every hood point in the 8–25 mm band keeps its gap within
+  0.27 mm over −15 … 100° (max 0.62 mm anywhere, near the screw holes). The 1.0 / 1.1 mm spread is the 0.35 /mm² sampling.
 - hand_speed (read-only): people-near caps 0.270 / 0.200 / 0.150 / 0.135 m/s (base tree) → 0.240 / 0.180 / 0.150 / 0.135
   (0 / 1 / 2.5 / 4.5 kg); sw V_HAND_PN (0.345 / 0.21 / 0.16 / 0.14) is above both (pre-existing, sw owner).
 - power_off (read-only): no row changes pass/fail (latch rows 30 mm ✅; people-near 0 kg 40 → 39 mm ✅).
