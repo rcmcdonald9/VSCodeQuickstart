@@ -26,11 +26,11 @@
 
 | Socket | Interface | Bending moment (N·m) | Bearing pair | Max radial load per bearing | Static safety C0/P0 |
 |---|---|---|---|---|---|
-| shoulder_roll | KX74 | 14.9 | 2 × 61808 | 954 N | 3.8 ✅ |
-| upper_yaw | KX74 | 12.3 | 2 × 61808 | 787 N | 4.6 ✅ |
-| elbow | KX74 | 7.1 | 2 × 61808 | 451 N | 8.1 ✅ |
-| wrist_pitch | KX56 | 1.9 | 2 × 61805 | 140 N | 18.5 ✅ |
-| wrist_roll | KX44 | 1.3 | 2 × 61805 | 115 N | 22.7 ✅ |
+| shoulder_roll | KX74 | 15.2 | 2 × 61808 | 973 N | 3.7 ✅ |
+| upper_yaw | KX74 | 12.6 | 2 × 61808 | 805 N | 4.5 ✅ |
+| elbow | KX74 | 7.2 | 2 × 61808 | 463 N | 7.9 ✅ |
+| wrist_pitch | KX56 | 1.9 | 2 × 61805 | 143 N | 18.1 ✅ |
+| wrist_roll | KX44 | 1.3 | 2 × 61805 | 117 N | 22.3 ✅ |
 | drive wheel | KX74 | 3.3 | 2 × 61808 | 261 N | 14.0 ✅ |
 
 ## Arm-detach coupling KX-V (loop 7)
@@ -39,8 +39,8 @@ The arm comes off at the shoulder-pitch output for carrying (D1). Unlike a joint
 
 | Check | Need (static × 1.5) | Capacity | |
 |---|---|---|---|
-| Bending (lift-off of the face ring) | 22.3 N·m | 40.0 N·m at 1000 N preload | 1.8× ✅ |
-| Torque by face friction alone | 18.7 N·m | 10.0 N·m | 0.5× (dowels carry the rest: 7 MPa shear in Ø6 steel) |
+| Bending (lift-off of the face ring) | 22.8 N·m | 40.0 N·m at 1000 N preload | 1.8× ✅ |
+| Torque by face friction alone | 19.2 N·m | 10.0 N·m | 0.5× (dowels carry the rest: 8 MPa shear in Ø6 steel) |
 | Flange bearing pressure | – | 0.9 MPa on printed PETG | ✅ |
 
 The face is kinematically over-constrained (not a ball seat), so re-attachment repeats to ~0.05–0.1 mm (dowel fit), not microns. That's fine for an arm that re-homes from its absolute joint encoders; a camera check corrects any residual offset.
