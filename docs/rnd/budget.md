@@ -6,8 +6,8 @@
 | battery | 1.10 | ≤ 3 | ✅ |
 | ballast (2 removable blocks) | 4.90 | ≤ 10 | ✅ |
 | upper | 8.92 | ≤ 10 | ✅ |
-| arm (each, detachable) | 5.06 | ≤ 10 | ✅ |
-| **total robot** | **33.82** | | |
+| arm (each, detachable) | 5.01 | ≤ 10 | ✅ |
+| **total robot** | **33.72** | | |
 
 **base detail**
 
@@ -56,8 +56,8 @@
 | roll stage | 0.450 |
 | arm upper_yaw | 0.388 |
 | arm elbow | 0.388 |
-| gripper mechanism | 0.342 |
 | arm wrist_pitch | 0.300 |
+| gripper mechanism | 0.291 |
 | arm wrist_roll | 0.055 |
 | arm gripper | 0.055 |
 | wrist camera | 0.050 |

@@ -4,9 +4,9 @@ HTD 5M, 15 mm, printed pulleys, small pulley on its own bearing hub. **Loop 13 r
 
 | Joint | Teeth | Pitch Ø small / big | Sustained pull vs working | Peak pull vs ultimate/3 | Teeth in mesh | Centre / belt length |
 |---|---|---|---|---|---|---|
-| shoulder_pitch | 20:60 (3.00:1) | 31.8 / 95.5 | 203 / 312 N → 1.5× ✅ | 691 N → 5.6× ultimate ✅ | 7.0 ✅ | 70 / 355 mm |
-| upper_yaw | 20:40 (2.00:1) | 31.8 / 63.7 | 179 / 312 N → 1.7× ✅ | 691 N → 5.6× ultimate ✅ | 8.7 ✅ | 81.48 / 316 mm |
-| elbow | 20:40 (2.00:1) | 31.8 / 63.7 | 209 / 312 N → 1.5× ✅ | 691 N → 5.6× ultimate ✅ | 8.6 ✅ | 71.21 / 296 mm |
+| shoulder_pitch | 20:60 (3.00:1) | 31.8 / 95.5 | 198 / 312 N → 1.6× ✅ | 691 N → 5.6× ultimate ✅ | 7.0 ✅ | 70 / 355 mm |
+| upper_yaw | 20:40 (2.00:1) | 31.8 / 63.7 | 174 / 312 N → 1.8× ✅ | 691 N → 5.6× ultimate ✅ | 8.7 ✅ | 81.48 / 316 mm |
+| elbow | 20:40 (2.00:1) | 31.8 / 63.7 | 204 / 312 N → 1.5× ✅ | 691 N → 5.6× ultimate ✅ | 8.6 ✅ | 71.21 / 296 mm |
 
 ## D26 direct stages: tension, teeth in mesh, motor bearing (no Oldham)
 
