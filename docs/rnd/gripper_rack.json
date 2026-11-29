@@ -37,8 +37,8 @@
    "sigma_stall_MPa": 54.2
   },
   "masses": {
-   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.1439122395548807,
-   "\u00d86 steel rods": 0.08083547233950249,
+   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.11527925566827031,
+   "\u00d86 pultruded CF rods": 0.015961144219901767,
    "hook (PETG-CF 80 %) + \u00d83 pin": 0.005619880741597593,
    "silicone pads": 0.001152,
    "screws, inserts, set screws (ESTIMATE)": 0.0148,
@@ -49,8 +49,8 @@
     "part": "grip_base",
     "dims": [
      192.6,
-     98.0,
-     78.0
+     92.0,
+     74.0
     ],
     "fits": true,
     "orientation": "on its \u2212Y face: the fixed finger's 2 mm tip, chamfer and V-groove and the guard lie in the layer plane"
@@ -59,7 +59,7 @@
     "part": "grip_rack",
     "dims": [
      128.8,
-     12.2,
+     14.2,
      8.0
     ],
     "fits": true,
@@ -106,7 +106,7 @@
     "orientation": "on its side (lip and pin bore in-layer), PETG-CF"
    }
   ],
-  "mass_kg": 0.2523,
+  "mass_kg": 0.1588,
   "sweep": [
    {
     "opening": 110.0,
@@ -338,7 +338,7 @@
     "gaps": [
      3.6,
      5.1,
-     16.8,
+     17.0,
      16.8,
      16.8,
      14.7,
@@ -462,12 +462,12 @@
     "moving": "grip_pinion",
     "static": "grip_base",
     "gaps": [
-     4.1,
-     10.3,
-     10.3,
-     10.3,
-     10.3,
-     10.3,
+     5.0,
+     12.3,
+     12.3,
+     11.4,
+     11.4,
+     10.5,
      8.3
     ],
     "verdict": "guarded (pinion channel)"
@@ -1412,7 +1412,7 @@
    ],
    [
     "grip_base",
-    "plate-top groove 5 \u00d7 2.4 from the wire pass to the lead slot (static under the palm cap)",
+    "plate-top groove 5 \u00d7 4 from the wire pass to the lead slot (the lead \u2265 2 mm under the static palm cap)",
     [
      -14,
      -16,
@@ -1588,7 +1588,7 @@
   },
   "masses": {
    "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.13546746365762327,
-   "\u00d86 steel rods": 0.07146903375431027,
+   "\u00d86 pultruded CF rods": 0.014111720040659989,
    "hook (PETG-CF 80 %) + \u00d83 pin": 0.004144692831708707,
    "silicone pads": 0.001152,
    "screws, inserts, set screws (ESTIMATE)": 0.0132,
@@ -1676,7 +1676,7 @@
     "orientation": "on its side (lip and pin bore in-layer), PETG-CF"
    }
   ],
-  "mass_kg": 0.2314,
+  "mass_kg": 0.1741,
   "sweep": [
    {
     "opening": 110.0,
@@ -3465,6 +3465,22 @@
    "SF": 10.9,
    "deflection_mm": null,
    "note": "load path hook \u2192 finger \u2192 end block \u2192 plate \u2192 spindle; the rack, rods and carriage carry none of it"
+  },
+  {
+   "case": "rack1 plate at the hub edge (x 16) under the 100 N hook load (lever to the lip \u2248 33 mm)",
+   "M_Nmm": 3250,
+   "sigma_MPa": 11.9,
+   "SF": 3.8,
+   "deflection_mm": null,
+   "note": "6 mm from the hub to the end block, 4 mm flanks"
+  },
+  {
+   "case": "rack1 plate + rack at x \u221218 under 10 N at the \u2212X end wall (half a 1 kg payload \u00d72, jaw fully open)",
+   "M_Nmm": 1266,
+   "sigma_MPa": 2.7,
+   "SF": 16.9,
+   "deflection_mm": 0.25,
+   "note": "the CF rods carry part of it (not counted)"
   },
   {
    "case": "hook screws 2 \u00d7 M3 in shear (100 N), and the heat-set inserts",

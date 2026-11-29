@@ -5,7 +5,7 @@ RND_PLAN §4 item 11: the lead's decision was to draw (a′) (hand_study.md §5)
 ## Summary
 
 - **Loop 16's ‘+40 mm of hand’ is not true for these layouts.** Both rack variants keep the fingertips at today's z −168, so l_hand stays **0.156 m** (grasp point = pad centre, 12 mm above the tip). rack1 also gives more clear finger depth than today (48 mm under the rods vs 30 mm under today's servo sleeve); rack2 gives 26 mm (its servo sits over the grasp zone, as in loop 16's picture: for today's depth it would need tips ≈ 4 mm lower, for 40 mm ≈ 14 mm lower).
-- **The real costs are mass and width.** Gripper below the roll, FROM CAD after the R2 mass cut (4 mm plate with a 6 mm hub band, pocketed carriage, webbed rack and pinion, Ø6 CF rods): rack1 252 g, rack2 231 g, against 108 g for today's pivot on the same roll-up (**+144 g / +123 g**; the study guessed +25 / +35 g; with steel rods and no lightening it was +144 g). Length along the jaw: rack1 194 mm, rack2 162 mm, today 111 mm. **R2's whole-workspace rated margin** (rnd.spring, 1.54× today, gate 1.5×, ≤ +57 g at the hand) is **1.505× with rack1** (rack2 1.494×, fails narrowly: comparison variant only); §1b lists each option tried.
+- **The real costs are mass and width.** Gripper below the roll, FROM CAD after the R2 mass cut (4 mm plate with a 6 mm hub band, pocketed carriage, webbed rack and pinion, Ø6 CF rods): rack1 159 g, rack2 174 g, against 108 g for today's pivot on the same roll-up (**+51 g / +66 g**; the study guessed +25 / +35 g; with steel rods and no lightening it was +144 g). Length along the jaw: rack1 194 mm, rack2 162 mm, today 111 mm. **R2's whole-workspace rated margin** (rnd.spring, 1.54× today, gate 1.5×, ≤ +57 g at the hand) is **1.505× with rack1** (rack2 1.494×, fails narrowly: comparison variant only); §1b lists each option tried.
 - **(a′) with one rack cannot keep its servo fixed.** A fixed pinion and one straight rack of stroke S sweep 2·S + mesh (≈ 226 mm for 110 mm): the hand would be ≈ 230 mm long or the rack would stick out. rack1 therefore carries the STS3215 on the finger carriage, its pinion rolling on a fixed rack. And a single-turn single rack needs Ø ≥ 35: the lead's Ø18 pinion gives 56.5 mm per turn, so 110 mm is single-turn only with two racks (rack2). rack1 uses a **36T module-1 pinion (Ø36, 350° for 110 mm)**, the same 55.6 N per N·m as rack2's Ø18 on two racks.
 - **Wrist and arm checks with the real numbers** (dependent analyses below): **R2 whole-workspace margin 1.54 → 1.50× (gate 1.5×: the hand may gain ≤ 57 g)**; wrist pitch 1.86 → 1.90 N·m static in arm_sizing's worst case (3.39× peak), 1.858 → 1.901 N·m with the CAD COM (+2.3 %, 63 % of the J4310's rated); basket passes; tip 16/16; stow 564 mm vs 570; dexterity top-down 36 % / side 78 %.
 - **CAD checks pass on rack1, and on rack2 but for its open stops** (details below): the jaw closes to 0 gap with the tips touching first (0.5° toe-in, root gap 0.42 mm), no clash and no nip against the servo or the body over the stroke, tooth stress at the 1 N·m firmware cap 18–23 MPa (PETG-CF in-layer, ESTIMATE ≈ 45 MPa), the 2 mm tips and the hook lip far inside their strength, every fastener reachable (R14 (c) probe), every print ≤ 256 mm, 0 failing pinch rows on rack1 (rack2: its two open stops are unguarded crush points, not drawn shrouded).
@@ -22,7 +22,7 @@ RND_PLAN §4 item 11: the lead's decision was to draw (a′) (hand_study.md §5)
 | length along the jaw axis | 111 mm | 194 mm (x -145 … 49) | 162 mm (x -81 … 81) |
 | width across the jaw (y) | 53 mm | 98 mm; camera cheeks to y −66 | 113 mm + camera |
 | swept radius about the wrist-roll axis | 61 mm | 159 mm | 112 mm |
-| gripper mass below the roll (same roll-up) | 108 g | 252 g | 231 g |
+| gripper mass below the roll (same roll-up) | 108 g | 159 g | 174 g |
 | pinion | horn | 36T m1 Ø36 on the moving servo, fixed rack | 18T m1 Ø18 on the fixed servo, two racks |
 | turns for 110 mm | – | 0.973 (350.1°) | 0.973 (350.1°) |
 | hold torque for 30 N | – | 0.54 N·m | 0.54 N·m |
@@ -34,16 +34,16 @@ Masses (kg, FROM CAD volumes; printed PETG-CF at 70 % effective density as hand.
 
 | Item | rack1 | rack2 |
 |---|---|---|
-| printed (base, carriage(s) + fingers, rack(s), pinion) | 0.144 | 0.135 |
-| Ø6 steel rods | 0.081 | 0.071 |
+| printed (base, carriage(s) + fingers, rack(s), pinion) | 0.115 | 0.135 |
+| Ø6 pultruded CF rods | 0.016 | 0.014 |
 | hook (PETG-CF 80 %) + Ø3 pin | 0.006 | 0.004 |
 | silicone pads | 0.001 | 0.001 |
 | screws, inserts, set screws (ESTIMATE) | 0.015 | 0.013 |
 | tactile board + ToF board (ESTIMATE, as today) | 0.006 | 0.006 |
-| **total** | **0.252** | **0.231** |
+| **total** | **0.159** | **0.174** |
 | today's pivot, same roll-up (printed (base, sleeve, moving jaw, fixed stem), D21 finger hook (PETG-CF, 80 %) + Ø3 pin, TPU fin-ray fingers + pads, screws (ESTIMATE, hand.masses)) | 0.108 | |
 
-params.GRIPPERS: gripper_dm = the difference (+0.144 / +0.123 kg) on top of gripper_mech_mass; the camera module stays in wrist_cam_mass. Basket and tip ran on the lightened rack1; dexterity and stow on rack1 v1 (same jaw geometry and l_hand; their outputs do not depend on the mass). The hand's own weight puts 0.11 N·m on the roll servo with the jaw plane horizontal (rack1 fully open; 0.04 today), dependent analyses below.
+params.GRIPPERS: gripper_dm = the difference (+0.051 / +0.066 kg) on top of gripper_mech_mass; the camera module stays in wrist_cam_mass. Basket and tip ran on the lightened rack1; dexterity and stow on rack1 v1 (same jaw geometry and l_hand; their outputs do not depend on the mass). The hand's own weight puts 0.11 N·m on the roll servo with the jaw plane horizontal (rack1 fully open; 0.04 today), dependent analyses below.
 
 ### 1b. R2 mass options (W25b follow-up: R2's whole-workspace rated margin back to ≥ 1.5×, cheapest first)
 
@@ -154,6 +154,8 @@ At the ≈ 1 N·m firmware cap (Max_Torque_Limit, hand_study §5) the teeth run 
 | 2 mm tip: 30 N at the land, section 3 mm up (4.4 mm) | 60 | 0.85 | 53.0 | – | contact pressure on the 1 × 22 mm land 1.4 MPa |
 | hook lip: 100 N static (B7), at mid-reach, root section 22 × 8 | 450 | 1.92 | 23.5 | – | the Ø3 pin is not counted (it carries most of it, D21) |
 | fixed finger root (rack1) under the 100 N hook load: bending at e = 13.5 mm + axial | 1350 | 4.14 | 10.9 | – | load path hook → finger → end block → plate → spindle; the rack, rods and carriage carry none of it |
+| rack1 plate at the hub edge (x 16) under the 100 N hook load (lever to the lip ≈ 33 mm) | 3250 | 11.9 | 3.8 | – | 6 mm from the hub to the end block, 4 mm flanks |
+| rack1 plate + rack at x −18 under 10 N at the −X end wall (half a 1 kg payload ×2, jaw fully open) | 1266 | 2.7 | 16.9 | 0.25 | the CF rods carry part of it (not counted) |
 | hook screws 2 × M3 in shear (100 N), and the heat-set inserts | – | 12.0 | 32.0 | – | 8.8 steel τ_allow ≈ 0.6 × 640; the inserts see 50 N each (pull-out ≈ 700 N, ESTIMATE) |
 
 A full FEA is not needed at these margins (cost rule 6: the gate passes). B7 (100 N for 60 s, 200 cycles at 67 N) is the bench proof.
@@ -166,12 +168,12 @@ A full FEA is not needed at these margins (cost rule 6: the gate passes). B7 (10
 |---|---|---|---|
 | jaw_moving | palm_tof | 2.9 … 112.9 | shielded (a part sits in the gap) |
 | grip_shroud | grip_rod_0 | 22.6 … 22.6 | shear (constant gap) |
-| grip_servo | grip_base | 3.6 … 16.8 | shielded (a part sits in the gap) |
+| grip_servo | grip_base | 3.6 … 17.0 | shielded (a part sits in the gap) |
 | grip_servo | finray_fixed | 12.0 … 121.6 | shielded (a part sits in the gap) |
 | grip_servo | pad_fixed | 13.5 … 123.2 | shielded (a part sits in the gap) |
 | grip_servo | finger_hook | 21.6 … 131.6 | shielded (a part sits in the gap) |
 | grip_servo | palm_tof | 15.0 … 124.2 | shielded (a part sits in the gap) |
-| grip_pinion | grip_base | 4.1 … 10.3 | guarded (pinion channel) |
+| grip_pinion | grip_base | 5.0 … 12.3 | guarded (pinion channel) |
 | grip_pinion | finray_fixed | 10.4 … 113.9 | guarded (pinion channel) |
 | grip_pinion | pad_fixed | 14.2 … 115.8 | guarded (pinion channel) |
 | grip_pinion | finger_hook | 14.2 … 123.0 | guarded (pinion channel) |
@@ -284,8 +286,8 @@ Format: `gripper_rack.fasteners()` / `hand.gripper_fasteners()` give label, kind
 
 | Part | Size (mm) | Fits | Print orientation |
 |---|---|---|---|
-| rack1 grip_base | 192.6 × 98 × 78 | ✅ | on its −Y face: the fixed finger's 2 mm tip, chamfer and V-groove and the guard lie in the layer plane |
-| rack1 grip_rack | 128.8 × 12.2 × 8 | ✅ | on its side (tooth profile in-layer) |
+| rack1 grip_base | 192.6 × 92 × 74 | ✅ | on its −Y face: the fixed finger's 2 mm tip, chamfer and V-groove and the guard lie in the layer plane |
+| rack1 grip_rack | 128.8 × 14.2 × 8 | ✅ | on its side (tooth profile in-layer) |
 | rack1 jaw_moving | 58.6 × 55.6 × 37.6 | ✅ | on its −Y face: the moving finger's tip in-layer; rod bores horizontal (teardrop) |
 | rack1 grip_shroud | 44 × 36.5 × 14.6 | ✅ | on its +Y wall (lip and end walls up) |
 | rack1 grip_pinion | 37.9 × 37.9 × 10 | ✅ | flat, axis vertical (tooth profile in-layer) |
