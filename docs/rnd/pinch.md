@@ -57,44 +57,26 @@ two-joint combinations (each joint is swept with the others at the reference pos
 
 **Tiers.** Tier 1 (counted, R17): the moving body against its parent link (the joint's own nips: elbow fold, shoulder–torso, wrist–forearm, head–neck), and for the lift the carriage body against the mast, base, head and bellows. Tier 2 (listed): everything else, e.g. a hand reaching the base at an extreme yaw or a hanging arm on the base rim at the lowest lift; those are clamping zones handled by the planner's keep-outs and force limiting (D23 (5)), not by cover geometry.
 
-**Result: 7 joint-nip gap fails, 14 exposed belt / pulley / motor parts. R17 needs 0 and 0.** Also listed: 71 reach-clamping zones (tier 2) and 12 exposed shafts (warnings).
+**Result: 7 joint-nip gap fails, 0 exposed belt / pulley / motor parts. R17 needs 0 and 0.** Also listed: 71 reach-clamping zones (tier 2) and 8 exposed shafts (warnings).
 
-**People near (D25 soft limits: roll 5…100°): 4 joint-nip gap fails, 14 exposed parts** (6 → 3 on roll; 67 reach-clamping zones; exposure is reported over the full range).
+**People near (D25 soft limits: roll 5…100°): 4 joint-nip gap fails, 0 exposed parts** (6 → 3 on roll; 67 reach-clamping zones; exposure is reported over the full range).
 
 **Soft-guarded (PIP_WEDGE_GUARD=skirt, item 7; not rigid passes): 3 of the 7 joint-nip fails (3 of 4 with people near) are closed to the probe only by the TPU skirt; 4 open with no guard (1 with people near). Second barrier: the roll joint's collision trip (threshold + rel·|τ|, sw/collision.py) must stay ≤ 4.1 N·m with people near (140 N at r 29 mm, the skirt's closest root to the axis).
 
-Swept: pitch, elbow, wrist, pan, tilt, roll, yaw, lift. Reference pose {"l": {"pitch": -30.0, "elbow": -60.0, "wrist": -20.0}, "r": {"pitch": -30.0, "elbow": -60.0, "wrist": -20.0}, "head": {"pan": 0.0, "tilt": 0.0}} at lift 0.75 m. Run time 24.0 min.
+Swept: pitch, elbow, wrist, pan, tilt, roll, yaw, lift. Reference pose {"l": {"pitch": -30.0, "elbow": -60.0, "wrist": -20.0}, "r": {"pitch": -30.0, "elbow": -60.0, "wrist": -20.0}, "head": {"pan": 0.0, "tilt": 0.0}} at lift 0.75 m. Run time 24.5 min.
 
 ## Exposed drive parts (accessible to the Ø12 probe at some step)
 
 | Part | Kind | Largest exposed patch (mm²) | Worst at | |
 |---|---|---|---|---|
-| l_sh_can | motor can | 23031 | roll 45 | ❌ |
-| r_sh_can | motor can | 22680 | roll 45 | ❌ |
-| r_sh_can_cap | motor can | 5866 | roll 45 | ❌ |
-| l_sh_can_cap | motor can | 5806 | roll 45 | ❌ |
-| l_sh_shaft | rotating shaft | 5577 | roll 45 | ⚠️ shaft |
-| r_sh_shaft | rotating shaft | 5183 | roll 45 | ⚠️ shaft |
 | w180_shaft | rotating shaft | 2646 | roll 45 | ⚠️ shaft |
 | w0_shaft | rotating shaft | 2589 | yaw 85 | ⚠️ shaft |
 | w90_shaft | rotating shaft | 2520 | pitch 60 | ⚠️ shaft |
 | w270_shaft | rotating shaft | 2426 | pitch 60 | ⚠️ shaft |
-| r_sh_motor | motor | 1691 | roll 45 | ❌ |
-| l_sh_motor | motor | 1660 | roll 45 | ❌ |
-| r_sh_al_pulley | belt / pulley (draw-in) | 1591 | roll 45 | ❌ |
-| l_sh_al_pulley | belt / pulley (draw-in) | 1551 | roll 45 | ❌ |
-| r_sh_idler_roller | belt / pulley (draw-in) | 1503 | roll 45 | ❌ |
-| l_sh_idler_roller | belt / pulley (draw-in) | 1451 | roll 45 | ❌ |
 | l_arm_e_shaft40 | rotating shaft | 1431 | pitch -160 | ⚠️ shaft |
 | r_arm_e_shaft40 | rotating shaft | 1377 | roll 60 | ⚠️ shaft |
-| l_sh_pulleyA | belt / pulley (draw-in) | 640 | roll 45 | ❌ |
-| r_sh_pulleyA | belt / pulley (draw-in) | 623 | roll 45 | ❌ |
 | r_roll_yaw_shaft_12 | rotating shaft | 274 | pitch -180 | ⚠️ shaft |
 | l_roll_yaw_shaft_12 | rotating shaft | 234 | pitch -180 | ⚠️ shaft |
-| l_sh_shaft_12 | rotating shaft | 226 | roll 45 | ⚠️ shaft |
-| r_sh_shaft_12 | rotating shaft | 223 | roll 45 | ⚠️ shaft |
-| r_sh_idler_axle | belt / pulley (draw-in) | 100 | roll 45 | ❌ |
-| l_sh_idler_axle | belt / pulley (draw-in) | 69 | roll 45 | ❌ |
 
 ## Compliant covers (TPU 95A boots; rule in item 4 above)
 
@@ -110,7 +92,7 @@ Soft parts with no declared spans (kept as drawn, not judged): roll_cover_yaw_tp
 
 | Guard | Joint (range) | Wall / slot (mm) | Root points: live / trimmed / crushed | Stack margin (mm) | Largest tip opening (mm) | Deepest fin intrusion (mm, fin length) | Fin force per 10 mm (N, ESTIMATE) | Trip budget (N·m at r mm) | Mass (g) | |
 |---|---|---|---|---|---|---|---|---|---|---|
-| cover_yaw_tpu_skirt | roll (-15…100°) | 1.6 / 4.4 | 2182 / 194 / 0 | 0.1 | 67.5 | 7.9 (10.3) | 1.9 | 4.1 at 29 | 31 | ✅ judged |
+| cover_yaw_tpu_skirt | roll (-15…100°) | 1.6 / 4.4 | 2182 / 194 / 0 | 0.1 | 68.7 | 8.2 (10.4) | 1.9 | 4.1 at 29 | 31 | ✅ judged |
 
 Soft-guarded rows (fail with the guard taken out, unreachable by the probe with it in):
 
@@ -140,22 +122,20 @@ Min/max over the sweep for the worst 20 mm cell of the moving part against the n
 | elbow | arm_cover_forearm_r | arm_e_spring_ring | l/r | 8.0 | 8.4 | -105 | ⚠️ shear | same |
 | elbow | arm_cover_elbow_cap | arm_upper_bone | l/r | 20.6 | 20.8 | -90 | ⚠️ shear | same |
 | elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | l/r | 20.6 | 20.8 | -150 | ⚠️ shear | same |
-| lift | carriage | mast | - | 0.0 | 0.2 | 0.35 | ✅ | same |
-| lift | sh_bracket | mast | l/r | 1.0 | 1.0 | 0.55 | ✅ | same |
-| lift | spine_pod | belt_duct | - | 3.0 | 3.0 | 0.75 | ✅ | same |
-| lift | carriage | ratchet | - | 3.0 | 3.1 | 0.55 | ✅ | same |
-| lift | collar_top | belt_duct | - | 3.0 | 3.0 | 1.05 | ✅ | same |
-| lift | collar_top | mast | - | 5.0 | 5.0 | 0.9 | ✅ | same |
+| lift | carriage | mast | - | 1.0 | 1.0 | 0.35 | ✅ | same |
+| lift | spine_pod | belt_duct | - | 3.0 | 3.0 | 0.55 | ✅ | same |
+| lift | collar_top | belt_duct | - | 3.0 | 3.2 | 0.75 | ✅ | same |
+| lift | carriage | ratchet | - | 4.0 | 4.3 | 0.35 | ✅ | same |
 | lift | collar_bot | mast | - | 5.0 | 5.0 | 1.05 | ✅ | same |
-| lift | collar_top | ratchet | - | 5.0 | 5.0 | 0.55 | ✅ | same |
+| lift | collar_top | mast | - | 5.0 | 5.0 | 0.55 | ✅ | same |
+| lift | spine_pod | ratchet | - | 5.0 | 5.1 | 0.9 | ✅ | same |
 | lift | collar_bot | ratchet | - | 5.0 | 5.0 | 0.9 | ✅ | same |
-| lift | spine_pod | ratchet | - | 5.0 | 5.1 | 0.35 | ✅ | same |
+| lift | collar_top | ratchet | - | 5.0 | 5.0 | 0.9 | ✅ | same |
 | lift | back_plate | ratchet | - | 5.2 | 5.7 | 0.35 | ✅ | same |
 | lift | collar_bot | belt_duct | - | 5.8 | 5.8 | 0.55 | ✅ | same |
 | lift | back_plate | mast | - | 10.1 | 10.2 | 0.55 | ⚠️ shear | same |
 | lift | torso_shell | mast | - | 15.0 | 15.0 | 0.35 | ⚠️ shear | same |
-| lift | torso_shell | ratchet | - | 17.0 | 17.0 | 0.9 | ⚠️ shear | same |
-| lift | spine_pod | mast | - | 17.1 | 17.4 | 0.35 | ⚠️ shear | same |
+| lift | spine_pod | mast | - | 16.9 | 17.2 | 1.05 | ⚠️ shear | same |
 | pan | yoke | pan_sleeve | - | 10.6 | 10.6 | -60 | ⚠️ shear | same |
 | pitch | roll_ferrule_m | sh_pitch_hub | l/r | 0.0 | 0.2 | 40 | ✅ | same |
 | pitch | roll_vband_clamp | sh_pitch_hub | l/r | 0.0 | 0.2 | -140 | ✅ | same |
