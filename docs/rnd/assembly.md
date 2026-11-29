@@ -5,11 +5,11 @@
 | Piece | Best-fit size (mm) | Volume (cm³) | Fits |
 |---|---|---|---|
 | skirt quarter | 124 × 250 × 250 | 103 | ✅ |
-| deck quarter | 26 × 246 × 246 | 245 | ✅ |
-| cover belly_1 | 10 × 232 × 232 | 95 | ✅ |
-| cover belly_2 | 10 × 232 × 232 | 95 | ✅ |
-| cover belly_3 | 10 × 232 × 232 | 96 | ✅ |
-| cover belly_0 | 11 × 232 × 232 | 96 | ✅ |
+| deck quarter | 26 × 246 × 246 | 243 | ✅ |
+| cover belly_1 | 10 × 232 × 232 | 96 | ✅ |
+| cover belly_2 | 10 × 232 × 232 | 96 | ✅ |
+| cover belly_3 | 10 × 232 × 232 | 97 | ✅ |
+| cover belly_0 | 11 × 232 × 232 | 97 | ✅ |
 | upper bone | 98 × 136 × 231 | 308 | ✅ |
 | torso_shell [1] | 180 × 195 × 230 | 304 | ✅ |
 | torso_shell [2] | 180 × 195 × 230 | 304 | ✅ |
@@ -29,11 +29,11 @@
 | visor | 120 × 166 × 166 | 82 | ✅ |
 | shoulder bracket body | 150 × 158 × 162 | 188 | ✅ |
 | carriage | 88 × 101 × 160 | 554 | ✅ |
-| cover belly_4 | 38 × 101 × 159 | 90 | ✅ |
-| cover liner_w180 | 120 × 158 × 158 | 65 | ✅ |
-| cover liner_w270 | 120 × 158 × 158 | 65 | ✅ |
-| cover liner_w90 | 120 × 158 × 158 | 65 | ✅ |
-| cover liner_w0 | 120 × 158 × 158 | 65 | ✅ |
+| cover belly_4 | 23 × 101 × 159 | 76 | ✅ |
+| cover liner_w180 | 120 × 158 × 158 | 59 | ✅ |
+| cover liner_w270 | 120 × 158 × 158 | 59 | ✅ |
+| cover liner_w90 | 120 × 158 × 158 | 59 | ✅ |
+| cover liner_w0 | 120 × 158 × 158 | 59 | ✅ |
 | shoulder bracket outer wall | 127 × 149 × 150 | 142 | ✅ |
 | dock_tower | 50 × 59 × 150 | 435 | ✅ |
 | yoke | 114 × 132 × 150 | 202 | ✅ |
@@ -105,16 +105,16 @@
 
 ## Cross-module interference (clashes > 1 cm³; render pose, or arms forward at the lowest lift)
 
-- lift 0.40 m: **none**
-- lift 0.75 m: **none**
-- lift 1.05 m: **none**
+- lift 0.40 m: top_cover_deck_q1 × lift_motor (1.4 cm³); top_cover_deck_q1 × lift_bracket (1.0 cm³)
+- lift 0.75 m: top_cover_deck_q1 × lift_motor (1.4 cm³); top_cover_deck_q1 × lift_bracket (1.0 cm³)
+- lift 1.05 m: top_cover_deck_q1 × lift_motor (1.4 cm³); top_cover_deck_q1 × lift_bracket (1.0 cm³)
 
 ## Mass roll-up (params, now mostly from CAD)
 
 | Piece | kg |
 |---|---|
-| base | 9.85 |
+| base | 10.00 |
 | upper core | 8.92 |
 | arm (each) | 5.06 |
 | battery | 1.10 |
-| total robot | 29.98 |
+| total robot | 30.13 |
