@@ -1557,3 +1557,8 @@ One long push instead of half-hour runs. In order:
 - Whole-robot MuJoCo runs of 8 use cases (rnd/tasks_sim/, docs/rnd/task_sim.md): 2/8 work end to end as designed (fetch ≤ 45 mm, floor pickup); 5/8 with a $0 load-box rule, the D21 hook foot removed, or lift +0.10 m (basket → bed). Kitchen rack, towel and T-shirt still fail. Monte Carlo 2–62 %.
 - Root causes are geometric: shoulder max 1.05 m, the permanent hook foot, the gripper opening, LOAD_WS. Torque, thermal and tip are not the limit (ZMP ≥ 57 mm). twin.py's reach study and basket.md missed the furniture/elbow and basket-overlap cases.
 - §4 item 12 added (order: $0 planner/load-box, hook off the fingertip, lift +0.10 m only if still needed, cloth closed-loop open, owner product question on the people-near pauses). Cost +$0.
+
+## 2026-11-29 W24c CAD harness merged
+- rnd/parts/harness_cad.py: 74 routes as swept tubes on the robot CAD with 65 connector bodies, 245 ties and 12 clock-spring spirals; 0 through solids, 0 under bend radius, 0 moving gaps < 2 mm over every joint range and the lift stroke, given 40 mounting features handed to the part owners (harness.md). rnd.check 6/6 at the agent; harness_cad added to rnd/check.py's CAD set.
+- 55 module leads + 12 trunks, each pre-wired at its module's guide sub-step and plugged at its own step; base hook-up before the deck, hook-ups at steps 13–14, with continuity / 120 Ω / 60 Ω tests (docs/rnd/harness_build.md, harness_guide.json). Drag chain → two rolling ribbon loops.
+- Cost: harness $227 from CAD lengths vs $132 carried (+$95, BOM line pending W22b's electrical merge). R15: 10 × OD on flexing runs only (lead decision, §4 item 13).
