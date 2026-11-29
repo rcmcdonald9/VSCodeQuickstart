@@ -24,11 +24,11 @@ Report: docs/rnd/fastener_audit.md + .json. Exit 1 if a pair in a track-owned fi
 non-base) has no joint; base and hand gaps are listed for their owners (OWNER_GAPS_OK) and do not fail the check until
 their owners declare them.
 
-**312 touching / stacked part pairs** among 220 parts (left arm + everything else; the right arm is its mirror). **292 have a declared joint, 20 have none: 0 in this track's files, 20 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 17.
+**323 touching / stacked part pairs** among 221 parts (left arm + everything else; the right arm is its mirror). **303 have a declared joint, 20 have none: 0 in this track's files, 20 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 17.
 
 | Kind | Pairs |
 |---|---|
-| screw | 150 |
+| screw | 161 |
 | clear | 44 |
 | captured | 36 |
 | **none (gap)** | 20 |
@@ -175,6 +175,7 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | deck0 | skirt1 | 0.0 | screw | 8 × M3 countersunk ('skirt top tab → deck') | rnd/parts/base.py (audit's reading) |
 | deck0 | deck2 | 0.0 | screw | 6 × M4 × 20 + nuts across the quarter seams (bench) | rnd/parts/base.py (audit's reading) |
 | deck0 | deck3 | 0.0 | screw | 6 × M4 × 20 + nuts across the quarter seams (bench) | rnd/parts/base.py (audit's reading) |
+| deck0 | deck_plate | 0.0 | screw | 6 × M4 × 20 + nuts across the quarter seams (bench) | rnd/parts/base.py (audit's reading) |
 | deck0 | rim | 0.0 | screw | 16 × M3 countersunk ('rim arcs → deck') | rnd/parts/base.py (audit's reading) |
 | deck0 | coupling | 0.0 | screw | 4 × M5 + washers into inserts ('mast coupling → deck') + 2 hanger M5 through it | rnd/parts/base.py (audit's reading) |
 | deck0 | caster45_guide | 0.0 | screw | 16 × M4 + washers + nuts ('caster guide → deck') | rnd/parts/base.py (audit's reading) |
@@ -187,6 +188,7 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | deck1 | deck2 | 0.0 | screw | 6 × M4 × 20 + nuts across the quarter seams (bench) | rnd/parts/base.py (audit's reading) |
 | deck1 | skirt2 | 0.0 | screw | 8 × M3 countersunk ('skirt top tab → deck') | rnd/parts/base.py (audit's reading) |
 | deck1 | deck3 | 0.0 | screw | 6 × M4 × 20 + nuts across the quarter seams (bench) | rnd/parts/base.py (audit's reading) |
+| deck1 | deck_plate | 0.0 | screw | 6 × M4 × 20 + nuts across the quarter seams (bench) | rnd/parts/base.py (audit's reading) |
 | deck1 | rim | 0.0 | screw | 16 × M3 countersunk ('rim arcs → deck') | rnd/parts/base.py (audit's reading) |
 | deck1 | coupling | 0.0 | screw | 4 × M5 + washers into inserts ('mast coupling → deck') + 2 hanger M5 through it | rnd/parts/base.py (audit's reading) |
 | deck1 | caster135_guide | 0.0 | screw | 16 × M4 + washers + nuts ('caster guide → deck') | rnd/parts/base.py (audit's reading) |
@@ -201,6 +203,7 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | deck2 | skirt2 | 0.0 | screw | 8 × M3 countersunk ('skirt top tab → deck') | rnd/parts/base.py (audit's reading) |
 | deck2 | deck3 | 0.0 | screw | 6 × M4 × 20 + nuts across the quarter seams (bench) | rnd/parts/base.py (audit's reading) |
 | deck2 | skirt3 | 0.0 | screw | 8 × M3 countersunk ('skirt top tab → deck') | rnd/parts/base.py (audit's reading) |
+| deck2 | deck_plate | 0.0 | screw | 6 × M4 × 20 + nuts across the quarter seams (bench) | rnd/parts/base.py (audit's reading) |
 | deck2 | rim | 0.0 | screw | 16 × M3 countersunk ('rim arcs → deck') | rnd/parts/base.py (audit's reading) |
 | deck2 | coupling | 0.0 | screw | 4 × M5 + washers into inserts ('mast coupling → deck') + 2 hanger M5 through it | rnd/parts/base.py (audit's reading) |
 | deck2 | caster225_guide | 0.0 | screw | 16 × M4 + washers + nuts ('caster guide → deck') | rnd/parts/base.py (audit's reading) |
@@ -210,11 +213,14 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | deck2 | mast | 0.0 | clear | the mast passes the deck's centre hole; it is held by the coupling (base) | rnd/parts/upper.py |
 | deck2 | liner_w270 | 0.0 | clear | the liner's top edge under the deck | rnd/parts/base.py (audit's reading) |
 | deck3 | skirt3 | 0.0 | screw | 8 × M3 countersunk ('skirt top tab → deck') | rnd/parts/base.py (audit's reading) |
+| deck3 | deck_plate | 0.0 | screw | 6 × M4 × 20 + nuts across the quarter seams (bench) | rnd/parts/base.py (audit's reading) |
 | deck3 | rim | 0.0 | screw | 16 × M3 countersunk ('rim arcs → deck') | rnd/parts/base.py (audit's reading) |
 | deck3 | lidar | 0.0 | screw | 3 × M3 button (adapter → deck) | rnd/parts/base.py (audit's reading) |
 | deck3 | caster45_guide | 0.0 | screw | 16 × M4 + washers + nuts ('caster guide → deck') | rnd/parts/base.py (audit's reading) |
 | deck3 | caster315_guide | 0.0 | screw | 16 × M4 + washers + nuts ('caster guide → deck') | rnd/parts/base.py (audit's reading) |
 | deck3 | liner_w0 | 0.0 | clear | the liner's top edge under the deck | rnd/parts/base.py (audit's reading) |
+| deck_plate | ballast_cradle_l | 0.0 | screw | 4 × M3 (2 per cradle; 'ballast cradle → deck') | rnd/parts/base.py (audit's reading) |
+| deck_plate | ballast_cradle_r | 0.0 | screw | 4 × M3 (2 per cradle; 'ballast cradle → deck') | rnd/parts/base.py (audit's reading) |
 | plug | mast | 0.0 | clear | the blind-mate plug's upper half rides the mast foot (base.py) | rnd/parts/upper.py |
 | power_board | belly_3 | 0.0 | screw | 4 × M3 countersunk through the Al clamp plate | rnd/parts/base.py (audit's reading) |
 | rim | lift_cover | 0.0 | clear | 3 mm off the deck; the cover's skirt meets the rim's inner edge | rnd/parts/upper.py |
@@ -257,24 +263,29 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | w180_pod | belly_2 | 0.0 | screw | 16 × M3 × 8 countersunk from below (4 per pod; 'wheel pod → belly pan') | rnd/parts/base.py (audit's reading) |
 | w180_shaft | w180_wheel | 0.0 | screw | 24 × M5 × 55 (6 per wheel; 'omni wheel → shaft flange') | rnd/parts/base.py (audit's reading) |
 | w180_torque_hanger | deck1 | 0.0 | screw | 8 × M5 (2 per hanger; 'torque hanger → deck') | rnd/parts/base.py (audit's reading) |
+| w180_torque_hanger | deck_plate | 0.0 | screw | 8 × M5 (2 per hanger; 'torque hanger → deck') | rnd/parts/base.py (audit's reading) |
 | w270_can | w270_motor | 0.0 | screw | 12 × M3 × 8 DIN 7984 (3 per wheel; 'wheel motor → can') | rnd/parts/base.py (audit's reading) |
 | w270_hub | w270_shaft | 0.0 | screw | 16 × M4 × 55 (4 per wheel; 'wheel shaft → hub') | rnd/parts/base.py (audit's reading) |
 | w270_motor | w270_hub | 0.0 | screw | 16 × M3 × 12 (4 per wheel; 'wheel hub → GIM output') | rnd/parts/base.py (audit's reading) |
 | w270_pod | deck2 | 0.0 | screw | 16 × M5 × 20 + washers into inserts (4 per pod; 'wheel pod → deck') | rnd/parts/base.py (audit's reading) |
+| w270_pod | deck_plate | 0.0 | screw | 16 × M5 × 20 + washers into inserts (4 per pod; 'wheel pod → deck') | rnd/parts/base.py (audit's reading) |
 | w270_pod | liner_w270 | 0.0 | screw | 8 × M3 × 8 button (2 per liner; 'wheel-well liner → pod') | rnd/parts/base.py (audit's reading) |
 | w270_pod | belly_2 | 0.0 | screw | 16 × M3 × 8 countersunk from below (4 per pod; 'wheel pod → belly pan') | rnd/parts/base.py (audit's reading) |
 | w270_pod | belly_3 | 0.0 | screw | 16 × M3 × 8 countersunk from below (4 per pod; 'wheel pod → belly pan') | rnd/parts/base.py (audit's reading) |
 | w270_shaft | w270_wheel | 0.0 | screw | 24 × M5 × 55 (6 per wheel; 'omni wheel → shaft flange') | rnd/parts/base.py (audit's reading) |
 | w270_torque_hanger | deck2 | 0.0 | screw | 8 × M5 (2 per hanger; 'torque hanger → deck') | rnd/parts/base.py (audit's reading) |
+| w270_torque_hanger | deck_plate | 0.0 | screw | 8 × M5 (2 per hanger; 'torque hanger → deck') | rnd/parts/base.py (audit's reading) |
 | w90_can | w90_motor | 0.0 | screw | 12 × M3 × 8 DIN 7984 (3 per wheel; 'wheel motor → can') | rnd/parts/base.py (audit's reading) |
 | w90_hub | w90_shaft | 0.0 | screw | 16 × M4 × 55 (4 per wheel; 'wheel shaft → hub') | rnd/parts/base.py (audit's reading) |
 | w90_motor | w90_hub | 0.0 | screw | 16 × M3 × 12 (4 per wheel; 'wheel hub → GIM output') | rnd/parts/base.py (audit's reading) |
 | w90_pod | deck0 | 0.0 | screw | 16 × M5 × 20 + washers into inserts (4 per pod; 'wheel pod → deck') | rnd/parts/base.py (audit's reading) |
+| w90_pod | deck_plate | 0.0 | screw | 16 × M5 × 20 + washers into inserts (4 per pod; 'wheel pod → deck') | rnd/parts/base.py (audit's reading) |
 | w90_pod | liner_w90 | 0.0 | screw | 8 × M3 × 8 button (2 per liner; 'wheel-well liner → pod') | rnd/parts/base.py (audit's reading) |
 | w90_pod | belly_0 | 0.0 | screw | 16 × M3 × 8 countersunk from below (4 per pod; 'wheel pod → belly pan') | rnd/parts/base.py (audit's reading) |
 | w90_pod | belly_1 | 0.0 | screw | 16 × M3 × 8 countersunk from below (4 per pod; 'wheel pod → belly pan') | rnd/parts/base.py (audit's reading) |
 | w90_shaft | w90_wheel | 0.0 | screw | 24 × M5 × 55 (6 per wheel; 'omni wheel → shaft flange') | rnd/parts/base.py (audit's reading) |
 | w90_torque_hanger | deck0 | 0.0 | screw | 8 × M5 (2 per hanger; 'torque hanger → deck') | rnd/parts/base.py (audit's reading) |
+| w90_torque_hanger | deck_plate | 0.0 | screw | 8 × M5 (2 per hanger; 'torque hanger → deck') | rnd/parts/base.py (audit's reading) |
 | arm_cover_forearm_f | arm_cover_forearm_r | 0.3 | clip | halves meet on the split (0.3 mm), held by their lugs | rnd/parts/arm.py |
 | arm_cover_forearm_f | arm_cover_elbow_cap | 0.0 | clear | fairing end beside the hub cap | rnd/parts/arm.py |
 | arm_cover_forearm_f | arm_cover_wrist_f | 0.0 | abut | touching neighbours, each held by its own joints (no load between them) | — |

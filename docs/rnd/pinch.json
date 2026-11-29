@@ -1,8 +1,8 @@
 {
- "gap_fails": 5,
+ "gap_fails": 6,
  "exposed_fails": 0,
- "fails": 5,
- "reach_zones": 72,
+ "fails": 6,
+ "reach_zones": 69,
  "joints": [
   "pitch",
   "elbow",
@@ -26,8 +26,8 @@
    "moving": "roll_yaw_block",
    "static": "roll_ferrule_m",
    "tier": 1,
-   "min": 2.436026611035588,
-   "max": 17.600000991814717,
+   "min": 2.4151666530976077,
+   "max": 12.211760957539068,
    "ok": false,
    "shear": false,
    "at": -15.0,
@@ -41,8 +41,8 @@
    "moving": "roll_yaw_band",
    "static": "roll_ferrule_m",
    "tier": 1,
-   "min": 3.3376183490052056,
-   "max": 28.440558775815123,
+   "min": 3.276426295442167,
+   "max": 28.498787701077433,
    "ok": false,
    "shear": false,
    "at": -15.0,
@@ -56,8 +56,8 @@
    "moving": "roll_cover_yaw",
    "static": "roll_roll_link",
    "tier": 1,
-   "min": 4.211316638662176,
-   "max": 20.752323953924513,
+   "min": 4.78423382562035,
+   "max": 20.190966250200944,
    "ok": false,
    "shear": false,
    "at": -15.0,
@@ -71,11 +71,26 @@
    "moving": "roll_cover_yaw",
    "static": "roll_ferrule_m",
    "tier": 1,
-   "min": 6.068831027851991,
-   "max": 8.126046047638589,
+   "min": 6.0072160185880605,
+   "max": 8.14540834033721,
    "ok": false,
    "shear": false,
    "at": 15.0,
+   "sides": [
+    "l",
+    "r"
+   ]
+  },
+  {
+   "joint": "roll",
+   "moving": "roll_cover_yaw",
+   "static": "roll_roll_gim_housing_plate",
+   "tier": 1,
+   "min": 20.367917507055882,
+   "max": 21.435175866015435,
+   "ok": false,
+   "shear": false,
+   "at": 45.0,
    "sides": [
     "l",
     "r"
@@ -86,11 +101,11 @@
    "moving": "arm_upper_bone",
    "static": "roll_yaw_stop_pin",
    "tier": 1,
-   "min": 14.818344833775297,
-   "max": 16.427258716307275,
+   "min": 7.848443081018011,
+   "max": 9.146342236352462,
    "ok": false,
    "shear": false,
-   "at": 115.0,
+   "at": -5.0,
    "sides": [
     "l",
     "r"
@@ -101,23 +116,8 @@
    "moving": "arm_e_shaft40",
    "static": "arm_enc_magnet_holder",
    "tier": 1,
-   "min": 0.030827158223628963,
-   "max": 0.1589388777979529,
-   "ok": true,
-   "shear": false,
-   "at": -135.0,
-   "sides": [
-    "l",
-    "r"
-   ]
-  },
-  {
-   "joint": "elbow",
-   "moving": "arm_forearm",
-   "static": "arm_e_spring_ring",
-   "tier": 1,
-   "min": 0.8772042171581179,
-   "max": 1.257969012061855,
+   "min": 0.024599067329292044,
+   "max": 0.26380116103140033,
    "ok": true,
    "shear": false,
    "at": -30.0,
@@ -129,13 +129,13 @@
   {
    "joint": "elbow",
    "moving": "arm_forearm",
-   "static": "arm_upper_bone",
+   "static": "arm_e_spring_ring",
    "tier": 1,
-   "min": 2.0005512609987837,
-   "max": 2.078541742825199,
+   "min": 0.8604977275494684,
+   "max": 1.1229230714758514,
    "ok": true,
    "shear": false,
-   "at": -60.0,
+   "at": -90.0,
    "sides": [
     "l",
     "r"
@@ -146,11 +146,26 @@
    "moving": "arm_forearm",
    "static": "arm_e_seat_cap_p",
    "tier": 1,
-   "min": 2.0019713563590336,
-   "max": 2.0785286934484946,
+   "min": 2.000790826441696,
+   "max": 2.057748987698899,
    "ok": true,
    "shear": false,
-   "at": -90.0,
+   "at": -45.0,
+   "sides": [
+    "l",
+    "r"
+   ]
+  },
+  {
+   "joint": "elbow",
+   "moving": "arm_forearm",
+   "static": "arm_upper_bone",
+   "tier": 1,
+   "min": 2.0016111915810364,
+   "max": 2.0886330670772653,
+   "ok": true,
+   "shear": false,
+   "at": -75.0,
    "sides": [
     "l",
     "r"
@@ -161,11 +176,11 @@
    "moving": "arm_cf_fore",
    "static": "arm_e_spring_ring",
    "tier": 1,
-   "min": 5.643642570430821,
-   "max": 5.977989781633936,
+   "min": 5.641981926209332,
+   "max": 5.894566792151532,
    "ok": true,
    "shear": false,
-   "at": -60.0,
+   "at": -90.0,
    "sides": [
     "l",
     "r"
@@ -176,11 +191,11 @@
    "moving": "arm_cover_forearm_f",
    "static": "arm_e_spring_ring",
    "tier": 1,
-   "min": 8.1173335121575,
-   "max": 8.435876622735803,
+   "min": 8.215682363776441,
+   "max": 8.803444788615638,
    "ok": true,
    "shear": true,
-   "at": -75.0,
+   "at": -120.0,
    "sides": [
     "l",
     "r"
@@ -191,8 +206,8 @@
    "moving": "arm_cover_forearm_r",
    "static": "arm_e_spring_ring",
    "tier": 1,
-   "min": 8.289366865917685,
-   "max": 8.707353422891929,
+   "min": 8.291142516498683,
+   "max": 8.666752312494365,
    "ok": true,
    "shear": true,
    "at": -75.0,
@@ -204,13 +219,13 @@
   {
    "joint": "elbow",
    "moving": "arm_cover_elbow_cap",
-   "static": "arm_upper_bone",
+   "static": "arm_e_seat_cap_p",
    "tier": 1,
-   "min": 20.578594435994894,
-   "max": 20.94480033493457,
+   "min": 20.602663586861038,
+   "max": 20.774519824047125,
    "ok": true,
    "shear": true,
-   "at": -90.0,
+   "at": -135.0,
    "sides": [
     "l",
     "r"
@@ -219,13 +234,13 @@
   {
    "joint": "elbow",
    "moving": "arm_cover_elbow_cap",
-   "static": "arm_e_seat_cap_p",
+   "static": "arm_upper_bone",
    "tier": 1,
-   "min": 20.608720421703033,
-   "max": 20.819916833522587,
+   "min": 20.67149926708625,
+   "max": 20.866534932676707,
    "ok": true,
    "shear": true,
-   "at": -150.0,
+   "at": -30.0,
    "sides": [
     "l",
     "r"
@@ -236,11 +251,11 @@
    "moving": "carriage",
    "static": "mast",
    "tier": 1,
-   "min": 1.0016961081183204,
-   "max": 1.0117996362269512,
+   "min": 1.0009523819175907,
+   "max": 1.0088928898943932,
    "ok": true,
    "shear": false,
-   "at": 0.35,
+   "at": 0.75,
    "sides": [
     "-"
    ]
@@ -250,11 +265,11 @@
    "moving": "spine_pod",
    "static": "belt_duct",
    "tier": 1,
-   "min": 3.0000883213864302,
-   "max": 3.010145462674358,
+   "min": 3.000013356443011,
+   "max": 3.0096184202454057,
    "ok": true,
    "shear": false,
-   "at": 1.05,
+   "at": 0.55,
    "sides": [
     "-"
    ]
@@ -264,8 +279,22 @@
    "moving": "carriage",
    "static": "ratchet",
    "tier": 1,
-   "min": 3.0005428539675463,
-   "max": 3.097847471371483,
+   "min": 3.000281553585601,
+   "max": 3.008364124374383,
+   "ok": true,
+   "shear": false,
+   "at": 0.9,
+   "sides": [
+    "-"
+   ]
+  },
+  {
+   "joint": "lift",
+   "moving": "collar_top",
+   "static": "belt_duct",
+   "tier": 1,
+   "min": 3.0005543749237815,
+   "max": 3.0266630355968003,
    "ok": true,
    "shear": false,
    "at": 0.55,
@@ -276,10 +305,52 @@
   {
    "joint": "lift",
    "moving": "collar_top",
-   "static": "belt_duct",
+   "static": "mast",
    "tier": 1,
-   "min": 3.002821025258569,
-   "max": 3.1573703286575068,
+   "min": 5.000043646083785,
+   "max": 5.005155529829046,
+   "ok": true,
+   "shear": false,
+   "at": 0.35,
+   "sides": [
+    "-"
+   ]
+  },
+  {
+   "joint": "lift",
+   "moving": "collar_bot",
+   "static": "mast",
+   "tier": 1,
+   "min": 5.000045213622246,
+   "max": 5.004279487545634,
+   "ok": true,
+   "shear": false,
+   "at": 0.55,
+   "sides": [
+    "-"
+   ]
+  },
+  {
+   "joint": "lift",
+   "moving": "spine_pod",
+   "static": "ratchet",
+   "tier": 1,
+   "min": 5.000699244268247,
+   "max": 5.0269186197994005,
+   "ok": true,
+   "shear": false,
+   "at": 0.9,
+   "sides": [
+    "-"
+   ]
+  },
+  {
+   "joint": "lift",
+   "moving": "collar_top",
+   "static": "ratchet",
+   "tier": 1,
+   "min": 5.001434907941554,
+   "max": 5.012182889461832,
    "ok": true,
    "shear": false,
    "at": 0.75,
@@ -290,83 +361,13 @@
   {
    "joint": "lift",
    "moving": "collar_bot",
-   "static": "mast",
+   "static": "ratchet",
    "tier": 1,
-   "min": 5.00002410264452,
-   "max": 5.007878073644919,
+   "min": 5.0033423733404705,
+   "max": 5.045195720403009,
    "ok": true,
    "shear": false,
    "at": 1.05,
-   "sides": [
-    "-"
-   ]
-  },
-  {
-   "joint": "lift",
-   "moving": "collar_top",
-   "static": "mast",
-   "tier": 1,
-   "min": 5.000088621756221,
-   "max": 5.015191767128521,
-   "ok": true,
-   "shear": false,
-   "at": 1.05,
-   "sides": [
-    "-"
-   ]
-  },
-  {
-   "joint": "lift",
-   "moving": "collar_top",
-   "static": "ratchet",
-   "tier": 1,
-   "min": 5.0009727410825855,
-   "max": 5.020047727909932,
-   "ok": true,
-   "shear": false,
-   "at": 0.35,
-   "sides": [
-    "-"
-   ]
-  },
-  {
-   "joint": "lift",
-   "moving": "collar_bot",
-   "static": "ratchet",
-   "tier": 1,
-   "min": 5.001874408583286,
-   "max": 5.011452433288665,
-   "ok": true,
-   "shear": false,
-   "at": 0.9,
-   "sides": [
-    "-"
-   ]
-  },
-  {
-   "joint": "lift",
-   "moving": "spine_pod",
-   "static": "ratchet",
-   "tier": 1,
-   "min": 5.015430273289974,
-   "max": 5.205157671115303,
-   "ok": true,
-   "shear": false,
-   "at": 0.55,
-   "sides": [
-    "-"
-   ]
-  },
-  {
-   "joint": "lift",
-   "moving": "back_plate",
-   "static": "ratchet",
-   "tier": 1,
-   "min": 5.185567078270044,
-   "max": 5.705924786913496,
-   "ok": true,
-   "shear": false,
-   "at": 0.35,
    "sides": [
     "-"
    ]
@@ -376,11 +377,11 @@
    "moving": "collar_bot",
    "static": "belt_duct",
    "tier": 1,
-   "min": 5.803176043294184,
-   "max": 5.826486033424822,
+   "min": 5.803255851291205,
+   "max": 5.867069011807818,
    "ok": true,
    "shear": false,
-   "at": 0.55,
+   "at": 0.75,
    "sides": [
     "-"
    ]
@@ -390,11 +391,11 @@
    "moving": "back_plate",
    "static": "mast",
    "tier": 1,
-   "min": 10.090378508953137,
-   "max": 10.17493995748159,
+   "min": 10.000577349630369,
+   "max": 10.001878561649425,
    "ok": true,
    "shear": true,
-   "at": 0.55,
+   "at": 0.75,
    "sides": [
     "-"
    ]
@@ -404,25 +405,11 @@
    "moving": "torso_shell",
    "static": "mast",
    "tier": 1,
-   "min": 15.000069476490054,
-   "max": 15.010571616440048,
+   "min": 15.00054454513107,
+   "max": 15.004018398919817,
    "ok": true,
    "shear": true,
-   "at": 0.35,
-   "sides": [
-    "-"
-   ]
-  },
-  {
-   "joint": "lift",
-   "moving": "spine_pod",
-   "static": "mast",
-   "tier": 1,
-   "min": 16.498501286854403,
-   "max": 16.787560312061096,
-   "ok": true,
-   "shear": true,
-   "at": 1.05,
+   "at": 0.75,
    "sides": [
     "-"
    ]
@@ -432,11 +419,11 @@
    "moving": "yoke",
    "static": "pan_sleeve",
    "tier": 1,
-   "min": 10.600060904962346,
-   "max": 10.614518333190961,
+   "min": 10.600002967757755,
+   "max": 10.606245891598707,
    "ok": true,
    "shear": true,
-   "at": -60.0,
+   "at": -90.0,
    "sides": [
     "-"
    ]
@@ -446,11 +433,11 @@
    "moving": "roll_ferrule_m",
    "static": "sh_pitch_hub",
    "tier": 1,
-   "min": 0.005128429222632707,
-   "max": 0.23115077774646892,
+   "min": 0.007594785095245928,
+   "max": 0.40235277627375615,
    "ok": true,
    "shear": false,
-   "at": 40.0,
+   "at": -160.0,
    "sides": [
     "l",
     "r"
@@ -461,11 +448,11 @@
    "moving": "roll_vband_clamp",
    "static": "sh_pitch_hub",
    "tier": 1,
-   "min": 0.0372292627303219,
-   "max": 0.1810878910505674,
+   "min": 0.012573861625312006,
+   "max": 0.33024268901319254,
    "ok": true,
    "shear": false,
-   "at": -140.0,
+   "at": 20.0,
    "sides": [
     "l",
     "r"
@@ -476,11 +463,11 @@
    "moving": "roll_vband_clamp",
    "static": "torso_shell",
    "tier": 1,
-   "min": 3.0204702212462844,
-   "max": 3.1084655611900893,
+   "min": 3.0185654746633697,
+   "max": 3.111862558920427,
    "ok": true,
    "shear": false,
-   "at": -200.0,
+   "at": -160.0,
    "sides": [
     "l",
     "r"
@@ -491,11 +478,11 @@
    "moving": "roll_roll_link",
    "static": "sh_pitch_hub",
    "tier": 1,
-   "min": 8.000005355115846,
-   "max": 8.004260657708988,
+   "min": 8.00000156647787,
+   "max": 8.002769430867762,
    "ok": true,
    "shear": true,
-   "at": -60.0,
+   "at": -20.0,
    "sides": [
     "l",
     "r"
@@ -506,11 +493,11 @@
    "moving": "roll_cover_yaw",
    "static": "sh_pitch_hub",
    "tier": 1,
-   "min": 21.500023511415787,
-   "max": 21.511065643638208,
+   "min": 21.5001196279925,
+   "max": 21.508114855749835,
    "ok": true,
    "shear": true,
-   "at": -40.0,
+   "at": -200.0,
    "sides": [
     "l",
     "r"
@@ -521,11 +508,11 @@
    "moving": "roll_cover_roll_front",
    "static": "sh_pitch_hub",
    "tier": 1,
-   "min": 24.350522143492586,
-   "max": 24.41655389829318,
+   "min": 24.137937679894446,
+   "max": 24.21108114787961,
    "ok": true,
    "shear": true,
-   "at": 0.0,
+   "at": -100.0,
    "sides": [
     "l",
     "r"
@@ -536,12 +523,13 @@
    "moving": "roll_yaw_block",
    "static": "sh_pitch_hub",
    "tier": 1,
-   "min": 24.96014892103439,
-   "max": 25.207586980022043,
+   "min": 24.975097109445578,
+   "max": 25.219420065453523,
    "ok": true,
    "shear": true,
-   "at": -180.0,
+   "at": 20.0,
    "sides": [
+    "l",
     "r"
    ]
   },
@@ -550,23 +538,8 @@
    "moving": "roll_roll_spring_hub",
    "static": "roll_roll_spring_ring",
    "tier": 1,
-   "min": 0.5007043525789181,
-   "max": 1.329789983177237,
-   "ok": true,
-   "shear": false,
-   "at": -15.0,
-   "sides": [
-    "l",
-    "r"
-   ]
-  },
-  {
-   "joint": "roll",
-   "moving": "roll_roll_arm_rear",
-   "static": "roll_roll_link",
-   "tier": 1,
-   "min": 1.9684884842620234,
-   "max": 2.248764215026472,
+   "min": 0.5083808912534489,
+   "max": 1.403489133918345,
    "ok": true,
    "shear": false,
    "at": 15.0,
@@ -577,14 +550,29 @@
   },
   {
    "joint": "roll",
+   "moving": "roll_roll_arm_rear",
+   "static": "roll_roll_link",
+   "tier": 1,
+   "min": 1.9605041837401103,
+   "max": 2.4228668459486378,
+   "ok": true,
+   "shear": false,
+   "at": 90.0,
+   "sides": [
+    "l",
+    "r"
+   ]
+  },
+  {
+   "joint": "roll",
    "moving": "roll_yaw_block",
    "static": "roll_cover_roll_front",
    "tier": 1,
-   "min": 2.0000092424670814,
-   "max": 2.0335982017852783,
+   "min": 2.0001426082882734,
+   "max": 2.077416339004294,
    "ok": true,
    "shear": false,
-   "at": -15.0,
+   "at": 30.0,
    "sides": [
     "l",
     "r"
@@ -595,11 +583,11 @@
    "moving": "roll_yaw_block",
    "static": "roll_roll_spring_ring",
    "tier": 1,
-   "min": 2.0282047076897967,
-   "max": 2.426032867095845,
+   "min": 2.0137121127967488,
+   "max": 2.235272623342393,
    "ok": true,
    "shear": false,
-   "at": 5.0,
+   "at": 30.0,
    "sides": [
     "l",
     "r"
@@ -610,11 +598,11 @@
    "moving": "roll_roll_arm_rear",
    "static": "roll_roll_gim_housing_plate",
    "tier": 1,
-   "min": 2.5000011487096545,
-   "max": 2.502018682491841,
+   "min": 2.5000032762919697,
+   "max": 2.5021760027629476,
    "ok": true,
    "shear": false,
-   "at": 0.0,
+   "at": 15.0,
    "sides": [
     "l",
     "r"
@@ -625,8 +613,68 @@
    "moving": "roll_roll_spring_hub",
    "static": "roll_roll_enc_pcb",
    "tier": 1,
-   "min": 3.005468922269111,
-   "max": 3.168913474272874,
+   "min": 3.0015113412321273,
+   "max": 3.4088187126487535,
+   "ok": true,
+   "shear": false,
+   "at": 45.0,
+   "sides": [
+    "l",
+    "r"
+   ]
+  },
+  {
+   "joint": "roll",
+   "moving": "roll_yaw_enc_pcb",
+   "static": "roll_roll_link",
+   "tier": 1,
+   "min": 3.2277108254352855,
+   "max": 3.4758406042212826,
+   "ok": true,
+   "shear": false,
+   "at": 60.0,
+   "sides": [
+    "l",
+    "r"
+   ]
+  },
+  {
+   "joint": "roll",
+   "moving": "roll_yaw_enc_pcb",
+   "static": "roll_roll_gim_housing",
+   "tier": 1,
+   "min": 3.357831500542631,
+   "max": 3.5281176504193046,
+   "ok": true,
+   "shear": false,
+   "at": 90.0,
+   "sides": [
+    "l",
+    "r"
+   ]
+  },
+  {
+   "joint": "roll",
+   "moving": "roll_yaw_block",
+   "static": "roll_roll_gim_housing_plate",
+   "tier": 1,
+   "min": 5.014536370582221,
+   "max": 5.287164045380444,
+   "ok": true,
+   "shear": false,
+   "at": 75.0,
+   "sides": [
+    "l",
+    "r"
+   ]
+  },
+  {
+   "joint": "roll",
+   "moving": "roll_yaw_block",
+   "static": "roll_roll_gim_housing",
+   "tier": 1,
+   "min": 5.055000019789601,
+   "max": 5.562874746491253,
    "ok": true,
    "shear": false,
    "at": 15.0,
@@ -637,89 +685,14 @@
   },
   {
    "joint": "roll",
-   "moving": "roll_yaw_enc_pcb",
-   "static": "roll_roll_link",
-   "tier": 1,
-   "min": 3.2622789525063314,
-   "max": 3.613664398031593,
-   "ok": true,
-   "shear": false,
-   "at": 100.0,
-   "sides": [
-    "l",
-    "r"
-   ]
-  },
-  {
-   "joint": "roll",
-   "moving": "roll_yaw_enc_pcb",
-   "static": "roll_roll_gim_housing",
-   "tier": 1,
-   "min": 3.296056191487644,
-   "max": 3.534932768996254,
-   "ok": true,
-   "shear": false,
-   "at": 45.0,
-   "sides": [
-    "l",
-    "r"
-   ]
-  },
-  {
-   "joint": "roll",
-   "moving": "roll_cover_yaw",
-   "static": "roll_roll_gim_housing_plate",
-   "tier": 1,
-   "min": 3.5001009385271393,
-   "max": 3.512577998680909,
-   "ok": true,
-   "shear": false,
-   "at": 75.0,
-   "sides": [
-    "l",
-    "r"
-   ]
-  },
-  {
-   "joint": "roll",
-   "moving": "roll_yaw_block",
-   "static": "roll_roll_gim_housing_plate",
-   "tier": 1,
-   "min": 4.990319761666642,
-   "max": 5.489131579422044,
-   "ok": true,
-   "shear": false,
-   "at": 75.0,
-   "sides": [
-    "l",
-    "r"
-   ]
-  },
-  {
-   "joint": "roll",
-   "moving": "roll_yaw_block",
-   "static": "roll_roll_gim_housing",
-   "tier": 1,
-   "min": 5.0904414477235305,
-   "max": 5.474982372140005,
-   "ok": true,
-   "shear": false,
-   "at": 90.0,
-   "sides": [
-    "l",
-    "r"
-   ]
-  },
-  {
-   "joint": "roll",
    "moving": "roll_yaw_block",
    "static": "roll_roll_link",
    "tier": 1,
-   "min": 9.38752096721837,
-   "max": 9.554944906521992,
+   "min": 9.620610836612133,
+   "max": 9.786706026465234,
    "ok": true,
    "shear": true,
-   "at": 90.0,
+   "at": 30.0,
    "sides": [
     "l",
     "r"
@@ -730,13 +703,13 @@
    "moving": "roll_yaw_enc_pcb",
    "static": "roll_ferrule_m",
    "tier": 1,
-   "min": 10.47589446851884,
-   "max": 10.683716664675117,
+   "min": 10.568288971182648,
+   "max": 10.730756450003883,
    "ok": true,
    "shear": true,
    "at": -15.0,
    "sides": [
-    "r"
+    "l"
    ]
   },
   {
@@ -744,26 +717,11 @@
    "moving": "roll_yaw_band",
    "static": "roll_roll_spring_ring",
    "tier": 1,
-   "min": 12.092885998459591,
-   "max": 12.251617843208567,
+   "min": 12.138029662677498,
+   "max": 12.224930124358913,
    "ok": true,
    "shear": true,
-   "at": 100.0,
-   "sides": [
-    "l",
-    "r"
-   ]
-  },
-  {
-   "joint": "roll",
-   "moving": "roll_yaw_band",
-   "static": "roll_roll_gim_housing",
-   "tier": 1,
-   "min": 22.82223572703349,
-   "max": 23.00885622656507,
-   "ok": true,
-   "shear": true,
-   "at": 60.0,
+   "at": -15.0,
    "sides": [
     "l",
     "r"
@@ -774,8 +732,8 @@
    "moving": "roll_yaw_band",
    "static": "roll_roll_link",
    "tier": 1,
-   "min": 22.852725828270582,
-   "max": 22.989119508446347,
+   "min": 22.828491577360715,
+   "max": 22.95711989670718,
    "ok": true,
    "shear": true,
    "at": 90.0,
@@ -787,13 +745,28 @@
   {
    "joint": "roll",
    "moving": "roll_yaw_band",
-   "static": "roll_roll_gim_housing_plate",
+   "static": "roll_roll_gim_housing",
    "tier": 1,
-   "min": 23.569226185781826,
-   "max": 24.021226470517465,
+   "min": 22.829580500652053,
+   "max": 22.939473581460575,
    "ok": true,
    "shear": true,
-   "at": 45.0,
+   "at": 60.0,
+   "sides": [
+    "l",
+    "r"
+   ]
+  },
+  {
+   "joint": "roll",
+   "moving": "roll_yaw_band",
+   "static": "roll_roll_gim_housing_plate",
+   "tier": 1,
+   "min": 22.83161255189097,
+   "max": 22.92538569715909,
+   "ok": true,
+   "shear": true,
+   "at": 0.0,
    "sides": [
     "l",
     "r"
@@ -804,14 +777,13 @@
    "moving": "roll_yaw_band",
    "static": "roll_cover_roll_front",
    "tier": 1,
-   "min": 24.538798811783114,
-   "max": 24.702458522346422,
+   "min": 24.187185782875346,
+   "max": 24.486978750525292,
    "ok": true,
    "shear": true,
-   "at": 45.0,
+   "at": 0.0,
    "sides": [
-    "l",
-    "r"
+    "l"
    ]
   },
   {
@@ -819,11 +791,11 @@
    "moving": "head_shell",
    "static": "yoke",
    "tier": 1,
-   "min": 3.79248087397826,
-   "max": 3.9556772242536358,
+   "min": 3.8088394047368808,
+   "max": 3.9634687113958003,
    "ok": true,
    "shear": false,
-   "at": -10.0,
+   "at": 15.0,
    "sides": [
     "-"
    ]
@@ -833,11 +805,11 @@
    "moving": "arm_hand_palm",
    "static": "arm_forearm",
    "tier": 1,
-   "min": 0.8836527141348741,
-   "max": 1.228043439564436,
+   "min": 0.8849520577529845,
+   "max": 1.1696351190928664,
    "ok": true,
    "shear": false,
-   "at": -20.0,
+   "at": -80.0,
    "sides": [
     "l",
     "r"
@@ -848,8 +820,8 @@
    "moving": "arm_hand_palm",
    "static": "arm_cover_wrist_f",
    "tier": 1,
-   "min": 1.864386664548377,
-   "max": 1.9580597759322962,
+   "min": 1.8661614480432571,
+   "max": 1.9505094482188727,
    "ok": true,
    "shear": false,
    "at": 120.0,
@@ -863,23 +835,8 @@
    "moving": "arm_hand_palm",
    "static": "arm_cover_wrist_r",
    "tier": 1,
-   "min": 1.87204469670585,
-   "max": 1.9606513554108511,
-   "ok": true,
-   "shear": false,
-   "at": 60.0,
-   "sides": [
-    "l",
-    "r"
-   ]
-  },
-  {
-   "joint": "wrist",
-   "moving": "arm_hand_wp_cassette_face",
-   "static": "arm_cover_wrist_f",
-   "tier": 1,
-   "min": 6.37673984038406,
-   "max": 6.526002905303679,
+   "min": 1.8760161343140256,
+   "max": 1.9527204537363643,
    "ok": true,
    "shear": false,
    "at": 120.0,
@@ -893,11 +850,26 @@
    "moving": "arm_hand_wp_cassette_face",
    "static": "arm_cover_wrist_r",
    "tier": 1,
-   "min": 6.390808652519971,
-   "max": 6.564861344350915,
+   "min": 6.360818838792306,
+   "max": 6.643291501271407,
    "ok": true,
    "shear": false,
-   "at": 0.0,
+   "at": 120.0,
+   "sides": [
+    "l",
+    "r"
+   ]
+  },
+  {
+   "joint": "wrist",
+   "moving": "arm_hand_wp_cassette_face",
+   "static": "arm_cover_wrist_f",
+   "tier": 1,
+   "min": 6.372566760963929,
+   "max": 6.545220220692109,
+   "ok": true,
+   "shear": false,
+   "at": -60.0,
    "sides": [
     "l",
     "r"
@@ -908,11 +880,11 @@
    "moving": "arm_hand_palm",
    "static": "arm_wrist_adapter",
    "tier": 1,
-   "min": 7.75373366098042,
-   "max": 7.7975065632921625,
+   "min": 7.659314483041803,
+   "max": 7.962199378918826,
    "ok": true,
    "shear": false,
-   "at": 0.0,
+   "at": -100.0,
    "sides": [
     "l",
     "r"
@@ -923,11 +895,11 @@
    "moving": "arm_hand_wr_sleeve",
    "static": "arm_cover_wrist_f",
    "tier": 1,
-   "min": 15.900025054787116,
-   "max": 15.913473679679887,
+   "min": 15.900299725110031,
+   "max": 15.916428384721403,
    "ok": true,
    "shear": true,
-   "at": -100.0,
+   "at": -20.0,
    "sides": [
     "l",
     "r"
@@ -938,11 +910,11 @@
    "moving": "arm_hand_wr_sleeve",
    "static": "arm_cover_wrist_r",
    "tier": 1,
-   "min": 15.900039584686507,
-   "max": 15.90816380781467,
+   "min": 15.901969043626853,
+   "max": 15.986123107591942,
    "ok": true,
    "shear": true,
-   "at": 20.0,
+   "at": 0.0,
    "sides": [
     "l",
     "r"
@@ -953,8 +925,8 @@
    "moving": "arm_upper_bone",
    "static": "roll_yaw_plate_bot",
    "tier": 1,
-   "min": 2.1755526803422898,
-   "max": 2.316608418258105,
+   "min": 2.1820381084919283,
+   "max": 2.2979606429612596,
    "ok": true,
    "shear": false,
    "at": -5.0,
@@ -968,11 +940,11 @@
    "moving": "arm_cf_neck",
    "static": "roll_yaw_plate_bot",
    "tier": 1,
-   "min": 16.428020727241865,
-   "max": 16.71604049636346,
+   "min": 15.988986387810519,
+   "max": 16.176956709551423,
    "ok": true,
    "shear": true,
-   "at": 145.0,
+   "at": -5.0,
    "sides": [
     "l",
     "r"
@@ -983,7 +955,7 @@
    "moving": "arm_cover_wrist_f",
    "static": "roll_yaw_band",
    "tier": 2,
-   "min": 14.308924181993763,
+   "min": 14.33293837724017,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -998,7 +970,7 @@
    "moving": "arm_cover_wrist_f",
    "static": "roll_roll_spring_ring",
    "tier": 2,
-   "min": 14.662431419003488,
+   "min": 14.756140613919237,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1013,7 +985,7 @@
    "moving": "arm_hand_palm",
    "static": "roll_roll_spring_ring",
    "tier": 2,
-   "min": 18.31696786830276,
+   "min": 18.236398602201202,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1028,7 +1000,7 @@
    "moving": "arm_hand_palm",
    "static": "roll_yaw_band",
    "tier": 2,
-   "min": 18.538762000543734,
+   "min": 18.55847974920406,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1043,7 +1015,7 @@
    "moving": "arm_hand_wp_cassette_face",
    "static": "roll_roll_spring_ring",
    "tier": 2,
-   "min": 22.70552909972739,
+   "min": 22.716807196134194,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1058,7 +1030,7 @@
    "moving": "arm_hand_wp_cassette_face",
    "static": "roll_yaw_band",
    "tier": 2,
-   "min": 23.031665503813294,
+   "min": 23.16393225989763,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1071,9 +1043,51 @@
   {
    "joint": "lift",
    "moving": "arm_cover_elbow_bay",
+   "static": "deck0",
+   "tier": 2,
+   "min": 0.1608598112580853,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": 0.35,
+   "sides": [
+    "l"
+   ]
+  },
+  {
+   "joint": "lift",
+   "moving": "arm_cover_elbow_bay",
+   "static": "skirt0",
+   "tier": 2,
+   "min": 0.17087891967374091,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": 0.35,
+   "sides": [
+    "l"
+   ]
+  },
+  {
+   "joint": "lift",
+   "moving": "arm_cover_elbow_bay",
+   "static": "skirt3",
+   "tier": 2,
+   "min": 0.19549419188060232,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": 0.35,
+   "sides": [
+    "r"
+   ]
+  },
+  {
+   "joint": "lift",
+   "moving": "arm_upper_bone",
    "static": "rim",
    "tier": 2,
-   "min": 0.13818966742494446,
+   "min": 0.20059660672192395,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1086,29 +1100,16 @@
   {
    "joint": "lift",
    "moving": "arm_cover_elbow_bay",
-   "static": "skirt3",
+   "static": "rim",
    "tier": 2,
-   "min": 0.1688070274495823,
+   "min": 0.20166034304698416,
    "max": 40.0,
    "ok": false,
    "shear": false,
    "at": 0.35,
    "sides": [
+    "l",
     "r"
-   ]
-  },
-  {
-   "joint": "lift",
-   "moving": "arm_cover_elbow_bay",
-   "static": "deck0",
-   "tier": 2,
-   "min": 0.21034512152317134,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": 0.35,
-   "sides": [
-    "l"
    ]
   },
   {
@@ -1116,7 +1117,7 @@
    "moving": "arm_cover_elbow_bay",
    "static": "deck2",
    "tier": 2,
-   "min": 0.21244528075706318,
+   "min": 0.2882938753179996,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1127,39 +1128,10 @@
   },
   {
    "joint": "lift",
-   "moving": "arm_cover_elbow_bay",
-   "static": "skirt0",
-   "tier": 2,
-   "min": 0.24801629117447277,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": 0.35,
-   "sides": [
-    "l"
-   ]
-  },
-  {
-   "joint": "lift",
-   "moving": "arm_upper_bone",
-   "static": "rim",
-   "tier": 2,
-   "min": 0.3802669032995158,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": 0.35,
-   "sides": [
-    "l",
-    "r"
-   ]
-  },
-  {
-   "joint": "lift",
    "moving": "arm_upper_bone",
    "static": "skirt0",
    "tier": 2,
-   "min": 5.8870455771593715,
+   "min": 5.976755690917886,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1173,7 +1145,21 @@
    "moving": "arm_upper_bone",
    "static": "skirt3",
    "tier": 2,
-   "min": 6.496694936363079,
+   "min": 6.777223795317292,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": 0.35,
+   "sides": [
+    "r"
+   ]
+  },
+  {
+   "joint": "lift",
+   "moving": "arm_enc_bracket",
+   "static": "skirt3",
+   "tier": 2,
+   "min": 15.201694906015826,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1187,27 +1173,13 @@
    "moving": "arm_enc_bracket",
    "static": "skirt0",
    "tier": 2,
-   "min": 15.40380168017067,
+   "min": 15.826936996432247,
    "max": 40.0,
    "ok": false,
    "shear": false,
    "at": 0.35,
    "sides": [
     "l"
-   ]
-  },
-  {
-   "joint": "lift",
-   "moving": "arm_enc_bracket",
-   "static": "skirt3",
-   "tier": 2,
-   "min": 15.62495621872554,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": 0.35,
-   "sides": [
-    "r"
    ]
   },
   {
@@ -1215,21 +1187,7 @@
    "moving": "arm_hand_grip_base",
    "static": "skirt1",
    "tier": 2,
-   "min": 0.19358044806199787,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": 40.0,
-   "sides": [
-    "l"
-   ]
-  },
-  {
-   "joint": "pitch",
-   "moving": "arm_hand_grip_base",
-   "static": "deck0",
-   "tier": 2,
-   "min": 0.25493113561392966,
+   "min": 0.12711498583500028,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1243,7 +1201,7 @@
    "moving": "arm_hand_grip_base",
    "static": "skirt2",
    "tier": 2,
-   "min": 0.294248352650015,
+   "min": 0.16218970931350737,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1255,9 +1213,37 @@
   {
    "joint": "pitch",
    "moving": "arm_hand_grip_base",
+   "static": "deck2",
+   "tier": 2,
+   "min": 0.1632499243944715,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": 40.0,
+   "sides": [
+    "r"
+   ]
+  },
+  {
+   "joint": "pitch",
+   "moving": "arm_hand_grip_base",
+   "static": "deck0",
+   "tier": 2,
+   "min": 0.18109026214757676,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": 40.0,
+   "sides": [
+    "l"
+   ]
+  },
+  {
+   "joint": "pitch",
+   "moving": "arm_hand_grip_base",
    "static": "bumper_light",
    "tier": 2,
-   "min": 0.3335784581158433,
+   "min": 0.18437535568512073,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1269,24 +1255,10 @@
   },
   {
    "joint": "pitch",
-   "moving": "arm_hand_grip_base",
-   "static": "deck2",
-   "tier": 2,
-   "min": 0.5693955487813526,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": 40.0,
-   "sides": [
-    "r"
-   ]
-  },
-  {
-   "joint": "pitch",
    "moving": "arm_hand_grip_rod_0",
    "static": "rim",
    "tier": 2,
-   "min": 5.004338161354338,
+   "min": 5.0573500961450915,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1301,7 +1273,7 @@
    "moving": "arm_hand_grip_rod_0",
    "static": "skirt3",
    "tier": 2,
-   "min": 5.210242093335912,
+   "min": 5.245605013713532,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1315,7 +1287,7 @@
    "moving": "arm_hand_grip_rod_0",
    "static": "skirt0",
    "tier": 2,
-   "min": 5.351622030696805,
+   "min": 5.28846230841552,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1329,7 +1301,7 @@
    "moving": "arm_hand_grip_base",
    "static": "w90_wheel",
    "tier": 2,
-   "min": 6.502067876326855,
+   "min": 6.5014800468526115,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1343,7 +1315,21 @@
    "moving": "arm_hand_grip_base",
    "static": "w270_wheel",
    "tier": 2,
-   "min": 6.505480612099607,
+   "min": 6.510202248113501,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": 40.0,
+   "sides": [
+    "r"
+   ]
+  },
+  {
+   "joint": "pitch",
+   "moving": "arm_hand_grip_rod_0",
+   "static": "skirt2",
+   "tier": 2,
+   "min": 7.223556818862935,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1357,7 +1343,7 @@
    "moving": "arm_hand_grip_rod_0",
    "static": "skirt1",
    "tier": 2,
-   "min": 7.786262597931845,
+   "min": 7.610366097953787,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1368,24 +1354,10 @@
   },
   {
    "joint": "pitch",
-   "moving": "arm_hand_grip_rod_0",
-   "static": "skirt2",
-   "tier": 2,
-   "min": 7.849471976984512,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": 40.0,
-   "sides": [
-    "r"
-   ]
-  },
-  {
-   "joint": "pitch",
    "moving": "arm_hand_grip_servo",
    "static": "bumper_light",
    "tier": 2,
-   "min": 8.365214280118302,
+   "min": 8.220275676209074,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1400,7 +1372,7 @@
    "moving": "arm_hand_grip_base",
    "static": "rim",
    "tier": 2,
-   "min": 11.2777906494737,
+   "min": 11.220773016929973,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1415,7 +1387,7 @@
    "moving": "arm_hand_grip_servo",
    "static": "w270_wheel",
    "tier": 2,
-   "min": 14.400140788236007,
+   "min": 14.400051015300553,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1429,7 +1401,7 @@
    "moving": "arm_hand_grip_servo",
    "static": "w90_wheel",
    "tier": 2,
-   "min": 14.400938727296193,
+   "min": 14.40027660626352,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1443,7 +1415,7 @@
    "moving": "arm_hand_wr_cap",
    "static": "rim",
    "tier": 2,
-   "min": 16.85153048483013,
+   "min": 16.7176138717195,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1458,7 +1430,7 @@
    "moving": "arm_hand_palm",
    "static": "rim",
    "tier": 2,
-   "min": 18.210634837685895,
+   "min": 18.130444068318145,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1473,7 +1445,7 @@
    "moving": "arm_hand_wr_brg_L",
    "static": "rim",
    "tier": 2,
-   "min": 20.727451082916215,
+   "min": 21.17105700711746,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1485,24 +1457,10 @@
   },
   {
    "joint": "pitch",
-   "moving": "arm_hand_palm",
-   "static": "deck2",
-   "tier": 2,
-   "min": 22.81966976137728,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": 40.0,
-   "sides": [
-    "r"
-   ]
-  },
-  {
-   "joint": "pitch",
    "moving": "arm_hand_grip_rod_1",
    "static": "rim",
    "tier": 2,
-   "min": 23.010531197540487,
+   "min": 22.900991023459824,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1517,7 +1475,7 @@
    "moving": "arm_hand_grip_rod_1",
    "static": "skirt0",
    "tier": 2,
-   "min": 23.164374085930636,
+   "min": 23.260306368123317,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1529,23 +1487,9 @@
   {
    "joint": "pitch",
    "moving": "arm_hand_grip_rod_1",
-   "static": "skirt3",
-   "tier": 2,
-   "min": 23.1983578774164,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": 40.0,
-   "sides": [
-    "r"
-   ]
-  },
-  {
-   "joint": "pitch",
-   "moving": "arm_hand_grip_rod_1",
    "static": "skirt2",
    "tier": 2,
-   "min": 24.074313212946713,
+   "min": 24.39448898101626,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1559,7 +1503,7 @@
    "moving": "roll_yaw_plate_bot",
    "static": "torso_shell",
    "tier": 2,
-   "min": 8.63901371733909,
+   "min": 8.696188276563433,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1574,7 +1518,7 @@
    "moving": "roll_yaw_band",
    "static": "torso_shell",
    "tier": 2,
-   "min": 10.734799821112755,
+   "min": 10.747442807087175,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1589,7 +1533,7 @@
    "moving": "arm_upper_bone",
    "static": "torso_shell",
    "tier": 2,
-   "min": 13.040078785886323,
+   "min": 13.024065200184,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1604,8 +1548,8 @@
    "moving": "roll_yaw_block",
    "static": "torso_shell",
    "tier": 2,
-   "min": 13.827874144067572,
-   "max": 40.0,
+   "min": 13.804689580096865,
+   "max": 36.71485537210387,
    "ok": false,
    "shear": false,
    "at": -15.0,
@@ -1619,7 +1563,7 @@
    "moving": "roll_cover_yaw",
    "static": "torso_shell",
    "tier": 2,
-   "min": 21.546361139837366,
+   "min": 22.01137881877354,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1631,16 +1575,46 @@
   },
   {
    "joint": "yaw",
-   "moving": "arm_hand_grip_base",
-   "static": "base_electronics",
+   "moving": "arm_hand_grip_shroud",
+   "static": "liner_w0",
    "tier": 2,
-   "min": 0.10956303649176372,
+   "min": 0.03620398992680185,
    "max": 40.0,
    "ok": false,
    "shear": false,
-   "at": -155.0,
+   "at": -125.0,
    "sides": [
     "l"
+   ]
+  },
+  {
+   "joint": "yaw",
+   "moving": "arm_hand_grip_shroud",
+   "static": "deck3",
+   "tier": 2,
+   "min": 0.09522122432304037,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": -125.0,
+   "sides": [
+    "l",
+    "r"
+   ]
+  },
+  {
+   "joint": "yaw",
+   "moving": "arm_hand_grip_rod_1",
+   "static": "lidar",
+   "tier": 2,
+   "min": 0.10469909790253779,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": -125.0,
+   "sides": [
+    "l",
+    "r"
    ]
   },
   {
@@ -1648,7 +1622,64 @@
    "moving": "arm_hand_grip_base",
    "static": "w0_wheel",
    "tier": 2,
-   "min": 0.13236387896474291,
+   "min": 0.11063681269329502,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": -125.0,
+   "sides": [
+    "l",
+    "r"
+   ]
+  },
+  {
+   "joint": "yaw",
+   "moving": "arm_hand_grip_base",
+   "static": "deck2",
+   "tier": 2,
+   "min": 0.1268555925260321,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": -155.0,
+   "sides": [
+    "r"
+   ]
+  },
+  {
+   "joint": "yaw",
+   "moving": "arm_hand_grip_base",
+   "static": "base_electronics",
+   "tier": 2,
+   "min": 0.14244596243464416,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": -155.0,
+   "sides": [
+    "l"
+   ]
+  },
+  {
+   "joint": "yaw",
+   "moving": "arm_hand_grip_base",
+   "static": "deck0",
+   "tier": 2,
+   "min": 0.14557608103946013,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": -155.0,
+   "sides": [
+    "l"
+   ]
+  },
+  {
+   "joint": "yaw",
+   "moving": "arm_hand_grip_base",
+   "static": "lidar",
+   "tier": 2,
+   "min": 0.17171591338631134,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1663,7 +1694,7 @@
    "moving": "arm_hand_pad_moving",
    "static": "w90_can",
    "tier": 2,
-   "min": 0.14010673967391252,
+   "min": 0.17622944176509495,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1674,38 +1705,25 @@
   },
   {
    "joint": "yaw",
-   "moving": "arm_hand_grip_pinion",
+   "moving": "arm_hand_grip_base",
    "static": "deck3",
    "tier": 2,
-   "min": 0.1410829650752452,
+   "min": 0.18364647441445267,
    "max": 40.0,
    "ok": false,
    "shear": false,
    "at": -125.0,
    "sides": [
+    "l",
     "r"
    ]
   },
   {
    "joint": "yaw",
    "moving": "arm_hand_grip_shroud",
-   "static": "liner_w0",
+   "static": "lidar",
    "tier": 2,
-   "min": 0.16577894863363624,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": -125.0,
-   "sides": [
-    "l"
-   ]
-  },
-  {
-   "joint": "yaw",
-   "moving": "arm_hand_grip_shroud",
-   "static": "deck3",
-   "tier": 2,
-   "min": 0.18486657462438363,
+   "min": 0.18918566063869674,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1718,68 +1736,9 @@
   {
    "joint": "yaw",
    "moving": "arm_hand_grip_servo",
-   "static": "lidar",
-   "tier": 2,
-   "min": 0.1862199457767036,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": -125.0,
-   "sides": [
-    "r"
-   ]
-  },
-  {
-   "joint": "yaw",
-   "moving": "arm_hand_grip_shroud",
-   "static": "lidar",
-   "tier": 2,
-   "min": 0.1930539458026345,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": -125.0,
-   "sides": [
-    "l",
-    "r"
-   ]
-  },
-  {
-   "joint": "yaw",
-   "moving": "arm_hand_grip_base",
-   "static": "lidar",
-   "tier": 2,
-   "min": 0.20650440711300094,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": -125.0,
-   "sides": [
-    "l",
-    "r"
-   ]
-  },
-  {
-   "joint": "yaw",
-   "moving": "arm_hand_grip_rack",
-   "static": "lidar",
-   "tier": 2,
-   "min": 0.20666018586326243,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": -125.0,
-   "sides": [
-    "l",
-    "r"
-   ]
-  },
-  {
-   "joint": "yaw",
-   "moving": "arm_hand_grip_base",
    "static": "deck3",
    "tier": 2,
-   "min": 0.21375816521456845,
+   "min": 0.19122363769481246,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1787,48 +1746,6 @@
    "sides": [
     "l",
     "r"
-   ]
-  },
-  {
-   "joint": "yaw",
-   "moving": "arm_hand_grip_rack",
-   "static": "deck0",
-   "tier": 2,
-   "min": 0.21381391589153056,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": -155.0,
-   "sides": [
-    "l"
-   ]
-  },
-  {
-   "joint": "yaw",
-   "moving": "arm_hand_grip_base",
-   "static": "deck2",
-   "tier": 2,
-   "min": 0.21413238507621118,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": -155.0,
-   "sides": [
-    "r"
-   ]
-  },
-  {
-   "joint": "yaw",
-   "moving": "arm_hand_grip_base",
-   "static": "deck0",
-   "tier": 2,
-   "min": 0.2195996097541283,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": -155.0,
-   "sides": [
-    "l"
    ]
   },
   {
@@ -1836,64 +1753,7 @@
    "moving": "arm_hand_grip_base",
    "static": "power_board",
    "tier": 2,
-   "min": 0.23326484308490703,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": -155.0,
-   "sides": [
-    "r"
-   ]
-  },
-  {
-   "joint": "yaw",
-   "moving": "arm_hand_grip_rack",
-   "static": "deck2",
-   "tier": 2,
-   "min": 0.2663577939230284,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": -155.0,
-   "sides": [
-    "r"
-   ]
-  },
-  {
-   "joint": "yaw",
-   "moving": "arm_hand_grip_servo",
-   "static": "deck3",
-   "tier": 2,
-   "min": 0.29427836428355664,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": -125.0,
-   "sides": [
-    "l"
-   ]
-  },
-  {
-   "joint": "yaw",
-   "moving": "arm_hand_grip_rod_1",
-   "static": "lidar",
-   "tier": 2,
-   "min": 0.3041716485015498,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": -125.0,
-   "sides": [
-    "l",
-    "r"
-   ]
-  },
-  {
-   "joint": "yaw",
-   "moving": "arm_hand_pad_moving",
-   "static": "w270_can",
-   "tier": 2,
-   "min": 0.35634543703311816,
+   "min": 0.2018060483716902,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1907,7 +1767,35 @@
    "moving": "arm_hand_grip_base",
    "static": "liner_w0",
    "tier": 2,
-   "min": 0.4174700902601302,
+   "min": 0.2362527192399551,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": -125.0,
+   "sides": [
+    "l"
+   ]
+  },
+  {
+   "joint": "yaw",
+   "moving": "arm_hand_grip_rack",
+   "static": "deck0",
+   "tier": 2,
+   "min": 0.2434427163819825,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": -155.0,
+   "sides": [
+    "l"
+   ]
+  },
+  {
+   "joint": "yaw",
+   "moving": "arm_hand_grip_servo",
+   "static": "w0_pod",
+   "tier": 2,
+   "min": 0.27782985326204557,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1918,10 +1806,10 @@
   },
   {
    "joint": "yaw",
-   "moving": "arm_hand_grip_rod_0",
+   "moving": "arm_hand_grip_rod_1",
    "static": "deck2",
    "tier": 2,
-   "min": 4.318040990194068,
+   "min": 0.3183775655460292,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1932,10 +1820,67 @@
   },
   {
    "joint": "yaw",
+   "moving": "arm_hand_grip_rack",
+   "static": "lidar",
+   "tier": 2,
+   "min": 0.3246230396290485,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": -125.0,
+   "sides": [
+    "l",
+    "r"
+   ]
+  },
+  {
+   "joint": "yaw",
+   "moving": "arm_hand_grip_rack",
+   "static": "deck2",
+   "tier": 2,
+   "min": 0.37378729663402976,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": -155.0,
+   "sides": [
+    "r"
+   ]
+  },
+  {
+   "joint": "yaw",
+   "moving": "arm_hand_pad_moving",
+   "static": "w90_motor",
+   "tier": 2,
+   "min": 1.15770421154634,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": -155.0,
+   "sides": [
+    "l"
+   ]
+  },
+  {
+   "joint": "yaw",
+   "moving": "arm_hand_grip_rod_0",
+   "static": "deck0",
+   "tier": 2,
+   "min": 4.21152302823237,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": -155.0,
+   "sides": [
+    "l"
+   ]
+  },
+  {
+   "joint": "yaw",
    "moving": "arm_hand_grip_shroud",
    "static": "w270_can",
    "tier": 2,
-   "min": 4.559120690753152,
+   "min": 4.52642154028314,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1949,7 +1894,7 @@
    "moving": "arm_hand_grip_shroud",
    "static": "w90_can",
    "tier": 2,
-   "min": 4.84617609870031,
+   "min": 4.824579931266848,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -1961,37 +1906,9 @@
   {
    "joint": "yaw",
    "moving": "arm_hand_grip_rod_0",
-   "static": "deck0",
-   "tier": 2,
-   "min": 5.049789320569511,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": -155.0,
-   "sides": [
-    "l"
-   ]
-  },
-  {
-   "joint": "yaw",
-   "moving": "arm_hand_grip_rod_1",
-   "static": "deck0",
-   "tier": 2,
-   "min": 8.109524300019443,
-   "max": 40.0,
-   "ok": false,
-   "shear": false,
-   "at": -155.0,
-   "sides": [
-    "l"
-   ]
-  },
-  {
-   "joint": "yaw",
-   "moving": "arm_hand_grip_rod_1",
    "static": "deck2",
    "tier": 2,
-   "min": 8.97009330274217,
+   "min": 5.1322562574559,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -2002,10 +1919,24 @@
   },
   {
    "joint": "yaw",
+   "moving": "arm_hand_grip_rod_1",
+   "static": "deck0",
+   "tier": 2,
+   "min": 7.724699252759082,
+   "max": 40.0,
+   "ok": false,
+   "shear": false,
+   "at": -155.0,
+   "sides": [
+    "l"
+   ]
+  },
+  {
+   "joint": "yaw",
    "moving": "arm_hand_grip_base",
    "static": "cam_lever",
    "tier": 2,
-   "min": 22.801080059124907,
+   "min": 23.10512638393945,
    "max": 40.0,
    "ok": false,
    "shear": false,
@@ -2019,9 +1950,9 @@
   {
    "part": "w180_shaft",
    "kind": "rotating shaft",
-   "area": 2645.714285714286,
+   "area": 2642.857142857143,
    "joint": "roll",
-   "at": 45.0,
+   "at": 30.0,
    "ok": true,
    "hard": false
   },
@@ -2037,7 +1968,7 @@
   {
    "part": "w90_shaft",
    "kind": "rotating shaft",
-   "area": 2520.0,
+   "area": 2522.857142857143,
    "joint": "pitch",
    "at": 60.0,
    "ok": true,
@@ -2046,7 +1977,7 @@
   {
    "part": "w270_shaft",
    "kind": "rotating shaft",
-   "area": 2425.714285714286,
+   "area": 2451.4285714285716,
    "joint": "pitch",
    "at": 60.0,
    "ok": true,
@@ -2055,36 +1986,36 @@
   {
    "part": "l_arm_e_shaft40",
    "kind": "rotating shaft",
-   "area": 1431.4285714285716,
-   "joint": "pitch",
-   "at": -160.0,
+   "area": 1562.857142857143,
+   "joint": "elbow",
+   "at": -30.0,
    "ok": true,
    "hard": false
   },
   {
    "part": "r_arm_e_shaft40",
    "kind": "rotating shaft",
-   "area": 1377.1428571428573,
+   "area": 1414.2857142857144,
    "joint": "roll",
-   "at": 60.0,
+   "at": 90.0,
    "ok": true,
    "hard": false
   },
   {
    "part": "r_roll_yaw_shaft_12",
    "kind": "rotating shaft",
-   "area": 274.2857142857143,
+   "area": 265.7142857142857,
    "joint": "pitch",
-   "at": -180.0,
+   "at": 0.0,
    "ok": true,
    "hard": false
   },
   {
    "part": "l_roll_yaw_shaft_12",
    "kind": "rotating shaft",
-   "area": 234.2857142857143,
+   "area": 242.85714285714286,
    "joint": "pitch",
-   "at": -180.0,
+   "at": 0.0,
    "ok": true,
    "hard": false
   }
@@ -2132,36 +2063,29 @@
    "trimmed": 194,
    "crushed": 0,
    "stack_margin": 0.051860372599042304,
-   "tip_open": 67.69445672003152,
+   "tip_open": 68.25914578613725,
    "intrusion": 8.167738691196625,
    "fin_len": 10.3744453852,
    "fin_force_10mm": 1.9475134843972548,
    "r_min": 29.2965868319161,
    "tau_budget": 4.101522156468254,
-   "mass_g": 30.767109952964045,
+   "mass_g": 30.767109952964095,
    "ok": true
   },
   "live": true,
-  "soft_guarded": 2,
-  "unguarded": 3,
+  "soft_guarded": 1,
+  "unguarded": 5,
   "rows": [
    {
     "joint": "roll",
     "moving": "roll_cover_yaw",
-    "static": "roll_roll_link",
-    "min": 4.211316638662176,
-    "max": 20.752323953924513
-   },
-   {
-    "joint": "roll",
-    "moving": "roll_cover_yaw",
     "static": "roll_ferrule_m",
-    "min": 6.068831027851991,
-    "max": 8.126046047638589
+    "min": 6.0072160185880605,
+    "max": 8.14540834033721
    }
   ],
   "people_near_soft_guarded": 2,
-  "people_near_unguarded": 1
+  "people_near_unguarded": 2
  },
  "people_near": {
   "ranges": {
@@ -2170,20 +2094,20 @@
     100.0
    ]
   },
-  "gap_fails": 3,
+  "gap_fails": 4,
   "exposed_fails": 0,
-  "reach_zones": 68,
+  "reach_zones": 65,
   "gaps": [
    {
     "joint": "roll",
     "moving": "roll_cover_yaw",
     "static": "roll_ferrule_m",
     "tier": 1,
-    "min": 6.851104605620996,
-    "max": 8.191184968657756,
+    "min": 6.0072160185880605,
+    "max": 8.14540834033721,
     "ok": false,
     "shear": false,
-    "at": 30.0,
+    "at": 15.0,
     "sides": [
      "l",
      "r"
@@ -2194,11 +2118,26 @@
     "moving": "roll_cover_yaw",
     "static": "roll_roll_link",
     "tier": 1,
-    "min": 7.588759882641895,
-    "max": 14.366609773435696,
+    "min": 7.626501416019267,
+    "max": 14.781614022560587,
     "ok": false,
     "shear": false,
     "at": 15.0,
+    "sides": [
+     "l",
+     "r"
+    ]
+   },
+   {
+    "joint": "roll",
+    "moving": "roll_cover_yaw",
+    "static": "roll_roll_gim_housing_plate",
+    "tier": 1,
+    "min": 20.367917507055882,
+    "max": 21.435175866015435,
+    "ok": false,
+    "shear": false,
+    "at": 45.0,
     "sides": [
      "l",
      "r"
@@ -2209,11 +2148,11 @@
     "moving": "arm_upper_bone",
     "static": "roll_yaw_stop_pin",
     "tier": 1,
-    "min": 14.818344833775297,
-    "max": 16.427258716307275,
+    "min": 7.848443081018011,
+    "max": 9.146342236352462,
     "ok": false,
     "shear": false,
-    "at": 115.0,
+    "at": -5.0,
     "sides": [
      "l",
      "r"
@@ -2224,23 +2163,8 @@
     "moving": "arm_e_shaft40",
     "static": "arm_enc_magnet_holder",
     "tier": 1,
-    "min": 0.030827158223628963,
-    "max": 0.1589388777979529,
-    "ok": true,
-    "shear": false,
-    "at": -135.0,
-    "sides": [
-     "l",
-     "r"
-    ]
-   },
-   {
-    "joint": "elbow",
-    "moving": "arm_forearm",
-    "static": "arm_e_spring_ring",
-    "tier": 1,
-    "min": 0.8772042171581179,
-    "max": 1.257969012061855,
+    "min": 0.024599067329292044,
+    "max": 0.26380116103140033,
     "ok": true,
     "shear": false,
     "at": -30.0,
@@ -2252,13 +2176,13 @@
    {
     "joint": "elbow",
     "moving": "arm_forearm",
-    "static": "arm_upper_bone",
+    "static": "arm_e_spring_ring",
     "tier": 1,
-    "min": 2.0005512609987837,
-    "max": 2.078541742825199,
+    "min": 0.8604977275494684,
+    "max": 1.1229230714758514,
     "ok": true,
     "shear": false,
-    "at": -60.0,
+    "at": -90.0,
     "sides": [
      "l",
      "r"
@@ -2269,11 +2193,26 @@
     "moving": "arm_forearm",
     "static": "arm_e_seat_cap_p",
     "tier": 1,
-    "min": 2.0019713563590336,
-    "max": 2.0785286934484946,
+    "min": 2.000790826441696,
+    "max": 2.057748987698899,
     "ok": true,
     "shear": false,
-    "at": -90.0,
+    "at": -45.0,
+    "sides": [
+     "l",
+     "r"
+    ]
+   },
+   {
+    "joint": "elbow",
+    "moving": "arm_forearm",
+    "static": "arm_upper_bone",
+    "tier": 1,
+    "min": 2.0016111915810364,
+    "max": 2.0886330670772653,
+    "ok": true,
+    "shear": false,
+    "at": -75.0,
     "sides": [
      "l",
      "r"
@@ -2284,11 +2223,11 @@
     "moving": "arm_cf_fore",
     "static": "arm_e_spring_ring",
     "tier": 1,
-    "min": 5.643642570430821,
-    "max": 5.977989781633936,
+    "min": 5.641981926209332,
+    "max": 5.894566792151532,
     "ok": true,
     "shear": false,
-    "at": -60.0,
+    "at": -90.0,
     "sides": [
      "l",
      "r"
@@ -2299,11 +2238,11 @@
     "moving": "arm_cover_forearm_f",
     "static": "arm_e_spring_ring",
     "tier": 1,
-    "min": 8.1173335121575,
-    "max": 8.435876622735803,
+    "min": 8.215682363776441,
+    "max": 8.803444788615638,
     "ok": true,
     "shear": true,
-    "at": -75.0,
+    "at": -120.0,
     "sides": [
      "l",
      "r"
@@ -2314,8 +2253,8 @@
     "moving": "arm_cover_forearm_r",
     "static": "arm_e_spring_ring",
     "tier": 1,
-    "min": 8.289366865917685,
-    "max": 8.707353422891929,
+    "min": 8.291142516498683,
+    "max": 8.666752312494365,
     "ok": true,
     "shear": true,
     "at": -75.0,
@@ -2327,13 +2266,13 @@
    {
     "joint": "elbow",
     "moving": "arm_cover_elbow_cap",
-    "static": "arm_upper_bone",
+    "static": "arm_e_seat_cap_p",
     "tier": 1,
-    "min": 20.578594435994894,
-    "max": 20.94480033493457,
+    "min": 20.602663586861038,
+    "max": 20.774519824047125,
     "ok": true,
     "shear": true,
-    "at": -90.0,
+    "at": -135.0,
     "sides": [
      "l",
      "r"
@@ -2342,13 +2281,13 @@
    {
     "joint": "elbow",
     "moving": "arm_cover_elbow_cap",
-    "static": "arm_e_seat_cap_p",
+    "static": "arm_upper_bone",
     "tier": 1,
-    "min": 20.608720421703033,
-    "max": 20.819916833522587,
+    "min": 20.67149926708625,
+    "max": 20.866534932676707,
     "ok": true,
     "shear": true,
-    "at": -150.0,
+    "at": -30.0,
     "sides": [
      "l",
      "r"
@@ -2359,11 +2298,11 @@
     "moving": "carriage",
     "static": "mast",
     "tier": 1,
-    "min": 1.0016961081183204,
-    "max": 1.0117996362269512,
+    "min": 1.0009523819175907,
+    "max": 1.0088928898943932,
     "ok": true,
     "shear": false,
-    "at": 0.35,
+    "at": 0.75,
     "sides": [
      "-"
     ]
@@ -2373,11 +2312,11 @@
     "moving": "spine_pod",
     "static": "belt_duct",
     "tier": 1,
-    "min": 3.0000883213864302,
-    "max": 3.010145462674358,
+    "min": 3.000013356443011,
+    "max": 3.0096184202454057,
     "ok": true,
     "shear": false,
-    "at": 1.05,
+    "at": 0.55,
     "sides": [
      "-"
     ]
@@ -2387,8 +2326,22 @@
     "moving": "carriage",
     "static": "ratchet",
     "tier": 1,
-    "min": 3.0005428539675463,
-    "max": 3.097847471371483,
+    "min": 3.000281553585601,
+    "max": 3.008364124374383,
+    "ok": true,
+    "shear": false,
+    "at": 0.9,
+    "sides": [
+     "-"
+    ]
+   },
+   {
+    "joint": "lift",
+    "moving": "collar_top",
+    "static": "belt_duct",
+    "tier": 1,
+    "min": 3.0005543749237815,
+    "max": 3.0266630355968003,
     "ok": true,
     "shear": false,
     "at": 0.55,
@@ -2399,10 +2352,52 @@
    {
     "joint": "lift",
     "moving": "collar_top",
-    "static": "belt_duct",
+    "static": "mast",
     "tier": 1,
-    "min": 3.002821025258569,
-    "max": 3.1573703286575068,
+    "min": 5.000043646083785,
+    "max": 5.005155529829046,
+    "ok": true,
+    "shear": false,
+    "at": 0.35,
+    "sides": [
+     "-"
+    ]
+   },
+   {
+    "joint": "lift",
+    "moving": "collar_bot",
+    "static": "mast",
+    "tier": 1,
+    "min": 5.000045213622246,
+    "max": 5.004279487545634,
+    "ok": true,
+    "shear": false,
+    "at": 0.55,
+    "sides": [
+     "-"
+    ]
+   },
+   {
+    "joint": "lift",
+    "moving": "spine_pod",
+    "static": "ratchet",
+    "tier": 1,
+    "min": 5.000699244268247,
+    "max": 5.0269186197994005,
+    "ok": true,
+    "shear": false,
+    "at": 0.9,
+    "sides": [
+     "-"
+    ]
+   },
+   {
+    "joint": "lift",
+    "moving": "collar_top",
+    "static": "ratchet",
+    "tier": 1,
+    "min": 5.001434907941554,
+    "max": 5.012182889461832,
     "ok": true,
     "shear": false,
     "at": 0.75,
@@ -2413,83 +2408,13 @@
    {
     "joint": "lift",
     "moving": "collar_bot",
-    "static": "mast",
+    "static": "ratchet",
     "tier": 1,
-    "min": 5.00002410264452,
-    "max": 5.007878073644919,
+    "min": 5.0033423733404705,
+    "max": 5.045195720403009,
     "ok": true,
     "shear": false,
     "at": 1.05,
-    "sides": [
-     "-"
-    ]
-   },
-   {
-    "joint": "lift",
-    "moving": "collar_top",
-    "static": "mast",
-    "tier": 1,
-    "min": 5.000088621756221,
-    "max": 5.015191767128521,
-    "ok": true,
-    "shear": false,
-    "at": 1.05,
-    "sides": [
-     "-"
-    ]
-   },
-   {
-    "joint": "lift",
-    "moving": "collar_top",
-    "static": "ratchet",
-    "tier": 1,
-    "min": 5.0009727410825855,
-    "max": 5.020047727909932,
-    "ok": true,
-    "shear": false,
-    "at": 0.35,
-    "sides": [
-     "-"
-    ]
-   },
-   {
-    "joint": "lift",
-    "moving": "collar_bot",
-    "static": "ratchet",
-    "tier": 1,
-    "min": 5.001874408583286,
-    "max": 5.011452433288665,
-    "ok": true,
-    "shear": false,
-    "at": 0.9,
-    "sides": [
-     "-"
-    ]
-   },
-   {
-    "joint": "lift",
-    "moving": "spine_pod",
-    "static": "ratchet",
-    "tier": 1,
-    "min": 5.015430273289974,
-    "max": 5.205157671115303,
-    "ok": true,
-    "shear": false,
-    "at": 0.55,
-    "sides": [
-     "-"
-    ]
-   },
-   {
-    "joint": "lift",
-    "moving": "back_plate",
-    "static": "ratchet",
-    "tier": 1,
-    "min": 5.185567078270044,
-    "max": 5.705924786913496,
-    "ok": true,
-    "shear": false,
-    "at": 0.35,
     "sides": [
      "-"
     ]
@@ -2499,11 +2424,11 @@
     "moving": "collar_bot",
     "static": "belt_duct",
     "tier": 1,
-    "min": 5.803176043294184,
-    "max": 5.826486033424822,
+    "min": 5.803255851291205,
+    "max": 5.867069011807818,
     "ok": true,
     "shear": false,
-    "at": 0.55,
+    "at": 0.75,
     "sides": [
      "-"
     ]
@@ -2513,11 +2438,11 @@
     "moving": "back_plate",
     "static": "mast",
     "tier": 1,
-    "min": 10.090378508953137,
-    "max": 10.17493995748159,
+    "min": 10.000577349630369,
+    "max": 10.001878561649425,
     "ok": true,
     "shear": true,
-    "at": 0.55,
+    "at": 0.75,
     "sides": [
      "-"
     ]
@@ -2527,25 +2452,11 @@
     "moving": "torso_shell",
     "static": "mast",
     "tier": 1,
-    "min": 15.000069476490054,
-    "max": 15.010571616440048,
+    "min": 15.00054454513107,
+    "max": 15.004018398919817,
     "ok": true,
     "shear": true,
-    "at": 0.35,
-    "sides": [
-     "-"
-    ]
-   },
-   {
-    "joint": "lift",
-    "moving": "spine_pod",
-    "static": "mast",
-    "tier": 1,
-    "min": 16.498501286854403,
-    "max": 16.787560312061096,
-    "ok": true,
-    "shear": true,
-    "at": 1.05,
+    "at": 0.75,
     "sides": [
      "-"
     ]
@@ -2555,11 +2466,11 @@
     "moving": "yoke",
     "static": "pan_sleeve",
     "tier": 1,
-    "min": 10.600060904962346,
-    "max": 10.614518333190961,
+    "min": 10.600002967757755,
+    "max": 10.606245891598707,
     "ok": true,
     "shear": true,
-    "at": -60.0,
+    "at": -90.0,
     "sides": [
      "-"
     ]
@@ -2569,11 +2480,11 @@
     "moving": "roll_ferrule_m",
     "static": "sh_pitch_hub",
     "tier": 1,
-    "min": 0.005128429222632707,
-    "max": 0.23115077774646892,
+    "min": 0.007594785095245928,
+    "max": 0.40235277627375615,
     "ok": true,
     "shear": false,
-    "at": 40.0,
+    "at": -160.0,
     "sides": [
      "l",
      "r"
@@ -2584,11 +2495,11 @@
     "moving": "roll_vband_clamp",
     "static": "sh_pitch_hub",
     "tier": 1,
-    "min": 0.0372292627303219,
-    "max": 0.1810878910505674,
+    "min": 0.012573861625312006,
+    "max": 0.33024268901319254,
     "ok": true,
     "shear": false,
-    "at": -140.0,
+    "at": 20.0,
     "sides": [
      "l",
      "r"
@@ -2599,11 +2510,11 @@
     "moving": "roll_vband_clamp",
     "static": "torso_shell",
     "tier": 1,
-    "min": 3.0204702212462844,
-    "max": 3.1084655611900893,
+    "min": 3.0185654746633697,
+    "max": 3.111862558920427,
     "ok": true,
     "shear": false,
-    "at": -200.0,
+    "at": -160.0,
     "sides": [
      "l",
      "r"
@@ -2614,11 +2525,11 @@
     "moving": "roll_roll_link",
     "static": "sh_pitch_hub",
     "tier": 1,
-    "min": 8.000005355115846,
-    "max": 8.004260657708988,
+    "min": 8.00000156647787,
+    "max": 8.002769430867762,
     "ok": true,
     "shear": true,
-    "at": -60.0,
+    "at": -20.0,
     "sides": [
      "l",
      "r"
@@ -2629,11 +2540,11 @@
     "moving": "roll_cover_yaw",
     "static": "sh_pitch_hub",
     "tier": 1,
-    "min": 21.500023511415787,
-    "max": 21.511065643638208,
+    "min": 21.5001196279925,
+    "max": 21.508114855749835,
     "ok": true,
     "shear": true,
-    "at": -40.0,
+    "at": -200.0,
     "sides": [
      "l",
      "r"
@@ -2644,11 +2555,11 @@
     "moving": "roll_cover_roll_front",
     "static": "sh_pitch_hub",
     "tier": 1,
-    "min": 24.350522143492586,
-    "max": 24.41655389829318,
+    "min": 24.137937679894446,
+    "max": 24.21108114787961,
     "ok": true,
     "shear": true,
-    "at": 0.0,
+    "at": -100.0,
     "sides": [
      "l",
      "r"
@@ -2659,12 +2570,13 @@
     "moving": "roll_yaw_block",
     "static": "sh_pitch_hub",
     "tier": 1,
-    "min": 24.96014892103439,
-    "max": 25.207586980022043,
+    "min": 24.975097109445578,
+    "max": 25.219420065453523,
     "ok": true,
     "shear": true,
-    "at": -180.0,
+    "at": 20.0,
     "sides": [
+     "l",
      "r"
     ]
    },
@@ -2673,11 +2585,11 @@
     "moving": "roll_roll_spring_hub",
     "static": "roll_roll_spring_ring",
     "tier": 1,
-    "min": 0.5008137587828373,
-    "max": 1.329789983177237,
+    "min": 0.5083808912534489,
+    "max": 1.3214116248769123,
     "ok": true,
     "shear": false,
-    "at": 5.0,
+    "at": 15.0,
     "sides": [
      "l",
      "r"
@@ -2688,11 +2600,11 @@
     "moving": "roll_roll_arm_rear",
     "static": "roll_roll_link",
     "tier": 1,
-    "min": 1.9684884842620234,
-    "max": 2.248764215026472,
+    "min": 1.9605041837401103,
+    "max": 2.4228668459486378,
     "ok": true,
     "shear": false,
-    "at": 15.0,
+    "at": 90.0,
     "sides": [
      "l",
      "r"
@@ -2703,11 +2615,11 @@
     "moving": "roll_yaw_block",
     "static": "roll_cover_roll_front",
     "tier": 1,
-    "min": 2.0001527069456793,
-    "max": 2.080069255001747,
+    "min": 2.0001426082882734,
+    "max": 2.077416339004294,
     "ok": true,
     "shear": false,
-    "at": 15.0,
+    "at": 30.0,
     "sides": [
      "l",
      "r"
@@ -2718,11 +2630,11 @@
     "moving": "roll_yaw_block",
     "static": "roll_roll_spring_ring",
     "tier": 1,
-    "min": 2.0282047076897967,
-    "max": 2.426032867095845,
+    "min": 2.0137121127967488,
+    "max": 2.235272623342393,
     "ok": true,
     "shear": false,
-    "at": 5.0,
+    "at": 30.0,
     "sides": [
      "l",
      "r"
@@ -2733,11 +2645,11 @@
     "moving": "roll_roll_arm_rear",
     "static": "roll_roll_gim_housing_plate",
     "tier": 1,
-    "min": 2.500024488694007,
-    "max": 2.503641170741557,
+    "min": 2.5000032762919697,
+    "max": 2.5021760027629476,
     "ok": true,
     "shear": false,
-    "at": 60.0,
+    "at": 15.0,
     "sides": [
      "l",
      "r"
@@ -2748,38 +2660,8 @@
     "moving": "roll_roll_spring_hub",
     "static": "roll_roll_enc_pcb",
     "tier": 1,
-    "min": 3.005468922269111,
-    "max": 3.167057398458382,
-    "ok": true,
-    "shear": false,
-    "at": 15.0,
-    "sides": [
-     "l",
-     "r"
-    ]
-   },
-   {
-    "joint": "roll",
-    "moving": "roll_yaw_enc_pcb",
-    "static": "roll_roll_link",
-    "tier": 1,
-    "min": 3.2622789525063314,
-    "max": 3.613664398031593,
-    "ok": true,
-    "shear": false,
-    "at": 100.0,
-    "sides": [
-     "l",
-     "r"
-    ]
-   },
-   {
-    "joint": "roll",
-    "moving": "roll_yaw_enc_pcb",
-    "static": "roll_roll_gim_housing",
-    "tier": 1,
-    "min": 3.296056191487644,
-    "max": 3.534932768996254,
+    "min": 3.0015113412321273,
+    "max": 3.3514545628816337,
     "ok": true,
     "shear": false,
     "at": 45.0,
@@ -2790,14 +2672,29 @@
    },
    {
     "joint": "roll",
-    "moving": "roll_cover_yaw",
-    "static": "roll_roll_gim_housing_plate",
+    "moving": "roll_yaw_enc_pcb",
+    "static": "roll_roll_link",
     "tier": 1,
-    "min": 3.5001009385271393,
-    "max": 3.512577998680909,
+    "min": 3.2277108254352855,
+    "max": 3.4379237856209595,
     "ok": true,
     "shear": false,
-    "at": 75.0,
+    "at": 60.0,
+    "sides": [
+     "l",
+     "r"
+    ]
+   },
+   {
+    "joint": "roll",
+    "moving": "roll_yaw_enc_pcb",
+    "static": "roll_roll_gim_housing",
+    "tier": 1,
+    "min": 3.357831500542631,
+    "max": 3.490673395802062,
+    "ok": true,
+    "shear": false,
+    "at": 90.0,
     "sides": [
      "l",
      "r"
@@ -2808,8 +2705,8 @@
     "moving": "roll_yaw_block",
     "static": "roll_roll_gim_housing_plate",
     "tier": 1,
-    "min": 4.990319761666642,
-    "max": 5.489131579422044,
+    "min": 5.014536370582221,
+    "max": 5.221732646597453,
     "ok": true,
     "shear": false,
     "at": 75.0,
@@ -2823,11 +2720,11 @@
     "moving": "roll_yaw_block",
     "static": "roll_roll_gim_housing",
     "tier": 1,
-    "min": 5.0904414477235305,
-    "max": 5.474982372140005,
+    "min": 5.055000019789601,
+    "max": 5.562874746491253,
     "ok": true,
     "shear": false,
-    "at": 90.0,
+    "at": 15.0,
     "sides": [
      "l",
      "r"
@@ -2838,11 +2735,11 @@
     "moving": "roll_yaw_block",
     "static": "roll_roll_link",
     "tier": 1,
-    "min": 9.38752096721837,
-    "max": 9.554944906521992,
+    "min": 9.620610836612133,
+    "max": 9.786706026465234,
     "ok": true,
     "shear": true,
-    "at": 90.0,
+    "at": 30.0,
     "sides": [
      "l",
      "r"
@@ -2853,8 +2750,8 @@
     "moving": "roll_yaw_band",
     "static": "roll_roll_spring_ring",
     "tier": 1,
-    "min": 12.092885998459591,
-    "max": 12.251617843208567,
+    "min": 12.147498282585103,
+    "max": 12.224930124358913,
     "ok": true,
     "shear": true,
     "at": 100.0,
@@ -2866,10 +2763,25 @@
    {
     "joint": "roll",
     "moving": "roll_yaw_band",
+    "static": "roll_roll_link",
+    "tier": 1,
+    "min": 22.828491577360715,
+    "max": 22.95711989670718,
+    "ok": true,
+    "shear": true,
+    "at": 90.0,
+    "sides": [
+     "l",
+     "r"
+    ]
+   },
+   {
+    "joint": "roll",
+    "moving": "roll_yaw_band",
     "static": "roll_roll_gim_housing",
     "tier": 1,
-    "min": 22.82223572703349,
-    "max": 23.00885622656507,
+    "min": 22.829580500652053,
+    "max": 22.939473581460575,
     "ok": true,
     "shear": true,
     "at": 60.0,
@@ -2881,25 +2793,10 @@
    {
     "joint": "roll",
     "moving": "roll_yaw_band",
-    "static": "roll_roll_link",
-    "tier": 1,
-    "min": 22.852725828270582,
-    "max": 22.989119508446347,
-    "ok": true,
-    "shear": true,
-    "at": 90.0,
-    "sides": [
-     "l",
-     "r"
-    ]
-   },
-   {
-    "joint": "roll",
-    "moving": "roll_yaw_band",
     "static": "roll_roll_gim_housing_plate",
     "tier": 1,
-    "min": 23.569226185781826,
-    "max": 24.021226470517465,
+    "min": 22.876187142625056,
+    "max": 22.92538569715909,
     "ok": true,
     "shear": true,
     "at": 45.0,
@@ -2913,14 +2810,13 @@
     "moving": "roll_yaw_band",
     "static": "roll_cover_roll_front",
     "tier": 1,
-    "min": 24.538798811783114,
-    "max": 24.702458522346422,
+    "min": 24.193736823870204,
+    "max": 24.486978750525292,
     "ok": true,
     "shear": true,
     "at": 45.0,
     "sides": [
-     "l",
-     "r"
+     "l"
     ]
    },
    {
@@ -2928,11 +2824,11 @@
     "moving": "head_shell",
     "static": "yoke",
     "tier": 1,
-    "min": 3.79248087397826,
-    "max": 3.9556772242536358,
+    "min": 3.8088394047368808,
+    "max": 3.9634687113958003,
     "ok": true,
     "shear": false,
-    "at": -10.0,
+    "at": 15.0,
     "sides": [
      "-"
     ]
@@ -2942,11 +2838,11 @@
     "moving": "arm_hand_palm",
     "static": "arm_forearm",
     "tier": 1,
-    "min": 0.8836527141348741,
-    "max": 1.228043439564436,
+    "min": 0.8849520577529845,
+    "max": 1.1696351190928664,
     "ok": true,
     "shear": false,
-    "at": -20.0,
+    "at": -80.0,
     "sides": [
      "l",
      "r"
@@ -2957,8 +2853,8 @@
     "moving": "arm_hand_palm",
     "static": "arm_cover_wrist_f",
     "tier": 1,
-    "min": 1.864386664548377,
-    "max": 1.9580597759322962,
+    "min": 1.8661614480432571,
+    "max": 1.9505094482188727,
     "ok": true,
     "shear": false,
     "at": 120.0,
@@ -2972,23 +2868,8 @@
     "moving": "arm_hand_palm",
     "static": "arm_cover_wrist_r",
     "tier": 1,
-    "min": 1.87204469670585,
-    "max": 1.9606513554108511,
-    "ok": true,
-    "shear": false,
-    "at": 60.0,
-    "sides": [
-     "l",
-     "r"
-    ]
-   },
-   {
-    "joint": "wrist",
-    "moving": "arm_hand_wp_cassette_face",
-    "static": "arm_cover_wrist_f",
-    "tier": 1,
-    "min": 6.37673984038406,
-    "max": 6.526002905303679,
+    "min": 1.8760161343140256,
+    "max": 1.9527204537363643,
     "ok": true,
     "shear": false,
     "at": 120.0,
@@ -3002,11 +2883,26 @@
     "moving": "arm_hand_wp_cassette_face",
     "static": "arm_cover_wrist_r",
     "tier": 1,
-    "min": 6.390808652519971,
-    "max": 6.564861344350915,
+    "min": 6.360818838792306,
+    "max": 6.643291501271407,
     "ok": true,
     "shear": false,
-    "at": 0.0,
+    "at": 120.0,
+    "sides": [
+     "l",
+     "r"
+    ]
+   },
+   {
+    "joint": "wrist",
+    "moving": "arm_hand_wp_cassette_face",
+    "static": "arm_cover_wrist_f",
+    "tier": 1,
+    "min": 6.372566760963929,
+    "max": 6.545220220692109,
+    "ok": true,
+    "shear": false,
+    "at": -60.0,
     "sides": [
      "l",
      "r"
@@ -3017,11 +2913,11 @@
     "moving": "arm_hand_palm",
     "static": "arm_wrist_adapter",
     "tier": 1,
-    "min": 7.75373366098042,
-    "max": 7.7975065632921625,
+    "min": 7.659314483041803,
+    "max": 7.962199378918826,
     "ok": true,
     "shear": false,
-    "at": 0.0,
+    "at": -100.0,
     "sides": [
      "l",
      "r"
@@ -3032,11 +2928,11 @@
     "moving": "arm_hand_wr_sleeve",
     "static": "arm_cover_wrist_f",
     "tier": 1,
-    "min": 15.900025054787116,
-    "max": 15.913473679679887,
+    "min": 15.900299725110031,
+    "max": 15.916428384721403,
     "ok": true,
     "shear": true,
-    "at": -100.0,
+    "at": -20.0,
     "sides": [
      "l",
      "r"
@@ -3047,11 +2943,11 @@
     "moving": "arm_hand_wr_sleeve",
     "static": "arm_cover_wrist_r",
     "tier": 1,
-    "min": 15.900039584686507,
-    "max": 15.90816380781467,
+    "min": 15.901969043626853,
+    "max": 15.986123107591942,
     "ok": true,
     "shear": true,
-    "at": 20.0,
+    "at": 0.0,
     "sides": [
      "l",
      "r"
@@ -3062,8 +2958,8 @@
     "moving": "arm_upper_bone",
     "static": "roll_yaw_plate_bot",
     "tier": 1,
-    "min": 2.1755526803422898,
-    "max": 2.316608418258105,
+    "min": 2.1820381084919283,
+    "max": 2.2979606429612596,
     "ok": true,
     "shear": false,
     "at": -5.0,
@@ -3077,11 +2973,11 @@
     "moving": "arm_cf_neck",
     "static": "roll_yaw_plate_bot",
     "tier": 1,
-    "min": 16.428020727241865,
-    "max": 16.71604049636346,
+    "min": 15.988986387810519,
+    "max": 16.176956709551423,
     "ok": true,
     "shear": true,
-    "at": 145.0,
+    "at": -5.0,
     "sides": [
      "l",
      "r"
@@ -3092,7 +2988,7 @@
     "moving": "arm_cover_wrist_f",
     "static": "roll_yaw_band",
     "tier": 2,
-    "min": 14.308924181993763,
+    "min": 14.33293837724017,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3107,7 +3003,7 @@
     "moving": "arm_cover_wrist_f",
     "static": "roll_roll_spring_ring",
     "tier": 2,
-    "min": 14.662431419003488,
+    "min": 14.756140613919237,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3122,7 +3018,7 @@
     "moving": "arm_hand_palm",
     "static": "roll_roll_spring_ring",
     "tier": 2,
-    "min": 18.31696786830276,
+    "min": 18.236398602201202,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3137,7 +3033,7 @@
     "moving": "arm_hand_palm",
     "static": "roll_yaw_band",
     "tier": 2,
-    "min": 18.538762000543734,
+    "min": 18.55847974920406,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3152,7 +3048,7 @@
     "moving": "arm_hand_wp_cassette_face",
     "static": "roll_roll_spring_ring",
     "tier": 2,
-    "min": 22.70552909972739,
+    "min": 22.716807196134194,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3167,7 +3063,7 @@
     "moving": "arm_hand_wp_cassette_face",
     "static": "roll_yaw_band",
     "tier": 2,
-    "min": 23.031665503813294,
+    "min": 23.16393225989763,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3180,9 +3076,51 @@
    {
     "joint": "lift",
     "moving": "arm_cover_elbow_bay",
+    "static": "deck0",
+    "tier": 2,
+    "min": 0.1608598112580853,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": 0.35,
+    "sides": [
+     "l"
+    ]
+   },
+   {
+    "joint": "lift",
+    "moving": "arm_cover_elbow_bay",
+    "static": "skirt0",
+    "tier": 2,
+    "min": 0.17087891967374091,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": 0.35,
+    "sides": [
+     "l"
+    ]
+   },
+   {
+    "joint": "lift",
+    "moving": "arm_cover_elbow_bay",
+    "static": "skirt3",
+    "tier": 2,
+    "min": 0.19549419188060232,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": 0.35,
+    "sides": [
+     "r"
+    ]
+   },
+   {
+    "joint": "lift",
+    "moving": "arm_upper_bone",
     "static": "rim",
     "tier": 2,
-    "min": 0.13818966742494446,
+    "min": 0.20059660672192395,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3195,29 +3133,16 @@
    {
     "joint": "lift",
     "moving": "arm_cover_elbow_bay",
-    "static": "skirt3",
+    "static": "rim",
     "tier": 2,
-    "min": 0.1688070274495823,
+    "min": 0.20166034304698416,
     "max": 40.0,
     "ok": false,
     "shear": false,
     "at": 0.35,
     "sides": [
+     "l",
      "r"
-    ]
-   },
-   {
-    "joint": "lift",
-    "moving": "arm_cover_elbow_bay",
-    "static": "deck0",
-    "tier": 2,
-    "min": 0.21034512152317134,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": 0.35,
-    "sides": [
-     "l"
     ]
    },
    {
@@ -3225,7 +3150,7 @@
     "moving": "arm_cover_elbow_bay",
     "static": "deck2",
     "tier": 2,
-    "min": 0.21244528075706318,
+    "min": 0.2882938753179996,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3236,39 +3161,10 @@
    },
    {
     "joint": "lift",
-    "moving": "arm_cover_elbow_bay",
-    "static": "skirt0",
-    "tier": 2,
-    "min": 0.24801629117447277,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": 0.35,
-    "sides": [
-     "l"
-    ]
-   },
-   {
-    "joint": "lift",
-    "moving": "arm_upper_bone",
-    "static": "rim",
-    "tier": 2,
-    "min": 0.3802669032995158,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": 0.35,
-    "sides": [
-     "l",
-     "r"
-    ]
-   },
-   {
-    "joint": "lift",
     "moving": "arm_upper_bone",
     "static": "skirt0",
     "tier": 2,
-    "min": 5.8870455771593715,
+    "min": 5.976755690917886,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3282,7 +3178,21 @@
     "moving": "arm_upper_bone",
     "static": "skirt3",
     "tier": 2,
-    "min": 6.496694936363079,
+    "min": 6.777223795317292,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": 0.35,
+    "sides": [
+     "r"
+    ]
+   },
+   {
+    "joint": "lift",
+    "moving": "arm_enc_bracket",
+    "static": "skirt3",
+    "tier": 2,
+    "min": 15.201694906015826,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3296,27 +3206,13 @@
     "moving": "arm_enc_bracket",
     "static": "skirt0",
     "tier": 2,
-    "min": 15.40380168017067,
+    "min": 15.826936996432247,
     "max": 40.0,
     "ok": false,
     "shear": false,
     "at": 0.35,
     "sides": [
      "l"
-    ]
-   },
-   {
-    "joint": "lift",
-    "moving": "arm_enc_bracket",
-    "static": "skirt3",
-    "tier": 2,
-    "min": 15.62495621872554,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": 0.35,
-    "sides": [
-     "r"
     ]
    },
    {
@@ -3324,21 +3220,7 @@
     "moving": "arm_hand_grip_base",
     "static": "skirt1",
     "tier": 2,
-    "min": 0.19358044806199787,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": 40.0,
-    "sides": [
-     "l"
-    ]
-   },
-   {
-    "joint": "pitch",
-    "moving": "arm_hand_grip_base",
-    "static": "deck0",
-    "tier": 2,
-    "min": 0.25493113561392966,
+    "min": 0.12711498583500028,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3352,7 +3234,7 @@
     "moving": "arm_hand_grip_base",
     "static": "skirt2",
     "tier": 2,
-    "min": 0.294248352650015,
+    "min": 0.16218970931350737,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3364,9 +3246,37 @@
    {
     "joint": "pitch",
     "moving": "arm_hand_grip_base",
+    "static": "deck2",
+    "tier": 2,
+    "min": 0.1632499243944715,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": 40.0,
+    "sides": [
+     "r"
+    ]
+   },
+   {
+    "joint": "pitch",
+    "moving": "arm_hand_grip_base",
+    "static": "deck0",
+    "tier": 2,
+    "min": 0.18109026214757676,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": 40.0,
+    "sides": [
+     "l"
+    ]
+   },
+   {
+    "joint": "pitch",
+    "moving": "arm_hand_grip_base",
     "static": "bumper_light",
     "tier": 2,
-    "min": 0.3335784581158433,
+    "min": 0.18437535568512073,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3378,24 +3288,10 @@
    },
    {
     "joint": "pitch",
-    "moving": "arm_hand_grip_base",
-    "static": "deck2",
-    "tier": 2,
-    "min": 0.5693955487813526,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": 40.0,
-    "sides": [
-     "r"
-    ]
-   },
-   {
-    "joint": "pitch",
     "moving": "arm_hand_grip_rod_0",
     "static": "rim",
     "tier": 2,
-    "min": 5.004338161354338,
+    "min": 5.0573500961450915,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3410,7 +3306,7 @@
     "moving": "arm_hand_grip_rod_0",
     "static": "skirt3",
     "tier": 2,
-    "min": 5.210242093335912,
+    "min": 5.245605013713532,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3424,7 +3320,7 @@
     "moving": "arm_hand_grip_rod_0",
     "static": "skirt0",
     "tier": 2,
-    "min": 5.351622030696805,
+    "min": 5.28846230841552,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3438,7 +3334,7 @@
     "moving": "arm_hand_grip_base",
     "static": "w90_wheel",
     "tier": 2,
-    "min": 6.502067876326855,
+    "min": 6.5014800468526115,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3452,7 +3348,21 @@
     "moving": "arm_hand_grip_base",
     "static": "w270_wheel",
     "tier": 2,
-    "min": 6.505480612099607,
+    "min": 6.510202248113501,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": 40.0,
+    "sides": [
+     "r"
+    ]
+   },
+   {
+    "joint": "pitch",
+    "moving": "arm_hand_grip_rod_0",
+    "static": "skirt2",
+    "tier": 2,
+    "min": 7.223556818862935,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3466,7 +3376,7 @@
     "moving": "arm_hand_grip_rod_0",
     "static": "skirt1",
     "tier": 2,
-    "min": 7.786262597931845,
+    "min": 7.610366097953787,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3477,24 +3387,10 @@
    },
    {
     "joint": "pitch",
-    "moving": "arm_hand_grip_rod_0",
-    "static": "skirt2",
-    "tier": 2,
-    "min": 7.849471976984512,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": 40.0,
-    "sides": [
-     "r"
-    ]
-   },
-   {
-    "joint": "pitch",
     "moving": "arm_hand_grip_servo",
     "static": "bumper_light",
     "tier": 2,
-    "min": 8.365214280118302,
+    "min": 8.220275676209074,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3509,7 +3405,7 @@
     "moving": "arm_hand_grip_base",
     "static": "rim",
     "tier": 2,
-    "min": 11.2777906494737,
+    "min": 11.220773016929973,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3524,7 +3420,7 @@
     "moving": "arm_hand_grip_servo",
     "static": "w270_wheel",
     "tier": 2,
-    "min": 14.400140788236007,
+    "min": 14.400051015300553,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3538,7 +3434,7 @@
     "moving": "arm_hand_grip_servo",
     "static": "w90_wheel",
     "tier": 2,
-    "min": 14.400938727296193,
+    "min": 14.40027660626352,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3552,7 +3448,7 @@
     "moving": "arm_hand_wr_cap",
     "static": "rim",
     "tier": 2,
-    "min": 16.85153048483013,
+    "min": 16.7176138717195,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3567,7 +3463,7 @@
     "moving": "arm_hand_palm",
     "static": "rim",
     "tier": 2,
-    "min": 18.210634837685895,
+    "min": 18.130444068318145,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3582,7 +3478,7 @@
     "moving": "arm_hand_wr_brg_L",
     "static": "rim",
     "tier": 2,
-    "min": 20.727451082916215,
+    "min": 21.17105700711746,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3594,24 +3490,10 @@
    },
    {
     "joint": "pitch",
-    "moving": "arm_hand_palm",
-    "static": "deck2",
-    "tier": 2,
-    "min": 22.81966976137728,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": 40.0,
-    "sides": [
-     "r"
-    ]
-   },
-   {
-    "joint": "pitch",
     "moving": "arm_hand_grip_rod_1",
     "static": "rim",
     "tier": 2,
-    "min": 23.010531197540487,
+    "min": 22.900991023459824,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3626,7 +3508,7 @@
     "moving": "arm_hand_grip_rod_1",
     "static": "skirt0",
     "tier": 2,
-    "min": 23.164374085930636,
+    "min": 23.260306368123317,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3638,23 +3520,9 @@
    {
     "joint": "pitch",
     "moving": "arm_hand_grip_rod_1",
-    "static": "skirt3",
-    "tier": 2,
-    "min": 23.1983578774164,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": 40.0,
-    "sides": [
-     "r"
-    ]
-   },
-   {
-    "joint": "pitch",
-    "moving": "arm_hand_grip_rod_1",
     "static": "skirt2",
     "tier": 2,
-    "min": 24.074313212946713,
+    "min": 24.39448898101626,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3668,7 +3536,7 @@
     "moving": "roll_cover_yaw",
     "static": "torso_shell",
     "tier": 2,
-    "min": 24.192816814069502,
+    "min": 24.18797356335066,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3680,16 +3548,46 @@
    },
    {
     "joint": "yaw",
-    "moving": "arm_hand_grip_base",
-    "static": "base_electronics",
+    "moving": "arm_hand_grip_shroud",
+    "static": "liner_w0",
     "tier": 2,
-    "min": 0.10956303649176372,
+    "min": 0.03620398992680185,
     "max": 40.0,
     "ok": false,
     "shear": false,
-    "at": -155.0,
+    "at": -125.0,
     "sides": [
      "l"
+    ]
+   },
+   {
+    "joint": "yaw",
+    "moving": "arm_hand_grip_shroud",
+    "static": "deck3",
+    "tier": 2,
+    "min": 0.09522122432304037,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": -125.0,
+    "sides": [
+     "l",
+     "r"
+    ]
+   },
+   {
+    "joint": "yaw",
+    "moving": "arm_hand_grip_rod_1",
+    "static": "lidar",
+    "tier": 2,
+    "min": 0.10469909790253779,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": -125.0,
+    "sides": [
+     "l",
+     "r"
     ]
    },
    {
@@ -3697,7 +3595,64 @@
     "moving": "arm_hand_grip_base",
     "static": "w0_wheel",
     "tier": 2,
-    "min": 0.13236387896474291,
+    "min": 0.11063681269329502,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": -125.0,
+    "sides": [
+     "l",
+     "r"
+    ]
+   },
+   {
+    "joint": "yaw",
+    "moving": "arm_hand_grip_base",
+    "static": "deck2",
+    "tier": 2,
+    "min": 0.1268555925260321,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": -155.0,
+    "sides": [
+     "r"
+    ]
+   },
+   {
+    "joint": "yaw",
+    "moving": "arm_hand_grip_base",
+    "static": "base_electronics",
+    "tier": 2,
+    "min": 0.14244596243464416,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": -155.0,
+    "sides": [
+     "l"
+    ]
+   },
+   {
+    "joint": "yaw",
+    "moving": "arm_hand_grip_base",
+    "static": "deck0",
+    "tier": 2,
+    "min": 0.14557608103946013,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": -155.0,
+    "sides": [
+     "l"
+    ]
+   },
+   {
+    "joint": "yaw",
+    "moving": "arm_hand_grip_base",
+    "static": "lidar",
+    "tier": 2,
+    "min": 0.17171591338631134,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3712,7 +3667,7 @@
     "moving": "arm_hand_pad_moving",
     "static": "w90_can",
     "tier": 2,
-    "min": 0.14010673967391252,
+    "min": 0.17622944176509495,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3723,38 +3678,25 @@
    },
    {
     "joint": "yaw",
-    "moving": "arm_hand_grip_pinion",
+    "moving": "arm_hand_grip_base",
     "static": "deck3",
     "tier": 2,
-    "min": 0.1410829650752452,
+    "min": 0.18364647441445267,
     "max": 40.0,
     "ok": false,
     "shear": false,
     "at": -125.0,
     "sides": [
+     "l",
      "r"
     ]
    },
    {
     "joint": "yaw",
     "moving": "arm_hand_grip_shroud",
-    "static": "liner_w0",
+    "static": "lidar",
     "tier": 2,
-    "min": 0.16577894863363624,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": -125.0,
-    "sides": [
-     "l"
-    ]
-   },
-   {
-    "joint": "yaw",
-    "moving": "arm_hand_grip_shroud",
-    "static": "deck3",
-    "tier": 2,
-    "min": 0.18486657462438363,
+    "min": 0.18918566063869674,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3767,68 +3709,9 @@
    {
     "joint": "yaw",
     "moving": "arm_hand_grip_servo",
-    "static": "lidar",
-    "tier": 2,
-    "min": 0.1862199457767036,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": -125.0,
-    "sides": [
-     "r"
-    ]
-   },
-   {
-    "joint": "yaw",
-    "moving": "arm_hand_grip_shroud",
-    "static": "lidar",
-    "tier": 2,
-    "min": 0.1930539458026345,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": -125.0,
-    "sides": [
-     "l",
-     "r"
-    ]
-   },
-   {
-    "joint": "yaw",
-    "moving": "arm_hand_grip_base",
-    "static": "lidar",
-    "tier": 2,
-    "min": 0.20650440711300094,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": -125.0,
-    "sides": [
-     "l",
-     "r"
-    ]
-   },
-   {
-    "joint": "yaw",
-    "moving": "arm_hand_grip_rack",
-    "static": "lidar",
-    "tier": 2,
-    "min": 0.20666018586326243,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": -125.0,
-    "sides": [
-     "l",
-     "r"
-    ]
-   },
-   {
-    "joint": "yaw",
-    "moving": "arm_hand_grip_base",
     "static": "deck3",
     "tier": 2,
-    "min": 0.21375816521456845,
+    "min": 0.19122363769481246,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3836,48 +3719,6 @@
     "sides": [
      "l",
      "r"
-    ]
-   },
-   {
-    "joint": "yaw",
-    "moving": "arm_hand_grip_rack",
-    "static": "deck0",
-    "tier": 2,
-    "min": 0.21381391589153056,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": -155.0,
-    "sides": [
-     "l"
-    ]
-   },
-   {
-    "joint": "yaw",
-    "moving": "arm_hand_grip_base",
-    "static": "deck2",
-    "tier": 2,
-    "min": 0.21413238507621118,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": -155.0,
-    "sides": [
-     "r"
-    ]
-   },
-   {
-    "joint": "yaw",
-    "moving": "arm_hand_grip_base",
-    "static": "deck0",
-    "tier": 2,
-    "min": 0.2195996097541283,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": -155.0,
-    "sides": [
-     "l"
     ]
    },
    {
@@ -3885,64 +3726,7 @@
     "moving": "arm_hand_grip_base",
     "static": "power_board",
     "tier": 2,
-    "min": 0.23326484308490703,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": -155.0,
-    "sides": [
-     "r"
-    ]
-   },
-   {
-    "joint": "yaw",
-    "moving": "arm_hand_grip_rack",
-    "static": "deck2",
-    "tier": 2,
-    "min": 0.2663577939230284,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": -155.0,
-    "sides": [
-     "r"
-    ]
-   },
-   {
-    "joint": "yaw",
-    "moving": "arm_hand_grip_servo",
-    "static": "deck3",
-    "tier": 2,
-    "min": 0.29427836428355664,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": -125.0,
-    "sides": [
-     "l"
-    ]
-   },
-   {
-    "joint": "yaw",
-    "moving": "arm_hand_grip_rod_1",
-    "static": "lidar",
-    "tier": 2,
-    "min": 0.3041716485015498,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": -125.0,
-    "sides": [
-     "l",
-     "r"
-    ]
-   },
-   {
-    "joint": "yaw",
-    "moving": "arm_hand_pad_moving",
-    "static": "w270_can",
-    "tier": 2,
-    "min": 0.35634543703311816,
+    "min": 0.2018060483716902,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3956,7 +3740,35 @@
     "moving": "arm_hand_grip_base",
     "static": "liner_w0",
     "tier": 2,
-    "min": 0.4174700902601302,
+    "min": 0.2362527192399551,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": -125.0,
+    "sides": [
+     "l"
+    ]
+   },
+   {
+    "joint": "yaw",
+    "moving": "arm_hand_grip_rack",
+    "static": "deck0",
+    "tier": 2,
+    "min": 0.2434427163819825,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": -155.0,
+    "sides": [
+     "l"
+    ]
+   },
+   {
+    "joint": "yaw",
+    "moving": "arm_hand_grip_servo",
+    "static": "w0_pod",
+    "tier": 2,
+    "min": 0.27782985326204557,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3967,10 +3779,10 @@
    },
    {
     "joint": "yaw",
-    "moving": "arm_hand_grip_rod_0",
+    "moving": "arm_hand_grip_rod_1",
     "static": "deck2",
     "tier": 2,
-    "min": 4.318040990194068,
+    "min": 0.3183775655460292,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3981,10 +3793,67 @@
    },
    {
     "joint": "yaw",
+    "moving": "arm_hand_grip_rack",
+    "static": "lidar",
+    "tier": 2,
+    "min": 0.3246230396290485,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": -125.0,
+    "sides": [
+     "l",
+     "r"
+    ]
+   },
+   {
+    "joint": "yaw",
+    "moving": "arm_hand_grip_rack",
+    "static": "deck2",
+    "tier": 2,
+    "min": 0.37378729663402976,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": -155.0,
+    "sides": [
+     "r"
+    ]
+   },
+   {
+    "joint": "yaw",
+    "moving": "arm_hand_pad_moving",
+    "static": "w90_motor",
+    "tier": 2,
+    "min": 1.15770421154634,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": -155.0,
+    "sides": [
+     "l"
+    ]
+   },
+   {
+    "joint": "yaw",
+    "moving": "arm_hand_grip_rod_0",
+    "static": "deck0",
+    "tier": 2,
+    "min": 4.21152302823237,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": -155.0,
+    "sides": [
+     "l"
+    ]
+   },
+   {
+    "joint": "yaw",
     "moving": "arm_hand_grip_shroud",
     "static": "w270_can",
     "tier": 2,
-    "min": 4.559120690753152,
+    "min": 4.52642154028314,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -3998,7 +3867,7 @@
     "moving": "arm_hand_grip_shroud",
     "static": "w90_can",
     "tier": 2,
-    "min": 4.84617609870031,
+    "min": 4.824579931266848,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -4010,37 +3879,9 @@
    {
     "joint": "yaw",
     "moving": "arm_hand_grip_rod_0",
-    "static": "deck0",
-    "tier": 2,
-    "min": 5.049789320569511,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": -155.0,
-    "sides": [
-     "l"
-    ]
-   },
-   {
-    "joint": "yaw",
-    "moving": "arm_hand_grip_rod_1",
-    "static": "deck0",
-    "tier": 2,
-    "min": 8.109524300019443,
-    "max": 40.0,
-    "ok": false,
-    "shear": false,
-    "at": -155.0,
-    "sides": [
-     "l"
-    ]
-   },
-   {
-    "joint": "yaw",
-    "moving": "arm_hand_grip_rod_1",
     "static": "deck2",
     "tier": 2,
-    "min": 8.97009330274217,
+    "min": 5.1322562574559,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -4051,10 +3892,24 @@
    },
    {
     "joint": "yaw",
+    "moving": "arm_hand_grip_rod_1",
+    "static": "deck0",
+    "tier": 2,
+    "min": 7.724699252759082,
+    "max": 40.0,
+    "ok": false,
+    "shear": false,
+    "at": -155.0,
+    "sides": [
+     "l"
+    ]
+   },
+   {
+    "joint": "yaw",
     "moving": "arm_hand_grip_base",
     "static": "cam_lever",
     "tier": 2,
-    "min": 22.801080059124907,
+    "min": 23.10512638393945,
     "max": 40.0,
     "ok": false,
     "shear": false,
@@ -4068,121 +3923,157 @@
    "roll": [
     {
      "lower": -15.0,
-     "fails": 4,
+     "fails": 5,
      "rows": [
       {
        "moving": "roll_yaw_block",
        "static": "roll_ferrule_m",
-       "min": 2.436026611035588,
-       "max": 17.600000991814717
+       "min": 2.4151666530976077,
+       "max": 12.211760957539068
       },
       {
        "moving": "roll_yaw_band",
        "static": "roll_ferrule_m",
-       "min": 3.3376183490052056,
-       "max": 28.440558775815123
+       "min": 3.276426295442167,
+       "max": 28.498787701077433
       },
       {
        "moving": "roll_cover_yaw",
        "static": "roll_roll_link",
-       "min": 4.211316638662176,
-       "max": 20.752323953924513
+       "min": 4.78423382562035,
+       "max": 20.190966250200944
       },
       {
        "moving": "roll_cover_yaw",
        "static": "roll_ferrule_m",
-       "min": 6.068831027851991,
-       "max": 8.126046047638589
+       "min": 6.0072160185880605,
+       "max": 8.14540834033721
+      },
+      {
+       "moving": "roll_cover_yaw",
+       "static": "roll_roll_gim_housing_plate",
+       "min": 20.367917507055882,
+       "max": 21.435175866015435
       }
      ]
     },
     {
      "lower": 0.0,
-     "fails": 3,
+     "fails": 4,
      "rows": [
       {
        "moving": "roll_cover_yaw",
        "static": "roll_ferrule_m",
-       "min": 6.068831027851991,
-       "max": 8.126046047638589
+       "min": 6.0072160185880605,
+       "max": 8.14540834033721
       },
       {
        "moving": "roll_cover_yaw",
        "static": "roll_roll_link",
-       "min": 7.588759882641895,
-       "max": 14.366609773435696
+       "min": 7.626501416019267,
+       "max": 14.781614022560587
+      },
+      {
+       "moving": "roll_cover_yaw",
+       "static": "roll_roll_gim_housing_plate",
+       "min": 20.367917507055882,
+       "max": 21.435175866015435
       },
       {
        "moving": "roll_yaw_band",
        "static": "roll_ferrule_m",
-       "min": 23.48146202952218,
-       "max": 28.450207145229353
+       "min": 23.478714827995375,
+       "max": 28.45553299460932
       }
      ]
     },
     {
      "lower": 5.0,
-     "fails": 2,
+     "fails": 3,
      "rows": [
       {
        "moving": "roll_cover_yaw",
        "static": "roll_ferrule_m",
-       "min": 6.851104605620996,
-       "max": 8.191184968657756
+       "min": 6.0072160185880605,
+       "max": 8.14540834033721
       },
       {
        "moving": "roll_cover_yaw",
        "static": "roll_roll_link",
-       "min": 7.588759882641895,
-       "max": 14.366609773435696
+       "min": 7.626501416019267,
+       "max": 14.781614022560587
+      },
+      {
+       "moving": "roll_cover_yaw",
+       "static": "roll_roll_gim_housing_plate",
+       "min": 20.367917507055882,
+       "max": 21.435175866015435
       }
      ]
     },
     {
      "lower": 15.0,
-     "fails": 2,
+     "fails": 3,
      "rows": [
       {
        "moving": "roll_cover_yaw",
        "static": "roll_ferrule_m",
-       "min": 6.851104605620996,
-       "max": 8.191184968657756
+       "min": 6.0072160185880605,
+       "max": 8.14540834033721
       },
       {
        "moving": "roll_cover_yaw",
        "static": "roll_roll_link",
-       "min": 7.588759882641895,
-       "max": 14.366609773435696
+       "min": 7.626501416019267,
+       "max": 14.781614022560587
+      },
+      {
+       "moving": "roll_cover_yaw",
+       "static": "roll_roll_gim_housing_plate",
+       "min": 20.367917507055882,
+       "max": 21.435175866015435
       }
      ]
     },
     {
      "lower": 30.0,
-     "fails": 2,
+     "fails": 3,
      "rows": [
       {
        "moving": "roll_cover_yaw",
        "static": "roll_ferrule_m",
-       "min": 6.851104605620996,
-       "max": 8.191184968657756
+       "min": 6.127652766717268,
+       "max": 8.14540834033721
       },
       {
        "moving": "roll_cover_yaw",
        "static": "roll_roll_link",
-       "min": 9.201226067634945,
-       "max": 14.366609773435696
+       "min": 9.349144651663128,
+       "max": 14.781614022560587
+      },
+      {
+       "moving": "roll_cover_yaw",
+       "static": "roll_roll_gim_housing_plate",
+       "min": 20.367917507055882,
+       "max": 21.435175866015435
       }
      ]
     },
     {
      "lower": 45.0,
-     "fails": 1,
+     "fails": 2,
      "rows": [
       {
        "moving": "roll_cover_yaw",
        "static": "roll_ferrule_m",
-       "min": 17.460618285524387,
-       "max": 31.776471273494995
+       "min": 17.204127888558887,
+       "max": 31.313484481872475
+      },
+      {
+       "moving": "roll_cover_yaw",
+       "static": "roll_roll_gim_housing_plate",
+       "min": 20.367917507055882,
+       "max": 21.435175866015435
       }
      ]
     },
@@ -4193,8 +4084,8 @@
       {
        "moving": "roll_cover_yaw",
        "static": "roll_ferrule_m",
-       "min": 24.50753547567763,
-       "max": 30.789438169900134
+       "min": 24.416809552392174,
+       "max": 30.822479371842316
       }
      ]
     },
