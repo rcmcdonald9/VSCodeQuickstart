@@ -337,7 +337,8 @@ def torso(lift_mm: float):
     # D10: reserved Jetson-class AI computer bay (inner 98 × 91 × 40). C3 (2026-11-27): raised 39 mm and 3 mm shorter — the
     # D20 pitch cans' rear ends sat 0.9 mm inside it and could not move the 4.5 mm their side-exit swap needs.
     ai_bay = Pos(74, 0, lift_mm + 64) * (Box(102, 95, 40) - Box(98, 91, 40))
-    estop = Pos(-30, 80, lift_mm + 105) * Cylinder(15, 14, align=MIN)
+    estop = Pos(ESTOP["x"], ESTOP["y"], lift_mm + TORSO_Z[1]) * Cylinder(15, 14, align=MIN)
+    shell -= Pos(ESTOP["x"], ESTOP["y"], lift_mm + TORSO_Z[1] - 5.0) * Cylinder(ESTOP["hole"] / 2, 10.0, align=MIN)   # W33b: its panel hole
     light = Pos(x0 + 116.5, 0, lift_mm - 30) * soft_box(3, 160, 8, 1.2, 0.6)
     for sy in (1, -1):                                                                  # W26a: 2 × M4 per half-shell into the shoulder tie's bosses
         for x, y in TORSO_M4:
@@ -364,6 +365,9 @@ def torso(lift_mm: float):
 # and ≥ 2.6 mm to the corner inboard of it (static parts: ≥ 1 mm). The ring, the shroud and the detach plate are unchanged,
 # so the port gap at the shroud (4.9 mm) and the clamp's fit (W22a) are as before.
 PORT_Y_IN = 172.0
+# W33b (guide v5 checker 7.7: the torso e-stop's lead ran through the shell top): the mushroom (Ø30 bezel on the shell top) is a
+# standard 22 mm panel-mount part, so the shell top gets its Ø22.3 panel hole; the contact block and T-EST hang inside.
+ESTOP = dict(x=-30.0, y=80.0, hole=22.3)
 TORSO_M4 = ((-67.0, 75.0), (-67.0, 100.0))         # W26a: (x, |y|) of the half-shell's M4 into the shoulder tie (shoulder.SHOULDER_TIE boss)
 BACK_SLOT = dict(y=(44.0, 56.0), z_p=(-40.0, -2.0), z_m=(-40.0, -10.0))   # +y slot runs on up for the pawl solenoid's lead (T-PWL)
 HUB_TRAY = dict(x=(-14.0, 45.5), y=46.0, z=(-40.0, -37.5), t=2.0, flange=(-17.0, -14.0, 24.0), screws=((-17.0, 30.0), (-17.0, -30.0)), screw_z=-28.0,
