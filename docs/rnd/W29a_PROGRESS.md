@@ -23,9 +23,13 @@ from the scratchpad (results not written to the repo).
   (lip to x 60); rack2 175 g → params rack2 dm 0.067 (comparison variant). R2 (rnd.spring.score) 1.505× unchanged.
 - tasks_sim final lip: d20 / a_setdown / lift / lift_a fail at the raise with the same clearances as W28b.
 
+- tasks_sim kitchen MC 14/50, floor MC 31/50 with the new lip (W28b: 14, 31; same failure mix): no regression.
+- rnd.tip 16/16 worst 37 mm (tip.md unchanged); rnd.basket passes (basket.md's only diff was a pre-existing
+  224–260 → 225–262 N snag drift from tip.json, not this change: restored to HEAD).
+
 ## Next
-1. (running) kitchen MC, floor MC → <scratchpad>/new_final.json; rnd.tip, rnd.basket.
-2. hand_sim n 50 (hsim.py).
+1. (running) hand_sim n 50 via <scratchpad>/hsim.py → hsim_new.json (11/14 ≥ 80 % expected).
+2. rnd.check --since 7a80e39; final progress + report.
 4. D9 tactile pad count (grep docs).
 5. rnd.check --since 7a80e39.
 
