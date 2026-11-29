@@ -230,6 +230,7 @@ class Fetch(Task):
         R.grip("close", ["r"], True)
         R.set_hold(self.M_OBJ)
         R.line("lift", {"r": self.g45(R, (p[0], p[1], zg + 0.06))}, n=4)
+        R.hold_object("r", (p[0], p[1], 0.75 + self.H_OBJ / 2 + 0.06), (self.W_OBJ / 2, self.W_OBJ / 2, self.H_OBJ / 2))   # W25a: checked on every path
         R.line_or_goto("withdraw", {"r": self.g45(R, (p[0] - 0.12, p[1], zg + 0.10))}, n=6)
         R.goto("raise to carry (over counter height)", targets={"r": self.g45(R, RB.to_world(R.base, (0.36, -0.22, 1.05)))}, flip=False)
         goal_base = (-1.20 + 0.30, 0.0, math.pi)                     # base front 5 cm off the counter
@@ -238,9 +239,11 @@ class Fetch(Task):
         zp = 0.90 + self.H_OBJ - self.GRASP_DZ + 0.004
         tg = self.g45(R, RB.to_world(R.base, (gx, gy, zp)))
         R.approach("over the counter", dict(tg, p=tg["p"] + np.array([0, 0, 0.05])), back=0.10 * tg["a"], go_in=True)
+        R.K.held["furniture"] = False                                  # the can meets the counter here
         R.line("set down", {"r": tg}, n=4)
         R.set_hold(0.0)
         R.grip("release", ["r"], False)
+        R.release_object()
         sidestep(R)
         R.line("back off", {"r": dict(tg, p=tg["p"] - 0.10 * tg["a"])}, n=5)
         sc["goal"] = RB.to_world(R.base, (gx, gy, 0.90 + self.H_OBJ / 2))
@@ -329,11 +332,14 @@ class Floor(Task):
         R.set_hold(self.M_OBJ)
         t, _ = self.target((p[0], p[1], 0.30), yaw, 0)
         R.line("lift", {"r": t}, n=8)
+        Rr = np.array([[math.cos(math.radians(yaw)), -math.sin(math.radians(yaw)), 0], [math.sin(math.radians(yaw)), math.cos(math.radians(yaw)), 0], [0, 0, 1]])
+        R.hold_object("r", (p[0], p[1], 0.30 - (z_site - self.DIM[2] / 2)), np.array(self.DIM) / 2, Rr)   # W25a: vs the bin walls
         bx, by = sc["bin"]
         t, _ = self.target((bx, by, 0.48), yaw, 0)
         R.goto("over the bin", targets={"r": dict(t, x=None)})
         R.set_hold(0.0)
         R.grip("drop", ["r"], False)
+        R.release_object()
         R.wait("settle", 0.8)
         R.goto("tuck", q=tuck_q(0.8))
 
@@ -399,6 +405,8 @@ class Kitchen(Task):
         R.grip("pinch the rim", ["r"], True)
         R.set_hold(self.M_PL)
         R.line("lift out of the rack", {"r": dict(g, p=g["p"] + np.array([0, 0, 0.14]))}, n=8)
+        h = self.R_PL / math.sqrt(2)                                   # the disc as its inscribed square (the hand holds the rim)
+        R.hold_object("r", c + np.array([0, 0, 0.14]), (h, self.T_PL / 2, h))     # W25a: the plate on every path check
         R.line("withdraw", {"r": dict(g, p=g["p"] + np.array([-0.15, 0, 0.14]))}, n=6)
         # the open door reaches 0.55 m out at 0.20 m: the base stays behind it (front edge at the door's end)
         bdw = (sc["face"] - 0.55 - 0.26 + self.DW_BASE[0], sc["slot"] + 0.10 + self.DW_BASE[1], 0.0)
@@ -409,10 +417,12 @@ class Kitchen(Task):
         cx = RB.to_world(R.base, (self.place_x, 0, 0))[0]
         tgt = np.array([cx, sc["slot"], cz])
         pt = self.PLACE_TILT
+        R.K.held["furniture"] = False                                  # the plate goes in between the tines (the slot is sized for it)
         R.approach("over the slot", self.grasp(tgt + np.array([0, 0, 0.004]), R.base, tilt=pt), back=(0, 0, -0.156), n=10, go_in=False)
         R.line("lower into the slot", {"r": self.grasp(tgt + np.array([0, 0, 0.004]), R.base, tilt=pt)}, n=10)
         R.set_hold(0.0)
         R.grip("release", ["r"], False)
+        R.release_object()
         sidestep(R)
         g = self.grasp(tgt, R.base, tilt=pt)
         R.line("back out", {"r": dict(g, p=g["p"] - 0.10 * g["a"])}, n=5)
@@ -462,6 +472,7 @@ class Shelf(Task):
         R.grip("close", ["r"], True)
         R.set_hold(self.M_OBJ)
         R.line("lift off the board", {"r": g(front + 0.03, p[1], zg + 0.015)}, n=3)
+        R.hold_object("r", (front + self.DIM[0] / 2, p[1], self.BOARD + self.DIM[2] / 2 + 0.015), np.array(self.DIM) / 2)   # W25a: vs the boards
         try:
             R.line("pull out", {"r": g(front - 0.10, p[1], zg + 0.015)}, n=8)
         except PlanFail as e:                                         # planner rule (W25a): pull out with the holonomic base
@@ -472,9 +483,11 @@ class Shelf(Task):
         f2 = sc["xf"] + 0.005                                         # box front flush with the lower board edge
         R.retry_from_base("to the 0.80 m shelf", lambda: R.approach("to the 0.80 m shelf", g(f2 + 0.03, p[1], zt), back=(0.12, 0, 0), n=6, go_in=False))
         R.line("slide in", {"r": g(f2 + 0.03, p[1], zt)}, n=8)
+        R.K.held["furniture"] = False                                  # the box meets the board here
         R.line("set down", {"r": g(f2 + 0.03, p[1], zt - 0.012)}, n=3)
         R.set_hold(0.0)
         R.grip("release", ["r"], False)
+        R.release_object()
         sidestep(R)
         R.line("withdraw", {"r": g(f2 - 0.07, p[1], zt - 0.012)}, n=4)
         sc["goal"] = np.array([f2 + self.DIM[0] / 2, p[1], 0.80 + self.DIM[2] / 2])

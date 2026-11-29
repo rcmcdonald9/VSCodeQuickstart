@@ -230,6 +230,7 @@ class Kin:
         self.n_random = 12                       # random IK restarts after the structured seeds
         self.held_gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "held")
         self.heldf_gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "heldf")
+        self.furn_gids = [g for g in range(m.ngeom) if m.geom_bodyid[g] == 0 and m.geom_contype[g] == 2 and m.geom_conaffinity[g] == 5]
 
     def _under(self, b, top):
         while b > 0:
@@ -286,10 +287,6 @@ class Kin:
             if r1 and r2:
                 if c.dist < -pen:
                     out.append(("self", mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, b1), mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, b2), c.dist))
-            elif self.heldf_gid in (c.geom1, c.geom2):              # the carried object vs the furniture
-                other = c.geom2 if c.geom1 == self.heldf_gid else c.geom1
-                if m.geom_bodyid[other] == 0 and c.dist < self.furn_clear and self.held is not None and self.held.get("furniture", True):
-                    out.append(("furniture", "held", mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, other), c.dist))
             elif r1 or r2:
                 rb = b1 if r1 else b2
                 if self.held_gid in (c.geom1, c.geom2):
@@ -302,6 +299,13 @@ class Kin:
                 if c.dist < self.furn_clear:
                     out.append(("furniture", mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, rb),
                                 mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, c.geom2 if r1 else c.geom1), c.dist))
+        if self.held is not None and self.held.get("furniture", True):
+            # the carried object vs the furniture (W25a): a mocap body is static, so mj_collision skips it against the world's
+            # geoms; measured directly instead
+            for g in self.furn_gids:
+                dist = mujoco.mj_geomDistance(m, d, self.heldf_gid, g, self.furn_clear + 0.01, None)
+                if dist < self.furn_clear:
+                    out.append(("furniture", "held", mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, g), dist))
         return out
 
     def seeds(self, sides, down=True):
