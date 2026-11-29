@@ -3416,12 +3416,12 @@
   {
    "a": "spine_pod",
    "b": "back_plate",
-   "gap": 0.0,
+   "gap": 0.3,
    "module_a": "covers (lift / torso / head)",
    "module_b": "covers (lift / torso / head)",
    "owner": "rnd/parts/covers.py",
-   "kind": "fused",
-   "how": "W26a (D33): printed with the pod (one part, drawn as two)",
+   "kind": "clip",
+   "how": "W33b: a separate print again (W26a had it fused with the pod): its floor tongue closes the pod's floor mouth from below, so it goes on after the pod (along +y, as the guide fits it); 2 snap hooks over the pod floor's edge (not drawn)",
    "declared_in": "rnd/parts/covers.py"
   },
   {

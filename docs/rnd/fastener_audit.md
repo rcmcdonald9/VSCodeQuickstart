@@ -33,9 +33,9 @@ their owners declare them.
 | captured | 36 |
 | **none (gap)** | 20 |
 | bond | 19 |
-| clip | 13 |
+| clip | 14 |
 | press | 13 |
-| fused | 8 |
+| fused | 7 |
 | mesh | 3 |
 | bearing | 2 |
 | abut | 2 |
@@ -297,7 +297,7 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | mast_cap_l | mast_cap_r | 0.3 | screw | 1 × M3 × 16 across the split (rear boss) + 1 snap hook under the top plate (W26a, D33: was 2 × M3; hook not drawn) | rnd/parts/covers.py |
 | mast_cap_l | belt_duct | 0.0 | captured | W26a: its top end clamped line-to-line in the two cap halves' floor notches; the foot located in the lift cover's chimney (1 mm) (was 'M3 into the mast's rear face', impossible: the carriage and pod ride between them; ≈ 5 × M3) | rnd/parts/covers.py |
 | mast_cap_r | belt_duct | 0.0 | captured | W26a: its top end clamped line-to-line in the two cap halves' floor notches; the foot located in the lift cover's chimney (1 mm) (was 'M3 into the mast's rear face', impossible: the carriage and pod ride between them; ≈ 5 × M3) | rnd/parts/covers.py |
-| spine_pod | back_plate | 0.0 | fused | W26a (D33): printed with the pod (one part, drawn as two) | rnd/parts/covers.py |
+| spine_pod | back_plate | 0.3 | clip | W33b: a separate print again (W26a had it fused with the pod): its floor tongue closes the pod's floor mouth from below, so it goes on after the pod (along +y, as the guide fits it); 2 snap hooks over the pod floor's edge (not drawn) | rnd/parts/covers.py |
 | arm_hand_finray_fixed | arm_hand_pad_fixed | 0.1 | ❌ | — | — |
 | arm_hand_grip_base | arm_hand_grip_rack | 0.0 | ❌ | — | — |
 | arm_hand_grip_base | arm_hand_grip_rod_0 | 0.09 | ❌ | — | — |
