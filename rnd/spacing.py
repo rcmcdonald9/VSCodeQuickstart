@@ -54,7 +54,6 @@ MATE = [("can", "motor"), ("tension_ring", "can"), ("tension_ring", "cassette"),
         ("brg_B_bushing", "roll_link"), ("brg_B_bushing", "lift_bracket"), ("idler_axle", "idler_roller"), ("bracket", "bracket_slot"), ("brg_B_6001", "brg_B_bushing"), ("idler_axle", "bracket"), ("idler_roller", "belt")]   # M3: AS5048A boards on their posts / pads / bridge, the elbow bracket on its boss, magnets in their holders, the holder pressed in the elbow tube; the lidar stands on deck 3   # dog: 0.1 mm a side by design (lash); the base boss clamps the lower inner race   # bearing inner races, shims and the pulley rotate together on the shaft
 MATE += [(f"w{a}_hub", f"w{a}_motor") for a in (0, 90, 180, 270)] + [("skirt", "deck")]   # W24b base fasteners: the wheel hub is bolted to the GIM output, the skirt tabs screw to the deck
 MATE += [("e_tray", "carriage"), ("e_tray", "ai_bay"), ("e_spring_ring", "upper_bone"), ("e_spring_ring", "e_seat_cap")]   # W26a: the electronics deck screwed to the carriage, the AI bay on its posts; the elbow clock-spring ring bonded on the housing, located on the sleeve
-RUNNING += [("e_spring_ring", "forearm")]   # W26a: the elbow cassette's rotating hub (drawn with the forearm) runs 1.0 mm off its static ring
 RUNNING = [("bracket", "idler_roller"), ("head_drive_stub", "tilt_sleeve"), ("yoke", "head_pivot_stub"), ("bracket", "pitch_hub"), ("yaw_plate_bot", "yaw_shaft"), ("yaw_flange", "yaw_stop_pin"), ("bracket", "kx_hub_v2"), ("bracket", "al_pulley"), ("bracket", "flange_coupling"), ("e_cassette", "e_al_pulley"), ("e_cassette", "e_kx_hub_v2"), ("e_cassette", "e_flange_coupling"), ("e_cassette", "e_hub"), ("roll_link", "roll_smallhub"), ("yaw_block", "yaw_smallhub"), ("bracket", "smallhub"),
            ("yaw_shaft", "yaw_stop_pin"), ("bracket", "pulleyA"), ("roll_link", "al_pulley"), ("yaw_block", "al_pulley"),
            ("roll_link", "roll_spring_hub"), ("yaw_spring_ring", "yaw_shaft"), ("yaw_plate_bot", "al_pulley"), ("roll_link", "roll_pulley72"), ("yaw_block", "yaw_pulley40"),
@@ -62,6 +61,7 @@ RUNNING = [("bracket", "idler_roller"), ("head_drive_stub", "tilt_sleeve"), ("yo
            ("roll_gim_housing", "roll_outflange"), ("roll_link", "roll_arm_rear"), ("roll_gim_housing", "roll_arm_rear"),   # Neon 6d: the hard-stop bushes are bolted to the housing (were printed lugs on the roll link): 1.5° of over-travel at the software limit
            ("roll_spring_ring", "roll_spring_hub"),
            ("enc_pcb", "pitch_hub_crank"), ("enc_pcb", "yaw_shaft"), ("enc_pcb", "roll_spring_hub"), ("enc_pcb", "enc_magnet")]   # M3: AS5048A air gaps (board ↔ magnet side, one bearing set)   # D24 inline roll: motor bearing, 61806 set
+RUNNING += [("e_spring_ring", "forearm")]   # W26a: the elbow cassette's rotating hub (drawn with the forearm) runs 1.0 mm off its static ring
 MOVING = [("shaft", "idler_roller"), ("al_pulley", "idler_roller"), ("yaw_plate_bot", "yaw_flange"), ("e_cassette", "e_bigpulley"), ("roll_shaft", "yaw_shaft"), ("yaw_block", "yaw_shaft"), ("upper_bone", "forearm")]
 
 
