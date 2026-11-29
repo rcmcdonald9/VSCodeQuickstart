@@ -2,12 +2,12 @@
 
 | Module | Mass (kg) | Target (R3) | Status |
 |---|---|---|---|
-| base | 8.79 | ≤ 10 | ✅ |
+| base | 8.87 | ≤ 10 | ✅ |
 | battery | 1.10 | ≤ 3 | ✅ |
 | ballast (2 removable blocks) | 4.90 | ≤ 10 | ✅ |
 | upper | 8.92 | ≤ 10 | ✅ |
 | arm (each, detachable) | 5.06 | ≤ 10 | ✅ |
-| **total robot** | **33.82** | | |
+| **total robot** | **33.90** | | |
 
 **base detail**
 
@@ -17,7 +17,7 @@
 | omni wheels | 1.800 |
 | wheel cartridges | 1.552 |
 | power board (A5 v2 contactor, pre-charge, clamp plate; A10 v2: in the base) | 0.750 |
-| anti-tip casters D18b (4 × lockable skid feet) | 0.640 |
+| anti-tip casters D18b (4 × lockable skid feet) | 0.720 |
 | electronics | 0.350 |
 | shell | 0.330 |
 | lidar | 0.150 |

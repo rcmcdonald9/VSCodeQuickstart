@@ -15,7 +15,7 @@
 | R3 upper core (arms detached) | 8.9 kg | ≤ 10 kg | ✅ |
 | R3 each arm (detaches at the shoulder KX) | 5.1 kg | ≤ 10 kg | ✅ |
 | R3 assembled upper (core + arms, for reference) | 19.0 kg | info | — |
-| R3 base module mass | 8.8 kg | ≤ 10 kg (D33) | ✅ |
+| R3 base module mass | 8.9 kg | ≤ 10 kg (D33) | ✅ |
 | R3 battery mass | 1.1 kg | ≤ 3 kg | ✅ |
 | R3 ballast blocks (A10 v2, removable, each its own carry piece) | 2 × 2.45 kg | ≤ 10 kg each | ✅ |
 | R7 runtime (estimated duty cycle) | 3.4 h | ≥ 2 h | ✅ |
@@ -33,7 +33,7 @@
 | R6 base speed at rated motor rpm | 0.96 m/s | ≥ 0.8 m/s | ✅ |
 | R4 15 mm threshold: peak torque margin (transient < 1 s) | 1.6× (7.0 of 11 N·m peak) | ≥ 1.5× | ✅ |
 | R10 first-build hands-on time (estimate, BUILD_v4.md): tracked, no hard target (owner 2026-11-26); lower is a priority | 25 h | minimise | — |
-| R8 cost from the itemised BOM (BOM_v4.md) | $6,851 | ≤ $5,500 limit (owner 2026-11-27; aim $4,000) | ❌ |
+| R8 cost from the itemised BOM (BOM_v4.md) | $6,869 | ≤ $5,500 limit (owner 2026-11-27; aim $4,000) | ❌ |
 | R13 printed pieces that fit the P2S (256 mm) | 98/98 | all | ✅ |
 | R13 cross-module clashes > 1 cm³ (3 lift heights) | 0 | 0 | ✅ |
 | Twin v1: drive + pick from floor + place on table (dynamic, real actuator limits) | success | success | ✅ |
