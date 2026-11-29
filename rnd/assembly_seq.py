@@ -534,7 +534,7 @@ def write_base_report(ba=None):
     L += [f"| {it} | {q} | {p:.2f} | {t:.2f} | {gm:.0f} | {u} |" for it, q, p, t, gm, u in bom]
     L += [f"| **total** | **{sum(r[1] for r in bom)}** | | **{sum(r[3] for r in bom):.2f}** | **{sum(r[4] for r in bom):.0f}** | |", "",
           f"Mass: {base.fastener_mass():.2f} kg of fasteners against the 0.12 kg \"screws, inserts, cam, connector\" line base.masses() carried "
-          f"(now 0.05 for the cam and connector): **+{base.fastener_mass() + 0.05 - 0.12:.2f} kg** on the base (params Base.struct_mass is the lead's to update).", "",
+          f"(now 0.05 for the cam and connector): **+{base.fastener_mass() + 0.05 - 0.12:.2f} kg** from fasteners; with the redrawn printed parts (base.masses() 2.51 → 3.39 kg in all: pods, shafts, deck lugs and bosses up, hubs down) and the 3 mm belly + battery tray (base covers 0.71 → 0.92 kg) the base gains ≈ 1.1 kg (W24b, 2026-11-29; params Base.struct_mass is the lead's to update).", "",
           "## Base findings (build guide check, docs/video/assembly_check.md)", "",
           "- **Belly pan × wheel-pod plates (≈ 1 mm lip):** fixed by structure, not by a clearance cut: the plates stop on the pan's top face and are screwed "
           "to it from below, so the pan never has to pass them. The pan is split on the wheel axes, so each pod splices two quarters.",
