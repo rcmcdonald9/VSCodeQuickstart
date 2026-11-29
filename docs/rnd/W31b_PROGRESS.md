@@ -69,15 +69,27 @@ integration / spacing / assembly_check / swept, harness_cad, tip + threshold (sc
   | **posts bump w0** | **10.93 MPa 1.10× ✅** / 113 1.42× | **14.70 0.82× ❌** / 106 |
   | posts bump w90 | 10.47 1.15× ✅ / 97 1.66× | 10.81 1.11× ✅ / 109 |
   | posts pod feet (radial) | 470 N (w0) / 461 N (w90) | 441 / 466 N |
-- **Checks**: tool access 153/153 (assembly_seq; caps / shell left out of the probe: they come off first); tip (override struct
-  4.193 full / 4.150 w30a, before the caps; +12 g changes nothing at this resolution): A10 16/16 worst 42 mm both, real-state
-  10/16 worst −41 mm (as W30a, unchanged); threshold ok15 ✅ ok20 ✅ 15 mm peak 5.4 N·m (2.0×) both (docs restored: params
-  is the lead's); harness_cad: 0 routes through a solid, 1 sweep hard (L-GRP × rim at l.pitch 40°, identical at the base commit:
-  arm / gripper route, not base); guide checker (w30a/guide_run.py, fresh export, before the caps): 20 fails, all W30a's
-  stale-web_steps artefacts (3.13 rim × fx_base_rim_skirt* 16, 1.6 the wrapper's stand-in move 4), none with a W31b part.
+- **Checks** (before the merge with main): tool access 153/153 (assembly_seq; the cover / caps left out of the probe: they come
+  off first); tip (struct override 4.193 full / 4.150 w30a / 4.444 full + the first 251 g cover): A10 16/16 worst 42 / 42 / 43 mm,
+  real-state 10/16 worst −41 / −41 / −39 mm (as W30a); threshold sim ok15 ✅ ok20 ✅, 15 mm peak 5.4 N·m (2.0×) in all three
+  (docs restored: params is the lead's); spacing 0 hard / 10 under target, none base (with the cover); assembly_check 98/98
+  printable, the cover's first draft clashed with the upper's lift unit (fixed: cut round it); integration ✅.
+- **Merged main 0014bc1 (guide v5, D35)** (assembly.md / json taken from main). **Guide v5's base contacts** (11 on main: finger room
+  at the BMS, W180 and plug-half drops, the BMS SM4 on the lidar lead, the lidar and lift plugs' finger room at hook-up 14) fixed in
+  the base routes of rnd/parts/harness_cad.py (scratch probe tool w31b/fprobe.py + scan2.py mirror the checker's connector body /
+  Ø20 finger probe): B-BMS to a drop at θ 70° met straight from below beside the pack; B-W180 to θ 200° met from below heading +y;
+  the plug housing (base half) 4 mm up; B-LDR's SM4 4 mm down; B-LIFT's XT30 11 mm over the deck heading +y; the deck cover open
+  round the lift unit, the lift pigtail's run / plug / finger room. `python -m rnd.parts.harness_cad`: 0 routes through a solid, 0
+  sweep hard. `python -m rnd.video.web_export_cad` + the checker (`--only 1,2,3,4,5,14 --jobs 2`, through w31b/guide_v5_run.py,
+  whose one stand-in adds `top_cover_deck_*` to step 4: web_steps has no pattern for it yet): **0 interferences**.
+- `python -m rnd.check --since 955a8d2` (final, on the merged tree): see the report.
 
-## Next
-- rnd.check --since 955a8d2 (running); guide checker again with the caps; final report.
+## Next (lead / owners)
+- params Base.struct_mass 4.22 → ≈ 4.414 (full plate + shell cover) and the switches PIP_DECK_PLATE / PIP_DECK_COVER into params
+  if wanted; bom.py A11 line (same $40, ESTIMATE: the plate's outline grows to 253 × 292 mm, 0.232 kg; a quote settles it).
+- Guide owner: web_steps v5: `top_cover_deck_*` in step 4 (its last sub-step, from +z); base_fasteners.md "Build guide changes".
+- rnd/harness.py owner: the B-BMS / B-W180 mate texts (θ −40° → 70°, 205° → 200°).
+- Bench: the snap bumps' fit in the rim groove (not drawn), the cover's print flatness (1.2 mm, 235 mm segments).
 
 ## Resume
 ```
