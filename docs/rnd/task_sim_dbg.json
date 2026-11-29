@@ -257,36 +257,47 @@
     "ok": false,
     "fail": [
      "arm\u2013load collision",
-     "'raise over the bed height' at 50 % of the line: collision: held object upper_r\u00d7held 10 mm; held object upper_r\u00d7held 10 mm; held object upper_r\u00d7held 10 mm"
+     "'pull in to carry (walk into the load box)' at 100 % of the line: collision: held object upper_r\u00d7held 9 mm; held object upper_r\u00d7held 9 mm; held object upper_l\u00d7held 9 mm"
     ],
-    "check": "basket ended at [1.932, -0.002, -0.0] (tilt 0\u00b0)",
-    "cycle": 30.7,
-    "worst_joint": "wpitch_l",
-    "worst_peak_use": 0.41,
-    "worst_rated_use": 0.95,
+    "check": "basket ended at [0.513, -0.001, 0.208] (tilt 2\u00b0)",
+    "cycle": 9.7,
+    "worst_joint": "pitch_r",
+    "worst_peak_use": 0.39,
+    "worst_rated_use": 1.15,
     "over_rated_s": {
-     "pitch_r": 23.5,
-     "elbow_r": 23.5,
-     "wpitch_r": 23.5,
-     "pitch_l": 23.5,
-     "elbow_l": 22.3,
-     "wpitch_l": 22.5
+     "pitch_r": 2.3,
+     "pitch_l": 2.3
     },
     "hottest_winding_C": 35.3,
-    "lift_use": 0.34,
-    "track_max_deg": 28.6,
+    "lift_use": 0.35,
+    "track_max_deg": 1.9,
     "track_at": [
-     "pitch_r",
-     "capture check (hook load)"
+     "wroll_r",
+     "reach over the handles"
     ],
-    "out_pws_s": 30.8,
-    "base_fast_s": 7.4,
-    "carry_heavy_s": 15.6,
-    "zmp_dia_mm": -21330.0,
-    "zmp_oct_mm": -26845.0,
+    "out_pws_s": 9.7,
+    "base_fast_s": 0.0,
+    "carry_heavy_s": 0.0,
+    "people_iv": {
+     "out_pws": [
+      [
+       0.0,
+       9.66
+      ]
+     ],
+     "base_fast": [],
+     "heavy": [
+      [
+       7.34,
+       9.66
+      ]
+     ]
+    },
+    "zmp_dia_mm": 10.0,
+    "zmp_oct_mm": 16.0,
     "fcontacts": [],
     "ocontacts": [],
-    "ws_walkin": 3,
+    "ws_walkin": 2,
     "segs": [
      [
       "close the jaws (hook-only carry) (fast to +25 mm)",
@@ -305,12 +316,12 @@
      ],
      [
       "reach over the handles",
-      3.18,
+      3.31,
       0.0
      ],
      [
       "hands down inside the end walls",
-      1.66,
+      1.68,
       0.0
      ],
      [
@@ -332,150 +343,140 @@
       "lift clear of the base",
       1.82,
       9.07
-     ],
-     [
-      "pull in to carry (walk into the load box)",
-      2.65,
-      9.07
-     ],
-     [
-      "carry to the bed",
-      18.5,
-      9.07
      ]
     ],
     "joints": {
      "pitch_r": {
-      "peak": 23.43,
-      "p90": 3.9,
-      "peak_use": 0.37,
-      "rated_use": 1.1,
-      "rms": 3.63,
-      "rms_use": 0.17,
+      "peak": 24.51,
+      "p90": 23.51,
+      "peak_use": 0.39,
+      "rated_use": 1.15,
+      "rms": 11.94,
+      "rms_use": 0.56,
       "sat": 0.0,
-      "over_rated_s": 23.52,
-      "winding_C": 35.08
+      "over_rated_s": 2.34,
+      "winding_C": 35.28
      },
      "roll_r": {
-      "peak": 0.91,
-      "p90": 0.52,
-      "peak_use": 0.01,
-      "rated_use": 0.03,
-      "rms": 0.32,
-      "rms_use": 0.01,
+      "peak": 3.19,
+      "p90": 2.73,
+      "peak_use": 0.03,
+      "rated_use": 0.09,
+      "rms": 1.5,
+      "rms_use": 0.04,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.0
      },
      "yaw_r": {
-      "peak": 0.7,
-      "p90": 0.17,
-      "peak_use": 0.03,
-      "rated_use": 0.07,
-      "rms": 0.15,
-      "rms_use": 0.02,
+      "peak": 1.4,
+      "p90": 1.37,
+      "peak_use": 0.07,
+      "rated_use": 0.15,
+      "rms": 0.71,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.0
      },
      "elbow_r": {
-      "peak": 16.76,
-      "p90": 2.28,
-      "peak_use": 0.27,
-      "rated_use": 0.78,
-      "rms": 2.13,
-      "rms_use": 0.1,
+      "peak": 14.87,
+      "p90": 14.21,
+      "peak_use": 0.24,
+      "rated_use": 0.7,
+      "rms": 7.21,
+      "rms_use": 0.34,
       "sat": 0.0,
-      "over_rated_s": 23.5,
-      "winding_C": 35.03
-     },
-     "wpitch_r": {
-      "peak": 2.44,
-      "p90": 0.4,
-      "peak_use": 0.35,
-      "rated_use": 0.81,
-      "rms": 0.35,
-      "rms_use": 0.12,
-      "sat": 0.0,
-      "over_rated_s": 23.5,
+      "over_rated_s": 0.0,
       "winding_C": 35.1
      },
-     "pitch_l": {
-      "peak": 23.71,
-      "p90": 3.89,
-      "peak_use": 0.38,
-      "rated_use": 1.11,
-      "rms": 5.87,
-      "rms_use": 0.27,
+     "wpitch_r": {
+      "peak": 0.74,
+      "p90": 0.42,
+      "peak_use": 0.11,
+      "rated_use": 0.25,
+      "rms": 0.25,
+      "rms_use": 0.08,
       "sat": 0.0,
-      "over_rated_s": 23.52,
-      "winding_C": 35.21
+      "over_rated_s": 0.0,
+      "winding_C": 35.02
+     },
+     "pitch_l": {
+      "peak": 24.49,
+      "p90": 23.5,
+      "peak_use": 0.39,
+      "rated_use": 1.15,
+      "rms": 11.92,
+      "rms_use": 0.56,
+      "sat": 0.0,
+      "over_rated_s": 2.34,
+      "winding_C": 35.28
      },
      "roll_l": {
-      "peak": 1.36,
-      "p90": 0.58,
-      "peak_use": 0.01,
-      "rated_use": 0.04,
-      "rms": 0.36,
-      "rms_use": 0.01,
+      "peak": 2.91,
+      "p90": 2.47,
+      "peak_use": 0.03,
+      "rated_use": 0.08,
+      "rms": 1.39,
+      "rms_use": 0.04,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.0
      },
      "yaw_l": {
-      "peak": 1.0,
-      "p90": 0.28,
-      "peak_use": 0.05,
-      "rated_use": 0.1,
-      "rms": 0.17,
-      "rms_use": 0.02,
+      "peak": 1.39,
+      "p90": 1.36,
+      "peak_use": 0.07,
+      "rated_use": 0.15,
+      "rms": 0.71,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.0
      },
      "elbow_l": {
-      "peak": 18.06,
-      "p90": 2.35,
-      "peak_use": 0.29,
-      "rated_use": 0.84,
-      "rms": 4.0,
-      "rms_use": 0.19,
+      "peak": 14.88,
+      "p90": 14.2,
+      "peak_use": 0.24,
+      "rated_use": 0.7,
+      "rms": 7.21,
+      "rms_use": 0.34,
       "sat": 0.0,
-      "over_rated_s": 22.26,
+      "over_rated_s": 0.0,
       "winding_C": 35.1
      },
      "wpitch_l": {
-      "peak": 2.85,
-      "p90": 0.41,
-      "peak_use": 0.41,
-      "rated_use": 0.95,
-      "rms": 0.6,
-      "rms_use": 0.2,
+      "peak": 0.79,
+      "p90": 0.42,
+      "peak_use": 0.11,
+      "rated_use": 0.26,
+      "rms": 0.26,
+      "rms_use": 0.09,
       "sat": 0.0,
-      "over_rated_s": 22.54,
-      "winding_C": 35.3
+      "over_rated_s": 0.0,
+      "winding_C": 35.02
      },
      "wroll_r": {
-      "peak": 0.15,
-      "p90": 0.05,
-      "peak_use": 0.05,
-      "rated_use": 0.16,
-      "rms": 0.03,
-      "rms_use": 0.03,
+      "peak": 0.24,
+      "p90": 0.16,
+      "peak_use": 0.08,
+      "rated_use": 0.25,
+      "rms": 0.09,
+      "rms_use": 0.09,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.01
+      "winding_C": 35.02
      },
      "wroll_l": {
-      "peak": 0.77,
-      "p90": 0.06,
-      "peak_use": 0.26,
-      "rated_use": 0.78,
-      "rms": 0.07,
-      "rms_use": 0.07,
+      "peak": 0.21,
+      "p90": 0.18,
+      "peak_use": 0.07,
+      "rated_use": 0.21,
+      "rms": 0.09,
+      "rms_use": 0.09,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.04
+      "winding_C": 35.02
      }
     },
     "extra": {},
@@ -492,36 +493,49 @@
     "ok": false,
     "fail": [
      "arm\u2013load collision",
-     "'raise over the bed height' at 50 % of the line: collision: held object upper_r\u00d7held 10 mm; held object upper_r\u00d7held 10 mm; held object upper_r\u00d7held 10 mm"
+     "'pull in to carry (walk into the load box)' at 100 % of the line: collision: held object upper_r\u00d7held 9 mm; held object upper_r\u00d7held 9 mm; held object upper_l\u00d7held 9 mm"
     ],
-    "check": "basket ended at [1.929, -0.013, -0.0] (tilt 0\u00b0)",
-    "cycle": 30.7,
-    "worst_joint": "elbow_l",
-    "worst_peak_use": 0.86,
-    "worst_rated_use": 1.9,
+    "check": "basket ended at [0.513, -0.001, 0.208] (tilt 2\u00b0)",
+    "cycle": 9.7,
+    "worst_joint": "pitch_r",
+    "worst_peak_use": 0.78,
+    "worst_rated_use": 1.71,
     "over_rated_s": {
-     "pitch_r": 23.5,
-     "elbow_r": 23.5,
-     "wpitch_r": 23.5,
-     "pitch_l": 23.5,
-     "elbow_l": 23.5,
-     "wpitch_l": 22.5
+     "pitch_r": 2.3,
+     "elbow_r": 2.3,
+     "pitch_l": 2.3,
+     "elbow_l": 2.3
     },
-    "hottest_winding_C": 35.5,
-    "lift_use": 0.34,
-    "track_max_deg": 28.5,
+    "hottest_winding_C": 35.6,
+    "lift_use": 0.35,
+    "track_max_deg": 1.9,
     "track_at": [
-     "pitch_r",
-     "capture check (hook load)"
+     "wroll_r",
+     "reach over the handles"
     ],
-    "out_pws_s": 30.8,
-    "base_fast_s": 7.4,
-    "carry_heavy_s": 15.8,
-    "zmp_dia_mm": -30311.0,
-    "zmp_oct_mm": -39090.0,
+    "out_pws_s": 9.7,
+    "base_fast_s": 0.0,
+    "carry_heavy_s": 0.0,
+    "people_iv": {
+     "out_pws": [
+      [
+       0.0,
+       9.66
+      ]
+     ],
+     "base_fast": [],
+     "heavy": [
+      [
+       7.34,
+       9.66
+      ]
+     ]
+    },
+    "zmp_dia_mm": 10.0,
+    "zmp_oct_mm": 16.0,
     "fcontacts": [],
     "ocontacts": [],
-    "ws_walkin": 3,
+    "ws_walkin": 2,
     "segs": [
      [
       "close the jaws (hook-only carry) (fast to +25 mm)",
@@ -540,12 +554,12 @@
      ],
      [
       "reach over the handles",
-      3.18,
+      3.31,
       0.0
      ],
      [
       "hands down inside the end walls",
-      1.66,
+      1.68,
       0.0
      ],
      [
@@ -567,150 +581,140 @@
       "lift clear of the base",
       1.82,
       9.07
-     ],
-     [
-      "pull in to carry (walk into the load box)",
-      2.65,
-      9.07
-     ],
-     [
-      "carry to the bed",
-      18.5,
-      9.07
      ]
     ],
     "joints": {
      "pitch_r": {
-      "peak": 23.37,
-      "p90": 3.81,
-      "peak_use": 0.75,
-      "rated_use": 1.64,
-      "rms": 3.56,
-      "rms_use": 0.25,
+      "peak": 24.43,
+      "p90": 23.44,
+      "peak_use": 0.78,
+      "rated_use": 1.71,
+      "rms": 11.89,
+      "rms_use": 0.83,
       "sat": 0.0,
-      "over_rated_s": 23.52,
-      "winding_C": 35.17
+      "over_rated_s": 2.34,
+      "winding_C": 35.62
      },
      "roll_r": {
-      "peak": 0.91,
-      "p90": 0.52,
-      "peak_use": 0.01,
-      "rated_use": 0.03,
-      "rms": 0.32,
-      "rms_use": 0.01,
+      "peak": 3.18,
+      "p90": 2.72,
+      "peak_use": 0.03,
+      "rated_use": 0.09,
+      "rms": 1.49,
+      "rms_use": 0.04,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.0
      },
      "yaw_r": {
-      "peak": 0.7,
-      "p90": 0.17,
-      "peak_use": 0.03,
-      "rated_use": 0.07,
-      "rms": 0.15,
-      "rms_use": 0.02,
+      "peak": 1.4,
+      "p90": 1.37,
+      "peak_use": 0.07,
+      "rated_use": 0.15,
+      "rms": 0.71,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.0
      },
      "elbow_r": {
-      "peak": 16.76,
-      "p90": 2.29,
-      "peak_use": 0.8,
-      "rated_use": 1.76,
-      "rms": 2.13,
-      "rms_use": 0.22,
+      "peak": 14.87,
+      "p90": 14.2,
+      "peak_use": 0.71,
+      "rated_use": 1.56,
+      "rms": 7.21,
+      "rms_use": 0.76,
       "sat": 0.0,
-      "over_rated_s": 23.52,
-      "winding_C": 35.14
+      "over_rated_s": 2.34,
+      "winding_C": 35.51
      },
      "wpitch_r": {
-      "peak": 2.44,
-      "p90": 0.4,
-      "peak_use": 0.35,
-      "rated_use": 0.81,
-      "rms": 0.35,
-      "rms_use": 0.12,
+      "peak": 0.75,
+      "p90": 0.42,
+      "peak_use": 0.11,
+      "rated_use": 0.25,
+      "rms": 0.25,
+      "rms_use": 0.08,
       "sat": 0.0,
-      "over_rated_s": 23.5,
-      "winding_C": 35.1
+      "over_rated_s": 0.0,
+      "winding_C": 35.02
      },
      "pitch_l": {
-      "peak": 23.66,
-      "p90": 3.79,
-      "peak_use": 0.75,
-      "rated_use": 1.66,
-      "rms": 5.82,
-      "rms_use": 0.41,
+      "peak": 24.41,
+      "p90": 23.42,
+      "peak_use": 0.78,
+      "rated_use": 1.71,
+      "rms": 11.87,
+      "rms_use": 0.83,
       "sat": 0.0,
-      "over_rated_s": 23.52,
-      "winding_C": 35.46
+      "over_rated_s": 2.34,
+      "winding_C": 35.62
      },
      "roll_l": {
-      "peak": 1.37,
-      "p90": 0.58,
-      "peak_use": 0.01,
-      "rated_use": 0.04,
-      "rms": 0.35,
-      "rms_use": 0.01,
+      "peak": 2.9,
+      "p90": 2.45,
+      "peak_use": 0.03,
+      "rated_use": 0.08,
+      "rms": 1.38,
+      "rms_use": 0.04,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.0
      },
      "yaw_l": {
-      "peak": 1.0,
-      "p90": 0.28,
-      "peak_use": 0.05,
-      "rated_use": 0.11,
-      "rms": 0.17,
-      "rms_use": 0.02,
+      "peak": 1.39,
+      "p90": 1.36,
+      "peak_use": 0.07,
+      "rated_use": 0.15,
+      "rms": 0.71,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.0
      },
      "elbow_l": {
-      "peak": 18.06,
-      "p90": 2.35,
-      "peak_use": 0.86,
-      "rated_use": 1.9,
-      "rms": 4.0,
-      "rms_use": 0.42,
+      "peak": 14.88,
+      "p90": 14.2,
+      "peak_use": 0.71,
+      "rated_use": 1.57,
+      "rms": 7.21,
+      "rms_use": 0.76,
       "sat": 0.0,
-      "over_rated_s": 23.52,
-      "winding_C": 35.49
+      "over_rated_s": 2.34,
+      "winding_C": 35.51
      },
      "wpitch_l": {
-      "peak": 2.85,
-      "p90": 0.41,
-      "peak_use": 0.41,
-      "rated_use": 0.95,
-      "rms": 0.6,
-      "rms_use": 0.2,
+      "peak": 0.79,
+      "p90": 0.42,
+      "peak_use": 0.11,
+      "rated_use": 0.26,
+      "rms": 0.26,
+      "rms_use": 0.09,
       "sat": 0.0,
-      "over_rated_s": 22.54,
-      "winding_C": 35.3
+      "over_rated_s": 0.0,
+      "winding_C": 35.02
      },
      "wroll_r": {
-      "peak": 0.15,
-      "p90": 0.05,
-      "peak_use": 0.05,
-      "rated_use": 0.16,
-      "rms": 0.03,
-      "rms_use": 0.03,
+      "peak": 0.24,
+      "p90": 0.16,
+      "peak_use": 0.08,
+      "rated_use": 0.25,
+      "rms": 0.09,
+      "rms_use": 0.09,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.01
+      "winding_C": 35.02
      },
      "wroll_l": {
-      "peak": 0.77,
-      "p90": 0.06,
-      "peak_use": 0.26,
-      "rated_use": 0.78,
-      "rms": 0.07,
-      "rms_use": 0.07,
+      "peak": 0.2,
+      "p90": 0.18,
+      "peak_use": 0.07,
+      "rated_use": 0.21,
+      "rms": 0.09,
+      "rms_use": 0.09,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.04
+      "winding_C": 35.02
      }
     },
     "extra": {},
@@ -731,27 +735,50 @@
    "nominal": {
     "ok": false,
     "fail": [
-     "grasp",
-     "ramped capture check: a hook does not carry its share after one re-seat"
+     "arm\u2013load collision",
+     "'raise over the bed height' at 17 % of the line: collision: held object upper_r\u00d7held -4 mm; held object upper_r\u00d7held -4 mm; held object fore_r\u00d7held 9 mm"
     ],
-    "check": "basket ended at [0.5, 0.0, -0.0] (tilt 0\u00b0)",
-    "cycle": 12.1,
-    "worst_joint": "pitch_l",
-    "worst_peak_use": 0.14,
-    "worst_rated_use": 0.42,
-    "over_rated_s": {},
-    "hottest_winding_C": 35.1,
-    "lift_use": 0.24,
-    "track_max_deg": 6.3,
+    "check": "basket ended at [1.926, -0.002, 0.455] (tilt 1\u00b0)",
+    "cycle": 32.9,
+    "worst_joint": "pitch_r",
+    "worst_peak_use": 0.39,
+    "worst_rated_use": 1.13,
+    "over_rated_s": {
+     "pitch_r": 5.0,
+     "pitch_l": 5.0
+    },
+    "hottest_winding_C": 37.2,
+    "lift_use": 0.35,
+    "track_max_deg": 1.9,
     "track_at": [
-     "pitch_r",
-     "capture check 0.25 (+3 mm)"
+     "wroll_r",
+     "reach over the handles"
     ],
-    "out_pws_s": 12.1,
-    "base_fast_s": 0.0,
-    "carry_heavy_s": 0.3,
-    "zmp_dia_mm": 75.0,
-    "zmp_oct_mm": 121.0,
+    "out_pws_s": 32.9,
+    "base_fast_s": 7.5,
+    "carry_heavy_s": 16.9,
+    "people_iv": {
+     "out_pws": [
+      [
+       0.0,
+       32.85
+      ]
+     ],
+     "base_fast": [
+      [
+       20.07,
+       27.55
+      ]
+     ],
+     "heavy": [
+      [
+       7.34,
+       32.85
+      ]
+     ]
+    },
+    "zmp_dia_mm": 46.0,
+    "zmp_oct_mm": 60.0,
     "fcontacts": [],
     "ocontacts": [],
     "ws_walkin": 8,
@@ -773,12 +800,12 @@
      ],
      [
       "reach over the handles",
-      3.18,
+      3.31,
       0.0
      ],
      [
       "hands down inside the end walls",
-      1.66,
+      1.68,
       0.0
      ],
      [
@@ -802,237 +829,257 @@
       9.07
      ],
      [
-      "capture failed: lower and unload",
+      "capture check 0.50 (+6 mm)",
       0.4,
       9.07
      ],
      [
-      "the floor takes the weight",
+      "capture check 0.50: hook loads",
       0.4,
       9.07
      ],
      [
-      "hooks down to re-seat",
+      "capture check 1.00 (+10 mm)",
       0.4,
       9.07
      ],
      [
-      "hooks in to re-seat",
+      "capture check 1.00: hook loads",
       0.4,
       9.07
      ],
      [
-      "hooks out (re-seat)",
-      0.47,
+      "lift clear of the base",
+      1.82,
       9.07
      ],
      [
-      "seat the hooks (re-seat)",
-      0.4,
+      "pull in to carry (walk into the load box)",
+      2.79,
       9.07
      ],
      [
-      "capture check 0.25 (+3 mm)",
-      0.4,
-      9.07
-     ],
-     [
-      "capture check 0.25: hook loads",
-      0.4,
-      9.07
-     ],
-     [
-      "capture failed: lower and unload",
-      0.4,
-      9.07
-     ],
-     [
-      "the floor takes the weight",
-      0.4,
+      "carry to the bed",
+      18.5,
       9.07
      ]
     ],
     "joints": {
      "pitch_r": {
-      "peak": 8.76,
-      "p90": 4.02,
-      "peak_use": 0.14,
-      "rated_use": 0.41,
-      "rms": 3.17,
-      "rms_use": 0.15,
+      "peak": 24.2,
+      "p90": 22.91,
+      "peak_use": 0.39,
+      "rated_use": 1.13,
+      "rms": 18.08,
+      "rms_use": 0.85,
       "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.02
+      "over_rated_s": 4.98,
+      "winding_C": 37.17
      },
      "roll_r": {
-      "peak": 1.08,
-      "p90": 0.8,
-      "peak_use": 0.01,
-      "rated_use": 0.03,
-      "rms": 0.51,
-      "rms_use": 0.01,
+      "peak": 3.0,
+      "p90": 2.83,
+      "peak_use": 0.03,
+      "rated_use": 0.09,
+      "rms": 2.43,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.04
      },
      "yaw_r": {
-      "peak": 0.77,
-      "p90": 0.39,
-      "peak_use": 0.04,
-      "rated_use": 0.08,
-      "rms": 0.24,
-      "rms_use": 0.03,
+      "peak": 1.72,
+      "p90": 1.35,
+      "peak_use": 0.08,
+      "rated_use": 0.18,
+      "rms": 1.16,
+      "rms_use": 0.12,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.04
      },
      "elbow_r": {
-      "peak": 6.17,
-      "p90": 2.52,
-      "peak_use": 0.1,
-      "rated_use": 0.29,
-      "rms": 2.17,
-      "rms_use": 0.1,
+      "peak": 15.03,
+      "p90": 14.36,
+      "peak_use": 0.24,
+      "rated_use": 0.7,
+      "rms": 12.04,
+      "rms_use": 0.56,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.01
+      "winding_C": 35.96
      },
      "wpitch_r": {
-      "peak": 0.82,
-      "p90": 0.42,
-      "peak_use": 0.12,
-      "rated_use": 0.27,
-      "rms": 0.29,
-      "rms_use": 0.1,
+      "peak": 0.93,
+      "p90": 0.34,
+      "peak_use": 0.13,
+      "rated_use": 0.31,
+      "rms": 0.19,
+      "rms_use": 0.06,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.03
      },
      "pitch_l": {
-      "peak": 9.07,
-      "p90": 8.82,
-      "peak_use": 0.14,
-      "rated_use": 0.42,
-      "rms": 5.01,
-      "rms_use": 0.23,
+      "peak": 24.2,
+      "p90": 22.91,
+      "peak_use": 0.39,
+      "rated_use": 1.13,
+      "rms": 18.07,
+      "rms_use": 0.85,
       "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.06
+      "over_rated_s": 5.0,
+      "winding_C": 37.17
      },
      "roll_l": {
-      "peak": 0.81,
-      "p90": 0.8,
-      "peak_use": 0.01,
-      "rated_use": 0.02,
-      "rms": 0.46,
-      "rms_use": 0.01,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.0
-     },
-     "yaw_l": {
-      "peak": 0.6,
-      "p90": 0.28,
+      "peak": 2.71,
+      "p90": 2.66,
       "peak_use": 0.03,
-      "rated_use": 0.06,
-      "rms": 0.2,
-      "rms_use": 0.02,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.0
-     },
-     "elbow_l": {
-      "peak": 6.67,
-      "p90": 6.42,
-      "peak_use": 0.11,
-      "rated_use": 0.31,
-      "rms": 3.5,
-      "rms_use": 0.16,
+      "rated_use": 0.08,
+      "rms": 2.28,
+      "rms_use": 0.06,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.03
      },
-     "wpitch_l": {
-      "peak": 0.9,
-      "p90": 0.7,
-      "peak_use": 0.13,
-      "rated_use": 0.3,
-      "rms": 0.38,
-      "rms_use": 0.13,
+     "yaw_l": {
+      "peak": 1.72,
+      "p90": 1.34,
+      "peak_use": 0.08,
+      "rated_use": 0.18,
+      "rms": 1.16,
+      "rms_use": 0.12,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.05
+      "winding_C": 35.04
+     },
+     "elbow_l": {
+      "peak": 15.0,
+      "p90": 14.35,
+      "peak_use": 0.24,
+      "rated_use": 0.7,
+      "rms": 12.04,
+      "rms_use": 0.56,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.96
+     },
+     "wpitch_l": {
+      "peak": 0.88,
+      "p90": 0.34,
+      "peak_use": 0.13,
+      "rated_use": 0.29,
+      "rms": 0.19,
+      "rms_use": 0.06,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.03
      },
      "wroll_r": {
-      "peak": 0.35,
-      "p90": 0.11,
-      "peak_use": 0.12,
-      "rated_use": 0.36,
-      "rms": 0.08,
-      "rms_use": 0.08,
+      "peak": 0.17,
+      "p90": 0.13,
+      "peak_use": 0.06,
+      "rated_use": 0.17,
+      "rms": 0.07,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.02
+      "winding_C": 35.03
      },
      "wroll_l": {
-      "peak": 0.11,
-      "p90": 0.06,
-      "peak_use": 0.04,
-      "rated_use": 0.12,
-      "rms": 0.04,
-      "rms_use": 0.04,
+      "peak": 0.18,
+      "p90": 0.15,
+      "peak_use": 0.06,
+      "rated_use": 0.19,
+      "rms": 0.07,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.04
      }
     },
-    "extra": {},
+    "extra": {
+     "recaptures": 0
+    },
     "events": [
      [
-      7.99,
-      "capture 0.25: hook loads r -0 N, l 13 N (need \u2265 6)"
+      8.14,
+      "capture 0.25: hook loads r 12 N, l 12 N (need \u2265 6)"
      ],
      [
-      11.26,
-      "capture 0.25: hook loads r -0 N, l 12 N (need \u2265 6)"
+      8.94,
+      "capture 0.50: hook loads r 24 N, l 25 N (need \u2265 11)"
+     ],
+     [
+      9.74,
+      "capture 1.00: hook loads r 44 N, l 44 N (need \u2265 22)"
      ]
     ]
    },
    "png": "rnd/out/tasks_sim/basket__a_setdown.png"
   },
   "basket/b_floor": {
-   "label": "(b) on the floor by the bed (fallback task definition) + ramped capture check, D20",
+   "label": "(b) on the floor by the bed (fallback task definition) + (a), D20",
    "cfg": {
     "motors": "d20",
     "attrs": {
      "FLOOR_BY_BED": true,
-     "CAPTURE": true
+     "CAPTURE": true,
+     "SETDOWN_MODE": "basket_setdown",
+     "REACH_X": 0.5
     }
    },
    "nominal": {
     "ok": false,
     "fail": [
-     "grasp",
-     "ramped capture check: a hook does not carry its share after one re-seat"
+     "arm\u2013load collision",
+     "'out to the set-down x' at 100 % of the line: collision: held object upper_r\u00d7held 9 mm; held object upper_r\u00d7held 10 mm; held object upper_l\u00d7held 9 mm"
     ],
-    "check": "basket ended at [0.5, 0.0, -0.0] (far side -147.5 cm from the bed, tilt 0\u00b0)",
-    "cycle": 12.1,
-    "worst_joint": "pitch_l",
-    "worst_peak_use": 0.14,
-    "worst_rated_use": 0.42,
-    "over_rated_s": {},
-    "hottest_winding_C": 35.1,
-    "lift_use": 0.24,
-    "track_max_deg": 6.3,
+    "check": "basket ended at [1.905, -0.002, 0.458] (far side -7.0 cm from the bed, tilt 2\u00b0)",
+    "cycle": 32.6,
+    "worst_joint": "pitch_r",
+    "worst_peak_use": 0.39,
+    "worst_rated_use": 1.13,
+    "over_rated_s": {
+     "pitch_r": 5.0,
+     "pitch_l": 5.1
+    },
+    "hottest_winding_C": 37.2,
+    "lift_use": 0.35,
+    "track_max_deg": 1.9,
     "track_at": [
-     "pitch_r",
-     "capture check 0.25 (+3 mm)"
+     "wroll_r",
+     "reach over the handles"
     ],
-    "out_pws_s": 12.1,
-    "base_fast_s": 0.0,
-    "carry_heavy_s": 0.3,
-    "zmp_dia_mm": 75.0,
-    "zmp_oct_mm": 121.0,
+    "out_pws_s": 32.7,
+    "base_fast_s": 7.3,
+    "carry_heavy_s": 16.7,
+    "people_iv": {
+     "out_pws": [
+      [
+       0.0,
+       32.63
+      ]
+     ],
+     "base_fast": [
+      [
+       19.59,
+       26.37
+      ],
+      [
+       31.85,
+       32.37
+      ]
+     ],
+     "heavy": [
+      [
+       7.34,
+       32.63
+      ]
+     ]
+    },
+    "zmp_dia_mm": 46.0,
+    "zmp_oct_mm": 60.0,
     "fcontacts": [],
     "ocontacts": [],
     "ws_walkin": 8,
@@ -1054,12 +1101,12 @@
      ],
      [
       "reach over the handles",
-      3.18,
+      3.31,
       0.0
      ],
      [
       "hands down inside the end walls",
-      1.66,
+      1.68,
       0.0
      ],
      [
@@ -1083,210 +1130,206 @@
       9.07
      ],
      [
-      "capture failed: lower and unload",
+      "capture check 0.50 (+6 mm)",
       0.4,
       9.07
      ],
      [
-      "the floor takes the weight",
+      "capture check 0.50: hook loads",
       0.4,
       9.07
      ],
      [
-      "hooks down to re-seat",
+      "capture check 1.00 (+10 mm)",
       0.4,
       9.07
      ],
      [
-      "hooks in to re-seat",
+      "capture check 1.00: hook loads",
       0.4,
       9.07
      ],
      [
-      "hooks out (re-seat)",
-      0.47,
+      "lift clear of the base",
+      1.82,
       9.07
      ],
      [
-      "seat the hooks (re-seat)",
-      0.4,
+      "pull in to carry (walk into the load box)",
+      2.79,
       9.07
      ],
      [
-      "capture check 0.25 (+3 mm)",
-      0.4,
+      "carry to the bed",
+      16.81,
       9.07
      ],
      [
-      "capture check 0.25: hook loads",
-      0.4,
-      9.07
-     ],
-     [
-      "capture failed: lower and unload",
-      0.4,
-      9.07
-     ],
-     [
-      "the floor takes the weight",
-      0.4,
+      "stop in front of the bed",
+      1.48,
       9.07
      ]
     ],
     "joints": {
      "pitch_r": {
-      "peak": 8.76,
-      "p90": 4.02,
-      "peak_use": 0.14,
-      "rated_use": 0.41,
-      "rms": 3.17,
-      "rms_use": 0.15,
+      "peak": 24.2,
+      "p90": 22.92,
+      "peak_use": 0.39,
+      "rated_use": 1.13,
+      "rms": 18.07,
+      "rms_use": 0.85,
       "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.02
+      "over_rated_s": 5.04,
+      "winding_C": 37.15
      },
      "roll_r": {
-      "peak": 1.08,
-      "p90": 0.8,
-      "peak_use": 0.01,
-      "rated_use": 0.03,
-      "rms": 0.51,
-      "rms_use": 0.01,
+      "peak": 3.0,
+      "p90": 2.83,
+      "peak_use": 0.03,
+      "rated_use": 0.09,
+      "rms": 2.43,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.04
      },
      "yaw_r": {
-      "peak": 0.77,
-      "p90": 0.39,
-      "peak_use": 0.04,
-      "rated_use": 0.08,
-      "rms": 0.24,
-      "rms_use": 0.03,
+      "peak": 1.72,
+      "p90": 1.35,
+      "peak_use": 0.08,
+      "rated_use": 0.18,
+      "rms": 1.16,
+      "rms_use": 0.12,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.04
      },
      "elbow_r": {
-      "peak": 6.17,
-      "p90": 2.52,
-      "peak_use": 0.1,
-      "rated_use": 0.29,
-      "rms": 2.17,
-      "rms_use": 0.1,
+      "peak": 15.03,
+      "p90": 14.36,
+      "peak_use": 0.24,
+      "rated_use": 0.7,
+      "rms": 12.03,
+      "rms_use": 0.56,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.01
+      "winding_C": 35.96
      },
      "wpitch_r": {
-      "peak": 0.82,
-      "p90": 0.42,
-      "peak_use": 0.12,
-      "rated_use": 0.27,
-      "rms": 0.29,
-      "rms_use": 0.1,
+      "peak": 0.93,
+      "p90": 0.36,
+      "peak_use": 0.13,
+      "rated_use": 0.31,
+      "rms": 0.2,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.03
      },
      "pitch_l": {
-      "peak": 9.07,
-      "p90": 8.82,
-      "peak_use": 0.14,
-      "rated_use": 0.42,
-      "rms": 5.01,
-      "rms_use": 0.23,
+      "peak": 24.2,
+      "p90": 22.92,
+      "peak_use": 0.39,
+      "rated_use": 1.13,
+      "rms": 18.07,
+      "rms_use": 0.85,
       "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.06
+      "over_rated_s": 5.06,
+      "winding_C": 37.15
      },
      "roll_l": {
-      "peak": 0.81,
-      "p90": 0.8,
-      "peak_use": 0.01,
-      "rated_use": 0.02,
-      "rms": 0.46,
-      "rms_use": 0.01,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.0
-     },
-     "yaw_l": {
-      "peak": 0.6,
-      "p90": 0.28,
+      "peak": 2.71,
+      "p90": 2.66,
       "peak_use": 0.03,
-      "rated_use": 0.06,
-      "rms": 0.2,
-      "rms_use": 0.02,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.0
-     },
-     "elbow_l": {
-      "peak": 6.67,
-      "p90": 6.42,
-      "peak_use": 0.11,
-      "rated_use": 0.31,
-      "rms": 3.5,
-      "rms_use": 0.16,
+      "rated_use": 0.08,
+      "rms": 2.28,
+      "rms_use": 0.06,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.03
      },
-     "wpitch_l": {
-      "peak": 0.9,
-      "p90": 0.7,
-      "peak_use": 0.13,
-      "rated_use": 0.3,
-      "rms": 0.38,
-      "rms_use": 0.13,
+     "yaw_l": {
+      "peak": 1.72,
+      "p90": 1.34,
+      "peak_use": 0.08,
+      "rated_use": 0.18,
+      "rms": 1.16,
+      "rms_use": 0.12,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.05
+      "winding_C": 35.04
+     },
+     "elbow_l": {
+      "peak": 15.0,
+      "p90": 14.36,
+      "peak_use": 0.24,
+      "rated_use": 0.7,
+      "rms": 12.03,
+      "rms_use": 0.56,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.95
+     },
+     "wpitch_l": {
+      "peak": 0.88,
+      "p90": 0.36,
+      "peak_use": 0.13,
+      "rated_use": 0.29,
+      "rms": 0.19,
+      "rms_use": 0.06,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.03
      },
      "wroll_r": {
-      "peak": 0.35,
-      "p90": 0.11,
-      "peak_use": 0.12,
-      "rated_use": 0.36,
-      "rms": 0.08,
-      "rms_use": 0.08,
+      "peak": 0.17,
+      "p90": 0.13,
+      "peak_use": 0.06,
+      "rated_use": 0.17,
+      "rms": 0.07,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.02
+      "winding_C": 35.03
      },
      "wroll_l": {
-      "peak": 0.11,
-      "p90": 0.06,
-      "peak_use": 0.04,
-      "rated_use": 0.12,
-      "rms": 0.04,
-      "rms_use": 0.04,
+      "peak": 0.18,
+      "p90": 0.15,
+      "peak_use": 0.06,
+      "rated_use": 0.19,
+      "rms": 0.07,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.04
      }
     },
-    "extra": {},
+    "extra": {
+     "recaptures": 0
+    },
     "events": [
      [
-      7.99,
-      "capture 0.25: hook loads r -0 N, l 13 N (need \u2265 6)"
+      8.14,
+      "capture 0.25: hook loads r 12 N, l 12 N (need \u2265 6)"
      ],
      [
-      11.26,
-      "capture 0.25: hook loads r -0 N, l 12 N (need \u2265 6)"
+      8.94,
+      "capture 0.50: hook loads r 24 N, l 25 N (need \u2265 11)"
+     ],
+     [
+      9.74,
+      "capture 1.00: hook loads r 44 N, l 44 N (need \u2265 22)"
      ]
     ]
    },
    "png": "rnd/out/tasks_sim/basket__b_floor.png"
   },
   "basket/c_elbows": {
-   "label": "(c) elbows out (|y| \u2265 0.31 m) + (a), D20",
+   "label": "(c) elbows out: shoulder roll \u2265 4\u00b0 (abducted) from the carry on + (a), D20",
    "cfg": {
     "motors": "d20",
     "attrs": {
-     "ELBOWS_OUT": 0.31,
+     "ELBOWS_OUT": 4.0,
      "SETDOWN_MODE": "basket_setdown",
      "REACH_X": 0.5,
      "CAPTURE": true
@@ -1295,30 +1338,53 @@
    "nominal": {
     "ok": false,
     "fail": [
-     "reach / joint limits",
-     "no IK solution within tolerance (closest 2 mm / 3\u00b0, 2 mm / 3\u00b0)"
+     "arm\u2013load collision",
+     "collision: held object upper_r\u00d7held -20 mm; held object upper_r\u00d7held -20 mm; held object fore_r\u00d7held -4 mm"
     ],
-    "check": "basket ended at [0.5, -0.0, -0.0] (tilt 0\u00b0)",
-    "cycle": 1.5,
-    "worst_joint": "wpitch_r",
-    "worst_peak_use": 0.06,
-    "worst_rated_use": 0.15,
-    "over_rated_s": {},
-    "hottest_winding_C": 35.0,
-    "lift_use": 0.21,
-    "track_max_deg": 0.0,
+    "check": "basket ended at [1.926, -0.002, 0.455] (tilt 1\u00b0)",
+    "cycle": 32.9,
+    "worst_joint": "pitch_r",
+    "worst_peak_use": 0.39,
+    "worst_rated_use": 1.13,
+    "over_rated_s": {
+     "pitch_r": 5.0,
+     "pitch_l": 5.0
+    },
+    "hottest_winding_C": 37.2,
+    "lift_use": 0.35,
+    "track_max_deg": 1.9,
     "track_at": [
      "wroll_r",
-     "close the jaws (hook-only carry) (fast to +25 mm)"
+     "reach over the handles"
     ],
-    "out_pws_s": 1.6,
-    "base_fast_s": 0.0,
-    "carry_heavy_s": 0.0,
-    "zmp_dia_mm": 137.0,
-    "zmp_oct_mm": 178.0,
+    "out_pws_s": 32.9,
+    "base_fast_s": 7.5,
+    "carry_heavy_s": 16.9,
+    "people_iv": {
+     "out_pws": [
+      [
+       0.0,
+       32.85
+      ]
+     ],
+     "base_fast": [
+      [
+       20.07,
+       27.55
+      ]
+     ],
+     "heavy": [
+      [
+       7.34,
+       32.85
+      ]
+     ]
+    },
+    "zmp_dia_mm": 46.0,
+    "zmp_oct_mm": 60.0,
     "fcontacts": [],
     "ocontacts": [],
-    "ws_walkin": 0,
+    "ws_walkin": 8,
     "segs": [
      [
       "close the jaws (hook-only carry) (fast to +25 mm)",
@@ -1334,144 +1400,224 @@
       "close the jaws (hook-only carry)",
       0.4,
       0.0
+     ],
+     [
+      "reach over the handles",
+      3.31,
+      0.0
+     ],
+     [
+      "hands down inside the end walls",
+      1.68,
+      0.0
+     ],
+     [
+      "hooks out under the bars",
+      0.4,
+      0.0
+     ],
+     [
+      "seat the hooks",
+      0.4,
+      0.0
+     ],
+     [
+      "capture check 0.25 (+3 mm)",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 0.25: hook loads",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 0.50 (+6 mm)",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 0.50: hook loads",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 1.00 (+10 mm)",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 1.00: hook loads",
+      0.4,
+      9.07
+     ],
+     [
+      "lift clear of the base",
+      1.82,
+      9.07
+     ],
+     [
+      "pull in to carry (walk into the load box)",
+      2.79,
+      9.07
+     ],
+     [
+      "carry to the bed",
+      18.5,
+      9.07
      ]
     ],
     "joints": {
      "pitch_r": {
-      "peak": 2.05,
-      "p90": 2.05,
-      "peak_use": 0.03,
-      "rated_use": 0.1,
-      "rms": 2.04,
-      "rms_use": 0.1,
+      "peak": 24.2,
+      "p90": 22.91,
+      "peak_use": 0.39,
+      "rated_use": 1.13,
+      "rms": 18.08,
+      "rms_use": 0.85,
       "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "over_rated_s": 4.98,
+      "winding_C": 37.17
      },
      "roll_r": {
-      "peak": 0.82,
-      "p90": 0.81,
-      "peak_use": 0.01,
-      "rated_use": 0.02,
-      "rms": 0.81,
-      "rms_use": 0.02,
+      "peak": 3.0,
+      "p90": 2.83,
+      "peak_use": 0.03,
+      "rated_use": 0.09,
+      "rms": 2.43,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.04
      },
      "yaw_r": {
-      "peak": 0.28,
-      "p90": 0.28,
-      "peak_use": 0.01,
-      "rated_use": 0.03,
-      "rms": 0.28,
-      "rms_use": 0.03,
+      "peak": 1.72,
+      "p90": 1.35,
+      "peak_use": 0.08,
+      "rated_use": 0.18,
+      "rms": 1.16,
+      "rms_use": 0.12,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.04
      },
      "elbow_r": {
-      "peak": 2.03,
-      "p90": 2.03,
-      "peak_use": 0.03,
-      "rated_use": 0.09,
-      "rms": 2.02,
-      "rms_use": 0.09,
+      "peak": 15.03,
+      "p90": 14.36,
+      "peak_use": 0.24,
+      "rated_use": 0.7,
+      "rms": 12.04,
+      "rms_use": 0.56,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.96
      },
      "wpitch_r": {
-      "peak": 0.44,
-      "p90": 0.43,
-      "peak_use": 0.06,
-      "rated_use": 0.15,
-      "rms": 0.41,
-      "rms_use": 0.14,
+      "peak": 0.93,
+      "p90": 0.34,
+      "peak_use": 0.13,
+      "rated_use": 0.31,
+      "rms": 0.19,
+      "rms_use": 0.06,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.01
+      "winding_C": 35.03
      },
      "pitch_l": {
-      "peak": 2.05,
-      "p90": 2.05,
-      "peak_use": 0.03,
-      "rated_use": 0.1,
-      "rms": 2.04,
-      "rms_use": 0.1,
+      "peak": 24.2,
+      "p90": 22.91,
+      "peak_use": 0.39,
+      "rated_use": 1.13,
+      "rms": 18.07,
+      "rms_use": 0.85,
       "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "over_rated_s": 5.0,
+      "winding_C": 37.17
      },
      "roll_l": {
-      "peak": 0.81,
-      "p90": 0.81,
-      "peak_use": 0.01,
-      "rated_use": 0.02,
-      "rms": 0.8,
-      "rms_use": 0.02,
+      "peak": 2.71,
+      "p90": 2.66,
+      "peak_use": 0.03,
+      "rated_use": 0.08,
+      "rms": 2.28,
+      "rms_use": 0.06,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.03
      },
      "yaw_l": {
-      "peak": 0.28,
-      "p90": 0.28,
-      "peak_use": 0.01,
-      "rated_use": 0.03,
-      "rms": 0.28,
-      "rms_use": 0.03,
+      "peak": 1.72,
+      "p90": 1.34,
+      "peak_use": 0.08,
+      "rated_use": 0.18,
+      "rms": 1.16,
+      "rms_use": 0.12,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.04
      },
      "elbow_l": {
-      "peak": 2.03,
-      "p90": 2.03,
-      "peak_use": 0.03,
-      "rated_use": 0.09,
-      "rms": 2.02,
-      "rms_use": 0.09,
+      "peak": 15.0,
+      "p90": 14.35,
+      "peak_use": 0.24,
+      "rated_use": 0.7,
+      "rms": 12.04,
+      "rms_use": 0.56,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.96
      },
      "wpitch_l": {
-      "peak": 0.44,
-      "p90": 0.43,
-      "peak_use": 0.06,
-      "rated_use": 0.15,
-      "rms": 0.41,
-      "rms_use": 0.14,
+      "peak": 0.88,
+      "p90": 0.34,
+      "peak_use": 0.13,
+      "rated_use": 0.29,
+      "rms": 0.19,
+      "rms_use": 0.06,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.01
+      "winding_C": 35.03
      },
      "wroll_r": {
-      "peak": 0.01,
-      "p90": 0.01,
-      "peak_use": 0.0,
-      "rated_use": 0.01,
-      "rms": 0.01,
-      "rms_use": 0.01,
+      "peak": 0.17,
+      "p90": 0.13,
+      "peak_use": 0.06,
+      "rated_use": 0.17,
+      "rms": 0.07,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.03
      },
      "wroll_l": {
-      "peak": 0.01,
-      "p90": 0.01,
-      "peak_use": 0.0,
-      "rated_use": 0.01,
-      "rms": 0.0,
-      "rms_use": 0.0,
+      "peak": 0.18,
+      "p90": 0.15,
+      "peak_use": 0.06,
+      "rated_use": 0.19,
+      "rms": 0.07,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.04
      }
     },
-    "extra": {},
-    "events": []
+    "extra": {
+     "recaptures": 0
+    },
+    "events": [
+     [
+      8.14,
+      "capture 0.25: hook loads r 12 N, l 12 N (need \u2265 6)"
+     ],
+     [
+      8.94,
+      "capture 0.50: hook loads r 24 N, l 25 N (need \u2265 11)"
+     ],
+     [
+      9.74,
+      "capture 1.00: hook loads r 44 N, l 44 N (need \u2265 22)"
+     ]
+    ]
    },
    "png": "rnd/out/tasks_sim/basket__c_elbows.png"
   },
@@ -1767,34 +1913,50 @@
    "nominal": {
     "ok": false,
     "fail": [
-     "furniture clearance",
-     "base path 'over the bed': robot\u00d7bed -18 mm"
+     "arm\u2013load collision",
+     "'raise over the bed height' at 83 % of the line: collision: held object upper_r\u00d7held -0 mm; held object upper_r\u00d7held 0 mm; held object upper_l\u00d7held -0 mm"
     ],
-    "check": "basket ended at [1.937, -0.001, -0.0] (tilt 0\u00b0)",
-    "cycle": 31.9,
-    "worst_joint": "wpitch_l",
-    "worst_peak_use": 0.41,
-    "worst_rated_use": 0.95,
+    "check": "basket ended at [1.927, -0.002, 0.456] (tilt 1\u00b0)",
+    "cycle": 31.0,
+    "worst_joint": "pitch_r",
+    "worst_peak_use": 0.39,
+    "worst_rated_use": 1.15,
     "over_rated_s": {
-     "pitch_r": 24.7,
-     "elbow_r": 24.7,
-     "wpitch_r": 24.7,
-     "pitch_l": 24.7,
-     "elbow_l": 23.5,
-     "wpitch_l": 23.8
+     "pitch_r": 5.2,
+     "pitch_l": 5.2
     },
-    "hottest_winding_C": 35.3,
-    "lift_use": 0.73,
-    "track_max_deg": 28.6,
+    "hottest_winding_C": 37.1,
+    "lift_use": 0.35,
+    "track_max_deg": 1.9,
     "track_at": [
-     "pitch_r",
-     "capture check (hook load)"
+     "wroll_r",
+     "reach over the handles"
     ],
-    "out_pws_s": 32.0,
-    "base_fast_s": 7.6,
-    "carry_heavy_s": 16.2,
-    "zmp_dia_mm": -38434.0,
-    "zmp_oct_mm": -49161.0,
+    "out_pws_s": 31.1,
+    "base_fast_s": 7.5,
+    "carry_heavy_s": 16.7,
+    "people_iv": {
+     "out_pws": [
+      [
+       0.0,
+       31.04
+      ]
+     ],
+     "base_fast": [
+      [
+       18.26,
+       25.74
+      ]
+     ],
+     "heavy": [
+      [
+       7.34,
+       31.04
+      ]
+     ]
+    },
+    "zmp_dia_mm": 11.0,
+    "zmp_oct_mm": 17.0,
     "fcontacts": [],
     "ocontacts": [],
     "ws_walkin": 3,
@@ -1816,12 +1978,12 @@
      ],
      [
       "reach over the handles",
-      3.18,
+      3.31,
       0.0
      ],
      [
       "hands down inside the end walls",
-      1.66,
+      1.68,
       0.0
      ],
      [
@@ -1846,149 +2008,144 @@
      ],
      [
       "pull in to carry (walk into the load box)",
-      2.65,
+      2.88,
       9.07
      ],
      [
       "carry to the bed",
       18.5,
       9.07
-     ],
-     [
-      "raise over the bed height",
-      1.21,
-      9.07
      ]
     ],
     "joints": {
      "pitch_r": {
-      "peak": 23.43,
-      "p90": 3.91,
-      "peak_use": 0.37,
-      "rated_use": 1.1,
-      "rms": 3.61,
-      "rms_use": 0.17,
+      "peak": 24.5,
+      "p90": 22.78,
+      "peak_use": 0.39,
+      "rated_use": 1.15,
+      "rms": 18.28,
+      "rms_use": 0.86,
       "sat": 0.0,
-      "over_rated_s": 24.74,
-      "winding_C": 35.08
+      "over_rated_s": 5.18,
+      "winding_C": 37.1
      },
      "roll_r": {
-      "peak": 0.91,
-      "p90": 0.52,
-      "peak_use": 0.01,
-      "rated_use": 0.03,
-      "rms": 0.31,
-      "rms_use": 0.01,
+      "peak": 3.19,
+      "p90": 2.92,
+      "peak_use": 0.03,
+      "rated_use": 0.09,
+      "rms": 2.53,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.04
      },
      "yaw_r": {
-      "peak": 0.7,
-      "p90": 0.16,
-      "peak_use": 0.03,
-      "rated_use": 0.07,
-      "rms": 0.15,
-      "rms_use": 0.02,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.0
-     },
-     "elbow_r": {
-      "peak": 16.76,
-      "p90": 2.28,
-      "peak_use": 0.27,
-      "rated_use": 0.78,
-      "rms": 2.13,
-      "rms_use": 0.1,
-      "sat": 0.0,
-      "over_rated_s": 24.72,
-      "winding_C": 35.03
-     },
-     "wpitch_r": {
-      "peak": 2.44,
-      "p90": 0.4,
-      "peak_use": 0.35,
-      "rated_use": 0.81,
-      "rms": 0.36,
+      "peak": 1.79,
+      "p90": 1.4,
+      "peak_use": 0.09,
+      "rated_use": 0.19,
+      "rms": 1.18,
       "rms_use": 0.12,
       "sat": 0.0,
-      "over_rated_s": 24.72,
-      "winding_C": 35.11
+      "over_rated_s": 0.0,
+      "winding_C": 35.04
+     },
+     "elbow_r": {
+      "peak": 14.87,
+      "p90": 14.33,
+      "peak_use": 0.24,
+      "rated_use": 0.7,
+      "rms": 12.47,
+      "rms_use": 0.58,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.98
+     },
+     "wpitch_r": {
+      "peak": 0.74,
+      "p90": 0.31,
+      "peak_use": 0.11,
+      "rated_use": 0.25,
+      "rms": 0.18,
+      "rms_use": 0.06,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.03
      },
      "pitch_l": {
-      "peak": 23.72,
-      "p90": 3.89,
-      "peak_use": 0.38,
-      "rated_use": 1.11,
-      "rms": 5.79,
-      "rms_use": 0.27,
+      "peak": 24.48,
+      "p90": 22.75,
+      "peak_use": 0.39,
+      "rated_use": 1.15,
+      "rms": 18.27,
+      "rms_use": 0.85,
       "sat": 0.0,
-      "over_rated_s": 24.74,
-      "winding_C": 35.22
+      "over_rated_s": 5.2,
+      "winding_C": 37.1
      },
      "roll_l": {
-      "peak": 1.36,
-      "p90": 0.58,
-      "peak_use": 0.01,
-      "rated_use": 0.04,
-      "rms": 0.35,
-      "rms_use": 0.01,
+      "peak": 2.91,
+      "p90": 2.75,
+      "peak_use": 0.03,
+      "rated_use": 0.08,
+      "rms": 2.37,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.03
      },
      "yaw_l": {
-      "peak": 1.0,
-      "p90": 0.27,
-      "peak_use": 0.05,
-      "rated_use": 0.1,
-      "rms": 0.17,
-      "rms_use": 0.02,
+      "peak": 1.77,
+      "p90": 1.39,
+      "peak_use": 0.08,
+      "rated_use": 0.19,
+      "rms": 1.17,
+      "rms_use": 0.12,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.04
      },
      "elbow_l": {
-      "peak": 18.06,
-      "p90": 2.34,
-      "peak_use": 0.29,
-      "rated_use": 0.84,
-      "rms": 3.94,
-      "rms_use": 0.18,
-      "sat": 0.0,
-      "over_rated_s": 23.48,
-      "winding_C": 35.1
-     },
-     "wpitch_l": {
-      "peak": 2.85,
-      "p90": 0.41,
-      "peak_use": 0.41,
-      "rated_use": 0.95,
-      "rms": 0.6,
-      "rms_use": 0.2,
-      "sat": 0.0,
-      "over_rated_s": 23.76,
-      "winding_C": 35.31
-     },
-     "wroll_r": {
-      "peak": 0.15,
-      "p90": 0.05,
-      "peak_use": 0.05,
-      "rated_use": 0.16,
-      "rms": 0.03,
-      "rms_use": 0.03,
+      "peak": 14.88,
+      "p90": 14.34,
+      "peak_use": 0.24,
+      "rated_use": 0.7,
+      "rms": 12.48,
+      "rms_use": 0.58,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.01
+      "winding_C": 35.98
      },
-     "wroll_l": {
-      "peak": 0.77,
-      "p90": 0.06,
-      "peak_use": 0.26,
-      "rated_use": 0.78,
+     "wpitch_l": {
+      "peak": 0.79,
+      "p90": 0.31,
+      "peak_use": 0.11,
+      "rated_use": 0.26,
+      "rms": 0.18,
+      "rms_use": 0.06,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.03
+     },
+     "wroll_r": {
+      "peak": 0.24,
+      "p90": 0.13,
+      "peak_use": 0.08,
+      "rated_use": 0.25,
       "rms": 0.07,
       "rms_use": 0.07,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.03
+     },
+     "wroll_l": {
+      "peak": 0.21,
+      "p90": 0.16,
+      "peak_use": 0.07,
+      "rated_use": 0.21,
+      "rms": 0.07,
+      "rms_use": 0.08,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.04
@@ -2013,27 +2170,50 @@
    "nominal": {
     "ok": false,
     "fail": [
-     "grasp",
-     "ramped capture check: a hook does not carry its share after one re-seat"
+     "arm\u2013load collision",
+     "'raise over the bed height' at 83 % of the line: collision: held object upper_r\u00d7held 2 mm; held object upper_r\u00d7held 2 mm; held object upper_l\u00d7held 2 mm"
     ],
-    "check": "basket ended at [0.5, 0.0, -0.0] (tilt 0\u00b0)",
-    "cycle": 12.1,
-    "worst_joint": "pitch_l",
-    "worst_peak_use": 0.14,
-    "worst_rated_use": 0.42,
-    "over_rated_s": {},
-    "hottest_winding_C": 35.1,
-    "lift_use": 0.24,
-    "track_max_deg": 6.3,
+    "check": "basket ended at [1.927, -0.002, 0.455] (tilt 1\u00b0)",
+    "cycle": 32.8,
+    "worst_joint": "pitch_r",
+    "worst_peak_use": 0.39,
+    "worst_rated_use": 1.13,
+    "over_rated_s": {
+     "pitch_r": 5.4,
+     "pitch_l": 5.4
+    },
+    "hottest_winding_C": 37.2,
+    "lift_use": 0.35,
+    "track_max_deg": 1.9,
     "track_at": [
-     "pitch_r",
-     "capture check 0.25 (+3 mm)"
+     "wroll_r",
+     "reach over the handles"
     ],
-    "out_pws_s": 12.1,
-    "base_fast_s": 0.0,
-    "carry_heavy_s": 0.3,
-    "zmp_dia_mm": 76.0,
-    "zmp_oct_mm": 121.0,
+    "out_pws_s": 32.9,
+    "base_fast_s": 7.5,
+    "carry_heavy_s": 16.9,
+    "people_iv": {
+     "out_pws": [
+      [
+       0.0,
+       32.85
+      ]
+     ],
+     "base_fast": [
+      [
+       20.07,
+       27.55
+      ]
+     ],
+     "heavy": [
+      [
+       7.34,
+       32.85
+      ]
+     ]
+    },
+    "zmp_dia_mm": 46.0,
+    "zmp_oct_mm": 60.0,
     "fcontacts": [],
     "ocontacts": [],
     "ws_walkin": 8,
@@ -2055,12 +2235,12 @@
      ],
      [
       "reach over the handles",
-      3.18,
+      3.31,
       0.0
      ],
      [
       "hands down inside the end walls",
-      1.66,
+      1.68,
       0.0
      ],
      [
@@ -2084,199 +2264,190 @@
       9.07
      ],
      [
-      "capture failed: lower and unload",
+      "capture check 0.50 (+6 mm)",
       0.4,
       9.07
      ],
      [
-      "the floor takes the weight",
+      "capture check 0.50: hook loads",
       0.4,
       9.07
      ],
      [
-      "hooks down to re-seat",
+      "capture check 1.00 (+10 mm)",
       0.4,
       9.07
      ],
      [
-      "hooks in to re-seat",
+      "capture check 1.00: hook loads",
       0.4,
       9.07
      ],
      [
-      "hooks out (re-seat)",
-      0.47,
+      "lift clear of the base",
+      1.82,
       9.07
      ],
      [
-      "seat the hooks (re-seat)",
-      0.4,
+      "pull in to carry (walk into the load box)",
+      2.79,
       9.07
      ],
      [
-      "capture check 0.25 (+3 mm)",
-      0.4,
-      9.07
-     ],
-     [
-      "capture check 0.25: hook loads",
-      0.4,
-      9.07
-     ],
-     [
-      "capture failed: lower and unload",
-      0.4,
-      9.07
-     ],
-     [
-      "the floor takes the weight",
-      0.4,
+      "carry to the bed",
+      18.5,
       9.07
      ]
     ],
     "joints": {
      "pitch_r": {
-      "peak": 8.76,
-      "p90": 4.02,
-      "peak_use": 0.14,
-      "rated_use": 0.41,
-      "rms": 3.18,
-      "rms_use": 0.15,
+      "peak": 24.2,
+      "p90": 22.91,
+      "peak_use": 0.39,
+      "rated_use": 1.13,
+      "rms": 18.08,
+      "rms_use": 0.85,
       "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.03
+      "over_rated_s": 5.4,
+      "winding_C": 37.17
      },
      "roll_r": {
-      "peak": 1.08,
-      "p90": 0.8,
-      "peak_use": 0.01,
-      "rated_use": 0.03,
-      "rms": 0.51,
-      "rms_use": 0.01,
+      "peak": 3.0,
+      "p90": 2.93,
+      "peak_use": 0.03,
+      "rated_use": 0.09,
+      "rms": 2.5,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.04
      },
      "yaw_r": {
-      "peak": 0.77,
-      "p90": 0.39,
-      "peak_use": 0.04,
-      "rated_use": 0.08,
-      "rms": 0.24,
-      "rms_use": 0.03,
+      "peak": 1.73,
+      "p90": 1.34,
+      "peak_use": 0.08,
+      "rated_use": 0.18,
+      "rms": 1.14,
+      "rms_use": 0.12,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.04
      },
      "elbow_r": {
-      "peak": 6.17,
-      "p90": 2.52,
-      "peak_use": 0.1,
-      "rated_use": 0.29,
-      "rms": 2.17,
-      "rms_use": 0.1,
+      "peak": 15.03,
+      "p90": 14.38,
+      "peak_use": 0.24,
+      "rated_use": 0.7,
+      "rms": 12.34,
+      "rms_use": 0.58,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.01
+      "winding_C": 36.01
      },
      "wpitch_r": {
-      "peak": 0.82,
-      "p90": 0.42,
-      "peak_use": 0.12,
-      "rated_use": 0.27,
-      "rms": 0.29,
-      "rms_use": 0.1,
+      "peak": 0.58,
+      "p90": 0.34,
+      "peak_use": 0.08,
+      "rated_use": 0.19,
+      "rms": 0.18,
+      "rms_use": 0.06,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.03
      },
      "pitch_l": {
-      "peak": 9.07,
-      "p90": 8.82,
-      "peak_use": 0.14,
-      "rated_use": 0.42,
-      "rms": 5.01,
-      "rms_use": 0.23,
+      "peak": 24.2,
+      "p90": 22.91,
+      "peak_use": 0.39,
+      "rated_use": 1.13,
+      "rms": 18.08,
+      "rms_use": 0.85,
       "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.06
+      "over_rated_s": 5.42,
+      "winding_C": 37.17
      },
      "roll_l": {
-      "peak": 0.81,
-      "p90": 0.8,
-      "peak_use": 0.01,
-      "rated_use": 0.02,
-      "rms": 0.46,
-      "rms_use": 0.01,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.0
-     },
-     "yaw_l": {
-      "peak": 0.6,
-      "p90": 0.28,
+      "peak": 2.76,
+      "p90": 2.75,
       "peak_use": 0.03,
-      "rated_use": 0.06,
-      "rms": 0.2,
-      "rms_use": 0.02,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.0
-     },
-     "elbow_l": {
-      "peak": 6.67,
-      "p90": 6.42,
-      "peak_use": 0.11,
-      "rated_use": 0.31,
-      "rms": 3.5,
-      "rms_use": 0.16,
+      "rated_use": 0.08,
+      "rms": 2.34,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.03
      },
-     "wpitch_l": {
-      "peak": 0.9,
-      "p90": 0.71,
-      "peak_use": 0.13,
-      "rated_use": 0.3,
-      "rms": 0.38,
-      "rms_use": 0.13,
+     "yaw_l": {
+      "peak": 1.72,
+      "p90": 1.34,
+      "peak_use": 0.08,
+      "rated_use": 0.18,
+      "rms": 1.14,
+      "rms_use": 0.12,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.05
+      "winding_C": 35.04
+     },
+     "elbow_l": {
+      "peak": 15.0,
+      "p90": 14.38,
+      "peak_use": 0.24,
+      "rated_use": 0.7,
+      "rms": 12.33,
+      "rms_use": 0.58,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 36.01
+     },
+     "wpitch_l": {
+      "peak": 0.54,
+      "p90": 0.34,
+      "peak_use": 0.08,
+      "rated_use": 0.18,
+      "rms": 0.18,
+      "rms_use": 0.06,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.03
      },
      "wroll_r": {
-      "peak": 0.35,
-      "p90": 0.11,
-      "peak_use": 0.12,
-      "rated_use": 0.36,
-      "rms": 0.08,
-      "rms_use": 0.08,
+      "peak": 0.17,
+      "p90": 0.13,
+      "peak_use": 0.06,
+      "rated_use": 0.17,
+      "rms": 0.07,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.02
+      "winding_C": 35.04
      },
      "wroll_l": {
-      "peak": 0.11,
-      "p90": 0.06,
-      "peak_use": 0.04,
-      "rated_use": 0.12,
-      "rms": 0.04,
-      "rms_use": 0.04,
+      "peak": 0.18,
+      "p90": 0.16,
+      "peak_use": 0.06,
+      "rated_use": 0.19,
+      "rms": 0.07,
+      "rms_use": 0.07,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.0
+      "winding_C": 35.04
      }
     },
-    "extra": {},
+    "extra": {
+     "recaptures": 0
+    },
     "events": [
      [
-      7.99,
-      "capture 0.25: hook loads r -0 N, l 13 N (need \u2265 6)"
+      8.14,
+      "capture 0.25: hook loads r 12 N, l 12 N (need \u2265 6)"
      ],
      [
-      11.26,
-      "capture 0.25: hook loads r -0 N, l 12 N (need \u2265 6)"
+      8.94,
+      "capture 0.50: hook loads r 24 N, l 25 N (need \u2265 11)"
+     ],
+     [
+      9.74,
+      "capture 1.00: hook loads r 44 N, l 44 N (need \u2265 22)"
      ]
     ]
    },
@@ -4133,6 +4304,884 @@
     ]
    },
    "png": "rnd/out/tasks_sim/vacuum__under.png"
+  },
+  "basket/c_tilt_in": {
+   "label": "(c) wrists pitched 10\u00b0 (fingertips toward the basket centre, forearms out over the rim) + (a), D20",
+   "cfg": {
+    "motors": "d20",
+    "attrs": {
+     "TILT_OUT": 10.0,
+     "SETDOWN_MODE": "basket_setdown",
+     "REACH_X": 0.5,
+     "CAPTURE": true
+    }
+   },
+   "nominal": {
+    "ok": false,
+    "fail": [
+     "arm\u2013load collision",
+     "'raise over the bed height' at 17 % of the line: collision: held object upper_r\u00d7held 5 mm; held object upper_r\u00d7held 5 mm; held object upper_l\u00d7held 5 mm"
+    ],
+    "check": "basket ended at [1.928, -0.002, 0.455] (tilt 1\u00b0)",
+    "cycle": 33.0,
+    "worst_joint": "pitch_r",
+    "worst_peak_use": 0.39,
+    "worst_rated_use": 1.14,
+    "over_rated_s": {
+     "pitch_r": 5.4,
+     "pitch_l": 5.4
+    },
+    "hottest_winding_C": 37.2,
+    "lift_use": 0.35,
+    "track_max_deg": 1.9,
+    "track_at": [
+     "wroll_r",
+     "reach over the handles"
+    ],
+    "out_pws_s": 33.1,
+    "base_fast_s": 7.5,
+    "carry_heavy_s": 16.8,
+    "people_iv": {
+     "out_pws": [
+      [
+       0.0,
+       33.01
+      ]
+     ],
+     "base_fast": [
+      [
+       20.23,
+       27.71
+      ]
+     ],
+     "heavy": [
+      [
+       7.54,
+       33.01
+      ]
+     ]
+    },
+    "zmp_dia_mm": 46.0,
+    "zmp_oct_mm": 60.0,
+    "fcontacts": [],
+    "ocontacts": [],
+    "ws_walkin": 8,
+    "segs": [
+     [
+      "close the jaws (hook-only carry) (fast to +25 mm)",
+      0.57,
+      0.0
+     ],
+     [
+      "close the jaws (hook-only carry) (\u2264 50 mm/s, \u2264 15 N)",
+      0.58,
+      0.0
+     ],
+     [
+      "close the jaws (hook-only carry)",
+      0.4,
+      0.0
+     ],
+     [
+      "reach over the handles",
+      3.52,
+      0.0
+     ],
+     [
+      "hands down inside the end walls",
+      1.67,
+      0.0
+     ],
+     [
+      "hooks out under the bars",
+      0.4,
+      0.0
+     ],
+     [
+      "seat the hooks",
+      0.4,
+      0.0
+     ],
+     [
+      "capture check 0.25 (+3 mm)",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 0.25: hook loads",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 0.50 (+6 mm)",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 0.50: hook loads",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 1.00 (+10 mm)",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 1.00: hook loads",
+      0.4,
+      9.07
+     ],
+     [
+      "lift clear of the base",
+      1.82,
+      9.07
+     ],
+     [
+      "pull in to carry (walk into the load box)",
+      2.76,
+      9.07
+     ],
+     [
+      "carry to the bed",
+      18.5,
+      9.07
+     ]
+    ],
+    "joints": {
+     "pitch_r": {
+      "peak": 24.38,
+      "p90": 22.96,
+      "peak_use": 0.39,
+      "rated_use": 1.14,
+      "rms": 18.16,
+      "rms_use": 0.85,
+      "sat": 0.0,
+      "over_rated_s": 5.42,
+      "winding_C": 37.2
+     },
+     "roll_r": {
+      "peak": 2.76,
+      "p90": 2.64,
+      "peak_use": 0.03,
+      "rated_use": 0.08,
+      "rms": 2.25,
+      "rms_use": 0.06,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.03
+     },
+     "yaw_r": {
+      "peak": 1.0,
+      "p90": 0.41,
+      "peak_use": 0.05,
+      "rated_use": 0.11,
+      "rms": 0.36,
+      "rms_use": 0.04,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_r": {
+      "peak": 14.09,
+      "p90": 13.51,
+      "peak_use": 0.22,
+      "rated_use": 0.66,
+      "rms": 11.56,
+      "rms_use": 0.54,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.89
+     },
+     "wpitch_r": {
+      "peak": 0.89,
+      "p90": 0.76,
+      "peak_use": 0.13,
+      "rated_use": 0.3,
+      "rms": 0.64,
+      "rms_use": 0.21,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.36
+     },
+     "pitch_l": {
+      "peak": 24.36,
+      "p90": 22.95,
+      "peak_use": 0.39,
+      "rated_use": 1.14,
+      "rms": 18.15,
+      "rms_use": 0.85,
+      "sat": 0.0,
+      "over_rated_s": 5.42,
+      "winding_C": 37.2
+     },
+     "roll_l": {
+      "peak": 2.46,
+      "p90": 2.46,
+      "peak_use": 0.02,
+      "rated_use": 0.07,
+      "rms": 2.09,
+      "rms_use": 0.06,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.03
+     },
+     "yaw_l": {
+      "peak": 0.94,
+      "p90": 0.43,
+      "peak_use": 0.04,
+      "rated_use": 0.1,
+      "rms": 0.37,
+      "rms_use": 0.04,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_l": {
+      "peak": 14.11,
+      "p90": 13.53,
+      "peak_use": 0.22,
+      "rated_use": 0.66,
+      "rms": 11.57,
+      "rms_use": 0.54,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.89
+     },
+     "wpitch_l": {
+      "peak": 0.9,
+      "p90": 0.75,
+      "peak_use": 0.13,
+      "rated_use": 0.3,
+      "rms": 0.63,
+      "rms_use": 0.21,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.35
+     },
+     "wroll_r": {
+      "peak": 0.2,
+      "p90": 0.1,
+      "peak_use": 0.07,
+      "rated_use": 0.2,
+      "rms": 0.06,
+      "rms_use": 0.06,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.03
+     },
+     "wroll_l": {
+      "peak": 0.21,
+      "p90": 0.12,
+      "peak_use": 0.07,
+      "rated_use": 0.22,
+      "rms": 0.07,
+      "rms_use": 0.07,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.04
+     }
+    },
+    "extra": {
+     "recaptures": 0
+    },
+    "events": [
+     [
+      8.34,
+      "capture 0.25: hook loads r 12 N, l 12 N (need \u2265 6)"
+     ],
+     [
+      9.14,
+      "capture 0.50: hook loads r 24 N, l 24 N (need \u2265 11)"
+     ],
+     [
+      9.94,
+      "capture 1.00: hook loads r 44 N, l 44 N (need \u2265 22)"
+     ]
+    ]
+   },
+   "png": "rnd/out/tasks_sim/basket__c_tilt_in.png"
+  },
+  "basket/c_tilt_out": {
+   "label": "(c) wrists pitched 10\u00b0 the other way (fingertips toward the end walls) + (a), D20",
+   "cfg": {
+    "motors": "d20",
+    "attrs": {
+     "TILT_OUT": -10.0,
+     "SETDOWN_MODE": "basket_setdown",
+     "REACH_X": 0.5,
+     "CAPTURE": true
+    }
+   },
+   "nominal": {
+    "ok": false,
+    "fail": [
+     "grasp",
+     "ramped capture check: a hook does not carry its share after one re-seat"
+    ],
+    "check": "basket ended at [0.5, 0.0, -0.0] (tilt 0\u00b0)",
+    "cycle": 12.0,
+    "worst_joint": "wpitch_l",
+    "worst_peak_use": 0.22,
+    "worst_rated_use": 0.52,
+    "over_rated_s": {},
+    "hottest_winding_C": 35.1,
+    "lift_use": 0.25,
+    "track_max_deg": 6.5,
+    "track_at": [
+     "pitch_r",
+     "capture check 0.25 (+3 mm)"
+    ],
+    "out_pws_s": 12.0,
+    "base_fast_s": 0.0,
+    "carry_heavy_s": 1.0,
+    "people_iv": {
+     "out_pws": [
+      [
+       0.0,
+       11.98
+      ]
+     ],
+     "base_fast": [],
+     "heavy": [
+      [
+       7.08,
+       11.98
+      ]
+     ]
+    },
+    "zmp_dia_mm": 108.0,
+    "zmp_oct_mm": 141.0,
+    "fcontacts": [],
+    "ocontacts": [],
+    "ws_walkin": 8,
+    "segs": [
+     [
+      "close the jaws (hook-only carry) (fast to +25 mm)",
+      0.57,
+      0.0
+     ],
+     [
+      "close the jaws (hook-only carry) (\u2264 50 mm/s, \u2264 15 N)",
+      0.58,
+      0.0
+     ],
+     [
+      "close the jaws (hook-only carry)",
+      0.4,
+      0.0
+     ],
+     [
+      "reach over the handles",
+      3.05,
+      0.0
+     ],
+     [
+      "hands down inside the end walls",
+      1.68,
+      0.0
+     ],
+     [
+      "hooks out under the bars",
+      0.4,
+      0.0
+     ],
+     [
+      "seat the hooks",
+      0.4,
+      0.0
+     ],
+     [
+      "capture check 0.25 (+3 mm)",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 0.25: hook loads",
+      0.4,
+      9.07
+     ],
+     [
+      "capture failed: lower and unload",
+      0.4,
+      9.07
+     ],
+     [
+      "the floor takes the weight",
+      0.4,
+      9.07
+     ],
+     [
+      "hooks down to re-seat",
+      0.4,
+      9.07
+     ],
+     [
+      "hooks in to re-seat",
+      0.4,
+      9.07
+     ],
+     [
+      "hooks out (re-seat)",
+      0.52,
+      9.07
+     ],
+     [
+      "seat the hooks (re-seat)",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 0.25 (+3 mm)",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 0.25: hook loads",
+      0.4,
+      9.07
+     ],
+     [
+      "capture failed: lower and unload",
+      0.4,
+      9.07
+     ],
+     [
+      "the floor takes the weight",
+      0.4,
+      9.07
+     ]
+    ],
+    "joints": {
+     "pitch_r": {
+      "peak": 9.18,
+      "p90": 4.36,
+      "peak_use": 0.15,
+      "rated_use": 0.43,
+      "rms": 3.35,
+      "rms_use": 0.16,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.03
+     },
+     "roll_r": {
+      "peak": 2.07,
+      "p90": 1.42,
+      "peak_use": 0.02,
+      "rated_use": 0.06,
+      "rms": 1.03,
+      "rms_use": 0.03,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_r": {
+      "peak": 0.68,
+      "p90": 0.35,
+      "peak_use": 0.03,
+      "rated_use": 0.07,
+      "rms": 0.28,
+      "rms_use": 0.03,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_r": {
+      "peak": 5.82,
+      "p90": 2.49,
+      "peak_use": 0.09,
+      "rated_use": 0.27,
+      "rms": 2.06,
+      "rms_use": 0.1,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     },
+     "wpitch_r": {
+      "peak": 1.31,
+      "p90": 0.95,
+      "peak_use": 0.19,
+      "rated_use": 0.44,
+      "rms": 0.42,
+      "rms_use": 0.14,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.06
+     },
+     "pitch_l": {
+      "peak": 9.24,
+      "p90": 4.36,
+      "peak_use": 0.15,
+      "rated_use": 0.43,
+      "rms": 3.35,
+      "rms_use": 0.16,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.03
+     },
+     "roll_l": {
+      "peak": 2.1,
+      "p90": 1.39,
+      "peak_use": 0.02,
+      "rated_use": 0.06,
+      "rms": 1.08,
+      "rms_use": 0.03,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_l": {
+      "peak": 0.56,
+      "p90": 0.33,
+      "peak_use": 0.03,
+      "rated_use": 0.06,
+      "rms": 0.26,
+      "rms_use": 0.03,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_l": {
+      "peak": 5.89,
+      "p90": 2.5,
+      "peak_use": 0.09,
+      "rated_use": 0.28,
+      "rms": 2.06,
+      "rms_use": 0.1,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     },
+     "wpitch_l": {
+      "peak": 1.56,
+      "p90": 0.93,
+      "peak_use": 0.22,
+      "rated_use": 0.52,
+      "rms": 0.45,
+      "rms_use": 0.15,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.07
+     },
+     "wroll_r": {
+      "peak": 0.57,
+      "p90": 0.06,
+      "peak_use": 0.19,
+      "rated_use": 0.58,
+      "rms": 0.11,
+      "rms_use": 0.11,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.04
+     },
+     "wroll_l": {
+      "peak": 0.49,
+      "p90": 0.07,
+      "peak_use": 0.17,
+      "rated_use": 0.5,
+      "rms": 0.1,
+      "rms_use": 0.1,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.03
+     }
+    },
+    "extra": {},
+    "events": [
+     [
+      7.88,
+      "capture 0.25: hook loads r -0 N, l -0 N (need \u2265 6)"
+     ],
+     [
+      11.2,
+      "capture 0.25: hook loads r -0 N, l -0 N (need \u2265 6)"
+     ]
+    ]
+   },
+   "png": "rnd/out/tasks_sim/basket__c_tilt_out.png"
+  },
+  "basket/c_bar20": {
+   "label": "(c) W25a's 20\u00b0 tilt along the bar (wrist flexion saved) + (a), D20",
+   "cfg": {
+    "motors": "d20",
+    "attrs": {
+     "tilt": 20.0,
+     "SETDOWN_MODE": "basket_setdown",
+     "REACH_X": 0.5,
+     "CAPTURE": true
+    }
+   },
+   "nominal": {
+    "ok": false,
+    "fail": [
+     "reach / joint limits",
+     "'pull in to carry (walk into the load box)' at 100 % of the line: no IK solution within tolerance (closest 0 mm / 0\u00b0, 7 mm / 2\u00b0)"
+    ],
+    "check": "basket ended at [0.508, -0.002, 0.22] (tilt 0\u00b0)",
+    "cycle": 11.8,
+    "worst_joint": "wpitch_l",
+    "worst_peak_use": 0.45,
+    "worst_rated_use": 1.06,
+    "over_rated_s": {
+     "pitch_r": 2.7,
+     "pitch_l": 2.7,
+     "wpitch_l": 0.7
+    },
+    "hottest_winding_C": 35.7,
+    "lift_use": 0.35,
+    "track_max_deg": 1.9,
+    "track_at": [
+     "wroll_r",
+     "reach over the handles"
+    ],
+    "out_pws_s": 11.8,
+    "base_fast_s": 0.0,
+    "carry_heavy_s": 0.0,
+    "people_iv": {
+     "out_pws": [
+      [
+       0.0,
+       11.75
+      ]
+     ],
+     "base_fast": [],
+     "heavy": [
+      [
+       7.49,
+       11.75
+      ]
+     ]
+    },
+    "zmp_dia_mm": 47.0,
+    "zmp_oct_mm": 61.0,
+    "fcontacts": [],
+    "ocontacts": [],
+    "ws_walkin": 7,
+    "segs": [
+     [
+      "close the jaws (hook-only carry) (fast to +25 mm)",
+      0.57,
+      0.0
+     ],
+     [
+      "close the jaws (hook-only carry) (\u2264 50 mm/s, \u2264 15 N)",
+      0.58,
+      0.0
+     ],
+     [
+      "close the jaws (hook-only carry)",
+      0.4,
+      0.0
+     ],
+     [
+      "reach over the handles",
+      3.46,
+      0.0
+     ],
+     [
+      "hands down inside the end walls",
+      1.68,
+      0.0
+     ],
+     [
+      "hooks out under the bars",
+      0.4,
+      0.0
+     ],
+     [
+      "seat the hooks",
+      0.4,
+      0.0
+     ],
+     [
+      "capture check 0.25 (+3 mm)",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 0.25: hook loads",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 0.50 (+6 mm)",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 0.50: hook loads",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 1.00 (+10 mm)",
+      0.4,
+      9.07
+     ],
+     [
+      "capture check 1.00: hook loads",
+      0.4,
+      9.07
+     ],
+     [
+      "lift clear of the base",
+      1.87,
+      9.07
+     ]
+    ],
+    "joints": {
+     "pitch_r": {
+      "peak": 23.93,
+      "p90": 23.42,
+      "peak_use": 0.38,
+      "rated_use": 1.12,
+      "rms": 12.18,
+      "rms_use": 0.57,
+      "sat": 0.0,
+      "over_rated_s": 2.68,
+      "winding_C": 35.36
+     },
+     "roll_r": {
+      "peak": 2.98,
+      "p90": 2.6,
+      "peak_use": 0.03,
+      "rated_use": 0.08,
+      "rms": 1.42,
+      "rms_use": 0.04,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_r": {
+      "peak": 0.72,
+      "p90": 0.55,
+      "peak_use": 0.03,
+      "rated_use": 0.08,
+      "rms": 0.33,
+      "rms_use": 0.04,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_r": {
+      "peak": 17.35,
+      "p90": 16.48,
+      "peak_use": 0.28,
+      "rated_use": 0.81,
+      "rms": 8.61,
+      "rms_use": 0.4,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.18
+     },
+     "wpitch_r": {
+      "peak": 2.5,
+      "p90": 2.43,
+      "peak_use": 0.36,
+      "rated_use": 0.83,
+      "rms": 1.2,
+      "rms_use": 0.4,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.47
+     },
+     "pitch_l": {
+      "peak": 24.71,
+      "p90": 24.08,
+      "peak_use": 0.39,
+      "rated_use": 1.16,
+      "rms": 12.68,
+      "rms_use": 0.59,
+      "sat": 0.0,
+      "over_rated_s": 2.68,
+      "winding_C": 35.39
+     },
+     "roll_l": {
+      "peak": 2.29,
+      "p90": 2.25,
+      "peak_use": 0.02,
+      "rated_use": 0.07,
+      "rms": 1.39,
+      "rms_use": 0.04,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_l": {
+      "peak": 1.82,
+      "p90": 1.77,
+      "peak_use": 0.09,
+      "rated_use": 0.19,
+      "rms": 0.87,
+      "rms_use": 0.09,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     },
+     "elbow_l": {
+      "peak": 12.51,
+      "p90": 12.02,
+      "peak_use": 0.2,
+      "rated_use": 0.59,
+      "rms": 6.38,
+      "rms_use": 0.3,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.1
+     },
+     "wpitch_l": {
+      "peak": 3.17,
+      "p90": 2.84,
+      "peak_use": 0.45,
+      "rated_use": 1.06,
+      "rms": 1.49,
+      "rms_use": 0.5,
+      "sat": 0.0,
+      "over_rated_s": 0.72,
+      "winding_C": 35.72
+     },
+     "wroll_r": {
+      "peak": 0.5,
+      "p90": 0.35,
+      "peak_use": 0.17,
+      "rated_use": 0.51,
+      "rms": 0.16,
+      "rms_use": 0.16,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.08
+     },
+     "wroll_l": {
+      "peak": 0.54,
+      "p90": 0.52,
+      "peak_use": 0.18,
+      "rated_use": 0.55,
+      "rms": 0.25,
+      "rms_use": 0.25,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.18
+     }
+    },
+    "extra": {
+     "recaptures": 0
+    },
+    "events": [
+     [
+      8.29,
+      "capture 0.25: hook loads r 13 N, l 12 N (need \u2265 6)"
+     ],
+     [
+      9.09,
+      "capture 0.50: hook loads r 26 N, l 25 N (need \u2265 11)"
+     ],
+     [
+      9.89,
+      "capture 1.00: hook loads r 44 N, l 44 N (need \u2265 22)"
+     ]
+    ]
+   },
+   "png": "rnd/out/tasks_sim/basket__c_bar20.png"
   }
  }
 }
