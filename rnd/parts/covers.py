@@ -263,6 +263,7 @@ def _yaw_hood():
 WEDGE_SKIRT = dict(wall=1.6, pitch=6.0, x=(-100.0, -31.0), fin_h=8.5, top_w=30.0, clear=1.5, sheet=1.6,
                    E_mpa=26.0)   # TPU 95A flexural modulus ≈ 26 MPa (typical filament datasheets: 20–40; ESTIMATE)
 _SKIRT = []
+SKIRT_FOOT_TRIM = 8.0            # W24a: height over the hood's foot (its bottom-edge round) where the skirt stops at the hood's inboard face
 
 
 def _skirt_fin_x():
@@ -305,6 +306,11 @@ def wedge_skirt():
         for c, size in _skirt_crush_boxes(st, o):                                               # no TPU where it would be crushed
             sk = _cut_main(sk, Pos(*c) * Box(*size))
         sk = _main(sk)
+        # W24a (build guide: the skirt sat ≈ 0.5 mm³ into the yaw can, 1.0–1.6 mm on the hood's way down): under the hood's
+        # rounded foot (bottom edges r 8) the sheet and fins followed the hood inward, a 0.2 mm sliver of TPU at the foot reaching
+        # y0 + 9 (inside the hood's footprint, on the top plate beside the can). Nothing of the skirt belongs inboard of the hood's
+        # inboard face down there: it is trimmed at that face over the fillet's height (roots there go to "trimmed", never crushed).
+        sk = _cut_main(sk, Pos(xc, y0 + 50.0, (z0 - 5.0 + z0 + SKIRT_FOOT_TRIM) / 2) * Box(400.0, 100.0, SKIRT_FOOT_TRIM + 5.0))
         for site in skirt_pin_sites():                                                          # D31 attachment: push-in pins (inside the hood)
             sk = sk + _pin_frame(site) * skirt_pin()
         _SKIRT.append(_main(sk))
@@ -786,7 +792,7 @@ def belt_duct():
     (≤ 200 mm), spigot joints, M3 into the mast's rear face. Returned whole (one solid) for the checks."""
     from . import upper
     xb, yb, tb, wb = _belt_xy()
-    z0, z1 = upper.LIFT_COVER_TOP, upper.Z_TOP - 30 + 4                       # stands on the lift cover's chimney (same footprint)
+    z0, z1 = upper.LIFT_COVER_TOP - upper.LIFT_COVER_FIT["duct_lap"], upper.Z_TOP - 30 + 4   # W24a: its foot runs duct_lap down into the lift cover's chimney (a sleeve 1 mm round it), so the cover comes down over it
     ix, iy = tb + 8, wb + 8
     d = Pos(xb, yb, (z0 + z1) / 2) * (Box(ix + 2 * WALL, iy + 2 * WALL, z1 - z0) - Box(ix, iy, z1 - z0 + 2))
     d -= Pos(xb + ix / 2 + WALL / 2, yb, (z0 + z1) / 2) * Box(WALL + 2, SLOT, z1 - z0 + 2)
@@ -844,10 +850,21 @@ def torso_frame(lift_mm):
     return out
 
 
+# W24a (build guide finding: the mast cap is a closed sleeve round the head bracket and the belt idler; from above its top
+# plate meets the bracket, idler and handle, from below its floor's duct and mast openings catch the idler and the rack, so
+# it could not go on once the idler is fitted). It is now two halves split on the robot's centre plane (y = 0), which
+# crosses both floor openings (mast ± 30, duct −10…6): each half comes in sideways (±Y) at its own height, its floor
+# notches closing round the mast and the duct, its sleeve round the bracket (a box, the same section along y), the idler
+# (whole in the −Y half, entering through the split face) and the handle's feet (on the top plate, y ± 12). Two M3 across
+# the split (bosses Ø9 × 8 a side, MAST_CAP_SPLIT, heat-set inserts in the −Y half: behind and in front of the idler, clear
+# of it and the belt) besides the 2 × M3 into the bracket (not drawn). + 2 × M3 × 16 and 2 inserts (≈ $0.30).
+MAST_CAP_SPLIT = dict(pts=((-150.0, 10.0), (-112.0, 17.5)))     # (x, z − Z_TOP) of the split bosses: one on the rear wall, one under the top plate
+
+
 def mast_cap():
     """Static, on the head bracket: sleeve round the bracket and the belt idler (it was open), top plate behind the
-    bracket round the handle's feet, open below only round the mast and the belt duct. One piece, 2 × M3 into the
-    bracket."""
+    bracket round the handle's feet, open below only round the mast and the belt duct. Two halves split at y = 0
+    (W24a, MAST_CAP_SPLIT), 2 × M3 across the split, 2 × M3 into the bracket."""
     from . import upper
     xb, yb, tb, wb = _belt_xy()
     hd = {n: p for n, p, _ in upper.head()}
@@ -863,7 +880,8 @@ def mast_cap():
     hd = {n: p for n, p, _ in upper.head()}
     c -= hd["handle"]
     c -= hd["head_bracket"]
-    return [("mast_cap", c, "white")]
+    lo, hi = _split_cover(c, "y", 0.0, [(x, upper.Z_TOP + dz) for x, dz in MAST_CAP_SPLIT["pts"]])
+    return [("mast_cap_l", _main(hi), "white"), ("mast_cap_r", _main(lo), "white")]
 
 
 def lift_covers(lift_mm):
