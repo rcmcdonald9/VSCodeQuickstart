@@ -462,13 +462,13 @@ def run_all(n=None, grippers=None, objects=None, procs=3, n_cloth=None, log=None
         if log:
             with open(log, "a") as f:
                 f.write(json.dumps(r) + "\n")
-    with Pool(procs) as pool:
-        for gk, ok, out in pool.imap_unordered(_worker, jobs):
-            keep(gk, ok, out, out and min(r["seed"] for r in out), len(out))
-            print(f"{gk:16s} {ok:12s} {sum(r['ok'] for r in out)}/{len(out)}  ({time.time() - t0:.0f} s)", flush=True)
-        for gk, ok, out in pool.imap_unordered(_vac_worker, vjobs):
-            keep(gk, ok, out, out[0]["seed"], len(out))
-            print(f"{gk:16s} {ok} {sum(r['ok'] for r in out)}/{len(out)}  ({time.time() - t0:.0f} s)", flush=True)
+    rigid = [j for j in jobs if OBJECTS[j[1]]["check"] != "cloth"]
+    cloth = [j for j in jobs if OBJECTS[j[1]]["check"] == "cloth"]
+    with Pool(procs) as pool:                        # rigid cells first, then the vacuum, then the slow cloth cells
+        for batch, fn in ((rigid, _worker), (vjobs, _vac_worker), (cloth, _worker)):
+            for gk, ok, out in pool.imap_unordered(fn, batch):
+                keep(gk, ok, out, min(r["seed"] for r in out), len(out))
+                print(f"{gk:16s} {ok:13s} {sum(r['ok'] for r in out)}/{len(out)}  ({time.time() - t0:.0f} s)", flush=True)
     res = {}
     for r in done.values():
         res.setdefault(r["gk"], {}).setdefault(r["ok"], []).extend(r["out"])

@@ -550,7 +550,15 @@ def wrist_load():
 
 # ---------------------------------------------------------------- figures from the simulation
 SIM_ORDER = ["towel_edge", "sock", "fork_arched", "fork_flat", "plate_rack", "mug_rim", "shoe_heel", "remote", "bottle_neck",
-             "glass_rack", "mug_body", "drawer", "vacuum"]
+             "glass_rack", "mug_body", "drawer", "vacuum", "vacuum_collar"]
+VAC_LABEL = {"vacuum": "stick vacuum, 2 hands, 25 N push", "vacuum_collar": "same + handle collar"}
+
+
+def _olabel(o, short=False):
+    from .hand_sim.objects import OBJECTS
+    if o in OBJECTS:
+        return OBJECTS[o]["label"].split(" (")[0] if short else OBJECTS[o]["label"]
+    return VAC_LABEL.get(o, o)
 
 
 def figure_sim(sim, path):
@@ -571,12 +579,12 @@ def figure_sim(sim, path):
             ax.text(j, i, "–" if np.isnan(v) else f"{v * 100:.0f}%" + ("" if nom else "*"), ha="center", va="center",
                     fontsize=9, color="white" if (not np.isnan(v) and v > 0.55) else "#222222")
     ax.set_xticks(range(len(objs)))
-    ax.set_xticklabels([OBJECTS[o]["label"].split(" (")[0] if o in OBJECTS else "stick vacuum, 2 hands" for o in objs],
+    ax.set_xticklabels([_olabel(o, True) for o in objs],
                        rotation=30, ha="right", fontsize=8)
     ax.set_yticks(range(len(gks)))
     ax.set_yticklabels([GRIPPERS[g].label for g in gks], fontsize=9)
     ax.set_title(f"MuJoCo grasp success under pose noise (± {sim['noise']['xy_mm']:.0f} mm, ± {sim['noise']['z_mm']:.0f} mm z, "
-                 f"± {sim['noise']['yaw_deg']}°; {sim['trials']} trials, vacuum {len(next(iter(sim['summary'].values())).get('vacuum', {}).get('detail', [])) - 1}); "
+                 f"± {sim['noise']['yaw_deg']}°; {sim['trials']} trials, cloth {sim.get('trials_cloth', sim['trials'])}, vacuum {sim.get('trials_vacuum', '–')}); "
                  "* = fails even with no noise", fontsize=9)
     fig.colorbar(im, ax=ax, fraction=0.02, pad=0.01)
     fig.tight_layout()
@@ -584,7 +592,7 @@ def figure_sim(sim, path):
     plt.close(fig)
 
 
-def figure_frames(path, objs=("towel_edge", "fork_flat", "bottle_neck", "mug_body")):
+def figure_frames(path, objs=("towel_edge", "fork_arched", "bottle_neck", "mug_body")):
     """One frame per gripper × object at the end of the lift (nominal pose), side view."""
     import os
     os.environ.setdefault("MUJOCO_GL", "egl")
@@ -779,7 +787,7 @@ def report(res):
       "table. So cloth, cutlery, plates and anything else flat cannot be picked up. The largest cylinder is ≈ Ø70, so a "
       "Ø82 mug or a Ø85 bottle does not fit.")
     if sim:
-        w(f"- MuJoCo trials ({sim['trials']} per cell, ± {sim['noise']['xy_mm']:.0f} mm / ± {sim['noise']['yaw_deg']}° pose noise): "
+        w(f"- MuJoCo trials ({sim['trials']} per rigid cell, {sim.get('trials_cloth', sim['trials'])} per cloth cell, ± {sim['noise']['xy_mm']:.0f} mm / ± {sim['noise']['yaw_deg']}° pose noise): "
           f"the current gripper reaches ≥ 80 % on **{npass('current')} of {n_obj}** tasks and gets 0 % on every laundry and dish "
           f"task. A parallel jaw on the same STS3215 (rack and pinion, thin tips) reaches ≥ 80 % on **{npass('parallel_rack')}**; "
           f"the $3 fix of the pivoting jaw reaches it on **{npass('pivot_fixed')}**.")
@@ -985,13 +993,17 @@ def report(res):
           "with gravity compensation.")
         w("- **Scripted grasps:** descend, close, lift 0.10 m, hold.")
         w("- **Drawer:** approached horizontally and pulled 0.12 m.")
-        w("- **Vacuum:** held by two hands (handle and wand), lifted 5 cm, carried 0.15 m and set down.")
+        w("- **Vacuum:** held by two hands (handle and wand), pushed 0.15 m along the floor against 25 N of carpet drag on the "
+          "head, lifted 5 cm and set down. Run once as is and once with a printed collar on the handle (Fable's fixture idea).")
+        w("- **Parallel fingers (a), (a′):** 12 mm at the root, 2 mm at the tip, with a 4 mm V-groove at the roots (Fable's "
+          "idea). Handles (drawer bar, vacuum) are grasped in the V.")
         w(f"- **Pose noise** on the commanded hand pose: ± {sim['noise']['xy_mm']:.0f} mm in x/y, ± {sim['noise']['z_mm']:.0f} mm "
           f"in z, ± {sim['noise']['yaw_deg']}° in yaw (uniform; perception plus arm error, ESTIMATE).")
         w("- **Success:** the object rises ≥ 60 mm and moves < 15 mm in the hand. Cloth: ≥ 5 cloth vertices above 30 mm "
           "**and the cloth touching both jaws**. Drawer: opened ≥ 80 mm. Vacuum: < 10 mm slip and < 5° rotation at both hands.")
-        w(f"- **Runs:** {sim['trials']} noisy trials per cell plus one with no noise (the vacuum: half as many); wall time "
-          f"{sim['wall_s']} s.")
+        w(f"- **Runs:** {sim['trials']} noisy trials per rigid cell, {sim.get('trials_cloth', sim['trials'])} per cloth cell (slow, and the "
+          f"cloth model cannot settle the cloth question anyway) and {sim.get('trials_vacuum', '–')} per vacuum case, each plus one "
+          "trial with no noise. 50 trials give a 95 % interval of about ± 12 points at 70 %, ± 6 at 95 %; 10 give ± 25 at 70 %.")
         w("")
         w("| Model | What it stands for | Grip | Added cost / mass |")
         w("|---|---|---|---|")
@@ -1002,12 +1014,25 @@ def report(res):
         w("![sim rates](img/hand_sim_rates.png)")
         w("")
         objs = [o for o in SIM_ORDER if rate("current", o) is not None]
-        w("| Gripper | " + " | ".join(OBJECTS[o]["label"] if o in OBJECTS else "stick vacuum, 2 hands" for o in objs) + " | ≥ 80 % |")
+        w("| Gripper | " + " | ".join(_olabel(o) for o in objs) + " | ≥ 80 % |")
         w("|---|" + "---|" * (len(objs) + 1))
         for g in GRIPPERS:
             if g in S:
                 w(f"| {GRIPPERS[g].label} | " + " | ".join(
                     f"{_pct(rate(g, o))}{'' if nom(g, o) else ' (fails at 0 noise)'}" for o in objs) + f" | {npass(g)} / {len(objs)} |")
+        w("")
+        w("**Two-handed stick vacuum** (25 N carpet drag on the head while pushing 0.15 m, then a 5 cm carry): the "
+          "moments the vacuum puts on each wrist, about the wrist-pitch axis origin, in the hand frame. The hand axis "
+          "is across the wand in this posture. y = wrist pitch (DM-J4310: 3 N·m rated, 7 peak), z = wrist roll "
+          "(STS3215: 0.98 rated), x = a tilting moment on the wrist-pitch bearing.")
+        w("")
+        w("| Gripper | Held (no collar) | Held (handle collar) | Max wrist pitch (N·m) | Max wrist roll (N·m) | Max bearing tilt (N·m) |")
+        w("|---|---|---|---|---|---|")
+        for g in GRIPPERS:
+            v, vc = S.get(g, {}).get("vacuum"), S.get(g, {}).get("vacuum_collar")
+            if v:
+                w(f"| {GRIPPERS[g].label} | {_pct(v['rate'])} | {_pct(vc['rate']) if vc else '–'} | {v.get('m_pitch', '–')} | "
+                  f"{v.get('m_roll', '–')} | {v.get('m_tilt', '–')} |")
         w("")
         w("![frames](img/hand_sim_frames.png)")
         w("")
@@ -1047,7 +1072,7 @@ def report(res):
         return f"{r['tau']} N·m ({r['rated_frac'] * 100:.0f} % of the J4310's 3 N·m rated; {r['d_tau_pct']:+.1f} %)"
 
     def lab(o):
-        return OBJECTS[o]["label"].split(" (")[0] if o in OBJECTS else "vacuum"
+        return _olabel(o, True)
 
     def fails(g):
         return ", ".join(f"{lab(o)} {_pct(rate(g, o))}" for o in SIM_ORDER if rate(g, o) is not None and rate(g, o) < 0.8) or "none"
