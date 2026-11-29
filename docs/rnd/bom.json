@@ -1,19 +1,19 @@
 {
- "total": 6868.8,
- "with_d20": 7135.6,
- "with_d20_inline": 7135.6,
+ "total": 6852.27,
+ "with_d20": 7119.070000000001,
+ "with_d20_inline": 7119.070000000001,
  "base_timer": {
   "selected": "board",
   "status": "D32 (owner 2026-11-28): board timers for now; G9SA kept as an option",
   "totals": {
    "board": {
-    "total": 6868.8,
-    "with_d20": 7135.6,
+    "total": 6852.27,
+    "with_d20": 7119.070000000001,
     "unit": 8.0
    },
    "g9sa": {
-    "total": 7436.18,
-    "with_d20": 7702.9800000000005,
+    "total": 7419.65,
+    "with_d20": 7686.45,
     "unit": 501.38
    }
   }
@@ -41,7 +41,7 @@
    {
     "change": "W24c harness from the CAD routes (wire, connectors, ties, labels, sleeving) replaces the connector line less its pogo blocks, the drag-chain umbilical and the clock-spring ribbon stock",
     "before": 108.0,
-    "after": 177.13,
+    "after": 175.02,
     "need": "rule 7a(a): a CAD harness pre-wired per module; every row's route or need is in harness.md (the drag chain became two rolling loops)"
    },
    {
@@ -63,9 +63,9 @@
     "need": "the 12 cassette ribbons (harness.md); not covered by the harness table"
    },
    {
-    "change": "W24b base fasteners: 237 screws + 186 inserts / nuts / standoffs / strap (423 items, read from base_fasteners.json so W25d's D33 cut updates it)",
+    "change": "W24b base fasteners: 153 screws + 112 inserts / nuts / standoffs / strap (265 items, read from base_fasteners.json so W25d's D33 cut updates it)",
     "before": 0.0,
-    "after": 32.88,
+    "after": 20.46,
     "need": "\u00a74 10a / rule 7a: the base had no fastener design"
    },
    {
@@ -102,7 +102,7 @@
   "fab_bom_check": {
    "ok": 34,
    "n": 34,
-   "u20_in_csv": "G9SA-321-T075 set 2.0s"
+   "u20_in_csv": null
   },
   "flags": [
    "**Chassis ring (A11) $40:** not in the W24b base CAD (the deck is joined by its seam lugs, the mast coupling and the caster guides: base_fasteners.md); no row needs it now. Kept until W25d's joined-deck FEA (D33) says whether the deck needs it; \u2212$46 landed if not (the D26 straps and the inline-roll clamp ring 'ride on the chassis-ring order' and would ship on their own).",
@@ -117,8 +117,8 @@
  },
  "ledger_since_d29": {
   "d29": 6366.16,
-  "now": 6868.8,
-  "delta": 502.64
+  "now": 6852.27,
+  "delta": 486.11
  },
  "options": {
   "**Roll latch** (PIP_ROLL_GUARD=latch, default off; power_off": 32.199999999999996
@@ -126,10 +126,10 @@
  "subsystems": {
   "Arms \u00d72: actuators": 1412.2,
   "Arms \u00d72: drive, joints, bones": 1644.04,
-  "Base: wheels, tip, ballast": 683.13,
-  "Lift + mast": 250.4,
+  "Base: wheels, tip, ballast": 622.85,
+  "Lift + mast": 296.4,
   "Head + face": 214.0,
-  "Power + safety electronics": 1163.06,
+  "Power + safety electronics": 1160.64,
   "Compute, sensing, comms": 992.45,
   "Printing + covers + misc. fasteners": 425.48,
   "Dock": 83.95
@@ -218,7 +218,7 @@
   },
   {
    "item": "One batch quote for the custom metal (pinions, tension rings, C1 rings / flanges / cranks, roll adapters, rear plates, front stop rings, straps, chassis ring)",
-   "landed": 109.19,
+   "landed": 102.29,
    "gate_neutral": true
   },
   {
