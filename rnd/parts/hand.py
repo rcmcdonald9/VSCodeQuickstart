@@ -24,7 +24,7 @@ MIN = (Align.CENTER, Align.CENTER, Align.MIN)
 J4310 = dict(od=57.0, h=46.0, out_holes=6, out_pcd=24.0, rear_holes=4, rear_pcd=46.0)   # PCDs ESTIMATE
 WALL, FLOOR, NECK = 2.4, 3.0, 4.0
 SLEEVE_TOP = -32.0            # palm: wrist-roll sleeve floor (flipped, horn pointing -Z)
-from ..params import BASELINE as _D
+from ..params import BASELINE as _D, GRIPPER
 L_HAND = _D.arm.l_hand * 1000   # wrist-pitch axis → grasp point (params; loop 10 CAD: 0.13 → 0.15)
 WRIST_HUB_Y = 33.0          # loop-10 KX56 hub face (palm +Y side); kept as the datum that places the cartridge (arm.assembly)
 # Fable review follow-up (2026-11-27, wave 5): the palm screws went into heat-set inserts in the 4 mm output flange, pressed
@@ -140,7 +140,11 @@ def _palm_body() -> Part:
     # pocket for the flipped wrist-roll sleeve (slides in from the bottom, 2 screws)
     p -= Pos(cs.SERVO["l"] / 2 - cs.SERVO["shaft_off"], 0, zb - 1) * Box(cs.SERVO["l"] + 2 * (cs.FIT + cs.WALL) + 0.6,
                                                                        cs.SERVO["w"] + 2 * (cs.FIT + cs.WALL) + 0.6, SLEEVE_TOP - zb + 1.5, align=MIN)
-    return p + wrist_roll_skirt()
+    p += wrist_roll_skirt()
+    if GRIPPER != "pivot":                        # W25b: the wrist camera's bracket on the palm (gripper_rack.palm_camera)
+        from .gripper_rack import palm_camera
+        p += palm_camera()[1]
+    return p
 
 
 def wrist_roll_sleeve() -> Part:
@@ -193,6 +197,10 @@ def wrist_roll_skirt() -> Part:
         at = Pos(CAP_SCREW_R * math.cos(a), CAP_SCREW_R * math.sin(a), zf - 17.0)
         sk += at * Cylinder(CAP_LUG_R, 8.0, align=MIN)
         sk -= at * Cylinder(1.6, 5, align=MIN)
+    # W25b (harness as built): wrist-roll clock-spring cassette r 12 … 24 × 8 under the servo round the dog
+    sk += wr_cassette_shell()
+    sk -= Pos(0, 0, zf - 1.5) * Cylinder(11.0, 40, align=MIN)
+    sk -= wr_cassette_cut()
     return sk
 
 
@@ -216,6 +224,8 @@ def wrist_roll_parts():
     zP = SLEEVE_TOP - cs.SERVO["case_h"] - cs.SERVO["bottom"] - cs.FLOOR + 2
     dog = Pos(0, 0, zf) * Cylinder(9.5, zP - 0.5 - zf, align=MIN)                  # on the Ø20 horn (4 × M3)
     dog += Pos(0, 0, zf - 3.5) * Box(4, 18, 3.5, align=MIN)
+    dog -= Pos(0, 0, zf - 4.0) * Cylinder(4.0, WR_CASS["z0"] + WR_CASS["h"] - zf + 4.0, align=MIN)   # W25b: Ø8 wire bore (the horn screw is under it)
+    dog -= Pos(4.0, 0, WR_CASS["z0"] + 2.5) * Box(12.0, 4.0, 4.0, align=MIN)                     # side window to the cassette hub
     sp = Pos(0, 0, zf - SPINDLE_DROP) * Cylinder(BRG_WR["d"] / 2, SPINDLE_DROP - 0.5, align=MIN)
     sp += Pos(0, 0, zf - 3.0) * Cylinder(11.5, 1.1, align=MIN)                     # shoulder on the upper inner race (0.4 mm under the skirt step)
     sp -= Pos(0, 0, zf - 4.0) * Box(4.2, 30, 10, align=MIN)                         # dog slot
@@ -252,7 +262,24 @@ def fin_ray(top_z: float, tip_z: float, face_x: float, depth: float, thick: floa
 # ---------------- gripper ----------------
 # Precedent: the SO-100 / LeRobot gripper: one fixed jaw + one jaw driven straight off the servo horn (fewest parts).
 # The gripper servo lies on its side under the base plate (shaft along Y, its 24.8 mm width along Z) so the hand stays short.
-def gripper_parts(jaw_deg: float = 25.0):
+def gripper_parts(jaw_deg: float = 25.0, opening: float | None = None):
+    """The gripper below the wrist roll, per params.GRIPPER (PIP_GRIPPER): "rack1" (a′, default) / "rack2" (a) from
+    rnd/parts/gripper_rack.py at `opening` mm (default: fully open, 110), "pivot" = today's jaw at jaw_deg."""
+    if GRIPPER == "pivot":
+        return _gripper_parts_pivot(jaw_deg)
+    from . import gripper_rack as gr
+    return gr.parts(GRIPPER, gr.STROKE if opening is None else opening)
+
+
+def gripper_fasteners():
+    """Gripper fasteners in the hand frame (gripper_rack.fasteners format); [] for the pivot (never drawn)."""
+    if GRIPPER == "pivot":
+        return []
+    from . import gripper_rack as gr
+    return gr.fasteners(GRIPPER)
+
+
+def _gripper_parts_pivot(jaw_deg: float = 25.0):
     zb = wrist_roll_face_z() - SPINDLE_DROP      # D16: base plate top = spindle flange top (flange in a 4 mm pocket)
     parts = []
     base = Pos(5, 0, zb - 5) * soft_box(104, 46, 10, 18, 3.5)
@@ -311,10 +338,59 @@ def finger_hook() -> Part:
     return out + foot
 
 
-def assembly(jaw_deg: float = 25.0):
-    """Hand frame parts: palm (bolted to the wrist cartridge's output flange, D24), wrist-roll cartridge, gripper."""
-    out = [("palm", palm(), "white"), ("wr_sleeve", wrist_roll_sleeve(), "white")]
-    return out + wrist_roll_parts() + gripper_parts(jaw_deg)
+def assembly(jaw_deg: float = 25.0, opening: float | None = None):
+    """Hand frame parts: palm (bolted to the wrist cartridge's output flange, D24), wrist-roll cartridge, gripper.
+    W25b: + the wrist-roll clock-spring hub and the wrist-pitch cassette's rotating face (harness as built); with a rack
+    gripper the wrist camera is a palm part (gripper_rack.palm_camera)."""
+    out = [("palm", palm(), "white"), ("wr_sleeve", wrist_roll_sleeve(), "white"), ("wr_cassette_hub", wr_cassette_hub(), "dark"),
+           ("wp_cassette_face", wp_cassette_face(), "dark")]
+    if GRIPPER != "pivot":
+        from . import gripper_rack as gr
+        out.append(("wrist_cam", gr.palm_camera()[0], "dark"))
+    return out + wrist_roll_parts() + gripper_parts(jaw_deg, opening)
+
+
+# ---------------- harness as built (W24c docs/rnd/harness.md; W25b cuts them) ----------------
+# Wrist-roll clock spring: annulus r 12 … 24 × 8 under the wrist-roll servo round the dog (harness.md: 302° packed vs
+# 288° needed for ±120°). The palm skirt grows to r 26.5 above the upper bearing to hold it; its inner end rides a hub
+# ring bonded to the dog (the dog gets the Ø8 wire bore and a side window, the spindle's Ø8 bore continues it).
+WR_CASS = dict(r_in=12.0, r_out=24.5, h=8.0, z0=-80.0, wall=2.0, hub_r=(9.6, 11.5))
+# Wrist-pitch clock spring (harness.md: annulus r 31 … 46 × 24 round the DM-J4310 can at its output end, rotating face
+# bonded to the palm boss). The hand side is the rotating face below; the static cup sits on the can flange / forearm rim
+# (forearm frame y 31 … 55, wp_cassette_cup) and is not drawn in arm.assembly (rnd/parts/arm.py, another track).
+WP_CASS = dict(r_in=31.0, r_out=46.0, y0=31.0, y1=55.0, face_t=1.5)
+
+
+def wr_cassette_cut() -> Part:
+    c = WR_CASS
+    cav = Pos(0, 0, c["z0"]) * Cylinder(c["r_out"], c["h"], align=MIN)          # the spring's inner end rides the hub ring (r 9.6 … 11.5)
+    win = Pos(6.0, 23.5, c["z0"] + 2.0) * Rot(0, 0, 15) * Box(8.0, 6.0, 4.5, align=MIN)      # trunk entry (TRK-W at (6, 22, −74))
+    return cav + win
+
+
+def wr_cassette_shell() -> Part:
+    c = WR_CASS
+    zP = SLEEVE_TOP - cs.SERVO["case_h"] - cs.SERVO["bottom"] - cs.FLOOR + 2
+    return Pos(0, 0, c["z0"] - 1.0) * Cylinder(c["r_out"] + c["wall"], zP + 1 - (c["z0"] - 1.0), align=MIN)
+
+
+def wr_cassette_hub() -> Part:
+    c = WR_CASS
+    hub = Pos(0, 0, c["z0"] + 0.5) * (Cylinder(c["hub_r"][1], c["h"] - 1.0, align=MIN) - Cylinder(c["hub_r"][0], c["h"] - 1.0, align=MIN))
+    return hub - Pos(8.0, 0, c["z0"] + 2.0) * Box(6.0, 4.0, 4.0, align=MIN)                   # inner-end slot (matches the dog window)
+
+
+def wp_cassette_face() -> Part:
+    c = WP_CASS
+    return Pos(0, c["y0"] - c["face_t"], 0) * Rot(-90, 0, 0) * (Cylinder(c["r_out"] + 0.5, c["face_t"], align=MIN) - Cylinder(24.0, c["face_t"], align=MIN))
+
+
+def wp_cassette_cup() -> Part:
+    """Static cup of the wrist-pitch cassette in the hand frame at pitch 0 (= forearm frame about the wrist axis):
+    walls at r 31 and r 46 over y 31 … 55, for arm.assembly (not placed there yet; see gripper_rack.md)."""
+    c = WP_CASS
+    ring = lambda r0, r1, y0, y1: Pos(0, y0, 0) * Rot(-90, 0, 0) * (Cylinder(r1, y1 - y0, align=MIN) - Cylinder(r0, y1 - y0, align=MIN))
+    return ring(c["r_in"] - 1.5, c["r_in"], c["y0"], c["y1"]) + ring(c["r_out"], c["r_out"] + 1.5, c["y0"], c["y1"])
 
 
 def masses(density=1.27):

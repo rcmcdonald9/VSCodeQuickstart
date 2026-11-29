@@ -165,12 +165,27 @@ assert DETACH_FIT in DETACH_FITS, "PIP_DETACH_FIT must be outboard | recess"
 # R17 neck cup on the upper bone (arm.neck_cup, 7.4 cm³ PETG solid, 9.4 g) = 77 g per arm.
 LOAD_CHAIN_DM = dict(bone_mass_upper=0.050 + 0.009, gripper_mech_mass=0.011, pitch_module_mass=0.007)
 
+# W25b gripper (RND_PLAN §4 item 11, docs/rnd/hand_study.md §5, docs/rnd/gripper_rack.md): "rack1" (default, lead decision
+# 2026-11-29) = (a′) one fixed finger + one finger on a carriage that carries the STS3215 and a 36T module-1 pinion
+# rolling on a fixed printed rack (one rack, single turn: 110 mm = 350°); "rack2" = (a) symmetric, fixed servo, 18T
+# pinion, two racks; "pivot" = today's jaw (it cannot close: hand_study.md §3.1), kept for comparison. rnd/parts/hand.py
+# follows it at import, so analyses that read the CAD need the env var too.
+# l_hand: wrist-pitch axis → grasp point (the pad centre, 12 mm above the tip edge), FROM CAD (gripper_rack.envelope): both
+# rack variants keep the fingertips at today's fixed fingertip (z −168), so l_hand is unchanged at 0.156 (loop 16 had
+# guessed ≈ 0.19 for a parallel jaw). gripper_dm: kg added to gripper_mech_mass, FROM CAD (gripper_rack.masses minus the
+# same roll-up of the pivot gripper; the camera stays in wrist_cam_mass, now on the palm).
+GRIPPER = os.environ.get("PIP_GRIPPER", "rack1")
+GRIPPERS = {"pivot": dict(l_hand=0.156, gripper_dm=0.0),
+            "rack1": dict(l_hand=0.156, gripper_dm=0.0),
+            "rack2": dict(l_hand=0.156, gripper_dm=0.0)}
+assert GRIPPER in GRIPPERS, f"PIP_GRIPPER must be one of {list(GRIPPERS)}"
+
 
 @dataclass
 class Arm:
     l_upper: float = 0.30          # shoulder pitch axis -> elbow axis (reach sweep: 0.25 -> 0.30)
     l_fore: float = 0.28           # elbow -> wrist pitch axis (reach sweep: 0.23 -> 0.28)
-    l_hand: float = 0.156          # wrist pitch -> grasp point (loop 10 hand CAD: wrist roll + KX44 + gripper servo stack; was 0.13; loop 40 D16 wrist-roll spindle: +6 mm)
+    l_hand: float = GRIPPERS[GRIPPER]["l_hand"]   # W25b: per PIP_GRIPPER (GRIPPERS above). Wrist pitch -> grasp point (loop 10 hand CAD: wrist roll + KX44 + gripper servo stack; was 0.13; loop 40 D16 wrist-roll spindle: +6 mm)
     shoulder_y: float = 0.20 + DETACH_FITS[DETACH_FIT]["plane_dy"]   # |y| of the detach plane (the pitch body origin, robot.build) from the robot centre line; W22a "outboard": + 6 mm (the pitch bracket stays at |y| 180)
     shoulder_x: float = 0.06       # x of shoulder axis relative to spine
     roll_drive: str = ROLL_DRIVE   # "belt" | "inline" (ROLL_DRIVES above; D24)
@@ -196,7 +211,7 @@ class Arm:
     bone_mass_fore: float = 0.28   # D24 (2026-11-27): wrist KX56 socket (57 g) → bolted output flange + can flange + forearm rim (+23 g). FROM CAD (loop 9): side link with CF Ø30 tube + wrist KX56 socket + bearings + fasteners
     bone_wall_mm: float = 1.2      # printed shell wall (rnd/bones.py: strength is never binding)
     cf_tubes: bool = True          # carbon-tube neck + forearm (loop 9: bone-bending sag at the hand 4.1 → 1.5 mm)
-    gripper_mech_mass: float = 0.28 + LOAD_CHAIN_DM["gripper_mech_mass"]  # W22a: + the W21a wrist roll (6061 spindle, full-complement 6804s; LOAD_CHAIN_DM). D24 (2026-11-27, hand.masses 0.390 → 0.365): KX56 hub + collar → palm boss extension + 6 × M3. FROM CAD (loop 16 gripper v2: fin-ray TPU fingers, tactile pads, palm ToF; rnd/parts/hand.py)
+    gripper_mech_mass: float = 0.28 + LOAD_CHAIN_DM["gripper_mech_mass"] + GRIPPERS[GRIPPER]["gripper_dm"]  # W25b: + the PIP_GRIPPER delta (GRIPPERS). W22a: + the W21a wrist roll (6061 spindle, full-complement 6804s; LOAD_CHAIN_DM). D24 (2026-11-27, hand.masses 0.390 → 0.365): KX56 hub + collar → palm boss extension + 6 × M3. FROM CAD (loop 16 gripper v2: fin-ray TPU fingers, tactile pads, palm ToF; rnd/parts/hand.py)
     wrist_cam_mass: float = 0.05
     payload: float = 1.0           # kg at the grasp point (R2)
     # Elbow motor placement: None = at the elbow; a distance (m from the shoulder pitch axis) = motor sits up the
