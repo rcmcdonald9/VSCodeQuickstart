@@ -472,8 +472,8 @@ PIGTAILS = [
     # --- arms (per side) ---
     *[x for s, (S, nm, c) in SIDES.items() for x in (
         dict(route=f"{S}-ROL", module=f"{nm.capitalize()} shoulder-roll motor (GIM8108-36, {c}1 0x02)", label=f"{S}-ROL-PC {c}1:0x02", circ=f"24 V + CAN {c}1",
-             conn="XT30-22", mate="shoulder-ribbon drop in the roll-link channel", park="roll-link channel, before the motor goes in", trunk=f"{S} shoulder ribbon",
-             step=7, sub=1, test="as the wheels"),
+             conn="XT30-22", mate="the shoulder ribbon's roll drop (its XT30 socket on the motor's outboard top, in front of the link's bridge)",
+             park="on the motor's outboard top, behind the drop's socket", trunk=f"{S} shoulder ribbon", step=7, sub=2, test="as the wheels"),
         dict(route=f"{S}-YAW", module=f"{nm.capitalize()} upper-arm yaw cartridge (GIM6010-8, {c}1 0x03)", label=f"{S}-YAW-PC {c}1:0x03", circ=f"24 V + CAN {c}1",
              conn="XT30-22", mate="shoulder-node XT30 socket (24 V + CAN B1 through the node board)", park="above the shoulder node in the yaw hood's rear bay",
              trunk=f"{S} shoulder node", step=8, sub=5, test="as the wheels"),
@@ -538,6 +538,10 @@ TRUNKS = [
            ends=f"detach plug arm half → drops: roll XT30(2+2), yaw XT30(2+2), shoulder node SM4 (B1 end) → elbow node (24 V, CAN {c}2, USB through)", step=7, sub=0,
            when="arm half in the ferrule at step 7, yaw spiral at step 8, roll spiral at step 9; drops plugged as each motor goes in")
       for s, (S, nm, c) in SIDES.items()],
+    *[dict(routes=[f"{S}-TRK-RD"], name=f"{S} shoulder ribbon, roll drop (the T in the link channel → the roll motor's socket)", label=f"{S}-RBS-R",
+           ends="shoulder ribbon T in the roll-link channel → XT30(2+2) socket on the roll motor's outboard top", step=7, sub=2,
+           when="fed up the link's bridge channel once the motor is in (W33c), the roll motor's pigtail plugs into it at once")
+      for s, (S, nm, c) in SIDES.items()],
     *[dict(routes=[f"{S}-TRK-E"], name=f"{S} elbow-node lead (node in the bay cover's pod ↔ the arm ribbon in the neck)", label=f"{S}-RBE",
            ends=f"elbow node (24 V + CAN {c}2 in, 12 V / TTL + I²C out) ↔ the arm ribbon's tap at the neck tube's bottom", step=8, sub=4,
            when="laid with the shoulder ribbon (W33c: the node clips on the housing's top edge, −Y side)")
@@ -566,7 +570,7 @@ def plug_at(pt):
     """When a pigtail is mated with its trunk: in the zone's hook-up, or at its own step where the next sub-step encloses
     the joint (the arm ribbon is already in place there)."""
     r = pt["route"]
-    own = {"ROL": (7, "before sub-step 2 (the front collar encloses the roll-link channel)"),
+    own = {"ROL": (7, "at once (the motor is in; the plug sits on its outboard top, open: the front collar slides on under it)"),
            "YAW": (8, "before sub-step 6 (the yaw hood)"), "YEN": (8, "at once (on the bench: the node is on the band's shelf, the hood's rear bay open)"),
            "SND": (8, "at once (on the bench: the node is on the band's shelf, the hood's rear bay open)"),
            "REN": (9, "soldered into the ribbon's spare core at once"), "WRR": (11, "at once (the palm closes)"), "WRP": (11, "at once (the forearm is open; the wrist covers close over it)"),
@@ -857,7 +861,10 @@ def w24c_lines():
           "the −Y side under a pod of the bay cover (covers.ELBOW_POD); ELB and EEN plug into its two faces along ±X with the bay open (guide 11.7), and its "
           "lead to the ribbon in the neck (L/R-TRK-E) uses the W26a elbow-lead channel. (3) the **DM-J4310** plug sits beside the wrist can's +X side on the "
           "forearm ribbon's tail (plugged at once, the forearm open). (4) the roll clock spring is drawn from r 25 (the hub goes in through the staged "
-          "cassette).", ""]
+          "cassette). (5) the **roll motor's XT30** leaves the gap between the ferrule and the motor (inside the link) for the motor's outboard top in "
+          "front of the link's bridge: the pigtail climbs out of the rear rim through a slot in the link's rear ring, the shoulder ribbon's roll drop "
+          "(L/R-TRK-RD) comes up through the bridge from the ribbon's T (roll.ROL_WAY / ROL_DROP_WAY); plugged along +X once the motor is in, before the "
+          "front collar slides on under it.", ""]
     L += ["### Module pigtails (fitted when the module is built)", "",
           "| Label | Module | Circuits | Wire | Length CAD / cut (m) | Connector → mates | Held by | Pre-wire at (guide step / after sub-step) |",
           "|---|---|---|---|---|---|---|---|"]

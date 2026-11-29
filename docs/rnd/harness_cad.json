@@ -8,14 +8,14 @@
   "generated_by": "python -m rnd.parts.harness_cad"
  },
  "summary": {
-  "routes": 78,
+  "routes": 80,
   "static_fail": 0,
   "bend_fail": 0,
   "features": 2,
   "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 391,
-  "corners_under_10xOD_everywhere": 120
+  "corners": 417,
+  "corners_under_10xOD_everywhere": 132
  },
  "routes": {
   "B-RING": {
@@ -688,7 +688,7 @@
    "bend_flex": 22.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    6.2,
+    6.0,
     5.699999999999999
    ],
    "bend_fail": [],
@@ -838,19 +838,39 @@
     "16e": 2,
     "26tp": 1
    },
-   "length_mm": 70.8,
+   "length_mm": 83.0,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    10.0,
+    6.7,
     5.699999999999999
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "GIM8108-36: lead leaves the driver's rear rim radially; drop to a T in the roll-link channel"
+   "note": "GIM8108-36: lead leaves the driver's rear rim radially, up through the link's rear-ring slot and forward over the housing's outboard top into the roll drop's XT30 (W33c)"
+  },
+  "L-TRK-RD": {
+   "group": "arm trunk",
+   "wires": {
+    "16e": 2,
+    "26tp": 1
+   },
+   "length_mm": 129.8,
+   "r_env": 1.86,
+   "bend_static": 5.699999999999999,
+   "bend_flex": 19.0,
+   "bend_fan": 5.699999999999999,
+   "corners_min": [
+    6.5,
+    5.699999999999999
+   ],
+   "bend_fail": [],
+   "fails": [],
+   "crossings": [],
+   "note": "shoulder ribbon's roll drop (24 V + CAN B1): from the ribbon's T in the link channel up through the bridge to its outboard face, then beside the pair into the socket's back (W33c)"
   },
   "L-REN": {
    "group": "pigtail",
@@ -896,19 +916,19 @@
    "wires": {
     "sh4": 1
    },
-   "length_mm": 217.7,
+   "length_mm": 220.5,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    5.4,
-    4.0
+    9.7,
+    8.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "yaw AS5048A (top plate) \u2192 the shoulder node in the hood's rear bay, along the can's +Y side on the top plate (loose in the 3 mm gap between the can and the hood wall there: no tie, the hood holds it; `flex` only drops those ties)"
+   "note": "yaw AS5048A (top plate) \u2192 the shoulder node in the hood's rear bay, along the can's +Y side on the top plate (loose in the 3 mm gap between the can and the hood wall there, under the wall foot's fillet: no tie, the hood holds it; `flex` only drops those ties); it turns in from under the fillet at z \u221249.8 before it rises (W33c: the hood comes down 8 mm behind its seat)"
   },
   "L-SND": {
    "group": "pigtail",
@@ -936,7 +956,7 @@
     "18e": 2,
     "26tp": 1
    },
-   "length_mm": 115.3,
+   "length_mm": 114.9,
    "r_env": 1.4,
    "bend_static": 5.4,
    "bend_flex": 18.0,
@@ -948,7 +968,7 @@
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "elbow cartridge: lead out of the rear cap, up the bay into the bay cover's pod and +X into the elbow node (W33c)"
+   "note": "elbow cartridge: lead out of the rear cap, up the bay into the bay cover's pod and +X into the elbow node (W33c; loose in the 4.8 mm between the can cap and the bay cover up the bay: `flex` only drops the two ties there)"
   },
   "L-EEN": {
    "group": "pigtail",
@@ -1183,7 +1203,7 @@
    "bend_flex": 22.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    6.2,
+    6.0,
     5.699999999999999
    ],
    "bend_fail": [],
@@ -1333,19 +1353,39 @@
     "16e": 2,
     "26tp": 1
    },
-   "length_mm": 70.8,
+   "length_mm": 83.0,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    10.0,
+    6.7,
     5.699999999999999
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "GIM8108-36: lead leaves the driver's rear rim radially; drop to a T in the roll-link channel"
+   "note": "GIM8108-36: lead leaves the driver's rear rim radially, up through the link's rear-ring slot and forward over the housing's outboard top into the roll drop's XT30 (W33c)"
+  },
+  "R-TRK-RD": {
+   "group": "arm trunk",
+   "wires": {
+    "16e": 2,
+    "26tp": 1
+   },
+   "length_mm": 129.8,
+   "r_env": 1.86,
+   "bend_static": 5.699999999999999,
+   "bend_flex": 19.0,
+   "bend_fan": 5.699999999999999,
+   "corners_min": [
+    6.5,
+    5.699999999999999
+   ],
+   "bend_fail": [],
+   "fails": [],
+   "crossings": [],
+   "note": "shoulder ribbon's roll drop (24 V + CAN B1): from the ribbon's T in the link channel up through the bridge to its outboard face, then beside the pair into the socket's back (W33c)"
   },
   "R-REN": {
    "group": "pigtail",
@@ -1391,19 +1431,19 @@
    "wires": {
     "sh4": 1
    },
-   "length_mm": 217.7,
+   "length_mm": 220.5,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    5.4,
-    4.0
+    9.7,
+    8.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "yaw AS5048A (top plate) \u2192 the shoulder node in the hood's rear bay, along the can's +Y side on the top plate (loose in the 3 mm gap between the can and the hood wall there: no tie, the hood holds it; `flex` only drops those ties)"
+   "note": "yaw AS5048A (top plate) \u2192 the shoulder node in the hood's rear bay, along the can's +Y side on the top plate (loose in the 3 mm gap between the can and the hood wall there, under the wall foot's fillet: no tie, the hood holds it; `flex` only drops those ties); it turns in from under the fillet at z \u221249.8 before it rises (W33c: the hood comes down 8 mm behind its seat)"
   },
   "R-SND": {
    "group": "pigtail",
@@ -1431,7 +1471,7 @@
     "18e": 2,
     "26tp": 1
    },
-   "length_mm": 115.3,
+   "length_mm": 114.9,
    "r_env": 1.4,
    "bend_static": 5.4,
    "bend_flex": 18.0,
@@ -1443,7 +1483,7 @@
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "elbow cartridge: lead out of the rear cap, up the bay into the bay cover's pod and +X into the elbow node (W33c)"
+   "note": "elbow cartridge: lead out of the rear cap, up the bay into the bay cover's pod and +X into the elbow node (W33c; loose in the 4.8 mm between the can cap and the bay cover up the bay: `flex` only drops the two ties there)"
   },
   "R-EEN": {
    "group": "pigtail",
@@ -1624,40 +1664,40 @@
  },
  "features": [
   {
-   "route": "L-YEN",
-   "part": "l_roll_cover_yaw",
-   "owner": "rnd/parts/covers.py",
-   "feature": "yaw hood: 3 \u00d7 3.6 mm notch in the front wall's foot (covers.HOOD_NOTCH)",
-   "depth": 0.7,
+   "route": "L-TRK-RD",
+   "part": "l_roll_roll_link",
+   "owner": "rnd/parts/roll.py",
+   "feature": "roll link: internal ribbon channel 12 \u00d7 4 mm (ferrule bore \u2192 neck \u2192 along the spring bar)",
+   "depth": 9.2,
    "at_world": [
-    -35.0,
-    314.4,
-    674.3
+    47.1,
+    244.4,
+    797.9
    ],
    "at_part_frame": [
-    -111.3,
-    114.4,
-    -48.6
+    -0.1,
+    44.4,
+    49.6
    ],
-   "frame": "l.rollout"
+   "frame": "l.pitch"
   },
   {
-   "route": "R-YEN",
-   "part": "r_roll_cover_yaw",
-   "owner": "rnd/parts/covers.py",
-   "feature": "yaw hood: 3 \u00d7 3.6 mm notch in the front wall's foot (covers.HOOD_NOTCH)",
-   "depth": 0.7,
+   "route": "R-TRK-RD",
+   "part": "r_roll_roll_link",
+   "owner": "rnd/parts/roll.py",
+   "feature": "roll link: internal ribbon channel 12 \u00d7 4 mm (ferrule bore \u2192 neck \u2192 along the spring bar)",
+   "depth": 9.2,
    "at_world": [
-    67.6,
-    -314.4,
-    628.8
+    13.4,
+    -244.4,
+    766.9
    ],
    "at_part_frame": [
-    -111.3,
-    114.4,
-    -48.6
+    -0.1,
+    44.4,
+    49.6
    ],
-   "frame": "r.rollout"
+   "frame": "r.pitch"
   }
  ],
  "sweep": [

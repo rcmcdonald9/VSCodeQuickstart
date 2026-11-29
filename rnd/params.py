@@ -184,14 +184,19 @@ W26A_DM = dict(bone_mass_upper=0.0164, bone_mass_fore=0.0351, gripper_mech_mass=
 #   roll output / roll motor face (covers.roll_frame, pitch_frame): yaw hood 66.79 cm³ (84.8 g) + TPU skirt 25.43 cm³ (31.0 g)
 #     + front collar 35.35 cm³ (44.9 g) = 160.7 g. The belt roll's concept covers and the D20 elbow dome are not drawn: the
 #     same masses are carried for those switches (ESTIMATE).
+# W33c (2026-11-29, FROM CAD, the same rule; deltas on the W32a volumes, centroids moved by the CAD's shift): yaw hood +16.36 cm³
+# (rear bay + raised top: 83.15 cm³, 105.6 g) + the yaw band's node shelf 16.82 cm³ (21.4 g, on the roll output with the hood);
+# elbow bay cover + its node pod +12.42 cm³ (46.57 cm³, 59.1 g) + the bone's node fence 5.30 cm³ (6.7 g); wrist boot + the drop
+# relief +1.71 cm³ (70.59 cm³, 89.6 g). Per arm +60.8 g (roll +42.2, upper +22.5, fore +2.2).
 # ARM_COVERS keeps each piece's centroid (mm, in the frame of the body it rides on: roll module, upper-arm, forearm; CAD +Y
 # outboard, the right arm mirrors y) for rnd/spring.py, which places them there instead of at the lumped term's point.
 ARM_COVERS = {
-    "roll":  [("cover_yaw (hood)", 0.08482, (-87.5, 71.3, -4.5)), ("cover_yaw_tpu_skirt", 0.03102, (-65.4, 23.9, -2.3)),
-              ("cover_roll_front (collar)", 0.04489, (36.7, 70.0, 0.0))],
-    "upper": [("cover_elbow_bay", 0.04337, (0.0, -65.2, -125.0)), ("cover_collar_door", 0.00961, (52.8, -20.5, -129.5))],
+    "roll":  [("cover_yaw (hood)", 0.10560, (-104.3, 70.1, -1.4)), ("cover_yaw_tpu_skirt", 0.03102, (-65.4, 23.9, -2.3)),
+              ("cover_roll_front (collar)", 0.04489, (36.7, 70.0, 0.0)), ("yaw_band node shelf (W33c)", 0.02136, (-146.8, 70.8, -55.2))],
+    "upper": [("cover_elbow_bay (+ node pod)", 0.05914, (0.0, -64.7, -104.3)), ("cover_collar_door", 0.00961, (52.8, -20.5, -129.5)),
+              ("upper_bone node fence (W33c)", 0.00673, (0.0, -43.0, -61.8))],
     "fore":  [("cover_forearm_f + _r", 0.04138, (0.0, 105.5, -142.9)), ("cover_elbow_cap", 0.01529, (0.0, 102.5, 0.0)),
-              ("cover_wrist_f + _r (boot)", 0.08748, (0.0, 74.4, -282.4))],
+              ("cover_wrist_f + _r (boot)", 0.08965, (1.0, 75.2, -282.6))],
 }
 ARM_COVERS_COUNTED = {"fore": 0.0110 * 1.27}       # kg already in a mass term before W32a (the boot's W26a growth)
 COVERS_DM = {k: round(sum(m for _, m, _ in v) - ARM_COVERS_COUNTED.get(k, 0.0), 4) for k, v in ARM_COVERS.items()}

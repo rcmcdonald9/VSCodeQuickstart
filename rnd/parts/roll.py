@@ -1394,9 +1394,11 @@ RIB = dict(w=12.0, h=4.4, w_arm=10.8)   # w_arm: down the clevis arm the slot is
                                        # lower M5 crush sleeve (y 82.2, z −29.6, Ø8) keeps 1.5 mm of print beside it
 HX = {
     # roll link: ribbon from the arm half of the detach plug (ferrule bore) along the side block to the spring ring (TRK-R)
-    "link_ribbon": [(0.3, 15.9, 0.3), (4.2, 19.7, 1.3), (9.7, 20.0, 1.8), (15.2, 20.0, 2.2), (20.7, 20.0, 2.6), (25.7, 20.0, 3.0), (29.5, 20.0, 3.0)],
-    # roll link: the GIM8108's pigtail from its rear rim through the side block to the ribbon's T (L-ROL, Ø5.4)
-    "link_roll_lead": [(-22.5, 70.5, 47.0), (-20.9, 66.4, 47.5), (-19.1, 61.0, 48.2), (-17.4, 55.6, 49.0), (-15.7, 50.3, 49.7), (-13.8, 46.0, 49.3),
+    # (W33c: the route leaves the plug straight along +Y, so the plug half sits square in its Ø24 bore: it was tilted 9°)
+    "link_ribbon": [(0.3, 15.9, 0.0), (4.1, 19.7, 0.5), (9.6, 20.0, 1.2), (15.2, 20.0, 1.8), (20.7, 20.0, 2.5), (25.6, 20.0, 3.0), (29.3, 20.0, 3.0)],
+    # (W26a, retired by W33c: the GIM8108's pigtail from its rear rim through the side block to the ribbon's T; its lower
+    # half is the W33c drop's channel, link_rol_drop)
+    "link_roll_lead_w26a": [(-22.5, 70.5, 47.0), (-20.9, 66.4, 47.5), (-19.1, 61.0, 48.2), (-17.4, 55.6, 49.0), (-15.7, 50.3, 49.7), (-13.8, 46.0, 49.3),
                        (-11.0, 41.5, 47.8), (-8.2, 36.9, 46.3), (-5.5, 32.4, 44.6), (-3.4, 29.1, 41.3), (-2.0, 27.1, 36.2), (-0.7, 25.0, 30.8),
                        (0.7, 23.0, 25.4), (2.0, 21.0, 20.0), (3.0, 20.0, 16.0)],
     # roll spring hub → +X clevis arm → yaw spring ring window (TRK-Y): the spiral's inner end through the hub's disc, down the arm
@@ -1424,6 +1426,31 @@ HX = {
     "shaft_window": [(24.0, 70.0, -82.0), (16.5, 70.0, -82.0), (11.0, 70.0, -82.0), (6.0, 70.0, -82.0)],
 }
 LEAD_D = dict(rol=5.4, yaw=5.4, yen=2.4, snd=5.4, ren=2.4)
+# W33c (guide v5: the roll motor's XT30 sat in the gap between the ferrule and the motor, inside the link: 18 interferences):
+# the plug moves onto the motor's outboard top, in front of the link's bridge, plugged along +X once the motor is in (before
+# the front collar, which slides on under it: the pair is at r ≥ 52 round the roll axis, the collar ≤ 46). The motor's
+# pigtail climbs out of its rear rim through a slot in the link's rear ring and runs forward over the housing (ROL_WAY); the
+# shoulder ribbon's roll drop (L-TRK-RD) leaves the ribbon's T in the link channel, runs up the W26a channel's lower half and
+# on through the bridge to its outboard face, then forward beside the pair into the socket's back (ROL_DROP_WAY). The pair sits
+# at ≥ 154° from the hanging direction round the roll axis, so the yaw band (to 149° at the +104° stop) never reaches it.
+ROL_WAY = [(-22.5, 70.5, 47.0), (-21.5, 74.5, 51.5), (-14.0, 79.0, 50.5), (14.0, 80.0, 50.5), (26.0, 84.0, 59.0), (52.5, 84.0, 59.0)]
+ROL_DROP_WAY = [(3.0, 20.0, 16.0), (2.0, 21.0, 20.0), (0.7, 23.0, 25.4), (-0.7, 25.0, 30.8), (-2.0, 27.1, 36.2), (-3.4, 29.1, 41.3),
+                (0.0, 45.0, 50.0), (8.0, 62.0, 52.5), (16.0, 73.0, 52.5), (40.0, 73.0, 52.0), (56.0, 74.0, 52.0), (60.0, 80.0, 56.0),
+                (57.5, 84.0, 58.8)]
+_ROLP = {}
+
+
+def _rol_paths():
+    """The roll pigtail's and the roll drop's filleted centrelines (harness_cad.fillet_path, r 10 as the routes), the parts
+    inside the roll link: the pigtail's climb through the rear ring (x ≤ −12), the drop from the T to the bridge's face."""
+    if not _ROLP:
+        import numpy as np
+        from .harness_cad import fillet_path
+        C, _ = fillet_path(np.array(ROL_WAY, float), 10.0)
+        _ROLP["up"] = [tuple(round(float(v), 2) for v in q) for q in C if q[0] <= -12.0]
+        C, _ = fillet_path(np.array(ROL_DROP_WAY, float), 10.0)
+        _ROLP["drop"] = [tuple(round(float(v), 2) for v in q) for q in C if q[1] <= 72.0 and q[0] <= 20.0]
+    return _ROLP["up"], _ROLP["drop"]
 # W33c (guide v5: the shoulder node's three plugs had 5–6 mm in the band's +X end, 152 interferences): the node moves to a bay
 # at the rear of the yaw hood (covers.HOOD_BAY), on a shelf the band carries behind its rear wall (NODE_SHELF: one print with
 # the band, top 0.4 mm under the top plate's so the hood's foot runs over both). Its three plugs go in from above, the bay open:
@@ -1456,7 +1483,10 @@ def _hx(key, w, h=None, **kw):
 def harness_cuts(part: str):
     """W26a: the harness features cut into a roll-module part (name as in module_inline)."""
     if part == "roll_link":
-        return _hx("link_ribbon", RIB["w"], RIB["h"], tdir=(0, 1, 0)) + _hx("link_roll_lead", LEAD_D["rol"])
+        from .shoulder import wire_channel
+        up, drop = _rol_paths()
+        return (_hx("link_ribbon", RIB["w"], RIB["h"], tdir=(0, 1, 0)) + wire_channel(up, LEAD_D["rol"])
+                + wire_channel(drop, LEAD_D["rol"]))
     if part == "roll_spring_hub":
         return _hx("arm_ribbon", RIB["w_arm"], RIB["h"], wdir=(0, 1, 0))
     if part == "yaw_block":
