@@ -417,7 +417,7 @@ def camera(variant):
     if variant == "rack1":
         br = B(32.0, 40.0, -38.0, -24.2, -112.0, -106.39) + B(26.0, 38.0, -40.0, -30.0, -119.0, -111.9)   # arm under the plate off the end block −Y face; the camera seats on its foot
     else:
-        br = B(36.0, 60.0, -50.0, -36.5, -106.4, -100.4) + B(40.0, 56.0, -50.0, -44.0, -108.0, -106.39)   # ear on the plate −Y edge
+        br = B(36.0, 60.0, -50.0, -36.5, -106.4, -100.4) + B(40.0, 56.0, -60.0, -44.0, -112.0, -106.39)   # ear on the plate −Y edge, the camera seats on its foot
     return cam, br
 
 
