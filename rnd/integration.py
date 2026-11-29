@@ -31,7 +31,8 @@ FUSED = {("ferrule_m", "roll_link"), ("roll_link", "shoulder_cap"), ("yaw_block"
          ("hand_finray_fixed", "hand_pad_fixed"), ("finray_fixed", "pad_fixed"),
          ("hand_jaw_fixed", "hand_finger_hook"), ("jaw_fixed", "finger_hook"),          # D21 hook pinned into the fixed jaw (by design)
          ("head_shell", "head_pivot_stub"), ("head_shell", "head_drive_stub"),
-         ("lift_al_pulley", "lift_belt")}                                            # belt in mesh on its pulley (as e_al_pulley/e_belt)         # D22 tilt stubs bonded/screwed into the shell
+         ("lift_al_pulley", "lift_belt"),
+         ("hand_grip_rack", "hand_grip_pinion"), ("hand_grip_rack_a", "hand_grip_pinion"), ("hand_grip_rack_b", "hand_grip_pinion")}   # W25b: rack and pinion in mesh (trapezoid teeth; mesh checked in gripper_rack.mesh)                                            # belt in mesh on its pulley (as e_al_pulley/e_belt)         # D22 tilt stubs bonded/screwed into the shell
 
 
 def module_clashes():
