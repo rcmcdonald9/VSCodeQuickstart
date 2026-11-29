@@ -40,8 +40,17 @@ texts in rnd/assembly_seq.py and rnd/run_all.py's belts caption. Base commit: f8
 - Group D (ROL): not solved yet: no enclosed spot with Ø20 access at 8.4 (link shell 8–10 mm on the motor top, collar
   pinch-tuned, the yaw stage sweeps the rear). Proposal for the owner: a pod on the front collar's top in the static zone.
 
+- Check #1 (scratch w33c/chk1.log, steps 6,8–12,15,16 on the export at 80614bf; W31b's deck cover needs a stand-in step,
+  scratch steps_standin.py): 11.7 0 (was 20), 15.4 0 (was 75: ELB/EEN/WRP), 9.4/9.10/9.11 0 (were 2/30/88); left: 9.6/9.7
+  YEN × SND (fixed in code), 9.9 can ears × SND (fixed), 9.12 hood × YEN ties (fixed: no ties in the hood gap), 12.5 WRP ×
+  drop crossing (fixed: drop behind, 2nd relief), 16.2 bay cover × ELB/EEN (the pod slid its +Y wall through them: fixed, the
+  pod is open on +Y and closes on a bone fence), 10.1 spiral × hub 0.95 (redrawn smaller; the hub moves in along the pitch
+  frame's x through the spiral's space — staging), 6.2 crank ear × bracket 2.5 (the shaft + crank go in from +Y through the
+  inner wall's bore in the guide; the r 22 crank could not pass the 61808's Ø40 bore either: the crank goes on from inboard
+  after the shaft → web_steps change for the lead), 8.x ROL 18 (open).
+
 ## Next
-1. Export → harness_cad (0/0/0?) → arm.py HX for the new WRP/TRK-F paths if features appear → guide check 6,8,9,10,11,12.
+1. Export → harness_cad → check 6,8–12,16 → pinch (roll) → masses → rnd.check --since f84588f.
 
 ## Resume
 ```bash
