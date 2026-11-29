@@ -18,10 +18,14 @@ from the scratchpad (results not written to the repo).
   (grasp 12 → 10: the other 10 are one hand stopping ≈ 40 mm high, same seeds with the old lip).
 - Scratch drivers: <scratchpad>/lipsim.py (tasks_sim + lip patch), hsim.py (hand_sim + lip patch), dbg2.py.
 
+- Full `python -m rnd.parts.gripper_rack` (commit e38e50c): sweep clean (root 0.42), pinch 0 fails, every fastener
+  reachable, prints ≤ 256 (hook 42 × 22 × 20), camera 5/5 jaw points + 3/4 lip points; rack1 158.9 g, 205 mm long
+  (lip to x 60); rack2 175 g → params rack2 dm 0.067 (comparison variant). R2 (rnd.spring.score) 1.505× unchanged.
+- tasks_sim final lip: d20 / a_setdown / lift / lift_a fail at the raise with the same clearances as W28b.
+
 ## Next
-1. (running) tasks_sim final lip: d20, a_setdown, lift, lift_a, kitchen MC, floor MC → <scratchpad>/new_final.json.
-2. (running) python -m rnd.parts.gripper_rack (full) → docs/rnd/gripper_rack.md/json.
-3. rnd.spring R2, rnd.tip, rnd.basket, hand_sim n 50 (hsim.py).
+1. (running) kitchen MC, floor MC → <scratchpad>/new_final.json; rnd.tip, rnd.basket.
+2. hand_sim n 50 (hsim.py).
 4. D9 tactile pad count (grep docs).
 5. rnd.check --since 7a80e39.
 
