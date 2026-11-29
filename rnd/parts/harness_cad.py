@@ -235,7 +235,7 @@ class Robot:
 
 
 # ------------------------------------------------------------------------------------------------------------ geometry
-def fillet_path(P, r_want):
+def fillet_path(P, r_want, full=()):
     """Polyline P (N×3) → dense centreline with circular fillets of radius ≤ r_want (limited by half of each neighbouring
     segment, the full end segments). Returns (points, [achieved radius per corner])."""
     P = np.asarray(P, float)
@@ -255,8 +255,8 @@ def fillet_path(P, r_want):
         if th < 1e-3:
             out.append(P[i])
             continue
-        lim_in = seg[i - 1] * (1.0 if i == 1 else 0.5)
-        lim_out = seg[i] * (1.0 if i == len(P) - 2 else 0.5)
+        lim_in = seg[i - 1] * (1.0 if i == 1 or (i - 1) in full else 0.5)          # a `full` segment has a straight end (a clamp)
+        lim_out = seg[i] * (1.0 if i == len(P) - 2 or i in full else 0.5)
         t = math.tan(th / 2)
         d = min(r_want * t, lim_in, lim_out)
         r = d / t
@@ -381,10 +381,10 @@ class Route:
     skip: (mm at the start, mm at the end) not checked (the lead leaves a board or a connector inside its own part)."""
 
     def __init__(self, rid, cable, pts, r, bend, flex=False, via=None, skip=(4.0, 4.0), ties=(), cross=None, note="",
-                 group=None, bend_static=None, bend_fan=None, fan=(0.0, 0.0)):
+                 group=None, bend_static=None, bend_fan=None, fan=(0.0, 0.0), full=()):
         self.id, self.cable, self.pts, self.r = rid, cable, pts, r
         self.via, self.skip, self.ties, self.cross, self.note = via or {}, skip, list(ties), cross or {}, note
-        self.group, self.fan = group, fan
+        self.group, self.fan, self.full = group, fan, set(full)
         n = len(pts) - 1
         self.flexset = set(range(n)) if flex is True else set() if not flex else set(flex)
         self.flexset |= set(self.cross)
@@ -419,9 +419,9 @@ class Route:
         """Dense filleted centreline, per-sample label (its frame, or 'x:spring:<joint>' / 'x:loop:<joint>' on a
         crossing) and the corner radii."""
         P = self.polyline(F)
-        C, radii = fillet_path(P, max(self.bend * 1.5, 10.0))
+        C, radii = fillet_path(P, max(self.bend * 1.5, 10.0), self.full)
         fr = [f for f, _ in self.pts]
-        seg = [fr[i] if fr[i] == fr[i + 1] and i not in self.cross else "x:" + self.cross.get(i, "loop:?") for i in range(len(P) - 1)]
+        seg = [fr[i] if fr[i] == fr[i + 1] and i not in self.cross else f"x:{self.cross.get(i, 'loop:?')}|{fr[i]}|{fr[i + 1]}" for i in range(len(P) - 1)]
         A, B = P[:-1], P[1:]
         AB = B - A
         L2 = (AB ** 2).sum(1) + 1e-9
@@ -456,7 +456,7 @@ def base_routes():
     """Base (world frame). The ring trunk runs r 60 at z 140 under the deck, tied to printed tie bars on the deck ribs."""
     R = []
     ring = _arc((0, 0), RING_R, RING_Z, -45, -320, 20)
-    R.append(_mk("B-RING", {"14s": 2, "26tp": 1}, [(95.0, -62.0, 76.0), (60.0, -48.0, 118.0)] + ring, group="base trunk",
+    R.append(_mk("B-RING", {"14s": 2, "26tp": 1, "22e": 2, "26c": 2}, [(95.0, -62.0, 76.0), (60.0, -48.0, 118.0)] + ring, group="base trunk",
                  skip=(3.0, 2.0), note="VBUS_B pair (F 20 A, category-1 base channel) + CAN A, T-spliced drops"))
     R.append(_mk("B-PLUG", {"14s": 4, "18s": 4, "26c": 8, "26tp": 1}, [(97.0, -60.0, 76.0), (70.0, -38.0, 112.0), (20.0, -12.0, 126.0),
                  (-20.0, 0.0, 124.0), (-20.0, 0.0, 140.0)], group="base trunk", skip=(6.0, 12.0),
@@ -531,7 +531,7 @@ def torso_routes():
            ("lift", (DUCT_X, UMB["y_move"], zp)), ("lift", (DUCT_X, UMB["y_move"], zp + 24)), ("lift", (-112.0, 52.0, zp + 28)),
            ("lift", (-98.0, 50.0, zp + 28)), ("lift", (-30.0, 50.0, zp + 28)), ("lift", (-8.0, 50.0, zp + 29)), ("lift", (-4.0, 42.0, zp + 30))]
     R.append(_mk("U-UMB", {"16e": 4, "18e": 4, "26tp": 1, "26c": 12}, umb, ribbon=True, group="lift umbilical",
-                 cross={8: "loop:lift", 10: "loop:lift"}, flex=range(8, 11), skip=(8.0, 2.0),
+                 cross={8: "loop:lift", 10: "loop:lift"}, flex=range(8, 11), full=(8, 10), skip=(8.0, 2.0),
                  via={"coupling": "coupling block: pocket for the upper plug half + ribbon exit", "spine_pod": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on ±y",
                       "collar": "torso collars: duct hole +4 mm on ±y for the fixed runs",
                       "torso_shell": "torso back wall: ribbon slot", "back_plate": "back plate: ribbon slot"},
@@ -546,7 +546,7 @@ def torso_routes():
             ("world", (DUCT_X, HEADL["y_fixed"], HEADL["top"])), ("world", (DUCT_X, -36.0, 1185.0)), ("world", (-128.0, -36.0, 1228.0)),
             ("world", (-110.0, -34.0, 1236.0)), ("world", (-110.0, -34.0, 1244.0))]
     R.append(_mk("H-LIFT", {"18e": 2, "22e": 2, "26tp": 1, "26c": 1, "usb3f": 1}, head, ribbon=True, group="head lead",
-                 cross={6: "loop:lift", 8: "loop:lift"}, flex=range(6, 9), skip=(2.0, 2.0),
+                 cross={6: "loop:lift", 8: "loop:lift"}, flex=range(6, 9), full=(6, 8), skip=(2.0, 2.0),
                  via={"spine_pod": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on ±y",
                       "collar": "torso collars: duct hole +4 mm on ±y for the fixed runs", "torso_shell": "torso back wall: ribbon slot",
                       "back_plate": "back plate: ribbon slot", "mast_cap": "mast cap: floor opening beside the duct (−y) + 6 × 24 ribbon slot in its top beside the head bracket"},
@@ -569,8 +569,8 @@ def torso_routes():
 def head_routes():
     """Head lead past the pan joint (free loop, rebuilt at every pan angle) and through the neck to the head."""
     R = []
-    pts = [("world", (-110.0, -34.0, 1244.0)), ("pan~0.25", (-100.0, -44.0, 1256.0)), ("pan~0.5", (-82.0, -42.0, 1268.0)),
-           ("pan~0.75", (-66.0, -32.0, 1282.0)), ("pan", (-58.0, -21.0, 1296.0)), ("pan", (-40.0, 0.0, 1312.0)),
+    pts = [("world", (-110.0, -34.0, 1244.0)), ("pan~0.25", (-100.0, -44.0, 1262.0)), ("pan~0.5", (-84.0, -44.0, 1277.0)),
+           ("pan~0.75", (-68.0, -34.0, 1289.0)), ("pan", (-58.0, -21.0, 1298.0)), ("pan", (-40.0, 0.0, 1312.0)),
            ("pan", (25.0, 0.0, 1353.0)), ("pan", (47.5, -20.0, 1367.4)), ("pan", (47.5, -62.0, 1367.4)),
            ("tilt", (47.5, -104.0, 1367.4)), ("tilt", (47.5, -112.0, 1385.0)), ("tilt", (60.0, -100.0, 1398.0)), ("tilt", (68.0, -70.0, 1400.0))]
     R.append(_mk("H-NECK", {"18e": 2, "22e": 2, "26tp": 1, "26c": 1, "usb3f": 1}, pts, ribbon=True, group="head lead",
@@ -641,12 +641,12 @@ def arm_routes(s):
     R.append(_mk(f"{S}-TRK-A", {**ARM_RIBBON, "sts3": 1, "sh4": 1}, [(f("arm"), p) for p in up], ribbon=True, group="arm trunk",
                  skip=(0.0, 1.0), via=ARM_VIA, note="below the elbow node the ribbon also carries 12 V + TTL (servos) and the I²C pair (tactile, ToF)"))
     # elbow crossing → forearm's elbow end → CF tube → wrist end (DM-J4310 drop, CSI bridge)
-    fore = [(f("arm"), (0.0, 49.0, -146.0)), (f("fore"), (0.0, 62.0, -32.0)), (f("fore"), (0.0, 97.5, -46.0)), (f("fore"), (0.0, 97.5, -236.0)),
+    fore = [(f("arm"), (0.0, 49.0, -146.0)), (f("fore"), (0.0, 80.0, -30.0)), (f("fore"), (0.0, 97.5, -46.0)), (f("fore"), (0.0, 97.5, -236.0)),
             (f("fore"), (0.0, 96.0, -250.0)), (f("fore"), (0.0, 96.5, -262.0))]
     R.append(_mk(f"{S}-TRK-F", {**ARM_RIBBON, "sts3": 1, "sh4": 1}, fore, ribbon=True, group="arm trunk", cross={0: "spring:elbow"},
                  skip=(0.0, 1.0), via=ARM_VIA))
     # wrist: from the bridge (CSI FFC, 12 V/TTL, I²C) across wrist pitch into the palm, wrist-roll servo, across wrist roll
-    wr = [(f("fore"), (0.0, 96.5, -300.0)), (f("hand"), (0.0, 30.0, -30.0)), (f("hand"), (6.0, 22.0, -40.0)), (f("hand"), (6.0, 22.0, -74.0)),
+    wr = [(f("fore"), (0.0, 96.5, -300.0)), (f("hand"), (6.0, 26.0, -28.0)), (f("hand"), (6.0, 22.0, -40.0)), (f("hand"), (6.0, 22.0, -74.0)),
           (f("hand"), (20.0, 8.0, -77.0)),
           (f("grip"), (8.0, 0.0, -80.0)), (f("grip"), (0.0, 0.0, -88.0)), (f("grip"), (0.0, 0.0, -106.0))]
     R.append(_mk(f"{S}-TRK-W", {"sts3": 1, "sh4": 1, "csi": 1}, wr, ribbon=True, group="arm trunk", cross={0: "spring:wrist", 4: "spring:wroll"},
@@ -675,8 +675,8 @@ def arm_routes(s):
                  group="pigtail", skip=(0.0, 0.0), via=ARM_VIA, note="shoulder node: end of CAN B1 (120 Ω), reads the roll + yaw encoders"))
     R.append(_mk(f"{S}-ELB", {"18e": 2, "26tp": 1}, [(f("arm"), p) for p in [(0.0, -66.0, -129.5), (0.0, -67.5, -125.0), (0.0, -67.5, -80.4),
                  (0.0, -45.0, -80.4), (0.0, -30.0, -80.0), (0.0, 4.0, -74.0)]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, ribbon=True))
-    R.append(_mk(f"{S}-EEN", {"sh4": 1}, [(f("arm"), p) for p in [(0.0, -68.5, -189.0), (12.0, -67.5, -175.0), (12.0, -67.5, -83.0),
-                 (12.0, -50.0, -80.5), (4.0, -20.0, -79.0), (2.0, 4.0, -74.0)]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA))
+    R.append(_mk(f"{S}-EEN", {"sh4": 1}, [(f("arm"), p) for p in [(0.0, -70.0, -189.0), (12.0, -67.5, -175.0), (12.0, -67.5, -83.0),
+                 (12.0, -50.0, -80.5), (4.0, -20.0, -79.0), (2.0, 4.0, -74.0)]], group="pigtail", skip=(6.0, 0.0), via=ARM_VIA))
     R.append(_mk(f"{S}-WRP", {"16e": 2, "26tp": 1}, [(f("fore"), p) for p in [(0.0, 93.5, -280.0), (0.0, 95.5, -270.0), (0.0, 96.5, -262.0)]],
                  group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, note="DM-J4310: end of CAN B2 (120 Ω in its plug)"))
     R.append(_mk(f"{S}-WRR", {"sts3": 1}, [(f("hand"), p) for p in [(26.0, 0.0, -40.0), (14.0, 16.0, -38.0), (6.0, 24.0, -40.0)]],
@@ -699,6 +699,25 @@ def all_routes():
     return base_routes() + torso_routes() + head_routes() + arm_routes("l") + arm_routes("r")
 
 
+def _joint_of(frame):
+    """The joint a fractional frame follows ('lift~0.5' → 'lift'), else None."""
+    return frame.split("~")[0] if "~" in frame else None
+
+
+def _moves(label, part_frame, joint):
+    """Is a route sample (label) in relative motion with a part (frame) when `joint` turns? A loop segment between two
+    frames moves against parts in neither end frame (a run taped to the duct does not move against the duct); a
+    fractional frame moves only with its own joint."""
+    if label.startswith("x:"):
+        kind, a, b = label[2:].split("|")
+        if kind.split(":")[-1] not in (joint.split(".")[-1], joint, "?") and kind.startswith("loop"):
+            return downstream(a, joint) != downstream(part_frame, joint) or downstream(b, joint) != downstream(part_frame, joint)
+        return part_frame not in (a, b)
+    if "~" in label:
+        return _joint_of(label) == joint and part_frame != label
+    return downstream(label, joint) != downstream(part_frame, joint)
+
+
 def check_route(R, rt, st=None, joint=None):
     """Clashes of route rt with the robot at state st: {part: (min clearance mm, sample index, kind)}, kind 'fail' or
     the via feature text. With `joint`, only sample/part pairs in relative motion under that joint (≥ MOVE_HARD)."""
@@ -715,7 +734,9 @@ def check_route(R, rt, st=None, joint=None):
     for n in R.near(P, rt.r + 6.0):
         if joint:
             pf = R.frame[n]
-            sel = np.array([l.startswith("x:") or "~" in l or downstream(l, joint) != downstream(pf, joint) for l in labs])
+            if joint == "lift" and pf.startswith(("l.", "r.")) and not pf.endswith(".sh"):
+                continue                                            # arm links keep the guide pose (they meet the base at 0.35)
+            sel = np.array([_moves(l, pf, joint) for l in labs])
         else:
             sel = np.ones(len(idx), bool)
         a, b = R.aabb[n]
@@ -725,8 +746,186 @@ def check_route(R, rt, st=None, joint=None):
         J = np.nonzero(sel)[0]
         clr = -R.sdist(n, P[J]) - rt.r
         k = int(np.argmin(clr))
-        lim = MOVE_HARD if joint else -EMBED
+        lim = MOVE_MIN if joint else -EMBED
         if clr[k] < lim:
             kind = next((v for p, v in rt.via.items() if p in n), "fail")
             out[n] = (round(float(clr[k]), 2), int(idx[J[k]]), kind)
     return out, C, radii, lab
+
+
+# ------------------------------------------------------------------------------------------------------------ the checks
+SWEEP_STEP = {"lift": 0.05, "pan": 15.0, "tilt": 5.0, "pitch": 20.0, "roll": 15.0, "yaw": 25.0, "elbow": 15.0, "wrist": 20.0, "wroll": 30.0}
+OWNER = [  # part-name fragment → the file whose owner adds the feature
+    (("sh_",), "rnd/parts/shoulder.py"), (("roll_link", "roll_spring", "ferrule", "yaw_", "roll_gim", "roll_outflange", "roll_arm"), "rnd/parts/roll.py"),
+    (("cover", "belly", "liner", "spine_pod", "collar", "back_plate", "mast_cap", "belt_duct", "lift_cover"), "rnd/parts/covers.py"),
+    (("hand_",), "rnd/parts/hand.py"), (("arm_",), "rnd/parts/arm.py"),
+    (("torso_shell", "carriage", "yoke", "head_", "e_tray", "pan_sleeve", "tilt_"), "rnd/parts/upper.py"),
+    (("deck", "skirt", "plug", "coupling", "lidar", "bumper", "torque_hanger", "base_electronics", "power_board"), "rnd/parts/base.py")]
+
+
+def owner_of(part):
+    n = part[2:] if part[:2] in ("l_", "r_") else part
+    for keys, f in OWNER:
+        if any(k in n for k in keys):
+            return f
+    return "?"
+
+
+def sweep(R, routes, log=print, quick=False):
+    """Every joint over its range: {joint: {(route, part): (min clearance, at value, kind)}} for pairs under MOVE_MIN,
+    plus the loops' bend radius and length over the range."""
+    rng = joint_ranges()
+    res, loops = {}, {}
+    for J, (lo, hi) in rng.items():
+        key = J.split(".")[-1]
+        step = SWEEP_STEP[key] * (2 if quick else 1)
+        vals = list(np.arange(lo, hi, step)) + [hi]
+        side = J[0] if "." in J else None
+        if J == "lift":                                            # the torso against the static structure (arm links excluded:
+            cand = [rt for rt in routes if any(f in ("world", "lift", "lift~0.5") or f.endswith(".sh") for f, _ in rt.pts)]   # their guide pose meets the base at 0.35)
+        elif side:                                                 # an arm joint: that arm's routes and the torso / base ones
+            cand = [rt for rt in routes if not all(f.startswith(("l.", "r.")) and f[0] != side for f, _ in rt.pts)]
+        elif J in ("pan", "tilt"):                                 # the head: routes with a point above the mast cap's floor
+            cand = [rt for rt in routes if any(f.startswith(("pan", "tilt")) or (f == "world" and p[2] > 1150) for f, p in rt.pts)]
+        else:
+            cand = routes
+        worst = {}
+        t0 = time.time()
+        for v in vals:
+            st = {J: float(v)}
+            for rt in cand:
+                out, C, radii, lab = check_route(R, rt, st, joint=J)
+                for n, (c, i, kind) in out.items():
+                    k = (rt.id, n)
+                    if k not in worst or c < worst[k][0]:
+                        worst[k] = (c, round(float(v), 3), kind)
+                if any(l.startswith("x:loop") or "~" in l for l in lab):
+                    L = length(C)
+                    rc = rt.corners(radii, R.F)
+                    m = min((r / max(need, 1e-6) for _, r, need in rc if need > 0), default=9.9)
+                    d = loops.setdefault(rt.id, dict(L_min=L, L_max=L, bend_ratio_min=m, at=None))
+                    d["L_min"], d["L_max"] = min(d["L_min"], L), max(d["L_max"], L)
+                    if m < d["bend_ratio_min"]:
+                        d["bend_ratio_min"], d["at"] = m, f"{J} {float(v):.2f}"
+        res[J] = worst
+        log(f"  {J:9s} {lo:7.2f} … {hi:7.2f} in {len(vals):2d} steps: {sum(1 for c in worst.values() if c[2] == 'fail' and c[0] < MOVE_HARD)} hard, "
+            f"{sum(1 for c in worst.values() if c[2] == 'fail')} under {MOVE_MIN:.0f} mm ({time.time() - t0:.0f} s)")
+    R.pose()
+    return res, loops
+
+
+SPRINGS = {  # joint: (static frame, axis origin, axis, r_in, r_out, cavity centre along the axis) — the cassettes as drawn here
+    "pitch": ("sh", (0.0, 0.0, 0.0), (0, 1, 0), 25.5, 45.0, -22.0),
+    "roll": ("pitch", (0.0, 70.0, 0.0), (1, 0, 0), 22.0, 38.0, 70.7),
+    "yaw": ("rollout", (0.0, 70.0, 0.0), (0, 0, 1), 22.5, 42.5, -82.5),
+    "elbow": ("arm", (0.0, 0.0, -200.7), (0, 1, 0), 35.0, 52.0, 56.0),
+    "wrist": ("fore", (0.0, 0.0, -280.0), (0, 1, 0), 31.0, 46.0, 43.0),
+    "wroll": ("hand", (0.0, 0.0, 0.0), (0, 0, 1), 12.0, 24.0, -77.0)}
+
+
+def spiral_mesh(F, joint, side, t=2.3, turns=3.0):
+    """Clock-spring ribbon drawn as a spiral at mid-fill in its cassette (visual; capacity: rnd/harness.py)."""
+    fr, o, ax, ri, ro, c = SPRINGS[joint]
+    ax = np.asarray(ax, float)
+    u = np.array([1.0, 0, 0]) if abs(ax[0]) < 0.9 else np.array([0, 0, 1.0])
+    u = u - ax * (u @ ax)
+    u /= np.linalg.norm(u)
+    v = np.cross(ax, u)
+    base = np.asarray(o, float) + ax * (c - np.asarray(o, float) @ ax)
+    th = np.linspace(0, 2 * math.pi * turns, int(120 * turns))
+    r = ri + 1.5 + (ro - ri - 3.0) * th / th[-1]
+    P = base + np.outer(r * np.cos(th), u) + np.outer(r * np.sin(th), v)
+    W = (F[f"{side}.{fr}"] @ np.c_[P, np.ones(len(P))].T).T[:, :3]
+    return tube_mesh(W, t / 2, sides=6)
+
+
+def run(quick=False, log=print):
+    from .. import harness as H
+    t0 = time.time()
+    R = Robot(log)
+    routes = all_routes()
+    log(f"{len(routes)} routes, robot {len(R.names)} parts loaded in {time.time() - t0:.0f} s")
+    rows, feats = {}, []
+    R.pose()
+    for rt in routes:
+        out, C, radii, lab = check_route(R, rt)
+        rc = rt.corners(radii, R.F)
+        bend_bad = [(i, r, need) for i, r, need in rc if r < need - 0.05]
+        rows[rt.id] = dict(group=rt.group, wires=rt.cable, length_mm=round(length(C), 1), r_env=rt.r, bend_static=rt.bend_s,
+                           bend_flex=rt.bend_f, bend_fan=rt.bend_fan, corners_min=min(((r, need) for _, r, need in rc if need > 0),
+                                                                                      key=lambda x: x[0] / x[1], default=None),
+                           bend_fail=bend_bad, fails=[(n, c) for n, (c, i, k) in out.items() if k == "fail"],
+                           crossings=sorted({l[2:] for l in lab if l.startswith("x:")}), note=rt.note)
+        for n, (c, i, k) in out.items():
+            if k != "fail":
+                Fl = R.F[R.frame[n]]
+                loc = (np.linalg.inv(Fl) @ np.r_[C[i], 1])[:3]
+                feats.append(dict(route=rt.id, part=n, owner=owner_of(n), feature=k, depth=round(-c, 1),
+                                  at_world=[round(float(x), 1) for x in C[i]], at_part_frame=[round(float(x), 1) for x in loc], frame=R.frame[n]))
+    n_fail = sum(bool(r["fails"]) for r in rows.values())
+    n_bend = sum(bool(r["bend_fail"]) for r in rows.values())
+    log(f"static: {n_fail} routes through a solid part (not a declared feature), {n_bend} below their bend radius, "
+        f"{len(feats)} feature crossings ({len({(f['part'][2:] if f['part'][:2] in ('l_', 'r_') else f['part'], f['feature']) for f in feats})} distinct)")
+    sw, loops = sweep(R, routes, log, quick)
+    sweep_rows = []
+    for J, d in sw.items():
+        for (rid, n), (c, v, kind) in d.items():
+            sweep_rows.append(dict(joint=J, route=rid, part=n, clearance=c, at=v, kind="hard" if (kind == "fail" and c < MOVE_HARD) else
+                                   "under 2 mm" if kind == "fail" else "feature: " + kind))
+    hard = [r for r in sweep_rows if r["kind"] == "hard"]
+    soft = [r for r in sweep_rows if r["kind"] == "under 2 mm"]
+    log(f"sweep: {len(hard)} pairs under {MOVE_HARD:.0f} mm, {len(soft)} between {MOVE_HARD:.0f} and {MOVE_MIN:.0f} mm, "
+        f"{sum(1 for r in sweep_rows if r['kind'].startswith('feature'))} at planned features; loops: "
+        + ", ".join(f"{k} bend ×{v['bend_ratio_min']:.2f} L {v['L_min']:.0f}–{v['L_max']:.0f}" for k, v in loops.items()))
+    out = dict(meta=dict(cad="rnd/parts/robot.py build(covers=True), lift 0.75, poses " + json.dumps(POSES), step_mm=STEP, embed_mm=EMBED,
+                         move_min=MOVE_MIN, move_hard=MOVE_HARD, generated_by="python -m rnd.parts.harness_cad"),
+               summary=dict(routes=len(routes), static_fail=n_fail, bend_fail=n_bend, features=len(feats), sweep_hard=len(hard), sweep_soft=len(soft)),
+               routes=rows, features=feats, sweep=sweep_rows, loops=loops)
+    (DOCS / "harness_cad.json").write_text(json.dumps(out, indent=1, default=float))
+    export(R, routes)
+    log(f"done in {time.time() - t0:.0f} s → docs/rnd/harness_cad.json, rnd/out/web/harness/")
+    return out
+
+
+def export(R, routes):
+    """STL per route (tube), per connector body, the tie bands and the clock-spring spirals; plus the guide JSON."""
+    import trimesh
+    from .. import harness as H
+    OUT.mkdir(parents=True, exist_ok=True)
+    R.pose()
+    guide = H.guide_export(R, routes, sys.modules[__name__])
+    for rt in routes:
+        C, lab, radii = rt.centreline(R.F)
+        keep = np.array([not l.startswith("x:spring") for l in lab])
+        tube_mesh(C[keep] if keep.sum() > 1 else C, max(rt.r - (0.5 if rt.r > 1 else 0), 0.4)).export(OUT / f"{rt.id}.stl")
+    for item in guide["connectors"]:
+        box_mesh(item["pos"], item["axis"], item["dims"]).export(OUT / f"conn_{item['id']}.stl")
+    tie_meshes = []
+    for t in guide["ties"]:
+        m = trimesh.creation.annulus(r_min=t["r"], r_max=t["r"] + 1.2, height=2.5)
+        T = trimesh.geometry.align_vectors([0, 0, 1], t["axis"])
+        T[:3, 3] = t["pos"]
+        tie_meshes.append(m.apply_transform(T))
+    if tie_meshes:
+        trimesh.util.concatenate(tie_meshes).export(OUT / "ties.stl")
+    sp = [spiral_mesh(R.F, j, s) for j in SPRINGS for s in ("l", "r")]
+    trimesh.util.concatenate(sp).export(OUT / "clock_springs.stl")
+    (DOCS / "harness_guide.json").write_text(json.dumps(guide, indent=1, default=float))
+
+
+def main(argv):
+    if "--route" in argv:
+        rid = argv[argv.index("--route") + 1]
+        R = Robot()
+        for rt in all_routes():
+            if rid in rt.id:
+                out, C, radii, lab = check_route(R, rt)
+                print(rt.id, round(length(C)), rt.corners(radii, R.F), out)
+        return 0
+    res = run(quick="--quick" in argv)
+    s = res["summary"]
+    return int(s["static_fail"] > 0 or s["bend_fail"] > 0 or s["sweep_hard"] > 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
