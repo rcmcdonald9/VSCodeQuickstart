@@ -38,7 +38,7 @@ Whole robot (rnd/parts/robot.py), left arm, service pose lift 0.75, pitch 0, elb
 | Joint | Fasteners | Pass | Failures (blocked by) |
 |---|---|---|---|
 | pitch | 18 | 14/18 (3 only by ball-end) ❌ | flange ear screw +40° (M4, site pitch4) (sh_can); flange ear screw -40° (M4, site pitch4) (sh_can); flange ear screw +160° (from the pulley side) (M4, site pitch4) (sh_bracket_wall); flange ear screw -120° (from the pulley side) (M4, site pitch4) (sh_bracket_wall) |
-| elbow | 12 | 6/12 (2 only by ball-end) ❌ | flange ear screw +40° (M4, site elbow) (arm_e_can); flange ear screw -40° (M4, site elbow) (arm_e_can); flange ear screw +140° (M4, site elbow) (arm_e_can); flange ear screw -140° (M4, site elbow) (arm_e_can); seat cap +Y M3 x -30 (bone cap off) (arm_e_spring_ring); seat cap +Y M3 x +30 (bone cap off) (arm_e_spring_ring) |
+| elbow | 12 | 8/12 ❌ | flange ear screw +40° (M4, site elbow) (arm_e_can); flange ear screw -40° (M4, site elbow) (arm_e_can); flange ear screw +140° (M4, site elbow) (arm_e_can); flange ear screw -140° (M4, site elbow) (arm_e_can) |
 | yaw | 10 | 6/10 (4 only by ball-end) ❌ | flange ear screw +50° (M4, site yaw) (rolyaw_can); flange ear screw -50° (M4, site yaw) (rolyaw_can); flange ear screw +145° (M4, site yaw) (rolyaw_can); flange ear screw -145° (M4, site yaw) (rolyaw_can) |
 | lift | 7 | 3/7 (4 only by ball-end) ❌ | flange ear screw +40° (M4, site lift4) (lift_can); flange ear screw -40° (M4, site lift4) (lift_can); flange ear screw +140° (M4, site lift4) (lift_can); flange ear screw -140° (M4, site lift4) (lift_can) |
 | wrist | 12 | 12/12 ✅ | — |
@@ -81,8 +81,8 @@ Bone-tie nuts (roll.BONE_TIE, W21a): under the C45 ring round the neck socket, t
 | pitch | outer wall M4 z 70 | service | ✅ straight Ø12 × 50 | — |
 | elbow | seat cap -Y M4 x -30 (bone cap off) | service | ✅ straight Ø12 × 50 | — |
 | elbow | seat cap -Y M4 x +30 (bone cap off) | service | ✅ straight Ø12 × 50 | — |
-| elbow | seat cap +Y M3 x -30 (bone cap off) | service | ❌ ball-end 15° (az 0°) only (not R14 (c)) | l_arm_e_spring_ring |
-| elbow | seat cap +Y M3 x +30 (bone cap off) | service | ❌ ball-end 15° (az 0°) only (not R14 (c)) | l_arm_e_spring_ring |
+| elbow | seat cap +Y M3 x -30 (bone cap off) | service | ✅ straight Ø12 × 50 | — |
+| elbow | seat cap +Y M3 x +30 (bone cap off) | service | ✅ straight Ø12 × 50 | — |
 | elbow | forearm pinch M5 y 85.0 | service | ✅ straight Ø12 × 50 | — |
 | elbow | forearm pinch M5 y 85.0 (head −X) | service | ✅ straight Ø12 × 50 | — |
 | elbow | forearm pinch M5 y 96.0 | service | ✅ straight Ø12 × 50 | — |

@@ -169,10 +169,10 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 | L-EEN-S | Left elbow encoder (AS5048A) | SPI | 1 × JST-SH 4-core | 0.18 / 0.26 | GH6 → elbow-node header | beside the elbow lead | 9 Roll clock spring and elbow cassette / 3 |
 | L-WRP-PC B2:0x05 | Left wrist-pitch motor (DM-J4310, B2 0x05, bus end) | 24 V + CAN B2 (120 Ω in the plug) | 2 × 16 AWG high-flex ETFE/FEP, 1 × 26 AWG twisted pair, 120 Ω class | 0.02 / 0.08 | XT30-22 → forearm-ribbon drop at the wrist end | can rear, under the wrist cover | 11 Forearm, wrist and hand / 1 |
 | L-WRR-T | Left wrist-roll servo (STS3215, TTL id 1) | 12 V, GND, TTL | 1 × STS3215 servo lead, 3-core 24 AWG flat | 0.03 / 0.10 | STS → hand ribbon TTL | palm | 11 Forearm, wrist and hand / 2 |
-| L-GRP-T | Left gripper servo (STS3215, TTL id 2) | 12 V, GND, TTL | 1 × STS3215 servo lead, 3-core 24 AWG flat | 0.02 / 0.08 | STS → wrist-roll servo's second port (daisy chain) | gripper base | 11 Forearm, wrist and hand / 3 |
-| L-TOF-S | Left palm ToF (VL53L4CD) | I²C (Qwiic) | 1 × JST-SH 4-core | 0.06 / 0.12 | SH4 → hand-ribbon I²C (Qwiic chain) | gripper base | 11 Forearm, wrist and hand / 3 |
-| L-TAC-S | Left fingertip tactile pads (2 × MLX90393) | I²C (Qwiic chain) | 1 × JST-SH 4-core | 0.07 / 0.13 | SH4 → ToF board's second Qwiic port | finger channels | 11 Forearm, wrist and hand / 3 |
-| L-CAM-S | Left wrist camera (OV9281 MIPI-CSI) | CSI-2 FFC 15-way | 1 × CSI-2 FFC 15-way 1.0 mm pitch, 0.3 × 16 mm | 0.06 / 0.13 | FFC → hand-ribbon FFC → CSI bridge | camera socket | 11 Forearm, wrist and hand / 3 |
+| L-GRP-T | Left gripper servo (STS3215, TTL id 2) | 12 V, GND, TTL | 1 × STS3215 servo lead, 3-core 24 AWG flat | 0.18 / 0.26 | STS → wrist-roll servo's second port (daisy chain) | gripper base | 11 Forearm, wrist and hand / 3 |
+| L-TOF-S | Left palm ToF (VL53L4CD) | I²C (Qwiic) | 1 × JST-SH 4-core | 0.07 / 0.13 | SH4 → hand-ribbon I²C (Qwiic chain) | gripper base | 11 Forearm, wrist and hand / 3 |
+| L-TAC-S | Left fingertip tactile pads (2 × MLX90393) | I²C (Qwiic chain) | 1 × JST-SH 4-core | 0.10 / 0.17 | SH4 → ToF board's second Qwiic port | finger channels | 11 Forearm, wrist and hand / 3 |
+| L-CAM-S | Left wrist camera (OV9281 MIPI-CSI) | CSI-2 FFC 15-way | 1 × slim shielded USB 2.0 high-flex, 4-core | 0.07 / 0.13 | FFC → hand-ribbon FFC → CSI bridge | camera socket | 11 Forearm, wrist and hand / 3 |
 | R-ROL-PC C1:0x02 | Right shoulder-roll motor (GIM8108-36, C1 0x02) | 24 V + CAN C1 | 2 × 16 AWG high-flex ETFE/FEP, 1 × 26 AWG twisted pair, 120 Ω class | 0.07 / 0.14 | XT30-22 → shoulder-ribbon drop in the roll-link channel | roll-link channel, before the motor goes in | 7 Shoulder roll / 1 |
 | R-YAW-PC C1:0x03 | Right upper-arm yaw cartridge (GIM6010-8, C1 0x03) | 24 V + CAN C1 | 2 × 16 AWG high-flex ETFE/FEP, 1 × 26 AWG twisted pair, 120 Ω class | 0.23 / 0.31 | XT30-22 → shoulder-ribbon drop at the shoulder node | inside the yaw band at its +X end | 8 Yaw stage and upper arm / 5 |
 | R-YEN-S | Right yaw encoder (AS5048A) | SPI | 1 × JST-SH 4-core | 0.05 / 0.12 | GH6 → shoulder-node header | top yaw plate | 8 Yaw stage and upper arm / 3 |
@@ -182,10 +182,10 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 | R-EEN-S | Right elbow encoder (AS5048A) | SPI | 1 × JST-SH 4-core | 0.18 / 0.26 | GH6 → elbow-node header | beside the elbow lead | 9 Roll clock spring and elbow cassette / 3 |
 | R-WRP-PC C2:0x05 | Right wrist-pitch motor (DM-J4310, C2 0x05, bus end) | 24 V + CAN C2 (120 Ω in the plug) | 2 × 16 AWG high-flex ETFE/FEP, 1 × 26 AWG twisted pair, 120 Ω class | 0.02 / 0.08 | XT30-22 → forearm-ribbon drop at the wrist end | can rear, under the wrist cover | 11 Forearm, wrist and hand / 1 |
 | R-WRR-T | Right wrist-roll servo (STS3215, TTL id 1) | 12 V, GND, TTL | 1 × STS3215 servo lead, 3-core 24 AWG flat | 0.03 / 0.10 | STS → hand ribbon TTL | palm | 11 Forearm, wrist and hand / 2 |
-| R-GRP-T | Right gripper servo (STS3215, TTL id 2) | 12 V, GND, TTL | 1 × STS3215 servo lead, 3-core 24 AWG flat | 0.02 / 0.08 | STS → wrist-roll servo's second port (daisy chain) | gripper base | 11 Forearm, wrist and hand / 3 |
-| R-TOF-S | Right palm ToF (VL53L4CD) | I²C (Qwiic) | 1 × JST-SH 4-core | 0.06 / 0.12 | SH4 → hand-ribbon I²C (Qwiic chain) | gripper base | 11 Forearm, wrist and hand / 3 |
-| R-TAC-S | Right fingertip tactile pads (2 × MLX90393) | I²C (Qwiic chain) | 1 × JST-SH 4-core | 0.07 / 0.13 | SH4 → ToF board's second Qwiic port | finger channels | 11 Forearm, wrist and hand / 3 |
-| R-CAM-S | Right wrist camera (OV9281 MIPI-CSI) | CSI-2 FFC 15-way | 1 × CSI-2 FFC 15-way 1.0 mm pitch, 0.3 × 16 mm | 0.06 / 0.13 | FFC → hand-ribbon FFC → CSI bridge | camera socket | 11 Forearm, wrist and hand / 3 |
+| R-GRP-T | Right gripper servo (STS3215, TTL id 2) | 12 V, GND, TTL | 1 × STS3215 servo lead, 3-core 24 AWG flat | 0.18 / 0.26 | STS → wrist-roll servo's second port (daisy chain) | gripper base | 11 Forearm, wrist and hand / 3 |
+| R-TOF-S | Right palm ToF (VL53L4CD) | I²C (Qwiic) | 1 × JST-SH 4-core | 0.07 / 0.13 | SH4 → hand-ribbon I²C (Qwiic chain) | gripper base | 11 Forearm, wrist and hand / 3 |
+| R-TAC-S | Right fingertip tactile pads (2 × MLX90393) | I²C (Qwiic chain) | 1 × JST-SH 4-core | 0.10 / 0.17 | SH4 → ToF board's second Qwiic port | finger channels | 11 Forearm, wrist and hand / 3 |
+| R-CAM-S | Right wrist camera (OV9281 MIPI-CSI) | CSI-2 FFC 15-way | 1 × slim shielded USB 2.0 high-flex, 4-core | 0.07 / 0.13 | FFC → hand-ribbon FFC → CSI bridge | camera socket | 11 Forearm, wrist and hand / 3 |
 
 ### Trunks (pre-made; plugged at hook-up)
 
@@ -222,25 +222,29 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 
 ### CAD checks (`python -m rnd.parts.harness_cad`)
 
-- **74 routes** (base, torso, umbilical, head, both arms) as swept tubes; 65 connector bodies; 245 tie points; 12 clock-spring spirals.
-- **Through a solid part: 2** (every crossing that remains is a declared feature the part's owner cuts: 86 crossings, listed below).
+- **74 routes** (base, torso, umbilical, head, both arms) as swept tubes; 65 connector bodies; 285 tie points; 12 clock-spring spirals.
+- **Through a solid part: 4** (every crossing that remains is a declared feature the part's owner cuts: 28 crossings, listed below).
 - **Bend radius: 0 below the minimum** (fixed runs 5 × OD shielded / multi-core, 3 × OD single wires; 10 × OD on every flexing run (R15); 3 × the thickest core inside a connector's fan-out).
 - **Moving joints over their range** (twin JR, head limits, lift 0.35–1.05 m): **0 pairs under 1 mm, 0 between 1 and 2 mm** (R15 moving ≥ 2 mm); U-UMB: bend ≥ 1.02 × the minimum, length 1.28–1.28 m, H-LIFT: bend ≥ 1.30 × the minimum, length 1.25–1.25 m, H-NECK: bend ≥ 1.03 × the minimum, length 0.36–0.42 m.
-- **Question for the lead (R15 reading):** R15 says 'cable bend radius ≥ 10 × OD'. Applied to flexing runs it passes; applied to every fixed bend too, 50 of 257 corners fail (fold former, motor-lead exits, connector fan-outs). This harness reads R15 as the flexing rule.
+- **Question for the lead (R15 reading):** R15 says 'cable bend radius ≥ 10 × OD'. Applied to flexing runs it passes; applied to every fixed bend too, 66 of 293 corners fail (fold former, motor-lead exits, connector fan-outs). This harness reads R15 as the flexing rule.
 - Not checked here: the spirals inside their cassettes (capacity above; C11 coupon), the arm links in the lift sweep (they keep the guide pose, which meets the base at 0.35 m).
+- Robot pose, not harness: L-GRP × deck0 at l.pitch 40°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
+- Robot pose, not harness: L-GRP × skirt0 at l.pitch 40°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
+- Robot pose, not harness: L-GRP × rim at l.pitch 40°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
+- Robot pose, not harness: B-CLF3 × l_arm_hand_grip_base at l.yaw -150°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
+- Robot pose, not harness: B-ESB × l_arm_hand_grip_base at l.yaw -150°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
 - Robot pose, not harness: L-TRK-W × mast at l.yaw -125°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
+- Robot pose, not harness: L-GRP × coupling at l.yaw -125°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
 - Robot pose, not harness: L-GRP × mast at l.yaw -125°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
 - Robot pose, not harness: L-TOF × mast at l.yaw -125°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
 - Robot pose, not harness: L-TAC × mast at l.yaw -125°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
 - Robot pose, not harness: L-CAM × mast at l.yaw -125°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
+- Robot pose, not harness: R-CAM × rim at r.pitch 40°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
 
 ### Mounting features the part owners add (from the CAD crossings + the harness's own needs)
 
 | Owner file | Part | Feature | Where (part frame, mm) | Routes |
 |---|---|---|---|---|
-| rnd/parts/arm.py | arm_cf_neck | neck tube: the elbow node and the ribbon ride inside it (Ø38 bore); slot at its bottom end | (-0.0, 19.6, -75.3) (l.arm), 1.0 mm deep | L-TRK-A, R-TRK-A |
-| rnd/parts/arm.py | arm_forearm | forearm ends: ribbon channel into / out of the CF tube | (0.2, 85.1, -34.5) (r.fore), 7.1 mm deep | L-TRK-F, L-WRP, R-TRK-F, R-WRP |
-| rnd/parts/arm.py | arm_upper_bone | upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette | (-0.0, 24.9, -77.7) (l.arm), 4.6 mm deep | L-EEN, L-ELB, L-TRK-A, L-TRK-Y, R-EEN, R-ELB, R-TRK-A, R-TRK-Y |
 | rnd/parts/base.py | bumper_light | light ring: lead exit | (125.0, 218.3, 48.1) (world), 2.2 mm deep | B-BLT |
 | rnd/parts/base.py | coupling | coupling block: pocket for the upper plug half + ribbon exit | (-20.0, 0.0, 187.5) (world), 9.0 mm deep | U-UMB |
 | rnd/parts/base.py | deck0 | deck quarter: Ø8 grommet hole behind the lidar | (34.3, 39.9, 136.0) (world), 4.9 mm deep | B-LDR |
@@ -249,36 +253,16 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 | rnd/parts/base.py | deck3 | deck quarter: Ø8 grommet hole behind the lidar | (40.8, 34.6, 136.0) (world), 4.8 mm deep | B-LDR |
 | rnd/parts/base.py | lidar | lidar: cable exit | (156.8, 0.0, 157.3) (world), 3.3 mm deep | B-LDR |
 | rnd/parts/base.py | skirt0 | skirt quarter: Ø5 hole for the light-ring lead | (124.0, 216.6, 48.3) (world), 1.0 mm deep | B-BLT |
-| rnd/parts/covers.py | arm_cover_wrist_f | wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge | (0.0, 96.5, -262.0) (l.fore), 0.3 mm deep | L-WRP, R-WRP |
-| rnd/parts/covers.py | arm_cover_wrist_r | wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge | (0.0, 96.5, -262.0) (l.fore), 0.3 mm deep | L-WRP, R-WRP |
-| rnd/parts/covers.py | collar_top | torso collars: duct hole +4 mm on ±y for the fixed runs | (-135.0, -12.1, 855.5) (lift), 0.5 mm deep | H-LIFT |
-| rnd/parts/covers.py | lift_cover | lift cover: rear pocket for the lift pigtail's bend | (-224.8, -18.7, 198.5) (world), 3.4 mm deep | B-LIFT |
-| rnd/parts/covers.py | mast_cap_r | mast cap: floor opening beside the duct (−y) + 6 × 24 ribbon slot in its top beside the head bracket | (-134.5, -34.4, 1186.6) (world), 2.0 mm deep | H-LIFT |
-| rnd/parts/covers.py | roll_cover_yaw | yaw hood: 8 mm raised boss over the yaw cartridge's rear-cap hole (the pigtail's exit bend) | (-80.0, 72.2, 21.4) (l.rollout), 2.8 mm deep | L-YAW, R-YAW |
-| rnd/parts/covers.py | spine_pod | spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on ±y | (-118.4, 53.9, 714.9) (lift), 2.5 mm deep | H-LIFT, U-UMB |
-| rnd/parts/hand.py | arm_hand_finger_hook | finger hook: lead channel | (28.1, -11.4, -125.2) (l.grip), 2.2 mm deep | L-TAC, R-TAC |
-| rnd/parts/hand.py | arm_hand_finray_fixed | fixed finger: lead channel to the tactile pad | (29.9, -12.0, -132.0) (l.grip), 1.1 mm deep | L-TAC, R-TAC |
-| rnd/parts/hand.py | arm_hand_grip_base | gripper base: FFC slot | (8.4, 4.5, -106.3) (l.grip), 5.3 mm deep | L-CAM, R-CAM |
-| rnd/parts/hand.py | arm_hand_grip_base | gripper base: lead groove | (7.3, -3.0, -107.2) (l.grip), 3.6 mm deep | L-TAC, R-TAC |
-| rnd/parts/hand.py | arm_hand_grip_base | gripper base: lead groove to the ToF | (8.4, 5.0, -106.6) (l.grip), 4.3 mm deep | L-TOF, R-TOF |
-| rnd/parts/hand.py | arm_hand_grip_base | gripper base: lead path | (-5.8, 3.5, -108.3) (l.grip), 2.8 mm deep | L-GRP, R-GRP |
-| rnd/parts/hand.py | arm_hand_grip_servo | servo lead exit | (-12.7, 8.7, -115.4) (l.grip), 5.1 mm deep | L-GRP, R-GRP |
-| rnd/parts/hand.py | arm_hand_grip_servo_sleeve | servo lead exit | (-9.7, 5.9, -110.4) (l.grip), 1.3 mm deep | L-GRP, R-GRP |
-| rnd/parts/hand.py | arm_hand_jaw_fixed | fixed jaw: lead channel | (27.7, -11.2, -123.4) (l.grip), 2.1 mm deep | L-TAC, R-TAC |
+| rnd/parts/hand.py | arm_hand_grip_base | fixed finger: lead channel up its back + Ø4 through the end block | (35.0, 0.0, -105.5) (l.grip), 1.5 mm deep | L-TAC, R-TAC |
+| rnd/parts/hand.py | arm_hand_grip_base | gripper base: lead groove, Ø4 channel and ToF groove | (38.0, -4.1, -114.1) (l.grip), 2.5 mm deep | L-TOF, R-TOF |
+| rnd/parts/hand.py | arm_hand_grip_base | gripper base: plate-top groove, lead slot and the loop layer under the plate | (-21.8, -22.5, -104.3) (l.grip), 0.6 mm deep | L-GRP, R-GRP |
+| rnd/parts/hand.py | arm_hand_pad_fixed | tactile pad | (33.9, 0.0, -153.7) (l.grip), 0.9 mm deep | L-TAC, R-TAC |
 | rnd/parts/hand.py | arm_hand_palm | palm: lead path from the servo pocket | (12.9, 17.1, -38.3) (l.hand), 2.4 mm deep | L-WRR, R-WRR |
-| rnd/parts/hand.py | arm_hand_palm | palm: wrist-roll cassette r 12–24 × 13 mm under the servo (not in the CAD) | (16.6, 8.3, -77.1) (r.hand), 1.5 mm deep | L-TRK-W, R-TRK-W |
-| rnd/parts/hand.py | arm_hand_wr_dog | wrist-roll dog: Ø8 bore | (8.2, 0.8, -80.7) (r.grip), 1.5 mm deep | L-TRK-W, R-TRK-W |
+| rnd/parts/hand.py | arm_hand_palm | palm: wrist-roll cassette r 12–24 × 13 mm under the servo (not in the CAD) | (6.9, 21.1, -69.3) (l.hand), 3.4 mm deep | L-TRK-W, R-TRK-W |
+| rnd/parts/hand.py | arm_hand_wr_dog | wrist-roll dog: Ø8 bore | (8.2, 0.8, -80.7) (r.grip), 2.0 mm deep | L-TRK-W, R-TRK-W |
 | rnd/parts/hand.py | arm_hand_wr_sleeve | servo sleeve: lead exit | (16.0, 13.3, -38.3) (l.hand), 1.3 mm deep | L-WRR, R-WRR |
-| rnd/parts/hand.py | arm_hand_wr_spindle | wrist-roll spindle: Ø8 wire bore (exists) + side window at its top | (5.3, 0.1, -82.8) (l.grip), 2.3 mm deep | L-TRK-W, R-TRK-W |
-| rnd/parts/hand.py | arm_hand_wrist_cam | camera FFC socket | (48.7, 7.3, -114.0) (l.grip), 4.8 mm deep | L-CAM, R-CAM |
-| rnd/parts/roll.py | roll_roll_link | roll link: internal ribbon channel 12 × 4 mm (ferrule bore → neck → along the spring bar) | (-12.9, 44.5, 48.8) (l.pitch), 12.9 mm deep | L-ROL, L-TRK-R, R-ROL, R-TRK-R |
-| rnd/parts/roll.py | roll_roll_spring_hub | roll spring hub: ribbon slot through its disc (the spiral's inner end) into the clevis channel | (63.2, 70.6, -26.1) (l.rollout), 2.3 mm deep | L-TRK-Y, R-TRK-Y |
-| rnd/parts/roll.py | roll_roll_spring_ring | roll clock-spring ring: move the ribbon exit window to the −y side at the bar (y 30, z 0) | (74.0, 31.3, 5.3) (l.pitch), 1.5 mm deep | L-REN, R-REN |
-| rnd/parts/roll.py | roll_yaw_block | yaw block: ribbon channel 12 × 4 mm down the +X clevis arm to the yaw band | (54.8, 91.0, -63.2) (l.rollout), 9.5 mm deep | L-SND, L-TRK-Y, L-YAW, L-YEN, R-SND, R-TRK-Y, R-YAW, R-YEN |
-| rnd/parts/roll.py | roll_yaw_shaft | yaw shaft: side window at the hub level into its Ø16 bore (the ribbon's inner end, harness.md) | (16.5, 70.0, -82.0) (l.yawout), 7.6 mm deep | L-TRK-Y, R-TRK-Y |
-| rnd/parts/upper.py | head_pivot_stub | −Y pivot stub: Ø17 bore (exists) + Ø8 side exit 12 mm inboard of its flange | (47.6, -108.7, 1377.9) (tilt), 3.4 mm deep | H-NECK |
-| rnd/parts/upper.py | torso_shell | torso back wall: ribbon slot | (-99.0, 48.8, 744.0) (lift), 2.6 mm deep | H-LIFT, T-PWL, U-UMB |
-| rnd/parts/upper.py | yoke | yoke: Ø10 cable bore along the neck bar + its entry at the riser hub | (26.9, -2.4, 1354.2) (pan), 11.8 mm deep | H-NECK |
+| rnd/parts/hand.py | arm_hand_wr_spindle | spindle bore exit (1 x 45 deg chamfer): the lead turns into the plate groove | (3.7, -3.7, -100.6) (l.grip), 1.1 mm deep | L-CAM, R-CAM |
+| rnd/parts/hand.py | arm_hand_wr_spindle | wrist-roll spindle: Ø8 wire bore (exists) + side window at its top | (5.3, 0.1, -82.8) (l.grip), 2.8 mm deep | L-TRK-W, R-TRK-W |
 | rnd/parts/base.py | torque hangers (4) | 15 × 8 mm tab with 2 tie slots reaching r 60 mm at z 140 (the base ring's tie points) | inboard face of each hanger's deck flange | the base ring is laid and plugged before the deck closes the base |
 | rnd/parts/base.py | coupling / plug | 14-pin pogo block instead of 12 (+ LIDAR_TX, LIDAR_RX) and a pocket for the plug's upper half in the coupling's front wall | x −30 … −10, |y| ≤ 22, z 155 … 195 | the lidar's data had no path across the coupling (electrical.md pin list) |
 | rnd/parts/upper.py | hub tray (new printed tray) | ≈ 58 × 96 × 70 mm tray: torso node, 5 USB-CAN adapters, powered USB 3 hub, 12 V 10 A DC-DC, the umbilical / ribbon terminations | x −14 … 44, |y| ≤ 48, z lift − 35 … + 35 (between the pitch cans, in front of the carriage) | the e-tray (60 × 150) is full with the Pi and the 5 V DC-DC |
@@ -300,12 +284,11 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 | wire | 26 AWG single core ETFE (signals: heartbeat, sense, UART, TTL data) | 29.1 m | 3.49 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 16 AWG high-flex ETFE/FEP (arm 24 V, umbilical arm feeds) | 25.0 m | 22.50 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 26 AWG twisted pair, 120 Ω class (CAN), unjacketed | 23.8 m | 7.14 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
+| wire | slim shielded USB 2.0 high-flex, 4-core (D12) | 12.5 m | 37.50 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 18 AWG high-flex ETFE (umbilical 12 V-input and logic pairs, head 12 V) | 10.5 m | 6.30 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
-| wire | JST-SH 4-core (Qwiic / STEMMA QT) 28 AWG flat, 4.0 × 0.8 mm | 9.8 m | 24.50 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
-| wire | slim shielded USB 2.0 high-flex, 4-core (D12) | 8.5 m | 25.50 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
+| wire | JST-SH 4-core (Qwiic / STEMMA QT) 28 AWG flat, 4.0 × 0.8 mm | 9.9 m | 24.75 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 22 AWG ETFE (head logic 24 V, e-stop loops) | 8.0 m | 2.00 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
-| wire | STS3215 servo lead, 3-core 24 AWG flat (Molex 5264), 3.6 × 1.2 mm | 6.9 m | 10.35 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
-| wire | CSI-2 FFC 15-way 1.0 mm pitch, 0.3 × 16 mm (wrist camera) | 4.0 m | 16.00 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
+| wire | STS3215 servo lead, 3-core 24 AWG flat (Molex 5264), 3.6 × 1.2 mm | 7.3 m | 10.95 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 18 AWG silicone (torso 12 V / 5 V runs, pawl, caster solenoid) | 3.0 m | 1.05 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 16 AWG silicone (24 V motor drops in the base) | 2.5 m | 1.25 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | USB 3.0 flat FPC cable, shielded (head RGB-D across the lift and the neck), 0.4 × 12 mm | 2.1 m | 37.80 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
@@ -328,7 +311,7 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 | connector | JST-GH 6-pin (board side) | 6 pairs | 2.40 | pitch, yaw, elbow encoders × 2 |
 | connector | M5 ring terminal (power-board studs) | 4 pairs | 0.20 | arm-feed studs on the power board |
 | connector | 14-pin 2 mm pogo block (upper ↔ base; +2 pins for the lidar UART) | 1 pairs | 0.50 | 12 → 14-pin coupling block (+ lidar UART) |
-| ties | Nylon cable ties 2.5 × 100 mm | 319 | 6.38 | every tie point in harness_guide.json + 30 % |
+| ties | Nylon cable ties 2.5 × 100 mm | 371 | 7.42 | every tie point in harness_guide.json + 30 % |
 | ties | Printed tie bars / clips / saddles / fold former | ≈ 40 | 0.00 | PETG, printed with the parts ($0) |
 | sundry | Solder sleeves (T-splices for the trunk drops) | 56 | 3.36 | base ring and arm-ribbon drops (24 V + CAN at each) |
 | sundry | 120 Ω 0.25 W resistors (bus ends without an on-board terminator) | 3 | 0.06 | B2 / C2 ends in the DM-J4310 plugs, head screen if it has none |
@@ -336,6 +319,6 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 | sundry | Coloured heat-shrink bands 6 mm assortment | 1 | 3.00 | bus colour bands |
 | sundry | Braided PET sleeving Ø6 (m) | 1.2 | 0.54 | base plug bundle, torso runs (abrasion at the bracket top) |
 | sundry | PET carrier + PTFE tape for the two lift ribbons (m) | 3.0 | 3.00 | umbilical and head lead rolling loops (the arm cassettes' tape is in the ribbon-stock line) |
-| | **Total** | | **215** | |
+| | **Total** | | **213** | |
 
-Replaces three BOM lines ($132: connectors $62, drag-chain umbilical $30, ribbon stock $40); the pogo blocks (≈ $24 of the $62) are kept, so **the harness costs ≈ $239 against $132 budgeted: Δ ≈ $+107** (no contingency). Every addition closes a missing path (lidar data across the coupling, the head's USB 3 across the lift, motor drops, labels); the drag chain goes. $0 alternatives taken first: printed tie bars / clips / fold former, T-splices instead of inline connectors on the trunks, stock servo leads, the motor's own XT30(2+2).
+Replaces three BOM lines ($132: connectors $62, drag-chain umbilical $30, ribbon stock $40); the pogo blocks (≈ $24 of the $62) are kept, so **the harness costs ≈ $237 against $132 budgeted: Δ ≈ $+105** (no contingency). Every addition closes a missing path (lidar data across the coupling, the head's USB 3 across the lift, motor drops, labels); the drag chain goes. $0 alternatives taken first: printed tie bars / clips / fold former, T-splices instead of inline connectors on the trunks, stock servo leads, the motor's own XT30(2+2).
