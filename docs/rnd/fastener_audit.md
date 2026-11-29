@@ -48,12 +48,12 @@ From the JOINTS tables (screws, bolts, studs and set screws; inserts and nuts ar
 | Module | Before | After | Δ |
 |---|---|---|---|
 | shoulder pitch | 36 | 35 | -1 |
-| roll + yaw | 82 | 72 | -10 |
-| arm | 47 | 37 | -10 |
-| covers (arm) | 8 | 8 | +0 |
+| roll + yaw | 80 | 72 | -8 |
+| arm | 41 | 37 | -4 |
+| covers (arm) | 16 | 8 | -8 |
 | torso / mast / head | 68 | 67 | -1 |
-| covers (lift / torso / head) | 19 | 7 | -12 |
-| **robot (both arms)** | **433** | **378** | **-55** |
+| covers (lift / torso / head) | 21 | 9 | -12 |
+| **robot (both arms)** | **435** | **380** | **-55** |
 
 | Module | Joint | Before | After | Margin | Tool access |
 |---|---|---|---|---|---|
@@ -62,11 +62,11 @@ From the JOINTS tables (screws, bolts, studs and set screws; inserts and nuts ar
 | roll + yaw | male ferrule → roll link | 4 | 0 | one print: the joint is gone (ESTIMATE before) | — |
 | roll + yaw | roll spring hub → clevis arm | 2 | 0 | 2 dogs + axial capture; the hub drives only the spiral (ESTIMATE before) | — |
 | roll + yaw | yaw spring ring → bottom plate | 2 | 0 | pocket + CA dab against ≈ 0.05 N·m (ESTIMATE before) | — |
-| roll + yaw | yaw hood → top plate | 4 | 2 | 2 M3 + 2 hooks for a 60 g cover (docstring's 4, not drawn) | M3 from below the plate's edge, hood on |
+| covers (arm) | yaw hood → top plate | 4 | 2 | 2 M3 + 2 hooks for a 60 g cover (docstring's 4, not drawn) | M3 from below the plate's edge, hood on |
 | arm | bone cap → upper bone | 4 | 0 | 2 snap latches; the cap closes the cassette opening only (the seat caps carry the bearings) | — |
-| arm | elbow bay dome → housing | 4 | 2 | 2 M3 + 2 hooks for a 30 g dome | along −Y, as before |
-| arm | wrist boot halves | 4 | 2 | 2 M3 on a diagonal + 2 snap hooks; the boot rides the forearm, no load | along ±X, as before |
-| arm | forearm fairing halves | 2 | 0 | the snap lugs at both ends were already drawn | — |
+| covers (arm) | elbow bay dome → housing | 4 | 2 | 2 M3 + 2 hooks for a 30 g dome | along −Y, as before |
+| covers (arm) | wrist boot halves | 4 | 2 | 2 M3 on a diagonal + 2 snap hooks; the boot rides the forearm, no load | along ±X, as before |
+| covers (arm) | forearm fairing halves | 2 | 0 | the snap lugs at both ends were already drawn | — |
 | torso / mast / head | torso half-shells → shoulder ties (new: the shell had no fixing) | 0 | 4 | 2 × M4 per half; the shell carries only its own weight | from above |
 | torso / mast / head | electronics deck → carriage (new: the e-tray floated) | 0 | 2 | ≈ 17 N per M3 insert at 1 g, ≥ 10× at 3 g | from the front, AI bay above clear |
 | torso / mast / head | head bracket → mast (new: it stood on the tube end) | 0 | 1 | 1 M5 + rivet nut ≈ 2 kN vs ≈ 200 N (lift by the handle) | from −Y, mast cap off |
@@ -397,8 +397,8 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_servo, arm_hand_grip_
 | torso_shell | chest_light | 0.0 | bond | LED strip in its front groove (adhesive backing) | rnd/parts/upper.py |
 | torso_shell | sh_bracket | 0.0 | screw | 4 × M4 × 12, 2 per half-shell, down through the torso top into the shoulder ties' bosses (W26a; counted once: torso) | rnd/parts/shoulder.py |
 | torso_shell | sh_bracket_wall_spring_ring | 0.0 | clear | the R17 port shroud runs inside the shoulder port; the shell's front corner touches its ring (0.5 mm³, pre-existing, W22a note); no load | rnd/parts/shoulder.py |
-| torso_shell | collar_bot | 0.0 | screw | 2 × M3 × 8 per collar on a diagonal into the shell's inserts + 2 locating pins (W26a, D33: was 4) | rnd/parts/covers.py |
-| torso_shell | collar_top | 0.0 | screw | 2 × M3 × 8 per collar on a diagonal into the shell's inserts + 2 locating pins (W26a, D33: was 4) | rnd/parts/covers.py |
+| torso_shell | collar_bot | 0.0 | screw | 4 × M3 × 8, 2 per collar on a diagonal into the shell's inserts + 2 locating pins (W26a, D33: was 4) | rnd/parts/covers.py |
+| torso_shell | collar_top | 0.0 | screw | 4 × M3 × 8, 2 per collar on a diagonal into the shell's inserts + 2 locating pins (W26a, D33: was 4) | rnd/parts/covers.py |
 | torso_shell | spine_pod | 0.0 | screw | 2 × M3 × 8 into the back wall's inserts + 2 hooks under the top collar (W26a, D33: was 4 × M3; not drawn) | rnd/parts/covers.py |
 | yoke | tilt_sleeve | 0.0 | screw | 4 × M3 × 8: tilt cartridge sleeve → the +Y boss; torque pin slot | rnd/parts/upper.py |
 | yoke | tilt_bearing | 0.05 | press | 6805 pressed in the −Y boss's seat | rnd/parts/upper.py |

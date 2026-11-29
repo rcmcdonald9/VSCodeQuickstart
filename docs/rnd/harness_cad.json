@@ -9,9 +9,9 @@
  },
  "summary": {
   "routes": 74,
-  "static_fail": 5,
+  "static_fail": 2,
   "bend_fail": 0,
-  "features": 40,
+  "features": 38,
   "sweep_hard": 0,
   "sweep_soft": 0,
   "corners": 257,
@@ -502,12 +502,7 @@
     2.7
    ],
    "bend_fail": [],
-   "fails": [
-    [
-     "e_tray",
-     -1.15
-    ]
-   ],
+   "fails": [],
    "crossings": [],
    "note": ""
   },
@@ -831,12 +826,7 @@
     7.800000000000001
    ],
    "bend_fail": [],
-   "fails": [
-    [
-     "e_tray",
-     -2.35
-    ]
-   ],
+   "fails": [],
    "crossings": [],
    "note": ""
   },
@@ -1289,12 +1279,7 @@
     7.800000000000001
    ],
    "bend_fail": [],
-   "fails": [
-    [
-     "e_tray",
-     -2.35
-    ]
-   ],
+   "fails": [],
    "crossings": [],
    "note": ""
   },
@@ -1771,24 +1756,6 @@
    "frame": "l.grip"
   },
   {
-   "route": "L-YAW",
-   "part": "l_roll_cover_yaw",
-   "owner": "rnd/parts/covers.py",
-   "feature": "yaw hood: 8 mm raised boss over the yaw cartridge's rear-cap hole (the pigtail's exit bend)",
-   "depth": 2.6,
-   "at_world": [
-    43.9,
-    312.5,
-    687.3
-   ],
-   "at_part_frame": [
-    -31.8,
-    112.5,
-    -56.4
-   ],
-   "frame": "l.rollout"
-  },
-  {
    "route": "L-WRR",
    "part": "l_arm_hand_palm",
    "owner": "rnd/parts/hand.py",
@@ -2057,24 +2024,6 @@
     -82.8
    ],
    "frame": "r.grip"
-  },
-  {
-   "route": "R-YAW",
-   "part": "r_roll_cover_yaw",
-   "owner": "rnd/parts/covers.py",
-   "feature": "yaw hood: 8 mm raised boss over the yaw cartridge's rear-cap hole (the pigtail's exit bend)",
-   "depth": 2.6,
-   "at_world": [
-    102.1,
-    -312.5,
-    700.9
-   ],
-   "at_part_frame": [
-    -31.8,
-    112.5,
-    -56.4
-   ],
-   "frame": "r.rollout"
   },
   {
    "route": "R-WRR",

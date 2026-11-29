@@ -1523,7 +1523,7 @@
    "module_b": "covers (lift / torso / head)",
    "owner": "rnd/parts/upper.py",
    "kind": "screw",
-   "how": "2 \u00d7 M3 \u00d7 8 per collar on a diagonal into the shell's inserts + 2 locating pins (W26a, D33: was 4)",
+   "how": "4 \u00d7 M3 \u00d7 8, 2 per collar on a diagonal into the shell's inserts + 2 locating pins (W26a, D33: was 4)",
    "declared_in": "rnd/parts/covers.py"
   },
   {
@@ -1534,7 +1534,7 @@
    "module_b": "covers (lift / torso / head)",
    "owner": "rnd/parts/upper.py",
    "kind": "screw",
-   "how": "2 \u00d7 M3 \u00d7 8 per collar on a diagonal into the shell's inserts + 2 locating pins (W26a, D33: was 4)",
+   "how": "4 \u00d7 M3 \u00d7 8, 2 per collar on a diagonal into the shell's inserts + 2 locating pins (W26a, D33: was 4)",
    "declared_in": "rnd/parts/covers.py"
   },
   {
