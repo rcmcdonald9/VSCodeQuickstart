@@ -762,15 +762,18 @@ def sim_notes(rate):
         f"**(a), the parallel rack**, holds every rigid object at 100 % under the same noise, including the Ø82 mug "
         f"({P('parallel_rack', 'mug_body')}), the wet glass ({P('parallel_rack', 'glass_rack')}) and both forks. Cloth: towel "
         f"{P('parallel_rack', 'towel_edge')}, sock {P('parallel_rack', 'sock')}. Its weak points are the pulls. Drawer by "
-        f"friction: {P('parallel_rack', 'drawer')}, because 30 N × 0.6 × 2 ≈ 36 N is barely over the 30 N of drawer "
-        f"friction, and pulls need the 3 mm lip. Vacuum: {P('parallel_rack', 'vacuum')} by the strict criterion. The wand "
+        f"friction: {P('parallel_rack', 'drawer')}, because 30 N × 0.6 × 2 ≈ 36 N barely covers the drawer's 30 N plus "
+        "damping and the bar slips. Grasping the bar in the root V-groove is no way out either: the fingers would have to "
+        "reach 46 mm past the bar, and there are only 24 mm behind it. Pulls need the 3 mm lip (not modelled). Vacuum: {P('parallel_rack', 'vacuum')} by the strict criterion. The wand "
         "stays in the hand (≈ 4 mm slip), but the 25 N push turns it 5–9° in the grip, over the 5° limit. A handle collar "
         f"does not help ({P('parallel_rack', 'vacuum_collar')}): the motion is a rotation about the closing axis, not a slide.",
         f"**(a′), one fixed and one rack finger**, is a touch-then-close grasp. The fixed finger stands 10 mm off on the way "
-        f"down, then the moving finger sweeps the object onto it. Results: bottle {P('parallel_fixed1', 'bottle_neck')}, "
-        f"remote {P('parallel_fixed1', 'remote')}, plate {P('parallel_fixed1', 'plate_rack')}, vacuum {P('parallel_fixed1', 'vacuum')}, "
-        f"drawer {P('parallel_fixed1', 'drawer')}. A rigid fixed finger carries pulls and pushes better than a rack-held "
-        "one, but the sweep moves the object, and light or tall objects can tip.",
+        f"down, which is more than the pose noise, then the moving finger sweeps the object onto it. It matches (a) on rigid "
+        f"objects (bottle {P('parallel_fixed1', 'bottle_neck')}, mug {P('parallel_fixed1', 'mug_body')}, plate "
+        f"{P('parallel_fixed1', 'plate_rack')}, flat bar {P('parallel_fixed1', 'fork_flat')}). It holds the vacuum better "
+        f"({P('parallel_fixed1', 'vacuum')}), because a rigid fixed finger takes the push. Its drawer pull by friction fails "
+        f"the same way ({P('parallel_fixed1', 'drawer')}). An earlier run with only 3 mm of stand-off scored ≈ 75 %: the fixed "
+        "finger landed on the object, so the stand-off has to exceed the pose error.",
         f"**(b), UMI-style fin-ray**, matches (a) on medium and large objects. It loses the 3 mm plate rim "
         f"({P('parallel_finray', 'plate_rack')}) and the flat bar ({P('parallel_finray', 'fork_flat')}), because its 3.5 mm soft tips "
         f"fold back. It drops the vacuum ({P('parallel_finray', 'vacuum')}): the segments twist under the push, as Fable warned.",
@@ -834,7 +837,8 @@ def report(res):
     w("  - **The fix:** a parallel jaw on the existing STS3215, through a printed module-1 rack and pinion (Robonine-class, "
       "0–100 mm in one pinion turn). It is either symmetric, (a), or one fixed finger plus one moving finger, (a′).")
     w("  - **Grip:** capped at 25–30 N. Fingertips 2 mm, chamfered, with silicone/EPDM pads.")
-    w("  - **Hook:** a rigid hook moved from the fingertip to the palm.")
+    w("  - **Hook:** a rigid hook moved off the pinch line, as a lip on the back of the fixed finger of (a′). It stays out "
+      "of the rack and keeps today's basket geometry.")
     w(f"  - **Cost and mass:** ≈ +$20–25 and +25–35 g; wrist torque {wr_['parallel_rack']['d_tau_pct']:+.0f} %.")
     w("- **The CAD fix is needed whichever way the owner goes**, because as drawn the jaw does not close. The cheapest "
       "honest path follows the cost rule:")
@@ -998,8 +1002,14 @@ def report(res):
       "sweep the object across.")
     w("- It adds 8 mm of thickness at the fingertip.")
     w("")
-    w("Any redesign should keep a rigid hook but move it off the pinch line: onto the back of a finger, or as a lip on the "
-      "outer face of a parallel finger.")
+    w("W23b's whole-robot task simulation (docs/rnd/task_sim.md) reached the same conclusion independently. The "
+      "always-fitted hook foot was the cause in 3 of its 8 use cases: it blocked the side grasp of a box on the high "
+      "shelf, it stopped cloth pinches, and it dragged round objects back on release. Removing the foot fixed the shelf "
+      "and floor tasks. W23b also measured an opening of 44 mm at the finger root and 60–70 mm at the tips, and a Ø66 can "
+      "was knocked over, which agrees with §3.1 (largest ≈ Ø70; the faces open outward past ≈ Ø60).")
+    w("")
+    w("Any redesign should keep a rigid hook but move it off the pinch line: onto the outer face of a finger, as a lip "
+      "that does not reach below the tips, or onto the palm (§5).")
     w("")
     w("### 3.6 Verdict per task (current gripper)")
     w("")
@@ -1186,12 +1196,19 @@ def report(res):
       f"{wr_['current']['tau']} to {wr_['parallel_rack']['tau']} N·m (hand horizontal, 1 kg payload; COM is an ESTIMATE). "
       "The DM-J4310's output-bearing tilting load grows by the same few percent. The bearing rating stays the open seller "
       "question in M1_BENCH_ARM.md.")
-    w("- **The hook** stays rigid (PETG-CF with a Ø3 pin, D21) but moves off the fingertips. It goes onto the static palm "
-      "body, on the back, ≥ 25 mm above the tips and ≥ 8 mm deep, so the 67 N never passes through rods, racks or thin "
-      "tips.")
-    w("  - In the hands-down carry posture of basket.md, the load line must pass within ≈ 30 mm of the wrist-pitch axis "
-      "(≤ 2 N·m). Today it is 13 mm off the hand axis and the wrist pitch sees ≤ 0.1 N·m.")
-    w("  - Re-check this in rnd/basket.py and joints.md once the hook is drawn.")
+    w("- **The hook** stays rigid (PETG-CF with a Ø3 pin, D21) but comes off the pinch line. Today's foot under the fixed "
+      "fingertip is what breaks the flat pinch here and 3 of W23b's 8 use cases. Two ways to place it:")
+    w("  - **On the palm**, on the back, ≥ 25 mm above the tips (Fable). This keeps the 67 N out of the rods and racks. "
+      "But the hand then hangs ≥ 25 mm deeper below the basket's end bar, and W23b found that with the hands down on the "
+      "end bars the elbows already hit the basket rim, so the palm hook makes R2d's hands-down carry worse.")
+    w("  - **Recommended: a lip on the outer (back) face of the fixed finger of (a′).** It sits at today's hook height but "
+      "does not reach below the tips or across the pinch face. The basket geometry of basket.md stays as it is, and the "
+      "load goes into a finger that is part of the housing, not into a rack. This is the strongest argument for (a′) over "
+      "(a). In (a) the lip would hang 67 N on a moving finger (≈ 4–5 N·m on its carriage and bushings at a 70 mm lever).")
+    w("  - Either way, in the hands-down carry the load line must pass within ≈ 30 mm of the wrist-pitch axis (≤ 2 N·m). "
+      "Today it is 13 mm off the hand axis, and the wrist pitch sees ≤ 0.1 N·m (basket.md).")
+    w("  - W23b's elbow-rim clash in the hands-down carry is an arm-posture problem the hook cannot fix. R2d needs a "
+      "carry posture that clears the rim, or a different grasp (a re-check in rnd/basket.py and rnd/tasks_sim).")
     w("- **Safety / pinch (R17).** rnd/pinch.py exempts the jaws (SKIP_GAP: \"a gripper is meant to pinch\"), so the rules "
       "need three additions:")
     w("  1. Today's jaw has a **shear nip between the moving jaw's mount plate and the servo sleeve** at the closing limit "
