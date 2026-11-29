@@ -12,7 +12,9 @@ Sources: rnd/assembly_seq.py fasteners() (the drive-train screws R14 (c) probes:
 pitch hub tie nuts, outer wall, elbow seat caps, forearm pinch, yaw tie, palm, wrist can flange, inline-roll motor and
 clevis screws), cartridge_m.cap_fasteners (rear-cap and motor screws of every bolted cartridge), belt_stage.STUB (the 8
 drive-stub screws of each direct stage), roll (the output adapter's 3 dowels) and shoulder.FERRULE (the V-band clamp at
-the detach plane). Base, mast, head and wheel-module screws have no positions in the CAD: they are not drawn.
+the detach plane), and rnd/assembly_seq.py base_fasteners() (W24b: every base screw, heat-set insert and nut, already in
+this format with names fx_base_<group>_NNN, so a re-export picks up any change to the base's fastener design). Mast and
+head screws have no positions in the CAD: they are not drawn.
 """
 from __future__ import annotations
 
@@ -167,7 +169,25 @@ def fasteners():
             (0.0, shoulder.Y_FER + 18, 0.0), (0, 1, 0), "BUILD_v4 intro (one V-band clamp per arm); M1 kit (3\" quick-release); shoulder.FERRULE", key="vband")
     for k, e in enumerate(out):
         e["name"] = (f"{e['side']}_fx_" if e["side"] else "fx_") + f"{e['key']}_{k:03d}"
-    return out
+    # W24b: the base (world coordinates, side "", key base_<group>, size = the BOM text). Renamed for the guide's patterns:
+    # fx_base_<group>[_ins|_nut]_<unit>_NNN, unit = the part the fastener belongs to as the guide groups it (w0 … w270,
+    # caster45 …, skirt0 …, cradle_l / _r; none for the deck-wide groups), so a step can move a pod with its pre-set inserts.
+    import re
+    base = aseq.base_fasteners()
+    for k, e in enumerate(base):
+        lab = e["label"]
+        m = (re.search(r"\b(w\d+) ", lab) or re.search(r"\bcaster (\d+) ", lab) or re.search(r"\bskirt (\d) ", lab)
+             or re.search(r"\bballast cradle ([lr]) ", lab))
+        unit = ""
+        if m:
+            unit = {"w": "", "c": "caster", "s": "skirt", "b": "cradle_"}[m.group(0)[0]] + m.group(1)
+        kind = {"insert": "ins", "nut": "nut"}.get(e["kind"])
+        if e["key"] == "base_electronics" and e["kind"] == "csk":
+            kind = "standoff"                          # from below into the standoffs (the tray screws go in from the top)
+        e["key"] = e["key"] + (f"_{kind}" if kind else "")
+        e["name"] = "fx_" + e["key"] + (f"_{unit}" if unit else "") + f"_{k:03d}"
+    assert len({e["name"] for e in base + out}) == len(base) + len(out)
+    return out + base
 
 
 def stage_frames():
