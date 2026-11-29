@@ -527,6 +527,9 @@ def rim() -> Part:
     cuts = [Rot(0, 0, 90 * k) * Pos(R_W, 0, Z1 - 5) * Box(130, 60, 20, align=MIN) for k in range(4)]    # wheel cut-outs
     for lab, (x, y, z), ax in deck_sites()["rim"]:
         cuts += [Pos(x, y, Z1) * Cylinder(CLR[3] / 2, 8, align=MIN), Pos(x, y, z - CSK[3][1]) * Cone(CLR[3] / 2, CSK[3][0] / 2, CSK[3][1], align=MIN)]
+    if DECK_COVER == "shell":                                                        # W31b: the deck cover's snap groove in the inner face
+        g0, g1, gz0, gz1 = COVER["groove"]
+        cuts.append(Pos(0, 0, gz0) * (Cylinder(g1, gz1 - gz0, align=MIN) - Cylinder(g0 - 1.0, gz1 - gz0, align=MIN)))
     return r - cuts
 
 
@@ -830,20 +833,21 @@ def module():
 
 # ---------------------------------------------------------------------------------------------------------------------
 # W31b (owner, 2026-11-29: "the base now has a bunch of ugly screws poking out of the top cover, so maybe just an aesthetic
-# cover to hide those screws would be nice"). PIP_DECK_COVER picks one (both: no new screw, off by hand, fitted last):
-# - "caps" (default): a printed push-on cap over each exposed deck-top screw head (11 pod + 6 hanger M5, 16 caster-guide M4,
+# cover to hide those screws would be nice"; D35, same day: base ceiling 12 kg, the snap-on cover is the default).
+# PIP_DECK_COVER picks one (both: no new screw, off by hand, fitted last, at the end of step 4):
+# - "shell" (default): see deck_cover_quarter() below;
+# - "caps": a printed push-on cap over each exposed deck-top screw head (11 pod + 6 hanger M5, 16 caster-guide M4,
 #   4 cradle M3; the w0 outer pod bolt is under the lidar, the coupling's 6 on the coupling top under the mast foot, the 16 rim
 #   screws are flush countersunk, the lidar's 3 buttons sit on its adapter): 1.2 mm wall and top, the bore 0.2 mm over the head
 #   (3 crush ribs grip it, not drawn, ESTIMATE), ≈ 11 g in all;
-# - "shell": a 1.2 mm cosmetic deck cover in 4 quarter segments inside the rim, its top flush with the rim (z 161.8 … 163,
-#   1 mm over the M5 heads), a 1.2 mm lip round its edge snapping under a bead on the rim's inner face (not drawn) and radial
-#   ribs down to the deck; cut round the coupling, the lidar and its lead hole, the e-stop and lift-pigtail leads and the
-#   ballast hatches: ≈ 0.27 kg, over the 10 kg base (W31b_PROGRESS.md);
 # - "none".
-DECK_COVER = os.environ.get("PIP_DECK_COVER", "caps")
+DECK_COVER = os.environ.get("PIP_DECK_COVER", "shell")
 assert DECK_COVER in ("caps", "shell", "none"), "PIP_DECK_COVER must be caps | shell | none"
 SCREW_CAP = dict(wall=1.2, clear=0.2, lift=1.0)
-COVER = dict(t=1.2, z_top=Z1 + 8.0, r=235.3, lip=1.2, ribs=(30.0, 75.0, 120.0, 165.0, 210.0, 255.0, 300.0, 345.0), rib_r=(70.0, 225.0))
+COVER = dict(t=1.2, z_top=Z1 + 8.0, r=235.3, lip=1.2, ribs=(30.0, 75.0, 120.0, 165.0, 210.0, 255.0, 300.0, 345.0), rib_r=(70.0, 225.0),
+             groove=(236.0, 237.0, Z1 + 2.0, Z1 + 3.6), bump=(236.6, Z1 + 2.2, Z1 + 3.4, 12.0), bumps=(22.0, 45.0, 68.0))
+#                                             groove: the rim's inner-face snap groove (r0, r1, z0, z1); bump: the lip's snap bumps (outer r, z0,
+#                                             z1, arc °), at these azimuths off each segment's start (45° + 90q): 3 per segment
 
 
 def cap_sites():
@@ -870,16 +874,25 @@ def screw_cap(d):
 
 
 def deck_cover_quarter(q):
-    """W31b 'shell' option: quarter q of the cosmetic deck cover (90° sector at 45° + 90q, as the deck quarters)."""
-    from build123d import Circle
+    """W31b (default, PIP_DECK_COVER=shell): quarter q of the snap-on cosmetic deck cover (a 90° sector at 45° + 90q, as the deck
+    quarters; 235 × 235 mm, prints top face down). A 1.2 mm PETG top inside the rim, flush with it (z 161.8 … 163: 1 mm over the
+    M5 heads + washers, the tallest), a 1.2 mm lip round its edge down to the deck with 3 snap bumps that click into a groove in
+    the rim's inner face, and radial ribs down to the deck (cut clear of every head); open round the coupling, the lidar (its ears
+    and lead hole), the e-stop and lift-pigtail lead holes and the ballast hatches (the ballast still lifts out with the cover on).
+    No screw: pressed down by hand, it clicks in; lifted by a finger under its inner edge at the coupling, it clicks out."""
     c = COVER
     z0 = c["z_top"] - c["t"]
     p = Pos(0, 0, z0) * Cylinder(c["r"], c["t"], align=MIN)
     p += Pos(0, 0, Z1) * (Cylinder(c["r"], z0 - Z1, align=MIN) - Cylinder(c["r"] - c["lip"], z0 - Z1, align=MIN))
+    r1, bz0, bz1, arc = c["bump"]
+    for a in c["bumps"]:                                                               # snap bumps on the lip, into the rim's groove
+        az = 90 * q + 45 + a
+        p += Rot(0, 0, az - arc / 2) * Pos(0, 0, bz0) * _sector(c["r"] - 0.2, r1, arc, bz1 - bz0)
     for a in c["ribs"]:
         p += Rot(0, 0, a) * Pos(sum(c["rib_r"]) / 2, 0, Z1) * Box(c["rib_r"][1] - c["rib_r"][0], c["t"], z0 - Z1, align=MIN)
     p &= Rot(0, 0, 90 * q + 45) * Pos(c["r"] / 2 + 1, c["r"] / 2 + 1, Z1) * Box(c["r"] + 2, c["r"] + 2, 20, align=MIN)
-    cuts = [Pos(-60, 0, Z1) * Box(103.0, 103.0, 20, align=MIN)]                          # the coupling (100 × 100) + 1.5
+    cuts = [Pos(-60, 0, Z1) * Box(103.0, 103.0, 20, align=MIN),                          # the coupling (100 × 100) + 1.5
+            Pos(0, 0, Z1) * Cylinder(15.0, 20, align=MIN)]                                # the segments' sharp tips at the centre
     cx, cy = LIDAR["c"]
     cuts.append(Pos(cx, cy, Z1) * Cylinder(LIDAR["ear_r"] + 3.0, 20, align=MIN))          # the lidar, its ears and its lead hole
     for (x, y), d, _ in HARNESS["deck_holes"]:
@@ -896,8 +909,16 @@ def deck_top_cover_parts():
     if DECK_COVER == "caps":
         return [(n, Pos(x, y, z) * screw_cap(d), "dark") for n, (x, y, z), d in cap_sites()]
     if DECK_COVER == "shell":
-        return [(f"top_cover_q{q}", deck_cover_quarter(q), "white") for q in range(4)]
+        return [(f"top_cover_deck_q{q}", deck_cover_quarter(q), "white") for q in range(4)]   # (named *deck*: it rests on the deck and in the rim,
+#                                             spacing's deck mates; not deck*: the guide's step-3 deck pattern must not move it with the deck)
     return []
+
+
+def _sector(r0, r1, arc, h):
+    """Annular sector r0 … r1 from azimuth 0 to arc (°, < 180), h tall, from z 0."""
+    s = Cylinder(r1, h, align=MIN) - Cylinder(r0, h, align=MIN)
+    s &= Pos(0, r1, h / 2) * Box(4 * r1, 2 * r1, h)                                  # azimuth 0 … 180
+    return s & (Rot(0, 0, arc) * Pos(0, -r1, h / 2) * Box(4 * r1, 2 * r1, h))        # and arc − 180 … arc
 
 
 def masses(density=1.27):
