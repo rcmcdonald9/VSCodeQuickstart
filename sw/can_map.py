@@ -54,6 +54,10 @@ def check(cfg=None, bits=130, max_load=0.50):
             errs.append(f"{bn}: duplicate CAN IDs {ids}")
         if len(b["termination"]) != 2:
             errs.append(f"{bn}: needs exactly 2 terminations, has {len(b['termination'])}")
+        names = {d["name"] for d in b["devices"]}
+        for t in b["termination"]:                   # W27a: a terminator must be the adapter or a device on this bus
+            if t != "adapter" and t not in names:
+                errs.append(f"{bn}: termination {t!r} is neither the adapter nor a device on the bus")
         frames = sum(d["frames_per_cycle"] for d in b["devices"])
         loads[bn] = frames * bits * cfg["control_hz"] / cfg["bitrate"]
         if loads[bn] > max_load:

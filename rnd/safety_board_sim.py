@@ -588,7 +588,7 @@ class Board:
     because a ns pulse into U10's CLR̄ cannot be relied on either way."""
 
     def __init__(self, which="M1", fix=False, wd_scale=1.0, faults=(), base=False, ss1_scale=1.0, variant=None, dt=2e-5,
-                 bounce=None, db_corner="slow", disc_scale=1.0):
+                 bounce=None, db_corner="slow", disc_scale=1.0, t_a=None, t_b=None, bt_ready=True, timer=None):
         self.variant = variant or ("fix" if fix else "v3")
         self.fix, self.v4 = self.variant != "v3", self.variant == "v4"
         self.DT = dt
@@ -603,6 +603,20 @@ class Board:
         # base channel (robot board, §6): own watchdog WD_B, U20 OFF-delay safety relay, Q9 base switch, FORCE_B
         self.base = base
         self.t_ss1 = el.BASE_SS1["t_set"] * ss1_scale
+        # U20 kind (D32, W27a): "board" = the two board timers + power-up cross-check; "omron" = the G9SA (one delay t_ss1)
+        self.timer = timer or el.BASE_SS1["kind"]
+        bv = el.board_timer_values()
+        self.t_a = bv["a"][1] * ss1_scale if t_a is None else t_a     # math.inf = never expires (dead), 0 = stuck expired
+        self.t_b = bv["b"][1] if t_b is None else t_b
+        self.t_w = bv["w"][1]
+        self.t_por = 0.5 * (bv["por"][0] + bv["por"][1])
+        self.vin_on = True                             # +24V_L (the timers' own rail); logic_on is the U2 / U3 logic rail
+        self.bt_por_until = -1.0 if bt_ready else self.t_por
+        self.bt_proven, self.bt_fault = bt_ready, False   # bt_ready: the board has been powered > 5 s (power-up check passed)
+        self.bt_a0 = self.bt_b0 = None                 # start of each timer's run (None = held in reset)
+        self.bt_en_a = self.bt_en_b = True
+        self.bt_x0 = None
+        self.bt_both_prev = False
         self.last_hb_b = None
         self.u20_in = self.u20_out = False
         self.u20_off_t = None
@@ -698,11 +712,23 @@ class Board:
 
     def power(self, on):
         self.logic_on = on
+        self.vin_on = on
         if not on:
             self.latch = False
         else:
             self.por_until = self.t + 0.1
             self.last_hb = None
+
+    def logic_rail(self, on):
+        """the U2 / U3 logic rail alone (F2, U2 or U3 fails); +24V_L and the board timers' own rail stay up"""
+        self.logic_on = on
+        if not on:
+            self.latch = False
+
+    @property
+    def bt_ok(self):
+        """BT_OK to the Pi: the power-up cross-check passed and no mismatch since (board timers)"""
+        return self.timer != "board" or (self.bt_proven and not self.bt_fault)
 
     def step(self, n=1):
         for _ in range(n):
@@ -813,16 +839,19 @@ class Board:
         """U20 (G9SA): input = mushroom channels c/d closed ∧ LATCH (photoMOS in channel 1); its OFF-delay contacts feed Q9's
         enable, so they open t_ss1 after the input drops and close again only with the input back (ARM). FORCE_B: a 100 ms
         one-shot on the enable's falling edge. DISC_B: base bus present > 50 ms with the enable off (shorted Q9)."""
-        u_in = (not self.s_pressed) and self.latch and self.logic_on
+        u_in = ((not self.s_pressed) and self.latch and self.logic_on) or "bt_in_stuck" in self.faults   # bt_in_stuck: both inputs read OK (W27a fault)
         if self.u20_in and not u_in:
             self.u20_off_t = t
             self.events.append((t, "U20 input off (SS1 delay starts)"))
-        if u_in:
-            self.u20_out, self.u20_off_t = True, None
-        elif self.u20_out and self.u20_off_t is not None and t - self.u20_off_t >= self.t_ss1:
-            self.u20_out = False
+        if self.timer == "board":
+            on = self._bt_step(t, u_in)
+        else:
+            if u_in:
+                self.u20_out, self.u20_off_t = True, None
+            elif self.u20_out and self.u20_off_t is not None and t - self.u20_off_t >= self.t_ss1:
+                self.u20_out = False
+            on = self.u20_out
         self.u20_in = u_in
-        on = self.u20_out
         if self.base_on and not on:
             self.force_b_until = t + el.T_FORCE
             self.events.append((t, "base switch off"))
@@ -839,6 +868,50 @@ class Board:
         else:
             self.disc_b_t = None
         self.base_log.append((t, u_in, self.u20_out, self.base_on, t < self.force_b_until))
+
+    def _bt_step(self, t, ok):
+        """D32 board timer pair (electrical.py BOARD_TIMER; drawn U35, U64–U81, Q12–Q16, Y1): each timer is held reset while its
+        input is OK (S1c·S2c ∧ S1d·S2d ∧ LATCH) or during the POR window, and runs otherwise; EN_x stays high until its delay
+        has passed. The cross-check latches BT_FAULT when EN_A ≠ EN_B for longer than W, and BT_PROVEN on the first moment both
+        have expired after the POR (both FFs cleared by the POR). Switch x conducts while EN_x ∧ BT_PROVEN ∧ ¬BT_FAULT; the
+        two switches are in series, so the base is enabled only while both conduct. Their rail is +24V_L (vin_on)."""
+        if not self.vin_on or "bt_rail" in self.faults:
+            self.bt_a0 = self.bt_b0 = None
+            self.bt_proven = self.bt_fault = False
+            self.bt_por_until = t + self.t_por            # the POR window runs again when the rail returns
+            self.u20_out = False
+            return False
+        por = t < self.bt_por_until
+        if por:
+            self.bt_proven = self.bt_fault = False
+        rst = ok or por
+        if rst:
+            self.bt_a0 = self.bt_b0 = None
+        else:
+            self.bt_a0 = t if self.bt_a0 is None else self.bt_a0
+            self.bt_b0 = t if self.bt_b0 is None else self.bt_b0
+        en_a = self.bt_a0 is None and self.t_a > 0 or self.bt_a0 is not None and t - self.bt_a0 < self.t_a
+        en_b = self.bt_b0 is None and self.t_b > 0 or self.bt_b0 is not None and t - self.bt_b0 < self.t_b
+        for name, old, new in (("EN_A", self.bt_en_a, en_a), ("EN_B", self.bt_en_b, en_b)):
+            if old and not new:
+                self.events.append((t, f"{name} expired"))
+        self.bt_en_a, self.bt_en_b = en_a, en_b
+        if en_a != en_b:
+            self.bt_x0 = t if self.bt_x0 is None else self.bt_x0
+            if t - self.bt_x0 > self.t_w and not por and not self.bt_fault:
+                self.bt_fault = True
+                self.events.append((t, "BT_FAULT"))
+        else:
+            self.bt_x0 = None
+        both = not en_a and not en_b
+        if both and not self.bt_both_prev and not por and not self.bt_proven:
+            self.bt_proven = True
+            self.events.append((t, "BT_PROVEN"))
+        self.bt_both_prev = both
+        sw_a = en_a and self.bt_proven and not self.bt_fault
+        sw_b = en_b and self.bt_proven and not self.bt_fault
+        self.u20_out = sw_a and sw_b
+        return self.u20_out
 
 
 def _run_hb(b, secs, hb=True, period=0.002, hb_b=None):
@@ -1132,14 +1205,14 @@ def _base_profile(v0, a, t0):
     return [(0.0, 0.0), (max(t0 - 1e-4, 0.0), 0.0)] + [(t0 + T * k / 40, a * (v0 - a * T * k / 40)) for k in range(41)] + [(t0 + T + 1e-3, 0.0)]
 
 
-def base_sequence(name, v0, a_sw, M, pi_alive=True, trigger="mushroom", a_qs=None, ss1_scale=1.0, wd_scale=1.2, power_lost=False):
+def base_sequence(name, v0, a_sw, M, pi_alive=True, trigger="mushroom", a_qs=None, ss1_scale=1.0, wd_scale=1.2, power_lost=False, **bkw):
     """E-stop sequence on the robot board with the base channel (event model, 0.1 ms) + the base's speed.
     trigger: 'mushroom' (S1 pressed and held) or 'fault' (the supervisor latches; the arm heartbeat stops at once).
     Pi alive: the supervisor ramps the base at a_sw and keeps the base heartbeat until the base is stopped (sw/safety.py 17).
     Pi hung: both heartbeats stop; the wheel drives' CAN timeout fires and they quick-stop at a_qs while still powered.
     Power lost: everything off at once and the base coasts (drives float their phases: requirement 4)."""
     s = _sw()
-    b = Board("robot", variant="v4", base=True, wd_scale=wd_scale, ss1_scale=ss1_scale, dt=1e-4)
+    b = Board("robot", variant="v4", base=True, wd_scale=wd_scale, ss1_scale=ss1_scale, dt=1e-4, **bkw)
     _run_hb(b, 0.15)
     b.press_arm()
     _run_hb(b, 0.4)
@@ -1271,10 +1344,10 @@ def base_logic_scenarios():
     b.s_pressed = True
     _run_hb(b, t_ss1 + 0.3, hb=False, hb_b=True)
     ev = evs(b, t0)
-    ok = "K1 open" in ev and "base switch off" in ev and abs(ev["base switch off"] - t_ss1) < 0.01 and "FORCE_B" in ev
+    ok = "K1 open" in ev and "base switch off" in ev and el.BASE_SS1["t_lo"] - 0.01 <= ev["base switch off"] <= el.BASE_SS1["t_hi"] + 0.01 and "FORCE_B" in ev
     res.append(dict(case="mushroom pressed while running (base channel)", variant=tag, ok=ok,
                     detail=f"K1 open at +{1e3 * ev.get('K1 open', math.nan):.0f} ms (arm category 0); the base switch stays on through the ramp and "
-                           f"opens at +{ev.get('base switch off', math.nan):.3f} s (U20 OFF-delay {t_ss1:.1f} s); FORCE_B fires"))
+                           f"opens at +{ev.get('base switch off', math.nan):.3f} s (U20 OFF-delay {el.BASE_SS1['t_lo']:.2f}–{el.BASE_SS1['t_hi']:.2f} s); FORCE_B fires"))
     # B2 base heartbeat lost alone (base loop dead, arm loop alive)
     b = armed()
     t0 = b.t
@@ -1305,6 +1378,100 @@ def base_logic_scenarios():
     res.append(dict(case="Q9 (base switch) shorted, mushroom pressed", variant=tag, ok="DISC_B" in ev,
                     detail=f"enable off at +{ev.get('base switch off', math.nan):.3f} s but the base bus stays: DISC_B at +{ev.get('DISC_B', math.nan):.3f} s → GPIO + "
                            "the BMS discharge FET off over CAN (second break, as for a welded K1); the drives are already disabled / quick-stopped"))
+    if el.BASE_SS1["kind"] == "board":
+        res += board_timer_scenarios()
+    return res
+
+
+def board_timer_scenarios():
+    """D32 (W27a): the board timer pair's power-up cross-check and its failures. Each case powers the board up (the POR
+    window, then both timers run once), the Pi starts the base heartbeat only on BT_OK (sw), the operator presses ARM
+    as soon as the Pi allows it (or at 8 s), then a mushroom press. Pass = a healthy pair enables the base and removes it
+    inside ± 20 % of 2.25 s; every failure is flagged (BT_OK low) and the base never gets power, or (a drift inside the
+    window) the base still goes off inside ± 20 %."""
+    bv = el.board_timer_values()
+    tag = "v4 + board timers (D32, robot)"
+    lo, hi = bv["lim"]
+    res = []
+
+    def powerup(**kw):
+        b = Board("robot", variant="v4", base=True, bt_ready=False, dt=1e-4, **kw)
+        k = int(round(0.002 / b.DT))
+        i, t_ok = 0, None
+        while b.t < 8.0:                              # arm heartbeat from the start; base heartbeat once BT_OK (the supervisor's rule)
+            if i % k == 0:
+                b.heartbeat(arm=True, base=b.bt_ok)
+            if t_ok is None and b.bt_ok:
+                t_ok = b.t
+            if t_ok is not None and b.t - t_ok > 0.2:
+                break
+            b.step()
+            i += 1
+        b.press_arm()
+        _run_hb(b, 0.4, hb_b=b.bt_ok)
+        on, t0 = b.base_on, b.t
+        b.s_pressed = True
+        _run_hb(b, 3.0, hb=False, hb_b=b.bt_ok)
+        off = next((t - t0 for t, e in b.events if t > t0 and e == "base switch off"), None)
+        ev = {e: t for t, e in b.events}
+        return b, t_ok, on, off, ev
+
+    def row(case, ok, detail):
+        res.append(dict(case=case, variant=tag, ok=ok, detail=detail))
+
+    b, t_ok, on, off, ev = powerup()
+    row("power-up cross-check, healthy timers", t_ok is not None and on and off is not None and lo <= off <= hi and not b.bt_fault,
+        f"POR {b.t_por:.1f} s, both timers expired → BT_PROVEN at {ev.get('BT_PROVEN', math.nan):.2f} s, BT_OK → base heartbeat → ARM; base on {on}; "
+        f"mushroom → base off at +{_f(off)} s (D32 band {lo:.2f}–{hi:.2f} s)")
+    ta = 0.65 * bv["a"][1]
+    b, t_ok, on, off, ev = powerup(t_a=ta)
+    row("power-up: timer A 35 % early (C66 lost capacitance)", b.bt_fault and t_ok is None and not on,
+        f"A {ta:.2f} s vs B {b.t_b:.3f} s: EN_A ≠ EN_B for {b.t_b - ta:.2f} s > W {b.t_w:.2f} s → BT_FAULT at {ev.get('BT_FAULT', math.nan):.2f} s (latched); "
+        f"BT_OK never high, so no base heartbeat and ARM is refused; base on {on}")
+    tb = bv["b"][0]
+    ta = tb - 0.9 * bv["w"][1]
+    b, t_ok, on, off, ev = powerup(t_a=ta, t_b=tb)
+    row(f"power-up: timer A drifted to {ta:.2f} s, B at its low corner (just inside the window)", t_ok is not None and on and off is not None and off >= lo - 1e-3,
+        f"mismatch {tb - ta:.2f} s < W {b.t_w:.2f} s: not flagged (by design); the base still goes off at +{_f(off)} s ≥ {lo:.2f} s (− 20 %; the worst "
+        f"undetected corner, B low and W high, is {bv['eff'][0]:.2f} s)")
+    b, t_ok, on, off, ev = powerup(t_b=math.inf)
+    row("power-up: timer B dead (crystal not oscillating)", b.bt_fault and not b.bt_proven and not on,
+        f"A expires, B never does → BT_FAULT at {ev.get('BT_FAULT', math.nan):.2f} s; BT_PROVEN never set, so neither switch may close; base on {on}")
+    b, t_ok, on, off, ev = powerup(t_a=0.0)
+    row("power-up: timer A stuck expired (comparator output low)", b.bt_fault and not on,
+        f"EN_A low from the end of the POR, EN_B {b.t_b:.2f} s later → BT_FAULT at {ev.get('BT_FAULT', math.nan):.2f} s; base on {on}")
+    b, t_ok, on, off, ev = powerup(faults=("bt_in_stuck",))
+    row("power-up: both timer inputs stuck OK (shorted c/d harness and gate inputs)", not b.bt_proven and not on,
+        "neither timer ever runs, so BT_PROVEN is never set (the power-up check needs both to expire): BT_OK low, the base never gets power")
+    # a timer that drifts after a good power-up: caught at the next stop
+    b = Board("robot", variant="v4", base=True, dt=1e-4, t_a=0.70 * bv["a"][1])
+    _run_hb(b, 0.15)
+    b.press_arm()
+    _run_hb(b, 0.4)
+    t0 = b.t
+    b.s_pressed = True
+    _run_hb(b, 3.0, hb=False)
+    off = next((t - t0 for t, e in b.events if t > t0 and e == "base switch off"), None)
+    b.s_pressed = False
+    _run_hb(b, 0.3)
+    r = b.press_arm()
+    _run_hb(b, 0.4)
+    row("timer A drifts −30 % after a good power-up, then a stop", b.bt_fault and not b.base_on and off is not None,
+        f"base off at +{_f(off)} s (A first; early, the ramp may be cut short), BT_FAULT latched at the same stop; the next ARM sets LATCH {r} but the base stays "
+        f"off (base on {b.base_on}) until a power cycle re-runs the cross-check")
+    # the logic rail dies while running: the timers' own rail keeps the category-1 delay (the G9SA ran from +24V_L too)
+    b = Board("robot", variant="v4", base=True, dt=1e-4)
+    _run_hb(b, 0.15)
+    b.press_arm()
+    _run_hb(b, 0.4)
+    t0 = b.t
+    b.logic_rail(False)
+    _run_hb(b, 3.0, hb=False)
+    off = next((t - t0 for t, e in b.events if t > t0 and e == "base switch off"), None)
+    k1 = next((t - t0 for t, e in b.events if t > t0 and e == "K1 open"), None)
+    row("logic rail (F2 / U2 / U3) lost while running", off is not None and lo <= off <= hi,
+        f"LATCH falls with the rail: K1 open at +{_f(k1 and 1e3 * k1, 0)} ms (category 0), the base keeps power and goes off at +{_f(off)} s "
+        "(U35 keeps the timers running; on the logic rail they would cut it at once, a hard base stop)")
     return res
 
 
@@ -1317,13 +1484,20 @@ def base_section():
     a_bk = min(s.A_LOAD, s.Supervisor.base_stop_decel_for(9.07))                  # basket carry: load-mode cap vs the tip table
     v_tr, v_bk = s.BASE_V_MAX, locked_cap(9.07)                                    # SW-T8: the basket's own locked cap (0.15 m/s)
     qs = el.DRIVE_QS
+    if el.BASE_SS1["kind"] == "board":            # D32: the corners of the pair (the first timer to expire ends the delay)
+        bv = el.board_timer_values()
+        lo_kw, hi_kw = dict(t_a=bv["eff"][0], t_b=bv["b"][0]), dict(t_a=bv["a"][2], t_b=bv["b"][2])
+        lo_nm, hi_nm = f"U20 low corner ({bv['eff'][0]:.2f} s)", f"U20 high corner ({bv['eff'][1]:.2f} s)"
+    else:
+        lo_kw, hi_kw = dict(ss1_scale=1 - el.BASE_SS1["tol"]), dict(ss1_scale=1 + el.BASE_SS1["tol"])
+        lo_nm, hi_nm = "U20 at −10 %", "U20 at +10 %"
     seqs = [base_sequence("mushroom, Pi alive: transit 0.8 m/s, casters released", v_tr, a_tr, M),
             base_sequence("supervisor fault (e.g. over-temperature), Pi alive: transit", v_tr, a_tr, M, trigger="fault"),
-            base_sequence("mushroom, U20 at −10 %", v_tr, a_tr, M, ss1_scale=1 - el.BASE_SS1["tol"]),
-            base_sequence("mushroom, U20 at +10 %", v_tr, a_tr, M, ss1_scale=1 + el.BASE_SS1["tol"]),
+            base_sequence(f"mushroom, {lo_nm}", v_tr, a_tr, M, **lo_kw),
+            base_sequence(f"mushroom, {hi_nm}", v_tr, a_tr, M, **hi_kw),
             base_sequence(f"Pi hung (both heartbeats stop), drive quick-stop written to {qs['a_max']:.1f} m/s²", v_tr, a_tr, M, pi_alive=False, trigger="fault", a_qs=qs["a_max"]),
             base_sequence(f"Pi hung, drive quick-stop at its default {qs['a_default']:.1f} m/s²", v_tr, a_tr, M, pi_alive=False, trigger="fault", a_qs=qs["a_default"]),
-            base_sequence(f"Pi hung, default quick-stop, U20 at −10 %", v_tr, a_tr, M, pi_alive=False, trigger="fault", a_qs=qs["a_default"], ss1_scale=1 - el.BASE_SS1["tol"]),
+            base_sequence(f"Pi hung, default quick-stop, {lo_nm}", v_tr, a_tr, M, pi_alive=False, trigger="fault", a_qs=qs["a_default"], **lo_kw),
             base_sequence(f"mushroom, R2d basket carry 9.07 kg at {v_bk:.2f} m/s (caster_locked_v_for(9.07))", v_bk, a_bk, M + 9.07),
             base_sequence("pack / supply lost (BMS trip): everything off, base coasts", v_tr, a_tr, M, pi_alive=False, trigger="fault", power_lost=True)]
     s0 = seqs[0]
@@ -1455,7 +1629,7 @@ def report_md(R):
               "≤ 27.5 V at the drive, the M1 regen limit moves by a few W); the reviewer re-runs this case on the part actually bought (its inductance is not published)."
               if all(d["v_drain_max"] <= 48 for d in rh.values()) and rh.get(0.45, {}).get("v_drive_max", 99) <= el.V_DRIVE_MAX - 0.5 else
               ", but the rated-limit stop no longer stays ≤ 27.5 V at the drive: keep the NH-50.")]
-    L += ["", "## 2. Pre-charge", "", "| Case | PRE_OK after | K1 closes | ΔV at closing → making current | Inrush (K2 + R3) | Energy in R3 | |", "|---|---|---|---|---|---|---|"]
+    L += ["", "## 2. Pre-charge", "", "| Case | PRE_OK after | K1 closes | ΔV at closing → making current | Inrush (K2 + R5) | Energy in R5 | |", "|---|---|---|---|---|---|---|"]
     for p in R["precharge"]:
         if p.get("timeout"):
             what = f"with a {p['dummy']:.0f} Ω dummy load" if p.get("dummy") else f"idle draw ×{p.get('idle_scale', 1):.1f} ({15 * el.I_IDLE_DRIVER * p.get('idle_scale', 1):.2f} A)"
@@ -1467,7 +1641,7 @@ def report_md(R):
     i_lim = PRE_OK_DV / el.R_PRE
     L += ["", f"PRE_OK needs the bus's total idle draw under {i_lim:.2f} A (3 V across 3.3 Ω, before the ±0.25 V of comparator tolerance): the robot's "
           f"15 drivers at the {el.I_IDLE_DRIVER * 1e3:.0f} mA ESTIMATE draw {15 * el.I_IDLE_DRIVER:.2f} A, plus the 12 V DC-DC and the nodes downstream of the "
-          "contactor; at ×1.5 (0.90 A) the robot never reaches PRE_OK. **Board test T3 measures the real idle draw; the robot needs R3 ≤ 2.2 Ω (with a relay rated for "
+          "contactor; at ×1.5 (0.90 A) the robot never reaches PRE_OK. **Board test T3 measures the real idle draw; the robot needs R5 ≤ 2.2 Ω (with a relay rated for "
           "the 11.5 A inrush) if its idle draw is over ≈ 0.8 A.** K1's making current (ΔV left at closing over ≈ 20 mΩ) is 60–100 A on M1 and 136–152 A on the robot: "
           "check the ALEV100 make rating, or close K1 on a tighter PRE_OK once the idle draw is known.", "",
           "## 3. Watchdog loss → contactor drop → forced discharge", "",
@@ -1560,18 +1734,27 @@ def logic_md(R):
 def base_md(B):
     """§6 of the report: the base channel, the e-stop sequence, the base bus regen and the caster lock at speed."""
     ss1, qs, sn, ps = B["ss1"], B["qs"], B["snag"], B["phase_short"]
-    t_min = ss1["t_set"] * (1 - ss1["tol"])
+    t_min = ss1.get("t_lo", ss1["t_set"] * (1 - ss1["tol"]))
+    t_max = ss1.get("t_hi", ss1["t_set"] * (1 + ss1["tol"]))
     ok = lambda b: "✅" if b else "❌"
+    if ss1.get("kind") == "board":
+        u20_txt = ("Its enable runs through two P-MOSFET switches in series, each driven by one of **U20's two independent board-level OFF-delay timers** (D32, "
+                   f"`PIP_BASE_TIMER=board`: {ss1['name']}); each timer's input is the mushrooms' third and fourth NC contact blocks (S1c/S2c, S1d/S2d) ANDed with "
+                   "LATCH by its own gate. So **any e-stop or board STOP starts a fixed delay and the base keeps power during it**, and after "
+                   f"{t_min:.2f}–{t_max:.2f} s the first timer to expire removes the base enable whatever the software does; only ARM (LATCH) re-closes the inputs, "
+                   "and after a power-up both timers must first have expired within the cross-check window (BT_PROVEN, else BT_FAULT; table below). ")
+    else:
+        u20_txt = ("Its enable runs through the two OFF-delay safety contacts of "
+                   f"**U20, {ss1['name']}**; U20's dual-channel input is the mushrooms' third and fourth NC contact blocks (S1c/S2c, S1d/S2d) with a photoMOS "
+                   "driven by LATCH in channel 1. So **any e-stop or board STOP starts a fixed delay and the base keeps power during it**, and after "
+                   f"{ss1['t_set']:.1f} s U20 removes the base enable whatever the software does; only ARM (SB1's second contact on U20's reset) re-energises it. ")
     rc = next((r for r in B["regen"] if r["clamp"]), {})
     nc = [r for r in B["regen"] if not r["sink"] and not r["clamp"]]
     L = ["", "## 6. Base channel: the category-1 base stop (W14a docs/sw/base_stop.md)", "",
          "**Netlist (robot board; electrical.md *Safety board*, refs U20–U26, Q9–Q10).** The base branch no longer hangs after K1. "
          f"**Q9 base switch** ({el.BASE_SWITCH['name']}: its soft-start into the drives' 1.9 mF is the base pre-charge, {el.BASE_SWITCH['i_limit']:.0f} A circuit breaker) "
          f"feeds VBUS_B → F 20 A → the 4 wheel cartridges, and the caster-lock release ({el.CASTER_SOL['part']}, ≈ {el.CASTER_SOLENOID_A:.1f} A while released, ESTIMATE). "
-         "Its enable runs through the two OFF-delay safety contacts of "
-         f"**U20, {ss1['name']}**; U20's dual-channel input is the mushrooms' third and fourth NC contact blocks (S1c/S2c, S1d/S2d) with a photoMOS "
-         "driven by LATCH in channel 1. So **any e-stop or board STOP starts a fixed delay and the base keeps power during it**, and after "
-         f"{ss1['t_set']:.1f} s U20 removes the base enable whatever the software does; only ARM (SB1's second contact on U20's reset) re-energises it. "
+         + u20_txt +
          "**WD_B** (a second SN74LVC1G123, 25 ms, GPIO23 toggled by `base_heartbeat_ok()`) is a board STOP term and an ARM condition: a dead base loop "
          "stops the arm (category 0) and starts the base delay. **Base clamp leg Q10** on VBUS_B (one more leg of the same parts, same window) with "
          "**FORCE_B**, a 100 ms one-shot on the enable's falling edge, and **DISC_B**, the base bus still up 50 ms after the enable dropped (a shorted Q9) → "
@@ -1595,7 +1778,7 @@ def base_md(B):
         L.append(f"| {q['name']} | {arm} | {stop} | {off[0]} | {off[1]} | {q['x_stop']:.2f} m | "
                  f"{lp[0]:.2f} @ {lp[1]:.2f} | {'⚠️ residual' if q['power_lost'] else ok(good)} |")
     L += ["", f"Pass: the base is stopped before U20 removes its power, or at most ≈ {V_CASTER_LOCK} m/s is left (then it coasts out with the casters locked). "
-          f"U20 at its low corner ({t_min:.1f} s) still clears the longest software ramp ({B['ramp_max']:.1f} s; with the {B['grace']:.1f} s grace "
+          f"U20 at its low corner ({t_min:.2f} s) still clears the longest software ramp ({B['ramp_max']:.1f} s; with the {B['grace']:.1f} s grace "
           f"{B['ramp_max'] + B['grace']:.1f} s, which only matters if the wheels never report a stop). With the Pi hung the drives' own CAN-timeout "
           f"quick-stop does the ramp: at {qs['a_max']:.1f} m/s² it stops in time; at the {qs['a_default']:.1f} m/s² default it leaves ≤ 0.26 m/s at the "
           "timer, which coasts out. A pack / supply loss is the residual case: the base coasts from full speed with the casters spring-locked "
@@ -1653,7 +1836,7 @@ def base_md(B):
           f"speed (odometry, `limit_base(v_meas=…)`; without odometry the ramp's command) is ≤ {V_CASTER_LOCK} m/s: ≈ "
           f"{(0.8 - V_CASTER_LOCK) / B['a_transit']:.1f} s and {(0.8 ** 2 - V_CASTER_LOCK ** 2) / (2 * B['a_transit']):.2f} m into a 0.8 m/s ramp (the table's lock column).",
           "2. A threshold release (≤ 0.12 m/s) is already below the limit, so it locks at once.",
-          f"3. Hardware still locks without software. The solenoid hangs on VBUS_B, so it drops when U20 opens Q9 (≤ {ss1['t_set'] * (1 + ss1['tol']):.1f} s; "
+          f"3. Hardware still locks without software. The solenoid hangs on VBUS_B, so it drops when U20 opens Q9 (≤ {t_max:.2f} s; "
           "by then even the drives' default quick-stop has the base ≤ 0.26 m/s), and at any power loss (spring-applied). The solenoid driver's gate "
           "comes from the Pi through a pull-down, so a dead Pi cannot hold the casters released past U20. With one solenoid pulling four cables (D29 #9) a stuck "
           "plunger or a kinked liner holds all four released (tip.md): the bench pull-force test covers it.",
@@ -1688,9 +1871,10 @@ DESIGN_CHANGES = [
     "16 A → STOP (into U10's CLR̄, latched). Needed before the arm's own harness is powered (Step 2); Step 1 (≤ 13.8 A peak on a 14 AWG lead) is "
     "protected by the 20 A fuse and the supply latch as it is.",
     "7. **Base channel off K1 (robot board, §6; W14a base_stop.md items 1–2):** Q9 solid-state base switch (LM5069-1 + IRFB7530; its soft-start is the "
-    "base pre-charge) from VIN, enabled through the OFF-delay safety contacts of U20 (Omron G9SA-321-T075, set 2.0 s), whose dual-channel input is a "
+    "base pre-charge) from VIN, enabled through U20's OFF-delay: since W27a (D32) two independent board-level timers (RC + crystal counter, cross-checked at every "
+    "power-up, 1.85–2.25 s, not a certified part; the Omron G9SA-321-T075 at 2.0 s ± 10 % stays the `omron` option), whose input is a "
     "third and fourth NC block on each mushroom plus LATCH; WD_B (base heartbeat, 25 ms) is a STOP and ARM term; the caster-release solenoid on VBUS_B. "
-    "E-stop: arm torque off at 14 ms (mushroom) / 42 ms (hung loop), base ramped, base power off at 2.0 s ± 10 % at the latest. Not on the M1 bench (no base).",
+    "E-stop: arm torque off at 14 ms (mushroom) / 42 ms (hung loop), base ramped, base power off at 2.25 s at the latest. Not on the M1 bench (no base).",
     "8. **Base clamp leg + FORCE_B + DISC_B** (§6 regen): with the BMS charge FET off the base's ramp energy has nowhere to go but the logic load; "
     "at half the load / idle estimates the drives see 36–45 V. One more NH-50 leg on VBUS_B holds 26.3 V; FORCE_B empties VBUS_B when Q9 opens; "
     "DISC_B catches a shorted Q9 (→ BMS discharge FET off, the second break).",
@@ -1843,8 +2027,8 @@ def tests_md(R):
          f"(t_stable ≤ {db['t_stable'][1] * 1e3:.1f} ms + K2 release); idle draw × 3.3 Ω ≤ 2.0 V; bounce burst ≤ {el.K1_BOUNCE['burst'] * 1e3:.0f} ms with no closed interval "
          f"> {db['closed_reject'] / 1.5 * 1e3:.1f} ms, and one clean TP12 edge per closing (else re-size C_db: design change 10)",
          "pre-charge / PRE_OK divider / debounce"),
-        ("T4", "Pre-charge fault", "10 Ω RH-50 across VBUS, ARM", "TP1, LATCH, K2, R3 temperature",
-         f"bus settles ≈ {p_dum['v_final']:.1f} V (< VIN − 3 V), K1 never closes, PRE_TIMEOUT clears LATCH at 1.0 s ± 0.2 s, K2 opens; R3 ≤ {p_dum['e_r3'] * 1.2:.0f} J; "
+        ("T4", "Pre-charge fault", "10 Ω RH-50 across VBUS, ARM", "TP1, LATCH, K2, R5 temperature",
+         f"bus settles ≈ {p_dum['v_final']:.1f} V (< VIN − 3 V), K1 never closes, PRE_TIMEOUT clears LATCH at 1.0 s ± 0.2 s, K2 opens; R5 ≤ {p_dum['e_r3'] * 1.2:.0f} J; "
          "FORCE (TP9) fires exactly once, as K2_DRIVE falls (the SN74LVC1G123's CLR̄ ↑ trigger), never before",
          "U11 timer"),
         ("T5", "Watchdog timeout", "armed, running; stop the 250 Hz square at a random phase (20 runs); also 3 runs each at 4 / 8 / 12 ms edge spacing (must not trip)",
@@ -1889,7 +2073,9 @@ def tests_md(R):
     L += ["", "Order: T0–T2 at 1 A current limit; T3–T9 on the SE-1000 with the dummy bank; T10–T12 with the CC regen source; T13–T16 last. "
           "Only then does the first drive (Step 1) get power, with the catch cradle set (electrical.md *Category-0 drop protection*).", ""]
     if B:
-        ss1 = el.BASE_SS1
+        # W27a: safety_board_tests.md belongs to the tests owner; T17 keeps its G9SA wording and band here until they update it
+        # for D32's board timers (base off 1.85–2.25 s, plus a power-up cross-check test: W27a report / safety_board_kicad.md)
+        ss1 = el.BASE_SS1_G9SA
         lo, hi = ss1["t_set"] * (1 - ss1["tol"]), ss1["t_set"] * (1 + ss1["tol"])
         rc = next((r for r in B["regen"] if r["clamp"]), {})
         TB = [

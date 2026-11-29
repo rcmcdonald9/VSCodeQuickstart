@@ -20,6 +20,7 @@ import sys
 from collections import defaultdict, deque
 from pathlib import Path
 
+from . import electrical as el
 from .kicad_sexp import find, find_all, parse
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -128,6 +129,9 @@ ALIAS = {"3V3": "+3V3", "COIL−": "COIL-", "COIL+": "COIL+", "+24V_L": "+24V_L"
          "AUX_OK": "GPIO27", "ESTOP_SENSE": "GPIO22", "S1b": "ESTOP_CH2", "S2b": "ESTOP_CH2", "TH1": "TH1_OK", "WD_B": "WD_B",
          "EN": "U21_EN", "SB1": "ARM_RAW", "SB1b": "U20_T31", "S1a": "S1A_S2A", "S2a": "COIL+", "S1c": "S1C_S2C", "S2c": "S2C_U27",
          "S1d": "S1D_S2D", "S2d": "U20_T22", "GND": "GND", "SB1a": "ARM_RAW"}
+if el.BASE_TIMER_KIND == "board":         # D32 (W27a): the mushrooms' c / d blocks end on the board timers' inputs; SB1 has no b pole
+    ALIAS.update({"S2c": "BT_IN1", "S2d": "BT_IN2"})
+    ALIAS.pop("SB1b")
 GND_SET = {"GND", "PGND"}
 NOT_NETS = {"IRFB7530", "ALEV100", "RH", "NH", "ATO", "AWG", "XOR", "AND", "OR", "NC", "NO", "LED", "BMS", "SMDJ33A", "TLV3202",
             "UCC27524", "UCC27517", "LM74700", "LM5069", "ACS724", "PC817", "BAT54", "C0G", "RC", "Q", "D", "CLK", "B", "U2", "F3",
@@ -254,11 +258,24 @@ CHAINS = [  # (text in electrical.py's block diagram, [(ref, pin, net), ...]) �
     ("U17 XOR(U8_OUT = the Q4 gate command, AUX_DB) > 40 ms", [("U17", "1", "U8_OUT"), ("U17", "2", "AUX_DB"), ("U51", "1", "DISC")]),
     ("VIN ─ R79 1.5mΩ ─ Q9 IRFB7530 (U21 LM5069-1: soft-start, 35 A breaker) ─ VBUS_B ─┬─ F4 20A", [("R79", "1", "VIN"), ("R79", "2", "Q9_D"), ("Q9", "2", "Q9_D"),
                                                                                                ("Q9", "3", "VBUS_B"), ("F4", "1", "VBUS_B"), ("F4", "2", "BASE_OUT")]),
+] + ([
+    ("U21 EN ← +24V_L ─ Q13 BSS84 (timer A switch) ─ BT_MID ─ Q15 BSS84 (timer B switch)",
+     [("Q13", "2", "+24V_L"), ("Q13", "3", "BT_MID"), ("Q15", "2", "BT_MID"), ("Q15", "3", "U21_EN"), ("Q14", "3", "QA_C"), ("R120", "2", "QA_C"),
+      ("Q16", "3", "QB_C"), ("R124", "2", "QB_C"), ("R83", "1", "U21_EN")]),
+    ("+3V3_T ─ R109 ─ S1c ─ S2c → BT_IN1;  +3V3_T ─ R110 ─ S1d ─ S2d → BT_IN2",
+     [("R109", "2", "BT_SRC1"), ("S1", "31", "BT_SRC1"), ("S1", "32", "S1C_S2C"), ("S2", "31", "S1C_S2C"), ("S2", "32", "BT_IN1"), ("U64", "1", "BT_IN1"),
+      ("U67", "1", "BT_IN1"), ("R110", "2", "BT_SRC2"), ("S1", "41", "BT_SRC2"), ("S2", "42", "BT_IN2"), ("U64", "3", "BT_IN2"), ("U67", "3", "BT_IN2"),
+      ("U64", "6", "LATCH"), ("U67", "6", "LATCH")]),
+    ("Switch drive:               U77 AND3(EN_A, BT_PROVEN, ¬BT_FAULT) ─ Q14 MMBTA06 ─ Q13 gate",
+     [("U66", "1", "EN_A"), ("U77", "1", "EN_A"), ("U77", "4", "SW_A"), ("R121", "1", "SW_A"), ("U71", "4", "EN_B"), ("U78", "1", "EN_B"),
+      ("U78", "4", "SW_B"), ("R125", "1", "SW_B"), ("U77", "3", "BT_PROVEN"), ("U77", "6", "BT_FAULT_N"), ("U78", "3", "BT_PROVEN"), ("U78", "6", "BT_FAULT_N")]),
+] if el.BASE_TIMER_KIND == "board" else [
     ("U21 EN ← +24V_L ─ U20 delayed contact 1 ─ U20 delayed contact 2", [("U20", "47", "+24V_L"), ("U20", "48", "U20_D1"),
                                                                        ("U20", "57", "U20_D1"), ("U20", "58", "U21_EN")]),
     ("ch1 = S1c ─ S2c ─ U27 photoMOS (LATCH), ch2 = S1d ─ S2d; reset = SB1b",
      [("S1", "31", "U20_T11"), ("S2", "32", "S2C_U27"), ("U27", "4", "S2C_U27"), ("U27", "6", "U20_T12"), ("S1", "41", "U20_T21"),
       ("S2", "42", "U20_T22"), ("SB1", "23", "U20_T31"), ("SB1", "24", "U20_T32")]),
+]) + [
     ("FORCE_B:                    U25 SN74LVC1G123 100 ms one-shot on U21 EN falling → Q10 gate",
      [("U25", "1", "BEN_L"), ("U25", "5", "FORCE_B"), ("U56", "6", "FORCE_B"), ("U31", "5", "BCLAMP_DRV"), ("Q10", "1", "G_B")]),
     ("R7 0.56Ω NH-50 ∥ D7 VS-40CPQ060 ── Q10 IRFB7530 ── GND; C4 10µF film", [("R7", "1", "VBUS_B"), ("R7", "2", "DRN_B"), ("D7", "1", "DRN_B"),

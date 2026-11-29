@@ -15,10 +15,11 @@ buses:
       - {name: roll,  kind: gim6010, id: 0x02, fb_id: 0x12, ratio: 1.0, frames_per_cycle: 2}   # D24 inline GIM8108-36 (SDC303); SteadyWin protocol family ASSUMED same as the GIM6010 table: confirm with the manual
       - {name: yaw,   kind: gim6010, id: 0x03, fb_id: 0x13, ratio: 2.0, frames_per_cycle: 2}   # arm yaw stage 20T:40T; on the Step-1 rig the same motor is 1.0 (rig_step1.yaml)
       - {name: shoulder_node, kind: rp2040_node, id: 0x30, frames_per_cycle: 1,
-         ports: {can: "MCP2562 transceiver on PIO-CAN (can2040)", spi: "AS5048A × 3 (pitch, roll, yaw joint encoders)"}}
+         ports: {can: "MCP2562 transceiver on PIO-CAN (can2040)", spi: "AS5048A × 1 (yaw joint encoder)",
+                 pwm: "roll AS5048A, PWM on one 28 AWG core of the shoulder ribbon"}}   # W24c / W27a: the pitch encoder is the torso node's (usb_nodes)
   B2:
     adapter: "USB-CAN #2 (candleLight / gs_usb, SocketCAN can1)"
-    termination: [adapter, elbow_node]
+    termination: [adapter, wpitch]     # W24c / W27a: the DM-J4310 is the far end (120 Ω in its XT30(2+2) plug); the elbow node sits mid-bus, terminator off
     devices:
       - {name: elbow,  kind: gim6010, id: 0x04, fb_id: 0x14, ratio: 2.0, frames_per_cycle: 2}
       - {name: wpitch, kind: dm_j4310, id: 0x05, fb_id: 0x15, ratio: 1.0, frames_per_cycle: 2}
@@ -26,3 +27,10 @@ buses:
          ports: {can: "MCP2562 transceiver on PIO-CAN (can2040)", spi: "AS5048A × 1 (elbow joint encoder)",
                  i2c: "MLX90393 × 2 (tactile), VL53L4CD (palm ToF)",
                  ttl: "half-duplex UART 1 Mbit/s → STS3215 wrist roll (servo ID 1) + gripper (servo ID 2), 12 V from the D14 buck (≥ 6 A peak: two stalled STS3215 draw 5.4 A)"}}
+# Nodes on USB, not CAN (W24c harness / W27a electrical.md *Harness electrical follow-ups*): the torso node sits in the hub
+# tray on the torso side of the detach plug, so it reads the shoulder-pitch joint encoder (SPI cannot cross the detach plug
+# or the clock springs). On the robot one torso node reads both arms' pitch encoders and drives TTL 3 (head).
+usb_nodes:
+  torso_node: {kind: rp2040_node, link: "USB CDC on the tray hub", rate_hz: 500,
+               ports: {spi: "AS5048A × 1 per arm (shoulder pitch joint encoder)", ttl: "TTL 3: head pan (servo ID 1) + tilt (servo ID 2), robot only",
+                       other: "chest light (WS2812), I²S speaker amplifier (robot only)"}}

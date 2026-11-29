@@ -7,6 +7,7 @@ at the output, and a phase resistance of ~0.35 Ω.
 from __future__ import annotations
 
 import math
+import os
 from pathlib import Path
 
 from .params import BASELINE, CASTER_RELEASE, SPECS, G, act
@@ -214,12 +215,92 @@ V_UVLO = 10.0                        # driver under-voltage lockout: ESTIMATE (G
 # safety contacts of a rated time-delay safety relay (the hardware SS1 ceiling). Any board STOP or e-stop starts the delay;
 # the base ramps (supervisor, or the drives' own CAN-timeout quick-stop) while its power stays on; the relay then removes
 # base power whatever the software does. Never a capacitor hold-up (electrical.md *Stop category*).
-BASE_SS1 = dict(t_set=2.0, tol=0.10, name="Omron G9SA-321-T075 AC/DC24 time-delay safety relay (dual-channel input, OFF-delay safety contacts "
-                                           "settable 0.5–7.5 s, set 2.0 s)", price=501.38,
-                src="DigiKey $501.38 (13-week lead), RS UK £344.61 ex VAT (2026-11-28 search); OFF-delay accuracy not found in the listings: "
-                    "± 10 % ESTIMATE, board test T17 measures it")
-BASE_SS1_ALT = dict(name="board-level dual timer (SN74LVC1G123 RC + an independent crystal-timed counter, either one drops the enable), set 2.25 s", tol=0.20,
-                    price=8.0, src="ESTIMATE (DigiKey-class); not a rated part: the cost-down option the owner may trade the G9SA for")
+BASE_SS1_G9SA = dict(t_set=2.0, tol=0.10, t_lo=1.8, t_hi=2.2, kind="omron",
+                     name="Omron G9SA-321-T075 AC/DC24 time-delay safety relay (dual-channel input, OFF-delay safety contacts "
+                          "settable 0.5–7.5 s, set 2.0 s)", price=501.38,
+                     src="DigiKey $501.38 (13-week lead), RS UK £344.61 ex VAT (2026-11-28 search); OFF-delay accuracy not found in the listings: "
+                         "± 10 % ESTIMATE, board test T17 measures it")
+# ---- D32 (owner, 2026-11-28: "definitely the timers for now"): U20 = two independent board-level OFF-delay timers,
+# cross-checked at power-up, set 2.25 s ± 20 %, not a certified part. PIP_BASE_TIMER=board (default); "omron" (alias "g9sa",
+# the rnd/m1_kit.py / bom.py key) keeps the G9SA. W27a draws it (rnd/kicad_board.py) and models it (rnd/safety_board_sim.py).
+#  A  RC timer: R·C from the timer rail, held at 0 V by an NMOS while the inputs are OK, compared with BT_REF = k·VDD
+#     (ratiometric: the RC and the reference share the rail). 1 MΩ 1 % · 2.2 µF film (± 5 %, ± 2 % over temperature).
+#  B  crystal counter: 32.768 kHz Pierce oscillator in a 74HC4060 (free-running), Q10 = 32 Hz clocks a 74HC4040 held in
+#     reset while the inputs are OK; count 72 (Q6 ∧ Q3) ends it and gates its own clock off: (71, 72] / 32 Hz = 2.219–2.250 s.
+#  Cross-check: XOR(EN_A, EN_B) for longer than the window W (RC 340 kΩ · 1 µF to the same BT_REF) latches BT_FAULT; both
+#     timers must have expired once after power-up (BT_PROVEN) before either switch may close; a POR window holds both
+#     timers in reset while the crystal starts, so they start together and the first cross-check runs at every power-up.
+#  Switches: two BSS84 P-MOSFETs in series +24V_L → U21 EN, each driven (through an MMBTA06) by its own timer's gate.
+#  Supply: its own 3.3 V (U35 L78L33 from +24V_L, as the G9SA ran from +24V_L): a dead logic rail (U2 / U3 / F2) clears
+#     LATCH, which starts the delay, instead of dropping the base at once (a hard base stop tips the robot, tip.md).
+BOARD_TIMER = dict(
+    t_set=2.25, tol=0.20, kind="board",
+    A=dict(r=1.00e6, r_tol=0.01, c=2.2e-6, c_tol=0.05, c_temp=0.02, r_top=10.0e3, r_bot=17.8e3, rd_tol=0.01, v_os=5e-3, vdd=3.3,
+           i_leak=10e-9),            # comparator offset (TLV3202 ≤ 5 mV), reset-FET + board leakage at 3 V ≤ 10 nA (ESTIMATE)
+    B=dict(f=32768.0, ppm=150e-6, div=1024, count=72),   # ± 150 ppm: tolerance + temperature + ageing of a tuning-fork crystal (ESTIMATE)
+    W=dict(r=340e3, c=1.0e-6, r_tol=0.01, c_tol=0.05, v0=(0.0, 0.15)),   # film ± 5 %; the diode reset leaves 0–0.15 V on the window cap (ESTIMATE)
+    por=dict(r=3.3e6, c=1.0e-6, c_tol=0.10, vt_pos=(1.3, 2.2)),          # 74LVC1G17 / 1G14 VT+ at 3.3 V (TI), as AUX_DEBOUNCE
+    xtal_start=1.0,                  # s, 32.768 kHz tuning fork in a 74HC4060 Pierce at 3.3 V: ≤ 1 s (ESTIMATE; typ. 0.2–0.5 s)
+    price=8.0,
+    name="two independent board-level OFF-delay timers (A: RC 2.25 s on a TLV3202; B: 32.768 kHz crystal counter 74HC4060 + 74HC4040, "
+         "count 72 of 32 Hz), cross-checked at every power-up (both must expire, within 0.35 s of each other), either one opens its own "
+         "series switch in Q9's enable; set 2.25 s, ± 20 %, not a certified part",
+    src="ESTIMATE ≈ $8 for both (DigiKey-class: TLV3202 $0.9, 74HC4060 + 74HC4040 $0.6, crystal $0.25, 2.2 µF + 3 × 1 µF film $1.6, "
+        "L78L33 $0.3, 13 single gates / FFs $1.5, 2 × BSS84 + 2 × MMBTA06 + 2N7002 $0.4, passives $1); not a rated part")
+BASE_TIMER = os.environ.get("PIP_BASE_TIMER", "board")
+BASE_TIMER_KIND = {"board": "board", "omron": "omron", "g9sa": "omron"}.get(BASE_TIMER)
+assert BASE_TIMER_KIND, f"PIP_BASE_TIMER must be board, omron (or g9sa), not {BASE_TIMER!r}"
+BASE_SS1_ALT = BOARD_TIMER            # (old name)
+
+
+def board_timer_values(bt=BOARD_TIMER):
+    """D32 board timer pair: delay corners of A (RC) and B (crystal counter), the cross-check window, the POR window,
+    and the checks: no nuisance fault at the corners, an undetected drift still inside ± 20 % of 2.25 s, POR > crystal start."""
+    A, B, W, P = bt["A"], bt["B"], bt["W"], bt["por"]
+    vdd = A["vdd"]
+
+    def t_a(r, c, k, v_os, i_leak):
+        v_inf = vdd - i_leak * r                     # leakage at the RC node lowers the asymptote
+        return r * c * math.log(v_inf / (v_inf - (k * vdd + v_os)))
+    k0 = A["r_bot"] / (A["r_top"] + A["r_bot"])
+    t_nom = t_a(A["r"], A["c"], k0, 0.0, 0.0)
+    ks = [A["r_bot"] * (1 + sb) / (A["r_top"] * (1 + st) + A["r_bot"] * (1 + sb)) for sb in (-A["rd_tol"], A["rd_tol"]) for st in (-A["rd_tol"], A["rd_tol"])]
+    cc = A["c_tol"] + A["c_temp"]
+    ta = [t_a(A["r"] * (1 + sr), A["c"] * (1 + sc), k, vo, il) for sr in (-A["r_tol"], A["r_tol"]) for sc in (-cc, cc) for k in ks
+          for vo in (-A["v_os"], A["v_os"]) for il in (0.0, A["i_leak"])]
+    a_lo, a_hi = min(ta), max(ta)
+    per = B["div"] / B["f"]
+    b_lo, b_hi = (B["count"] - 1) * per * (1 - B["ppm"]), B["count"] * per * (1 + B["ppm"])
+    b_nom = (B["count"] - 0.5) * per
+
+    def t_w(r, c, k, v0):
+        return r * c * math.log((vdd - v0) / (vdd - k * vdd))
+    tw = [t_w(W["r"] * (1 + sr), W["c"] * (1 + sc), k, v0) for sr in (-W["r_tol"], W["r_tol"]) for sc in (-W["c_tol"], W["c_tol"])
+          for k in ks for v0 in W["v0"]]
+    w_lo, w_hi, w_nom = min(tw), max(tw), t_w(W["r"], W["c"], k0, 0.0)
+    mis_max = max(a_hi - b_lo, b_hi - a_lo)          # largest |tA − tB| of two healthy timers
+    a_undet_lo = b_lo - w_hi                         # an A that drifts early is caught unless it is within W of B
+    eff_lo = min(b_lo, a_lo, a_undet_lo)             # first switch to open: the earliest base-off time with no fault flagged
+    eff_hi = min(b_hi, a_hi)                         # both healthy: the earlier of the two
+    eff_hi_one = max(b_hi, a_hi)                     # one timer dead (flagged at once by the cross-check): the other one alone
+    tp = [P["r"] * P["c"] * (1 + sc) * math.log(vdd / (vdd - vt)) for sc in (-P["c_tol"], P["c_tol"]) for vt in P["vt_pos"]]
+    por_lo, por_hi = min(tp), max(tp)
+    lo_lim, hi_lim = bt["t_set"] * (1 - bt["tol"]), bt["t_set"] * (1 + bt["tol"])
+    checks = [("timer A nominal ≈ set point 2.25 s ± 1 % (s)", t_nom, bt["t_set"], abs(t_nom / bt["t_set"] - 1) <= 0.01),
+              ("timer B (crystal) high corner ≤ set point + 1 % (s)", b_hi, bt["t_set"], b_hi <= bt["t_set"] * 1.01),
+              ("largest healthy mismatch |tA − tB| < window low corner: no nuisance BT_FAULT (s)", mis_max, w_lo, mis_max < w_lo),
+              ("earliest base-off with no fault flagged (A drifted early, still within W of B) ≥ − 20 % (s)", eff_lo, lo_lim, eff_lo >= lo_lim),
+              ("latest base-off, one timer dead (the other alone; the cross-check flags it) ≤ + 20 % (s)", eff_hi_one, hi_lim, eff_hi_one <= hi_lim),
+              ("POR window low corner > crystal start-up (both timers start together at power-up) (s)", por_lo, bt["xtal_start"], por_lo > bt["xtal_start"])]
+    return dict(k=k0, a=(a_lo, t_nom, a_hi), b=(b_lo, b_nom, b_hi), w=(w_lo, w_nom, w_hi), mis_max=mis_max, eff=(eff_lo, eff_hi), eff_hi_one=eff_hi_one,
+                por=(por_lo, por_hi), lim=(lo_lim, hi_lim), checks=checks, ok=all(c[3] for c in checks))
+
+
+if BASE_TIMER_KIND == "board":
+    _bv = board_timer_values()
+    BASE_SS1 = dict(BOARD_TIMER, t_lo=_bv["eff"][0], t_hi=_bv["eff"][1])
+else:
+    BASE_SS1 = BASE_SS1_G9SA
 BASE_SWITCH = dict(name="TI LM5069-1 hot-swap controller (latch-off) + IRFB7530 (60 V, 2 mΩ) + 1.5 mΩ sense", i_limit=35.0, t_soft=0.050,
                    price=9.0, src="ESTIMATE (DigiKey-class: LM5069 ≈ $4, IRFB7530 ≈ $3, shunt + passives ≈ $2)")
 BASE_CLAMP_LEG = dict(name="1 × IRFB7530 + 1 × Vishay NH-50 0.56 Ω ∥ VS-40CPQ060-N3, TLV3202 (on 26.0 / off 25.7 V) + 2 µs filter + 50 µs "
@@ -572,12 +653,52 @@ def bench_supply_lines(d=BASELINE):
     return L
 
 
+BT_GPIO = "GPIO5"     # W27a: BT_OK (the board timers' power-up cross-check passed, no mismatch since) to the Pi (BCM 5, header pin 29)
+
+
+def u20_rows(bt):
+    """The D32 board timer pair as netlist rows (PIP_BASE_TIMER=board; rnd/kicad_board.py draws exactly these refs)."""
+    A, W = BOARD_TIMER["A"], BOARD_TIMER["W"]
+    return [
+        ("U20", "**board OFF-delay timer pair** (D32; two independent timers, not a certified part): **timer A** U66a TLV3202 + R112 "
+         f"{A['r'] / 1e6:.2f} MΩ · C66 {A['c'] * 1e6:.1f} µF film, Q12 2N7002 reset, BT_REF R113 / R114 ({bt['k']:.3f}·VDD); **timer B** U69 74HC4060 + Y1 "
+         "32.768 kHz (÷ 1024 = 32 Hz), U72 clock gate, U70 74HC4040, U71 NAND decode of count 72; U64 / U67 SN74LVC1G11 (one OK term per timer), U65 / U68 "
+         "SN74LVC1G32 (OR POR_T); switches Q13 / Q15 BSS84 (50 V P-MOSFET) driven by Q14 / Q16 MMBTA06; own supply U35 L78L33 (30 V input) → +3V3_T",
+         "inputs BT_IN1 (+3V3_T ─ R109 ─ S1c ─ S2c, R107 pull-down), BT_IN2 (R110 ─ S1d ─ S2d, R108), LATCH; RST_A → Q12 → TA_C; RST_B → U70; "
+         "EN_A, EN_B (high = still timing or reset); +24V_L → Q13 → BT_MID → Q15 → U21 EN",
+         f"hardware SS1 ceiling: base power off {bt['eff'][0]:.2f}–{bt['eff'][1]:.2f} s after any e-stop or board STOP (A {bt['a'][0]:.2f}–{bt['a'][2]:.2f} s, "
+         f"B {bt['b'][0]:.3f}–{bt['b'][2]:.3f} s; the first to expire opens its switch; set {BOARD_TIMER['t_set']:.2f} s ± {BOARD_TIMER['tol']:.0%}); "
+         "both timers start on any opening of channel c, d or LATCH (each has its own AND), so a board STOP (LATCH) starts the delay as U27 did for the G9SA; "
+         "their own rail keeps them timing when the logic rail dies (LATCH falls)"),
+        ("U73–U81", "power-up cross-check (D32): U73 SN74LVC1G86 XOR + R117 · C69 window + D25 reset + U66b; U74 SN74LVC1G02 NOR; U75 / U76 SN74LVC1G74; "
+         "U77 / U78 SN74LVC1G11, U79 SN74LVC1G08; POR R118 · C70 + D26 → U80 74LVC1G17 / U81 74LVC1G14",
+         "XOR(EN_A, EN_B) > W → BT_MIS ↑ → U76: BT_FAULT (and BT_FAULT_N); NOR(EN_A, EN_B) ↑ → U75: BT_PROVEN; BT_PORn clears both, POR_T resets both timers; "
+         f"U77: EN_A ∧ BT_PROVEN ∧ BT_FAULT_N → SW_A; U78: EN_B ∧ … → SW_B; U79 → BT_OK → {BT_GPIO}",
+         f"cross-check at every power-up: both timers are held reset for {bt['por'][0]:.1f}–{bt['por'][1]:.1f} s (the crystal starts), then run together; "
+         f"neither switch may close until both have expired (BT_PROVEN) within W = {bt['w'][0]:.2f}–{bt['w'][2]:.2f} s of each other (else BT_FAULT, "
+         f"latched until the next power-up). The same XOR checks them at every stop. A stuck, dead or early timer is caught (an undetected drift leaves "
+         f"base-off ≥ {bt['eff'][0]:.2f} s ≥ − 20 %); the Pi starts the base heartbeat only on BT_OK"),
+    ]
+
+
 def safety_board_lines():
     """Fable M2 + Neon review #2 finding 1: the mandatory bench safety board as a netlist + block diagram + state sequence
     (e-stop, contactor, pre-charge, clamp, watchdog, ideal diode). Part numbers are suggestions; values follow from the checks above."""
     t_wd = WATCHDOG["t_nom"]
     r_wd = t_wd / 100e-9                 # SN74LVC1G123: t_w ≈ K·R·C, K ≈ 1 (TI SLVA720), C = 100 nF C0G
     r_os = T_FORCE / 1e-6                # discharge one-shot: C = 1 µF C0G/film
+    board = BASE_TIMER_KIND == "board"   # D32: U20 = the board timer pair (W27a); "omron" = the G9SA
+    bt = board_timer_values()
+    u20_art = ([
+        "U21 EN ← +24V_L ─ Q13 BSS84 (timer A switch) ─ BT_MID ─ Q15 BSS84 (timer B switch)   (U20 = D32 board timer pair, own 3.3 V U35 L78L33 from +24V_L)",
+        "Base timer inputs:          +3V3_T ─ R109 ─ S1c ─ S2c → BT_IN1;  +3V3_T ─ R110 ─ S1d ─ S2d → BT_IN2;  per timer OK = BT_IN1 ∧ BT_IN2 ∧ LATCH (U64 → U65 OR POR_T: RST_A; U67 → U68: RST_B)",
+        f"Timer A (RC):               RST_A → Q12 2N7002 holds C66 at 0 V; else R112 1.00 MΩ · C66 2.2 µF film → U66a TLV3202 vs BT_REF {bt['k']:.3f}·VDD → EN_A ({bt['a'][0]:.2f}–{bt['a'][2]:.2f} s)",
+        f"Timer B (crystal):          U69 74HC4060 + Y1 32.768 kHz (free-running) Q10 = 32 Hz ─ U72 AND (clock gate) → U70 74HC4040 (reset = RST_B); count 72 = Q6 ∧ Q3 → U71 NAND → EN_B ({bt['b'][0]:.3f}–{bt['b'][2]:.3f} s)",
+        f"Cross-check (power-up):     U73 XOR(EN_A, EN_B) ─ R117·C69 (W {bt['w'][0]:.2f}–{bt['w'][2]:.2f} s) ─ U66b → BT_MIS ↑ → U76 FF: BT_FAULT; U74 NOR(EN_A, EN_B) ↑ → U75 FF: BT_PROVEN; "
+        f"POR_T / BT_PORn (U80, U81, R118·C70, {bt['por'][0]:.1f}–{bt['por'][1]:.1f} s) resets both timers and clears both FFs",
+        "Switch drive:               U77 AND3(EN_A, BT_PROVEN, ¬BT_FAULT) ─ Q14 MMBTA06 ─ Q13 gate;  U78 AND3(EN_B, BT_PROVEN, ¬BT_FAULT) ─ Q16 MMBTA06 ─ Q15 gate;  U79 → BT_OK → GPIO5",
+    ] if board else [
+        "U21 EN ← +24V_L ─ U20 delayed contact 1 ─ U20 delayed contact 2   (U20 G9SA-321-T075, OFF-delay 2.0 s; ch1 = S1c ─ S2c ─ U27 photoMOS (LATCH), ch2 = S1d ─ S2d; reset = SB1b)"])
     art = [
         "```",
         "PSU+ ─F1 60A MIDI─┬─[U1 LM74700 + Q6 IRFB7530: ideal diode]─ VIN ──┬───────────── K1 main (ALEV100) ─────────────┬─ VBUS ─ U19 ─F3 20A─► arm lead",
@@ -588,7 +709,7 @@ def safety_board_lines():
         "                  │                                                                                             └─ divider + 2µs RC ─► U4 TLV3202: OV (on 26.0 / off 25.7V) ∨ U16 50µs min on-time; PRE_OK (VBUS ≥ VIN−3V)",
         "                  └─ (VIN) ─F2 1A─ U2 24→12V buck ─ U3 3.3V LDO (watchdog / logic only) + U32 5V LDO (U19 only);  (VIN) ─F5 2A─ +24V_L",
         "",
-        "+24V_L (v5):                VIN ─ F5 2A ─ +24V_L: the S1a–S2a coil chain (K1 + K2 coils), the K1 aux loop (R59 → U12), U20 supply and its delayed contacts → U21 EN",
+        "+24V_L (v5):                VIN ─ F5 2A ─ +24V_L: the S1a–S2a coil chain (K1 + K2 coils), the K1 aux loop (R59 → U12), " + ("the base timers' own 3.3 V (U35) and their two series switches → U21 EN" if board else "U20 supply and its delayed contacts → U21 EN"),
         "Coil loop (hardware only):  +24V_L ─ S1a NC ─ S2a NC ─ K1 coil (D1 + Z1 suppression) ─ Q4 drain;  Q4 gate = U9 OUTB (12 V) ← U8_OUT = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB)",
         "K_PRE:                      +24V_L ─ S1a/S2a (same chain) ─ K2 coil (D9 flyback) ─ Q5 MMBTA06 (80 V);  Q5 base = K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT   (v4: was LATCH ∧ ¬AUX)",
         "AUX debounce (v4):          K1 aux (NO) ─ U12 PC817 ─ U58 74LVC1G14 ─ AUX_RAW (TP8) ─ R20 100k ∥ (D20 BAT54 + R21 4.7k) ─ C20 47nF C0G ─ U29 74LVC1G17 → AUX_DB (TP12): rises after ≥ 2.1 ms closed, falls in ≤ 0.5 ms",
@@ -603,7 +724,7 @@ def safety_board_lines():
         f"VIN ─ R79 1.5mΩ ─ Q9 IRFB7530 (U21 LM5069-1: soft-start, 35 A breaker) ─ VBUS_B ─┬─ F4 20A ─► 4 wheel cartridges;  {_sol_short()} ({CASTER_SOL['refs']} + D8, gate {CASTER_GPIO} CASTER_REL, pull-down)",
         "                                                                    ├─ R7 0.56Ω NH-50 ∥ D7 VS-40CPQ060 ── Q10 IRFB7530 ── GND; C4 10µF film   (U23 TLV3202 on 26.0 / off 25.7 V + 2µs RC ∨ U24 50µs ∨ FORCE_B → U56 OR3 → U31 UCC27517)",
         "                                                                    └─ R8 1kΩ bleeder; divider → U26 DISC_B (VBUS_B up ∧ ¬EN for > 50 ms → GPIO24 + BMS discharge-off request)",
-        "U21 EN ← +24V_L ─ U20 delayed contact 1 ─ U20 delayed contact 2   (U20 G9SA-321-T075, OFF-delay 2.0 s; ch1 = S1c ─ S2c ─ U27 photoMOS (LATCH), ch2 = S1d ─ S2d; reset = SB1b)",
+    ] + u20_art + [
         "Base watchdog:              GPIO23 base heartbeat ─ U22 SN74LVC1G123 (25 ms) → WD_B: STOP term on U10 CLR̄ and a term of U10 D (ARM)",
         "FORCE_B:                    U25 SN74LVC1G123 100 ms one-shot on U21 EN falling → Q10 gate",
         "```"]
@@ -622,9 +743,11 @@ def safety_board_lines():
         ("U8, U57", "U8 SN74LVC1G11 3-input AND + U57 SN74LVC1G32 OR (PRE_OK ∨ AUX_DB)", "LATCH, WD_OK, PRE_OK, AUX_DB → U8_OUT (→ U9 INB → Q4 gate, and U17)",
          "close on a charged bus, hold on the aux contact"),
         ("S1, S2", "2 × two-channel latching mushroom, **4 NC blocks each** (v5, N13: a and b on every board; c and d to U20 on the robot)",
-         "S1a/S2a: +24V_L → COIL+ (series); S1b/S2b: 3V3 → U10 / U13; S1c/S2c: U20 ch1 (with U27); S1d/S2d: U20 ch2",
+         "S1a/S2a: +24V_L → COIL+ (series); S1b/S2b: 3V3 → U10 / U13; " + ("S1c/S2c: U20 ch1 (BT_IN1); S1d/S2d: U20 ch2 (BT_IN2)" if board else "S1c/S2c: U20 ch1 (with U27); S1d/S2d: U20 ch2"),
          "ch1 (a) opens the coil loop directly; ch2 (b) tells the logic and the Pi; c, d start the base delay from the button itself, not from the logic"),
-        ("SB1", "ARM / reset pushbutton, 2 NO (a: logic, b: U20 reset on the robot)", "3V3 → SB1a → ARM_RAW → U10 CLK (through the debounce below); SB1b: U20 T31–T32",
+        ("SB1", "ARM / reset pushbutton, 1 NO (board timers: LATCH in their input is the reset; the omron U20 needs a 2 NO, b = its reset)" if board else
+         "ARM / reset pushbutton, 2 NO (a: logic, b: U20 reset on the robot)",
+         "3V3 → SB1a → ARM_RAW → U10 CLK (through the debounce below)" + ("" if board else "; SB1b: U20 T31–T32"),
          "monitored manual reset (never re-closes on its own)"),
         ("R62, R63, C49, U59", "R63 100 kΩ pull-down, R62 10 kΩ + C49 100 nF (τ 1 ms), U59 74LVC1G17 Schmitt (v5, N9)", "ARM_RAW → ARM_RC → U59 → ARM_CLK (U10 CLK)",
          "SB1 debounce: one clean clock edge per press (checklist 'SB1 is the clock, debounced')"),
@@ -689,10 +812,11 @@ def safety_board_lines():
          "S1b/S2b → U13 → GPIO22 (ESTOP_SENSE)", "sw/bringup.py `--estop gpiod:gpiochip0:17:27`; 22 for the button sense. U58 makes AUX_RAW a stiff source, as the debounce model assumes "
          "(an opto emitter with a pull-down would add ≈ 10 kΩ to R_d)"),
         ("F3", f"{BENCH_FUSE} A ATO", "VBUS → arm lead (14 AWG)", "arm branch (sustained ≈ 15 A, Bench supply above)"),
+    ] + (u20_rows(bt) if board else [
         ("U20", BASE_SS1["name"], "ch1: S1c/S2c + U27 photoMOS (LATCH); ch2: S1d/S2d; reset SB1b; 2 OFF-delay N/O in series → U21 EN",
          f"hardware SS1 ceiling: base power off {BASE_SS1['t_set']:.1f} s ± {BASE_SS1['tol']:.0%} (ESTIMATE until T17) after any e-stop or board STOP; a rated relay, not a capacitor hold-up. "
-         "D32 chose the board-level timer pair for the robot BOM; it is not drawn yet and takes this place (same inputs, same two contacts in series)"),
-        ("U27", "photoMOS relay (AQV252G class, 60 V 2.5 A)", "in U20 ch1, LED driven by LATCH (R78)", "any board STOP (watchdog, WD_B, TH1, UV12, OC, DISC, POR) also starts the base delay"),
+         "PIP_BASE_TIMER=omron; D32's default is the board timer pair (PIP_BASE_TIMER=board: same inputs, two series switches instead of the two contacts)"),
+        ("U27", "photoMOS relay (AQV252G class, 60 V 2.5 A)", "in U20 ch1, LED driven by LATCH (R78)", "any board STOP (watchdog, WD_B, TH1, UV12, OC, DISC, POR) also starts the base delay")]) + [
         ("Q9, U21", BASE_SWITCH["name"], f"VIN → R79 → VBUS_B; EN through U20; R79 {S['r_s'] * 1e3:.1f} mΩ: limit {bs['i_lim'][1]:.1f} A ({bs['i_lim'][0]:.1f}–{bs['i_lim'][2]:.1f}), "
          f"breaker {bs['i_cb'][1]:.0f} A; R82 {S['r_pwr'] / 1e3:.1f} kΩ: P_FET {bs['p_fet'][1]:.0f} W; C56 {S['c_t'] * 1e9:.0f} nF: fault {bs['t_flt'][1] * 1e3:.1f} ms "
          f"({bs['t_flt'][0] * 1e3:.1f}–{bs['t_flt'][2] * 1e3:.1f}); C55 {S['c_dvdt'] * 1e9:.0f} nF + R81: ramp {bs['t_ramp'] * 1e3:.0f} ms; UVLO R83/R84 on at {bs['uv_on']:.1f} V of EN, "
@@ -709,7 +833,7 @@ def safety_board_lines():
         ("F4", "20 A ATO (v5, N6: was 'F 20A' with no ref)", "VBUS_B → BASE_OUT (the 4 wheel cartridges)", "base branch fuse"),
         (CASTER_SOL["refs"] + ", D8", f"{CASTER_SOL['n']} × logic-level MOSFET (IRLML2060, 60 V) + D8 1N4007 flyback diode (BOM line 'D18b solenoid driver')", f"VBUS_B → {CASTER_SOL['part']} "
          f"(≈ {CASTER_SOLENOID_A:.1f} A while released, ESTIMATE); gate from the Pi: {CASTER_GPIO} (CASTER_REL, v5, N8) via R105 100 Ω, R106 100 kΩ pull-down",
-         "caster release only while VBUS_B is up: U20 opening (≤ 2.2 s) or any power loss locks the casters"),
+         f"caster release only while VBUS_B is up: U20 opening (≤ {BASE_SS1['t_hi']:.2f} s) or any power loss locks the casters"),
     ]
     seq = [
         ("OFF / STOPPED", "K1 open, K2 open, LATCH 0 (also after power-up: R9·C9)", "after any stop: FORCE fires once for 100 ms, then the bleeder holds VBUS near 0 V"),
@@ -722,7 +846,9 @@ def safety_board_lines():
          "commanded: LATCH cleared → Q4 off → K1 opens (≤ 10 ms) → AUX_DB falls → FORCE 100 ms (bus < UVLO in ≈ 2 ms). Uncommanded: AUX_DB falls with LATCH high → FORCE at once "
          "(RUN keeps U6's CLR̄ high: no race) → LATCH cleared → K2 stays open (RUN, then LATCH, hold K2_DRIVE low); only SB1 re-arms"),
         ("BASE RAMP (robot)", "any STOP above, or WD_B low (the base loop died)", f"U20's input drops: the base keeps power while the supervisor (or the drives' "
-         f"quick-stop) ramps it; after {BASE_SS1['t_set']:.1f} s U20 opens Q9's enable → FORCE_B → the casters lock; only SB1 re-arms (U20 reset)"),
+         f"quick-stop) ramps it; " + (f"after {BASE_SS1['t_lo']:.2f}–{BASE_SS1['t_hi']:.2f} s the first of U20's two timers opens its switch in Q9's enable → FORCE_B → the casters lock; "
+         "only SB1 re-arms (ARM sets LATCH, which closes the timers' input; after a power-up both timers must first have expired, within 0.35 s of each other)" if board else
+         f"after {BASE_SS1['t_set']:.1f} s U20 opens Q9's enable → FORCE_B → the casters lock; only SB1 re-arms (U20 reset)")),
     ]
     L = ["### Safety board (Fable M2; Neon review #2 finding 1 fixes)",
          "Block diagram and netlist of the mandatory bench board. It is a design to be built and reviewed on perfboard / a 2-layer board, not a certified "
@@ -747,7 +873,20 @@ def safety_board_lines():
          f"**{CASTER_GPIO}**; N9 **SB1 debounce** R62/R63/C49 + U59; N10 **Q4 gate from U9 OUTB at 12 V**, U17 reads the logic-level U8_OUT; N11 the boolean terms on "
          "named glue gates (U40, U41, U43, U44, U46, U47, U52, U54, U55, U56, U60–U63, D21); N12 **U58** Schmitt buffer makes AUX_RAW push-pull; N13 **4 NC blocks** per "
          f"mushroom. Also: a **brown-out supervisor {BROWNOUT['ref']}** on U10's CLR̄ node, the TL431 decoupling at {TL431_DEC['c'] * 1e12:.0f} pF (stable region), and the LM5069 "
-         "support values below. Logic terms, thresholds and timers are unchanged, so safety_board_sim.md's rows are unchanged.", "",
+         "support values below. Logic terms, thresholds and timers are unchanged, so safety_board_sim.md's rows are unchanged.", ""] + ([
+         "**W27a: D32's board timer pair drawn (`PIP_BASE_TIMER=board`, the default; `omron` keeps the G9SA).** U20 is now two independent board-level OFF-delay "
+         "timers on their own 3.3 V (U35 from +24V_L): **A**, an RC on a TLV3202 (1 MΩ · 2.2 µF film, reset by an NMOS, ratiometric reference), and **B**, a 32.768 kHz "
+         "crystal counter (74HC4060 → 74HC4040, count 72 of 32 Hz). Each has its own input gate (S1c·S2c ∧ S1d·S2d ∧ LATCH, so U27's job, a board STOP starting the "
+         "delay, is a gate input now) and its own P-MOSFET switch; the two switches are in series in Q9's enable, so the first timer to expire removes base power. "
+         "**Cross-check:** at every power-up a POR window holds both timers reset while the crystal starts, then both run; neither switch may close until both have "
+         "expired (BT_PROVEN), and an XOR window latches BT_FAULT if they disagree by more than W (also at every later stop). BT_OK goes to the Pi "
+         f"({BT_GPIO}), which starts the base heartbeat only after it. U27, R78, the U20 harness J19 and SB1's second pole are not fitted in this variant. "
+         "Not a certified safety function (D32).", "",
+         "| Board timer pair (D32, W27a; ESTIMATE where marked in electrical.py `BOARD_TIMER`) | Value | Limit | |", "|---|---|---|---|"] + [
+         f"| {a} | {v:.3f} | {lim:.3f} | {'✅' if g else '❌'} |" for a, v, lim, g in bt["checks"]] + [
+         f"| A / B / window / POR (min … max) | {bt['a'][0]:.2f} … {bt['a'][2]:.2f} s / {bt['b'][0]:.3f} … {bt['b'][2]:.3f} s / {bt['w'][0]:.2f} … {bt['w'][2]:.2f} s / "
+         f"{bt['por'][0]:.1f} … {bt['por'][1]:.1f} s | base-off {bt['eff'][0]:.2f} … {bt['eff'][1]:.2f} s (healthy pair, or a drift the cross-check cannot see); "
+         f"{bt['eff_hi_one']:.2f} s with one timer dead (flagged) | |", ""] if board else []) + [
          "| LM5069-1 base switch (v5; TI SNVS452G, ESTIMATE until re-read from the PDF) | Value | Limit | |", "|---|---|---|---|"] + [
          f"| {a} | {v:.2f} | {lim:.2f} | {'✅' if g else '❌'} |" for a, v, lim, g in base_switch_values()["checks"]] + [
          f"| current limit / breaker / power limit / fault time / insertion delay (min … max) | {base_switch_values()['i_lim'][0]:.1f} … {base_switch_values()['i_lim'][2]:.1f} A / "
@@ -781,8 +920,11 @@ def base_channel_lines():
          "| base_stop.md item | Hardware / drive answer | |", "|---|---|---|",
          f"| 1. separate base power / enable channel | Q9 solid-state base switch from VIN ({BASE_SWITCH['name']}), not on K1; own watchdog WD_B on GPIO23 "
          "(`base_heartbeat_ok()`), a STOP and ARM term | ✅ |",
-         f"| 2. hardware-timed SS1 ceiling | Q9's enable only through U20's OFF-delay safety contacts ({S['name']}); its input is the mushrooms' own NC blocks + LATCH, "
-         f"so any e-stop or board STOP removes base power {S['t_set']:.1f} s ± {S['tol']:.0%} later whatever the software does ({S['src']}) | ✅ |",
+         (f"| 2. hardware-timed SS1 ceiling | Q9's enable only through U20's two series switches (`PIP_BASE_TIMER=board`, D32: {S['name']}); each timer's input is the mushrooms' "
+          f"own NC blocks + LATCH, so any e-stop or board STOP removes base power {S['t_lo']:.2f}–{S['t_hi']:.2f} s later whatever the software does (set {S['t_set']:.2f} s ± "
+          f"{S['tol']:.0%}; {S['src']}; board test T17 measures it) | ✅ (not a certified part) |" if S["kind"] == "board" else
+          f"| 2. hardware-timed SS1 ceiling | Q9's enable only through U20's OFF-delay safety contacts ({S['name']}); its input is the mushrooms' own NC blocks + LATCH, "
+          f"so any e-stop or board STOP removes base power {S['t_set']:.1f} s ± {S['tol']:.0%} later whatever the software does ({S['src']}) | ✅ |"),
          f"| 3. drive-side ramp when the software is gone | **drive configuration requirement:** quick-stop on CAN timeout ({qs['can_timeout'] * 1e3:.0f} ms) and on disable at "
          f"≤ {qs['a_default']} m/s² at the rim by default; the supervisor writes base_stop_decel() (≤ {qs['a_max']} m/s²) to the drives whenever it changes. "
          "A drive that can only disable or short its phases fails; verify at bench bring-up (sw.gim_discover) | ⚠️ unverified on the GIM |",
@@ -791,8 +933,8 @@ def base_channel_lines():
          "| 5. regen on the base branch | the ramp returns ≈ 10 J at ≤ 13 W into VIN (the pack); with the BMS charge FET off a base clamp leg Q10 (same parts and window as "
          "the arm clamp) holds VBUS_B ≤ 26.3 V; never a diode into the arm clamp (FORCE would empty the base bus) | ✅ |",
          "| 6. odometry into the supervisor | software (sw/); the board only needs the base heartbeat | – |",
-         "", f"**Cost (BOM owner):** U20 ${S['price']:.0f} is most of it; the board-level alternative ({BASE_SS1_ALT['name']}, ≈ ${BASE_SS1_ALT['price']:.0f}, ± 20 %, not rated) "
-         f"was the owner's trade: **D32 (2026-11-28) chose it for now** (the KiCad drawing still shows the G9SA in U20's place; the board timer pair is drawn next). The caster release ({CASTER_SOL['part']}, ≈ {CASTER_SOLENOID_A:.1f} A while released, ESTIMATE) sits on VBUS_B; the base branch's fuse "
+         "", f"**Cost (BOM owner):** D32 (2026-11-28) chose the board timer pair (≈ ${BOARD_TIMER['price']:.0f}, ± 20 %, not rated; drawn in W27a, `PIP_BASE_TIMER=board`) "
+         f"over the Omron G9SA (${BASE_SS1_G9SA['price']:.0f}, 13-week lead), which stays the `omron` option (kits, formal certification). The caster release ({CASTER_SOL['part']}, ≈ {CASTER_SOLENOID_A:.1f} A while released, ESTIMATE) sits on VBUS_B; the base branch's fuse "
          "stays 20 A. Its duty rating at 24 V is not in the listing: if the JF-1264B is intermittent-rated, the Pi holds it with PWM after pull-in (check on arrival).", ""]
     if B:
         L += ["| E-stop sequence (safety_board_sim.md §6) | Arm torque off | Base stopped | Base power off | Speed left |", "|---|---|---|---|---|"]
@@ -1037,6 +1179,133 @@ def pack_lines(cont, peak):
             "if the measured mean ever approaches the cap, the Lumenier NDAA variant of the same pack is listed at 60 A cont. / 120 A burst (GetFPV; price not found).", ""]
 
 
+# ---- W27a: electrical follow-ups of the CAD harness (W24c, harness.md *Harness as built*) and the W25b wrist camera
+# (gripper_rack.md: a USB UVC camera on the static side of the jaw, its lead through a 10 mm wrist-roll cassette).
+AWG_OHM_M = {16: 13.17e-3, 18: 20.95e-3, 26: 133.9e-3, 28: 212.9e-3, 30: 338.6e-3}   # Ω/m at 20 °C (annealed Cu)
+XT30_22 = dict(i_cont=15.0, i_burst=30.0, src="Amass XT30(2+2) listing: power pins 15 A cont. / 30 A burst (ESTIMATE until the datasheet is read)")
+CONTACT_R = 0.5e-3                    # Ω per XT60 contact (ESTIMATE, Amass ≤ 0.6 mΩ)
+PAWL_12V_A = 0.6                      # A, 12 V pawl release solenoid while held (ESTIMATE; ≤ 1 s per lift move, lift.md)
+LIDAR = dict(name="RPLIDAR C1", baud=460800, v=5.0, i_run=0.30, i_start=0.6, src="Slamtec C1 listing: UART 3.3 V TTL 460800 bps, 5 V (current ESTIMATE)")
+GIM_V_MIN_DRIVE = 12.0                # GIM6010 manual: 12–28 V
+CAN_Z = (95.0, 140.0)                 # ISO 11898-2 cable impedance range
+STUB_MAX_1M = 0.30                    # m, usual drop-stub limit at 1 Mbit/s
+USB2 = dict(l_max=5.0, iso_max=24.576e6, v_min_dev=4.40, src="USB 2.0 spec: 5 m per segment (26 ns), high-bandwidth isochronous 3 × 1024 B per 125 µs, device ≥ 4.40 V")
+WRIST_CAM = dict(name="USB UVC OV9281 global-shutter board (1280 × 800 mono)", i=0.25, modes=[("640 × 400 Y8 60 fps", 640 * 400 * 60), ("1280 × 800 Y8 30 fps", 1280 * 800 * 30),
+                                                                                            ("1280 × 800 MJPEG 30 fps (≈ 10:1)", 1280 * 800 * 30 / 10)],
+                 src="W25b gripper_rack.md (camera on the static jaw side; ESTIMATE board ≈ $45–60); current ESTIMATE")
+# the arm's USB path from the tray hub, harness.md *Trunks* CAD lengths (cut lengths in brackets): pitch ribbon, shoulder ribbon,
+# forearm ribbon, hand ribbon (camera pigtail), m
+USB_PATH = dict(pitch=(1.11, 1.28), shoulder=(1.41, 1.61), forearm=(0.92, 1.07), hand=(1.62, 1.84), pigtail=(0.06, 0.13))
+ROLL_CASSETTE_H = 10.0                # mm, W25b (hand.WR_CASS: 8 → 10 mm for the camera lead)
+RIBBON_OLD_ROLL = 6.8                 # mm, the wrist-roll ribbon before the camera (STS lead + Qwiic, harness.md *Joint crossings*)
+USB_FLAT_W = 4 * 0.65                 # mm, 4 cores side by side: D+ / D− 30 AWG, 5 V / GND 28 AWG, ETFE thin wall (OD ≈ 0.62–0.68 mm)
+
+
+def harness_followups(d=BASELINE):
+    """W27a: the electrical side of the W24c CAD harness and of W25b's wrist camera, each as a check row."""
+    rows = []
+
+    def add(item, value, limit, ok, note):
+        rows.append((item, value, limit, ok, note))
+    # 1. XT30(2+2) per motor
+    for n in ("GIM6010-8", "GIM8108-36"):
+        g = act(n)
+        run, pk = gim_bus_current(g["rated"], g["speed"], n), gim_bus_current(g["peak"], 0.0, n)
+        add(f"XT30(2+2) motor drop, {n}: rated run / peak stall bus current", f"{run:.1f} / {pk:.1f} A", f"{XT30_22['i_cont']:.0f} / {XT30_22['i_burst']:.0f} A",
+            run <= XT30_22["i_cont"] and pk <= XT30_22["i_burst"], XT30_22["src"])
+    wp = J4310["i_peak"] * 24 / V_MIN
+    add("XT30(2+2) motor drop, DM-J4310 (peak at 24 V phase-side, as bus current at the 20 V pack)", f"{wp:.1f} A", f"{XT30_22['i_cont']:.0f} A", wp <= XT30_22["i_cont"],
+        "the 2 signal pins carry CAN H/L only (mA); one plug per motor instead of a VH2 + GH4 pair")
+    # 2. lift fed from the base, pawl from the torso 12 V
+    br = {n: (c, p) for n, c, p, _ in branches(d)}
+    lc, lp = br["Lift cartridge + pawl solenoid"]
+    l_lift = 0.47 + 0.32                              # B-RNG cut + B-LFT pigtail cut (harness.md), m
+    dv = lp * 2 * l_lift * AWG_OHM_M[16]
+    add("lift feed from the base: its own 16 AWG pair in the base ring (F 10 A branch after K1), drop at the 9.3 A stall", f"{dv * 1e3:.0f} mV",
+        "≤ 0.5 V", dv <= 0.5, "**not** a T-splice on VBUS_B: that would put the lift on the category-1 base channel (powered for the 2.25 s base delay after an e-stop); "
+        "the lift stays category 0 on its F 10 A branch from VBUS, only its route moves into the base-ring trunk")
+    add("lift pawl solenoid on the torso 12 V converter (12 V 10 A, after K1): head servos stalled + pawl", f"{2 * STS_STALL_A + PAWL_12V_A:.1f} A", "10 A",
+        2 * STS_STALL_A + PAWL_12V_A <= 10.0, f"pawl ≈ {PAWL_12V_A} A ESTIMATE, ≤ 1 s per move; still category 0 (drops at K1: the pawl falls in); the branch table keeps its sustained figures")
+    # 3. lidar on UART over the 14-pin coupling pogo
+    l_uart = 0.39 + 0.47 + 0.23 + 1.47 + 0.10         # pigtail, base ring, B-PLG, umbilical, tray (cut, m)
+    c_line = 100e-12 * l_uart                          # ≈ 100 pF/m single-ended in the flat ribbon (ESTIMATE)
+    tr = 2.2 * 100.0 * c_line
+    add(f"lidar UART ({LIDAR['name']}, {LIDAR['baud']} bit/s) over {l_uart:.1f} m: 10–90 % edge with a 100 Ω series resistor vs 5 % of a bit",
+        f"{tr * 1e9:.0f} ns", f"{0.05e9 / LIDAR['baud']:.0f} ns", tr <= 0.05 / LIDAR["baud"],
+        "2 new pogo pins (LIDAR_TX, LIDAR_RX; 12 → 14-pin block) to the Pi's UART0 (GPIO14 / 15); keep a GND core between the UART pair and the 24 V feeds in the umbilical")
+    v_l = LIDAR["v"] - LIDAR["i_start"] * 2 * l_uart * AWG_OHM_M[26]
+    add("(rejected option) lidar 5 V if it came down the umbilical on 26 AWG (start current)", f"{v_l:.2f} V", "≥ 4.8 V", v_l >= 4.8,
+        "so the lidar's 5 V comes from the base side (the base sensor node's 24 → 5 V, ≥ 0.8 A, or a $2 buck there): only TX / RX + the existing GND pins cross the coupling")
+    # 4. 28 AWG CAN pairs in the shoulder ribbon
+    z28 = 120 / math.sqrt(1.9) * math.acosh(0.62 / 0.32)   # ≈ 28 AWG (Ø0.32) on 0.62 mm centres, ε_eff ≈ 1.9 (ETFE + air): ESTIMATE
+    add("28 AWG twisted CAN pair (shoulder ribbon): impedance", f"≈ {z28:.0f} Ω", f"{CAN_Z[0]:.0f}–{CAN_Z[1]:.0f} Ω", CAN_Z[0] <= z28 <= CAN_Z[1],
+        "ESTIMATE from the geometry (0.15 mm ETFE wall); 19/40 stranded high-flex for the clock springs")
+    l_b1 = USB_PATH["pitch"][1] + USB_PATH["shoulder"][1]
+    r_loop = 2 * USB_PATH["shoulder"][1] * AWG_OHM_M[28]
+    add("B1 / C1 bus, 28 AWG part: loop resistance vs the 60 Ω terminated load (signal loss)", f"{r_loop:.2f} Ω ({r_loop / 60:.1%})", "≤ 5 %", r_loop / 60 <= 0.05,
+        f"bus length ≈ {l_b1:.1f} m (≪ 40 m at 1 Mbit/s); drop stubs ≤ 0.2 m (T-splices) ≤ {STUB_MAX_1M} m")
+    # 5. 16 AWG arm feeds in the umbilical
+    a_pk = next(p for n, c, p in ((n, *br[n]) for n in br) if n.startswith("Left arm"))
+    r_umb = 2 * 1.47 * AWG_OHM_M[16] + 4 * CONTACT_R            # cut length + and −, two XT60 pairs
+    dv_umb = a_pk * r_umb
+    v_cap = None
+    for line in pack_lines(37.3, 74):
+        if "Voltage at the 70 A cap" in line:
+            v_cap = float(line.split("|")[4].split("V at 20")[0].split("V at 50 % SoC,")[-1].strip())
+    v_far = (v_cap or 17.1) - dv_umb - 2.6
+    add("umbilical arm feed (2 × 16 AWG ETFE per arm, 1.47 m cut, 2 XT60 pairs): drop at the 38 A arm peak", f"{dv_umb:.2f} V", "–", True,
+        "harness.md W24c (14 AWG would be 0.94 V); sustained 13.7 A in 16 AWG is the in-arm ribbon's case too, covered by U19's 16 A / 5 s trip")
+    add("farthest arm drive at the 70 A cap, 20 % SoC (pack sag − umbilical − the arm's own 2.6 V)", f"{v_far:.1f} V", f"≥ {GIM_V_MIN_DRIVE:.0f} V (GIM)",
+        v_far >= GIM_V_MIN_DRIVE, "at a 20 V pack and the 38 A arm peak alone: ≥ 15.5 V (harness.md); the thin case is the full 70 A cap at a nearly empty pack")
+    # 6. B2 / C2 termination, pitch encoder, torso node
+    add("CAN B2 / C2 termination: adapter + DM-J4310 (120 Ω in its XT30(2+2) plug), elbow node mid-bus (terminator off)", "2 × 120 Ω", "2 per bus", True,
+        "sw/config/can_map.yaml `termination: [adapter, wpitch]`; the elbow node's stub ≤ 0.2 m")
+    add("pitch encoder (AS5048A, SPI) read by the torso node, 0.16 m pigtail at ≤ 1 MHz", "0.16 m", "≤ 0.3 m", True,
+        "SPI does not cross the detach plug or the clock springs; the shoulder node keeps yaw (SPI) + roll (PWM on a 28 AWG core)")
+    add("torso node (RP2040, hub tray): USB CDC to the hub, 2 × AS5048A (pitch L / R), TTL 3 (head), chest light, I²S speaker amp", "+1 node", "–", True,
+        "on USB, not CAN: the pitch frames (500 Hz) do not load B1 / C1 (46 %), one node serves both arms; powered from the hub's 5 V")
+    # 7. W25b wrist camera: USB UVC on the static jaw side
+    l_cad = sum(v[0] for v in USB_PATH.values())
+    l_cut = sum(v[1] for v in USB_PATH.values())
+    add("(without a forearm hub) wrist camera USB from the tray hub to the jaw (pitch + shoulder + forearm + hand ribbons + pigtail)", f"{l_cad:.2f} m ({l_cut:.2f} m cut)",
+        f"≤ {USB2['l_max']:.0f} m per USB 2.0 segment", l_cad <= USB2["l_max"],
+        "over the limit: a USB 2.0 hub chip (FE1.1s class) on the forearm, in the old CSI-bridge pocket, re-times it")
+    l_up = USB_PATH["pitch"][1] + USB_PATH["shoulder"][1] + USB_PATH["forearm"][1]
+    l_dn = USB_PATH["hand"][1] + USB_PATH["pigtail"][1]
+    add("with the forearm hub: tray hub → forearm hub / forearm hub → camera (cut)", f"{l_up:.2f} / {l_dn:.2f} m", f"≤ {USB2['l_max']:.0f} m each", max(l_up, l_dn) <= USB2["l_max"], USB2["src"])
+    for nm, px in WRIST_CAM["modes"]:
+        bps = px * 8 if "MJPEG" not in nm else px * 8
+        ok = bps / 8 <= USB2["iso_max"]
+        add(f"wrist camera bandwidth, {nm}", f"{bps / 1e6:.0f} Mbit/s ({bps / 8 / USB2['iso_max']:.0%} of a HS isochronous slot)", "≤ 196 Mbit/s", ok,
+            "per arm on its own detach-plug pair and hub port; the head RGB-D uses the hub's USB 3 lanes" if ok else "too much for USB 2.0: run binned (640 × 400) or MJPEG")
+    v_cam = 5.0 - WRIST_CAM["i"] * 2 * l_dn * AWG_OHM_M[28]
+    add("camera 5 V at the jaw (forearm hub's 5 V, 28 AWG 5 V / GND cores over the hand ribbon)", f"{v_cam:.2f} V", f"≥ {USB2['v_min_dev']:.2f} V", v_cam >= USB2["v_min_dev"],
+        f"camera ≈ {WRIST_CAM['i']} A ESTIMATE; the hub board makes 5 V from the arm's 24 V (≈ $2 buck)")
+    w_new = RIBBON_OLD_ROLL + USB_FLAT_W
+    add("wrist-roll ribbon width with the USB lead (STS lead + Qwiic + 4-core flat USB) in the 10 mm cassette", f"{w_new:.1f} mm", f"≤ {ROLL_CASSETTE_H - 0.5:.1f} mm",
+        w_new <= ROLL_CASSETTE_H - 0.5, "D+ / D− adjacent with GND and 5 V either side; ≈ 110–130 Ω differential in a flat lay (90 Ω nominal): fine over 1.9 m, bench-test the stream "
+        "at both roll ends; the wrist-pitch ribbon loses the 16 mm CSI FFC: 22.8 → ≈ 9.4 mm")
+    return rows
+
+
+def harness_followup_lines(d=BASELINE):
+    rows = harness_followups(d)
+    L = ["## Harness electrical follow-ups (W27a: the W24c CAD harness and the W25b wrist camera)", "",
+         "harness.md *Harness as built* changed the wiring; these are its electrical checks. The branch table above keeps its rows (the lift's "
+         "feed moves into the base-ring trunk but stays on its F 10 A branch after K1; the pawl's 12 V comes from the torso converter).", "",
+         "| Item | Value | Limit | | Note |", "|---|---|---|---|---|"]
+    L += [f"| {a} | {v} | {lim} | {'✅' if ok else '❌ (not used)'} | {n} |" for a, v, lim, ok, n in rows]
+    L += ["", "**Wrist camera (W25b): the CSI module and the CSI → USB bridge are dropped.** The camera rides the wrist roll on the static jaw side, so its lead must "
+          "cross the roll cassette, where a 16 mm CSI FFC cannot wind but a 4-core USB lead can (10 mm cassette). A UVC board (the bridge is on it) replaces the "
+          "module + bridge. Its USB path from the tray hub is over USB 2.0's 5 m, so the old bridge pocket on the forearm gets a small USB 2.0 hub board "
+          "(FE1.1s class + 12 MHz crystal + a 24 → 5 V buck, ESTIMATE ≈ $6 per arm). Run it at 640 × 400 Y8 60 fps or MJPEG: full 1280 × 800 Y8 at 30 fps does not fit a "
+          "USB 2.0 isochronous slot. Each arm's camera has its own detach-plug pogo pair and hub port.", "",
+          "**For the harness / sw owners (not changed here):** the lidar's 5 V from the base node (not the umbilical), its TX / RX on pogo pins 13–14 to the "
+          "Pi's UART0; the lift pair in the base ring is its own pair from the F 10 A branch, never a VBUS_B T-splice; can_map B2 / C2 "
+          "`termination: [adapter, wpitch]` (done in sw/config, W27a); the torso node on USB; the forearm hub board in the bridge pocket.", ""]
+    return L
+
+
 def report(d=BASELINE):
     rows = branches(d)
     cont = sum(r[1] for r in rows)
@@ -1045,7 +1314,7 @@ def report(d=BASELINE):
          "## Power distribution (24 V class, 6S Li-ion)", "",
          "```",
          "6S2P 10 Ah pack ─ JK-B2A8S20P BMS (200 A) ─ XT90 ─ MAIN FUSE 60 A ─┬─ LOGIC branch (always on): 5 V 5 A DC-DC → Pi 5, cameras, lidar, CAN/TTL adapters",
-         "                                                         ├─ BASE CHANNEL (W15, NOT on the contactor): Q9 base switch (LM5069-1 + IRFB7530, soft-start = base pre-charge) enabled through U20's OFF-delay safety contacts (G9SA-321-T075, 2.0 s)",
+         "                                                         ├─ BASE CHANNEL (W15, NOT on the contactor): Q9 base switch (LM5069-1 + IRFB7530, soft-start = base pre-charge) enabled through " + (f"U20's two board OFF-delay timers (D32, {BASE_SS1['t_lo']:.2f}–{BASE_SS1['t_hi']:.2f} s)" if BASE_TIMER_KIND == "board" else "U20's OFF-delay safety contacts (G9SA-321-T075, 2.0 s)"),
          "                                                         │    └─ VBUS_B ─┬─ base clamp leg Q10 (1 × NH-50, 26.0 / 25.7 V) + FORCE_B on the switch's opening edge",
          "                                                         │               ├─ F 20 A → base: 4 wheel cartridges (CAN bus A; stop category 1: ramp, then U20 removes power)",
          f"                                                         │               └─ {CASTER_SOL['part']} (released only while powered: U20 opening locks them)",
@@ -1053,7 +1322,7 @@ def report(d=BASELINE):
          "                                                            └─ PRE-CHARGE branch around it: relay K_PRE (opens on every stop) + 3.3 Ω RH-50 (A5 v2: switched, never permanent)",
          "                                                              ├─ REGEN CLAMP / BUS DISCHARGE on the motor bus: TLV3202 comparator on 26.0 / off 25.7 V ± 1 %, 2 µs filter, 50 µs min on-time → 3 × IRFB7530 → 3 × 0.56 Ω NH-50, each with a freewheel Schottky (Neon #2 F1); forced on by a 100 ms one-shot on the contactor's opening edge (never while K_PRE is closed)",
          "                                                              ├─ 12 V 10 A DC-DC → STS3215 servos (A5: now downstream of the contactor)",
-         "                                                              ├─ F 10 A → lift cartridge + pawl solenoid (CAN bus A)",
+         "                                                              ├─ F 10 A → lift cartridge (on the deck: its own pair in the base-ring trunk; CAN bus A); pawl solenoid on the torso 12 V",
          "                                                              ├─ F 20 A → left arm via detach plug (CAN bus B, TTL bus 1)",
          "                                                              └─ F 20 A → right arm via detach plug (CAN bus C, TTL bus 2)",
          "LOGIC 24 V ─ F 1 A ─ D11 FACE SCREEN (ESP32-S3-Touch-LCD-4.3B, 7–36 V input; CAN A drop at the head; isolated DI senses the e-stop loop)",
@@ -1076,8 +1345,11 @@ def report(d=BASELINE):
           "- **Stop category:** loop 39 had a *safe stop 1* with a 0.5 s capacitor hold-up. A capacitor delay is not a dependable timer, so the **arms, lift and "
           "servos are category 0** (power cut at once). The arms go limp; the balancer and belt friction slow the fall (≈ 0.3 s to the stop at the hanging pose; a 1 kg payload "
           "is released by the gripper's own back-drive). **The base is category 1 (W15, docs/sw/base_stop.md):** a hard base stop tips the robot (tip.md), so the base has "
-          f"its own switch behind a rated OFF-delay safety relay ({BASE_SS1['name'].split(' AC')[0]}, {BASE_SS1['t_set']:.1f} s): the supervisor (or, with the Pi dead, the "
-          "drives' own CAN-timeout quick-stop) ramps it down while it keeps power, then the relay removes base power whatever the software does "
+          + (f"its own switch behind two independent board-level OFF-delay timers (D32, `PIP_BASE_TIMER=board`: set {BASE_SS1['t_set']:.2f} s, base off "
+             f"{BASE_SS1['t_lo']:.2f}–{BASE_SS1['t_hi']:.2f} s, cross-checked at every power-up; not a certified part; the Omron G9SA stays the `omron` option): "
+             if BASE_TIMER_KIND == "board" else f"its own switch behind a rated OFF-delay safety relay ({BASE_SS1['name'].split(' AC')[0]}, {BASE_SS1['t_set']:.1f} s): ")
+          + "the supervisor (or, with the Pi dead, the "
+          "drives' own CAN-timeout quick-stop) ramps it down while it keeps power, then the timer removes base power whatever the software does "
           "(*Base channel* below; safety_board_sim.md §6).",
           "- **Everything that moves is downstream of the contactor, except the base:** loop 39 fed the 12 V servo converter from the logic branch, so the wrists, grippers and head "
           "kept power in an e-stop. It now sits after the contactor. The base sits after its own time-limited switch (stop category 1).",
@@ -1090,28 +1362,32 @@ def report(d=BASELINE):
           f"| CAN B1 / C1 (one per arm) | shoulder pitch, roll, yaw + the encoder frame of the elbow node | 1 Mbps, 500 Hz | {can_load(3, 1, 500):.0%} |",
           f"| CAN B2 / C2 (one per arm) | elbow + DM-J4310 wrist pitch + the elbow node (tactile/ToF frame, TTL bridge for wrist roll + gripper, D14) | 1 Mbps, 500 Hz | {can_load(2, 3, 500):.0%} |",
           "| TTL 3 | head pan + tilt (torso node) | 1 Mbps half-duplex | light |",
+          "| USB (torso node) | the torso node (W27a): both pitch encoders (500 Hz), TTL 3 bridge, chest light, speaker | USB 2.0 FS (CDC) | light |",
+          f"| UART0 (Pi GPIO14 / 15) | lidar ({LIDAR['name']}, W24c: was USB) across the coupling's 14-pin pogo | {LIDAR['baud']} bit/s | – |",
           f"| *Loop 39 layout, for reference* | *one bus per arm: 5 motors + node at 500 Hz (with D14's bridge)* | | *{can_load(5, 4, 500):.0%}: too high (review finding 15)* |",
           "",
           "**A14 (loop 40):** each arm gets two CAN channels (≈ 45 % each, room for retries and jitter) and the base runs at 250 Hz. Five channels in all: "
           "five candleLight USB-CAN adapters (FYSETC UCAN class, gs_usb SocketCAN; loop 47 cost pass replaced the 2-channel SPI HAT). **M1 needs 2 channels** (one arm). "
           "Load model: 2 frames per motor per cycle (command + reply) and node frames, ≈ 130 bit per 8-byte frame with stuffing.",
-          "| USB3 | head RGB-D (Gemini 2), 2 wrist cameras, lidar | – | Pi 5 has 2 × USB3; use a powered USB3 hub |", "",
+          "| USB3 | head RGB-D (Gemini 2); USB 2.0: 2 wrist UVC cameras (W25b, each behind a forearm hub), mic, torso node | – | Pi 5 has 2 × USB3; use a powered USB3 hub |", "",
           "## Connectors",
           "| Interface | Power | Signal |", "|---|---|---|",
           "| Arm detach plug (blind-mate, floats in a printed mount beside the V-band) | **XT60** (Amass 30 A cont. / 60 A burst; was XT30, 15 A, under the 20 A fuse and the 38 A peak: Neon #2 F10) | "
           "**10-pin** 2 mm pogo block: CAN1 H/L, CAN2 H/L, **USB D+/D− (adjacent, GND pins either side)**, 3 × GND, ID strap (the old 6-pin block had no USB at all; rnd/harness.py) |",
           "| Upper ↔ base coupling (under the cam lever) | **3 × XT60**: left arm, right arm, lift + 12 V + logic (one XT60 at 30 A was under the upper's sustained load; rnd/harness.py *Lift umbilical*) | "
-          "12-pin pogo: CAN A H/L, e-stop loop ×2 (torso mushroom), ESTOP_SENSE, heartbeat, AUX_OK, 5 V sense, GND ×2, always-on logic 24 V ×2 (≤ 4 A) |",
+          "**14-pin** pogo (W24c: was 12): CAN A H/L, e-stop loop ×2 (torso mushroom), ESTOP_SENSE, heartbeat, AUX_OK, 5 V sense, GND ×2, always-on logic 24 V ×2 (≤ 4 A), "
+          "LIDAR_TX, LIDAR_RX |",
           "| Battery slide-out | **XT90** (keyed; 40 A cont. / 90 A burst) | balance lead to the charger only |",
           f"| Dock contacts (skirt at 45°, flush brass pads) | + at {DOCK_PADS['+'][0]:.0f} mm, − at {DOCK_PADS['−'][0]:.0f} mm, {DOCK_PAD_W:.0f} × {DOCK_PADS['+'][1]:.0f} mm pads, 5 A (Neon #2 F12: were 60 × 12 mm at 60 / 100) | "
           f"ID pad at {DOCK_PADS['ID'][0]:.0f} mm ({DOCK_PAD_W:.0f} × {DOCK_PADS['ID'][1]:.0f}) → 1 kΩ + 5.6 V TVS → base sensor node (handshake, stop-charge command); dock_sim.md *Contacts and retention* |",
-          "| Every joint cartridge | 2-pin JST-VH (24 V) or GH (12 V) | 4-pin JST-GH CAN/TTL daisy chain |", "",
+          "| Every GIM / DM motor (W24c) | **XT30(2+2)**: 24 V + CAN H/L in one plug (15 A), T-spliced onto the trunk | (in the same plug); the STS servos keep their 3-pin leads |", "",
           "**Cable routing (loop 32, rnd/harness.py):** torsion through the short shaft bores can't absorb the joint ranges (cable rated ~±360°/m). "
           "Every joint crossing uses a **clock-spring spiral** in an annular cavity around the joint axis. No slip rings. "
-          "D12 keeps the stiffest cable at Ø2.2 mm: the wrist camera is MIPI-CSI on a flat-flex through the wrist, with a USB bridge on the forearm. "
+          "D12 kept the stiffest cable at Ø2.2 mm with a MIPI-CSI flat-flex and a USB bridge on the forearm; W25b moves the camera to the jaw (a USB UVC board, a 4-core "
+          "USB lead through the 10 mm roll cassette, a USB 2.0 hub on the forearm: *Harness electrical follow-ups*). "
           "Loop 40: yaw back to ±150° with a real clock-spring cassette; **D14:** the elbow node makes 12 V and drives the TTL servo bus, so only 24 V, CAN (two pairs, A14) "
           "and USB cross the shoulder joints. Neon #2 F10: the 24 V pair is 16 AWG thin-wall fluoropolymer (was 20 AWG silicone), the USB crosses the detach plug on its own pogo pair "
-          "to a hub in the torso e-tray, and the base → torso lift umbilical is now specified. See [harness.md](harness.md)."]
+          "to a hub in the torso e-tray, and the base → torso lift umbilical is now specified. See [harness.md](harness.md).", ""] + harness_followup_lines(d)
     return "\n".join(L), cont, peak
 
 

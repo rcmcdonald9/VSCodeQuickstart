@@ -83,6 +83,22 @@ def load_cfg(path=None):
     return yaml.safe_load(Path(path or ROOT / "config" / "bringup.yaml").read_text())
 
 
+def pi_gpio(cfg=None):
+    """The Pi GPIO pin map (bringup.yaml `pi_gpio`, BCM lines): heartbeat, aux_ok, estop_sense, base_heartbeat, disc_b,
+    caster_release (GPIO26, netlist v5 N8), base_timer_ok (GPIO5, the D32 board timers' BT_OK, W27a), lidar_uart."""
+    return dict((cfg or {}).get("pi_gpio") or load_cfg()["pi_gpio"])
+
+
+def estop_spec(spec, cfg=None):
+    """`--estop gpiod:<chip>` (lines from the pin map) or `gpiod:<chip>:<heartbeat>:<aux>` → (chip, heartbeat, aux)."""
+    parts = spec.split(":")
+    if len(parts) == 2:
+        g = pi_gpio(cfg)
+        return parts[1], g["heartbeat"], g["aux_ok"]
+    _, chip, hb, aux = parts
+    return chip, int(hb), int(aux)
+
+
 def joints_json(cfg=None):
     """Joint rows by name: the arm's sw/description/joints.json, or the rig's bare motors when cfg names a rig."""
     return {j["name"]: j for j in joint_rows(cfg)}
@@ -1435,7 +1451,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--bus", default="virtual", help="virtual | socketcan:can0,can1 | slcan:/dev/ttyACM0[@bitrate],... (one per bus in "
                                                      "can_map order; a single channel carries every bus)")
-    ap.add_argument("--estop", default=None, help="gpiod:<chip>:<heartbeat line>:<aux line> (real bench); virtual uses the simulated circuit")
+    ap.add_argument("--estop", default=None, help="gpiod:<chip>[:<heartbeat line>:<aux line>] (real bench; lines default to bringup.yaml pi_gpio); virtual uses the simulated circuit")
     ap.add_argument("--joints", default=None, help="comma list (default: every joint whose protocol table is complete)")
     ap.add_argument("--until", default=None, choices=STEPS)
     ap.add_argument("--limit", default=None, choices=["rated", "peak"])
@@ -1476,8 +1492,7 @@ def main(argv=None):
             buses[bn] = opened[ch]
         io = None
         if a.estop and a.estop.startswith("gpiod:"):
-            _, chip, hb, aux = a.estop.split(":")
-            io = GpiodSafetyIO(chip, hb, aux)
+            io = GpiodSafetyIO(*estop_spec(a.estop, cfg))
         bu = BringUp(buses, cm, cfg, io=io, operator=ConsoleOperator(), joints=joints, limit=a.limit)
         desc, tag = a.bus, (f"_{rig}" if rig else "")
         print("Real bench: " + ("STEP-1 LEVER RIG (bare motors, ratio 1.0, stops ±100°): guard on and interlocked, weights bolted, "

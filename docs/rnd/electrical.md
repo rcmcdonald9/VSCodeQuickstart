@@ -4,7 +4,7 @@
 
 ```
 6S2P 10 Ah pack ─ JK-B2A8S20P BMS (200 A) ─ XT90 ─ MAIN FUSE 60 A ─┬─ LOGIC branch (always on): 5 V 5 A DC-DC → Pi 5, cameras, lidar, CAN/TTL adapters
-                                                         ├─ BASE CHANNEL (W15, NOT on the contactor): Q9 base switch (LM5069-1 + IRFB7530, soft-start = base pre-charge) enabled through U20's OFF-delay safety contacts (G9SA-321-T075, 2.0 s)
+                                                         ├─ BASE CHANNEL (W15, NOT on the contactor): Q9 base switch (LM5069-1 + IRFB7530, soft-start = base pre-charge) enabled through U20's two board OFF-delay timers (D32, 1.85–2.25 s)
                                                          │    └─ VBUS_B ─┬─ base clamp leg Q10 (1 × NH-50, 26.0 / 25.7 V) + FORCE_B on the switch's opening edge
                                                          │               ├─ F 20 A → base: 4 wheel cartridges (CAN bus A; stop category 1: ramp, then U20 removes power)
                                                          │               └─ one 55 N JF-1264B pull solenoid pulling the 4 lock plates through Ø1 cables (D29 #9) (released only while powered: U20 opening locks them)
@@ -12,7 +12,7 @@
                                                             └─ PRE-CHARGE branch around it: relay K_PRE (opens on every stop) + 3.3 Ω RH-50 (A5 v2: switched, never permanent)
                                                               ├─ REGEN CLAMP / BUS DISCHARGE on the motor bus: TLV3202 comparator on 26.0 / off 25.7 V ± 1 %, 2 µs filter, 50 µs min on-time → 3 × IRFB7530 → 3 × 0.56 Ω NH-50, each with a freewheel Schottky (Neon #2 F1); forced on by a 100 ms one-shot on the contactor's opening edge (never while K_PRE is closed)
                                                               ├─ 12 V 10 A DC-DC → STS3215 servos (A5: now downstream of the contactor)
-                                                              ├─ F 10 A → lift cartridge + pawl solenoid (CAN bus A)
+                                                              ├─ F 10 A → lift cartridge (on the deck: its own pair in the base-ring trunk; CAN bus A); pawl solenoid on the torso 12 V
                                                               ├─ F 20 A → left arm via detach plug (CAN bus B, TTL bus 1)
                                                               └─ F 20 A → right arm via detach plug (CAN bus C, TTL bus 2)
 LOGIC 24 V ─ F 1 A ─ D11 FACE SCREEN (ESP32-S3-Touch-LCD-4.3B, 7–36 V input; CAN A drop at the head; isolated DI senses the e-stop loop)
@@ -56,7 +56,7 @@ Packaging: the pack sits in a steel battery box in the base bay (ESTIMATE line i
 
 ## E-stop behaviour (A5, loop 40: external review finding 6)
 - **Two-channel mushrooms (torso back, base rear).** Channel 1 opens the contactor coil loop directly (hardware, no software in the path). Channel 2 tells the Pi and the sensor nodes, which command a controlled stop. Motor power drops; logic stays up to log and report.
-- **Stop category:** loop 39 had a *safe stop 1* with a 0.5 s capacitor hold-up. A capacitor delay is not a dependable timer, so the **arms, lift and servos are category 0** (power cut at once). The arms go limp; the balancer and belt friction slow the fall (≈ 0.3 s to the stop at the hanging pose; a 1 kg payload is released by the gripper's own back-drive). **The base is category 1 (W15, docs/sw/base_stop.md):** a hard base stop tips the robot (tip.md), so the base has its own switch behind a rated OFF-delay safety relay (Omron G9SA-321-T075, 2.0 s): the supervisor (or, with the Pi dead, the drives' own CAN-timeout quick-stop) ramps it down while it keeps power, then the relay removes base power whatever the software does (*Base channel* below; safety_board_sim.md §6).
+- **Stop category:** loop 39 had a *safe stop 1* with a 0.5 s capacitor hold-up. A capacitor delay is not a dependable timer, so the **arms, lift and servos are category 0** (power cut at once). The arms go limp; the balancer and belt friction slow the fall (≈ 0.3 s to the stop at the hanging pose; a 1 kg payload is released by the gripper's own back-drive). **The base is category 1 (W15, docs/sw/base_stop.md):** a hard base stop tips the robot (tip.md), so the base has its own switch behind two independent board-level OFF-delay timers (D32, `PIP_BASE_TIMER=board`: set 2.25 s, base off 1.85–2.25 s, cross-checked at every power-up; not a certified part; the Omron G9SA stays the `omron` option): the supervisor (or, with the Pi dead, the drives' own CAN-timeout quick-stop) ramps it down while it keeps power, then the timer removes base power whatever the software does (*Base channel* below; safety_board_sim.md §6).
 - **Everything that moves is downstream of the contactor, except the base:** loop 39 fed the 12 V servo converter from the logic branch, so the wrists, grippers and head kept power in an e-stop. It now sits after the contactor. The base sits after its own time-limited switch (stop category 1).
 - **Torso:** the lift pawl is spring-applied, so it drops in and the torso holds (A15 reviews the pawl itself).
 - Not a certified safety function. The bench arm runs inside a marked keep-out zone until SW2 is measured.
@@ -68,22 +68,22 @@ Worst case: **both arms + the lift decelerating at once, at the drives' peak tor
 
 | Joint (each arm) | Motor | I + rotor (kg·m²) | Top speed (rad/s) | Energy (J) | Peak bus power (W) | Stop time (s) |
 |---|---|---|---|---|---|---|
-| shoulder pitch | GIM8108-8 | 2.07 | 5.9 | 36 | 282 | 0.18 |
-| shoulder roll | GIM8108-36 | 2.17 | 6.8 | 51 | 545 | 0.14 |
-| upper-arm yaw | GIM6010-8 | 0.62 | 13.7 | 58 | 114 | 0.38 |
-| elbow | GIM8108-8 | 0.69 | 5.9 | 12 | 282 | 0.06 |
-| lift (moving 19.4 kg; 34.6 kg with the rotor) | GIM6010-8 | – | 0.73 m/s | 13 | 321 | – |
-| **Robot total (2 arms + lift)** | | | | **324 J** | **2767 W** | |
-| M1 bench (one arm, 2 kg in hand, D20 motors) | | | | 119 J | 1328 W | |
+| shoulder pitch | GIM8108-8 | 2.10 | 5.9 | 36 | 282 | 0.19 |
+| shoulder roll | GIM8108-36 | 2.21 | 6.8 | 51 | 545 | 0.15 |
+| upper-arm yaw | GIM6010-8 | 0.62 | 13.6 | 58 | 112 | 0.39 |
+| elbow | GIM8108-8 | 0.70 | 5.9 | 12 | 282 | 0.06 |
+| lift (moving 19.7 kg; 34.9 kg with the rotor) | GIM6010-8 | – | 0.73 m/s | 13 | 321 | – |
+| **Robot total (2 arms + lift)** | | | | **327 J** | **2763 W** | |
+| M1 bench (one arm, 2 kg in hand, D20 motors) | | | | 120 J | 1322 W | |
 
-Continuous regen: lowering the torso at full speed returns 140 W, at the rated 0.20 m/s 38 W. The clamp's continuous rating is 150 W (3 NH-50 on their reference heatsink), so **lowering is capped at the rated speed whenever the pack is full or the supply is a bench PSU** (planner rule; the clamp's thermal switch latches a fault if it is ignored).
+Continuous regen: lowering the torso at full speed returns 142 W, at the rated 0.20 m/s 39 W. The clamp's continuous rating is 150 W (3 NH-50 on their reference heatsink), so **lowering is capped at the rated speed whenever the pack is full or the supply is a bench PSU** (planner rule; the clamp's thermal switch latches a fault if it is ignored).
 
 **Part (Neon review #2 finding 1):** 3 × **Vishay Dale NH-50, 0.56 Ω** (the RH-50's housing with a non-inductive Ayrton-Perry winding: Vishay gives the NH the same ratings as the RH, 50 W on its heatsink, short-time overload 5 × rated for 5 s = **1250 J per resistor**) in parallel = 0.19 Ω, switched by 3 × Infineon IRFB7530PbF (60 V, 2.0 mΩ max, 195 A package limit; one per resistor), **each resistor with a Vishay VS-40CPQ060-N3 (60 V, 2 × 20 A common-cathode Schottky, TO-247AC, both legs in parallel) across it** (freewheel path), a TI TLV3202 dual push-pull comparator (40 ns typ, 55 ns max) with a TL431B reference (on 26.0 V, off 25.7 V, ± 1 %; 2 µs filter, 50 µs minimum on-time), a UCC27524 gate driver with gate resistors that set ≈ 0.3 µs switching edges, 10 µF film capacitors at the MOSFETs, and an 85 °C NC thermal switch on the resistor plate. **Mandatory on the M1 bench** (a bench PSU cannot sink current). The 33 V TVS stays only as an edge snubber: a TVS that does not conduct at 25.2 V clamps far above 28 V at current, so it cannot enforce the drive limit (Astra 17). On the bench, an ideal-diode stage stops regen reaching the PSU.
 
 | Check | Value | Limit | |
 |---|---|---|---|
-| Sink power at the lowest threshold (25.59 V² / 0.19 Ω) | 3509 W | ≥ worst-case peak 2767 W | ✅ |
-| Pulse energy per resistor (324 J / 3) over the longest stop (0.38 s; mean 282 W = 5.6 × rated) | 108 J | ≤ min(25 % of the 5 s rating, rating × √(t / 5 s)) = 312 J (ESTIMATE; 2.9×) | ✅ |
+| Sink power at the lowest threshold (25.59 V² / 0.19 Ω) | 3509 W | ≥ worst-case peak 2763 W | ✅ |
+| Pulse energy per resistor (327 J / 3) over the longest stop (0.39 s; mean 283 W = 5.7 × rated) | 109 J | ≤ min(25 % of the 5 s rating, rating × √(t / 5 s)) = 312 J (ESTIMATE; 2.9×) | ✅ |
 | Highest bus voltage while clamping (+1 % tol. + hysteresis + comparator delay × dV/dt) | 26.26 V | ≤ 28 V − 0.5 V | ✅ |
 | Clamp off at a full pack (lowest threshold − hysteresis) | 25.44 V (with the comparator delay 25.44 V) | > 25.2 V | ✅ |
 | Peak current (MOSFETs, wiring) | 141 A (47 A per MOSFET) | 195 A package limit each | ✅ |
@@ -96,8 +96,8 @@ Continuous regen: lowering the torso at full speed returns 140 W, at the rated 0
 
 | Bus | C | Worst regen current | Overshoot from the comparator delay (TLV3702 → TLV3202) | Undershoot after switch-off (TLV3702 → TLV3202) | f_sw max | MOSFET switching loss at f_max (each) |
 |---|---|---|---|---|---|---|
-| robot | 11.8 mF | 107 A | 328 → 0.5 mV | 431 → 0.7 mV | 10.0 kHz | 3.6 W |
-| M1 | 7.1 mF | 51 A | 262 → 0.4 mV | 718 → 1.1 mV | 10.0 kHz | 3.6 W |
+| robot | 11.8 mF | 107 A | 327 → 0.5 mV | 431 → 0.7 mV | 10.0 kHz | 3.6 W |
+| M1 | 7.1 mF | 51 A | 261 → 0.4 mV | 718 → 1.1 mV | 10.0 kHz | 3.6 W |
 
 With the TLV3702's 36 µs the old thresholds (26.5 V, 0.4 V) would have dipped to 25.12 V, under a full pack (the clamp then drains the supply / pack), and overshot by up to 0.33 V; with the TLV3202 both are negligible. 0.8 V of hysteresis (the review's suggestion) does not fit inside 25.2 … 27.5 V with a ± 1 % threshold. **Astra review #3 (rnd/safety_board_sim.py, ngspice):** the fast comparator alone rings at MHz, because the clamp's own turn-on step at the board node (≈ 146 A × C1's ESR plus the film capacitor's sag, ≈ 2 V) exceeds the window; a 2 µs divider filter and a 50 µs minimum on-time (U16) bound the chopper to a few kHz, and the window moved down to on 26.0 / off 25.7 V because the drives sit above the board by their regen current × harness resistance (*Safety board simulation* below).
 
@@ -167,6 +167,18 @@ Block diagram and netlist of the mandatory bench board. It is a design to be bui
 
 **Netlist v5 (W22b): the KiCad drawing's issues N1–N13 fixed here, so the drawing no longer patches the netlist** ([safety_board_kicad.md](safety_board_kicad.md)). N1 the pre-charge resistor is **R5** (R3 is the third clamp NH-50); N2 **F5** 2 A feeds **+24V_L** from VIN; N3 **U32** 5 V LDO for the ACS724; N4 U7 is a **3-input OR** (SN74LVC1G332: OV ∨ U16 ∨ FORCE); N5 **Q5 MMBTA06** (80 V NPN, drive specified at 3.3 V) and **D9** across K2's coil; N6 refs for every part (F4, D8, R11–R14, R52/C46, R67/C51, R94/C59, R95/C60, R96/C62, U30, U31, U57, U51, U53); N7 **C4** film cap on the base clamp leg; N8 the caster release on **GPIO26**; N9 **SB1 debounce** R62/R63/C49 + U59; N10 **Q4 gate from U9 OUTB at 12 V**, U17 reads the logic-level U8_OUT; N11 the boolean terms on named glue gates (U40, U41, U43, U44, U46, U47, U52, U54, U55, U56, U60–U63, D21); N12 **U58** Schmitt buffer makes AUX_RAW push-pull; N13 **4 NC blocks** per mushroom. Also: a **brown-out supervisor U34** on U10's CLR̄ node, the TL431 decoupling at 470 pF (stable region), and the LM5069 support values below. Logic terms, thresholds and timers are unchanged, so safety_board_sim.md's rows are unchanged.
 
+**W27a: D32's board timer pair drawn (`PIP_BASE_TIMER=board`, the default; `omron` keeps the G9SA).** U20 is now two independent board-level OFF-delay timers on their own 3.3 V (U35 from +24V_L): **A**, an RC on a TLV3202 (1 MΩ · 2.2 µF film, reset by an NMOS, ratiometric reference), and **B**, a 32.768 kHz crystal counter (74HC4060 → 74HC4040, count 72 of 32 Hz). Each has its own input gate (S1c·S2c ∧ S1d·S2d ∧ LATCH, so U27's job, a board STOP starting the delay, is a gate input now) and its own P-MOSFET switch; the two switches are in series in Q9's enable, so the first timer to expire removes base power. **Cross-check:** at every power-up a POR window holds both timers reset while the crystal starts, then both run; neither switch may close until both have expired (BT_PROVEN), and an XOR window latches BT_FAULT if they disagree by more than W (also at every later stop). BT_OK goes to the Pi (GPIO5), which starts the base heartbeat only after it. U27, R78, the U20 harness J19 and SB1's second pole are not fitted in this variant. Not a certified safety function (D32).
+
+| Board timer pair (D32, W27a; ESTIMATE where marked in electrical.py `BOARD_TIMER`) | Value | Limit | |
+|---|---|---|---|
+| timer A nominal ≈ set point 2.25 s ± 1 % (s) | 2.249 | 2.250 | ✅ |
+| timer B (crystal) high corner ≤ set point + 1 % (s) | 2.250 | 2.250 | ✅ |
+| largest healthy mismatch |tA − tB| < window low corner: no nuisance BT_FAULT (s) | 0.267 | 0.308 | ✅ |
+| earliest base-off with no fault flagged (A drifted early, still within W of B) ≥ − 20 % (s) | 1.845 | 1.800 | ✅ |
+| latest base-off, one timer dead (the other alone; the cross-check flags it) ≤ + 20 % (s) | 2.485 | 2.700 | ✅ |
+| POR window low corner > crystal start-up (both timers start together at power-up) (s) | 1.487 | 1.000 | ✅ |
+| A / B / window / POR (min … max) | 2.04 … 2.49 s / 2.218 … 2.250 s / 0.31 … 0.37 s / 1.5 … 4.0 s | base-off 1.85 … 2.25 s (healthy pair, or a drift the cross-check cannot see); 2.49 s with one timer dead (flagged) | |
+
 | LM5069-1 base switch (v5; TI SNVS452G, ESTIMATE until re-read from the PDF) | Value | Limit | |
 |---|---|---|---|
 | current limit, low corner ≥ base peak (threshold climb) + caster solenoid (A) | 32.33 | 29.92 | ✅ |
@@ -193,7 +205,7 @@ PSU+ ─F1 60A MIDI─┬─[U1 LM74700 + Q6 IRFB7530: ideal diode]─ VIN ─�
                   │                                                                                             └─ divider + 2µs RC ─► U4 TLV3202: OV (on 26.0 / off 25.7V) ∨ U16 50µs min on-time; PRE_OK (VBUS ≥ VIN−3V)
                   └─ (VIN) ─F2 1A─ U2 24→12V buck ─ U3 3.3V LDO (watchdog / logic only) + U32 5V LDO (U19 only);  (VIN) ─F5 2A─ +24V_L
 
-+24V_L (v5):                VIN ─ F5 2A ─ +24V_L: the S1a–S2a coil chain (K1 + K2 coils), the K1 aux loop (R59 → U12), U20 supply and its delayed contacts → U21 EN
++24V_L (v5):                VIN ─ F5 2A ─ +24V_L: the S1a–S2a coil chain (K1 + K2 coils), the K1 aux loop (R59 → U12), the base timers' own 3.3 V (U35) and their two series switches → U21 EN
 Coil loop (hardware only):  +24V_L ─ S1a NC ─ S2a NC ─ K1 coil (D1 + Z1 suppression) ─ Q4 drain;  Q4 gate = U9 OUTB (12 V) ← U8_OUT = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB)
 K_PRE:                      +24V_L ─ S1a/S2a (same chain) ─ K2 coil (D9 flyback) ─ Q5 MMBTA06 (80 V);  Q5 base = K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT   (v4: was LATCH ∧ ¬AUX)
 AUX debounce (v4):          K1 aux (NO) ─ U12 PC817 ─ U58 74LVC1G14 ─ AUX_RAW (TP8) ─ R20 100k ∥ (D20 BAT54 + R21 4.7k) ─ C20 47nF C0G ─ U29 74LVC1G17 → AUX_DB (TP12): rises after ≥ 2.1 ms closed, falls in ≤ 0.5 ms
@@ -208,7 +220,12 @@ Base channel (robot board, W15; not populated on the M1 bench):
 VIN ─ R79 1.5mΩ ─ Q9 IRFB7530 (U21 LM5069-1: soft-start, 35 A breaker) ─ VBUS_B ─┬─ F4 20A ─► 4 wheel cartridges;  caster-release solenoid (one, 4 cables) (Q11 + D8, gate GPIO26 CASTER_REL, pull-down)
                                                                     ├─ R7 0.56Ω NH-50 ∥ D7 VS-40CPQ060 ── Q10 IRFB7530 ── GND; C4 10µF film   (U23 TLV3202 on 26.0 / off 25.7 V + 2µs RC ∨ U24 50µs ∨ FORCE_B → U56 OR3 → U31 UCC27517)
                                                                     └─ R8 1kΩ bleeder; divider → U26 DISC_B (VBUS_B up ∧ ¬EN for > 50 ms → GPIO24 + BMS discharge-off request)
-U21 EN ← +24V_L ─ U20 delayed contact 1 ─ U20 delayed contact 2   (U20 G9SA-321-T075, OFF-delay 2.0 s; ch1 = S1c ─ S2c ─ U27 photoMOS (LATCH), ch2 = S1d ─ S2d; reset = SB1b)
+U21 EN ← +24V_L ─ Q13 BSS84 (timer A switch) ─ BT_MID ─ Q15 BSS84 (timer B switch)   (U20 = D32 board timer pair, own 3.3 V U35 L78L33 from +24V_L)
+Base timer inputs:          +3V3_T ─ R109 ─ S1c ─ S2c → BT_IN1;  +3V3_T ─ R110 ─ S1d ─ S2d → BT_IN2;  per timer OK = BT_IN1 ∧ BT_IN2 ∧ LATCH (U64 → U65 OR POR_T: RST_A; U67 → U68: RST_B)
+Timer A (RC):               RST_A → Q12 2N7002 holds C66 at 0 V; else R112 1.00 MΩ · C66 2.2 µF film → U66a TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)
+Timer B (crystal):          U69 74HC4060 + Y1 32.768 kHz (free-running) Q10 = 32 Hz ─ U72 AND (clock gate) → U70 74HC4040 (reset = RST_B); count 72 = Q6 ∧ Q3 → U71 NAND → EN_B (2.218–2.250 s)
+Cross-check (power-up):     U73 XOR(EN_A, EN_B) ─ R117·C69 (W 0.31–0.37 s) ─ U66b → BT_MIS ↑ → U76 FF: BT_FAULT; U74 NOR(EN_A, EN_B) ↑ → U75 FF: BT_PROVEN; POR_T / BT_PORn (U80, U81, R118·C70, 1.5–4.0 s) resets both timers and clears both FFs
+Switch drive:               U77 AND3(EN_A, BT_PROVEN, ¬BT_FAULT) ─ Q14 MMBTA06 ─ Q13 gate;  U78 AND3(EN_B, BT_PROVEN, ¬BT_FAULT) ─ Q16 MMBTA06 ─ Q15 gate;  U79 → BT_OK → GPIO5
 Base watchdog:              GPIO23 base heartbeat ─ U22 SN74LVC1G123 (25 ms) → WD_B: STOP term on U10 CLR̄ and a term of U10 D (ARM)
 FORCE_B:                    U25 SN74LVC1G123 100 ms one-shot on U21 EN falling → Q10 gate
 ```
@@ -221,8 +238,8 @@ FORCE_B:                    U25 SN74LVC1G123 100 ms one-shot on U21 EN falling �
 | D1, Z1 | 1N4007 + 24 V Zener (e.g. 1N5359B) in series across the K1 coil | COIL+ / COIL− | coil suppression that keeps the release time short (diode alone slows it) |
 | Q4 | **100 V** N-MOSFET IRL540N (R_DS(on) specified at V_GS 10 V; was the 30 V IRLB8721: the D1 + Z1 suppression puts ≈ 52 V on the drain at every turn-off, safety_board_sim.md) | COIL− → PGND, gate U9 OUTB (12 V) via R15 10 Ω, R16 10 kΩ pull-down; U9 INB = U8_OUT | coil driver (v5, N10: 12 V gate drive from the UCC27524's second channel, not the 3.3 V logic): closes on LATCH ∧ WD_OK ∧ PRE_OK, then holds on AUX_DB (finding 1: PRE_OK alone in the hold term) |
 | U8, U57 | U8 SN74LVC1G11 3-input AND + U57 SN74LVC1G32 OR (PRE_OK ∨ AUX_DB) | LATCH, WD_OK, PRE_OK, AUX_DB → U8_OUT (→ U9 INB → Q4 gate, and U17) | close on a charged bus, hold on the aux contact |
-| S1, S2 | 2 × two-channel latching mushroom, **4 NC blocks each** (v5, N13: a and b on every board; c and d to U20 on the robot) | S1a/S2a: +24V_L → COIL+ (series); S1b/S2b: 3V3 → U10 / U13; S1c/S2c: U20 ch1 (with U27); S1d/S2d: U20 ch2 | ch1 (a) opens the coil loop directly; ch2 (b) tells the logic and the Pi; c, d start the base delay from the button itself, not from the logic |
-| SB1 | ARM / reset pushbutton, 2 NO (a: logic, b: U20 reset on the robot) | 3V3 → SB1a → ARM_RAW → U10 CLK (through the debounce below); SB1b: U20 T31–T32 | monitored manual reset (never re-closes on its own) |
+| S1, S2 | 2 × two-channel latching mushroom, **4 NC blocks each** (v5, N13: a and b on every board; c and d to U20 on the robot) | S1a/S2a: +24V_L → COIL+ (series); S1b/S2b: 3V3 → U10 / U13; S1c/S2c: U20 ch1 (BT_IN1); S1d/S2d: U20 ch2 (BT_IN2) | ch1 (a) opens the coil loop directly; ch2 (b) tells the logic and the Pi; c, d start the base delay from the button itself, not from the logic |
+| SB1 | ARM / reset pushbutton, 1 NO (board timers: LATCH in their input is the reset; the omron U20 needs a 2 NO, b = its reset) | 3V3 → SB1a → ARM_RAW → U10 CLK (through the debounce below) | monitored manual reset (never re-closes on its own) |
 | R62, R63, C49, U59 | R63 100 kΩ pull-down, R62 10 kΩ + C49 100 nF (τ 1 ms), U59 74LVC1G17 Schmitt (v5, N9) | ARM_RAW → ARM_RC → U59 → ARM_CLK (U10 CLK) | SB1 debounce: one clean clock edge per press (checklist 'SB1 is the clock, debounced') |
 | U10 | SN74LVC1G74 D flip-flop | D = S1b ∧ S2b ∧ WD_OK ∧ TH1 ∧ ¬AUX_DB (robot: ∧ WD_B) (¬AUX_DB: a stuck AUX would bypass pre-charge), CLK = SB1, CLR̄ = ¬(STOP ∨ FORCE ∨ POR ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), STOP = ¬S1b ∨ ¬S2b ∨ ¬WD_OK ∨ ¬TH1 (robot: ∨ ¬WD_B) | LATCH: armed state; **any K1 opening clears it** (FORCE fires on every AUX_DB falling edge, cleanly since v4 because K2_DRIVE no longer follows AUX), and K2 cannot re-close because RUN holds K2_DRIVE low |
 | U40, U41, U60, U61 | glue (v5, N11): U40 SN74LVC1G11, U41 / U61 SN74LVC1G08, U60 SN74LVC1G04 | U40: S1b ∧ S2b (ESTOP_CH2) ∧ WD_OK ∧ TH1 → OK3; U41: OK3 ∧ WD_B → RUN_OK (= ¬STOP); U60: AUX_DB → AUX_DB_N; U61: RUN_OK ∧ AUX_DB_N → ARM_OK (U10 D) | U10's D term and the STOP term |
@@ -256,8 +273,8 @@ FORCE_B:                    U25 SN74LVC1G123 100 ms one-shot on U21 EN falling �
 | F5 | 2 A slow-blow 1206 (v5, N2) | VIN → +24V_L | +24V_L had no source: the K1 / K2 coils, the aux loop and U20 (≈ 0.4 A ESTIMATE), fused apart from F2 so the logic supply stays alone |
 | U12, U13, U58 | 2 × PC817 opto + U58 74LVC1G14 Schmitt inverter (v5, N12) | K1 aux → U12 (R59 from +24V_L) → R60 pull-up → U58 → AUX_RAW push-pull (→ the debounce U29 → AUX_DB) and GPIO27 (AUX_OK); S1b/S2b → U13 → GPIO22 (ESTOP_SENSE) | sw/bringup.py `--estop gpiod:gpiochip0:17:27`; 22 for the button sense. U58 makes AUX_RAW a stiff source, as the debounce model assumes (an opto emitter with a pull-down would add ≈ 10 kΩ to R_d) |
 | F3 | 20 A ATO | VBUS → arm lead (14 AWG) | arm branch (sustained ≈ 15 A, Bench supply above) |
-| U20 | Omron G9SA-321-T075 AC/DC24 time-delay safety relay (dual-channel input, OFF-delay safety contacts settable 0.5–7.5 s, set 2.0 s) | ch1: S1c/S2c + U27 photoMOS (LATCH); ch2: S1d/S2d; reset SB1b; 2 OFF-delay N/O in series → U21 EN | hardware SS1 ceiling: base power off 2.0 s ± 10% (ESTIMATE until T17) after any e-stop or board STOP; a rated relay, not a capacitor hold-up. D32 chose the board-level timer pair for the robot BOM; it is not drawn yet and takes this place (same inputs, same two contacts in series) |
-| U27 | photoMOS relay (AQV252G class, 60 V 2.5 A) | in U20 ch1, LED driven by LATCH (R78) | any board STOP (watchdog, WD_B, TH1, UV12, OC, DISC, POR) also starts the base delay |
+| U20 | **board OFF-delay timer pair** (D32; two independent timers, not a certified part): **timer A** U66a TLV3202 + R112 1.00 MΩ · C66 2.2 µF film, Q12 2N7002 reset, BT_REF R113 / R114 (0.640·VDD); **timer B** U69 74HC4060 + Y1 32.768 kHz (÷ 1024 = 32 Hz), U72 clock gate, U70 74HC4040, U71 NAND decode of count 72; U64 / U67 SN74LVC1G11 (one OK term per timer), U65 / U68 SN74LVC1G32 (OR POR_T); switches Q13 / Q15 BSS84 (50 V P-MOSFET) driven by Q14 / Q16 MMBTA06; own supply U35 L78L33 (30 V input) → +3V3_T | inputs BT_IN1 (+3V3_T ─ R109 ─ S1c ─ S2c, R107 pull-down), BT_IN2 (R110 ─ S1d ─ S2d, R108), LATCH; RST_A → Q12 → TA_C; RST_B → U70; EN_A, EN_B (high = still timing or reset); +24V_L → Q13 → BT_MID → Q15 → U21 EN | hardware SS1 ceiling: base power off 1.85–2.25 s after any e-stop or board STOP (A 2.04–2.49 s, B 2.218–2.250 s; the first to expire opens its switch; set 2.25 s ± 20%); both timers start on any opening of channel c, d or LATCH (each has its own AND), so a board STOP (LATCH) starts the delay as U27 did for the G9SA; their own rail keeps them timing when the logic rail dies (LATCH falls) |
+| U73–U81 | power-up cross-check (D32): U73 SN74LVC1G86 XOR + R117 · C69 window + D25 reset + U66b; U74 SN74LVC1G02 NOR; U75 / U76 SN74LVC1G74; U77 / U78 SN74LVC1G11, U79 SN74LVC1G08; POR R118 · C70 + D26 → U80 74LVC1G17 / U81 74LVC1G14 | XOR(EN_A, EN_B) > W → BT_MIS ↑ → U76: BT_FAULT (and BT_FAULT_N); NOR(EN_A, EN_B) ↑ → U75: BT_PROVEN; BT_PORn clears both, POR_T resets both timers; U77: EN_A ∧ BT_PROVEN ∧ BT_FAULT_N → SW_A; U78: EN_B ∧ … → SW_B; U79 → BT_OK → GPIO5 | cross-check at every power-up: both timers are held reset for 1.5–4.0 s (the crystal starts), then run together; neither switch may close until both have expired (BT_PROVEN) within W = 0.31–0.37 s of each other (else BT_FAULT, latched until the next power-up). The same XOR checks them at every stop. A stuck, dead or early timer is caught (an undetected drift leaves base-off ≥ 1.85 s ≥ − 20 %); the Pi starts the base heartbeat only on BT_OK |
 | Q9, U21 | TI LM5069-1 hot-swap controller (latch-off) + IRFB7530 (60 V, 2 mΩ) + 1.5 mΩ sense | VIN → R79 → VBUS_B; EN through U20; R79 1.5 mΩ: limit 36.7 A (32.3–41.0), breaker 70 A; R82 18.7 kΩ: P_FET 100 W; C56 100 nF: fault 4.7 ms (3.3–7.8); C55 33 nF + R81: ramp 52 ms; UVLO R83/R84 on at 12.1 V of EN, OVLO R85/R86 off at 28.0 V | base switch: soft-start 50 ms into the drives' 1.9 mF (the base pre-charge), 35 A circuit breaker (latch-off); its body diode returns base regen to VIN after it opens |
 | U22 | SN74LVC1G123, 25 ms (as U5: R96, C62) | B = GPIO23 base heartbeat (`base_heartbeat_ok()`), Q = WD_B | base watchdog: WD_B low = STOP; ARM needs it |
 | Q10, R7, D7, C4, U23, U24, U56, U31 | 1 × IRFB7530 + 1 × Vishay NH-50 0.56 Ω ∥ VS-40CPQ060-N3, TLV3202 (on 26.0 / off 25.7 V) + 2 µs filter + 50 µs min on-time + UCC27517 gate driver; FORCE_B 100 ms on the base switch's opening edge; C4 10 µF film (v5, N7); U24 50 µs (R94 · C59); U56 SN74LVC1G332 OR3; U31 UCC27517 (was 'U22b') | VBUS_B → R7 → Q10 → GND | base clamp leg: holds VBUS_B ≤ 26.3 V when the pack cannot sink the ramp's regen (safety_board_sim.md §6); C4 closes its MOSFET–diode loop as C2 does the arm's |
@@ -265,7 +282,7 @@ FORCE_B:                    U25 SN74LVC1G123 100 ms one-shot on U21 EN falling �
 | U26, U54, U55 | U26 TLV3202 + R101·C63 RC (50 ms) + D24; glue (v5, N11): U54 SN74LVC1G04, U55 SN74LVC1G08 | VBUS_B divider ∧ ¬EN → DISC_B (GPIO24) | shorted Q9: the Pi sends the BMS discharge-off request (the robot's second break, as for a welded K1) |
 | R8 | 1 kΩ 3 W | VBUS_B → GND | base bus bleeder |
 | F4 | 20 A ATO (v5, N6: was 'F 20A' with no ref) | VBUS_B → BASE_OUT (the 4 wheel cartridges) | base branch fuse |
-| Q11, D8 | 1 × logic-level MOSFET (IRLML2060, 60 V) + D8 1N4007 flyback diode (BOM line 'D18b solenoid driver') | VBUS_B → one 55 N JF-1264B pull solenoid pulling the 4 lock plates through Ø1 cables (D29 #9) (≈ 1.1 A while released, ESTIMATE); gate from the Pi: GPIO26 (CASTER_REL, v5, N8) via R105 100 Ω, R106 100 kΩ pull-down | caster release only while VBUS_B is up: U20 opening (≤ 2.2 s) or any power loss locks the casters |
+| Q11, D8 | 1 × logic-level MOSFET (IRLML2060, 60 V) + D8 1N4007 flyback diode (BOM line 'D18b solenoid driver') | VBUS_B → one 55 N JF-1264B pull solenoid pulling the 4 lock plates through Ø1 cables (D29 #9) (≈ 1.1 A while released, ESTIMATE); gate from the Pi: GPIO26 (CASTER_REL, v5, N8) via R105 100 Ω, R106 100 kΩ pull-down | caster release only while VBUS_B is up: U20 opening (≤ 2.25 s) or any power loss locks the casters |
 
 | State | Condition | Effect |
 |---|---|---|
@@ -274,7 +291,7 @@ FORCE_B:                    U25 SN74LVC1G123 100 ms one-shot on U21 EN falling �
 | PRE-CHARGE | VBUS rises through 3.3 Ω, τ ≈ 23 ms (M1) | FORCE inhibited (no AUX_DB edge, and CLR̄ held low while K2 is driven); OV never trips below 25.74 V; an aborted pre-charge (PRE_TIMEOUT or a stop) fires FORCE once as K2_DRIVE falls |
 | RUN | PRE_OK → Q4 on → K1 closes; the aux bounces (≤ 3 ms ESTIMATE); AUX_DB rises once it has stayed closed ≥ 2.1 ms → RUN set → K2 drops out; Q4 now holds on AUX_DB | drives powered; a bus sag cannot open K1 (PRE_OK has left the hold term), the bring-up enables the drives only after this |
 | STOP (any) | mushroom, WD_OK low, TH1, PRE_TIMEOUT, the Pi (stops the heartbeat), or K1 dropping out for any other reason (coil open, coil dip, shock, AUX wire break) | commanded: LATCH cleared → Q4 off → K1 opens (≤ 10 ms) → AUX_DB falls → FORCE 100 ms (bus < UVLO in ≈ 2 ms). Uncommanded: AUX_DB falls with LATCH high → FORCE at once (RUN keeps U6's CLR̄ high: no race) → LATCH cleared → K2 stays open (RUN, then LATCH, hold K2_DRIVE low); only SB1 re-arms |
-| BASE RAMP (robot) | any STOP above, or WD_B low (the base loop died) | U20's input drops: the base keeps power while the supervisor (or the drives' quick-stop) ramps it; after 2.0 s U20 opens Q9's enable → FORCE_B → the casters lock; only SB1 re-arms (U20 reset) |
+| BASE RAMP (robot) | any STOP above, or WD_B low (the base loop died) | U20's input drops: the base keeps power while the supervisor (or the drives' quick-stop) ramps it; after 1.85–2.25 s the first of U20's two timers opens its switch in Q9's enable → FORCE_B → the casters lock; only SB1 re-arms (ARM sets LATCH, which closes the timers' input; after a power-up both timers must first have expired, within 0.35 s of each other) |
 
 Bench tests of the board before any motor (bring-up step 0): ARM refused with a mushroom pressed or without a heartbeat; pre-charge reaches VIN − 3 V and K1 closes; a 10 Ω RH-50 dummy load across VBUS holds it under VIN − 3 V and trips PRE_TIMEOUT; heartbeat stopped → K1 opens within 30 ms; FORCE pulse seen on the scope at every opening and never during pre-charge; **K1 coil interrupted by hand while armed → LATCH clears and K2 stays open** (no self re-arm); supply switched off and on → board comes up disarmed; clamp at 26.0 V from a lab supply through 1 Ω with the drain voltage on the scope (≤ 48 V). **The full procedure with pass/fail numbers is [safety_board_tests.md](safety_board_tests.md)** (Step-1 gate).
 
@@ -284,52 +301,52 @@ The base used to hang after K1, so every e-stop cut it at once (and a drive that
 | base_stop.md item | Hardware / drive answer | |
 |---|---|---|
 | 1. separate base power / enable channel | Q9 solid-state base switch from VIN (TI LM5069-1 hot-swap controller (latch-off) + IRFB7530 (60 V, 2 mΩ) + 1.5 mΩ sense), not on K1; own watchdog WD_B on GPIO23 (`base_heartbeat_ok()`), a STOP and ARM term | ✅ |
-| 2. hardware-timed SS1 ceiling | Q9's enable only through U20's OFF-delay safety contacts (Omron G9SA-321-T075 AC/DC24 time-delay safety relay (dual-channel input, OFF-delay safety contacts settable 0.5–7.5 s, set 2.0 s)); its input is the mushrooms' own NC blocks + LATCH, so any e-stop or board STOP removes base power 2.0 s ± 10% later whatever the software does (DigiKey $501.38 (13-week lead), RS UK £344.61 ex VAT (2026-11-28 search); OFF-delay accuracy not found in the listings: ± 10 % ESTIMATE, board test T17 measures it) | ✅ |
+| 2. hardware-timed SS1 ceiling | Q9's enable only through U20's two series switches (`PIP_BASE_TIMER=board`, D32: two independent board-level OFF-delay timers (A: RC 2.25 s on a TLV3202; B: 32.768 kHz crystal counter 74HC4060 + 74HC4040, count 72 of 32 Hz), cross-checked at every power-up (both must expire, within 0.35 s of each other), either one opens its own series switch in Q9's enable; set 2.25 s, ± 20 %, not a certified part); each timer's input is the mushrooms' own NC blocks + LATCH, so any e-stop or board STOP removes base power 1.85–2.25 s later whatever the software does (set 2.25 s ± 20%; ESTIMATE ≈ $8 for both (DigiKey-class: TLV3202 $0.9, 74HC4060 + 74HC4040 $0.6, crystal $0.25, 2.2 µF + 3 × 1 µF film $1.6, L78L33 $0.3, 13 single gates / FFs $1.5, 2 × BSS84 + 2 × MMBTA06 + 2N7002 $0.4, passives $1); not a rated part; board test T17 measures it) | ✅ (not a certified part) |
 | 3. drive-side ramp when the software is gone | **drive configuration requirement:** quick-stop on CAN timeout (30 ms) and on disable at ≤ 0.3 m/s² at the rim by default; the supervisor writes base_stop_decel() (≤ 0.5 m/s²) to the drives whenever it changes. A drive that can only disable or short its phases fails; verify at bench bring-up (sw.gim_discover) | ⚠️ unverified on the GIM |
 | 4. no phase-short braking | **drive configuration requirement:** phases float on disable, after the quick-stop and at UVLO (a short brakes ≈ 2.8 m/s² at 0.8 m/s: safety_board_sim.md §6) | ⚠️ unverified |
 | 5. regen on the base branch | the ramp returns ≈ 10 J at ≤ 13 W into VIN (the pack); with the BMS charge FET off a base clamp leg Q10 (same parts and window as the arm clamp) holds VBUS_B ≤ 26.3 V; never a diode into the arm clamp (FORCE would empty the base bus) | ✅ |
 | 6. odometry into the supervisor | software (sw/); the board only needs the base heartbeat | – |
 
-**Cost (BOM owner):** U20 $501 is most of it; the board-level alternative (board-level dual timer (SN74LVC1G123 RC + an independent crystal-timed counter, either one drops the enable), set 2.25 s, ≈ $8, ± 20 %, not rated) was the owner's trade: **D32 (2026-11-28) chose it for now** (the KiCad drawing still shows the G9SA in U20's place; the board timer pair is drawn next). The caster release (one 55 N JF-1264B pull solenoid pulling the 4 lock plates through Ø1 cables (D29 #9), ≈ 1.1 A while released, ESTIMATE) sits on VBUS_B; the base branch's fuse stays 20 A. Its duty rating at 24 V is not in the listing: if the JF-1264B is intermittent-rated, the Pi holds it with PWM after pull-in (check on arrival).
+**Cost (BOM owner):** D32 (2026-11-28) chose the board timer pair (≈ $8, ± 20 %, not rated; drawn in W27a, `PIP_BASE_TIMER=board`) over the Omron G9SA ($501, 13-week lead), which stays the `omron` option (kits, formal certification). The caster release (one 55 N JF-1264B pull solenoid pulling the 4 lock plates through Ø1 cables (D29 #9), ≈ 1.1 A while released, ESTIMATE) sits on VBUS_B; the base branch's fuse stays 20 A. Its duty rating at 24 V is not in the listing: if the JF-1264B is intermittent-rated, the Pi holds it with PWM after pull-in (check on arrival).
 
 | E-stop sequence (safety_board_sim.md §6) | Arm torque off | Base stopped | Base power off | Speed left |
 |---|---|---|---|---|
-| mushroom, Pi alive: transit 0.8 m/s, casters released | 14 ms | 1.60 s | 2.00 s | 0.00 m/s |
-| supervisor fault (e.g. over-temperature), Pi alive: transit | 42 ms | 1.60 s | 2.03 s | 0.00 m/s |
-| mushroom, U20 at −10 % | 14 ms | 1.60 s | 1.80 s | 0.00 m/s |
-| mushroom, U20 at +10 % | 14 ms | 1.60 s | 2.20 s | 0.00 m/s |
-| Pi hung (both heartbeats stop), drive quick-stop written to 0.5 m/s² | 42 ms | 1.63 s | 2.03 s | 0.00 m/s |
-| Pi hung, drive quick-stop at its default 0.3 m/s² | 42 ms | 3.39 s | 2.03 s | 0.20 m/s |
-| Pi hung, default quick-stop, U20 at −10 % | 42 ms | 3.60 s | 1.83 s | 0.26 m/s |
-| mushroom, R2d basket carry 9.07 kg at 0.15 m/s (caster_locked_v_for(9.07)) | 14 ms | 0.50 s | 2.00 s | 0.00 m/s |
+| mushroom, Pi alive: transit 0.8 m/s, casters released | 14 ms | 1.60 s | 2.23 s | 0.00 m/s |
+| supervisor fault (e.g. over-temperature), Pi alive: transit | 42 ms | 1.60 s | 2.26 s | 0.00 m/s |
+| mushroom, U20 low corner (1.85 s) | 14 ms | 1.60 s | 1.85 s | 0.00 m/s |
+| mushroom, U20 high corner (2.25 s) | 14 ms | 1.60 s | 2.25 s | 0.00 m/s |
+| Pi hung (both heartbeats stop), drive quick-stop written to 0.5 m/s² | 42 ms | 1.63 s | 2.26 s | 0.00 m/s |
+| Pi hung, drive quick-stop at its default 0.3 m/s² | 42 ms | 3.15 s | 2.26 s | 0.13 m/s |
+| Pi hung, default quick-stop, U20 low corner (1.85 s) | 42 ms | 3.55 s | 1.87 s | 0.25 m/s |
+| mushroom, R2d basket carry 9.07 kg at 0.15 m/s (caster_locked_v_for(9.07)) | 14 ms | 0.50 s | 2.23 s | 0.00 m/s |
 
-**Caster lock (W14a open point):** engaging the D18b lock is harmless at any speed, but travelling locked at 0.8 m/s turns any floor step into a floor-level snag: 117% of the tip energy with the lift up (it tips), ≈ 3.6 kN on a foot (rods ≈ 880 N). SW-T2 (implemented in W16a, sw/safety.py): a forced lock is deferred until the base is ≤ 0.25 m/s (model limit 0.28 m/s) and locked travel is capped by payload (SW-T8 `caster_locked_v_for`: 0.20 m/s unloaded, the basket 0.15 m/s); the hardware locks at U20's opening and at power loss anyway (safety_board_sim.md §6).
+**Caster lock (W14a open point):** engaging the D18b lock is harmless at any speed, but travelling locked at 0.8 m/s turns any floor step into a floor-level snag: 114% of the tip energy with the lift up (it tips), ≈ 3.8 kN on a foot (rods ≈ 880 N). SW-T2 (implemented in W16a, sw/safety.py): a forced lock is deferred until the base is ≤ 0.25 m/s (model limit 0.27 m/s) and locked travel is capped by payload (SW-T8 `caster_locked_v_for`: 0.20 m/s unloaded, the basket 0.15 m/s); the hardware locks at U20's opening and at power loss anyway (safety_board_sim.md §6).
 
 ### Safety board simulation (Astra review #3, critical 3)
 `python -m rnd.safety_board_sim` (ngspice; [safety_board_sim.md](safety_board_sim.md)): the clamp with the harness to every drive, pre-charge, the coil drop and the forced discharge as circuits; the logic as an event model of this netlist; fuses against the wires' heating. A model of an unbuilt board: it changed the netlist above and sets the bench numbers, it does not show that the built board works.
 
 | Check | Netlist v3 as drawn | With the changes | |
 |---|---|---|---|
-| Clamp chopper (M1, 1.3 kW regen) | rings at 32 MHz (simulation aborts): turn-on step ≈ 2 V > 1.2 V window | 3.4 kHz with the 2 µs filter + 50 µs on-time | ✅ |
-| Highest drive voltage, rated-limit stop (×0.45) M1 / robot | 27.0 V window (v3, with the filter): 29.89 V already at full regen | 27.47 / 27.15 V (≤ 27.5) | ✅ |
-| Highest drive voltage, every joint at peak torque at once M1 / robot | – | 29.07 / 28.42 V (elbow, behind ≈ 0.1 Ω of harness) | ❌ → regen ≤ 611 W (M1) / 1669 W (robot) |
-| Resistor energy, full worst-case dump | – | 49 J (M1) / 112 J (robot, 323 J) per NH-50 ≤ 312 J | ✅ |
-| MOSFET drain peak | – | 30.6 V ≤ 48 V | ✅ |
+| Clamp chopper (M1, 1.3 kW regen) | rings at 34 MHz (simulation aborts): turn-on step ≈ 2 V > 1.2 V window | 3.4 kHz with the 2 µs filter + 50 µs on-time | ✅ |
+| Highest drive voltage, rated-limit stop (×0.45) M1 / robot | 27.0 V window (v3, with the filter): 29.87 V already at full regen | 27.46 / 27.15 V (≤ 27.5) | ✅ |
+| Highest drive voltage, every joint at peak torque at once M1 / robot | – | 29.06 / 28.41 V (elbow, behind ≈ 0.1 Ω of harness) | ❌ → regen ≤ 612 W (M1) / 1666 W (robot) |
+| Resistor energy, full worst-case dump | – | 50 J (M1) / 113 J (robot, 323 J) per NH-50 ≤ 312 J | ✅ |
+| MOSFET drain peak | – | 30.7 V ≤ 48 V | ✅ |
 | K1 coil driver drain at turn-off (D1 + Z1) | 33 V on a 30 V part (avalanche every stop) | 52 V on a 100 V part | ✅ |
 | Pre-charge: PRE_OK / K1 making current M1, robot | 59 ms, 60 A / 128 ms, 136 A | robot idle draw must stay < ≈ 0.8 A (×1.5 of the ESTIMATE → PRE_TIMEOUT); robot making current vs the ALEV100 make rating | ⚠️ |
 | K1 open → far drive < UVLO M1 / robot | 2.0 / 2.8 ms | – | ✅ |
 | Heartbeat lost → no torque, worst tolerances (M1) | 45.5 ms with the datasheet release (41.1 coil model) | ≤ 50 | ✅ |
-| Logic single faults | 8 fail: AUX wire breaks while running; AUX stuck closed, then ARM; K1 main contacts welded, heartbeat stops; 12 V gate-driver supply lost (U2 / F2) while running; K1 coil unplugged while running (T7, T9 b), replugged after 0.25 s; K1 coil supply dips for 20 ms (coil wire intermittent, shock); K1 closing with a 3 ms aux bounce (ESTIMATE burst) at ARM; aux contact glitches open for 0.1 ms while running (shock) | W13b fixes: 4 still fail (K1 coil unplugged while running (T7, T9 b), replugged after 0.25 s; K1 coil supply dips for 20 ms (coil wire intermittent, shock); K1 closing with a 3 ms aux bounce (ESTIMATE burst) at ARM; aux contact glitches open for 0.1 ms while running (shock)); **v4: 19 / 19 pass** | ✅ |
+| Logic single faults | 8 fail: AUX wire breaks while running; AUX stuck closed, then ARM; K1 main contacts welded, heartbeat stops; 12 V gate-driver supply lost (U2 / F2) while running; K1 coil unplugged while running (T7, T9 b), replugged after 0.25 s; K1 coil supply dips for 20 ms (coil wire intermittent, shock); K1 closing with a 3 ms aux bounce (ESTIMATE burst) at ARM; aux contact glitches open for 0.1 ms while running (shock) | W13b fixes: 4 still fail (K1 coil unplugged while running (T7, T9 b), replugged after 0.25 s; K1 coil supply dips for 20 ms (coil wire intermittent, shock); K1 closing with a 3 ms aux bounce (ESTIMATE burst) at ARM; aux contact glitches open for 0.1 ms while running (shock)); **v4: 27 / 27 pass** | ✅ |
 | Uncommanded K1 drop (coil unplugged, T7: far end < 10 V ≤ 4 ms after AUX) | v3 as drawn: no FORCE, K2 re-closes / W13b fixes: 31.5 ms, K2 re-closes | v4: 2.0 ms, no re-close | ✅ |
 | Wire protection | bench Step 2 / robot unprotected at 22–30 A | branch current monitor (U19) | ✅ |
 
-**Regen requirement (sw / planner):** the board clamps its own node; each drive sits above it by its regen current × harness resistance. A controlled stop may return at most ≈ 611 W on the M1 bench arm (1669 W on the robot, both arms + lift): drive limits at rated (bring-up's default) meet it; a peak-limit strength test runs one joint at a time (already the bench rule); the planner's deceleration limit must keep the sum of τ·ω of the braking joints under it. Board test T12 scopes the bus **at the drive**.
+**Regen requirement (sw / planner):** the board clamps its own node; each drive sits above it by its regen current × harness resistance. A controlled stop may return at most ≈ 612 W on the M1 bench arm (1666 W on the robot, both arms + lift): drive limits at rated (bring-up's default) meet it; a peak-limit strength test runs one joint at a time (already the bench rule); the planner's deceleration limit must keep the sum of τ·ω of the braking joints under it. Board test T12 scopes the bus **at the drive**.
 
 **Integrated stop on the virtual bench** (sw/test_s2.py `test_integrated_stop`, docs/sw/integrated_stop.json; board model at monostable +20 % and a 10 ms release): a contact latches the collision fault only and the compliant hold keeps the heartbeat and K1; every hard fault then overrides it (ms to heartbeat drop / contactor open / no torque: e-stop 12 / 10 / 10; process hang 0 / 38 / 32; NaN feedback 2 / 38 / 2; bus silent 22 / 58 / 32; bus-off 22 / 58 / 32; over-temperature 10 / 46 / 10; supply trip 2 / 0 / 2). **A silent bus or bus-off is the slow case:** the supervisor needs fb_max_age (20 ms) to call it, then the watchdog runs, so the contactor opens at 58 ms and the hardware path alone ends at ≈ 61 ms, over the 50 ms budget; torque is gone at 32 ms only because the drive's own CAN timeout (30 ms) fires. That timeout is unverified on the GIM (Step 1, sw.gim_discover): without it the hardware path must lose ≈ 11 ms: fb_max_age ≤ 9 ms on the real adapter (it is 20 ms for the 0–9 ms pil9 bus), or watchdog_s ≤ 15 ms (sized at 25 ms on loop jitter).
 
 ### Category-0 drop protection (bench)
-Category 0 removes torque, so the arm falls (Astra 18). From horizontal, the M1 arm (D20 motors, 1 kg in hand, 6.4 kg outboard of pitch, COM 301 mm) releases **15 J** after the balancer's share; with a 10 lb half-basket it is 24 J. Rules for every powered bench test:
-- **Mechanical catch:** an adjustable padded cradle (EVA foam on a bolted aluminium bar) set ≤ 50 mm under the forearm or hand in every pose under test, or a Dyneema tether from the stand with ≤ 50 mm slack: drop energy ≤ 3.2 J. Rated ≥ 632 N (10 × the arm's weight).
+Category 0 removes torque, so the arm falls (Astra 18). From horizontal, the M1 arm (D20 motors, 1 kg in hand, 6.6 kg outboard of pitch, COM 304 mm) releases **15 J** after the balancer's share; with a 10 lb half-basket it is 24 J. Rules for every powered bench test:
+- **Mechanical catch:** an adjustable padded cradle (EVA foam on a bolted aluminium bar) set ≤ 50 mm under the forearm or hand in every pose under test, or a Dyneema tether from the stand with ≤ 50 mm slack: drop energy ≤ 3.2 J. Rated ≥ 644 N (10 × the arm's weight).
 - Payload tray under the gripper; belt guards on; the stand bolted to the bench; operator outside the whole fall envelope (remote button).
 - On the robot: the arms stay category 0 and the base is SS1 through its own channel (*Base channel* above); the lift pawl holds the torso.
 
@@ -341,18 +358,52 @@ Category 0 removes torque, so the arm falls (Astra 18). From horizontal, the M1 
 | CAN B1 / C1 (one per arm) | shoulder pitch, roll, yaw + the encoder frame of the elbow node | 1 Mbps, 500 Hz | 46% |
 | CAN B2 / C2 (one per arm) | elbow + DM-J4310 wrist pitch + the elbow node (tactile/ToF frame, TTL bridge for wrist roll + gripper, D14) | 1 Mbps, 500 Hz | 46% |
 | TTL 3 | head pan + tilt (torso node) | 1 Mbps half-duplex | light |
+| USB (torso node) | the torso node (W27a): both pitch encoders (500 Hz), TTL 3 bridge, chest light, speaker | USB 2.0 FS (CDC) | light |
+| UART0 (Pi GPIO14 / 15) | lidar (RPLIDAR C1, W24c: was USB) across the coupling's 14-pin pogo | 460800 bit/s | – |
 | *Loop 39 layout, for reference* | *one bus per arm: 5 motors + node at 500 Hz (with D14's bridge)* | | *91%: too high (review finding 15)* |
 
 **A14 (loop 40):** each arm gets two CAN channels (≈ 45 % each, room for retries and jitter) and the base runs at 250 Hz. Five channels in all: five candleLight USB-CAN adapters (FYSETC UCAN class, gs_usb SocketCAN; loop 47 cost pass replaced the 2-channel SPI HAT). **M1 needs 2 channels** (one arm). Load model: 2 frames per motor per cycle (command + reply) and node frames, ≈ 130 bit per 8-byte frame with stuffing.
-| USB3 | head RGB-D (Gemini 2), 2 wrist cameras, lidar | – | Pi 5 has 2 × USB3; use a powered USB3 hub |
+| USB3 | head RGB-D (Gemini 2); USB 2.0: 2 wrist UVC cameras (W25b, each behind a forearm hub), mic, torso node | – | Pi 5 has 2 × USB3; use a powered USB3 hub |
 
 ## Connectors
 | Interface | Power | Signal |
 |---|---|---|
 | Arm detach plug (blind-mate, floats in a printed mount beside the V-band) | **XT60** (Amass 30 A cont. / 60 A burst; was XT30, 15 A, under the 20 A fuse and the 38 A peak: Neon #2 F10) | **10-pin** 2 mm pogo block: CAN1 H/L, CAN2 H/L, **USB D+/D− (adjacent, GND pins either side)**, 3 × GND, ID strap (the old 6-pin block had no USB at all; rnd/harness.py) |
-| Upper ↔ base coupling (under the cam lever) | **3 × XT60**: left arm, right arm, lift + 12 V + logic (one XT60 at 30 A was under the upper's sustained load; rnd/harness.py *Lift umbilical*) | 12-pin pogo: CAN A H/L, e-stop loop ×2 (torso mushroom), ESTOP_SENSE, heartbeat, AUX_OK, 5 V sense, GND ×2, always-on logic 24 V ×2 (≤ 4 A) |
+| Upper ↔ base coupling (under the cam lever) | **3 × XT60**: left arm, right arm, lift + 12 V + logic (one XT60 at 30 A was under the upper's sustained load; rnd/harness.py *Lift umbilical*) | **14-pin** pogo (W24c: was 12): CAN A H/L, e-stop loop ×2 (torso mushroom), ESTOP_SENSE, heartbeat, AUX_OK, 5 V sense, GND ×2, always-on logic 24 V ×2 (≤ 4 A), LIDAR_TX, LIDAR_RX |
 | Battery slide-out | **XT90** (keyed; 40 A cont. / 90 A burst) | balance lead to the charger only |
 | Dock contacts (skirt at 45°, flush brass pads) | + at 84 mm, − at 128 mm, 60 × 28 mm pads, 5 A (Neon #2 F12: were 60 × 12 mm at 60 / 100) | ID pad at 40 mm (60 × 28) → 1 kΩ + 5.6 V TVS → base sensor node (handshake, stop-charge command); dock_sim.md *Contacts and retention* |
-| Every joint cartridge | 2-pin JST-VH (24 V) or GH (12 V) | 4-pin JST-GH CAN/TTL daisy chain |
+| Every GIM / DM motor (W24c) | **XT30(2+2)**: 24 V + CAN H/L in one plug (15 A), T-spliced onto the trunk | (in the same plug); the STS servos keep their 3-pin leads |
 
-**Cable routing (loop 32, rnd/harness.py):** torsion through the short shaft bores can't absorb the joint ranges (cable rated ~±360°/m). Every joint crossing uses a **clock-spring spiral** in an annular cavity around the joint axis. No slip rings. D12 keeps the stiffest cable at Ø2.2 mm: the wrist camera is MIPI-CSI on a flat-flex through the wrist, with a USB bridge on the forearm. Loop 40: yaw back to ±150° with a real clock-spring cassette; **D14:** the elbow node makes 12 V and drives the TTL servo bus, so only 24 V, CAN (two pairs, A14) and USB cross the shoulder joints. Neon #2 F10: the 24 V pair is 16 AWG thin-wall fluoropolymer (was 20 AWG silicone), the USB crosses the detach plug on its own pogo pair to a hub in the torso e-tray, and the base → torso lift umbilical is now specified. See [harness.md](harness.md).
+**Cable routing (loop 32, rnd/harness.py):** torsion through the short shaft bores can't absorb the joint ranges (cable rated ~±360°/m). Every joint crossing uses a **clock-spring spiral** in an annular cavity around the joint axis. No slip rings. D12 kept the stiffest cable at Ø2.2 mm with a MIPI-CSI flat-flex and a USB bridge on the forearm; W25b moves the camera to the jaw (a USB UVC board, a 4-core USB lead through the 10 mm roll cassette, a USB 2.0 hub on the forearm: *Harness electrical follow-ups*). Loop 40: yaw back to ±150° with a real clock-spring cassette; **D14:** the elbow node makes 12 V and drives the TTL servo bus, so only 24 V, CAN (two pairs, A14) and USB cross the shoulder joints. Neon #2 F10: the 24 V pair is 16 AWG thin-wall fluoropolymer (was 20 AWG silicone), the USB crosses the detach plug on its own pogo pair to a hub in the torso e-tray, and the base → torso lift umbilical is now specified. See [harness.md](harness.md).
+
+## Harness electrical follow-ups (W27a: the W24c CAD harness and the W25b wrist camera)
+
+harness.md *Harness as built* changed the wiring; these are its electrical checks. The branch table above keeps its rows (the lift's feed moves into the base-ring trunk but stays on its F 10 A branch after K1; the pawl's 12 V comes from the torso converter).
+
+| Item | Value | Limit | | Note |
+|---|---|---|---|---|
+| XT30(2+2) motor drop, GIM6010-8: rated run / peak stall bus current | 5.1 / 9.3 A | 15 / 30 A | ✅ | Amass XT30(2+2) listing: power pins 15 A cont. / 30 A burst (ESTIMATE until the datasheet is read) |
+| XT30(2+2) motor drop, GIM8108-36: rated run / peak stall bus current | 9.7 / 7.8 A | 15 / 30 A | ✅ | Amass XT30(2+2) listing: power pins 15 A cont. / 30 A burst (ESTIMATE until the datasheet is read) |
+| XT30(2+2) motor drop, DM-J4310 (peak at 24 V phase-side, as bus current at the 20 V pack) | 9.0 A | 15 A | ✅ | the 2 signal pins carry CAN H/L only (mA); one plug per motor instead of a VH2 + GH4 pair |
+| lift feed from the base: its own 16 AWG pair in the base ring (F 10 A branch after K1), drop at the 9.3 A stall | 194 mV | ≤ 0.5 V | ✅ | **not** a T-splice on VBUS_B: that would put the lift on the category-1 base channel (powered for the 2.25 s base delay after an e-stop); the lift stays category 0 on its F 10 A branch from VBUS, only its route moves into the base-ring trunk |
+| lift pawl solenoid on the torso 12 V converter (12 V 10 A, after K1): head servos stalled + pawl | 6.0 A | 10 A | ✅ | pawl ≈ 0.6 A ESTIMATE, ≤ 1 s per move; still category 0 (drops at K1: the pawl falls in); the branch table keeps its sustained figures |
+| lidar UART (RPLIDAR C1, 460800 bit/s) over 2.7 m: 10–90 % edge with a 100 Ω series resistor vs 5 % of a bit | 59 ns | 109 ns | ✅ | 2 new pogo pins (LIDAR_TX, LIDAR_RX; 12 → 14-pin block) to the Pi's UART0 (GPIO14 / 15); keep a GND core between the UART pair and the 24 V feeds in the umbilical |
+| (rejected option) lidar 5 V if it came down the umbilical on 26 AWG (start current) | 4.57 V | ≥ 4.8 V | ❌ (not used) | so the lidar's 5 V comes from the base side (the base sensor node's 24 → 5 V, ≥ 0.8 A, or a $2 buck there): only TX / RX + the existing GND pins cross the coupling |
+| 28 AWG twisted CAN pair (shoulder ribbon): impedance | ≈ 111 Ω | 95–140 Ω | ✅ | ESTIMATE from the geometry (0.15 mm ETFE wall); 19/40 stranded high-flex for the clock springs |
+| B1 / C1 bus, 28 AWG part: loop resistance vs the 60 Ω terminated load (signal loss) | 0.69 Ω (1.1%) | ≤ 5 % | ✅ | bus length ≈ 2.9 m (≪ 40 m at 1 Mbit/s); drop stubs ≤ 0.2 m (T-splices) ≤ 0.3 m |
+| umbilical arm feed (2 × 16 AWG ETFE per arm, 1.47 m cut, 2 XT60 pairs): drop at the 38 A arm peak | 1.55 V | – | ✅ | harness.md W24c (14 AWG would be 0.94 V); sustained 13.7 A in 16 AWG is the in-arm ribbon's case too, covered by U19's 16 A / 5 s trip |
+| farthest arm drive at the 70 A cap, 20 % SoC (pack sag − umbilical − the arm's own 2.6 V) | 13.0 V | ≥ 12 V (GIM) | ✅ | at a 20 V pack and the 38 A arm peak alone: ≥ 15.5 V (harness.md); the thin case is the full 70 A cap at a nearly empty pack |
+| CAN B2 / C2 termination: adapter + DM-J4310 (120 Ω in its XT30(2+2) plug), elbow node mid-bus (terminator off) | 2 × 120 Ω | 2 per bus | ✅ | sw/config/can_map.yaml `termination: [adapter, wpitch]`; the elbow node's stub ≤ 0.2 m |
+| pitch encoder (AS5048A, SPI) read by the torso node, 0.16 m pigtail at ≤ 1 MHz | 0.16 m | ≤ 0.3 m | ✅ | SPI does not cross the detach plug or the clock springs; the shoulder node keeps yaw (SPI) + roll (PWM on a 28 AWG core) |
+| torso node (RP2040, hub tray): USB CDC to the hub, 2 × AS5048A (pitch L / R), TTL 3 (head), chest light, I²S speaker amp | +1 node | – | ✅ | on USB, not CAN: the pitch frames (500 Hz) do not load B1 / C1 (46 %), one node serves both arms; powered from the hub's 5 V |
+| (without a forearm hub) wrist camera USB from the tray hub to the jaw (pitch + shoulder + forearm + hand ribbons + pigtail) | 5.12 m (5.93 m cut) | ≤ 5 m per USB 2.0 segment | ❌ (not used) | over the limit: a USB 2.0 hub chip (FE1.1s class) on the forearm, in the old CSI-bridge pocket, re-times it |
+| with the forearm hub: tray hub → forearm hub / forearm hub → camera (cut) | 3.96 / 1.97 m | ≤ 5 m each | ✅ | USB 2.0 spec: 5 m per segment (26 ns), high-bandwidth isochronous 3 × 1024 B per 125 µs, device ≥ 4.40 V |
+| wrist camera bandwidth, 640 × 400 Y8 60 fps | 123 Mbit/s (62% of a HS isochronous slot) | ≤ 196 Mbit/s | ✅ | per arm on its own detach-plug pair and hub port; the head RGB-D uses the hub's USB 3 lanes |
+| wrist camera bandwidth, 1280 × 800 Y8 30 fps | 246 Mbit/s (125% of a HS isochronous slot) | ≤ 196 Mbit/s | ❌ (not used) | too much for USB 2.0: run binned (640 × 400) or MJPEG |
+| wrist camera bandwidth, 1280 × 800 MJPEG 30 fps (≈ 10:1) | 25 Mbit/s (12% of a HS isochronous slot) | ≤ 196 Mbit/s | ✅ | per arm on its own detach-plug pair and hub port; the head RGB-D uses the hub's USB 3 lanes |
+| camera 5 V at the jaw (forearm hub's 5 V, 28 AWG 5 V / GND cores over the hand ribbon) | 4.79 V | ≥ 4.40 V | ✅ | camera ≈ 0.25 A ESTIMATE; the hub board makes 5 V from the arm's 24 V (≈ $2 buck) |
+| wrist-roll ribbon width with the USB lead (STS lead + Qwiic + 4-core flat USB) in the 10 mm cassette | 9.4 mm | ≤ 9.5 mm | ✅ | D+ / D− adjacent with GND and 5 V either side; ≈ 110–130 Ω differential in a flat lay (90 Ω nominal): fine over 1.9 m, bench-test the stream at both roll ends; the wrist-pitch ribbon loses the 16 mm CSI FFC: 22.8 → ≈ 9.4 mm |
+
+**Wrist camera (W25b): the CSI module and the CSI → USB bridge are dropped.** The camera rides the wrist roll on the static jaw side, so its lead must cross the roll cassette, where a 16 mm CSI FFC cannot wind but a 4-core USB lead can (10 mm cassette). A UVC board (the bridge is on it) replaces the module + bridge. Its USB path from the tray hub is over USB 2.0's 5 m, so the old bridge pocket on the forearm gets a small USB 2.0 hub board (FE1.1s class + 12 MHz crystal + a 24 → 5 V buck, ESTIMATE ≈ $6 per arm). Run it at 640 × 400 Y8 60 fps or MJPEG: full 1280 × 800 Y8 at 30 fps does not fit a USB 2.0 isochronous slot. Each arm's camera has its own detach-plug pogo pair and hub port.
+
+**For the harness / sw owners (not changed here):** the lidar's 5 V from the base node (not the umbilical), its TX / RX on pogo pins 13–14 to the Pi's UART0; the lift pair in the base ring is its own pair from the F 10 A branch, never a VBUS_B T-splice; can_map B2 / C2 `termination: [adapter, wpitch]` (done in sw/config, W27a); the torso node on USB; the forearm hub board in the bridge pocket.

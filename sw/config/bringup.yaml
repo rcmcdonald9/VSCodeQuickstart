@@ -8,6 +8,17 @@ watchdog_s: 0.025             # A5 v2 hardware watchdog (SN74LVC1G123) timeout: 
                               # (python -m sw.loop_jitter; loaded max 7.9 ms) by rnd/electrical.py: ≥ max(3 × p99.99, 2 × max), 5 ms steps
 fb_max_age_s: 0.020          # supervisor: feedback older than this stops the arm (was 10 ms; docs/sw/bus_realism.md: 0–9 ms bus delay each
                               # way gave ages up to 16 ms in normal running; dead bus still stopped in 22–30 ms; the drive times out itself at 30 ms)
+# Pi GPIO pin map (BCM line numbers on gpiochip0): the one place sw reads them. The safety board's Pi header is J18
+# (hardware/safety_board; rnd/electrical.py names the GPIOs; sw/test_s1.py test_pin_map checks this table against both).
+pi_gpio:
+  heartbeat: 17          # out: arm heartbeat → U30 → U5 watchdog (WD_OK); `--estop gpiod:gpiochip0:17:27`
+  aux_ok: 27             # in: K1 aux contact (AUX_RAW, undebounced: the supervisor filters it)
+  estop_sense: 22        # in: mushrooms' channel b through U13 (ESTOP_SENSE)
+  base_heartbeat: 23     # out: base heartbeat → U22 (WD_B) (robot board)
+  disc_b: 24             # in: DISC_B, base switch Q9 shorted (robot board): → BMS discharge-off request
+  caster_release: 26     # out: CASTER_REL → Q11 (caster-release solenoid; netlist v5 N8; high = released)
+  base_timer_ok: 5       # in: BT_OK, the D32 board timer pair passed its power-up cross-check (W27a): start the base heartbeat only on it
+  lidar_uart: [14, 15]   # UART0 TXD / RXD ↔ RPLIDAR C1 (W24c: the lidar is on UART across the coupling pogo, not USB)
 limit: rated                  # drive-side torque limit = joints.json rated_nm (the supervisor's bound without allow_peak)
 cal_speed: 0.30               # rad/s while seeking a hard stop
 cal_frac_max: 0.60            # the calibration torque may not exceed this fraction of rated (else: support the arm)

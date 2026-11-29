@@ -243,15 +243,15 @@ def G1(ref, lib, a, b, y, vcc="+3V3", **kw):
     return P(ref, f"74xGxx:{lib}", lib, SOT235, {1: a, 2: b, 3: "GND", 4: y, 5: vcc}, **kw)
 
 
-def G3(ref, lib, a, b, c, y, **kw):
+def G3(ref, lib, a, b, c, y, vcc="+3V3", **kw):
     """3-input gate (74LVC1G11/332): 1, 3, 6 inputs, 2 GND, 4 Y, 5 VCC"""
     nick = PLIB if lib == "74LVC1G332" else "74xGxx"      # the KiCad 7 symbol has its inputs 2 µm off the 50 mil grid
-    return P(ref, f"{nick}:{lib}", lib, SOT236, {1: a, 3: b, 6: c, 2: "GND", 4: y, 5: "+3V3"}, **kw)
+    return P(ref, f"{nick}:{lib}", lib, SOT236, {1: a, 3: b, 6: c, 2: "GND", 4: y, 5: vcc}, **kw)
 
 
-def INV(ref, lib, a, y, **kw):
+def INV(ref, lib, a, y, vcc="+3V3", **kw):
     """74LVC1G04 / 14 / 17: 2 A, 3 GND, 4 Y, 5 VCC"""
-    pins = {2: a, 3: "GND", 4: y, 5: "+3V3"}
+    pins = {2: a, 3: "GND", 4: y, 5: vcc}
     if lib in ("74LVC1G17", "74LVC1G14"):
         pins[1] = None
     return P(ref, f"74xGxx:{lib}", lib, SOT235, pins, **kw)
@@ -269,18 +269,18 @@ def ONESHOT(ref, a_n, b, clr_n, q, r_ref, c_ref, r_val, c_val, **kw):
     DEC(ref, "+3V3", variant=sub["variant"])
 
 
-def DFF(ref, clk, d, clr_n, pre_n, q, qn, **kw):
-    P(ref, f"{PLIB}:74LVC1G74", "74LVC1G74", VSSOP8, {1: clk, 2: d, 3: qn, 4: "GND", 5: q, 6: clr_n, 7: pre_n, 8: "+3V3"}, **kw)
-    DEC(ref, "+3V3", variant=kw.get("variant", "all"))
+def DFF(ref, clk, d, clr_n, pre_n, q, qn, vcc="+3V3", **kw):
+    P(ref, f"{PLIB}:74LVC1G74", "74LVC1G74", VSSOP8, {1: clk, 2: d, 3: qn, 4: "GND", 5: q, 6: clr_n, 7: pre_n, 8: vcc}, **kw)
+    DEC(ref, vcc, variant=kw.get("variant", "all"))
 
 
-def CMP2(ref, a, b, **kw):
+def CMP2(ref, a, b, vcc="+3V3", **kw):
     """TLV3202 dual: a/b = (in+, in−, out) or None (unused half: + to GND, − to 3V3, output open)"""
-    a = a or ("GND", "+3V3", None)
-    b = b or ("GND", "+3V3", None)
-    P(ref, f"{PLIB}:TLV3202", "TLV3202", SOIC8, {3: a[0], 2: a[1], 1: a[2], 5: b[0], 6: b[1], 7: b[2], 8: "+3V3", 4: "GND"},
+    a = a or ("GND", vcc, None)
+    b = b or ("GND", vcc, None)
+    P(ref, f"{PLIB}:TLV3202", "TLV3202", SOIC8, {3: a[0], 2: a[1], 1: a[2], 5: b[0], 6: b[1], 7: b[2], 8: vcc, 4: "GND"},
       units=[1, 2, 3], **kw)
-    DEC(ref, "+3V3", variant=kw.get("variant", "all"))
+    DEC(ref, vcc, variant=kw.get("variant", "all"))
 
 
 def MOS(ref, val, g, d, s, fp=TO220, lib="Device:Q_NMOS_GDS", **kw):
@@ -350,7 +350,8 @@ def design():
     need("Q4", "100 V", "IRL540N", "COIL− → PGND", "gate U9 OUTB (12 V) via R15", "R16 10 kΩ pull-down", "U9 INB = U8_OUT")
     need("U8, U57", "U8 SN74LVC1G11", "U57 SN74LVC1G32 OR (PRE_OK ∨ AUX_DB)")
     need("S1, S2", "4 NC blocks each", "S1a/S2a: +24V_L → COIL+ (series)", "S1b/S2b: 3V3 → U10 / U13", "S1c/S2c: U20 ch1", "S1d/S2d: U20 ch2")
-    need("SB1", "2 NO", "3V3 → SB1a → ARM_RAW → U10 CLK")
+    BOARD_T = el.BASE_TIMER_KIND == "board"     # D32 (W27a): U20 = the board timer pair; "omron" draws the G9SA
+    need("SB1", "1 NO" if BOARD_T else "2 NO", "3V3 → SB1a → ARM_RAW → U10 CLK")
     need("R62, R63, C49, U59", "R63 100 kΩ pull-down", "R62 10 kΩ + C49 100 nF", "U59 74LVC1G17")
     need("U40, U41, U60, U61", "U40 SN74LVC1G11", "U41 / U61 SN74LVC1G08", "U60 SN74LVC1G04")
     need("U43, U44, U62, U63, D21", "U43 / U44 SN74LVC1G332", "U62 SN74LVC1G04", "U63 SN74LVC1G08", "D21 BAT54")
@@ -385,8 +386,15 @@ def design():
     need("U2, U3", "24 → 12 V 1 A buck", "MCP1703A-3302", "F2 (1 A) from VIN")
     need("U12, U13, U58", "PC817", "U58 74LVC1G14", "R60 pull-up", "GPIO27", "GPIO22")
     need("F3", "20 A ATO")
-    need("U20", "G9SA-321-T075")
-    need("U27", "AQV252G", "LED driven by LATCH")
+    if BOARD_T:
+        bt = el.board_timer_values()
+        need("U20", "board OFF-delay timer pair", "U66a TLV3202", "R112", "C66", "Q12 2N7002", "U69 74HC4060", "Y1", "U70 74HC4040", "U71 NAND",
+             "U64 / U67 SN74LVC1G11", "U65 / U68", "Q13 / Q15 BSS84", "Q14 / Q16 MMBTA06", "U35 L78L33", "+24V_L → Q13 → BT_MID → Q15 → U21 EN")
+        need("U73–U81", "U73 SN74LVC1G86", "R117 · C69", "D25", "U66b", "U74 SN74LVC1G02", "U75 / U76 SN74LVC1G74", "U77 / U78 SN74LVC1G11",
+             "U79 SN74LVC1G08", "R118 · C70 + D26", "U80 74LVC1G17", "U81 74LVC1G14", el.BT_GPIO)
+    else:
+        need("U20", "G9SA-321-T075")
+        need("U27", "AQV252G", "LED driven by LATCH")
     bsw = el.BASE_SW
     need("Q9, U21", "LM5069-1", "1.5 mΩ sense", "VIN → R79 → VBUS_B", f"R82 {bsw['r_pwr'] / 1e3:.1f} kΩ", f"C56 {bsw['c_t'] * 1e9:.0f} nF",
          f"C55 {bsw['c_dvdt'] * 1e9:.0f} nF + R81", "UVLO R83/R84", "OVLO R85/R86")
@@ -397,8 +405,10 @@ def design():
     need("U22", "R96, C62")
     need("R8", "1 kΩ 3 W", "VBUS_B → GND")
     need("Q11, D8", "IRLML2060", "D8 1N4007 flyback", el.CASTER_GPIO + " (CASTER_REL", "R105 100 Ω, R106 100 kΩ pull-down")
-    need_art("F2 1A", "F5 2A", "F4 20A", "U32 5V LDO", "U21 EN ← +24V_L ─ U20 delayed contact 1 ─ U20 delayed contact 2",
-             "ch1 = S1c ─ S2c ─ U27 photoMOS (LATCH), ch2 = S1d ─ S2d; reset = SB1b", "GPIO17 heartbeat ─ U30 74LVC1G17",
+    need_art(*(("U21 EN ← +24V_L ─ Q13 BSS84 (timer A switch) ─ BT_MID ─ Q15 BSS84 (timer B switch)",
+                "+3V3_T ─ R109 ─ S1c ─ S2c → BT_IN1;  +3V3_T ─ R110 ─ S1d ─ S2d → BT_IN2") if BOARD_T else
+               ("U21 EN ← +24V_L ─ U20 delayed contact 1 ─ U20 delayed contact 2", "ch1 = S1c ─ S2c ─ U27 photoMOS (LATCH), ch2 = S1d ─ S2d; reset = SB1b")))
+    need_art("F2 1A", "F5 2A", "F4 20A", "U32 5V LDO", "GPIO17 heartbeat ─ U30 74LVC1G17",
              "AUX_RAW (TP8)", "AUX_DB (TP12)", "RUN (TP13)", "POR = R9·C9 ∨ U34 brown-out", "U58 74LVC1G14")
     if el.R_PRE != 3.3 or el.BENCH_FUSE != 20 or el.MAIN_FUSE["rating"] != 60:
         print("note: electrical.py fuse / pre-charge constants changed; the drawing follows them")
@@ -696,17 +706,21 @@ def design():
     # ============================================================ sheet 4: base channel
     sheet("base")
     rv = dict(variant="robot")
-    group("U20 G9SA-321-T075 OFF-delay safety relay (DIN rail) and U27 photoMOS (LATCH in ch1)")
-    P("U20", f"{PLIB}:G9SA-321-T", f"G9SA-321-T075 set {el.BASE_SS1['t_set']:.1f}s", "",
-      {"A1": "+24V_L", "A2": "GND", "T11": "U20_T11", "T12": "U20_T12", "T21": "U20_T21", "T22": "U20_T22", "T31": "U20_T31", "T32": "U20_T32",
-       "T33": None, "13": None, "14": None, "23": None, "24": None, "33": None, "34": None, "41": None, "42": None,
-       "47": "+24V_L", "48": "U20_D1", "57": "U20_D1", "58": "U21_EN"}, loc="chassis", nl="U20", basis="electrical.py BASE_SS1; terminals per Omron (reviewer)", **rv)
-    P("U27", f"{PLIB}:AQV252G", "AQV252G", "Package_DIP:DIP-6_W7.62mm", {1: "U27_LED", 2: "GND", 3: None, 4: "S2C_U27", 5: None, 6: "U20_T12"}, nl="U27", **rv)
-    R("R78", "330", "LATCH", "U27_LED", origin="added: U27 LED resistor (≈ 6 mA from LATCH)", nl="U27", **rv)
+    if not BOARD_T:                      # PIP_BASE_TIMER=omron: the certified relay (D32 keeps it as the option)
+        group("U20 G9SA-321-T075 OFF-delay safety relay (DIN rail) and U27 photoMOS (LATCH in ch1)")
+        P("U20", f"{PLIB}:G9SA-321-T", f"G9SA-321-T075 set {el.BASE_SS1['t_set']:.1f}s", "",
+          {"A1": "+24V_L", "A2": "GND", "T11": "U20_T11", "T12": "U20_T12", "T21": "U20_T21", "T22": "U20_T22", "T31": "U20_T31", "T32": "U20_T32",
+           "T33": None, "13": None, "14": None, "23": None, "24": None, "33": None, "34": None, "41": None, "42": None,
+           "47": "+24V_L", "48": "U20_D1", "57": "U20_D1", "58": "U21_EN"}, loc="chassis", nl="U20", basis="electrical.py BASE_SS1; terminals per Omron (reviewer)", **rv)
+        P("U27", f"{PLIB}:AQV252G", "AQV252G", "Package_DIP:DIP-6_W7.62mm", {1: "U27_LED", 2: "GND", 3: None, 4: "S2C_U27", 5: None, 6: "U20_T12"}, nl="U27", **rv)
+        R("R78", "330", "LATCH", "U27_LED", origin="added: U27 LED resistor (≈ 6 mA from LATCH)", nl="U27", **rv)
 
     group("Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20")
     P("U21", f"{PLIB}:LM5069-1", "LM5069-1", "Package_SO:MSOP-10_3x3mm_P0.5mm",
-      {1: "Q9_D", 2: "VIN", 3: "U21_UV", 4: "U21_OV", 5: "GND", 6: "U21_TMR", 7: "U21_PWR", 8: None, 9: "VBUS_B", 10: "U21_GATE"}, nl="Q9, U21", **rv)
+      {1: "Q9_D", 2: "VIN_SNS", 3: "U21_UV", 4: "U21_OV", 5: "GND", 6: "U21_TMR", 7: "U21_PWR", 8: None, 9: "VBUS_B", 10: "U21_GATE"}, nl="Q9, U21", **rv)
+    P("NT3", "Device:NetTie_2", "U21 VIN Kelvin tie", "NetTie:NetTie-2_SMD_Pad0.5mm", {1: "VIN", 2: "VIN_SNS"},
+      origin="added: Kelvin tap of U21's VIN (current-limit sense) on R79's own pad, so no supply current shares the sense trace (W27a)", **rv)
+    P("#FLG07", "power:PWR_FLAG", "PWR_FLAG", "", {1: "VIN_SNS"}, origin="ERC flag")
     bv = el.base_switch_values()
     R("R79", f"{bsw['r_s'] * 1e3:.1f}m 3W 1%", "VIN", "Q9_D", fp=R2512, nl="Q9, U21",
       basis=f"electrical.py BASE_SW r_s: limit {bv['i_lim'][1]:.1f} A ({bv['i_lim'][0]:.1f}-{bv['i_lim'][2]:.1f}), breaker {bv['i_cb'][1]:.0f} A", **rv)
@@ -720,9 +734,9 @@ def design():
     R("R82", fr(bsw["r_pwr"]), "U21_PWR", "GND", nl="Q9, U21", basis=f"power limit {bv['p_fet'][1]:.0f} W ({bv['p_fet'][0]:.0f}-{bv['p_fet'][2]:.0f})", **rv)
     R("R83", fr(bsw["r_uv"][0]), "U21_EN", "U21_UV", nl="Q9, U21", basis=f"UVLO: on above {bv['uv_on']:.1f} V of U21_EN, {bv['uv_hys']:.2f} V hysteresis", **rv)
     R("R84", fr(bsw["r_uv"][1]), "U21_UV", "GND", nl="Q9, U21", basis="UVLO divider", **rv)
-    R("R85", fr(bsw["r_ov"][0]), "VIN", "U21_OV", nl="Q9, U21", basis=f"OVLO: off above {bv['ov_off'][1]:.1f} V ({bv['ov_off'][0]:.1f}-{bv['ov_off'][2]:.1f})", **rv)
+    R("R85", fr(bsw["r_ov"][0]), "VIN_SNS", "U21_OV", nl="Q9, U21", basis=f"OVLO: off above {bv['ov_off'][1]:.1f} V ({bv['ov_off'][0]:.1f}-{bv['ov_off'][2]:.1f})", **rv)
     R("R86", fr(bsw["r_ov"][1]), "U21_OV", "GND", nl="Q9, U21", basis="OVLO divider", **rv)
-    DEC("U21", "VIN", "GND", "100n 50V", **rv)
+    DEC("U21", "VIN_SNS", "GND", "100n 50V", **rv)
     R("R88", "68k", "U21_EN", "BEN_L", origin="added: 24 V enable → 3.3 V logic (U25, U26)", nl="U25", **rv)
     R("R89", "10k", "BEN_L", "GND", origin="added: enable divider", nl="U25", **rv)
     P("F4", "Device:Fuse", "20A ATO", ATO, {1: "VBUS_B", 2: "BASE_OUT"}, nl="F4", **rv)
@@ -787,47 +801,163 @@ def design():
     P("D8", "Device:D", "1N4007", "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal", {1: "VBUS_B", 2: "SOL_N"}, nl="Q11, D8", **rv)
     P("J24", "Connector_Generic:Conn_01x02", "Caster solenoid", "Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical", {1: "VBUS_B", 2: "SOL_N"},
       origin="added: solenoid connector", **rv)
+    if BOARD_T:
+        board_timers(bt, rv)
     NOTES["base"] = ["Robot board only: not populated on the M1 bench (Variant = robot); JP1 ties WD_B high on M1.",
-                     "VBUS_B is fed from VIN by Q9, never from VBUS after K1; no diode from VBUS_B to VBUS.",
-                     "U21 EN <- +24V_L - U20 47-48 - U20 57-58 (both OFF-delay NO contacts in series)."]
+                     "VBUS_B is fed from VIN by Q9, never from VBUS after K1; no diode from VBUS_B to VBUS."] + (
+                    ["U21 EN <- +24V_L - Q13 (timer A) - BT_MID - Q15 (timer B): D32 board timer pair, PIP_BASE_TIMER=board (not a certified part).",
+                     "Each timer: OK = BT_IN1 & BT_IN2 & LATCH; A = RC (R112 C66, Q12 reset) on U66a; B = crystal counter U69 -> U70, count 72 (U71).",
+                     "Cross-check: XOR(EN_A, EN_B) > W latches BT_FAULT (U76); both expired after POR sets BT_PROVEN (U75); BT_OK -> GPIO5."] if BOARD_T else
+                    ["U21 EN <- +24V_L - U20 47-48 - U20 57-58 (both OFF-delay NO contacts in series)."])
 
     # ============================================================ sheet 5: connectors and off-board devices
     sheet("conn")
     group("K1 coil + aux connector; mushrooms S1, S2 (chassis, 4 NC each) on J14 / J15")
     P("J13", "Connector_Generic:Conn_01x04", "K1 coil / aux", "Connector_JST:JST_VH_B4P-VH_1x04_P3.96mm_Vertical",
       {1: "COIL+", 2: "COIL-", 3: "AUX_A", 4: "AUX_B"}, origin="added: K1 coil + aux harness")
+    c_src, c_end, d_src, d_end = ("BT_SRC1", "BT_IN1", "BT_SRC2", "BT_IN2") if BOARD_T else ("U20_T11", "S2C_U27", "U20_T21", "U20_T22")
     P("J14", "Connector_Generic:Conn_02x04_Odd_Even", "S1 mushroom", "Connector_Molex:Molex_Micro-Fit_3.0_43045-0800_2x04_P3.00mm_Horizontal",
-      {1: "+24V_L", 2: "S1A_S2A", 3: "+3V3", 4: "S1B_S2B", 5: "U20_T11", 6: "S1C_S2C", 7: "U20_T21", 8: "S1D_S2D"},
+      {1: "+24V_L", 2: "S1A_S2A", 3: "+3V3", 4: "S1B_S2B", 5: c_src, 6: "S1C_S2C", 7: d_src, 8: "S1D_S2D"},
       origin="added: mushroom S1 harness (keyed Micro-Fit; swapping J14/J15 still makes a series chain)")
     P("J15", "Connector_Generic:Conn_02x04_Odd_Even", "S2 mushroom", "Connector_Molex:Molex_Micro-Fit_3.0_43045-0800_2x04_P3.00mm_Horizontal",
-      {1: "S1A_S2A", 2: "COIL+", 3: "S1B_S2B", 4: "ESTOP_CH2", 5: "S1C_S2C", 6: "S2C_U27", 7: "S1D_S2D", 8: "U20_T22"},
+      {1: "S1A_S2A", 2: "COIL+", 3: "S1B_S2B", 4: "ESTOP_CH2", 5: "S1C_S2C", 6: c_end, 7: "S1D_S2D", 8: d_end},
       origin="added: mushroom S2 harness")
-    P("S1", f"{PLIB}:MUSHROOM_4NC", "E-stop torso", "", {11: "+24V_L", 12: "S1A_S2A", 21: "+3V3", 22: "S1B_S2B", 31: "U20_T11", 32: "S1C_S2C",
-                                                         41: "U20_T21", 42: "S1D_S2D"}, loc="chassis", nl="S1, S2", units=[1, 2, 3, 4])
-    P("S2", f"{PLIB}:MUSHROOM_4NC", "E-stop base", "", {11: "S1A_S2A", 12: "COIL+", 21: "S1B_S2B", 22: "ESTOP_CH2", 31: "S1C_S2C", 32: "S2C_U27",
-                                                        41: "S1D_S2D", 42: "U20_T22"}, loc="chassis", nl="S1, S2", units=[1, 2, 3, 4])
-    group("ARM button SB1 (a: U10 clock, b: U20 reset), TH1 thermal switch, U20 harness")
-    P("J16", "Connector_Generic:Conn_01x04", "ARM button", "Connector_Molex:Molex_Micro-Fit_3.0_43650-0400_1x04_P3.00mm_Horizontal",
-      {1: "+3V3", 2: "ARM_RAW", 3: "U20_T31", 4: "U20_T32"}, origin="added: ARM button harness")
-    P("SB1", f"{PLIB}:PB_2NO", "ARM / reset", "", {13: "+3V3", 14: "ARM_RAW", 23: "U20_T31", 24: "U20_T32"}, loc="chassis", nl="SB1", units=[1, 2])
+    P("S1", f"{PLIB}:MUSHROOM_4NC", "E-stop torso", "", {11: "+24V_L", 12: "S1A_S2A", 21: "+3V3", 22: "S1B_S2B", 31: c_src, 32: "S1C_S2C",
+                                                         41: d_src, 42: "S1D_S2D"}, loc="chassis", nl="S1, S2", units=[1, 2, 3, 4])
+    P("S2", f"{PLIB}:MUSHROOM_4NC", "E-stop base", "", {11: "S1A_S2A", 12: "COIL+", 21: "S1B_S2B", 22: "ESTOP_CH2", 31: "S1C_S2C", 32: c_end,
+                                                        41: "S1D_S2D", 42: d_end}, loc="chassis", nl="S1, S2", units=[1, 2, 3, 4])
+    if BOARD_T:
+        group("ARM button SB1 (1 NO: U10 clock; the board timers need no reset contact), TH1 thermal switch")
+        P("J16", "Connector_Generic:Conn_01x02", "ARM button", "Connector_Molex:Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal",
+          {1: "+3V3", 2: "ARM_RAW"}, origin="added: ARM button harness")
+        P("SB1", f"{PLIB}:PB_1NO", "ARM / reset", "", {13: "+3V3", 14: "ARM_RAW"}, loc="chassis", nl="SB1")
+    else:
+        group("ARM button SB1 (a: U10 clock, b: U20 reset), TH1 thermal switch, U20 harness")
+        P("J16", "Connector_Generic:Conn_01x04", "ARM button", "Connector_Molex:Molex_Micro-Fit_3.0_43650-0400_1x04_P3.00mm_Horizontal",
+          {1: "+3V3", 2: "ARM_RAW", 3: "U20_T31", 4: "U20_T32"}, origin="added: ARM button harness")
+        P("SB1", f"{PLIB}:PB_2NO", "ARM / reset", "", {13: "+3V3", 14: "ARM_RAW", 23: "U20_T31", 24: "U20_T32"}, loc="chassis", nl="SB1", units=[1, 2])
     P("J17", "Connector_Generic:Conn_01x02", "TH1 thermal switch", "Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical", {1: "+3V3", 2: "TH1_OK"},
       origin="added: TH1 harness")
     P("TH1", f"{PLIB}:THERMO_NC", "85C NC", "", {1: "+3V3", 2: "TH1_OK"}, loc="chassis", nl="TH1")
     R("R53", "10k", "TH1_OK", "GND", origin="added: pull-down (open = over-temperature = STOP)", nl="TH1")
     C("C47", "100n", "TH1_OK", "GND", origin="added: cable noise filter", nl="TH1")
-    P("J19", "Connector_Generic:Conn_02x06_Odd_Even", "U20 G9SA harness", "Connector_Molex:Molex_Micro-Fit_3.0_43045-1200_2x06_P3.00mm_Horizontal",
-      {1: "+24V_L", 2: "GND", 3: "U20_T11", 4: "U20_T12", 5: "U20_T21", 6: "U20_T22", 7: "U20_T31", 8: "U20_T32", 9: "+24V_L", 10: "U20_D1",
-       11: "U20_D1", 12: "U21_EN"}, origin="added: board ↔ U20 (DIN rail)", variant="robot")
-    group(f"Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on {el.CASTER_GPIO})")
-    P("J18", "Connector_Generic:Conn_01x08", "Pi interface", "Connector_JST:JST_PH_B8B-PH-K_1x08_P2.00mm_Vertical",
-      {1: "GPIO17", 2: "GPIO27", 3: "GPIO22", 4: "GPIO23", 5: "GPIO24", 6: "CASTER_REL", 7: "GND", 8: "GND"},
-      origin=f"added: Pi harness (pin 6 CASTER_REL = {el.CASTER_GPIO}, netlist v5 N8)")
+    if not BOARD_T:
+        P("J19", "Connector_Generic:Conn_02x06_Odd_Even", "U20 G9SA harness", "Connector_Molex:Molex_Micro-Fit_3.0_43045-1200_2x06_P3.00mm_Horizontal",
+          {1: "+24V_L", 2: "GND", 3: "U20_T11", 4: "U20_T12", 5: "U20_T21", 6: "U20_T22", 7: "U20_T31", 8: "U20_T32", 9: "+24V_L", 10: "U20_D1",
+           11: "U20_D1", 12: "U21_EN"}, origin="added: board ↔ U20 (DIN rail)", variant="robot")
+    group(f"Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on {el.CASTER_GPIO}"
+          + (f", base-timer BT_OK on {el.BT_GPIO})" if BOARD_T else ")"))
+    if BOARD_T:
+        P("J18", "Connector_Generic:Conn_01x09", "Pi interface", "Connector_JST:JST_PH_B9B-PH-K_1x09_P2.00mm_Vertical",
+          {1: "GPIO17", 2: "GPIO27", 3: "GPIO22", 4: "GPIO23", 5: "GPIO24", 6: "CASTER_REL", 7: "GND", 8: "GND", 9: el.BT_GPIO},
+          origin=f"added: Pi harness (pin 6 CASTER_REL = {el.CASTER_GPIO}, netlist v5 N8; pin 9 BT_OK = {el.BT_GPIO}, W27a)")
+    else:
+        P("J18", "Connector_Generic:Conn_01x08", "Pi interface", "Connector_JST:JST_PH_B8B-PH-K_1x08_P2.00mm_Vertical",
+          {1: "GPIO17", 2: "GPIO27", 3: "GPIO22", 4: "GPIO23", 5: "GPIO24", 6: "CASTER_REL", 7: "GND", 8: "GND"},
+          origin=f"added: Pi harness (pin 6 CASTER_REL = {el.CASTER_GPIO}, netlist v5 N8)")
     for i in range(1, 5):
         P(f"H{i}", "Mechanical:MountingHole", "M3", "MountingHole:MountingHole_3.2mm_M3", {}, origin="added: board mounting hole")
     NOTES["conn"] = ["Mushroom blocks: a = coil chain (+24V_L -> S1a -> S2a -> COIL+), b = logic (3V3 -> S1b -> S2b -> ESTOP_CH2),",
-                     "c = U20 ch1 (T11 -> S1c -> S2c -> U27 -> T12), d = U20 ch2 (T21 -> S1d -> S2d -> T22).",
+                     ("c = timer input 1 (+3V3_T -> R109 -> S1c -> S2c -> BT_IN1), d = timer input 2 (R110 -> S1d -> S2d -> BT_IN2)." if BOARD_T else
+                      "c = U20 ch1 (T11 -> S1c -> S2c -> U27 -> T12), d = U20 ch2 (T21 -> S1d -> S2d -> T22)."),
                      "Chassis parts (Location = chassis) are drawn for the net list; they connect through the board's studs and connectors."]
     return PARTS
+
+
+def board_timers(bt, rv):
+    """D32 (W27a): U20 as two independent board-level OFF-delay timers + the power-up cross-check (electrical.py u20_rows)."""
+    A, B, W, Po = el.BOARD_TIMER["A"], el.BOARD_TIMER["B"], el.BOARD_TIMER["W"], el.BOARD_TIMER["por"]
+    org = "netlist v5 (W27a: D32 board timer pair)"
+    T, X = dict(nl="U20", origin=org, **rv), dict(nl="U73–U81", origin=org, **rv)
+    VT = "+3V3_T"
+    group("U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates")
+    P("U35", "Regulator_Linear:L78L33_SOT89", "L78L33 (30 V in)", "Package_TO_SOT_SMD:SOT-89-3", {3: "+24V_L", 2: "GND", 1: VT},
+      basis="timer rail of its own: the timers keep timing when the logic rail (U2/U3) dies", **T)
+    C("C71", "330n 50V", "+24V_L", "GND", fp=C0603, origin="added: L78L33 input capacitor (datasheet 0.33 µF)", nl="U20", **rv)
+    C("C72", "1u", VT, "GND", fp=C0603, origin="added: L78L33 output capacitor", nl="U20", **rv)
+    P("#FLG06", "power:PWR_FLAG", "PWR_FLAG", "", {1: "+24V_L"}, origin="ERC flag")
+    R("R109", "1k", VT, "BT_SRC1", basis="series resistor: a harness short to GND loads the timer rail by 3.3 mA only", **T)
+    R("R110", "1k", VT, "BT_SRC2", basis="as R109", **T)
+    R("R107", "10k", "BT_IN1", "GND", basis="pull-down: an open contact (any mushroom pressed) reads 0", **T)
+    R("R108", "10k", "BT_IN2", "GND", basis="as R107", **T)
+    C("C64", "100n", "BT_IN1", "GND", basis="cable noise filter (τ ≈ 1 ms opening)", **T)
+    C("C65", "100n", "BT_IN2", "GND", basis="as C64", **T)
+    G3("U64", "74LVC1G11", "BT_IN1", "BT_IN2", "LATCH", "OK_A", vcc=VT, basis="timer A input: S1c·S2c ∧ S1d·S2d ∧ LATCH (LVC inputs tolerate the logic rail while +3V3_T is off)", **T)
+    DEC("U64", VT, **rv)
+    G1("U65", "74LVC1G32", "OK_A", "POR_T", "RST_A", vcc=VT, basis="timer A held reset while OK or during the POR window", **T)
+    DEC("U65", VT, **rv)
+    G3("U67", "74LVC1G11", "BT_IN1", "BT_IN2", "LATCH", "OK_B", vcc=VT, basis="timer B's own input gate (independent of U64)", **T)
+    DEC("U67", VT, **rv)
+    G1("U68", "74LVC1G32", "OK_B", "POR_T", "RST_B", vcc=VT, basis="timer B reset", **T)
+    DEC("U68", VT, **rv)
+    group(f"Timer A: RC {A['r'] / 1e6:.2f} MΩ · {A['c'] * 1e6:.1f} µF film, NMOS reset, TLV3202 vs BT_REF {bt['k']:.3f}·VDD → EN_A ({bt['a'][0]:.2f}–{bt['a'][2]:.2f} s)")
+    MOS("Q12", "2N7002", "RST_A", "TA_D", "GND", fp=SOT23, lib="Transistor_FET:2N7002", basis="holds C66 at 0 V while OK (low leakage at 3 V: ESTIMATE ≤ 10 nA)", **T)
+    R("R111", "100", "TA_D", "TA_C", basis="limits the C66 discharge current", **T)
+    R("R112", fr(A["r"]) + " 1%", VT, "TA_C", basis=f"timer A: {A['r'] / 1e6:.2f} MΩ × {A['c'] * 1e6:.1f} µF to {bt['k']:.3f}·VDD = {bt['a'][1]:.3f} s", **T)
+    C("C66", f"{A['c'] * 1e6:.1f}u 63V film", "TA_C", "GND", fp="Capacitor_THT:C_Rect_L7.2mm_W7.2mm_P5.00mm_FKS2_FKP2_MKS2_MKP2",
+      basis="PET film ± 5 % (MKS2 class)", **T)
+    R("R113", fr(A["r_top"]) + " 1%", VT, "BT_REF", basis="BT_REF divider (ratiometric with the RC)", **T)
+    R("R114", fr(A["r_bot"]) + " 1%", "BT_REF", "GND", basis=f"k = {bt['k']:.4f}", **T)
+    C("C73", "100n", "BT_REF", "GND", origin="added: reference filter", nl="U20", **rv)
+    CMP2("U66", ("BT_REF", "TA_C", "EN_A"), ("BT_WC", "BT_REF", "BT_MIS"), vcc=VT,
+         basis="half a: EN_A = TA_C < BT_REF (high while timing); half b: the cross-check window", **T)
+    TP("TP33", "TA_C", "TP33 timer A ramp (T17)", **rv)
+    TP("TP30", "EN_A", "TP30 EN_A (timer A)", **rv)
+    group(f"Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count {B['count']} ({bt['b'][0]:.3f}–{bt['b'][2]:.3f} s) → EN_B")
+    P("U69", "74xx:74HC4060", "74HC4060", "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+      {16: VT, 8: "GND", 12: "GND", 11: "XT_IN", 10: "XT_OUT", 9: None, 15: "B_CLK32", 1: None, 2: None, 3: None, 4: None, 5: None, 6: None, 7: None, 13: None, 14: None},
+      basis="Pierce oscillator (RS = pin 11, RTC = pin 10), Q10 = 32768 / 1024 = 32 Hz; MR tied low (free-running)", **T)
+    DEC("U69", VT, **rv)
+    P("Y1", "Device:Crystal", "32.768kHz 12.5pF", "Crystal:Crystal_C26-LF_D2.1mm_L6.5mm_Horizontal", {1: "XT_IN", 2: "XT_X"},
+      basis=f"tuning fork ± 20 ppm (+ temperature, ageing: ± {B['ppm'] * 1e6:.0f} ppm budget)", **T)
+    R("R115", "10M", "XT_IN", "XT_OUT", basis="oscillator bias", **T)
+    R("R116", "330k", "XT_OUT", "XT_X", basis="drive limit for the tuning-fork crystal", **T)
+    C("C67", "22p C0G", "XT_IN", "GND", basis="load capacitor (12.5 pF crystal)", **T)
+    C("C68", "22p C0G", "XT_X", "GND", basis="load capacitor", **T)
+    G1("U72", "74LVC1G08", "B_CLK32", "EN_B", "B_CLK", vcc=VT, basis="clock gate: the count stops (EN_B stays low) once it reaches 72", **T)
+    DEC("U72", VT, **rv)
+    P("U70", "4xxx:4040", "74HC4040", "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+      {16: VT, 8: "GND", 10: "B_CLK", 11: "RST_B", 4: "B_Q6", 5: "B_Q3", 1: None, 2: None, 3: None, 6: None, 7: None, 9: None, 12: None, 13: None, 14: None, 15: None},
+      basis="12-bit ripple counter (falling edge), reset while OK; Q6 = 64, Q3 = 8 (symbol Q0 = LSB)", **T)
+    DEC("U70", VT, **rv)
+    G1("U71", "74LVC1G00", "B_Q6", "B_Q3", "EN_B", vcc=VT, basis=f"EN_B = ¬(count ≥ {B['count']}): low from the {B['count']}th 32 Hz edge", **T)
+    DEC("U71", VT, **rv)
+    TP("TP31", "EN_B", "TP31 EN_B (timer B)", **rv)
+    group(f"Power-up cross-check: XOR window W {bt['w'][0]:.2f}–{bt['w'][2]:.2f} s → BT_FAULT; both expired → BT_PROVEN; POR {bt['por'][0]:.1f}–{bt['por'][1]:.1f} s")
+    G1("U73", "74LVC1G86", "EN_A", "EN_B", "BT_X", vcc=VT, basis="the two timers disagree", **X)
+    DEC("U73", VT, **rv)
+    R("R117", fr(W["r"]) + " 1%", "BT_X", "BT_WC", basis=f"window {bt['w'][1]:.3f} s ({fr(W['r'])} × {W['c'] * 1e6:.0f} µF to BT_REF)", **X)
+    C("C69", f"{W['c'] * 1e6:.0f}u film", "BT_WC", "GND", fp=C1206, basis="± 5 %", **X)
+    P("D25", BAT54, "BAT54W", "Package_TO_SOT_SMD:SOT-323_SC-70", {1: "BT_WC", 3: "BT_X", 2: None}, basis="window reset (as D23)", **X)
+    G1("U74", "74LVC1G02", "EN_A", "EN_B", "BT_BOTH", vcc=VT, basis="both timers expired", **X)
+    DEC("U74", VT, **rv)
+    DFF("U75", "BT_BOTH", VT, "BT_PORn", VT, "BT_PROVEN", None, vcc=VT, basis="set once both have expired after the POR window; cleared only by POR", **X)
+    DFF("U76", "BT_MIS", VT, "BT_PORn", VT, "BT_FAULT", "BT_FAULT_N", vcc=VT, basis="mismatch > W: latched until the next power-up", **X)
+    G3("U77", "74LVC1G11", "EN_A", "BT_PROVEN", "BT_FAULT_N", "SW_A", vcc=VT, basis="switch A closes only while timer A runs / is reset, after the proof, no fault", **X)
+    DEC("U77", VT, **rv)
+    G3("U78", "74LVC1G11", "EN_B", "BT_PROVEN", "BT_FAULT_N", "SW_B", vcc=VT, basis="switch B, from timer B (its own gate)", **X)
+    DEC("U78", VT, **rv)
+    G1("U79", "74LVC1G08", "BT_PROVEN", "BT_FAULT_N", "BT_OK", vcc=VT, basis="to the Pi: cross-check passed, no mismatch since", **X)
+    DEC("U79", VT, **rv)
+    R("R127", "100", "BT_OK", el.BT_GPIO, origin="added: series resistor to the Pi", nl="U73–U81", **rv)
+    TP("TP32", "BT_OK", "TP32 BT_OK", **rv)
+    TP("TP34", "BT_FAULT", "TP34 BT_FAULT (latched mismatch)", **rv)
+    R("R118", fr(Po["r"]), VT, "BT_POR_RC", basis=f"POR window {bt['por'][0]:.1f}–{bt['por'][1]:.1f} s > the crystal start-up (≤ {el.BOARD_TIMER['xtal_start']:.0f} s ESTIMATE)", **X)
+    C("C70", f"{Po['c'] * 1e6:.0f}u", "BT_POR_RC", "GND", fp=C1206, basis="± 10 %", **X)
+    P("D26", BAT54, "BAT54W", "Package_TO_SOT_SMD:SOT-323_SC-70", {1: "BT_POR_RC", 3: VT, 2: None}, basis="empties C70 when the rail falls (a short power cycle re-runs the check)", **X)
+    INV("U80", "74LVC1G17", "BT_POR_RC", "BT_PORn", vcc=VT, basis="BT_PORn low during the POR window (clears U75, U76)", **X)
+    DEC("U80", VT, **rv)
+    INV("U81", "74LVC1G14", "BT_POR_RC", "POR_T", vcc=VT, basis="POR_T high during the POR window (resets both timers)", **X)
+    DEC("U81", VT, **rv)
+    group("Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN")
+    for (q, qd, rgs, rg, rb, rbd, sw, src, dst, tag) in (("Q13", "Q14", "R119", "R120", "R121", "R122", "SW_A", "+24V_L", "BT_MID", "A"),
+                                                         ("Q15", "Q16", "R123", "R124", "R125", "R126", "SW_B", "BT_MID", "U21_EN", "B")):
+        P(q, "Transistor_FET:BSS84", "BSS84 50V", SOT23, {1: f"Q{tag}_G", 2: src, 3: dst}, basis=f"timer {tag} high-side switch (≈ 1 mA: U21's UVLO and the BEN_L divider)", **T)
+        R(rgs, "100k", f"Q{tag}_G", src, basis="gate pull-up: off unless driven", **T)
+        R(rg, "68k", f"Q{tag}_G", f"Q{tag}_C", basis="V_GS ≈ −15 V at 24.6 V, −16.7 V at 28 V (BSS84 ± 20 V)", **T)
+        P(qd, "Device:Q_NPN_BEC", "MMBTA06 80V", SOT23, {1: f"Q{tag}_B", 2: "GND", 3: f"Q{tag}_C"}, basis="level shift (80 V NPN, as Q5)", **T)
+        R(rb, "10k", sw, f"Q{tag}_B", basis="I_B ≈ 0.25 mA", **T)
+        R(rbd, "100k", f"Q{tag}_B", "GND", basis="base pull-down (a dead gate = off)", **T)
 
 
 # ------------------------------------------------------------------ libraries
@@ -1083,6 +1213,10 @@ def Qs(s):
 
 
 def write_project():
+    # W27a: track clearance 0.2 mm for every class (IPC-2221B B2, external uncoated: 0.1 mm up to 30 V; the bus is ≤ 28 V, gates 12 V).
+    # The 1.0 mm creepage of the power copper (checklist: ≥ 1 mm VBUS ↔ logic) is the zones' own clearance (rnd/kicad_pcb.py zone_specs),
+    # not the class: W22b's POWER 0.5 / GATE 0.25 class values were never applied by its DRC (the classes were lost at Save) nor by Freerouting
+    # across classes, so its routed taps sat at ≈ 0.22 mm anyway.
     pro = {
         "meta": {"filename": f"{PROJECT}.kicad_pro", "version": 1},
         "boards": [], "libraries": {"pinned_footprint_libs": [], "pinned_symbol_libs": []},
@@ -1092,11 +1226,11 @@ def write_project():
                  "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25, "diff_pair_width": 0.2, "microvia_diameter": 0.3,
                  "microvia_drill": 0.1, "wire_width": 6, "bus_width": 12, "line_style": 0, "pcb_color": "rgba(0, 0, 0, 0.000)",
                  "schematic_color": "rgba(0, 0, 0, 0.000)"},
-                {"name": "POWER", "clearance": 0.5, "track_width": 0.6, "via_diameter": 1.0, "via_drill": 0.5,
+                {"name": "POWER", "clearance": 0.2, "track_width": 0.6, "via_diameter": 1.0, "via_drill": 0.5,
                  "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25, "diff_pair_width": 0.2, "microvia_diameter": 0.3,
                  "microvia_drill": 0.1, "wire_width": 6, "bus_width": 12, "line_style": 0, "pcb_color": "rgba(0, 0, 0, 0.000)",
                  "schematic_color": "rgba(0, 0, 0, 0.000)"},
-                {"name": "GATE", "clearance": 0.25, "track_width": 0.4, "via_diameter": 0.8, "via_drill": 0.4,
+                {"name": "GATE", "clearance": 0.2, "track_width": 0.4, "via_diameter": 0.8, "via_drill": 0.4,
                  "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25, "diff_pair_width": 0.2, "microvia_diameter": 0.3,
                  "microvia_drill": 0.1, "wire_width": 6, "bus_width": 12, "line_style": 0, "pcb_color": "rgba(0, 0, 0, 0.000)",
                  "schematic_color": "rgba(0, 0, 0, 0.000)"}],
