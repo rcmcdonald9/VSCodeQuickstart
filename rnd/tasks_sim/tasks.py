@@ -633,6 +633,7 @@ class Fold(Task):
             i += 1
 
     PINCH_TILT = 30.0        # fingertips 30° forward of vertical: top-down at table height reaches only x ≥ 0.45 m (task_sim.md)
+    UNDER = 0.0              # m the base front may go under the table top for the lay-down (the base shell is below it)
 
     def pinch_target(self, p_xy, z_top, jaw=(0.0, 1.0, 0.0), fwd=(1.0, 0.0, 0.0), tilt=None):
         """Pinch with the hand tilted PINCH_TILT forward: the fixed fin-ray tip 2 mm above the table (with the D21 hook its
@@ -722,7 +723,7 @@ class Towel(Fold):
         # fold 1: the near edge onto the far edge (corners 35 cm across)
         bg = (near_r[0] - 0.46, 0.0, 0.0)
         edge = self.TABLE["cx"] - self.TABLE["lx"] / 2
-        br = (min(far_r[0] - 0.52, edge - 0.27), 0.0, 0.0)                # the base stays out from under the table (elbow over the top)
+        br = (min(far_r[0] - 0.52, edge - 0.27 + self.UNDER), 0.0, 0.0)   # the base front UNDER m under the table top (0: stays out)
         self.fold(R, "towel", {"r": meas(near_r + inset)[:2], "l": meas(near_l + inset)[:2]},
                   {"r": far_r[:2] - inset[:2], "l": far_l[:2] - inset[:2]}, ("r", "l"), base_grasp=bg, base_release=br, lift=0.26, label="fold 1")
         R.wait("cloth settles", 1.0)
@@ -787,7 +788,7 @@ class TShirt(Fold):
         sc["depth_needed"] = float(tr[0] - edge)
         self.fold(R, "shirt", {"r": meas(hr + np.array([0.012, 0.01, 0]))[:2], "l": meas(hl + np.array([0.012, -0.01, 0]))[:2]},
                   {"r": tr, "l": tl}, ("r", "l"), lift=0.25, base_grasp=(hr[0] - 0.46, 0.0, 0.0),
-                  base_release=(min(tr[0] - 0.52, edge - 0.27), 0.0, 0.0), label="fold 1 (bottom up)")
+                  base_release=(min(tr[0] - 0.52, edge - 0.27 + self.UNDER), 0.0, 0.0), label="fold 1 (bottom up)")
         R.wait("cloth settles", 1.0)
         V = self.verts(R, "shirt")
         # folds 2 and 3: each side (sleeve + 13 cm of body) over the middle; the base slides along the table edge
