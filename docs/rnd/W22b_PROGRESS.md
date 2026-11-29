@@ -13,6 +13,13 @@ Base commit: 6d2bc0e
 - Full route running in the background: `cd hardware/safety_board/out/route && xvfb-run -a java -jar ~/.cache/pip_freerouting/freerouting-1.9.0.jar -de safety_board.dsn -do safety_board.ses -mp 30 -mt 1 -oit 100` (≈ 1 h), then `/usr/bin/python3 -m rnd.kicad_pcb --ses hardware/safety_board/out/route/safety_board.ses`
 - Doc drafts for safety_board_kicad.md in the scratchpad (w22b/*.md + build_doc.py); final doc assembled after routing.
 
+- Routing history: old placement 87 → 70 open (two runs); spread placement (connectors along the bottom) 52 open in one run (committed 3127ddf).
+  Structural blockers seen: the top-strip gate highway shared with the LM5069 pocket traffic, the PGND B.Cu band across the channel bottom.
+  v3 placement: LM5069 passives in an enlarged pocket (VBUS_B F.Cu starts y 34), PGND band 56–60 only. Run: out/route/v3.dsn → v3.ses (-mp 8), then
+  `/usr/bin/python3 -m rnd.kicad_pcb --ses hardware/safety_board/out/route/v3.ses`; if worse than 52, `git checkout 3127ddf -- hardware/safety_board rnd/kicad_pcb.py`.
+- Final checks done (2026-11-29 ~03:20): rnd.electrical ✅, safety_board_sim ✅ (tests.md byte-identical), sw.test_s1 ✅, rnd.check ✅ (rerun at the end).
+- Doc: docs/rnd/safety_board_kicad.md is assembled by the scratchpad build_doc.py; if the scratchpad is gone, edit the doc directly (numbers from out/pcb_summary.json + safety_board_drc.rpt).
+
 ## Next
 1. (done) electrical.py v5
 2. (done) schematic regenerated
