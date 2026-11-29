@@ -824,7 +824,80 @@ def module():
     for side, n in ((1, "l"), (-1, "r")):                                            # A10 v2: removable rear ballast
         out += [(f"ballast_{n}", ballast(side), "dark"), (f"ballast_cradle_{n}", ballast_cradle(side), "white"), (f"ballast_lid_{n}", ballast_lid(side), "white")]
     out.append(("power_board", power_board(), "dark"))
+    out += deck_top_cover_parts()                                                    # W31b (owner): hides the deck-top screw heads
     return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# W31b (owner, 2026-11-29: "the base now has a bunch of ugly screws poking out of the top cover, so maybe just an aesthetic
+# cover to hide those screws would be nice"). PIP_DECK_COVER picks one (both: no new screw, off by hand, fitted last):
+# - "caps" (default): a printed push-on cap over each exposed deck-top screw head (11 pod + 6 hanger M5, 16 caster-guide M4,
+#   4 cradle M3; the w0 outer pod bolt is under the lidar, the coupling's 6 on the coupling top under the mast foot, the 16 rim
+#   screws are flush countersunk, the lidar's 3 buttons sit on its adapter): 1.2 mm wall and top, the bore 0.2 mm over the head
+#   (3 crush ribs grip it, not drawn, ESTIMATE), ≈ 11 g in all;
+# - "shell": a 1.2 mm cosmetic deck cover in 4 quarter segments inside the rim, its top flush with the rim (z 161.8 … 163,
+#   1 mm over the M5 heads), a 1.2 mm lip round its edge snapping under a bead on the rim's inner face (not drawn) and radial
+#   ribs down to the deck; cut round the coupling, the lidar and its lead hole, the e-stop and lift-pigtail leads and the
+#   ballast hatches: ≈ 0.27 kg, over the 10 kg base (W31b_PROGRESS.md);
+# - "none".
+DECK_COVER = os.environ.get("PIP_DECK_COVER", "caps")
+assert DECK_COVER in ("caps", "shell", "none"), "PIP_DECK_COVER must be caps | shell | none"
+SCREW_CAP = dict(wall=1.2, clear=0.2)
+COVER = dict(t=1.2, z_top=Z1 + 8.0, r=235.3, lip=1.2, ribs=(30.0, 75.0, 120.0, 165.0, 210.0, 255.0, 300.0, 345.0), rib_r=(70.0, 225.0))
+
+
+def cap_sites():
+    """[(name, (x, y, z of the head's bearing face), d)] of the exposed deck-top screw heads the caps cover (fasteners() entries)."""
+    out = []
+    n = {}
+    for e in fasteners():
+        g = e["group"]
+        if e["kind"] in ("insert", "nut") or g not in ("pod_deck", "hanger", "caster_deck", "cradle") or e["axis"][2] < 0.9:
+            continue
+        x, y, z = e["head"]
+        if z > Z1 + 12.0 or "y +0" in e["label"] and e["label"].startswith("w0 pod"):   # the coupling-top pair; the w0 outer bolt (under the lidar)
+            continue
+        k = n[g] = n.get(g, 0) + 1
+        out.append((f"screw_cap_{g}_{k:02d}", (x, y, Z1 + (0.8 if "washer" in e["kind"] else 0.0)), int(e["d"])))
+    return out
+
+
+def screw_cap(d):
+    """Push-on cap for an ISO 4762 head of size Md (+ the M5 / M4 washer under it), standing on the washer / deck top."""
+    dk, kh = HEAD[d]
+    ri, w = dk / 2 + SCREW_CAP["clear"], SCREW_CAP["wall"]
+    return Cylinder(ri + w, kh + w, align=MIN) - Cylinder(ri, kh, align=MIN)
+
+
+def deck_cover_quarter(q):
+    """W31b 'shell' option: quarter q of the cosmetic deck cover (90° sector at 45° + 90q, as the deck quarters)."""
+    from build123d import Circle
+    c = COVER
+    z0 = c["z_top"] - c["t"]
+    p = Pos(0, 0, z0) * Cylinder(c["r"], c["t"], align=MIN)
+    p += Pos(0, 0, Z1) * (Cylinder(c["r"], z0 - Z1, align=MIN) - Cylinder(c["r"] - c["lip"], z0 - Z1, align=MIN))
+    for a in c["ribs"]:
+        p += Rot(0, 0, a) * Pos(sum(c["rib_r"]) / 2, 0, Z1) * Box(c["rib_r"][1] - c["rib_r"][0], c["t"], z0 - Z1, align=MIN)
+    p &= Rot(0, 0, 90 * q + 45) * Pos(c["r"] / 2 + 1, c["r"] / 2 + 1, Z1) * Box(c["r"] + 2, c["r"] + 2, 20, align=MIN)
+    cuts = [Pos(-60, 0, Z1) * Box(103.0, 103.0, 20, align=MIN)]                          # the coupling (100 × 100) + 1.5
+    cx, cy = LIDAR["c"]
+    cuts.append(Pos(cx, cy, Z1) * Cylinder(LIDAR["ear_r"] + 3.0, 20, align=MIN))          # the lidar, its ears and its lead hole
+    for (x, y), d, _ in HARNESS["deck_holes"]:
+        cuts.append(Pos(x, y, Z1) * Cylinder(d / 2 + 5.0, 20, align=MIN))
+    for side in (1, -1):
+        (x0, x1), (y0, y1), _ = BAL_X, BAL_Y, BAL_Z
+        cuts.append(Pos((x0 + x1) / 2, side * (y0 + y1) / 2, Z1) * Box(x1 - x0 + 5, y1 - y0 + 5, 20, align=MIN))
+    for lab, (x, y, z), ax in deck_sites()["pod"] + deck_sites()["hanger"] + deck_sites()["caster"] + deck_sites()["cradle"]:
+        cuts.append(Pos(x, y, Z1) * Cylinder(6.0, z0 - Z1, align=MIN))                   # the ribs clear every head + washer
+    return p - cuts
+
+
+def deck_top_cover_parts():
+    if DECK_COVER == "caps":
+        return [(n, Pos(x, y, z) * screw_cap(d), "dark") for n, (x, y, z), d in cap_sites()]
+    if DECK_COVER == "shell":
+        return [(f"top_cover_q{q}", deck_cover_quarter(q), "white") for q in range(4)]
+    return []
 
 
 def masses(density=1.27):

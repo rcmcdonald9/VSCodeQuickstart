@@ -387,7 +387,8 @@ def _base_robot():
     from .parts import robot
     pose = SERVICE_POSE
     poses = {s: dict(pitch=pose["pitch"], elbow=pose["elbow"], wrist=pose["wrist"]) for s in ("l", "r")}
-    return [(n, p, p.bounding_box()) for n, p, _ in robot.build(pose["lift"], poses, covers=True)]
+    return [(n, p, p.bounding_box()) for n, p, _ in robot.build(pose["lift"], poses, covers=True)
+            if not n.startswith(("screw_cap_", "top_cover_"))]     # W31b: the deck-top cover / caps come off by hand before any base screw
 
 
 def base_tool_access(parts=None):
@@ -475,6 +476,10 @@ BASE_GUIDE_CHANGES = [
     "and fit the rim …\"; `deck_plate` already matches the step-3 `deck*` patterns (it moves with the deck in the animation; colour it as metal).",
     "Findings to drop from web_steps.json: belly × pod plates (fixed: the pods stand on the belly), liner × belly (0.5 mm clear now), and the battery "
     "note (service path through belly_4).",
+    "W31b (owner: hide the deck-top screws): last sub-step of step 4, after the lidar and the clips: push a printed cap onto each exposed "
+    "deck-top screw head by hand, straight down, no tool (`screw_cap_pod_deck_*` 11, `screw_cap_hanger_*` 6, `screw_cap_caster_deck_*` 16, "
+    "`screw_cap_cradle_*` 4; base.cap_sites()); caption \"Press a cap onto each screw head on the deck\". Service: pull them off first. "
+    "(`PIP_DECK_COVER=shell` instead: 4 `top_cover_q*` segments snapped inside the rim at the same point; not the default.)",
     "W25d caption text: step 2b \"Slide a liner into each wheel well\" (no screw); \"Fit the four skirt quarters around the sides\" → \"… their bottom pegs "
     "drop into the belly\"; \"Lay the four ribbed deck quarters on top and fit the rim around them\" → \"… the rim's 16 screws also hold the skirt\".",
 ]
