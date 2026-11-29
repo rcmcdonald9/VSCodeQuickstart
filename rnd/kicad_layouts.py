@@ -156,7 +156,7 @@ def power():
         ("*", [(100.6, 31.6, 227.4, 63.4), (100.6, 64.4, 161.4, 116.0), (0.6, 7.6, 61.0, 32.4)], 1.5, True, "B"),
     ]
     return dict(
-        name="power", file="safety_power", outline=P_OUT, layers=4, cu_oz=2.0, fixed=fixed, blocked=blocked, blocked_b=blocked_b,
+        name="power", file="safety_power", outline=P_OUT, layers=4, cu_oz=2.0, fixed=fixed, blocked=blocked, blocked_b=blocked_b, bottom_side=True,
         passes=passes, rest_regions=[(0.6, 7.6, 61.0, 32.4), (100.6, 31.6, 227.4, 63.4), (100.6, 64.4, 161.4, 116.0)], rest_gap=0.8,
         no_swap=set(pocket + channel + caster + k2drv + q4blk + supply),
         zones=zones, planes={"PGND": "In1.Cu", "VBUS": "In2.Cu", "VBUS_B": "In2.Cu"},

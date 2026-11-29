@@ -325,7 +325,7 @@ def place(model, comps, pads):
                                 and all(b[2] + gap <= o[0] or b[0] >= o[2] + gap or b[3] + gap <= o[1] or b[1] >= o[3] + gap for o in occ
                                         if use_blocked or not any(o is q for q in blocked_abs))
                                 and (not tht or all(b[2] + gap <= o[0] or b[0] >= o[2] + gap or b[3] + gap <= o[1] or b[1] >= o[3] + gap
-                                                    for o in occ_bs))):
+                                                    for o in (occ_bs if LAY.get("bottom_side") else occ_b)))):
                             occ.append(b)
                             if bottom:
                                 occ_bs.append(b)
