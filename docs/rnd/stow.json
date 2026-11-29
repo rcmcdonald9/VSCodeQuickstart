@@ -793,11 +793,29 @@
  },
  "pinch_near": [
   {
+   "src": "all",
+   "joint": "roll",
+   "moving": "roll_cover_yaw",
+   "static": "roll_ferrule_m",
+   "min": 6.0448210956286985,
+   "at": 15.0,
+   "stow": 6.618141049079151
+  },
+  {
+   "src": "people-near",
+   "joint": "roll",
+   "moving": "roll_cover_yaw",
+   "static": "roll_ferrule_m",
+   "min": 6.0448210956286985,
+   "at": 15.0,
+   "stow": 6.618141049079151
+  },
+  {
    "src": "people-near",
    "joint": "roll",
    "moving": "roll_cover_yaw",
    "static": "roll_roll_link",
-   "min": 7.781582293463426,
+   "min": 7.823317673885841,
    "at": 15.0,
    "stow": 6.618141049079151
   }

@@ -57,13 +57,13 @@ two-joint combinations (each joint is swept with the others at the reference pos
 
 **Tiers.** Tier 1 (counted, R17): the moving body against its parent link (the joint's own nips: elbow fold, shoulder–torso, wrist–forearm, head–neck), and for the lift the carriage body against the mast, base, head and bellows. Tier 2 (listed): everything else, e.g. a hand reaching the base at an extreme yaw or a hanging arm on the base rim at the lowest lift; those are clamping zones handled by the planner's keep-outs and force limiting (D23 (5)), not by cover geometry.
 
-**Result: 5 joint-nip gap fails, 0 exposed belt / pulley / motor parts. R17 needs 0 and 0.** Also listed: 37 reach-clamping zones (tier 2) and 8 exposed shafts (warnings).
+**Result: 4 joint-nip gap fails, 0 exposed belt / pulley / motor parts. R17 needs 0 and 0.** Also listed: 37 reach-clamping zones (tier 2) and 8 exposed shafts (warnings).
 
-**People near (D25 soft limits: roll 5…100°): 3 joint-nip gap fails, 0 exposed parts** (4 → 2 on roll; 33 reach-clamping zones; exposure is reported over the full range).
+**People near (D25 soft limits: roll 5…100°): 2 joint-nip gap fails, 0 exposed parts** (4 → 2 on roll; 33 reach-clamping zones; exposure is reported over the full range).
 
-**Soft-guarded (PIP_WEDGE_GUARD=skirt, item 7; not rigid passes): 2 of the 5 joint-nip fails (2 of 3 with people near) are closed to the probe only by the TPU skirt; 3 open with no guard (1 with people near). Second barrier: the roll joint's collision trip (threshold + rel·|τ|, sw/collision.py) must stay ≤ 4.1 N·m with people near (140 N at r 29 mm, the skirt's closest root to the axis).
+**Soft-guarded (PIP_WEDGE_GUARD=skirt, item 7; not rigid passes): 2 of the 4 joint-nip fails (2 of 2 with people near) are closed to the probe only by the TPU skirt; 2 open with no guard (0 with people near). Second barrier: the roll joint's collision trip (threshold + rel·|τ|, sw/collision.py) must stay ≤ 4.1 N·m with people near (140 N at r 29 mm, the skirt's closest root to the axis).
 
-Swept: pitch, elbow, wrist, pan, tilt, roll, yaw, lift. Reference pose {"l": {"pitch": -30.0, "elbow": -60.0, "wrist": -20.0}, "r": {"pitch": -30.0, "elbow": -60.0, "wrist": -20.0}, "head": {"pan": 0.0, "tilt": 0.0}} at lift 0.75 m. Run time 35.5 min.
+Swept: pitch, elbow, wrist, pan, tilt, roll, yaw, lift. Reference pose {"l": {"pitch": -30.0, "elbow": -60.0, "wrist": -20.0}, "r": {"pitch": -30.0, "elbow": -60.0, "wrist": -20.0}, "head": {"pan": 0.0, "tilt": 0.0}} at lift 0.75 m. Run time 48.3 min.
 
 ## Exposed drive parts (accessible to the Ø12 probe at some step)
 
@@ -92,7 +92,7 @@ Soft parts with no declared spans (kept as drawn, not judged): roll_cover_yaw_tp
 
 | Guard | Joint (range) | Wall / slot (mm) | Root points: live / trimmed / crushed | Stack margin (mm) | Largest tip opening (mm) | Deepest fin intrusion (mm, fin length) | Fin force per 10 mm (N, ESTIMATE) | Trip budget (N·m at r mm) | Mass (g) | |
 |---|---|---|---|---|---|---|---|---|---|---|
-| cover_yaw_tpu_skirt | roll (-15…100°) | 1.6 / 4.4 | 2184 / 192 / 0 | 0.2 | 67.6 | 8.1 (10.3) | 2.0 | 4.1 at 29 | 31 | ✅ judged |
+| cover_yaw_tpu_skirt | roll (-15…100°) | 1.6 / 4.4 | 2184 / 192 / 0 | 0.2 | 68.3 | 8.1 (10.3) | 2.0 | 4.1 at 29 | 31 | ✅ judged |
 
 Soft-guarded rows (fail with the guard taken out, unreachable by the probe with it in):
 
@@ -109,17 +109,17 @@ Min/max over the sweep for the worst 20 mm cell of the moving part against the n
 | roll | roll_yaw_band | roll_ferrule_m | l/r | 3.3 | 28.5 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
 | roll | roll_cover_yaw | roll_roll_link | l/r | 4.9 | 21.8 | -15 | ❌ | 7.8 … 14.2 ❌ |
 | roll | roll_cover_yaw | roll_ferrule_m | l/r | 6.0 | 8.2 | 15 | ❌ | 6.0 … 8.2 ❌ |
-| yaw | arm_upper_bone | roll_yaw_stop_pin | l/r | 7.8 | 8.9 | -5 | ❌ | same |
 | elbow | arm_e_shaft40 | arm_enc_magnet_holder | l/r | 0.0 | 0.2 | -30 | ✅ | same |
 | elbow | arm_forearm | arm_e_seat_cap_p | l/r | 2.0 | 2.1 | -75 | ✅ | same |
-| elbow | arm_forearm | arm_upper_bone | l/r | 2.0 | 2.1 | -135 | ✅ | same |
-| elbow | arm_cf_fore | arm_e_seat_cap_p | l/r | 14.7 | 15.1 | -30 | ⚠️ shear | same |
-| elbow | arm_cf_fore | arm_upper_bone | r | 14.8 | 14.9 | -90 | ⚠️ shear | same |
-| elbow | arm_cover_forearm_r | arm_e_seat_cap_p | l/r | 16.0 | 16.2 | -30 | ⚠️ shear | same |
-| elbow | arm_cover_forearm_f | arm_e_seat_cap_p | l/r | 17.0 | 17.3 | -15 | ⚠️ shear | same |
-| elbow | arm_cover_forearm_f | arm_upper_bone | l/r | 17.0 | 17.3 | -150 | ⚠️ shear | same |
-| elbow | arm_cover_elbow_cap | arm_upper_bone | r | 20.6 | 21.0 | -120 | ⚠️ shear | same |
-| elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | r | 20.7 | 20.9 | 0 | ⚠️ shear | same |
+| elbow | arm_forearm | arm_upper_bone | l/r | 2.0 | 2.1 | -45 | ✅ | same |
+| elbow | arm_cf_fore | arm_e_seat_cap_p | l/r | 14.7 | 15.0 | -30 | ⚠️ shear | same |
+| elbow | arm_cf_fore | arm_upper_bone | l/r | 14.8 | 14.9 | -90 | ⚠️ shear | same |
+| elbow | arm_cover_forearm_r | arm_upper_bone | l/r | 15.9 | 16.1 | -120 | ⚠️ shear | same |
+| elbow | arm_cover_forearm_r | arm_e_seat_cap_p | l/r | 16.4 | 16.6 | 0 | ⚠️ shear | same |
+| elbow | arm_cover_forearm_f | arm_upper_bone | l/r | 16.9 | 17.1 | -75 | ⚠️ shear | same |
+| elbow | arm_cover_forearm_f | arm_e_seat_cap_p | l | 17.0 | 17.3 | -15 | ⚠️ shear | same |
+| elbow | arm_cover_elbow_cap | arm_upper_bone | r | 20.6 | 20.8 | 0 | ⚠️ shear | same |
+| elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | r | 20.7 | 20.8 | -105 | ⚠️ shear | same |
 | lift | spine_pod | belt_duct | - | 3.0 | 3.0 | 0.9 | ✅ | same |
 | lift | collar_top | belt_duct | - | 3.0 | 3.0 | 1.05 | ✅ | same |
 | lift | carriage | ratchet | - | 4.0 | 4.2 | 0.35 | ✅ | same |
@@ -164,7 +164,8 @@ Min/max over the sweep for the worst 20 mm cell of the moving part against the n
 | wrist | arm_hand_palm | arm_cover_wrist_f | l/r | 4.3 | 4.7 | -60 | ✅ | same |
 | wrist | arm_hand_wr_sleeve | arm_cover_wrist_r | l/r | 17.9 | 17.9 | 40 | ⚠️ shear | same |
 | wrist | arm_hand_wr_sleeve | arm_cover_wrist_f | l/r | 17.9 | 17.9 | -40 | ⚠️ shear | same |
-| yaw | arm_upper_bone | roll_yaw_plate_bot | l/r | 2.2 | 2.3 | -65 | ✅ | same |
+| yaw | arm_upper_bone | roll_yaw_stop_pin | l/r | 1.8 | 2.3 | -95 | ✅ | same |
+| yaw | arm_upper_bone | roll_yaw_plate_bot | l/r | 2.2 | 2.3 | 115 | ✅ | same |
 | yaw | arm_cf_neck | roll_yaw_plate_bot | l/r | 16.1 | 16.6 | 145 | ⚠️ shear | same |
 
 ## Tier 2: clamping at reach (listed; planner keep-outs + force limit, D23 (5))
@@ -175,10 +176,10 @@ Min/max over the sweep for the worst 20 mm cell of the moving part against the n
 | lift | arm_cover_elbow_bay | rim | l/r | 0.1 | > 40 | 0.35 | ❌ | same |
 | lift | arm_cover_elbow_bay | skirt0 | l | 0.1 | > 40 | 0.35 | ❌ | same |
 | lift | arm_cover_elbow_bay | deck0 | l | 0.2 | > 40 | 0.35 | ❌ | same |
-| lift | arm_upper_bone | rim | l/r | 0.3 | > 40 | 0.35 | ❌ | same |
 | lift | arm_cover_elbow_bay | skirt3 | r | 0.3 | > 40 | 0.35 | ❌ | same |
-| lift | arm_upper_bone | skirt3 | r | 6.3 | > 40 | 0.35 | ❌ | same |
-| lift | arm_upper_bone | skirt0 | l | 6.4 | > 40 | 0.35 | ❌ | same |
+| lift | arm_upper_bone | rim | l/r | 0.4 | > 40 | 0.35 | ❌ | same |
+| lift | arm_upper_bone | skirt3 | r | 7.1 | > 40 | 0.35 | ❌ | same |
+| lift | arm_upper_bone | skirt0 | l | 7.2 | > 40 | 0.35 | ❌ | same |
 | lift | arm_enc_bracket | skirt3 | r | 15.1 | > 40 | 0.35 | ❌ | same |
 | lift | arm_enc_bracket | skirt0 | l | 15.9 | > 40 | 0.35 | ❌ | same |
 | pitch | arm_hand_grip_servo_sleeve | rim | l/r | 0.2 | > 40 | 40 | ❌ | same |
@@ -199,7 +200,7 @@ Min/max over the sweep for the worst 20 mm cell of the moving part against the n
 | pitch | arm_hand_wr_brg_L | rim | l | 21.9 | > 40 | 40 | ❌ | same |
 | roll | roll_yaw_plate_bot | torso_shell | l/r | 8.7 | > 40 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
 | roll | roll_yaw_band | torso_shell | l/r | 10.8 | > 40 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
-| roll | arm_upper_bone | torso_shell | l/r | 13.6 | > 40 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
+| roll | arm_upper_bone | torso_shell | l/r | 13.0 | > 40 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
 | roll | roll_yaw_block | torso_shell | l/r | 13.7 | 36.9 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
 | roll | roll_cover_yaw | torso_shell | l/r | 21.5 | > 40 | -15 | ❌ | 24.2 … > 40 ❌ |
 | yaw | arm_hand_grip_servo_sleeve | deck2 | r | 0.2 | > 40 | -155 | ❌ | same |
