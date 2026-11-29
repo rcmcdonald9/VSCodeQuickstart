@@ -913,7 +913,8 @@ def masses(density=1.27):
             "skirt quarters": skirt, "mast coupling + lever": coup,
             "bearings 8×61808 (ESTIMATE)": 0.16, "cans for 4 wheel cartridges (printed)": 4 * cm.can().volume / 1e6 * density * 0.7,
             "W24b base fasteners + inserts (base_fasteners.md)": fx, "cam, connector (ESTIMATE)": 0.05,
-            "chassis plate A11 (3 mm 6061, W30a)": chassis_mass()}
+            "chassis plate A11 (3 mm 6061, W30a; W31b: + the w0 arm unless PIP_DECK_PLATE=w30a)": chassis_mass(),
+            f"deck-top cover ({DECK_COVER}, W31b)": sum(p.volume for _, p, _ in deck_top_cover_parts()) / 1e6 * density}
 
 
 # ---------------------------------------------------------------------------------------------------------------------
