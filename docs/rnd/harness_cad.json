@@ -14,8 +14,8 @@
   "features": 20,
   "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 313,
-  "corners_under_10xOD_everywhere": 69
+  "corners": 318,
+  "corners_under_10xOD_everywhere": 72
  },
  "routes": {
   "B-RING": {
@@ -148,13 +148,13 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 120.5,
+   "length_mm": 116.1,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
    "bend_fan": 7.800000000000001,
    "corners_min": [
-    11.7,
+    11.4,
     7.800000000000001
    ],
    "bend_fail": [],
@@ -406,7 +406,7 @@
     "26tp": 1,
     "26c": 12
    },
-   "length_mm": 1328.6,
+   "length_mm": 1357.8,
    "r_env": 1.45,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
@@ -432,22 +432,20 @@
     "26c": 1,
     "usb3f": 1
    },
-   "length_mm": 1303.5,
+   "length_mm": 1322.1,
    "r_env": 1.4,
    "bend_static": 5.4,
    "bend_flex": 18.0,
    "bend_fan": 5.4,
    "corners_min": [
-    27.0,
+    23.4,
     18.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [
-    "loop:?|lift|lift~0.5",
-    "loop:?|lift~0.5|world",
-    "loop:lift|lift|lift",
-    "loop:lift|lift~0.5|lift~0.5"
+    "loop:lift|lift|lift~0.5",
+    "loop:lift|lift~0.5|world"
    ],
    "note": "head lead across the lift: rolling loop R 23.3 on the duct's \u2212y face, fixed end at z 1160"
   },
@@ -457,7 +455,7 @@
     "22e": 4,
     "26c": 2
    },
-   "length_mm": 164.3,
+   "length_mm": 203.0,
    "r_env": 1.36,
    "bend_static": 3.0,
    "bend_flex": 10.0,
@@ -476,7 +474,7 @@
    "wires": {
     "26c": 3
    },
-   "length_mm": 154.4,
+   "length_mm": 167.1,
    "r_env": 0.9,
    "bend_static": 2.7,
    "bend_flex": 9.0,
@@ -495,7 +493,7 @@
    "wires": {
     "22e": 2
    },
-   "length_mm": 179.7,
+   "length_mm": 198.6,
    "r_env": 0.81,
    "bend_static": 3.0,
    "bend_flex": 10.0,
@@ -514,7 +512,7 @@
    "wires": {
     "usb2": 1
    },
-   "length_mm": 179.0,
+   "length_mm": 187.8,
    "r_env": 1.26,
    "bend_static": 11.0,
    "bend_flex": 22.0,
@@ -526,20 +524,20 @@
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "USB mic array: not in the CAD; drawn under the torso top at the front"
+   "note": "USB mic array: not in the CAD; drawn under the torso top at the front; W33b: down inside the AI bay's ring and under its rear wall"
   },
   "T-PWL": {
    "group": "pigtail",
    "wires": {
     "18s": 2
    },
-   "length_mm": 173.0,
+   "length_mm": 223.6,
    "r_env": 1.63,
    "bend_static": 6.0,
    "bend_flex": 20.0,
    "bend_fan": 6.0,
    "corners_min": [
-    6.8,
+    10.0,
     6.0
    ],
    "bend_fail": [],
@@ -556,7 +554,7 @@
     "26c": 1,
     "usb3f": 1
    },
-   "length_mm": 367.1,
+   "length_mm": 426.1,
    "r_env": 1.4,
    "bend_static": 5.4,
    "bend_flex": 18.0,
@@ -581,32 +579,32 @@
    "wires": {
     "usb3f": 1
    },
-   "length_mm": 97.4,
+   "length_mm": 160.0,
    "r_env": 1.15,
    "bend_static": 2.0,
    "bend_flex": 4.0,
    "bend_fan": 1.0,
    "corners_min": [
-    10.0,
+    7.9,
     2.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "Gemini 2 USB 3.0 on the flat FPC (USB-C at the camera)"
+   "note": "Gemini 2 USB 3.0 on the flat FPC (USB-C at the camera's back)"
   },
   "H-TLT": {
    "group": "pigtail",
    "wires": {
     "sts3": 1
    },
-   "length_mm": 37.0,
+   "length_mm": 80.6,
    "r_env": 0.69,
    "bend_static": 6.0,
    "bend_flex": 12.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    10.0,
+    8.5,
     6.0
    ],
    "bend_fail": [],
@@ -619,13 +617,13 @@
    "wires": {
     "sts3": 1
    },
-   "length_mm": 52.8,
+   "length_mm": 72.8,
    "r_env": 0.69,
    "bend_static": 6.0,
    "bend_flex": 12.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    10.0,
+    8.5,
     6.0
    ],
    "bend_fail": [],
@@ -640,13 +638,13 @@
     "26tp": 2,
     "usb2": 1
    },
-   "length_mm": 280.9,
+   "length_mm": 272.9,
    "r_env": 1.6,
    "bend_static": 11.0,
    "bend_flex": 22.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    12.1,
+    14.0,
     11.0
    ],
    "bend_fail": [],
@@ -800,13 +798,13 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 59.8,
+   "length_mm": 49.0,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
    "bend_fan": 7.800000000000001,
    "corners_min": [
-    10.0,
+    11.7,
     7.800000000000001
    ],
    "bend_fail": [],
@@ -820,7 +818,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 124.6,
+   "length_mm": 141.6,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
@@ -1093,13 +1091,13 @@
     "26tp": 2,
     "usb2": 1
    },
-   "length_mm": 280.9,
+   "length_mm": 272.9,
    "r_env": 1.6,
    "bend_static": 11.0,
    "bend_flex": 22.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    12.1,
+    14.0,
     11.0
    ],
    "bend_fail": [],
@@ -1253,13 +1251,13 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 59.8,
+   "length_mm": 49.0,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
    "bend_fan": 7.800000000000001,
    "corners_min": [
-    10.0,
+    11.7,
     7.800000000000001
    ],
    "bend_fail": [],
@@ -1273,7 +1271,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 124.6,
+   "length_mm": 141.6,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
@@ -2082,20 +2080,20 @@
  ],
  "loops": {
   "U-UMB": {
-   "L_min": 1328.6291934332203,
-   "L_max": 1328.6291934332205,
+   "L_min": 1357.826872591662,
+   "L_max": 1357.8268725916623,
    "bend_ratio_min": 1.0210526315789472,
    "at": null
   },
   "H-LIFT": {
-   "L_min": 1298.3028348879207,
-   "L_max": 1303.5273144056846,
-   "bend_ratio_min": 1.3166666666666667,
+   "L_min": 1322.095824947935,
+   "L_max": 1322.0958249479354,
+   "bend_ratio_min": 1.2999999999999998,
    "at": null
   },
   "H-NECK": {
-   "L_min": 352.8005634157201,
-   "L_max": 416.23053859074173,
+   "L_min": 411.85375081934455,
+   "L_max": 475.28372599436614,
    "bend_ratio_min": 1.0333333333333334,
    "at": "pan -90.00"
   }

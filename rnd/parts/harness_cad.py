@@ -596,7 +596,7 @@ def torso_routes():
            ("world", (DUCT_X, UMB["y_feed"], UMB["fold"] + 6)), ("world", (DUCT_X, UMB["y_fixed"], UMB["fold"] + 6)),
            ("lift~0.5", (DUCT_X, UMB["y_fixed"], zU - rU)), ("lift~0.5", (DUCT_X, UMB["y_move"], zU - rU)),
            ("lift", (DUCT_X, UMB["y_move"], zp)), ("lift", (DUCT_X, UMB["y_move"], zp + 24)), ("lift", (-112.0, 52.0, zp + 28)),
-           ("lift", (-98.0, 50.0, zp + 28)), ("lift", (-56.0, 47.0, zp + 28)), ("lift", (-26.0, 47.0, 757.0)), ("lift", (-4.0, 34.0, 757.0)),
+           ("lift", (-98.0, 50.0, zp + 28)), ("lift", (-56.0, 47.0, zp + 28)), ("lift", (-8.0, 47.0, 757.0)), ("lift", (-4.0, 36.0, 757.0)),
            ("lift", _hub("UMB", 757.0)), ("lift", _hub("UMB"))]                # W33b: up past the bracket's window, over the pitch drop
     R.append(_mk("U-UMB", {"16e": 4, "18e": 4, "26tp": 1, "26c": 12}, umb, ribbon=True, group="lift umbilical",
                  cross={8: "loop:lift", 10: "loop:lift"}, flex=range(8, 11), full=(8, 10), skip=(8.0, 2.0),
@@ -608,7 +608,7 @@ def torso_routes():
     zH = _u_bottom(HEADL["top"], HEADL["Lr"])
     ycH = (HEADL["y_fixed"] + HEADL["y_move"]) / 2
     rH = (HEADL["y_fixed"] - HEADL["y_move"]) / 2
-    head = [("lift", _hub("HLIFT")), ("lift", _hub("HLIFT", 757.0)), ("lift", (-4.0, -34.0, 757.0)), ("lift", (-26.0, -47.0, 757.0)),
+    head = [("lift", _hub("HLIFT")), ("lift", _hub("HLIFT", 757.0)), ("lift", (-4.0, -36.0, 757.0)), ("lift", (-8.0, -47.0, 757.0)),
             ("lift", (-56.0, -47.0, zp + 28)), ("lift", (-98.0, -50.0, zp + 28)), ("lift", (-112.0, -54.0, zp + 26)),
             ("lift", (DUCT_X, HEADL["y_move"], zp + 24)), ("lift", (DUCT_X, HEADL["y_move"], zp)),
             ("lift~0.5", (DUCT_X, HEADL["y_move"], zH - rH)), ("lift~0.5", (DUCT_X, HEADL["y_fixed"], zH - rH)),
@@ -755,7 +755,7 @@ def arm_routes(s):
                                        "wp_cassette_face": "wrist-pitch cassette face: ribbon window (hand.wp_cassette_face)"}))
     # motor and sensor pigtails
     R.append(_mk(f"{S}-PIT", {"16s": 2, "26tp": 1}, [(f("sh"), p) for p in [(-70.0, -144.0, 0.0), _hub_sh("PIT", 750.0), _hub_sh("PIT")]],
-                 group="pigtail", skip=(2.0, 0.0)))                              # W33b: off the can's inboard face straight down onto the board
+                 group="pigtail", skip=(2.0, 2.0)))                              # W33b: off the can's inboard face straight down onto the board
     R.append(_mk(f"{S}-PEN", {"sh4": 1, "26c": 1}, [(f("sh"), p) for p in [(-8.0, -82.0, 14.0), (-8.0, -96.0, 22.0), (-10.0, -120.0, 30.0),
                  (-16.0, -150.0, 14.0), _hub_sh("PEN", 746.0), _hub_sh("PEN")]], group="pigtail", skip=(1.0, 0.0), via=ARM_VIA,
                  note="pitch encoder (AS5048A, SPI) → torso node: it is on the torso side of the detach plug"))
