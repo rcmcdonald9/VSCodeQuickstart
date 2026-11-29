@@ -62,6 +62,8 @@ class Gripper:
     stroke_mm: float = 100.0          # parallel: max opening
     flat_tilt: float = 0.0            # pivot: wrist pitch (deg) for flat objects, so the jaw arc is ≈ tangent to the table
     v_groove: bool = False            # parallel (a), (a′): handles (power grasps) sit in the V-groove
+    fixed_clear_mm: float = 10.0      # (a′): the fixed finger stands this far off the object on the way down (> the
+                                      # ± 8 mm pose noise), then the moving finger sweeps the object onto it
     clear_x: float = 21.0             # pivot: innermost x of anything under the fixed face a top-down approach must miss
                                       # (current: the D21 hook foot reaches 9 mm past the face, to x = 12)
     notes: str = ""
@@ -246,7 +248,7 @@ class Gripper:
         if self.kind == "parallel":
             return min(self.stroke_mm, need) / 2 * MM
         if self.kind == "parallel1":
-            return min(self.stroke_mm, need + 3) * MM
+            return min(self.stroke_mm, need + self.fixed_clear_mm) * MM
         # pivot: smallest opening angle whose fingertip gap ≥ need (table from trials.calibrate)
         cand = [d for d, g in self._gap if g >= need]
         d = max(cand) if cand else min(d for d, _ in self._gap)
@@ -257,8 +259,8 @@ class Gripper:
         so the fixed side clears it on the way down and the moving jaw sweeps it onto the fixed face; parallel = 0."""
         if self.kind == "parallel":
             return 0.0
-        if self.kind == "parallel1":                   # fixed finger on −x: its face 3 mm off the object
-            return 2.5 * MM + width_m / 2
+        if self.kind == "parallel1":                   # fixed finger on −x, its face fixed_clear_mm off the object
+            return (self.fixed_clear_mm - 0.5) * MM + width_m / 2
         return (min(self.fixed_face_x, self.clear_x) - 3) * MM - width_m / 2
 
 

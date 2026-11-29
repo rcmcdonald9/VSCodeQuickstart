@@ -738,7 +738,46 @@ FABLE2_NOTES = [
 ]
 
 # Mechanistic reading of the trials (written after looking at the runs and their renders; see §4)
-SIM_NOTES = []
+
+
+
+def sim_notes(rate):
+    """Mechanistic reading of the trials (written after watching the renders and the contact logs). The numbers are
+    filled in from the run; the mechanisms are what the renders showed."""
+    P = lambda g, o: _pct(rate(g, o))
+    return [
+        f"**Current gripper.** It passes only where its geometry happens to suit the object: the remote ({P('current', 'remote')}); "
+        f"the drawer ({P('current', 'drawer')}), because the hook foot ends up behind the bar; and the vacuum "
+        f"({P('current', 'vacuum')}), because the Ø32–36 tubes wedge in the throat. The bottle neck ({P('current', 'bottle_neck')}) "
+        "fails when the sideways sweep the hook foot forces topples the bottle. The Ø82 mug's "
+        f"{P('current', 'mug_body')} are accidental: the fixed finger drops inside the mug and hooks the rim. Everything "
+        "thin is 0 %, as §3 predicts.",
+        f"**(c), the pivot fix**, gets the flat pinch: towel {P('pivot_fixed', 'towel_edge')}, sock {P('pivot_fixed', 'sock')}, "
+        f"arched fork {P('pivot_fixed', 'fork_arched')}. Under pose noise it is mediocre on everything round or upright: "
+        f"bottle {P('pivot_fixed', 'bottle_neck')}, glass {P('pivot_fixed', 'glass_rack')}, plate rim {P('pivot_fixed', 'plate_rack')}, "
+        f"shoe {P('pivot_fixed', 'shoe_heel')}, mug body {P('pivot_fixed', 'mug_body')}. It drops the vacuum "
+        f"({P('pivot_fixed', 'vacuum')}). The cause is the 71 mm arc: the moving face arrives at an angle, and at Ø30–85 the faces "
+        "form an outward wedge that pushes the object out. It also fails the flat 3 mm bar, whose edge is squeezed out from "
+        "between inclined faces.",
+        f"**(a), the parallel rack**, holds every rigid object at 100 % under the same noise, including the Ø82 mug "
+        f"({P('parallel_rack', 'mug_body')}), the wet glass ({P('parallel_rack', 'glass_rack')}) and both forks. Cloth: towel "
+        f"{P('parallel_rack', 'towel_edge')}, sock {P('parallel_rack', 'sock')}. Its weak points are the pulls. Drawer by "
+        f"friction: {P('parallel_rack', 'drawer')}, because 30 N × 0.6 × 2 ≈ 36 N is barely over the 30 N of drawer "
+        f"friction, and pulls need the 3 mm lip. Vacuum: {P('parallel_rack', 'vacuum')} by the strict criterion. The wand "
+        "stays in the hand (≈ 4 mm slip), but the 25 N push turns it 5–9° in the grip, over the 5° limit. A handle collar "
+        f"does not help ({P('parallel_rack', 'vacuum_collar')}): the motion is a rotation about the closing axis, not a slide.",
+        f"**(a′), one fixed and one rack finger**, is a touch-then-close grasp. The fixed finger stands 10 mm off on the way "
+        f"down, then the moving finger sweeps the object onto it. Results: bottle {P('parallel_fixed1', 'bottle_neck')}, "
+        f"remote {P('parallel_fixed1', 'remote')}, plate {P('parallel_fixed1', 'plate_rack')}, vacuum {P('parallel_fixed1', 'vacuum')}, "
+        f"drawer {P('parallel_fixed1', 'drawer')}. A rigid fixed finger carries pulls and pushes better than a rack-held "
+        "one, but the sweep moves the object, and light or tall objects can tip.",
+        f"**(b), UMI-style fin-ray**, matches (a) on medium and large objects. It loses the 3 mm plate rim "
+        f"({P('parallel_finray', 'plate_rack')}) and the flat bar ({P('parallel_finray', 'fork_flat')}), because its 3.5 mm soft tips "
+        f"fold back. It drops the vacuum ({P('parallel_finray', 'vacuum')}): the segments twist under the push, as Fable warned.",
+        "**Wrist moments on the vacuum push** are 3–4.5 N·m on the wrist pitch for every gripper in this posture (hand axis "
+        "across the wand). That is above the DM-J4310's 3 N·m rated and under its 7 N·m peak. It is a posture problem, not "
+        "a gripper one: push with the forearm along the wand.",
+    ]
 
 
 def _st(rate):
@@ -1026,19 +1065,23 @@ def report(res):
           "is across the wand in this posture. y = wrist pitch (DM-J4310: 3 N·m rated, 7 peak), z = wrist roll "
           "(STS3215: 0.98 rated), x = a tilting moment on the wrist-pitch bearing.")
         w("")
-        w("| Gripper | Held (no collar) | Held (handle collar) | Max wrist pitch (N·m) | Max wrist roll (N·m) | Max bearing tilt (N·m) |")
-        w("|---|---|---|---|---|---|")
+        w("| Gripper | Held (< 10 mm, < 5°) | Median slip (mm) / rotation (°) in the hand | Held with a handle collar | Max wrist pitch (N·m) | Max wrist roll (N·m) | Max bearing tilt (N·m) |")
+        w("|---|---|---|---|---|---|---|")
         for g in GRIPPERS:
             v, vc = S.get(g, {}).get("vacuum"), S.get(g, {}).get("vacuum_collar")
             if v:
-                w(f"| {GRIPPERS[g].label} | {_pct(v['rate'])} | {_pct(vc['rate']) if vc else '–'} | {v.get('m_pitch', '–')} | "
+                sl = float(np.median([r["slip"] for r in v["detail"]])) * 1000
+                ro = float(np.median([r["rot"] for r in v["detail"]]))
+                slt = f"{sl:.0f} / {ro:.0f}" if sl < 100 else f"dropped ({sl / 1000:.1f} m)"
+                w(f"| {GRIPPERS[g].label} | {_pct(v['rate'])} | {slt} | {_pct(vc['rate']) if vc else '–'} | {v.get('m_pitch', '–')} | "
                   f"{v.get('m_roll', '–')} | {v.get('m_tilt', '–')} |")
         w("")
         w("![frames](img/hand_sim_frames.png)")
         w("")
-        if SIM_NOTES:
+        notes = sim_notes(rate)
+        if notes:
             w("What the trials add to the analysis:")
-            for t in SIM_NOTES:
+            for t in notes:
                 w(f"- {t}")
             w("")
     w("**Limits of this simulation (read these before trusting a number):**")
