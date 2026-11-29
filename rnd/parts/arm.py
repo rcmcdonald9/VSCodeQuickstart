@@ -102,7 +102,7 @@ def housing_shell():
     return _housing_solid(0.0) - _housing_solid(WALL)
 
 
-STIFF_T = 5.0                # loop 40 (A8): inner layer on the +Y face and the top (1.2 + 2.8 = 4 mm); R2b last mile (2026-11-27): 5.5 mm
+STIFF_T = 5.3                # W32a: 5.0 → 5.3 (R2b 6.04 → ≤ 6 once the arm covers carry mass; +6.3 cm³, +8 g). loop 40 (A8): inner layer on the +Y face and the top (1.2 + 2.8 = 4 mm); R2b last mile (2026-11-27): 5.5 mm
 # W24a: 4.3 → 5.0 (6.2 mm walls). The cassette notches (CAS_NOTCH) take the side liner's bottom 14 mm in front of the +Y
 # lugs and the split moved up 1.5 mm: P2 FEA hand term 1.90 → 2.23 mm (total 5.7 → 6.0, on the ≤ 6 limit). With the +Y
 # face and the top 0.7 mm thicker it is 1.85 mm (total ≈ 5.65). Tried: the +Y slab alone at 5.4 (2.01 mm); a thicker
