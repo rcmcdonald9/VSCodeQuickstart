@@ -109,14 +109,14 @@ Owner request (RND_PLAN §4 item 10b): each module gets its leads, connectors an
 - **after sub-step 2 — pre-wire R-WRR-T** (Right wrist-roll servo (STS3215, TTL id 1)): 1 × STS3215 servo lead, 3-core 24 AWG flat, cut 95 mm; **STS** parked at: palm. *Test:* servo ping. *Plugged:* step 11, at once (the palm closes).
 - **after sub-step 2 — trunk L-RBH** (L hand ribbon (bridge → wrist clock springs → gripper)), 1845 mm: with the hand (step 11). Ends: CSI bridge + elbow node's 12 V/TTL and I²C → wrist-roll servo, gripper servo, Qwiic chain (ToF, 2 tactile), camera FFC.
 - **after sub-step 2 — trunk R-RBH** (R hand ribbon (bridge → wrist clock springs → gripper)), 1846 mm: with the hand (step 11). Ends: CSI bridge + elbow node's 12 V/TTL and I²C → wrist-roll servo, gripper servo, Qwiic chain (ToF, 2 tactile), camera FFC.
-- **after sub-step 3 — pre-wire L-GRP-T** (Left gripper servo (STS3215, TTL id 2)): 1 × STS3215 servo lead, 3-core 24 AWG flat, cut 84 mm; **STS** parked at: gripper base. *Test:* servo ping. *Plugged:* step 11, at once (the gripper closes).
-- **after sub-step 3 — pre-wire L-TOF-S** (Left palm ToF (VL53L4CD)): 1 × JST-SH 4-core, cut 120 mm; **SH4** parked at: gripper base. *Test:* I²C scan 0x29. *Plugged:* step 11, at once.
-- **after sub-step 3 — pre-wire L-TAC-S** (Left fingertip tactile pads (2 × MLX90393)): 1 × JST-SH 4-core, cut 132 mm; **SH4** parked at: finger channels. *Test:* I²C scan 0x0C / 0x0D. *Plugged:* step 11, at once.
-- **after sub-step 3 — pre-wire L-CAM-S** (Left wrist camera (OV9281 MIPI-CSI)): 1 × CSI-2 FFC 15-way 1.0 mm pitch, 0.3 × 16 mm, cut 127 mm; **FFC** parked at: camera socket. *Test:* bridge enumerates as UVC; 60 fps stream. *Plugged:* step 11, at once.
-- **after sub-step 3 — pre-wire R-GRP-T** (Right gripper servo (STS3215, TTL id 2)): 1 × STS3215 servo lead, 3-core 24 AWG flat, cut 84 mm; **STS** parked at: gripper base. *Test:* servo ping. *Plugged:* step 11, at once (the gripper closes).
-- **after sub-step 3 — pre-wire R-TOF-S** (Right palm ToF (VL53L4CD)): 1 × JST-SH 4-core, cut 120 mm; **SH4** parked at: gripper base. *Test:* I²C scan 0x29. *Plugged:* step 11, at once.
-- **after sub-step 3 — pre-wire R-TAC-S** (Right fingertip tactile pads (2 × MLX90393)): 1 × JST-SH 4-core, cut 132 mm; **SH4** parked at: finger channels. *Test:* I²C scan 0x0C / 0x0D. *Plugged:* step 11, at once.
-- **after sub-step 3 — pre-wire R-CAM-S** (Right wrist camera (OV9281 MIPI-CSI)): 1 × CSI-2 FFC 15-way 1.0 mm pitch, 0.3 × 16 mm, cut 127 mm; **FFC** parked at: camera socket. *Test:* bridge enumerates as UVC; 60 fps stream. *Plugged:* step 11, at once.
+- **after sub-step 3 — pre-wire L-GRP-T** (Left gripper servo (STS3215, TTL id 2)): 1 × STS3215 servo lead, 3-core 24 AWG flat, cut 260 mm; **STS** parked at: gripper base. *Test:* servo ping. *Plugged:* step 11, at once (the gripper closes).
+- **after sub-step 3 — pre-wire L-TOF-S** (Left palm ToF (VL53L4CD)): 1 × JST-SH 4-core, cut 132 mm; **SH4** parked at: gripper base. *Test:* I²C scan 0x29. *Plugged:* step 11, at once.
+- **after sub-step 3 — pre-wire L-TAC-S** (Left fingertip tactile pads (2 × MLX90393)): 1 × JST-SH 4-core, cut 165 mm; **SH4** parked at: finger channels. *Test:* I²C scan 0x0C / 0x0D. *Plugged:* step 11, at once.
+- **after sub-step 3 — pre-wire L-CAM-S** (Left wrist camera (OV9281 MIPI-CSI)): 1 × slim shielded USB 2.0 high-flex, 4-core, cut 133 mm; **FFC** parked at: camera socket. *Test:* bridge enumerates as UVC; 60 fps stream. *Plugged:* step 11, at once.
+- **after sub-step 3 — pre-wire R-GRP-T** (Right gripper servo (STS3215, TTL id 2)): 1 × STS3215 servo lead, 3-core 24 AWG flat, cut 260 mm; **STS** parked at: gripper base. *Test:* servo ping. *Plugged:* step 11, at once (the gripper closes).
+- **after sub-step 3 — pre-wire R-TOF-S** (Right palm ToF (VL53L4CD)): 1 × JST-SH 4-core, cut 132 mm; **SH4** parked at: gripper base. *Test:* I²C scan 0x29. *Plugged:* step 11, at once.
+- **after sub-step 3 — pre-wire R-TAC-S** (Right fingertip tactile pads (2 × MLX90393)): 1 × JST-SH 4-core, cut 165 mm; **SH4** parked at: finger channels. *Test:* I²C scan 0x0C / 0x0D. *Plugged:* step 11, at once.
+- **after sub-step 3 — pre-wire R-CAM-S** (Right wrist camera (OV9281 MIPI-CSI)): 1 × slim shielded USB 2.0 high-flex, 4-core, cut 133 mm; **FFC** parked at: camera socket. *Test:* bridge enumerates as UVC; 60 fps stream. *Plugged:* step 11, at once.
 
 ## Step 12: Head
 
