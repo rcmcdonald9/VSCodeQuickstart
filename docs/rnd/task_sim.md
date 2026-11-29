@@ -133,7 +133,7 @@ Nominal run pass / fail (the first limiting factor when it fails) and, on a pass
 | Kitchen (W25a: without the hook foot, study) | ✅ MC 7/50 | ✅ MC 14/50 | 44 → 42 |
 | Laundry basket, fallback: on the floor by the bed (b) + set-down box (a) | — | ✅ MC 30/50 | — → 42 |
 | Basket, lift + mast +0.10 m (comparison) | ✅ MC 8/50 | ❌ arm–load collision | 42 → — |
-| Stick vacuum, push + pull side posture (W25a's design; breaks W25b's pull rule) | ✅ MC 32/50 | — | 75 → — |
+| Stick vacuum, push + pull side posture (W25a's design; breaks W25b's pull rule) | ✅ MC 32/50 | ✅ MC 14/50 | 75 → 96 |
 
 **Bottom line (W28b, 2026-11-29).** With the drawn rack1 hand, **5 of the 8 use cases run end to end as designed** (W25a: 4):
 fetch, floor pickup, **kitchen** (new: the hook lip is off the pinch face), high shelf and stick vacuum. Robustness rose
@@ -192,7 +192,9 @@ lane on the head, steer the push at each quarter, push on to the patch's far end
 18, mostly the wrist roll, reach 4) and it loads the wrists: steering the base sideways while the head drags puts 4–4.7 N·m
 on the wand hand's wrist pitch (3 rated) and lifting the whole 2.6 kg tool by its handle 1.3–1.5 N·m on the handle hand's
 roll (0.98 rated: rack1's grasp sits 10–19 mm off the roll axis, W25b). Push + pull in the side posture (W25a's design,
-against the rule) with the same loop: PUSHPULL_RESULT. The vacuum's cheapest next step is a gentler steering gain and no head
+against the rule) with the same loop: nominal ✓ at 96 s, MC 14/50 (coverage 16, faults 16, reach 4), the same wrist loads. W25a's open
+loop on the pivot jaw gave 32/50; on rack1 the same open loop covers only 78 % nominal (the wand sits differently in the
+parallel jaw and the head drifts more), so the vacuum lost robustness with the new hand, not only with the pole rule. The vacuum's cheapest next step is a gentler steering gain and no head
 lift (the return dragged, not cleaning), or W25c's pole adapter so the 'under' posture is reachable; both are $0 planner /
 printed changes, not run here.
 
@@ -250,6 +252,8 @@ Wrist pitch (DM-J4310, 3 N·m rated) and wrist roll (STS3215, 0.98 N·m rated): 
 | kitchen | 2.03 / 1.59 | 3.99 / 1.45 | 0.33 / 0.14 | 0.58 / 0.10 | 0/14 | 1/14 |
 | shelf | 1.63 / 1.13 | 7.00 / 1.12 | 0.14 / 0.09 | 1.72 / 0.09 | 3/20 | 4/20 |
 | vacuum (push-only, W25b rule) | 4.68 / 2.12 | 6.50 / 1.93 | 1.54 / 0.93 | 1.77 / 1.02 | 10/10 | 10/10 |
+| vacuum push + pull (side) | 4.68 / 2.55 | 7.00 / 2.49 | 1.54 / 1.05 | 1.90 / 1.09 | 14/14 | 14/14 |
+| vacuum 'under' | 0.28 / 0.26 | — | 0.02 / 0.02 | — | — | — |
 | towel | 1.17 / 0.40 | — | 0.74 / 0.09 | — | — | — |
 | T-shirt | 1.36 / 0.39 | — | 0.83 / 0.09 | — | — | — |
 
@@ -408,13 +412,18 @@ D20 + lift +0.10 m + (a) (comparison only): recaptures 0
 |---|---|---|---|---|---|---|
 | as designed (W25b pole rule: across the jaw, side posture, push-only strokes; 5 lanes × 0.15 m) | ✅ pass | — | 10/50 (task outcome 18, supervisor fault 18, reach / joint limits 4) | 116, MC median 119 | wpitch_l 67% of peak / 156% of rated; > rated: yaw_r 8 s, elbow_l 5 s, wpitch_l 15 s | 52 / 31 |
 | push-only, W25a's 4 lanes × 0.20 m | ❌ fail | **task outcome**: coverage 84%, head flat on the floor 98% of the time, still in both hands: True | — | (97) | wpitch_l 67% of peak / 156% of rated; > rated: yaw_r 8 s, elbow_l 5 s, wpitch_l 14 s | 64 / 44 |
+| side posture, push + pull strokes, 4 lanes (W25a; breaks W25b's pull rule: comparison) | ✅ pass | — | 14/50 (supervisor fault 16, task outcome 16, reach / joint limits 4) | 96, MC median 99 | wpitch_l 67% of peak / 156% of rated; > rated: yaw_r 10 s, elbow_l 6 s, wpitch_l 14 s | 64 / 44 |
+| 'under' posture both hands, push + pull (the posture W25b allows pulls in) | ❌ fail | **reach / joint limits**: no IK solution within tolerance (closest 25 mm / 11°, 88 mm / 38°) (also from 6 other base positions; 0 not reachable) | — | (5) | elbow_r 13% of peak / 29% of rated | 32 / 5 |
 
 as designed (W25b pole rule: across the jaw, side posture, push-only strokes; 5 lanes × 0.15 m): coverage 0.91, on_floor 0.98, s_per_m2 166.70, stroke_time 99.19
 
 push-only, W25a's 4 lanes × 0.20 m: coverage 0.84, on_floor 0.98, s_per_m2 134.99, stroke_time 80.32
 
+side posture, push + pull strokes, 4 lanes (W25a; breaks W25b's pull rule: comparison): coverage 0.92, on_floor 0.98, s_per_m2 132.73, stroke_time 78.98
+
 ![vacuum](../../rnd/out/tasks_sim/vacuum__as.png)
 ![vacuum](../../rnd/out/tasks_sim/vacuum__push4.png)
+![vacuum](../../rnd/out/tasks_sim/vacuum__pushpull.png)
 
 ### Fold a hand towel (flex cloth, 2 hands)
 

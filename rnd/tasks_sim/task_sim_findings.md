@@ -56,7 +56,9 @@ lane on the head, steer the push at each quarter, push on to the patch's far end
 18, mostly the wrist roll, reach 4) and it loads the wrists: steering the base sideways while the head drags puts 4–4.7 N·m
 on the wand hand's wrist pitch (3 rated) and lifting the whole 2.6 kg tool by its handle 1.3–1.5 N·m on the handle hand's
 roll (0.98 rated: rack1's grasp sits 10–19 mm off the roll axis, W25b). Push + pull in the side posture (W25a's design,
-against the rule) with the same loop: PUSHPULL_RESULT. The vacuum's cheapest next step is a gentler steering gain and no head
+against the rule) with the same loop: nominal ✓ at 96 s, MC 14/50 (coverage 16, faults 16, reach 4), the same wrist loads. W25a's open
+loop on the pivot jaw gave 32/50; on rack1 the same open loop covers only 78 % nominal (the wand sits differently in the
+parallel jaw and the head drifts more), so the vacuum lost robustness with the new hand, not only with the pole rule. The vacuum's cheapest next step is a gentler steering gain and no head
 lift (the return dragged, not cleaning), or W25c's pole adapter so the 'under' posture is reachable; both are $0 planner /
 printed changes, not run here.
 
