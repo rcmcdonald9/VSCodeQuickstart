@@ -1,0 +1,148 @@
+"""W31a: where can the safety board go in the base? Free-volume probe of the current base CAD (read only: rnd/parts/base.py,
+covers.base_frame) for the board envelope that the base engineer has to provide.
+
+The base's solids (base.module() without its power_board placeholder, plus the belly pan and wheel-well liners) are
+voxelised on a 2 mm grid inside the skirt (r < 247, belly top … deck underside); for a horizontal board the free
+footprint of a z band is the set of columns free over the whole band. The largest axis-aligned rectangle of free columns
+(and the largest one rotated to each diagonal) is reported per sector and band. The harness routes (harness_cad) are not
+obstacles: they follow the board.
+
+    python -m rnd.kicad_fit            # → hardware/safety_board/out/fit.json + a table on stdout (≈ 2 min)
+"""
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "hardware" / "safety_board" / "out" / "fit.json"
+PITCH = 2.0
+R_IN = 247.0                      # skirt inner wall (base.R_SHELL − 2) less 1 mm
+SKIP = {"power_board", "rim", "coupling", "cam_lever", "lidar", "bumper_light", "ballast_lid_l", "ballast_lid_r"}   # above the deck / outside the skirt
+
+
+def solids():
+    from .parts import base, covers
+    out = [(n, p) for n, p, _ in base.module() if n not in SKIP and not n.startswith("skirt")]
+    out += [(n, p) for n, p, _ in covers.base_frame() if n.startswith(("liner", "belly"))]
+    return out, base
+
+
+def voxels(parts, base):
+    """occupancy grid occ[ix, iy, iz] (True = solid or outside the skirt) over x, y ∈ ±250, z belly … deck top"""
+    import trimesh
+    z0, z1 = base.Z0, base.Z1
+    xs = np.arange(-250 + PITCH / 2, 250, PITCH)
+    zs = np.arange(z0 + PITCH / 2, z1, PITCH)
+    occ = np.zeros((len(xs), len(xs), len(zs)), bool)
+    X, Y = np.meshgrid(xs, xs, indexing="ij")
+    occ |= (np.hypot(X, Y) > R_IN)[:, :, None]
+    for name, p in parts:
+        v, f = p.tessellate(0.5, 0.5)
+        m = trimesh.Trimesh(np.array([(q.X, q.Y, q.Z) for q in v]), np.array(f), process=True)
+        bb = m.bounds
+        ix = np.where((xs >= bb[0][0] - PITCH) & (xs <= bb[1][0] + PITCH))[0]
+        iy = np.where((xs >= bb[0][1] - PITCH) & (xs <= bb[1][1] + PITCH))[0]
+        iz = np.where((zs >= bb[0][2] - PITCH) & (zs <= bb[1][2] + PITCH))[0]
+        if not len(ix) or not len(iy) or not len(iz):
+            continue
+        # one vertical ray per column; the solid is between successive (entry, exit) crossings (parity)
+        cx, cy = np.meshgrid(xs[ix], xs[iy], indexing="ij")
+        org = np.stack([cx.ravel(), cy.ravel(), np.full(cx.size, bb[0][2] - 5.0)], -1)
+        loc, ray, _ = m.ray.intersects_location(org, np.tile([0.0, 0.0, 1.0], (len(org), 1)), multiple_hits=True)
+        sub = np.zeros((len(ix), len(iy), len(iz)), bool)
+        zz = zs[iz]
+        hits = {}
+        for r, z in zip(ray, loc[:, 2]):
+            hits.setdefault(int(r), []).append(z)
+        for r, zl in hits.items():
+            zl = np.unique(np.round(np.sort(zl), 4))
+            a, b = divmod(r, len(iy))
+            col = np.zeros(len(zz), bool)
+            for k in range(0, len(zl) - 1, 2):
+                col |= (zz >= zl[k] - PITCH / 2) & (zz <= zl[k + 1] + PITCH / 2)
+            sub[a, b] = col
+        occ[np.ix_(ix, iy, iz)] |= sub
+        print(f"  {name}: {int(sub.sum())} cells", file=sys.stderr)
+    return xs, zs, occ
+
+
+def dilate(occ2):
+    o = occ2.copy()
+    o[1:, :] |= occ2[:-1, :]
+    o[:-1, :] |= occ2[1:, :]
+    o[:, 1:] |= occ2[:, :-1]
+    o[:, :-1] |= occ2[:, 1:]
+    return o
+
+
+def max_rect(free):
+    """largest all-True axis-aligned rectangle in a 2-D bool array: (area cells, i0, j0, i1, j1) (histogram method)"""
+    n, m = free.shape
+    h = np.zeros(m, int)
+    best = (0, 0, 0, 0, 0)
+    for i in range(n):
+        h = np.where(free[i], h + 1, 0)
+        st = []
+        for j in range(m + 1):
+            cur = h[j] if j < m else 0
+            start = j
+            while st and st[-1][1] >= cur:
+                s, hh = st.pop()
+                a = hh * (j - s)
+                if a > best[0]:
+                    best = (a, i - hh + 1, s, i, j - 1)
+                start = s
+            st.append((start, cur))
+    return best
+
+
+def rotate_free(free, xs, ang):
+    """resample the free mask in a frame rotated by ang (deg): u along ang, v across"""
+    a = math.radians(ang)
+    ca, sa = math.cos(a), math.sin(a)
+    U, Vv = np.meshgrid(xs, xs, indexing="ij")
+    X, Y = U * ca - Vv * sa, U * sa + Vv * ca
+    ix = np.clip(np.round((X - xs[0]) / PITCH).astype(int), 0, len(xs) - 1)
+    iy = np.clip(np.round((Y - xs[0]) / PITCH).astype(int), 0, len(xs) - 1)
+    inside = (np.abs(X) < 250) & (np.abs(Y) < 250)
+    return free[ix, iy] & inside
+
+
+SECTORS = {"315 (front right, today's power board)": (315.0, lambda X, Y: (X > 0) & (Y < 0)),
+           "45 (front left, electronics tray)": (45.0, lambda X, Y: (X > 0) & (Y > 0)),
+           "centre (over the battery, under the deck)": (0.0, lambda X, Y: (np.abs(X) < 110) & (np.abs(Y) < 110))}
+
+
+def run():
+    parts, base = solids()
+    xs, zs, occ = voxels(parts, base)
+    X, Y = np.meshgrid(xs, xs, indexing="ij")
+    res = []
+    bands = [(34.0, 79.0), (34.0, 99.0), (34.0, 119.0), (34.0, 149.0), (40.0, 85.0), (99.0, 135.0), (99.0, 129.0), (104.0, 137.0), (121.0, 149.0)]
+    for name, (ang, sel) in SECTORS.items():
+        for zlo, zhi in bands:
+            k = (zs >= zlo) & (zs <= zhi)
+            free = ~dilate(occ[:, :, k].any(axis=2)) & sel(X, Y)
+            for rot in sorted({0.0, ang % 90.0, 45.0}):
+                fr = rotate_free(free, xs, rot) if rot else free
+                a, i0, j0, i1, j1 = max_rect(fr)
+                w, h = (i1 - i0 + 1) * PITCH, (j1 - j0 + 1) * PITCH
+                u0, v0 = xs[i0] - PITCH / 2, xs[j0] - PITCH / 2
+                cu, cv = u0 + w / 2, v0 + h / 2
+                cx, cy = (cu * math.cos(math.radians(rot)) - cv * math.sin(math.radians(rot)), cu * math.sin(math.radians(rot)) + cv * math.cos(math.radians(rot)))
+                res.append(dict(sector=name, z=[zlo, zhi], rot_deg=rot, size_mm=[round(w), round(h)], area_mm2=round(w * h), centre=[round(cx, 1), round(cy, 1)],
+                                u=[round(u0, 1), round(u0 + w, 1)], v=[round(v0, 1), round(v0 + h, 1)]))
+                print(f"{name:45s} z {zlo:5.0f}–{zhi:5.0f}  rot {rot:4.0f}°  {w:5.0f} × {h:5.0f} mm  ({w * h:7.0f} mm²)  centre ({cx:6.1f}, {cy:6.1f})")
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(dict(pitch_mm=PITCH, note="free rectangles for a horizontal board (2 mm skin); base CAD as of this commit", rects=res), indent=1) + "\n")
+    np.savez_compressed(OUT.with_suffix(".npz"), xs=xs, zs=zs, occ=occ)
+    return res
+
+
+if __name__ == "__main__":
+    run()
