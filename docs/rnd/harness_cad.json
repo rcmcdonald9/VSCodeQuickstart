@@ -12,10 +12,10 @@
   "static_fail": 0,
   "bend_fail": 0,
   "features": 0,
-  "sweep_hard": 2,
+  "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 323,
-  "corners_under_10xOD_everywhere": 83
+  "corners": 325,
+  "corners_under_10xOD_everywhere": 85
  },
  "routes": {
   "B-RING": {
@@ -996,13 +996,13 @@
    "wires": {
     "sts3": 1
    },
-   "length_mm": 85.0,
+   "length_mm": 84.9,
    "r_env": 0.69,
    "bend_static": 6.0,
    "bend_flex": 12.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    7.0,
+    6.0,
     6.0
    ],
    "bend_fail": [],
@@ -1449,13 +1449,13 @@
    "wires": {
     "sts3": 1
    },
-   "length_mm": 85.0,
+   "length_mm": 84.9,
    "r_env": 0.69,
    "bend_static": 6.0,
    "bend_flex": 12.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    7.0,
+    6.0,
     6.0
    ],
    "bend_fail": [],
@@ -1666,7 +1666,7 @@
    "joint": "l.wroll",
    "route": "L-WRR",
    "part": "l_arm_hand_wp_cassette_face",
-   "clearance": 0.03,
+   "clearance": 0.11,
    "at": -90.0,
    "kind": "robot pose (the link itself meets that part)"
   },
@@ -1693,14 +1693,6 @@
    "clearance": -2.29,
    "at": 90.0,
    "kind": "robot pose (the link itself meets that part)"
-  },
-  {
-   "joint": "l.wroll",
-   "route": "L-WRR",
-   "part": "l_arm_hand_wrist_cam",
-   "clearance": -0.63,
-   "at": 120.0,
-   "kind": "hard"
   },
   {
    "joint": "r.pitch",
@@ -1746,7 +1738,7 @@
    "joint": "r.wroll",
    "route": "R-WRR",
    "part": "r_arm_hand_wp_cassette_face",
-   "clearance": 0.03,
+   "clearance": 0.11,
    "at": -90.0,
    "kind": "robot pose (the link itself meets that part)"
   },
@@ -1773,14 +1765,6 @@
    "clearance": -2.29,
    "at": 90.0,
    "kind": "robot pose (the link itself meets that part)"
-  },
-  {
-   "joint": "r.wroll",
-   "route": "R-WRR",
-   "part": "r_arm_hand_wrist_cam",
-   "clearance": -0.63,
-   "at": 120.0,
-   "kind": "hard"
   }
  ],
  "loops": {

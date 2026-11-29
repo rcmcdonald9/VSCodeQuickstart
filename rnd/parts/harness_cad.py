@@ -747,8 +747,8 @@ def arm_routes(s):
     R.append(_mk(f"{S}-WRP", {"16e": 2, "26tp": 1}, [(f("fore"), p) for p in [(0.0, 93.5, -280.0), (0.0, 95.5, -270.0), (0.0, 96.5, -262.0)]],
                  group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, note="DM-J4310: end of CAN B2 (120 Ω in its plug)"))
     if GRIPPER == "rack1":                        # W33a: out of the sleeve's bus window through the palm's +Y wall (hand.WRR_SLOT), down its face,
-        R.append(_mk(f"{S}-WRR", {"sts3": 1}, [(f("hand"), p) for p in [(30.0, 12.5, -44.5), (30.0, 23.0, -44.5), (26.0, 24.0, -67.5),  # a service loop
-                     (26.0, 44.0, -67.5), (13.0, 44.0, -67.5), (13.0, 24.0, -67.5)]],                                                     # out and back in (under the wrist cover's path)
+        R.append(_mk(f"{S}-WRR", {"sts3": 1}, [(f("hand"), p) for p in [(30.0, 12.5, -44.5), (30.0, 23.0, -44.5), (24.0, 24.5, -67.5), (11.0, 25.5, -67.5),  # a service loop
+                     (11.0, 46.0, -67.5), (-1.0, 46.0, -67.5), (-1.0, 27.5, -67.5)]],                                                     # out and back in (under the wrist cover's path)
                      group="pigtail", skip=(2.0, 2.0), note="plugs from +Y into the ribbon's TTL tail in front of the palm, below the wrist-pitch cassette"))
     else:
         R.append(_mk(f"{S}-WRR", {"sts3": 1}, [(f("hand"), p) for p in [(26.0, 0.0, -40.0), (14.0, 16.0, -38.0), (6.0, 24.0, -40.0)]],
