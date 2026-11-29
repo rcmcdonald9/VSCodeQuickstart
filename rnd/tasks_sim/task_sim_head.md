@@ -14,6 +14,8 @@ parallel gripper** (W25b, `PIP_GRIPPER=rack1`, the default: 110 mm opening, 2 mm
 of the fixed finger, a 194 mm hand, +51 g), every task is re-run with a 50-trial Monte Carlo on every configuration that
 passes, the basket's $0 options are tried before any lift change, the wrists' torques are logged against their ratings, and
 the people-near pause time is measured (rules unchanged). W25a's results are kept in docs/rnd/task_sim_w25a.json.
+**W29b re-run (2026-11-29):** every task again on W29a's hook lip (robot.R1, check_r1 against the CAD), with the basket's
+approach and release offsets behind the lip 0.011 m longer (tasks.Basket.lip_extra()); the "W28b" column below is this run.
 
 **W25a (RND_PLAN §4 item 12(a), $0, no parts):** the planner rules and the supervisor's two task load-box modes below
 were added and every task was re-run, with a 50-trial Monte Carlo on every configuration that passes nominally. The
@@ -35,8 +37,9 @@ Base: holonomic x / y / yaw servos force-limited to the four wheels. Both motor 
 **Gripper (W28b): rack1 as drawn** (`rnd/tasks_sim/robot.py` `_hand_xml_rack1`; dimensions = `rnd/parts/gripper_rack.r1_geom()`,
 checked by `robot.check_r1()`). In the hand frame (origin on the wrist-pitch axis, fingers along −z, the jaw closing along
 x): the fixed finger's pad face at x = +30 mm, 10 mm thick, 22 mm wide, 48 mm clear below the rods, the last 10 mm chamfered
-to a 2 mm tip at z −168 mm, a 4 mm V-groove at the root; the **D21 hook lip** on its back (a 4 mm plate, the lip 9 mm proud
-of the finger, so 5 mm past the plate, z −166 … −158); the moving finger on a carriage that carries the STS3215 and its
+to a 2 mm tip at z −168 mm, a 4 mm V-groove at the root; the **D21 hook lip** on its back (W29a: a 4 mm plate, then a
+13.5 mm seat at z −159 that takes the 12 mm bar whole and a 2.5 × 2 mm up-stand at its end, 20 mm proud of the finger in
+all, the underside −166 rising to −162; W28b ran W25b's lip, 9 mm proud, so 5 mm past the plate, top −158); the moving finger on a carriage that carries the STS3215 and its
 Ø36 pinion (a slide joint, opening 0 … 110 mm, the moving face at x = 30 − opening); as hard geometry the 194 mm base
 plate (x −145 … +44), the Ø6 rods, the rack, the end block, the −x end wall and garage, the carriage, the pinion shroud,
 the pull lip and the USB camera with its two cheeks on the static (−y) side. Contacts: rnd/hand_sim's classes (pads μ 0.7,
