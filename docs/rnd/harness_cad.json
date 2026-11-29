@@ -9,13 +9,13 @@
  },
  "summary": {
   "routes": 74,
-  "static_fail": 1,
+  "static_fail": 0,
   "bend_fail": 0,
   "features": 21,
   "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 315,
-  "corners_under_10xOD_everywhere": 70
+  "corners": 316,
+  "corners_under_10xOD_everywhere": 71
  },
  "routes": {
   "B-RING": {
@@ -58,12 +58,7 @@
     10.2
    ],
    "bend_fail": [],
-   "fails": [
-    [
-     "plug",
-     -0.39
-    ]
-   ],
+   "fails": [],
    "crossings": [],
    "note": "power board \u2192 mast-foot plug (base half): arm feeds, 12 V-input, logic, e-stop loop, safety signals, CAN A"
   },
@@ -192,7 +187,7 @@
     "26tp": 1,
     "26c": 2
    },
-   "length_mm": 84.2,
+   "length_mm": 86.3,
    "r_env": 1.27,
    "bend_static": 5.4,
    "bend_flex": 18.0,
