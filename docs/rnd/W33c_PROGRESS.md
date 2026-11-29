@@ -49,8 +49,27 @@ texts in rnd/assembly_seq.py and rnd/run_all.py's belts caption. Base commit: f8
   inner wall's bore in the guide; the r 22 crank could not pass the 61808's Ø40 bore either: the crank goes on from inboard
   after the shaft → web_steps change for the lead), 8.x ROL 18 (open).
 
+- Check #3 (scratch chk3.log, export at 4597326): 27 rows left (main's merged tree read 279, all arm-side): 6.2 crank ear 2,
+  8.3/8.4/8.6 ROL + TRK-R_a 18, 9.12 hood × YEN 4 (the hood comes down 8 mm behind its seat and its +Y wall-foot fillet,
+  y 112.9–116.3 under z −43.5, met the lead's rise at x −110), 10.1 spiral × hub 2, 16.2 bay cover × an ELB tie 1.
+- Group D (ROL) solved: plug on the motor's outboard top in front of the link's bridge (roll.ROL_WAY, end (52.5, 84, 59) +X):
+  body 8.5 mm and Ø20 probe 2.9 mm clear (scratch rolfit.py, both arms), ≥ 154° round the roll axis from hanging (the yaw band
+  reaches 149° at the +104° stop; harness_cad roll sweep 0 under 2 mm). The pigtail climbs out of the rear rim through a slot in
+  the link's rear ring; the shoulder ribbon's roll drop L/R-TRK-RD (new trunk, label RBS-R) runs up the W26a channel's lower half
+  and on through the bridge (roll.ROL_DROP_WAY; the W26a channel's upper half is retired). Plugged at once once the motor is in
+  (the collar, r ≤ 46, slides on under the pair at r ≥ 52). TRK-R leaves the plug straight along +Y (the arm half sat 9° tilted
+  in the Ø24 bore: 8.6 rows); roll.HX link_ribbon follows.
+- 9.12: YEN stays under the fillet at z −49.8 to x −110 and turns in to y 111.6 before it rises (no ties under the hood).
+  16.2: ELB loose up the bay between the can cap and the cover (4.8 mm; flex drops the two ties there).
+- 6.2 and 10.1 are guide-sequence items (rnd/video is the lead's): docs/rnd/w33c/seqpatch_crank_ring.py writes a patched
+  web_steps.json: 6.2 the crank on from inboard after the shaft (40 mm from −Y; it cannot pass the 61808's Ø40 bore with the
+  shaft), 10.1 the roll ring's last sideways approach 8 → 1.5 mm (the spiral rides 1.85 mm off the hub's core). With it both
+  read 0 (scratch steps_w33c.json, on the chk3 export).
+- Masses (params.ARM_COVERS, FROM CAD): hood +16.36 cm³, node shelf 16.82, bay cover + pod +12.42, bone fence 5.30, boot +1.71
+  → per arm roll +42.2 g, upper +22.5 g, fore +2.2 g (+60.8 g).
+
 ## Next
-1. Export → harness_cad → check 6,8–12,16 → pinch (roll) → masses → rnd.check --since f84588f.
+1. Export → harness_cad → check 6,8–12,16 (+ the patched 6.2/10.1) → rnd.check --since f84588f.
 
 ## Resume
 ```bash
