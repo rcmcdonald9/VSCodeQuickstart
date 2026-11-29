@@ -51,6 +51,11 @@ HORN_T = 1.6
 FINGER = dict(t=10.0, w=22.0, chamfer=10.0, tip=2.0, pad_t=1.5, pad_gap=1.0, toe_deg=0.5,
               v_top=4.0, v_len=28.0, v_depth=4.0, pull_lip=3.0)
 HOOK = dict(proud=9.0, h=8.0, above_tip=2.0, plate_t=4.0, pin_d=3.0)
+# R2 mass cut (c): Ø6 pultruded carbon-fibre rods (1.55 g/cm³) instead of h6 steel (7.85): −65 g per gripper, ≈ +$4. The
+# failed R2 whole-workspace gate is the demonstrated need (RND_PLAN §1 rule 1). PIP_ROD=steel keeps the steel rods.
+import os as _os
+RODS = {"cf": dict(rho=1.55e-3, colour="dark", label="Ø6 pultruded CF rods"), "steel": dict(rho=7.85e-3, colour="steel", label="Ø6 h6 steel rods")}
+ROD = RODS[_os.environ.get("PIP_ROD", "cf")]
 ROD_D, BORE_D = 6.0, 6.6                    # Ø6 h6 steel rods; printed bores Ø6.6 in the CAD (0.3 running clearance, R15), reamed to a slide fit on the print; bushings only if B8 shows binding
 Z_TIP = -168.0                              # fingertip edge (today's fixed fingertip), both rack variants
 GRASP_ABOVE_TIP = 12.0                      # grasp point = pad centre, 12 mm above the tip (as today: pad_fixed −154)
@@ -180,7 +185,7 @@ HOOK_SCREW_Z2 = (-151.0,)                                        # rack2: finger
 
 
 # ------------------------------------------------------------------------------------------------ rack1 (a′)
-R1 = dict(F=30.0, plate_t=6.0, rod_y=(-12.0, 6.0), loop=6.0, n=36, stop_gap=2.0, wall=4.0,
+R1 = dict(F=30.0, plate_t=6.0, plate_thin=4.0, rod_y=(-12.0, 6.0), loop=6.0, n=36, stop_gap=2.0, wall=4.0,
           garage=34.0, y_pin=(17.0, 17.0 + FACE_B))           # the pinion stands 2 mm off the horn on its hub (moving rack ≥ 2 mm from the horn)
 # v2 (W25b, after the pole-hold check): nothing static hangs beside the jaw. The servo lead's rolling loop lies flat in a
 # 6 mm layer between the plate and the carriage top (fixed run under the plate at y −26, moving run on the carriage at
@@ -225,16 +230,22 @@ def r1_parts(opening=STROKE, cam=True):
     zr = g["z_rod"]
     out = []
     # ---- grip_base: plate + −X end wall + garage + end block + the fixed finger
-    base = B(x0, x1, py0, py1, zp, zb)
+    zt = zb - g["plate_thin"]                                                                       # R2 mass cut: 4 mm plate …
+    base = B(x0, x1, py0, py1, zt, zb)
+    base += B(-18.0, 18.0, -16.0, 12.0, zp, zt + 0.01)                                              # … 6 mm at the spindle hub (the 4 × M3)
+    base += B(16.0, F + 0.01, y0c, g["y_pin"][0] - 2.0, zp, zt + 0.01)                              # … and from the hub to the end block (the hook's load path)
+    for pts in LEAD_GROOVES:                                                                        # … and 2 mm strips under the lead grooves
+        for q0, q1 in zip(pts[:-1], pts[1:]):
+            base += groove(q0, q1, zt + 0.01, w=9.0, d=zt - zp + 0.01)
     base += Pos(0, 0, zb) * (Cylinder(11.5, 2.3, align=MIN) - Cylinder(10.2, 10, align=MIN))     # spacer boss (lower inner race)
-    base += B(x0, x0 + g["wall"], py0, py1, g["c_bot"] - 4.0, zp)                                   # −X end wall (rod ends)
+    base += B(x0, x0 + g["wall"], py0, py1, g["c_bot"] - 4.0, zt)                                   # −X end wall (rod ends)
     gx1 = x0 + g["garage"]                                                                          # garage (R17: encloses the open stop)
     base += B(x0, gx1, y0c - 4.5, y1c - 2.5, g["c_bot"] - 4.0, g["c_bot"] - 2.0)                    # … floor under the carriage
     base += B(x0, gx1, y1c - 4.5, py1, g["z_sh"][0] - 4.0, g["z_sh"][0] - 2.0)                      # … and stepped down under its shroud
     base += B(x0, gx1, y1c - 4.5, y1c - 2.5, g["z_sh"][0] - 4.0, g["c_bot"] - 2.0)                  # … the step (2 mm off the shroud lip)
-    base += B(x0, gx1, y0c - 4.5, y0c - 2.5, g["c_bot"] - 4.0, zp)                                  # … −Y wall
-    base += B(x0, gx1, g["y_sh"][1] + 2.0, py1, g["z_sh"][0] - 4.0, zp)                             # … +Y wall (outside the carriage shroud)
-    base += B(F, x1, y0c, g["y_pin"][0] - 2.0, -118.0, zp)                                          # end block over the fixed finger
+    base += B(x0, gx1, y0c - 4.5, y0c - 2.5, g["c_bot"] - 4.0, zt)                                  # … −Y wall
+    base += B(x0, gx1, g["y_sh"][1] + 2.0, py1, g["z_sh"][0] - 4.0, zt)                             # … +Y wall (outside the carriage shroud)
+    base += B(F, x1, y0c, g["y_pin"][0] - 2.0, -118.0, zt)                                          # end block over the fixed finger
     fb, fpad, (pz0, pz1) = finger(F, +1, -118.0)
     base += fb
     base -= B(F + FINGER["t"] - 1.5, F + FINGER["t"] + 0.1, -2.0, 2.0, pz0 - 2.0, -118.5)           # tactile lead channel up the back
@@ -246,8 +257,8 @@ def r1_parts(opening=STROKE, cam=True):
     for y in g["rod_y"]:
         base -= cyl_x(y, zr, BORE_D / 2 - 0.2, x0 - 1, g["rod_x1"] + 0.5)                           # rod seats (press fit), blind in the end block
     base -= cyl_z(0, 0, 4.0, zp - 1, zb + 3)                                                        # Ø8 wire pass (spindle bore)
-    for px0, px1 in ((-135.0, -100.0), (-90.0, -75.0), (-55.0, -36.0)):                             # lightening pockets from the top (2 mm floor)
-        base -= B(px0, px1, -12.0, 12.0, zp + 2.0, zb + 0.01)
+    for px0, px1 in ((-136.0, -101.5), (-98.5, -71.5), (-68.5, -38.0)):                             # lightening pockets from the top (1.2 mm floor, 3 mm ribs)
+        base -= B(px0, px1, -22.0, 12.0, zt + 1.2, zb + 0.01)
     for k in range(4):                                                                              # 4 × DIN 7984 M3 × 8 into the 6061 spindle
         a = math.pi / 2 * k + math.pi / 4
         base -= cyl_z(7.0 * math.cos(a), 7.0 * math.sin(a), 1.7, zp - 1, zb + 1)
@@ -266,11 +277,14 @@ def r1_parts(opening=STROKE, cam=True):
     base -= B(F + 6.0, F + 8.0, -16.0, 1.0, -118.5, -116.5)                                         # ToF lead groove to the tactile channel
     out.append(("grip_base", base, "white"))
     # ---- fixed rack (printed on its side, 3 × M3 from the plate top into heat-set inserts)
-    rk = rack(g["rack_x"][0], g["rack_x"][1], g["z_pitch"], True, g["y_pin"][0], g["y_pin"][1], back=g["rack_back"], phase=0.0)
+    rk = rack(g["rack_x"][0], g["rack_x"][1], g["z_pitch"], True, g["y_pin"][0], g["y_pin"][1], back=g["rack_back"] + (zt - zp), phase=0.0)
+    rz0, rz1 = g["z_pitch"] + DED + 1.5, zt - 1.5                                                  # R2 mass cut: a 4 mm web behind the teeth
+    for ya, yb in ((g["y_pin"][0] - 0.1, g["y_pin"][0] + 2.0), (g["y_pin"][1] - 2.0, g["y_pin"][1] + 0.1)):
+        rk -= B(g["rack_x"][0] + 3.0, g["rack_x"][1] - 3.0, ya, yb, rz0, rz1)
     for xr in RACK_SCREW_X:
         rk -= cyl_z(xr, (g["y_pin"][0] + g["y_pin"][1]) / 2, 2.0, zp - 4.0, zp + 0.1)
     out.append(("grip_rack", rk, "dark"))
-    out += [(f"grip_rod_{k}", cyl_x(y, zr, ROD_D / 2, x0 + 0.5, g["rod_x1"]), "steel") for k, y in enumerate(g["rod_y"])]
+    out += [(f"grip_rod_{k}", cyl_x(y, zr, ROD_D / 2, x0 + 0.5, g["rod_x1"]), ROD["colour"]) for k, y in enumerate(g["rod_y"])]
     # ---- moving: carriage + finger + pinion shroud (one print), STS3215, 36T pinion
     cx0, cx1 = M - FINGER["t"] - g["c_len"], M - FINGER["t"]
     car = B(cx0, cx1, y0c, y1c, g["c_bot"], g["c_top"])
@@ -291,13 +305,18 @@ def r1_parts(opening=STROKE, cam=True):
     jaw = car + fm + root
     for y in g["rod_y"]:                                                         # the rods run through the carriage and the root block
         jaw -= cyl_x(y, zr, BORE_D / 2, cx0 - 1, M + 1)
+    zpk = g["z_s"] + SERVO["w"] / 2 + 0.3 + 1.5                                  # R2 mass cut: pockets in the carriage's top block beside the rods
+    for ya, yb in ((y0c + 1.6, g["rod_y"][0] - BORE_D / 2 - 1.5), (g["rod_y"][1] + BORE_D / 2 + 1.5, y1c - 1.0)):
+        jaw -= B(cx0 + 2.0, cx1 - 1.0, ya, yb, zpk, g["c_top"] + 0.01)
     jaw -= cyl_z(M - lp["mov_in"], lp["y_mov"], 2.5, g["z_s"], g["c_top"] + 0.01)  # servo lead hole: the loop's moving end into the servo pocket
     out.append(("jaw_moving", jaw, "white"))
     out.append(("grip_shroud", sh, "white"))                                     # pinion shroud: a separate print, off for the pinion screws
     out.append(("grip_servo", B(sx0, sx1, ys0, ys1, g["z_s"] - SERVO["w"] / 2, g["z_s"] + SERVO["w"] / 2)
                 + cyl_y(xs, g["z_s"], 10.0, ys1, ys1 + HORN_T), "dark"))
     theta = -(opening / g["r_p"])                                  # rolls on the fixed rack (phase from the closed pose)
-    out.append(("grip_pinion", pinion(g["n"], xs, g["z_s"], g["y_pin"][0], g["y_pin"][1], theta + PIN_PHASE[g["n"]]), "dark"))
+    pn = pinion(g["n"], xs, g["z_s"], g["y_pin"][0], g["y_pin"][1], theta + PIN_PHASE[g["n"]])
+    pn -= cyl_y(xs, g["z_s"], 14.5, g["y_pin"][0] + 2.5, g["y_pin"][1] + 0.1) - cyl_y(xs, g["z_s"], 8.0, g["y_pin"][0], g["y_pin"][1] + 1)   # R2 mass cut: 2.5 mm web
+    out.append(("grip_pinion", pn, "dark"))
     out += [("finray_fixed", fpad, "orange"), ("pad_moving", mpad, "orange"),
             ("pad_fixed", B(F + 1.6, F + 4.4, -6.0, 6.0, -163.0, -151.0), "dark"),
             ("finger_hook", hook(F + FINGER["t"], +1), "dark"),
@@ -452,7 +471,7 @@ def camera(variant):
     rx = math.degrees(math.atan2(d[1], math.hypot(d[0], d[2])))
     cam = Pos(*c) * Rot(rx, -ry, 0) * Box(*CAM["size"])
     if variant == "rack1":
-        br = B(12.0, 17.0, -66.0, -30.49, -106.4, -90.0) + B(43.0, 48.0, -66.0, -30.49, -106.4, -90.0)   # two cheeks off the plate −Y edge clamp the camera (its view passes between them)
+        br = B(12.0, 17.0, -60.0, -30.49, -104.4, -94.0) + B(43.0, 48.0, -60.0, -30.49, -104.4, -94.0)   # two cheeks off the plate −Y edge clamp the camera (its view passes between them)
     else:
         br = B(36.0, 60.0, -50.0, -36.5, -106.4, -100.4) + B(40.0, 56.0, -60.0, -44.0, -112.0, -106.39)   # ear on the plate −Y edge, the camera seats on its foot
     return cam, br
@@ -554,7 +573,7 @@ def masses(variant, density=1.30):
     pr = sum(P[n].volume for n in P if n in ("grip_base", "jaw_moving", "jaw_b", "grip_rack", "grip_rack_a", "grip_rack_b", "grip_pinion", "grip_shroud",
                                                   "grip_servo_sleeve")) / 1e6 * density * 0.7
     out = {"printed (base, carriage(s) + fingers, rack(s), pinion)": pr,
-           "Ø6 steel rods": sum(P[n].volume for n in P if n.startswith("grip_rod")) * 7.85e-6,
+           ROD["label"]: sum(P[n].volume for n in P if n.startswith("grip_rod")) * ROD["rho"] / 1000,
            "hook (PETG-CF 80 %) + Ø3 pin": P["finger_hook"].volume / 1e6 * density * 0.8 + 0.0012,
            "silicone pads": (P["finray_fixed"].volume + P["pad_moving"].volume) * 1.2e-6,
            "screws, inserts, set screws (ESTIMATE)": 0.006 + 0.0004 * len(fasteners(variant)),
@@ -751,8 +770,42 @@ def hand_calcs():
     rows.append(dict(case="fixed finger root (rack1) under the 100 N hook load: bending at e = 13.5 mm + axial", M_Nmm=round(Fh * e), sigma_MPa=round(sig, 2),
                      SF=round(S_y / sig, 1), deflection_mm=None, note="load path hook → finger → end block → plate → spindle; the rack, rods and carriage carry none of it"))
     tau = Fh / 2 / (math.pi * 2.5 ** 2 / 4 * 0.85)
+    rows += plate_calcs(E, S_y)
     rows.append(dict(case="hook screws 2 × M3 in shear (100 N), and the heat-set inserts", M_Nmm=None, sigma_MPa=round(tau, 1), SF=round(0.6 * 640 / tau, 0),
                      deflection_mm=None, note="8.8 steel τ_allow ≈ 0.6 × 640; the inserts see 50 N each (pull-out ≈ 700 N, ESTIMATE)"))
+    return rows
+
+
+def _section(rects):
+    """[(b, h, z_centre)] rectangles → (area, centroid z, I about the centroid) (mm)."""
+    A = sum(b * h for b, h, z in rects)
+    zc = sum(b * h * z for b, h, z in rects) / A
+    I = sum(b * h ** 3 / 12 + b * h * (z - zc) ** 2 for b, h, z in rects)
+    c = max(max(abs(z + h / 2 - zc), abs(z - h / 2 - zc)) for b, h, z in rects)
+    return A, zc, I, c
+
+
+def plate_calcs(E, S_y):
+    """rack1's 4 mm plate after the R2 mass cut (hand calcs, beam sections across X)."""
+    g = r1_geom()
+    zb, zp = g["zb"], g["zp"]
+    zt = zb - g["plate_thin"]
+    rows = []
+    # (1) the hook's 100 N into the end block, carried to the spindle hub: section at x 16 (6 mm, end-block width 39) + the 4 mm flanks
+    w6 = (g["y_pin"][0] - 2.0) - g["c_y"][0]
+    A, zc, I, c = _section([(w6, zb - zp, (zb + zp) / 2), (g["y_plate"][1] - g["y_plate"][0] - w6, zb - zt, (zb + zt) / 2)])
+    M = 100.0 * (R1["F"] + FINGER["t"] + HOOK["proud"] / 2 + HOOK["plate_t"] - 16.0)
+    sig = M * c / I
+    rows.append(dict(case="rack1 plate at the hub edge (x 16) under the 100 N hook load (lever to the lip ≈ 33 mm)", M_Nmm=round(M), sigma_MPa=round(sig, 1),
+                     SF=round(S_y / sig, 1), deflection_mm=None, note="6 mm from the hub to the end block, 4 mm flanks"))
+    # (2) the moving side's share of a 1 kg payload × 2 (10 N) at the −X end wall (carriage fully open), section at x −18: 4 mm
+    # plate + the rack's 4 mm web and tooth band (bolted, 3 × M3); the two CF rods carry it too (not counted)
+    root = g["z_pitch"] + DED
+    A, zc, I, c = _section([(g["y_plate"][1] - g["y_plate"][0], zb - zt, (zb + zt) / 2), (4.0, zt - root, (zt + root) / 2), (FACE_B, ADD + DED, root - (ADD + DED) / 2)])
+    M = 10.0 * (-18.0 - g["x0"])
+    sig = M * c / I
+    rows.append(dict(case="rack1 plate + rack at x −18 under 10 N at the −X end wall (half a 1 kg payload ×2, jaw fully open)", M_Nmm=round(M), sigma_MPa=round(sig, 1),
+                     SF=round(S_y / sig, 1), deflection_mm=round(10.0 * (-18.0 - g["x0"]) ** 3 / (3 * E * I), 2), note="the CF rods carry part of it (not counted)"))
     return rows
 
 
