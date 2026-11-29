@@ -1,1 +1,1 @@
-{"torque_ok": 17, "torque_n": 17, "module_clashes": 0, "module_clash_list": []}
+{"torque_ok": 17, "torque_n": 17, "module_clashes": 1, "module_clash_list": [["arm", "hand_palm", "hand_wp_cassette_face", 218]]}

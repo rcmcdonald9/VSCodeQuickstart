@@ -37,10 +37,10 @@ Whole robot (rnd/parts/robot.py), left arm, service pose lift 0.75, pitch 0, elb
 
 | Joint | Fasteners | Pass | Failures (blocked by) |
 |---|---|---|---|
-| pitch | 16 | 12/16 (3 only by ball-end) ❌ | flange ear screw +40° (M4, site pitch4) (sh_can); flange ear screw -40° (M4, site pitch4) (sh_can); flange ear screw +160° (from the pulley side) (M4, site pitch4) (sh_bracket_wall); flange ear screw -120° (from the pulley side) (M4, site pitch4) (sh_bracket_wall) |
-| elbow | 12 | 8/12 ❌ | flange ear screw +40° (M4, site elbow) (arm_e_can); flange ear screw -40° (M4, site elbow) (arm_e_can); flange ear screw +140° (M4, site elbow) (arm_e_can); flange ear screw -140° (M4, site elbow) (arm_e_can) |
+| pitch | 18 | 14/18 (3 only by ball-end) ❌ | flange ear screw +40° (M4, site pitch4) (sh_can); flange ear screw -40° (M4, site pitch4) (sh_can); flange ear screw +160° (from the pulley side) (M4, site pitch4) (sh_bracket_wall); flange ear screw -120° (from the pulley side) (M4, site pitch4) (sh_bracket_wall) |
+| elbow | 12 | 6/12 (2 only by ball-end) ❌ | flange ear screw +40° (M4, site elbow) (arm_e_can); flange ear screw -40° (M4, site elbow) (arm_e_can); flange ear screw +140° (M4, site elbow) (arm_e_can); flange ear screw -140° (M4, site elbow) (arm_e_can); seat cap +Y M3 x -30 (bone cap off) (arm_e_spring_ring); seat cap +Y M3 x +30 (bone cap off) (arm_e_spring_ring) |
 | yaw | 10 | 6/10 (4 only by ball-end) ❌ | flange ear screw +50° (M4, site yaw) (rolyaw_can); flange ear screw -50° (M4, site yaw) (rolyaw_can); flange ear screw +145° (M4, site yaw) (rolyaw_can); flange ear screw -145° (M4, site yaw) (rolyaw_can) |
-| lift | 4 | 0/4 (4 only by ball-end) ❌ | flange ear screw +40° (M4, site lift4) (lift_can); flange ear screw -40° (M4, site lift4) (lift_can); flange ear screw +140° (M4, site lift4) (lift_can); flange ear screw -140° (M4, site lift4) (lift_can) |
+| lift | 7 | 3/7 (4 only by ball-end) ❌ | flange ear screw +40° (M4, site lift4) (lift_can); flange ear screw -40° (M4, site lift4) (lift_can); flange ear screw +140° (M4, site lift4) (lift_can); flange ear screw -140° (M4, site lift4) (lift_can) |
 | wrist | 12 | 12/12 ✅ | — |
 | roll (inline) | 16 | 16/16 ✅ | — |
 | yaw: bone ↔ yaw flange tie nuts (W21a; spanner, not the straight probe) | 6 | 6/6 ✅ | — |
@@ -81,8 +81,8 @@ Bone-tie nuts (roll.BONE_TIE, W21a): under the C45 ring round the neck socket, t
 | pitch | outer wall M4 z 70 | service | ✅ straight Ø12 × 50 | — |
 | elbow | seat cap -Y M4 x -30 (bone cap off) | service | ✅ straight Ø12 × 50 | — |
 | elbow | seat cap -Y M4 x +30 (bone cap off) | service | ✅ straight Ø12 × 50 | — |
-| elbow | seat cap +Y M3 x -30 (bone cap off) | service | ✅ straight Ø12 × 50 | — |
-| elbow | seat cap +Y M3 x +30 (bone cap off) | service | ✅ straight Ø12 × 50 | — |
+| elbow | seat cap +Y M3 x -30 (bone cap off) | service | ❌ ball-end 15° (az 0°) only (not R14 (c)) | l_arm_e_spring_ring |
+| elbow | seat cap +Y M3 x +30 (bone cap off) | service | ❌ ball-end 15° (az 0°) only (not R14 (c)) | l_arm_e_spring_ring |
 | elbow | forearm pinch M5 y 85.0 | service | ✅ straight Ø12 × 50 | — |
 | elbow | forearm pinch M5 y 85.0 (head −X) | service | ✅ straight Ø12 × 50 | — |
 | elbow | forearm pinch M5 y 96.0 | service | ✅ straight Ø12 × 50 | — |
@@ -121,6 +121,11 @@ Bone-tie nuts (roll.BONE_TIE, W21a): under the C45 ring round the neck socket, t
 | roll (inline) | clevis M5 247° (spring ring + hub off) | service | ✅ straight Ø12 × 50 | — |
 | roll (inline) | clevis M5 292° (spring ring + hub off) | service | ✅ straight Ø12 × 50 | — |
 | roll (inline) | clevis M5 338° (spring ring + hub off) | service | ✅ straight Ø12 × 50 | — |
+| pitch | shoulder tie M5 x -138 (torso shell + top collar off) | service | ✅ straight Ø12 × 50 | — |
+| pitch | shoulder tie M5 x -130 (torso shell + top collar off) | service | ✅ straight Ø12 × 50 | — |
+| lift | head bracket → mast M5 (mast cap off) | service | ✅ straight Ø12 × 50 | — |
+| lift | electronics deck M3 y +30 (boards off) | service | ✅ straight Ø12 × 50 | — |
+| lift | electronics deck M3 y -30 (boards off) | service | ✅ straight Ø12 × 50 | — |
 | yaw (bone tie) | bone-tie nut M3 0° | service | ✅ 5.5 mm open-end spanner from the side, handle radial, ± 15° swing | — |
 | yaw (bone tie) | bone-tie nut M3 60° | service | ✅ 5.5 mm open-end spanner from the side, handle radial, ± 15° swing | — |
 | yaw (bone tie) | bone-tie nut M3 120° | service | ✅ 5.5 mm open-end spanner from the side, handle radial, ± 15° swing | — |
