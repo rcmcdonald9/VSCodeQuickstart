@@ -235,9 +235,407 @@ def build_cables(spec, by_name):
     return out
 
 
-def unit(v):
-    v = np.asarray(v, float)
-    return v / np.linalg.norm(v)
+# --------------------------------------------------------------------------------------------- caption templates (v4)
+# Fastener counts in the step texts are templates filled from fasteners.json, so a re-export with a changed fastener design
+# updates the captions: {n:SPEC} count, {fx:SPEC} "16 × M5 × 20" (+ one term per size), {each:SPEC} the same per unit (pod,
+# caster, skirt quarter, cradle), {h:pigtails|trunks|connectors|ties} harness counts. SPEC = terms joined by "+", each a
+# fnmatch pattern on the fastener key, optionally "/<unit>" (only that unit, e.g. base_hanger/w180) or "/<n>" (divided by n).
+UNIT_RE = re.compile(r"_(w\d+|caster\d+|skirt\d|cradle_[lr])_\d{3}$")
+TPL_RE = re.compile(r"\{(n|fx|each|h):([^{}]+)\}")
+
+
+def _num(x):
+    return f"{x:g}"
+
+
+def _fx_terms(spec, fxs):
+    out = []
+    for term in spec.split("+"):
+        pat, _, flt = term.partition("/")
+        sel = [e for e in fxs if fnmatch.fnmatchcase(e["key"], pat)]
+        div = 1
+        if flt.isdigit():
+            div = int(flt)
+        elif flt:
+            sel = [e for e in sel if f"_{flt}_" in e["name"]]
+        if not sel:
+            raise SystemExit(f"caption template: no fastener matches {term!r}")
+        out.append((sel, div))
+    return out
+
+
+def fill_text(s, fxs, H):
+    def rep(m):
+        kind, spec = m.groups()
+        if kind == "h":
+            return str(len(H.get(spec, []))) if H else "?"
+        terms = _fx_terms(spec, fxs)
+        if kind == "n":
+            return str(sum(len(sel) // div for sel, div in terms))
+        sizes = {}
+        for sel, div in terms:
+            units = {UNIT_RE.search(e["name"]).group(1) for e in sel if UNIT_RE.search(e["name"])} if kind == "each" else set()
+            k = max(1, len(units)) * div
+            for e in sel:
+                sizes[(e["d"], e["L"])] = sizes.get((e["d"], e["L"]), 0) + 1 / k
+        return " + ".join(f"{round(n):d} × M{_num(dd)} × {_num(L)}" for (dd, L), n in sizes.items())
+    return TPL_RE.sub(rep, s)
+
+
+def fill_templates(x, fxs, H):
+    if isinstance(x, str):
+        return fill_text(x, fxs, H)
+    if isinstance(x, list):
+        return [fill_templates(v, fxs, H) for v in x]
+    if isinstance(x, dict):
+        return {k: (v if k in ("parts", "moves", "plug") else fill_templates(v, fxs, H)) for k, v in x.items()}
+    return x
+
+
+# ------------------------------------------------------------------------------------------------------- harness (v4)
+# docs/rnd/harness_guide.json (W24c, rnd/parts/harness_cad.py) is read at build time: every module lead (pigtail) gets a
+# pre-wire sub-step right after the guide sub-step it names (its tube grows along the CAD route, its ties appear, its
+# connector is parked, backed off its mate along its own axis, and labelled), a plug move where harness_build.md plugs it
+# (at once, before or at a named sub-step, or in a hook-up), and every trunk segment is laid where it is fitted. Anchors
+# use the v3 numbering harness_guide.json counts in: each step / sub-step carries "hx" (the v3 title / sub-step index).
+HCOL = {"power": "cable_power", "signal": "cable_signal", "usb": "cable_usb", "ribbon": "cable_ribbon", "trunk": "cable_trunk"}
+NO_MATE = ("PLUGUP", "DETACH")
+
+
+def _hname(x):
+    return "h_" + x.replace(":", "_").replace(" ", "_")
+
+
+def _wire_class(wires):
+    k = set(wires)
+    if k & {"usb2", "usb3f"} and not k & {"10s", "16s", "16e", "18s", "18e"}:
+        return "usb"
+    if k & {"csi"}:
+        return "ribbon"
+    if k & {"10s", "14s", "16s", "16e", "18s", "18e"}:
+        return "power"
+    return "signal"
+
+
+def _sides(pat):
+    return [pat.replace("{S}", s) for s in "LR"] if "{S}" in pat else [pat]
+
+
+def _expand_map(m):
+    out = {}
+    for k, v in (m or {}).items():
+        for s in ("L", "R") if "{S}" in k else ("",):
+            out[k.replace("{S}", s) if s else k] = v
+    return out
+
+
+def _stem(module):
+    s = re.sub(r"^(Left|Right) ", "", module.split(" (")[0])
+    return s[0].lower() + s[1:] if s[:2] != s[:2].upper() else s
+
+
+def _join(xs):
+    xs = list(dict.fromkeys(xs))
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def _when_reason(when):
+    m = re.search(r"\(([^()]*)\)\s*$", when)
+    return m.group(1) if m else ""
+
+
+def prepare(sd, src):
+    """Expand the guide for this CAD export (idempotent): harness sub-steps from harness_guide.json, then the caption
+    templates from fasteners.json. Called by load_all, so the page and the checker see the same steps."""
+    if sd.get("_prepared"):
+        return
+    sd["_prepared"] = True
+    f = Path(src) / "fasteners.json"
+    fxs = json.loads(f.read_text()) if f.exists() else []
+    H = None
+    hs = sd.get("harness")
+    if hs and (ROOT / hs["file"]).exists():
+        H = json.loads((ROOT / hs["file"]).read_text())
+        insert_harness(sd, H)
+    for k in ("steps",):
+        sd[k] = fill_templates(sd[k], fxs, H)
+
+
+def insert_harness(sd, H):
+    hs = sd["harness"]
+    steps = sd["steps"]
+    route_at, end_plug = _expand_map(hs.get("route_at")), _expand_map(hs.get("end_plug"))
+    by_hx = {}
+    for st in steps:
+        for sub in st["subs"]:
+            if "hx" in sub:
+                by_hx[(st.get("hx", st["title"]), sub["hx"])] = sub
+    warnings = sd.setdefault("_warnings", [])
+    ties = {}
+    for t in H["ties"]:
+        ties.setdefault(t["route"], []).append(t)
+    specs, items, plugs = [], [], []
+
+    # ---------- hook-ups: one sub-step per action, then one with the tests
+    hooks = {h["step"]: h for h in H["hookup"]}
+    hook_subs = {}
+    for n, h in hooks.items():
+        subs = [dict(caption=a.rstrip(".") + ".", moves=[], dur=2.6) for a in h["actions"]]
+        subs.append(dict(caption="Test before going on: " + "; ".join(t[0].lower() + t[1:] for t in h["tests"]) + ".",
+                         fasteners=list(h["tests"]), moves=[], dur=2.2))
+        hook_subs[n] = subs
+
+    def anchor(a):
+        """'sub:<v3 title>#<k>' or 'hookup:<N>:<i>' → the sub-step dict."""
+        if a.startswith("hookup:"):
+            _, n, i = a.split(":")
+            return hook_subs[int(n)][int(i)]
+        t, k = a[4:].rsplit("#", 1)
+        return by_hx[(t, int(k))]
+
+    def sub_of(title, k, what):
+        if (title, k) not in by_hx:
+            raise SystemExit(f"harness: {what}: guide sub-step {title!r} #{k} not found (hx anchors)")
+        return by_hx[(title, k)]
+
+    # ---------- pigtails: tube + ties (+ label sleeve) + connector, pre-wired after their anchor
+    for pt in H["pigtails"]:
+        nm = _hname(pt["id"])
+        it = dict(kind="pigtail", pt=pt, after=sub_of(pt["prewire"]["title"], pt["prewire"]["after_sub"], pt["id"]), tube=nm, rest=[])
+        specs.append(dict(name=nm, kind="tube", P=pt["route"], r=pt["radius"], colour=HCOL[_wire_class(pt["wires"])]))
+        specs.append(dict(name=nm + "_ties", kind="ties", ties=ties.get(pt["id"], []), label_end=pt["route"], r=pt["radius"], colour="tie",
+                          at=pt["route"][-1]))
+        it["nties"] = len(ties.get(pt["id"], []))
+        cb = pt.get("connector_body")
+        if cb:
+            specs.append(dict(name=nm + "_conn", kind="conn", c=cb, colour="conn", park=_park(cb)))
+            it["rest"].append(nm + "_conn")
+            w = pt["plug"]["when"]
+            if "hook-up" in w:
+                where = ("hookup", pt["plug"]["step"])
+            elif "at once" in w:
+                where = ("once",)
+            else:
+                m = re.search(r"(before|at|\() ?sub-step (\d+)", w)
+                if not m:
+                    raise SystemExit(f"harness: can't read where {pt['id']} is plugged: {w!r}")
+                where = ("before" if m.group(1) == "before" else "at", sub_of(pt["plug"]["title"], int(m.group(2)), pt["id"]))
+            plugs.append(dict(item=it, conn=nm + "_conn", mate=None if cb["type"] in NO_MATE else nm + "_mate", c=cb, where=where,
+                              label=pt["label"], mates=pt["mates"], stem=_stem(pt["module"]), reason=_when_reason(w), pid=pt["id"]))
+        items.append(it)
+    # ---------- trunks: one tube per segment, laid where the trunk is fitted (or at route_at)
+    seg_item = {}
+    for tr in H["trunks"]:
+        for seg in tr["segments"]:
+            nm = _hname(seg["route"])
+            a = route_at.get(seg["route"])
+            it = dict(kind="trunk", tr=tr, seg=seg, tube=nm, rest=[], nties=len(ties.get(seg["route"], [])))
+            if a and a.startswith("hookup:"):
+                it["in"] = anchor(a)                          # laid within a hook-up action
+            else:
+                it["after"] = anchor(a) if a else sub_of(tr["fitted"]["title"], tr["fitted"]["after_sub"], tr["id"])
+            flat = "B-" not in seg["route"]
+            specs.append(dict(name=nm, kind="tube", P=seg["points"], r=seg["radius"], colour="cable_ribbon" if flat else "cable_trunk", flat=flat))
+            specs.append(dict(name=nm + "_ties", kind="ties", ties=ties.get(seg["route"], []), r=seg["radius"], colour="tie", at=seg["points"][-1]))
+            seg_item[seg["route"]] = it
+            items.append(it)
+    # trunk-end connectors: fixed in their housings (shown with their segment), or parked and plugged later (end_plug)
+    pig_ids = {pt["id"] for pt in H["pigtails"]}
+    for c in H["connectors"]:
+        if c["id"] in pig_ids:
+            continue
+        nm = _hname(c["id"]) + "_conn"
+        it = seg_item.get(c["id"].split(":")[0])
+        if it is None:
+            raise SystemExit(f"harness: trunk-end connector {c['id']} has no segment")
+        park = c["id"] in end_plug
+        specs.append(dict(name=nm, kind="conn", c=c, colour="conn", park=_park(c) if park else None))
+        it["rest"].append(nm)
+        if park:
+            plugs.append(dict(item=it, conn=nm, mate=None if c["type"] in NO_MATE else _hname(c["id"]) + "_mate", c=c,
+                              where=("sub", anchor(end_plug[c["id"]])), label=c["label"], mates="its socket", stem=c["label"], reason="", pid=c["id"]))
+    # plugs in a hook-up: the action that names the lead (label or id), else the first action that plugs anything
+    for p in plugs:
+        if p["where"][0] == "hookup":
+            n = p["where"][1]
+            p["where"] = ("sub", hook_subs[n][_match_action(p, hooks[n]["actions"])])
+
+    # ---------- write the sub-steps
+    for st in steps:
+        hx = st.get("hx", st["title"])
+        new = []
+        for n, h in hooks.items():
+            if h["title"] == hx and h.get("before_sub") is None:
+                new += hook_subs[n]
+        for sub in st["subs"]:
+            for n, h in hooks.items():
+                if h["title"] == hx and h.get("before_sub") is not None and sub.get("hx") == h["before_sub"]:
+                    new += hook_subs[n]
+            bp = [p for p in plugs if p["where"][0] == "before" and p["where"][1] is sub]
+            if bp:
+                ps = dict(caption=_plug_caption(bp), moves=[], dur=2.4, fasteners=[f"{p['label']}: into {p['mates']}" for p in bp])
+                new.append(ps)
+                for p in bp:
+                    p["where"] = ("sub", ps)
+            new.append(sub)
+            for p in plugs:
+                if p["where"][0] == "at" and p["where"][1] is sub:
+                    p["where"] = ("sub", sub, "at")
+            mine = [it for it in items if it.get("after") is sub]
+            if mine:
+                pw = dict(caption=_prewire_caption(mine), fasteners=_prewire_chips(mine), moves=[], dur=3.2)
+                new.append(pw)
+                for it in mine:
+                    it["in"] = pw
+                for p in plugs:
+                    if p["where"][0] == "once" and p["item"] in mine:
+                        p["where"] = ("sub", pw, "once")
+        st["subs"] = new
+    pos = {id(sub): (si, j) for si, st in enumerate(steps) for j, sub in enumerate(st["subs"])}
+    part_step = {}
+    for it in items:                                          # grow the tube and its ties, then show the connectors
+        sub = it["in"]
+        k = sum(1 for m in sub["moves"] if m.get("grow"))
+        t0 = round(min(0.3, 0.03 * k), 3)
+        sub["moves"].append({"parts": [it["tube"], it["tube"] + "_ties"], "grow": True, "t": [t0, round(t0 + 0.6, 3)]})
+        if it["rest"]:
+            sub["moves"].append({"parts": it["rest"], "from": [0, 0, 1], "dist": 0, "t": [round(t0 + 0.55, 3), round(t0 + 0.56, 3)]})
+        si = pos[id(sub)][0]
+        for x in [it["tube"], it["tube"] + "_ties"] + it["rest"]:
+            part_step[x] = si
+    for p in plugs:
+        sub, how = p["where"][1], (p["where"][2] if len(p["where"]) > 2 else "")
+        if pos[id(sub)] < pos[id(p["item"]["in"])]:
+            warnings.append(f"{p['pid']}: harness_build.md plugs it before it is pre-wired; plugged at its pre-wire sub-step instead")
+            sub, how = p["item"]["in"], "once"
+        t = {"once": (0.68, 0.96), "at": (0.0, 0.3)}.get(how, (0.2, 0.85))
+        sub["moves"].append({"plug": [p["conn"]], "t": list(t)})
+        if p["mate"]:
+            specs.append(dict(name=p["mate"], kind="mate", c=p["c"], colour="mate"))
+            sub["moves"].append({"parts": [p["mate"]], "from": [0, 0, 1], "dist": 0, "t": [t[0], round(t[0] + 0.01, 3)]})
+            part_step[p["mate"]] = pos[id(sub)][0]
+        if how in ("at", "once"):
+            sub.setdefault("fasteners", []).append(f"Plug {p['label']} into {p['mates']}")
+            if how == "once" and "Plug" not in sub["caption"]:
+                sub["caption"] = sub["caption"].rstrip(".") + ", then plug it in at once."
+    for si, st in enumerate(steps):
+        st["parts"] = [n for n, s in part_step.items() if s == si] + st["parts"]
+    sd["_harness"] = specs
+
+
+def _match_action(p, acts):
+    ids = {p["pid"], p["label"].split(" ")[0].rsplit("-", 1)[0] if p["label"].count("-") >= 2 else p["label"].split(" ")[0]}
+    for i, a in enumerate(acts):
+        a2 = re.sub(r"\bL/R-(\w+)", r"L-\1 R-\1", a)
+        for m in re.finditer(r"\b([A-Z])-([A-Z]+)\d+ … \1-\2\d+", a2):   # B-W000 … B-W270: the whole family
+            if re.match(rf"{m.group(1)}-{m.group(2)}\d+$", p["pid"]):
+                return i
+        if any(re.search(rf"\b{re.escape(x)}\b", a2) for x in ids if x):
+            return i
+    stem = p["stem"].split(" ")[0].lower()
+    for i, a in enumerate(acts):
+        if re.search(rf"\b{re.escape(stem)}", a.lower()):
+            return i
+    return next((i for i, a in enumerate(acts) if "lug" in a), 0)
+
+
+def _plug_caption(ps):
+    stems = _join([p["stem"] for p in ps])
+    labs = _join([p["label"] for p in ps])
+    why = ps[0]["reason"]
+    return f"Plug the {stems} lead{'s' if len(ps) > 1 else ''} ({labs}) into {'their drops' if len(ps) > 1 else ps[0]['mates']} now" + \
+           (f": {why[0].lower() + why[1:]}." if why else ".")
+
+
+def _prewire_caption(its):
+    pig = [it for it in its if it["kind"] == "pigtail"]
+    trk = list(dict.fromkeys(it["tr"]["name"] for it in its if it["kind"] == "trunk"))
+    out = []
+    if pig:
+        stems = list(dict.fromkeys(_stem(it["pt"]["module"]) for it in pig))
+        labs = _join([it["pt"]["label"] for it in pig])
+        if len(stems) == 1:
+            pt = pig[0]["pt"]
+            both = "both " if len(pig) == 2 else ("the " if len(pig) == 1 else f"the {len(pig)} ")
+            conn = pt["connector"]
+            park = f"park its {conn} ({pt['park']})" if conn != "solder" else "solder it in"
+            out.append(f"Pre-wire {both}{stems[0]}{'s' if len(pig) > 1 and not stems[0].endswith('s') else ''}: fit the lead, route it along its path, "
+                       f"tie it down, {park} and label it {labs}.")
+        else:
+            out.append(f"Pre-wire the {_join(stems)}: each lead is fitted, routed along its path and tied down, its connector parked and labelled ({labs}).")
+    for name in trk:
+        out.append(f"Lay the {name[0].lower() + name[1:]} and tie it down.")
+    return " ".join(out)
+
+
+def _prewire_chips(its):
+    out = []
+    for it in its:
+        if it["kind"] == "pigtail":
+            pt = it["pt"]
+            conn = "soldered" if pt["connector"] == "solder" else pt["connector"]
+            out.append(f"{pt['label']}: {conn}, cut {pt['cut_length_m'] * 1000:.0f} mm, {it['nties']} tie{'s' if it['nties'] != 1 else ''}. Test: {pt['test']}")
+        elif it["seg"] is it["tr"]["segments"][0]:
+            tr = it["tr"]
+            out.append(f"{tr['id']} {tr['name']}: cut {tr['cut_length_m'] * 1000:.0f} mm; {tr['ends']}")
+    return out
+
+
+def _park(c):
+    """Parked = backed off its mate along its own axis (never past the end of the cable it hides)."""
+    d = max(8.0, min(25.0, 0.7 * c["dims"][0]))
+    return [round(-d * a, 2) for a in c["axis"]]
+
+
+def build_harness(specs):
+    out = []
+    for s in specs:
+        if s["kind"] == "tube":
+            m = tube(s["P"], max(0.8, s["r"]), sec=10 if s["r"] > 2.0 else 8)
+            out.append(dict(name=s["name"], colour=s["colour"], mesh=m, cable=True))
+        elif s["kind"] == "ties":
+            parts = []
+            for t in s["ties"]:
+                ring = _cyl(t["r"] + 0.6, -1.25, 1.25, 12)
+                T = trimesh.geometry.align_vectors([0, 0, 1], t["axis"])
+                T[:3, 3] = t["pos"]
+                ring.apply_transform(T)
+                parts.append(ring)
+            if s.get("label_end"):                                # the heat-shrink label sleeve just behind the connector
+                P = np.asarray(s["label_end"], float)
+                a = unit(P[-1] - P[max(0, len(P) - 4)])
+                sl = _cyl(s["r"] + 0.5, -14.0, -4.0, 12)
+                T = trimesh.geometry.align_vectors([0, 0, 1], a)
+                T[:3, 3] = P[-1]
+                sl.apply_transform(T)
+                parts.append(sl)
+            if parts:
+                out.append(dict(name=s["name"], colour=s["colour"], mesh=trimesh.util.concatenate(parts), cable=True, ordered=True))
+            else:                                                 # nothing to draw: a tiny marker so every name exists
+                b = trimesh.creation.box((0.01, 0.01, 0.01))
+                b.apply_translation(s["at"])
+                out.append(dict(name=s["name"], colour=s["colour"], mesh=b, cable=True, ordered=True))
+        elif s["kind"] in ("conn", "mate"):
+            c = s["c"]
+            L, w, h = c["dims"]
+            if s["kind"] == "mate":                               # the socket the plug goes into: its front half, a little larger
+                b = trimesh.creation.box((0.5 * L, 1.14 * w, 1.14 * h))
+                b.apply_translation([0.25 * L, 0, 0])
+            else:
+                b = trimesh.creation.box((L, w, h))
+            ax = unit(c["axis"])
+            ref = np.array([0, 0, 1.0]) if abs(ax[2]) < 0.9 else np.array([1.0, 0, 0])
+            y = unit(np.cross(ref, ax))
+            R = np.eye(4)
+            R[:3, 0], R[:3, 1], R[:3, 2] = ax, y, np.cross(ax, y)
+            R[:3, 3] = c["pos"]
+            b.apply_transform(R)
+            e = dict(name=s["name"], colour=s["colour"], mesh=b, harness=True)
+            if s.get("park"):
+                e["park"] = s["park"]
+            out.append(e)
+    return out
+
 
 
 def rot_y(deg):
@@ -265,14 +663,20 @@ def stage_dir(f, side, frames):
     return sum(c * np.array(fr[a]) for c, a in zip(f["dir"], ("x", "y", "z")))
 
 
-def resolve(steps_def, parts, poses, frames=None):
+def _side_pat(p, side):
+    return p.replace("{s}", side).replace("{S}", side.upper()) if side else p
+
+
+def resolve(steps_def, parts, poses, frames=None, plugs_out=None):
+    """plugs_out (dict, optional) receives {part name: dict(v=park vector, s=step, j=sub, t=[t0, t1])} for every parked
+    connector: it sits offset by v from its first appearance until its plug move eases it home."""
     names = [p["name"] for p in parts]
     by_name = {p["name"]: p for p in parts}
     step_of = {}
     for si, st in enumerate(steps_def):
         pats = []
         for pat in st["parts"]:
-            pats += [pat.replace("{s}", s) for s in ("l", "r")] if "{s}" in pat else [pat]
+            pats += [_side_pat(pat, s) for s in ("l", "r")] if ("{s}" in pat or "{S}" in pat) else [pat]
         for n in names:
             if n not in step_of and any(fnmatch.fnmatchcase(n, pat) for pat in pats):
                 step_of[n] = si
