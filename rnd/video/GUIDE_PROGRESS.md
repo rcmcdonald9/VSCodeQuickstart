@@ -48,11 +48,22 @@ W31b may add a w0 arm to `deck_plate`: step 3 moves `deck_plate*`, so a re-expor
   plugs come before it; gripper carriage staged 240 mm below (clear of the plate's path).
 - Checker: `--report-from <json>` re-splits a saved run against the current findings (no re-sweep).
 
+- Check #2 (scratchpad gv5/full1.*, state of commit 480e3f3): **682 interferences (25 CAD × CAD, 515 harness, 142 finger)**,
+  down from 1240. Then: wheel leads / base node / cliff leads / plug bundle laid after the wheel cartridges; the pitch
+  ribbon's hub run after the hub; hub-board leads (umbilical, torso runs, PIT, PEN, pawl) after the e-deck; EEN after the
+  elbow cartridge; wrist spiral rides the forearm (wound into its open cassette before the hand's drum); roll spiral r_in 23;
+  lift XT30 on the deck top at the drop's hole (hook-up text); BMS drop θ −40°; H-NECK after the head halves; pads from
+  the jaw side; cliff GH5 sites ≥ 15 mm apart.
+- Findings list stays EMPTY (rule 7a): what needs a part / node change is reported as interferences, grouped by owner.
+
 ### v5 next
-1. Full check #2 running (scratchpad gv5/full1.*): read it, fix cheap sequence items, list the arm clusters that need part /
-   node changes as findings (with owner), rerun the changed sub-steps.
-2. Page gv5/asm_page (15 MB, 123 sub-steps); screenshots desk + phone (gv5/shots).
-3. Report: step list, checker before/after, counts, page path/size, CAD issues, RND_LOG lines.
+1. Full check #3 running (gv5/full2.*, commit 85e2875). When done: `python rnd/video/web_assembly_check.py --report-from
+   <gv5>/full2.json` writes docs/video/assembly_check.md; commit it. Group the remainder by cluster/owner for the report.
+2. Screenshots (gv5/shots/desk, gv5/shots/phone) after the final page build.
+3. Known open (need part / node changes, not guide order): shoulder node in the yaw band (YAW/YEN/SND drops have only a
+   5–6 mm gap at the band's +X end), roll-link drop (ROL XT30 inside ferrule/link), elbow node (ELB/EEN in the neck tube),
+   wrist drop (WRP at the J4310 rear), hand leads in uncut grooves (W25b features) + rack1 carriage can't enter its garage,
+   head tilt servo socket, lift cover pocket for the lift XT30, yaw hood path (W26a duct + rib).
 
 ### v5 resume
 ```bash
