@@ -243,21 +243,6 @@ def fasteners(fr=None):
                     0.0, ("l_roll_", "l_arm_"), "service"))
     for z in shoulder.WEB_INSERTS_Z:
         out.append(("pitch", f"outer wall M4 z {z:.0f}", fr["shoulder"], (shoulder.WEB_X, shoulder.W_OUT + shoulder.WALL_T / 2 + 4.0, z), (0, 1, 0), 0.0, (), "service"))
-    # W26a: the shoulder tie's 2 × M5 into the carriage's top end (module frame; heads on the 6 mm flange), torso top collar off
-    tie = getattr(shoulder, "SHOULDER_TIE", None)
-    if tie:
-        zt = tie["z"][1] + tie["flange"][0] + 4.0
-        for mx, my in tie["m5"]:
-            out.append(("pitch", f"shoulder tie M5 x {mx:.0f} (torso shell + top collar off)", fr["shoulder"], (mx, my, zt), (0, 0, 1), 0.0, ("collar_top",), "service"))
-    # W26a: the head bracket's M5 into the mast's rivet nut (−Y side, mast cap off) and the electronics deck's 2 × M3 (from the
-    # front); robot-frame rows go under "lift" (the joint web_export_cad places in the robot frame)
-    if hasattr(upper, "HEAD_SOCKET"):
-        out.append(("lift", "head bracket → mast M5 (mast cap off)", fr["world"], (upper.MAST_X, -upper.W / 2 - 8.0 - 4.0, upper.Z_TOP - upper.HEAD_SOCKET["depth"] / 2), (0, -1, 0),
-                    0.0, ("mast_cap",), "service"))
-    if hasattr(upper, "HUB_TRAY"):
-        k = upper.HUB_TRAY
-        for xx, yy in k["screws"]:
-            out.append(("lift", f"electronics deck M3 y {yy:+.0f} (boards off)", fr["world"], (k["flange"][1] + 3.0, yy, 750.0 + k["screw_z"]), (1, 0, 0), 0.0, (), "service"))
     # elbow: bolted seat caps from below (bone cap off), forearm pinch clamp (2 × M5, head on either side)
     for side, sc in arm.SEAT_SCREW.items():
         head_h = 4.0 if side == "-" else 3.0
@@ -302,11 +287,36 @@ def fasteners(fr=None):
     return out
 
 
+def w26a_fasteners(fr=None):
+    """W26a structural fasteners for R14 (c), same rows as fasteners() (kept out of it so web_export_cad's guide list, which
+    every guide step must place, is unchanged until the guide owner adds them): the shoulder ties' M5, the head bracket's
+    M5 and the electronics deck's M3."""
+    from .parts import shoulder, upper
+    fr = fr or _frames()
+    out = []
+    # W26a: the shoulder tie's 2 × M5 into the carriage's top end (module frame; heads on the 6 mm flange), torso top collar off
+    tie = getattr(shoulder, "SHOULDER_TIE", None)
+    if tie:
+        zt = tie["z"][1] + tie["flange"][0] + 4.0
+        for mx, my in tie["m5"]:
+            out.append(("pitch", f"shoulder tie M5 x {mx:.0f} (torso shell + top collar off)", fr["shoulder"], (mx, my, zt), (0, 0, 1), 0.0, ("collar_top",), "service"))
+    # W26a: the head bracket's M5 into the mast's rivet nut (−Y side, mast cap off) and the electronics deck's 2 × M3 (from the
+    # front); robot-frame rows go under "lift" (the joint web_export_cad places in the robot frame)
+    if hasattr(upper, "HEAD_SOCKET"):
+        out.append(("lift", "head bracket → mast M5 (mast cap off)", fr["world"], (upper.MAST_X, -upper.W / 2 - 8.0 - 4.0, upper.Z_TOP - upper.HEAD_SOCKET["depth"] / 2), (0, -1, 0),
+                    0.0, ("mast_cap",), "service"))
+    if hasattr(upper, "HUB_TRAY"):
+        k = upper.HUB_TRAY
+        for xx, yy in k["screws"]:
+            out.append(("lift", f"electronics deck M3 y {yy:+.0f} (boards off)", fr["world"], (k["flange"][1] + 3.0, yy, 750.0 + k["screw_z"]), (1, 0, 0), 0.0, (), "service"))
+    return out
+
+
 def tool_access(parts=None, fr=None):
     """R14 (c): one row per fastener: (joint, label, kind, ok, how, blockers)."""
     parts = parts if parts is not None else _robot()
     rows = []
-    for j, lab, T, pt, ax, cb, removed, kind in fasteners(fr):
+    for j, lab, T, pt, ax, cb, removed, kind in fasteners(fr) + w26a_fasteners(fr):
         only = [k[5:] for k in removed if k.startswith("only:")]        # bench step: probe on that sub-assembly alone
         removed = tuple(k for k in removed if not k.startswith("only:")) + REMOVED_ALWAYS + REMOVED_AT.get(j, ())
         P = [q for q in parts if not any(k in q[0] for k in removed) and (not only or any(q[0].startswith(k) for k in only))]

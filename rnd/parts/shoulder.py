@@ -335,7 +335,7 @@ def bracket_body() -> Part:
 # umbilical / head lead / pawl lead pass it to the hub tray; the carriage's 625 bosses are notched round. Two bosses on its
 # top take the torso half-shell's 2 × M4 (the shell had no fixing). Module frame: world = (shoulder x + x, ±(180 + y), lift + z).
 SHOULDER_TIE = dict(x=(-150.0, -126.0), y_car=-137.0, z=(-70.0, 90.0), flange=(6.0, -149.0), lip=(2.5, -149.0), window=(-136.0, -123.0, -44.0, 2.0),
-                    pocket=(-146.0, -130.0, -133.0, -58.5, -62.0, 82.0), m5=((-144.0, -143.0), (-132.0, -143.0)), boss=((-144.0, -105.0), (-132.0, -80.0)), boss_h=13.0, boss_r=5.0,
+                    pocket=(-146.0, -130.0, -133.0, -58.5, -62.0, 82.0), m5=((-138.0, -143.0), (-130.0, -143.0)), boss=((-127.0, -105.0), (-127.0, -80.0)), boss_h=13.0, boss_r=4.5,
                     bosses_car=((-135.5, -104.5, -150.0, -135.5, -64.5, -39.5), (-135.5, -104.5, -150.0, -135.5, 59.5, 84.5)))
 
 
@@ -350,9 +350,6 @@ def shoulder_tie() -> Part:
     t += Pos((x0 + x1) / 2, (fy + y0 + 0.01) / 2, z0 - k["lip"][0] / 2) * Box(x1 - x0, y0 + 0.01 - fy, k["lip"][0])  # lip under its foot
     t += Pos((x0 + x1) / 2, y0 + 3.0, z0 - k["lip"][0] / 2) * Box(x1 - x0, 6.0, k["lip"][0])
     t += Pos((x0 + x1) / 2, y0 + 3.0, z1 + ft / 2) * Box(x1 - x0, 6.0, ft)
-    for bx, by in k["boss"]:                                                             # half-shell M4 bosses up to the torso top
-        t += Pos(bx, by, z1 - 0.01) * (Cylinder(k["boss_r"], k["boss_h"], align=MIN) - Cylinder(2.8, k["boss_h"] + 1, align=MIN))
-        t -= Pos(bx, by, z1 + k["boss_h"] - 8.0) * Cylinder(2.8, 8.1, align=MIN)                           # M4 heat-set insert
     px0, px1, py0, py1, pz0, pz1 = k["pocket"]                                            # lightening: two 4 mm side plates + ends
     t -= Pos((px0 + px1) / 2, (py0 + py1) / 2, (pz0 + pz1) / 2) * Box(px1 - px0, py1 - py0, pz1 - pz0)
     wy0, wy1, wz0, wz1 = k["window"]
@@ -361,7 +358,21 @@ def shoulder_tie() -> Part:
         t -= Pos((bx0 + bx1) / 2, (by0 + by1) / 2, (bz0 + bz1) / 2) * Box(bx1 - bx0, by1 - by0, bz1 - bz0)
     for mx, my in k["m5"]:
         t -= Pos(mx, my, z1 - 1) * Cylinder(2.65, ft + 2, align=MIN)
+    t &= _torso_inside(1.0)
+    for bx, by in k["boss"]:                                                             # half-shell M4 bosses up to the torso top (flat there)
+        t += Pos(bx, by, z1 - 0.01) * (Cylinder(k["boss_r"], k["boss_h"], align=MIN) - Cylinder(2.8, k["boss_h"] + 1, align=MIN))
+        t -= Pos(bx, by, z1 + k["boss_h"] - 8.0) * Cylinder(2.8, 8.1, align=MIN)                           # M4 heat-set insert
     return t
+
+
+def _torso_inside(clear):
+    """The torso shell's inside less `clear` (module frame of the left module; the shell is symmetric in y): the tie stays
+    1 mm inside its rounded back-top and back-bottom edges (the guide checker, step 7.3: the half-shells slide over it)."""
+    from .soft import soft_box
+    from . import upper
+    t, (z0, z1) = 2.0 + clear, upper.TORSO_Z
+    inner = soft_box(230 - 2 * t, 390 - 2 * t, z1 - z0 - 2 * t, 70 - t, 30 - t)
+    return Pos(15.0 - _D.arm.shoulder_x * 1000, -_D.arm.shoulder_y * 1000 + (Y_FER + 18), (z0 + z1) / 2) * inner
 
 
 def bracket_wall_out() -> Part:

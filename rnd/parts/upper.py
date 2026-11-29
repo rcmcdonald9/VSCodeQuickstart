@@ -220,7 +220,7 @@ def lift_cover() -> Part:
     return max(sols, key=lambda q: q.volume) if len(sols) > 1 else c
 
 
-TIE_M5_X = (-84.0, -72.0)                                           # world x of the shoulder ties' 2 × M5 (shoulder x + SHOULDER_TIE m5)
+TIE_M5_X = (-78.0, -70.0)                                           # world x of the shoulder ties' 2 × M5 (shoulder x + SHOULDER_TIE m5)
 
 
 def carriage(lift_mm: float) -> Part:
@@ -364,7 +364,7 @@ def torso(lift_mm: float):
 # and ≥ 2.6 mm to the corner inboard of it (static parts: ≥ 1 mm). The ring, the shroud and the detach plate are unchanged,
 # so the port gap at the shroud (4.9 mm) and the clamp's fit (W22a) are as before.
 PORT_Y_IN = 172.0
-TORSO_M4 = ((-84.0, 75.0), (-72.0, 100.0))         # W26a: (x, |y|) of the half-shell's M4 into the shoulder tie (shoulder.SHOULDER_TIE boss)
+TORSO_M4 = ((-67.0, 75.0), (-67.0, 100.0))         # W26a: (x, |y|) of the half-shell's M4 into the shoulder tie (shoulder.SHOULDER_TIE boss)
 BACK_SLOT = dict(y=(44.0, 56.0), z_p=(-40.0, -2.0), z_m=(-40.0, -10.0))   # +y slot runs on up for the pawl solenoid's lead (T-PWL)
 HUB_TRAY = dict(x=(-14.0, 45.5), y=46.0, z=(-40.0, -37.5), t=2.0, flange=(-17.0, -14.0, 24.0), screws=((-17.0, 30.0), (-17.0, -30.0)), screw_z=-28.0,
                 posts=((24.0, 12.0), (24.0, -12.0), (107.5, 44.0), (107.5, -44.0)))   # under the bay's rear / side walls, clear of the leads that end at the tray's back (x 25 … 44, |y| 30 … 46)
