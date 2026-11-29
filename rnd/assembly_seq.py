@@ -412,7 +412,8 @@ def _base_robot():
     from .parts import robot
     pose = SERVICE_POSE
     poses = {s: dict(pitch=pose["pitch"], elbow=pose["elbow"], wrist=pose["wrist"]) for s in ("l", "r")}
-    return [(n, p, p.bounding_box()) for n, p, _ in robot.build(pose["lift"], poses, covers=True)]
+    return [(n, p, p.bounding_box()) for n, p, _ in robot.build(pose["lift"], poses, covers=True)
+            if not n.startswith(("screw_cap_", "top_cover_"))]     # W31b: the deck-top cover / caps come off by hand before any base screw
 
 
 def base_tool_access(parts=None):
@@ -468,7 +469,7 @@ BASE_GUIDE_CHANGES = [
     "Exporter (rnd/video/web_export_cad.py fasteners()): append `rnd.assembly_seq.base_fasteners()` (already in its output format, world coordinates, "
     "`side` \"\", names `fx_base_<group>_NNN`), and add the step patterns below so `web_assembly.resolve` places them.",
     "Step 1 (pods, belly, battery): the belly now goes in FIRST as the build plate (1.1: `belly_*` from below, incl. the new `belly_4` battery tray); then the "
-    "pods are set on it and screwed from below (`fx_base_pod_belly_*`, `fx_base_pod_deck_*` inserts are pre-set: show `insert` entries in the pod sub-step); "
+    "pods are set on it (W31b: its two bearing plates straddle 2 printed locating ribs on the belly, one under each pair of legs) and screwed from below (`fx_base_pod_belly_*`, `fx_base_pod_deck_*` inserts are pre-set: show `insert` entries in the pod sub-step); "
     "the hubs (`w*_hub`) move to step 2 with the motors (they are bolted to the GIM output on the bench: `fx_base_hub_motor_*`), and the shafts go into the "
     "pod bearings from outboard (radial, as now); W25d: 2 × M3 per pod from below (was 4). Electronics tray on 4 printed belly posts, 2 × M3 × 8 from "
     "the tray top (`fx_base_electronics_*`; no standoffs); power board (`fx_base_power_board_*`, 2 × M3 from below, was 4).",
@@ -478,11 +479,11 @@ BASE_GUIDE_CHANGES = [
     "(`fx_base_hub_motor_*`, W25d: 2 × M3 × 12 through the boss counterbores, was 4; web_steps_build's \"Hub adapter: 4 screws\" → 2); 2.2: cartridge "
     "(can + motor + hub + hanger) lowered in, the hub meets the shaft; then the 2 shaft ties from the wheel side (`fx_base_tie_*`, M4 × 55, along the "
     "axis, inward; was 4). Caster units: bench foot (2 × M4 × 12, was 4) + rods (`fx_base_caster_foot_*`, `fx_base_caster_rod_*`), solenoid on the "
-    "guide (`fx_base_solenoid_*`); guides now stand on the belly.",
+    "guide (`fx_base_solenoid_*`; W31b: the solenoid sits inside the guide block's cavity, its 2 × M3 through the inboard pad from outside, as now); guides now stand on the belly.",
     "Step 3 (liners, wheels, skirt, deck): liners slid in as now, no screws (W25d: captured by the pod bosses, skirt, belly and deck; the old "
     "`fx_base_liner_*` are gone); wheels (`fx_base_wheel_*`, 3 × M5 × 55, was 6); skirt quarters lowered as now, their bottom-tab pegs drop into the "
-    "belly holes (no screws: `fx_base_skirt_bot_*` gone); W30a: the CHASSIS PLATE (`deck_plate`, 3 mm aluminium) is laid on the w90 / w270 pod "
-    "bridges and the hanger flanges, its holes over theirs; the DECK is a bench sub-assembly: the 4 quarters joined upside down (`fx_base_seam_*`, "
+    "belly holes (no screws: `fx_base_skirt_bot_*` gone); W30a: the CHASSIS PLATE (`deck_plate`, 3 mm aluminium) is laid on the pod "
+    "bridges (W31b default `PIP_DECK_PLATE=full`: w0, w90, w270; `w30a`: w90, w270) and the hanger flanges, its holes over theirs; the DECK is a bench sub-assembly: the 4 quarters joined upside down (`fx_base_seam_*`, "
     "M4 × 20 + nuts, horizontal), then lowered as one piece over the plate (its underside pocket locates it); then from the deck top: pods (`fx_base_pod_deck_*`, 3 per pod: w0's outer one before the "
     "lidar), hangers (`fx_base_hanger_*`, except w180's two, which are coupling bolts in step 5.1), caster guides (`fx_base_caster_deck_*` + square "
     "nuts), cradles (`fx_base_cradle_*`); then the rim, and its 16 × M3 × 20 (`fx_base_rim_*`) clamp rim + deck + skirt top tabs (the "
@@ -500,6 +501,18 @@ BASE_GUIDE_CHANGES = [
     "and fit the rim …\"; `deck_plate` already matches the step-3 `deck*` patterns (it moves with the deck in the animation; colour it as metal).",
     "Findings to drop from web_steps.json: belly × pod plates (fixed: the pods stand on the belly), liner × belly (0.5 mm clear now), and the battery "
     "note (service path through belly_4).",
+    "W31b (owner: hide the deck-top screws; D35: the snap-on cover is the default): last sub-step of step 4, after the lidar and the "
+    "clips: the 5 cosmetic cover pieces `top_cover_deck_q0`, `q1`, `q1a`, `q2`, `q3` (base.deck_cover_quarter, PIP_DECK_COVER=shell) are lowered straight "
+    "down inside the rim, each between the coupling and the rim, and pressed until their 3 lip bumps click into the rim's groove (no tool, "
+    "no screw); caption \"Snap the top-cover pieces in place inside the rim\". Service: lift each one at its inner edge by the coupling. "
+    "The name contains `deck` but does not start with it, so the step-3 `deck*` pattern does not take it; it needs its own pattern / move "
+    "(appear above, move −z 60): guide v5's web_steps has no pattern for it (the checker stops on \"parts in no step\"): add "
+    "`top_cover_deck_*` to step 4 (Ballast, lidar and light ring) and a move from +z in its last sub-step. "
+    "(`PIP_DECK_COVER=caps`: 37 `screw_cap_*` pushed onto the heads at the same point instead.)",
+    "W31b harness (guide v5 finger probes, rnd/parts/harness_cad.py base routes): B-BMS runs over the pack to its +y side and rises straight into a "
+    "drop moved θ −40° → 70° (z 133); B-W180's drop moves θ 205° → 200° and is met from below, heading up and +y (rnd/harness.py's mate texts still say "
+    "−40° and 205°: for its owner); the B-PLUG housing (base half) sits 4 mm higher (z 144 … 164); B-LDR's SM4 4 mm lower (z 134); B-LIFT's "
+    "XT30 meets the drop's 11 mm over the deck top heading +y (the deck cover is open over its run, plug and finger room).",
     "W25d caption text: step 2b \"Slide a liner into each wheel well\" (no screw); \"Fit the four skirt quarters around the sides\" → \"… their bottom pegs "
     "drop into the belly\"; \"Lay the four ribbed deck quarters on top and fit the rim around them\" → \"… the rim's 16 screws also hold the skirt\".",
 ]
@@ -510,7 +523,8 @@ W24B_COUNTS = dict(pod_deck=(16, 16), pod_belly=(16, 16), liner=(8, 8), motor_ca
                    rim=(24, 24), skirt_bot=(8, 8), lidar=(3, 3), clip=(8, 8), seam=(6, 6), battery=(4, 4), electronics=(8, 0), power_board=(4, 0))
 PRINTED_ROWS = dict(skirt_peg=("skirt bottom tab → belly pan", "— (pegs drop in with the skirt)"),
                     coupling_wall=("mast coupling socket, front wall (W24c plug pocket)", "—"),
-                    caster_ring=("caster guide → belly (locating ring)", "— (the guide drops into it)"))
+                    caster_ring=("caster guide → belly (locating ring)", "— (the guide drops into it)"),
+                    pod_rib=("wheel pod feet → belly (locating ribs, W31b)", "— (the plates straddle them)"))
 W24B_NOTE = dict(rim="rim 16 + skirt top tabs 8", electronics="+ 4 brass standoffs", skirt_bot="bottom tabs on Ø5 printed pegs",
                  liner="captured by the pod bosses, skirt, belly, deck")
 
@@ -543,7 +557,7 @@ def write_base_report(ba=None):
     from collections import Counter as _C
     n_s = _C(e["group"] for e in screws)
     n_i = _C(e["group"] for e in fx if e["kind"] in ("insert", "nut"))
-    L = ["# Base fasteners, W24b + W25d + W30a (generated by `python -m rnd.assembly_seq`; data in rnd/parts/base.py)", "",
+    L = ["# Base fasteners, W24b + W25d + W30a + W31b (generated by `python -m rnd.assembly_seq`; data in rnd/parts/base.py)", "",
          "**W25d (owner D33, 2026-11-29: \"the fewer things I have to screw in, the easier it will be to assemble\"; base ≤ 10 kg):** "
          f"{sum(v[0] for v in W24B_COUNTS.values())} → **{len(screws)} screws**, {sum(v[1] for v in W24B_COUNTS.values())} → "
          f"**{len(fx) - len(screws)} inserts / nuts** (and the 4 brass standoffs gone), every margin at its target (≥ 2 printed / insert, ≥ 1.5 steel; "
@@ -552,10 +566,19 @@ def write_base_report(ba=None):
          "the 8 skirt-top screws go); printed locating features where the load is low (skirt bottom tabs on pegs, the liners captured, the electronics "
          "tray on printed posts). The joined-deck FEA ([fea_deck.md](fea_deck.md)) checked the deck splices under the mast, bump and snag cases.", "",
          f"**W30a (the deck's load path, fea_deck.md):** W25d's FEA found the 6 mm PETG deck, not the bolts, failing the mast case. The A11 chassis "
-         f"plate the BOM already carried ($40, 3 mm 6061, laser-cut; not in the CAD since W24b) is now drawn: {base.chassis_mass():.2f} kg "
-         f"(base.chassis_plate), in a 3 mm pocket on the deck's underside, clamped by bolts that were already there ({_plate_bolts(base)}); "
+         f"plate the BOM already carried ($40, 3 mm 6061, laser-cut; not in the CAD since W24b) is now drawn: {base.chassis_mass(base.CHASSIS_W30A):.2f} kg "
+         f"(base.chassis_plate), in a 3 mm pocket on the deck's underside, clamped by bolts that were already there ({_plate_bolts(base, base.CHASSIS_W30A)}); "
          "**no fastener added**: the coupling's 4 bolts now thread into the plate (M5 × 60 into inserts in printed bosses → M5 × 50 into tapped M5, so 4 inserts "
          "and 4 bosses go). Every other stack keeps its height and screw length (the plate replaces 3 mm of the deck).", "",
+         f"**W31b (`PIP_DECK_PLATE`, this build: `{base.DECK_PLATE}`):** with W30a's plate the deck passed every case but the 15 mm threshold bump under "
+         "w0 (pods-as-posts FEA 14.7 MPa vs 12: the w0 quarter was not on the plate). `full` (default) adds a w0 arm, a frame from the band through the w0 "
+         f"hanger's 2 bolts to the w0 pod's 2 inner bolts: plate {base.chassis_mass(base.CHASSIS_FULL):.3f} kg (W30a {base.chassis_mass(base.CHASSIS_W30A):.3f}), "
+         f"clamped by {_plate_bolts(base, base.CHASSIS_FULL)}; **no fastener added**, no stack or screw length changes. `w30a` keeps W30a's plate. The pod "
+         "feet → belly joint (W30a open item) is sized from the posts FEA's foot reaction: a printed locating rib between each pod's plate legs takes the "
+         "radial force, the 2 × M3 keep the tangential one (rows below). Base trims kept (W31b_PROGRESS.md; D35 lifted the 10 kg ceiling to 12): liner wall 2.2 → 2.0, the "
+         "caster-guide blocks hollow (the lock and solenoid pocket), the battery tray's walls 35 → 20. The deck-top screw heads are hidden by "
+         "a snap-on cosmetic cover (4 segments inside the rim, `PIP_DECK_COVER=shell`, default; `caps`: a push-on cap per head): no screw, "
+         "off by hand, it comes off before any deck-top screw (left out of the tool-access probe).", "",
          "| Joint | W24b screws / inserts+nuts | now (W25d; W30a) | Governing margin |", "|---|---|---|---|"]
     mrg = {}
     for r in loads:
@@ -646,7 +669,7 @@ def write_base_report(ba=None):
           "- **The deck as a plate (W25d → W30a, fea_deck.md):** W25d found the 6 mm PETG deck failing the mast case (29 MPa vs 12, 8.6 mm sag); W30a's "
           "A11 chassis plate carries the coupling's moment to the pods (case table in fea_deck.md). ESTIMATE until measured: the M5 thread in "
           "3 mm 6061 (3.1 kN taken, half the full-engagement figure: a tapped coupon on the C-coupon pull rig settles it) and the plate's grip under "
-          "the pod bolts (bonded in the FEA).",
+          "the pod bolts (bonded in the FEA). W31b: the threshold bump under w0 passes with the default plate's w0 arm (fea_deck_posts.md); with `PIP_DECK_PLATE=w30a` it stays at 0.8× and wants the threshold bench test.",
           "- JF-1264B solenoid mounting thread (2 × M3 taken).",
           "- Lidar adapter: the lidar's own bottom pattern (M2.5 ×4 typical) is not drawn."]
     (DOCS / "base_fasteners.md").write_text("\n".join(L) + "\n")
@@ -656,12 +679,12 @@ def write_base_report(ba=None):
         "rows": [{k: r[k] for k in ("group", "n", "fastener", "load", "cap", "margin")} for r in loads]}, indent=1))
 
 
-def _plate_bolts(base):
+def _plate_bolts(base, spec=None):
     """W30a: which deck-top screws clamp the chassis plate (from its outline), as text."""
     from collections import Counter
     from build123d import Vector
-    o = base.chassis_outline()
-    n = Counter(g.split(" (")[0] for x, y, d, g in base.chassis_holes() if o.is_inside(Vector(x, y, 0)))
+    o = base.chassis_outline(spec)
+    n = Counter(g.split(" (")[0] for x, y, d, g in base.chassis_holes(spec) if o.is_inside(Vector(x, y, 0)))
     return ", ".join(f"{k} {v}" for k, v in sorted(n.items()))
 
 

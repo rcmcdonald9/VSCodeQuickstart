@@ -22,6 +22,7 @@ fastener_loads() sizes them against the base load cases → docs/rnd/base_fasten
 from __future__ import annotations
 
 import math
+import os
 
 from build123d import Align, Axis, Box, Cylinder, Part, Plane, Pos, RegularPolygon, Rot, extrude, fillet
 
@@ -57,7 +58,14 @@ POD_BOLTS = ((6.0, 34.0), (6.0, -34.0), (-23.0, 0.0))   # (stage z, y): inner pa
 #                                             outboard moment), one outer at r 162 (W25d: was a pair; the outer row only works for the reversed moment)
 POD_FEET = ((-14.0, 32.5), (-32.0, -32.5))   # (stage z, y): plate-foot inserts over the belly (W25d: 1 per plate, one each side of the
 #                                             belly's split on the wheel axis, was 4)
-LINER_X = R_W - WHEEL_W / 2 - 6.0 - 2.2         # world r of the wheel-well liner's inner wall (covers.base_frame: wheel + 6, WALL 2.2)
+POD_RIB = dict(r=(HUB_R - POD_PLATES[0] + 0.3, HUB_R - (POD_PLATES[1] + 8.0) - 0.3), y=(25.5, 39.5), h=4.0)
+#                                             W31b (W30a open item): a printed rib on the belly between the pod's two plates, at their legs
+#                                             (|y| 25 … 40; world r 157.3 … 166.7, 0.3 mm play a side), 4 high: the pods-as-posts FEA puts the
+#                                             pod's moment into the feet as a radial force (470 N at the threshold bump), which the 2 × M3 alone
+#                                             (2 × 270 N bearing in the belly) would carry at 1.1×; the rib takes it in bearing on the legs
+POD_FOOT_FEA = 470.0                           # N: the largest radial belly reaction on a pod's feet, fea_deck_posts.md (bump w0, W31b plate)
+LINER_WALL = 2.0                               # W31b trim: the wheel-well liner's wall (covers.base_frame; was covers.WALL 2.2, the covers' ≥ 2 mm rule)
+LINER_X = R_W - WHEEL_W / 2 - 6.0 - LINER_WALL  # world r of the wheel-well liner's inner wall (covers.base_frame: wheel + 6, LINER_WALL)
 LINER_SCREWS = ((48.8, 32.0), (48.8, -32.0))   # (stage x, y) on the outer plate (world z 125): stand-off bosses out to the liner
 #                                             (W25d: no screws: the liner is captured by these bosses, the skirt, the belly and the deck)
 HUB = dict(r_fl=35.0, t_fl=8.0, r_boss=24.0, face=-9.0)          # hub: Ø70 × 8 flange on the GIM output, Ø48 boss to stage z −9 (world r 148)
@@ -320,6 +328,25 @@ CHASSIS = dict(t=3.0, clear=0.3, r_max=178.0, tap=4.2, density=2.70e-3, round=4.
 #                                             keep: the plate's outline as a union of primitives (world mm): ("box", cx, cy, w, h, deg),
 #                                             ("arm", azimuth, r0, r1, width), ("disc", cx, cy, r), ("poly", ((x, y), …)); then the keep-outs
 #                                             (chassis_keepout) and the r_max circle trim it
+CHASSIS_W30A = CHASSIS
+# W31b (2026-11-29): the w0 arm. With W30a's plate the joined deck passed every case but the 15 mm threshold bump under w0 (pods-as-
+# posts model 14.7 MPa vs 12: the w0 quarter was not on the plate). PIP_DECK_PLATE=full (default, the lead's recommendation) adds a
+# w0 arm: a frame from the band to the w0 pod's two inner bolts (x 133, y ±34), through the w0 hanger's 2 bolts (x 97, y ±16), so it
+# is clamped by 4 bolts that are already there (no fastener added); a window between band and hanger bolts, the tip open between
+# the inner bolts (the lidar lead hole, the lidar's inserts and the w0 pod's outer bolt under the lidar stay clear). Paid for by
+# the W31b base trims (the liners' wall, the hollow caster-guide blocks: docs/rnd/W31b_PROGRESS.md). PIP_DECK_PLATE=w30a keeps
+# W30a's plate. (The rear corners are cut by 45° boxes here: build123d left zero-width slits in the outline when the triangles
+# were cut after the arm's union, and gmsh rejected the plate.)
+CHASSIS_FULL = dict(CHASSIS_W30A,
+                    keep=CHASSIS_W30A["keep"] + (("arm", 0.0, -10.0, 141.0, 84.0),),   # the w0 arm: x −10 … 141, |y| ≤ 42
+                    cut=(CHASSIS_W30A["cut"][0],
+                         ("box", -117.142, 65.142, 40.0, 40.0, 45.0),   # rear corners (= W30a's triangles)
+                         ("box", -117.142, -65.142, 40.0, 40.0, 45.0),
+                         ("rbox", 53.0, 0.0, 70.0, 52.0, 8.0),          # arm window, band → hanger bolts: x 18 … 88, |y| ≤ 26
+                         ("rbox", 128.0, 0.0, 44.0, 44.0, 6.0)))        # open tip between the inner pod bolts: x ≥ 106, |y| ≤ 22
+DECK_PLATE = os.environ.get("PIP_DECK_PLATE", "full")
+assert DECK_PLATE in ("full", "w30a"), "PIP_DECK_PLATE must be full | w30a"
+CHASSIS = CHASSIS_FULL if DECK_PLATE == "full" else CHASSIS_W30A
 
 
 def chassis_keepout():
@@ -500,6 +527,9 @@ def rim() -> Part:
     cuts = [Rot(0, 0, 90 * k) * Pos(R_W, 0, Z1 - 5) * Box(130, 60, 20, align=MIN) for k in range(4)]    # wheel cut-outs
     for lab, (x, y, z), ax in deck_sites()["rim"]:
         cuts += [Pos(x, y, Z1) * Cylinder(CLR[3] / 2, 8, align=MIN), Pos(x, y, z - CSK[3][1]) * Cone(CLR[3] / 2, CSK[3][0] / 2, CSK[3][1], align=MIN)]
+    if DECK_COVER == "shell":                                                        # W31b: the deck cover's snap groove in the inner face
+        g0, g1, gz0, gz1 = COVER["groove"]
+        cuts.append(Pos(0, 0, gz0) * (Cylinder(g1, gz1 - gz0, align=MIN) - Cylinder(g0 - 1.0, gz1 - gz0, align=MIN)))
     return r - cuts
 
 
@@ -642,7 +672,33 @@ def caster_guide(az):
         cuts.append(Pos((x0 + x1) / 2, ly, q["z"] - 0.2) * Box(abs(x1 - x0), q["s"] + 0.4, q["t"] + 0.4, align=MIN))
     for x, y, z in SOLENOID_SCREWS:
         cuts.append(Pos(x, y, z) * Rot(0, 90, 0) * Cylinder(CLR[3] / 2, 8, align=MIN))
+    if GUIDE_CAVITY:
+        cuts.append(guide_cavity())
     return _at(az) * (g - cuts)
+
+
+# W31b trim: the guide block's middle is hollow (it was a solid Ø68 × 70 printed block, 144 g sliced, at ≈ 1 MPa in the
+# snag): a 3 mm outer wall (the tube carried on up), the two rod sleeves (3 mm round the Ø11 bores, the rods guided over the
+# full 70 mm as before), a web from each sleeve to the wall, a pad on the inboard wall for the solenoid's 2 × M3; solid
+# slabs top (z 127 … 149: the 4 bolts and square nuts) and bottom (z 78 … 85: the top plate's stop, the rods' lower bearing).
+# The cavity is the lock plate's and the solenoid's pocket (W24b: "not drawn"); its lower end is a 45° cone, so the guide
+# prints top face down (the bolting face on the bed) with no bridge or support.
+GUIDE_CAVITY = dict(r=31.0, z=(85.0, 107.0, 127.0), r_cone=9.0, sleeve=8.5, web=4.0, pad=(-31.0, -25.0, 9.0))
+
+
+def guide_cavity():
+    """The guide block's cavity (local frame, before _at(az)): cylinder + 45° cone, minus sleeves, webs and the solenoid pad."""
+    from build123d import Cone
+    c = GUIDE_CAVITY
+    z0, z1, z2 = c["z"]
+    cav = Pos(0, 0, z1) * Cylinder(c["r"], z2 - z1, align=MIN) + Pos(0, 0, z0) * Cone(c["r_cone"], c["r"], z1 - z0, align=MIN)
+    for s in (1, -1):
+        cav -= Pos(0, s * ROD_Y, z0 - 1) * Cylinder(c["sleeve"], z2 - z0 + 2, align=MIN)
+        y0 = ROD_Y + c["sleeve"] - 1.0
+        cav -= Pos(0, s * (y0 + c["r"] + 1.0) / 2, z0 - 1) * Box(c["web"], c["r"] + 1.0 - y0, z2 - z0 + 2, align=MIN)
+    x0, x1, hw = c["pad"]
+    cav -= Pos((x0 + x1) / 2 - 0.5, 0, z0 - 1) * Box(x1 - x0 + 1.0, 2 * hw, z2 - z0 + 2, align=MIN)
+    return cav
 
 
 def caster_wells():
@@ -771,7 +827,111 @@ def module():
     for side, n in ((1, "l"), (-1, "r")):                                            # A10 v2: removable rear ballast
         out += [(f"ballast_{n}", ballast(side), "dark"), (f"ballast_cradle_{n}", ballast_cradle(side), "white"), (f"ballast_lid_{n}", ballast_lid(side), "white")]
     out.append(("power_board", power_board(), "dark"))
+    out += deck_top_cover_parts()                                                    # W31b (owner): hides the deck-top screw heads
     return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# W31b (owner, 2026-11-29: "the base now has a bunch of ugly screws poking out of the top cover, so maybe just an aesthetic
+# cover to hide those screws would be nice"; D35, same day: base ceiling 12 kg, the snap-on cover is the default).
+# PIP_DECK_COVER picks one (both: no new screw, off by hand, fitted last, at the end of step 4):
+# - "shell" (default): see deck_cover_quarter() below;
+# - "caps": a printed push-on cap over each exposed deck-top screw head (11 pod + 6 hanger M5, 16 caster-guide M4,
+#   4 cradle M3; the w0 outer pod bolt is under the lidar, the coupling's 6 on the coupling top under the mast foot, the 16 rim
+#   screws are flush countersunk, the lidar's 3 buttons sit on its adapter): 1.2 mm wall and top, the bore 0.2 mm over the head
+#   (3 crush ribs grip it, not drawn, ESTIMATE), ≈ 11 g in all;
+# - "none".
+DECK_COVER = os.environ.get("PIP_DECK_COVER", "shell")
+assert DECK_COVER in ("caps", "shell", "none"), "PIP_DECK_COVER must be caps | shell | none"
+SCREW_CAP = dict(wall=1.2, clear=0.2, lift=1.0)
+COVER = dict(t=1.2, z_top=Z1 + 8.0, r=235.3, lip=1.2, ribs=(30.0, 75.0, 120.0, 165.0, 210.0, 255.0, 300.0, 345.0), rib_r=(70.0, 225.0),
+             groove=(236.0, 237.0, Z1 + 2.0, Z1 + 3.6), bump=(236.6, Z1 + 2.2, Z1 + 3.4, 12.0), bumps=())   # W31b: bumps not drawn (see below)
+#                                             groove: the rim's inner-face snap groove (r0, r1, z0, z1); bump: the lip's snap bumps (outer r, z0,
+#                                             z1, arc °), at these azimuths off each segment's start (45° + 90q), clear of the rim's wheel gaps (90k ± 8°):
+#                                             the print has 4 a segment (12°, 30°, 60°, 82°), 0.6 mm proud of the rim's face; they are not drawn,
+#                                             since the guide's rigid sweep reads the snap's deflection on the way in as a 0.6 mm interference
+
+
+def cap_sites():
+    """[(name, (x, y, z of the head's bearing face), d)] of the exposed deck-top screw heads the caps cover (fasteners() entries)."""
+    out = []
+    n = {}
+    for e in fasteners():
+        g = e["group"]
+        if e["kind"] in ("insert", "nut") or g not in ("pod_deck", "hanger", "caster_deck", "cradle") or e["axis"][2] < 0.9:
+            continue
+        x, y, z = e["head"]
+        if z > Z1 + 12.0 or "y +0" in e["label"] and e["label"].startswith("w0 pod"):   # the coupling-top pair; the w0 outer bolt (under the lidar)
+            continue
+        k = n[g] = n.get(g, 0) + 1
+        out.append((f"screw_cap_{g}_{k:02d}", (x, y, Z1 + SCREW_CAP["lift"]), int(e["d"])))
+    return out
+
+
+def screw_cap(d):
+    """Push-on cap for an ISO 4762 head of size Md (+ the M5 / M4 washer under it), held by the head alone, its rim SCREW_CAP lift (1 mm) over the deck (spacing target; a shadow line)."""
+    dk, kh = HEAD[d]
+    ri, w = dk / 2 + SCREW_CAP["clear"], SCREW_CAP["wall"]
+    return Cylinder(ri + w, kh + w, align=MIN) - Cylinder(ri, kh, align=MIN)
+
+
+def deck_cover_quarter(q):
+    """W31b (default, PIP_DECK_COVER=shell): quarter q of the snap-on cosmetic deck cover (a 90° sector at 45° + 90q, as the deck
+    quarters; 235 × 235 mm, prints top face down). A 1.2 mm PETG top inside the rim, flush with it (z 161.8 … 163: 1 mm over the
+    M5 heads + washers, the tallest), a 1.2 mm lip round its edge down to the deck with snap bumps (4 a segment) that click into a groove in
+    the rim's inner face, and radial ribs down to the deck (cut clear of every head); open round the coupling, the lidar (its ears
+    and lead hole), the e-stop and lift-pigtail lead holes, the upper's lift unit and the lift pigtail's run, plug and finger room (guide v5),
+    and the ballast hatches (the ballast still lifts out with the cover on).
+    No screw: pressed down by hand, it clicks in; lifted by a finger under its inner edge at the coupling, it clicks out."""
+    c = COVER
+    z0 = c["z_top"] - c["t"]
+    p = Pos(0, 0, z0) * Cylinder(c["r"], c["t"], align=MIN)
+    p += Pos(0, 0, Z1) * (Cylinder(c["r"], z0 - Z1, align=MIN) - Cylinder(c["r"] - c["lip"], z0 - Z1, align=MIN))
+    r1, bz0, bz1, arc = c["bump"]
+    for a in c["bumps"]:                                                               # snap bumps on the lip, into the rim's groove
+        az = 90 * q + 45 + a
+        p += Rot(0, 0, az - arc / 2) * Pos(0, 0, bz0) * _sector(c["r"] - 0.2, r1, arc, bz1 - bz0)
+    for a in c["ribs"]:
+        p += Rot(0, 0, a) * Pos(sum(c["rib_r"]) / 2, 0, Z1) * Box(c["rib_r"][1] - c["rib_r"][0], c["t"], z0 - Z1, align=MIN)
+    p &= Rot(0, 0, 90 * q + 45) * Pos(c["r"] / 2 + 1, c["r"] / 2 + 1, Z1) * Box(c["r"] + 2, c["r"] + 2, 20, align=MIN)
+    cuts = [Pos(-60, 0, Z1) * Box(103.0, 103.0, 20, align=MIN),                          # the coupling (100 × 100) + 1.5
+            Pos(0, 0, Z1) * Cylinder(15.0, 20, align=MIN),                                # the segments' sharp tips at the centre
+            Pos(-177.75, -17.9, Z1) * Box(144.5, 113.4, 20, align=MIN)]                   # the upper's lift unit behind the coupling (its
+    #                                             lift_cover x −225.8 … −107.5, y −72.6 … 36.8, from z 158; + 2 mm, open to the rim behind it: the lift can
+    #                                             comes in from there in step 5): it comes off with the upper core
+    cuts.append(Pos(-79.0, -56.5, Z1) * Box(60.0, 13.0, 20))                              # the 9 mm sliver left between the coupling and the right hatch
+    cuts.append(Pos(-195.0, -86.0, Z1) * Box(90.0, 92.0, 20, align=MIN))                  # the lift pigtail (harness_cad B-LIFT): its run round the
+    #                                             lift can, its XT30 at the drop hole and that plug's finger room (guide v5), x −240 … −150, y −132 … −40
+    cx, cy = LIDAR["c"]
+    cuts.append(Pos(cx, cy, Z1) * Cylinder(LIDAR["ear_r"] + 3.0, 20, align=MIN))          # the lidar, its ears and its lead hole
+    for (x, y), d, _ in HARNESS["deck_holes"]:
+        cuts.append(Pos(x, y, Z1) * Cylinder(d / 2 + 5.0, 20, align=MIN))
+    for side in (1, -1):
+        (x0, x1), (y0, y1), _ = BAL_X, BAL_Y, BAL_Z
+        cuts.append(Pos((x0 + x1) / 2, side * (y0 + y1) / 2, Z1) * Box(x1 - x0 + 5, y1 - y0 + 5, 20, align=MIN))
+    for lab, (x, y, z), ax in deck_sites()["pod"] + deck_sites()["hanger"] + deck_sites()["caster"] + deck_sites()["cradle"]:
+        cuts.append(Pos(x, y, Z1) * Cylinder(6.0, z0 - Z1, align=MIN))                   # the ribs clear every head + washer
+    return p - cuts
+
+
+def deck_top_cover_parts():
+    if DECK_COVER == "caps":
+        return [(n, Pos(x, y, z) * screw_cap(d), "dark") for n, (x, y, z), d in cap_sites()]
+    if DECK_COVER == "shell":
+        out = []                                                                       # (q1 is two pieces: the lift unit and a hatch split it)
+        for q in range(4):
+            for k, s in enumerate(sorted(deck_cover_quarter(q).solids(), key=lambda s: -s.volume)):
+                out.append((f"top_cover_deck_q{q}{'abc'[k - 1] if k else ''}", s, "white"))
+        return out                                                                     # (named *deck*: it rests on the deck and in the rim,
+#                                             spacing's deck mates; not deck*: the guide's step-3 deck pattern must not move it with the deck)
+    return []
+
+
+def _sector(r0, r1, arc, h):
+    """Annular sector r0 … r1 from azimuth 0 to arc (°, < 180), h tall, from z 0."""
+    s = Cylinder(r1, h, align=MIN) - Cylinder(r0, h, align=MIN)
+    s &= Pos(0, r1, h / 2) * Box(4 * r1, 2 * r1, h)                                  # azimuth 0 … 180
+    return s & (Rot(0, 0, arc) * Pos(0, -r1, h / 2) * Box(4 * r1, 2 * r1, h))        # and arc − 180 … arc
 
 
 def masses(density=1.27):
@@ -787,7 +947,8 @@ def masses(density=1.27):
             "skirt quarters": skirt, "mast coupling + lever": coup,
             "bearings 8×61808 (ESTIMATE)": 0.16, "cans for 4 wheel cartridges (printed)": 4 * cm.can().volume / 1e6 * density * 0.7,
             "W24b base fasteners + inserts (base_fasteners.md)": fx, "cam, connector (ESTIMATE)": 0.05,
-            "chassis plate A11 (3 mm 6061, W30a)": chassis_mass()}
+            "chassis plate A11 (3 mm 6061, W30a; W31b: + the w0 arm unless PIP_DECK_PLATE=w30a)": chassis_mass(),
+            f"deck-top cover ({DECK_COVER}, W31b)": sum(p.volume for _, p, _ in deck_top_cover_parts()) / 1e6 * density}
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -958,7 +1119,7 @@ BASE_OPEN = ("@deck_off",)   # the upper core lifted off, then the deck: the pro
 DECK_OFF = ("deck", "rim", "coupling", "cam_lever", "plug", "lidar", "ballast_lid")   # (W30a: the deck_plate comes off with the deck: "deck" prefix)
 BATTERY_TRAY = dict(opening=(80.0, 42.5), lip=(44.0, 50.5), ring=(49.0, 55.5, 3.0), pad_r=4.5, pad_z=Z0 + BELLY_T + 6.5,
                     pads=((36.0, 46.5), (-36.0, 46.5), (36.0, -46.5), (-36.0, -46.5)), screws=((36.0, 46.5), (-36.0, -46.5)),   # W25d: 2 diagonal screws (was 4)
-                    wall=(75.5, 38.0, 2.0, 35.0), ribs=(-25.0, 0.0, 25.0))
+                    wall=(75.5, 38.0, 2.0, 20.0), ribs=(-25.0, 0.0, 25.0))   # W31b trim: walls 35 → 20 high (they only locate the pack, 0.5 mm play; the strap holds it down)
 
 
 def _fx_mass(e):
@@ -1029,8 +1190,20 @@ def fastener_loads():
     row("pod_deck", 4 * npod, "(same, tangential)", f"drive force {Ft:.0f} N tangential at the floor: M {Mx:.1f} N·m on the bolt group (y ±{max(ys):.0f}, Σy² {Iy:.0f} mm²)",
         Mx * 1000 * max(ys) / Iy, C["ins"][5], "insert pull-out (ESTIMATE)")
     nb = len(POD_FEET)
-    row("pod_belly", 4 * nb, f"M3 × 8 countersunk into M3 inserts ({nb} per pod)", f"half the floor forces ({Ft:.0f} N radial + {Ft:.0f} N tangential) into the belly, {nb} screws",
-        0.5 * math.hypot(Ft, Ft) / nb, 3.0 * BELLY_T * C["bear"], "bearing in the 3 mm belly (ESTIMATE)")
+    zd_, zf_ = Z1 - DECK_T, Z0 + BELLY_T                         # W31b: the pod is a post between the belly (feet) and the deck (bridge)
+    Rb = Ft * zd_ / (zd_ - zf_)
+    row("pod_belly", 4 * nb, f"M3 × 8 countersunk into M3 inserts ({nb} per pod)",
+        f"drive force {Ft:.0f} N tangential at the floor: the pod post's belly reaction {Rb:.0f} N (statics, deck z {zd_:.0f} / belly z {zf_:.0f}), "
+        f"{nb} screws (W31b: the radial reaction goes to the locating rib, next row)",
+        Rb / nb, 3.0 * BELLY_T * C["bear"], "bearing in the 3 mm belly (ESTIMATE)")
+    pr = POD_RIB
+    lw, rl, rt = 40.0 - 25.0, pr["y"][1] - pr["y"][0], pr["r"][1] - pr["r"][0]
+    cap_rib = min(2 * min(lw, rl) * pr["h"] * C["bear"], 2 * rt * rl * 12.0)
+    row("pod_rib", 0, f"printed rib on the belly between the pod's two plate legs (2 per pod, {rt:.1f} × {rl:.0f} × {pr['h']:.0f} high, 0.3 mm play a side; W31b)",
+        f"threshold bump: the pods-as-posts FEA's belly reaction on the bumped pod's feet, {POD_FOOT_FEA:.0f} N radial (fea_deck_posts.md; "
+        f"the 2 × M3 alone: {2 * 3.0 * BELLY_T * C['bear']:.0f} N, {2 * 3.0 * BELLY_T * C['bear'] / POD_FOOT_FEA:.1f}×)",
+        POD_FOOT_FEA, cap_rib, f"the plate legs bearing on the rib (2 × {min(lw, rl):.0f} × {pr['h']:.0f} mm at 30 MPa) and the rib root in shear across "
+        f"layers (2 × {rt:.1f} × {rl:.0f} mm at 12 MPa), the lower (ESTIMATE)")
     row("motor_can", 12, "DIN 7984 M3 × 8 into the GIM housing", f"reaction torque {L['tau']} N·m on 3 screws at r 28.5", L["tau"] / (3 * 0.0285),
         3.0 * cm.FLOOR * C["bear"], "bearing in the 4 mm can floor (ASA; friction not counted)")
     nh, nt, nw = len(HUB_SCREWS["ang"]), len(TIE["ang"]), len(WHEEL_BOLTS["ang"])

@@ -488,20 +488,30 @@ def base_routes():
                  (52.0, -44.0, 136.0)] + ring, group="base trunk",
                  skip=(3.0, 2.0), note="VBUS_B pair (F 20 A, category-1 base channel) + CAN A, T-spliced drops"))
     R.append(_mk("B-PLUG", {"14s": 4, "18s": 4, "26c": 8, "26tp": 1}, [(60.0, -90.0, 75.5), (60.0, -90.0, 104.0), (30.0, -52.0, 112.0),
-                 (5.0, -15.0, 114.0), (-20.0, 0.0, 114.0), (-20.0, 0.0, 140.0)], group="base trunk", skip=(6.0, 12.0),
+                 (5.0, -15.0, 114.0), (-20.0, 0.0, 114.0), (-20.0, 0.0, 144.0)], group="base trunk", skip=(6.0, 16.0),   # W31b: housing 4 mm up (its finger room cleared the battery top by −2 mm); its last 16 mm inside the plug
                  note="power board → mast-foot plug (base half): arm feeds, 12 V-input, logic, e-stop loop, safety signals, CAN A"))
     for k, ang in enumerate((0, 90, 180, 270)):
         a = ang + 25.0
         end = (RING_R * math.cos(math.radians(a)) * 0.92, RING_R * math.sin(math.radians(a)) * 0.92, RING_Z - 6)
         pts = [_rz((83.0, 0.0, 80.0), ang), _rz((80.0, 4.0, 84.0), ang), _rz((79.0, 32.0, 96.0), ang), _rz((70.0, 40.0, 122.0), ang), end]
+        if ang == 180:                                     # W31b (guide v5 finger probe): its XT30 meets the drop from below / outboard of the
+            a = 200.0                                      # battery corner, heading up and +y, so the finger room is clear of the right ballast cradle
+            end = (RING_R * math.cos(math.radians(a)) * 0.92, RING_R * math.sin(math.radians(a)) * 0.92, RING_Z - 6)
+            pts = pts[:3] + [(-74.0, -44.0, 104.0), (-48.3, -40.0, 112.7), end]
         R.append(_mk(f"B-W{ang:03d}", {"16s": 2, "26tp": 1}, pts, group="pigtail", skip=(3.0, 0.0)))
-    R.append(_mk("B-LIFT", {"16s": 2, "26tp": 1}, [(-217.0, -18.0, 199.5), (-231.0, -18.0, 199.5), (-232.0, -45.0, 162.0),
-                 (-200.0, -60.0, 159.0), (-168.0, -62.0, 160.0)], group="pigtail", skip=(2.0, 0.0),   # v5: its XT30 lies on the deck top at the ring drop's hole (hook-up 13)
+    R.append(_mk("B-LIFT", {"16s": 2, "26tp": 1}, [(-217.0, -18.0, 199.5), (-231.0, -18.0, 199.5), (-232.0, -45.0, 166.0),
+                 (-215.0, -80.0, 166.0), (-165.0, -92.0, 166.0), (-165.0, -62.0, 166.0)], group="pigtail", skip=(2.0, 0.0),
+                 # v5: its XT30 at the ring drop's hole (hook-up 13); W31b (guide v5 finger probe): it meets the drop's XT30 (up through
+                 # the hole) 11 mm over the deck top, heading +y, so the finger room runs back over the deck toward −y clear of the deck,
+                 # rim, skirt and the lift can (base.deck_cover_quarter leaves that strip open)
                  via={"lift_cover": "lift cover: rear pocket for the lift pigtail's bend", "deck": "deck quarter: Ø12 grommet hole for the lift pigtail"}))
     R.append(_mk("B-SOL", {"18s": 2}, [(0.0, 52.0, 118.0), (30.0, 20.0, 116.0), (45.0, -35.0, 114.0), (75.0, -50.0, 108.0), (104.0, -58.0, 100.0),
                  (104.0, -58.0, 75.5)],
                  group="pigtail", note="caster-release solenoid (one JF-1264B, D29 #9): its position is not in the CAD; drawn at the base centre"))
-    R.append(_mk("B-BMS", {"26tp": 1, "26c": 2}, [(55.0, 20.0, 99.5), (60.0, -10.0, 118.0), (42.3, -35.5, RING_Z - 5)], group="pigtail"))   # v5: its drop at θ −40° (was on the w0 drop's 25°; clear of the lidar lead and its finger room)
+    R.append(_mk("B-BMS", {"26tp": 1, "26c": 2}, [(55.0, 20.0, 99.5), (45.0, 36.0, 102.0), (18.9, 51.9, 103.0), (18.9, 51.9, RING_Z - 7)],
+                 group="pigtail"))   # W31b (guide v5): its drop moves θ −40° → 70° (z 133), met straight from below beside the pack's +y face, so
+    #                                  the finger room runs down past the pack (at θ −40° it hit the w0 can, its hanger, the pack, the w0 drop's mate
+    #                                  and the lidar lead whichever way it came in)
     R.append(_mk("B-BAT", {"10s": 2}, [(62.0, -36.0, 90.0), (66.0, -46.0, 92.0), (84.0, -80.0, 86.0), (99.0, -88.0, 86.0), (138.0, -88.0, 86.0)],   # v5: the XT90 pair in its saddle on the board lid (finger room)
                  group="pigtail", skip=(6.0, 0.0),
                  note="pack lead leaves the battery's −y face near its front (7 mm to the w0 can at the front face)"))
@@ -520,7 +530,7 @@ def base_routes():
                  (108.0, -48.0, 126.0), (136.0, -58.0, 104.0), (136.0, -58.0, 75.5)], group="pigtail", skip=(12.0, 1.0),
                  note="dock pads (+, −, ID) → ideal-diode guard / F 7.5 A on the power board; ID → base node"))
     R.append(_mk("B-LDR", {"26c": 4}, [(160.0, 0.0, 158.0), (147.0, 0.0, 155.0), (140.0, 0.0, 138.0), (136.0, 0.0, 130.0), (116.0, -10.0, 130.0), (108.0, -30.0, 134.0), (70.0, -30.0, 136.0),
-                 (40.0, -20.0, 130.0), (20.0, -6.0, 134.0), (8.0, 0.0, 138.0), (-8.0, 0.0, 138.0)], group="pigtail",
+                 (40.0, -20.0, 130.0), (20.0, -2.0, 134.0), (-8.0, 0.0, 134.0)], group="pigtail",   # W31b: its SM4 4 mm lower (finger room under the w0 hanger's tie tab)
                  via={"deck": "deck quarter: Ø8 grommet hole behind the lidar", "lidar": "lidar: cable exit"}, skip=(4.0, 4.0),
                  note="RPLIDAR C1 UART (5 V, GND, TX, RX) to the plug; the USB-UART adapter moves to the torso"))
     R.append(_mk("B-BLT", {"26c": 3}, [(126.0, 220.0, 48.0), (112.0, 196.0, 50.0), (100.0, 150.0, 68.0), (92.0, 112.0, 70.0)],
