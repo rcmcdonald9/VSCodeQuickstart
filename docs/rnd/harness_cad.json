@@ -12,8 +12,8 @@
   "static_fail": 0,
   "bend_fail": 0,
   "features": 79,
-  "sweep_hard": 1,
-  "sweep_soft": 2,
+  "sweep_hard": 0,
+  "sweep_soft": 1,
   "corners": 293,
   "corners_under_10xOD_everywhere": 66
  },
@@ -3041,7 +3041,7 @@
    "part": "l_arm_hand_grip_base",
    "clearance": 1.03,
    "at": -150.0,
-   "kind": "under 2 mm"
+   "kind": "robot pose (the link itself meets that part)"
   },
   {
    "joint": "l.yaw",
@@ -3049,7 +3049,7 @@
    "part": "l_arm_hand_grip_base",
    "clearance": -1.31,
    "at": -150.0,
-   "kind": "hard"
+   "kind": "robot pose (the link itself meets that part)"
   },
   {
    "joint": "l.yaw",
