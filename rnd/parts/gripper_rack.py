@@ -175,7 +175,7 @@ def hook(back_x, s=+1, z_tip=Z_TIP, z_top=-122.0, screws_z=None):
 
 
 HOOK_SCREW_Z = (-128.0, -148.0)
-HOOK_SCREW_Z2 = (-150.0, -156.0)                                 # rack2: finger B is shorter (root at the bridge)
+HOOK_SCREW_Z2 = (-151.0,)                                        # rack2: finger B is shorter (root at the bridge)
 
 
 # ------------------------------------------------------------------------------------------------ rack1 (a′)
@@ -286,6 +286,9 @@ def r1_parts(opening=STROKE, cam=True):
             ("pad_fixed", B(F + 1.6, F + 4.4, -6.0, 6.0, -163.0, -151.0), "dark"),
             ("finger_hook", hook(F + FINGER["t"], +1), "dark"),
             ("palm_tof", B(F + 2.5, F + 12.5, -21.5, -16.5, -118.0, -116.5), "dark")]
+    if cam:
+        out[0] = ("grip_base", out[0][1] + camera("rack1")[1], "white")
+        out.append(("wrist_cam", camera("rack1")[0], "dark"))
     return out
 
 
@@ -374,6 +377,9 @@ def r2_parts(opening=STROKE, cam=True):
             out.append(("pad_moving", pad, "orange"))
     out += [(f"grip_rod_{k}", cyl_x(y, zr, ROD_D / 2, x0 + 0.5, x1 - 0.5), "steel") for k, y in enumerate((ry0, ry1))]
     out.append(("palm_tof", B(-24.0, -14.0, -21.0, -16.0, g["sl_bot"] + 0.05, g["sl_bot"] + 1.55), "dark"))   # in a pocket in the sleeve floor
+    if cam:
+        out[0] = ("grip_base", out[0][1] + camera("rack2")[1], "white")
+        out.append(("wrist_cam", camera("rack2")[0], "dark"))
     return out
 
 
@@ -390,22 +396,53 @@ def geom(variant):
     return r1_geom() if variant == "rack1" else r2_geom()
 
 
-CAM = dict(c=(50.0, -36.0, -84.0), size=(24.0, 30.0, 22.0), tilt_deg=35.0, target=(5.0, 0.0, -165.0))
+# Wrist camera (W25b): on the static side of the gripper, as hand_study.md §5 / Fable #1 ask: 35–40 mm out of the jaw
+# plane on −Y (away from the forearm), tilted ≈ 30–35° to look into the jaw. A palm mount (W24c's proposal, hand frame
+# before the roll) was drawn first and rejected: from anywhere on the palm the gripper's base plate (±30 mm, 190 mm long)
+# hides the fingertips (gripper_rack.md, camera rows). Consequence: the camera rides the wrist roll, so its lead must cross
+# the roll cassette: a USB UVC OV9281 board (4-core lead, ≈ 2.5 mm) instead of the CSI module + the wrist CSI bridge
+# (a 16 mm FFC cannot wind there); the roll cassette grows 8 → 10 mm (hand.WR_CASS). Electrical owner's call (BOM, report).
+CAMS = {"rack1": dict(c=(32.0, -44.0, -124.0), target=(15.0, 0.0, -160.0)),
+        "rack2": dict(c=(48.0, -56.0, -118.0), target=(20.0, 0.0, -160.0))}
+CAM = dict(size=(25.0, 25.0, 16.0))                                # OV9281 USB board + lens (ESTIMATE)
 
 
-def palm_camera():
-    """W24c + hand_study §5: the wrist camera moves to the palm (hand frame, before the wrist roll: the 16 mm CSI FFC
-    cannot wind in the r 12–24 × 8 roll cassette). It sits on the static (fixed-finger, +X) side, 36 mm out of the jaw
-    plane on −Y (away from the forearm), tilted 35° to look past the fixed finger at the fingertip zone. Returns
-    (camera, bracket) in the hand frame; the bracket is part of the palm print."""
-    c = CAM["c"]
-    d = [CAM["target"][i] - c[i] for i in range(3)]
-    # tilt the camera's −Z view axis toward the target: about X (toward +Y) and about Y (toward −X)
+def camera(variant):
+    """(camera part, bracket part) in the hand frame, at roll 0. The bracket is part of grip_base."""
+    c, t = CAMS[variant]["c"], CAMS[variant]["target"]
+    d = [t[i] - c[i] for i in range(3)]
     ry = math.degrees(math.atan2(-d[0], -d[2]))
     rx = math.degrees(math.atan2(d[1], math.hypot(d[0], d[2])))
     cam = Pos(*c) * Rot(rx, -ry, 0) * Box(*CAM["size"])
-    br = B(28.0, 44.0, -36.0, -19.0, -72.0, -50.0) + B(36.0, 44.0, -50.0, -19.0, -74.0, -60.0)
+    if variant == "rack1":
+        br = B(32.0, 40.0, -38.0, -24.2, -112.0, -106.39) + B(26.0, 38.0, -40.0, -30.0, -119.0, -111.9)   # arm under the plate off the end block −Y face; the camera seats on its foot
+    else:
+        br = B(36.0, 60.0, -50.0, -36.5, -106.4, -100.4) + B(40.0, 56.0, -50.0, -44.0, -108.0, -106.39)   # ear on the plate −Y edge
     return cam, br
+
+
+def camera_tilt(variant):
+    c, t = CAMS[variant]["c"], CAMS[variant]["target"]
+    return math.degrees(math.acos((c[2] - t[2]) / math.dist(c, t))), round(abs(c[1]), 1)
+
+
+def camera_view(variant, openings=(STROKE, 30.0, 0.0)):
+    """Line of sight from the camera to three points in the jaw (just inside the fixed face, 15 mm in, 40 mm in): blocked
+    by which parts (the camera's own bracket excluded)."""
+    import numpy as np
+    c = np.array(CAMS[variant]["c"], float)
+    rows = []
+    for o in openings:
+        P = [(n, p) for n, p, _ in parts(variant, o) if n != "wrist_cam"]
+        F = R1["F"] if variant == "rack1" else o / 2
+        for dx in (3.0, 15.0, 40.0):
+            t = np.array((F - dx, 0.0, -162.0))
+            if variant == "rack1" and F - dx < F - o:
+                continue
+            a = c + (t - c) / np.linalg.norm(t - c) * 15.0           # start outside the camera body
+            names = [n for n, p in P if _shielded(tuple(a), tuple(t), [p])]
+            rows.append(dict(opening=o, target=[round(v, 1) for v in t], blocked_by=names))
+    return rows
 
 
 def fasteners(variant):
@@ -431,7 +468,7 @@ def fasteners(variant):
             add(f"rack M3 x {xr:+.0f}", "shcs", 3.0, 8.0, (xr, yr, g["zb"]), (0, 0, 1),
                 "ISO 4762 M3 × 8 from the plate top (head in a Ø5.8 × 2 counterbore) into a heat-set insert in the rack", removed=("hand_wr_", "hand_palm"))
         for y in g["rod_y"]:
-            add(f"rod set screw y {y:+.0f}", "set", 2.5, 4.0, (g["x0"] + g["wall"] / 2, y, g["zb"] - 1.0), (0, 0, 1),
+            add(f"rod set screw y {y:+.0f}", "set", 2.5, 4.0, (g["x0"] + g["wall"] / 2, y, g["zb"]), (0, 0, 1),
                 "ISO 4026 M2.5 × 4 cup point down through the plate onto the rod end (gripper off the spindle)", removed=("hand_wr_", "hand_palm"))
         M = g["F"] - STROKE
         sx1 = M - FINGER["t"] - 1.6
@@ -464,9 +501,10 @@ def fasteners(variant):
             "ISO 4762 M3 × 10 into heat-set inserts in the finger back" + ("" if variant == "rack1" else " (jaw closed)"), removed=(), at=STROKE if variant == "rack1" else 0.0)
     add("hook pin Ø3 × 22", "pin", 3.0, 22.0, (hb - HOOK["plate_t"] + HOOK["proud"] - 3.0, FINGER["w"] / 2, Z_TIP + HOOK["above_tip"] + HOOK["h"] / 2),
         (0, 1, 0), "ISO 2338 Ø3 m6 × 22 steel dowel along the lip (D21)", removed=())
-    cam_c = CAM["c"]
-    for z in (-57.0, -64.0):
-        add(f"camera bracket M2 z {z:.0f}", "shcs", 2.0, 6.0, (40.0, -36.0, z), (0, -1, 0), "M2 × 6 through the camera board's lugs into the palm bracket (ESTIMATE)", removed=())
+    cc = CAMS[variant]["c"]
+    for dx in (-6.0, 6.0):
+        add(f"camera M2 x {cc[0] + dx:+.0f}", "shcs", 2.0, 8.0, (cc[0] + dx, cc[1] - 13.0, cc[2] + 4.0), (0, -1, 0),
+            "M2 × 8 through the camera board into the bracket (ESTIMATE)", removed=("wrist_cam",))
     return out
 
 
@@ -481,8 +519,8 @@ def masses(variant, density=1.30):
            "silicone pads": (P["finray_fixed"].volume + P["pad_moving"].volume) * 1.2e-6,
            "screws, inserts, set screws (ESTIMATE)": 0.006 + 0.0004 * len(fasteners(variant)),
            "tactile board + ToF board (ESTIMATE, as today)": 0.006}
-    cam, br = palm_camera()
-    out["palm camera bracket (PETG, 70 %)"] = br.volume / 1e6 * 1.27 * 0.7
+    cam, br = camera(variant)
+    out["camera bracket (PETG-CF, 70 %)"] = br.volume / 1e6 * density * 0.7
     return out
 
 
@@ -796,7 +834,7 @@ def tool_access(variant):
     from . import hand
     keep = ("palm", "wr_sleeve", "wr_cassette_hub", "wp_cassette_face", "wr_dog", "wr_spindle", "wr_cap", "wr_brg_U", "wr_brg_L")
     H = [(n, p) for n, p, _ in [("palm", hand.palm(), ""), ("wr_sleeve", hand.wrist_roll_sleeve(), ""), ("wr_cassette_hub", hand.wr_cassette_hub(), ""),
-                                ("wp_cassette_face", hand.wp_cassette_face(), ""), ("wrist_cam", palm_camera()[0], "")] + hand.wrist_roll_parts() if n in keep + ("wrist_cam",)]
+                                ("wp_cassette_face", hand.wp_cassette_face(), "")] + hand.wrist_roll_parts() if n in keep]
     cache = {}
     rows = []
     T = Location()

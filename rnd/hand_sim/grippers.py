@@ -270,7 +270,7 @@ class Gripper:
             _box(f"{p}end_block", (-14, -24.2, -118), (0, 27, -106.4), "hard"),
             _box(f"{p}hook_plate", (-14, -11, -166), (-10, 11, -122), "hard"),
             _box(f"{p}hook_lip", (-19, -11, -166), (-10, 11, -158), "hard"),
-            _box(f"{p}wrist_cam", (-32, -51, -95), (-8, -21, -73), "hard"),
+            _box(f"{p}wrist_cam", (-15, -57, -142), (11, -31, -106), "hard"),   # gripper_rack.CAMS (static side)
         ])
         ab, gb = self._cad_finger(p, "b", -1, -118.0, -122.0, 28.0, pos="-0.0005 0 0")
         aa, ga = self._cad_finger(p, "a", +1, -108.4, -122.0, 28.0)
@@ -297,7 +297,7 @@ class Gripper:
             f'<geom name="{p}pinion" type="cylinder" fromto="{_f(0, 17 * MM, -122.65 * MM)} {_f(0, 25 * MM, -122.65 * MM)}" size="{10 * MM}" class="hard"/>',
             _box(f"{p}rod0", (-79.5, -34.5, -125.65), (79.5, -28.5, -119.65), "hard"),
             _box(f"{p}rod1", (-79.5, 27.5, -125.65), (79.5, 33.5, -119.65), "hard"),
-            _box(f"{p}wrist_cam", (38, -51, -95), (62, -21, -73), "hard"),
+            _box(f"{p}wrist_cam", (35, -69, -136), (61, -43, -100), "hard"),
         ])
         body = st
         assets = ""

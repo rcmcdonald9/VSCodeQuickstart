@@ -140,11 +140,7 @@ def _palm_body() -> Part:
     # pocket for the flipped wrist-roll sleeve (slides in from the bottom, 2 screws)
     p -= Pos(cs.SERVO["l"] / 2 - cs.SERVO["shaft_off"], 0, zb - 1) * Box(cs.SERVO["l"] + 2 * (cs.FIT + cs.WALL) + 0.6,
                                                                        cs.SERVO["w"] + 2 * (cs.FIT + cs.WALL) + 0.6, SLEEVE_TOP - zb + 1.5, align=MIN)
-    p += wrist_roll_skirt()
-    if GRIPPER != "pivot":                        # W25b: the wrist camera's bracket on the palm (gripper_rack.palm_camera)
-        from .gripper_rack import palm_camera
-        p += palm_camera()[1]
-    return p
+    return p + wrist_roll_skirt()
 
 
 def wrist_roll_sleeve() -> Part:
@@ -341,12 +337,9 @@ def finger_hook() -> Part:
 def assembly(jaw_deg: float = 25.0, opening: float | None = None):
     """Hand frame parts: palm (bolted to the wrist cartridge's output flange, D24), wrist-roll cartridge, gripper.
     W25b: + the wrist-roll clock-spring hub and the wrist-pitch cassette's rotating face (harness as built); with a rack
-    gripper the wrist camera is a palm part (gripper_rack.palm_camera)."""
+    gripper the wrist camera is on the gripper's static side (gripper_rack.camera)."""
     out = [("palm", palm(), "white"), ("wr_sleeve", wrist_roll_sleeve(), "white"), ("wr_cassette_hub", wr_cassette_hub(), "dark"),
            ("wp_cassette_face", wp_cassette_face(), "dark")]
-    if GRIPPER != "pivot":
-        from . import gripper_rack as gr
-        out.append(("wrist_cam", gr.palm_camera()[0], "dark"))
     return out + wrist_roll_parts() + gripper_parts(jaw_deg, opening)
 
 
@@ -354,7 +347,7 @@ def assembly(jaw_deg: float = 25.0, opening: float | None = None):
 # Wrist-roll clock spring: annulus r 12 … 24 × 8 under the wrist-roll servo round the dog (harness.md: 302° packed vs
 # 288° needed for ±120°). The palm skirt grows to r 26.5 above the upper bearing to hold it; its inner end rides a hub
 # ring bonded to the dog (the dog gets the Ø8 wire bore and a side window, the spindle's Ø8 bore continues it).
-WR_CASS = dict(r_in=12.0, r_out=24.5, h=8.0, z0=-80.0, wall=2.0, hub_r=(9.6, 11.5))
+WR_CASS = dict(r_in=12.0, r_out=24.5, h=10.0, z0=-81.5, wall=2.0, hub_r=(9.6, 11.5))   # W25b: 8 → 10 mm, + the USB camera lead (gripper_rack.CAMS)
 # Wrist-pitch clock spring (harness.md: annulus r 31 … 46 × 24 round the DM-J4310 can at its output end, rotating face
 # bonded to the palm boss). The hand side is the rotating face below; the static cup sits on the can flange / forearm rim
 # (forearm frame y 31 … 55, wp_cassette_cup) and is not drawn in arm.assembly (rnd/parts/arm.py, another track).
