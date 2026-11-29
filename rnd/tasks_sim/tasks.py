@@ -15,7 +15,7 @@ import numpy as np
 
 from . import robot as RB
 from . import world as W
-from .runner import PlanFail
+from .runner import PlanFail, kind_of
 
 DOWN = (0.0, 0.0, -1.0)
 HEAD_SIGMA, WRIST_SIGMA = 0.010, 0.003
@@ -97,7 +97,9 @@ class Basket(Task):
         return dict(half=(B["W"] / 2, B["L"] / 2 - 0.02, B["H"] / 2), off=(0.0, 0.0, -z_seat + B["H"] / 2), sides=("r", "l"))
 
     carry_z = 0.70           # handles while travelling (rnd/basket.py carry pose)
-    BX_GRASP = 0.50          # basket centre ahead of the base centre at the floor pick (front 2.5 cm clear of the base)
+    BX_GRASP = 0.52          # basket centre ahead of the base centre at the floor pick (front 4.5 cm clear of the base)
+    PUSH = 0.10              # m the released hands travel to slide the basket onto the bed (0: W23b, no push)
+    CARRY_X = 0.44           # basket centre while carrying (W23b 0.42: the elbows came within 10 mm of the rim)
     RECENTRE = True          # W25a planner rules (False: W23b's open-loop script, for comparison)
     MEASURE_BED = True
     tilt = 20.0           # fingertips 20° forward along the bar for the whole task (bed height, see task_sim.md)
@@ -131,7 +133,8 @@ class Basket(Task):
         R.wait("capture check (hook load)", 0.5)
         R.K.held = self.held(z_seat)
         R.line("lift clear of the base", self.handle_targets(c, yaw, z_seat + 0.20), n=8, tol=TIGHT)
-        tg = self.handle_targets(np.array([0.42, c[1], 0]), yaw, 0.0)
+        rel = RB.to_robot(R.base, c)                                  # in the base frame (the base may have squared up)
+        tg = self.handle_targets(RB.to_world(R.base, (self.CARRY_X, rel[1], 0.0)), yaw, 0.0)
         tg = {s: dict(t, p=np.array([t["p"][0], t["p"][1], self.carry_z])) for s, t in tg.items()}
         R.line("pull in to carry (walk into the load box)", tg, n=10, tol=TIGHT)
         # carry: SW-T8 locked cap 0.15 m/s (≤ 10 kg), A_LOAD 0.3 m/s², SW-T7 area clear
@@ -141,7 +144,7 @@ class Basket(Task):
             # planner rule (W25a, $0): position on the bed edge the head camera sees (σ 10 mm), not on the map: the base's
             # own drift (σ 2 cm) left the basket overhanging the mattress edge > 6 cm in W23b's MC (19/50)
             edge = R.measure(np.array([self.BED_X, R.true_base()[1], 0.55]), HEAD_SIGMA)
-            bed_target_x = float(edge[0]) - 0.27
+            bed_target_x = float(edge[0]) - 0.275                    # 2.5 cm gap: the edge is known to σ 10 mm
         z_over = 0.55 + z_seat + 0.025                               # basket bottom 25 mm over the mattress edge
         cb = RB.to_world(R.base, (0.42, 0.0, 0.0))
         R.line("raise over the bed height", {s: dict(t, p=np.array([t["p"][0], t["p"][1], z_over])) for s, t in self.handle_targets(cb, 0.0, z_over).items()}, n=6, tol=TIGHT)
@@ -149,11 +152,19 @@ class Basket(Task):
         cb = RB.to_world(R.base, (0.45, 0.0, 0.0))
         tg = self.handle_targets(cb, 0.0, z_over)
         R.line("reach out over the bed", tg, n=4, tol=TIGHT)
+        R.K.held["furniture"] = False                                  # the basket meets the mattress here
         R.line("set down", self.handle_targets(cb, 0.0, 0.55 + z_seat - 0.002), n=4, tol=TIGHT)
         R.set_hold(0.0, 0.0)
         R.K.held = None
         R.grip("open", ["r", "l"], False)
         R.line("hooks down", self.handle_targets(cb, 0.0, 0.55 + z_seat - 0.015), n=3, payload=0.0)
+        if self.PUSH:
+            # planner rule (W25a): the load box stops the basket centre at 0.45 m, so it is set down overhanging the mattress
+            # edge by ≈ 5 cm (more with the edge known to σ 1 cm); released, the hands slide it in: the fingers cross the
+            # 130 mm hand slot (≈ 45 mm free) and push its far side (no load declared: the hands carry nothing)
+            cb = cb + np.array([self.PUSH, 0.0, 0.0])
+            R.line("push it onto the bed", self.handle_targets(cb, 0.0, 0.55 + z_seat - 0.015), n=8, payload=0.0)
+            cb = cb - np.array([0.045, 0.0, 0.0])                    # the basket moved by the push less the free travel
         R.line("hooks in", self.handle_targets(cb, 0.0, 0.55 + z_seat - 0.015, inward=0.014), n=3, payload=0.0)
         R.line("hands up", self.handle_targets(cb, 0.0, 0.55 + z_seat + 0.12, inward=0.014), n=6, payload=0.0)
 
@@ -418,7 +429,16 @@ class Kitchen(Task):
         tgt = np.array([cx, sc["slot"], cz])
         pt = self.PLACE_TILT
         R.K.held["furniture"] = False                                  # the plate goes in between the tines (the slot is sized for it)
-        R.approach("over the slot", self.grasp(tgt + np.array([0, 0, 0.004]), R.base, tilt=pt), back=(0, 0, -0.156), n=10, go_in=False)
+        gs = self.grasp(tgt + np.array([0, 0, 0.004]), R.base, tilt=pt)
+        qg = R.ik({"r": gs}, flip=False)
+        pre = dict(gs, p=gs["p"] + np.array([0, 0, 0.156]))
+        R.K.set_base(R.base)
+        qs, info = R.K.line({"r": gs}, {"r": pre}, qg, n=10)
+        if not info.get("ok"):
+            raise PlanFail(kind_of(info.get("why", "")), f"'over the slot' (approach line, planned backwards from the slot): {info.get('why', '')}")
+        R.K.held["furniture"] = True                                   # the transfer down to 156 mm over the slot: plate checked
+        R.goto("over the slot: pre-grasp", q=qs[-1])
+        R.K.held["furniture"] = False
         R.line("lower into the slot", {"r": self.grasp(tgt + np.array([0, 0, 0.004]), R.base, tilt=pt)}, n=10)
         R.set_hold(0.0)
         R.grip("release", ["r"], False)
@@ -465,7 +485,8 @@ class Shelf(Task):
             R.ik({"r": g(front + 0.03, p[1], zg + 0.015)}, flip=False)   # plan the lift-off from this base too, before moving
             R.approach("reach into the shelf", g(front + 0.03, p[1], zg), back=(0.10, 0, 0), go_in=False)
         # planner rule (W25a): a 1.45 m grasp is at the edge of reach: re-position the base when it does not plan
-        R.retry_from_base("reach into the shelf", reach, offsets=((0, 0), (0.04, 0), (0.08, 0), (0.04, 0.05), (0.04, -0.05), (-0.04, 0)))
+        b_stand = R.base.copy()
+        R.retry_from_base("reach into the shelf", reach, offsets=((0, 0), (0.04, 0), (0.08, 0), (0.12, 0), (0.04, 0.05), (0.04, -0.05), (0.08, 0.05), (0.08, -0.05)))
         p = R.measure(R.body_pos("obj"), WRIST_SIGMA)
         front = p[0] - self.DIM[0] / 2
         R.line("in", {"r": g(front + 0.03, p[1], zg)}, n=6)
@@ -479,6 +500,8 @@ class Shelf(Task):
             if e.kind != "reach / joint limits":
                 raise
             R.drive("pull out with the base", RB.to_world(R.base, (-0.10, 0.0, 0.0))[:2].tolist() + [R.base[2]])
+        if RB.to_robot(b_stand, R.base)[0] > 0.01:                     # moved in for the high grasp: back to the standoff first
+            R.drive("back to the standoff", b_stand)
         zt = 0.80 + 0.045 + 0.01
         f2 = sc["xf"] + 0.005                                         # box front flush with the lower board edge
         R.retry_from_base("to the 0.80 m shelf", lambda: R.approach("to the 0.80 m shelf", g(f2 + 0.03, p[1], zt), back=(0.12, 0, 0), n=6, go_in=False))
@@ -512,7 +535,10 @@ class Vacuum(Task):
     TILT = 50.0
     head_x = 0.95            # the floor_tool load mode (sw/safety.py LOAD_MODES, hands to x ≤ 0.65 m): head 0.95 m out
     MODE = "floor_tool"      # "carry" (LOAD_WS x ≤ 0.45, W23b) needs head_x 0.80 and then fails (the handle against the torso)
-    LANES, STROKE, SHIFT = 4, 0.60, 0.20
+    LANES, STROKE, SHIFT = 4, 0.60, 0.20      # the patch: 0.60 m strokes, 4 lanes 0.20 m apart (head 0.25 m wide)
+    # planner rule (W25a): the dragged head trails the base by ≈ 6 cm at the far end and swivels at the outer lanes (W23b
+    # coverage 80–84 % in MC): overshoot the strokes (far, near) and run the outer lanes EDGE_OUT beyond the patch edge
+    OVERSHOOT, EDGE_OUT = (0.06, 0.03), 0.02
 
     def scene(self, rng, noisy):
         hx, hy = self.head_x + U(rng, 0.02, noisy), -0.06 + U(rng, 0.02, noisy)
@@ -520,10 +546,10 @@ class Vacuum(Task):
         root = '<equality><weld name="vac_dock" body1="vac_wand" active="true"/></equality>'
         return dict(furn="", objs=objs, root=root, base0=(0.0, 0.0, 0.0), q0=tuck_q(0.85, 3), h0=(hx, hy))
 
-    def bar_target(self, R, site, sign_side, r):
+    def bar_target(self, R, site, sign_side, r, sigma=HEAD_SIGMA):
         """Side grasp across a tilted bar: approach horizontally from the hand's own side (±y), jaws ⟂ the bar."""
         import mujoco
-        p = R.measure(R.site_pos(site), HEAD_SIGMA)
+        p = R.measure(R.site_pos(site), sigma)
         wid = mujoco.mj_name2id(R.m, mujoco.mjtObj.mjOBJ_BODY, "vac_wand")
         u = R.data.xmat[wid].reshape(3, 3)[:, 2]                         # wand axis (handle axis), world
         a = np.array([0.0, sign_side, 0.0])
@@ -565,24 +591,33 @@ class Vacuum(Task):
         tr, tl = plan["tr"], plan["tl"]
         q = R.q.copy(); q[0] = plan["lift"]
         R.goto("lift to the grasp height", q=q)
-        R.approach("left hand to the wand", tl, back=0.10 * tl["a"], side="l", free=list(range(7, 13)))
+        # planner rule (W25a): the wrist camera refines each bar (σ 3 mm) before the hand closes in, as in the other tasks
+        # (W23b closed on the head camera's σ 10 mm estimate: 33–54 mm off the bar in MC, and the vacuum slipped out)
+        R.approach("left hand to the wand", tl, back=0.10 * tl["a"], side="l", free=list(range(7, 13)), go_in=False)
+        tl = self.bar_target(R, "vac_wandgrip", -1.0, hs["wand_r"] + 0.001, WRIST_SIGMA)
+        R.line("left hand in (wrist camera)", {"l": tl}, n=6, free=list(range(7, 13)))
         R.grip("close left", ["l"], True)
-        R.approach("right hand to the handle", tr, back=0.05 * tr["a"], side="r", free=list(range(1, 7)))   # the lift stays: the left hand holds the wand
+        R.approach("right hand to the handle", tr, back=0.05 * tr["a"], side="r", free=list(range(1, 7)), go_in=False)   # the lift stays: the left hand holds the wand
+        tr = self.bar_target(R, "vac_handle", 1.0, hs["handle_r"], WRIST_SIGMA)
+        R.line("right hand in (wrist camera)", {"r": tr}, n=4, free=list(range(1, 7)))
         R.grip("close right", ["r"], True)
         # hand load ≈ 1.75 kg of the 2.6 kg (the head and part of the wand rest on the floor); feed-forward 0.3 kg under
         # it so the head stays pressed down; 1.75 kg declared to the supervisor in its floor_tool mode (base 0.2 m/s, 0.3 m/s²)
         R.set_hold(0.80, 0.65, payload=1.75, mode=self.MODE)
         R.data.eq_active[dock] = 0
         R.wait("take the weight off the dock", 0.8)
-        b = np.array(R.base, float)
+        b0 = np.array(R.base, float)
         sc["stroking"] = True
         t0 = R.t
+        fx, nx = self.OVERSHOOT
+        ys = [-k * self.SHIFT + self.EDGE_OUT * (1 - 2 * k / max(self.LANES - 1, 1)) for k in range(self.LANES)]
+        R.drive("to lane 1", b0 + np.array([0, ys[0], 0]))
         for k in range(self.LANES):
-            R.drive(f"lane {k + 1}: push", b + np.array([self.STROKE, 0, 0]))
-            R.drive(f"lane {k + 1}: pull", b.copy())
+            b = b0 + np.array([0, ys[k], 0])
+            R.drive(f"lane {k + 1}: push", b + np.array([self.STROKE + fx, 0, 0]))
+            R.drive(f"lane {k + 1}: pull", b + np.array([-nx, 0, 0]))
             if k < self.LANES - 1:
-                b = b + np.array([0, -self.SHIFT, 0])
-                R.drive(f"shift to lane {k + 2}", b.copy())
+                R.drive(f"shift to lane {k + 2}", b0 + np.array([-nx, ys[k + 1], 0]))
         sc["stroking"] = False
         sc["stroke_time"] = R.t - t0
         sc["cells"] = cells

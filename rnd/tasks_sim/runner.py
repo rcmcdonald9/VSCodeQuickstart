@@ -137,9 +137,26 @@ class Run:
         self.v_large = V_LARGE                               # planner slew for large transfers (None: the supervisor's slew)
         self._ws_cache = {}
         self.welds = {}                                      # side -> [eq ids] active (cloth pinch)
+        self.relocalize = True                               # localize() after each drive (False: e.g. vacuum strokes)
         self.probe = None                                    # callable(R) at the log rate (task metrics)
         self.K.set_base(self.base)
         self._eq_off()
+        self.localize()
+
+    LOCALIZE = (0.010, 1.0)       # planner rule (W25a): σ (m, °) of the head camera's fix on the furniture in view
+
+    def localize(self):
+        """Planner rule (W25a, $0): after every drive (and at the start) the robot re-localizes against the furniture it is
+        about to work at (head camera, σ LOCALIZE), so its belief carries that error, not the base's open-loop drift (σ 2 cm
+        in the Monte Carlo): W23b planned furniture clearances from the drifted belief, and in noisy trials the hand or a
+        held object brushed the table / dishwasher it had planned 4 mm clear of."""
+        if not self.LOCALIZE or not self.noise:
+            return
+        b = self.true_base()
+        b[:2] += self.rng.normal(0, self.LOCALIZE[0], 2)
+        b[2] += math.radians(self.rng.normal(0, self.LOCALIZE[1]))
+        self.base = b
+        self.K.set_base(self.base)
 
     # ------------------------------------------------------------------------------------------------ helpers
     def _under(self, b, top):
@@ -445,6 +462,8 @@ class Run:
         self.K.set_base(self.base)
         Q = [self.q.copy()] + ([np.asarray(q, float)] if q is not None else [self.q.copy()])
         self._exec(name, Q, bp, None, payload, 0.0)
+        if self.relocalize:
+            self.localize()
 
     def grip(self, name, sides, close=True, T=0.8, tau=None):
         """Close (to the closed stop: the force-limited servo squeezes) or open the jaws."""
