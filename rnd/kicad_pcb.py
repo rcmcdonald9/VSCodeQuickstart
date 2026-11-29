@@ -371,6 +371,7 @@ def place(model, comps, pads):
 # its IC by a virtual net, the rails (poured GND, routed +3V3 / +3V3_T / +12V / +5V) are left out of the length.
 CRIT_NETS = {"CLAMP_CMD": 3.0, "BCLAMP_CMD": 3.0, "G_B": 3.0, "U8_OUT": 3.0, "FORCE": 3.0, "LATCH": 3.0, "FORCE_B": 2.0, "OV": 2.0, "OV_B": 2.0,
              "U16_Q": 2.0, "U24_Q": 2.0, "SW_A": 2.0, "SW_B": 2.0, "EN_A": 2.0, "EN_B": 2.0}
+PREROUTE = ["CLAMP_CMD", "BCLAMP_CMD", "G_B", "U8_OUT", "FORCE", "LATCH"]   # the brief's clamp / stop-path nets (pre-routed, locked)
 RAILS = {"GND", "PGND", "+3V3", "+3V3_T", "+12V", "+5V", "+24V_L", "VIN", "VBUS", "VBUS_B"}
 
 
@@ -622,6 +623,17 @@ def main(argv=None):
     routed = dropped = None
     if "--no-route" not in argv:
         ses_in = argv[argv.index("--ses") + 1] if "--ses" in argv else None
+        if not ses_in and os.environ.get("PIP_PCB_PREROUTE", "1") != "0":
+            # W27a: the clamp / stop-path nets first, short and direct, locked (Freerouting keeps protected wiring);
+            # with --ses the session already carries them
+            board = pcbnew.LoadBoard(str(PCB))
+            netclasses(board)
+            n_pre, n_left = patch_open(board, only=PREROUTE)
+            for tr in board.GetTracks():
+                tr.SetLocked(True)
+            board.Save(str(PCB))
+            restore_pro()
+            print(f"pre-routed (locked) clamp / stop-path connections: {n_pre} ({n_left} left to Freerouting) on {', '.join(PREROUTE)}")
         ses, dropped = route(PCB, list(nets), passes=int(os.environ.get("PIP_FR_PASSES", "30")), ses_in=ses_in, dsn_only="--dsn-only" in argv)
         board = pcbnew.LoadBoard(str(PCB))
         import_ses(board, ses)
@@ -718,7 +730,7 @@ def import_ses(board, ses):
 
 
 # ------------------------------------------------------------------ leftovers: the generator's own small router (W27a)
-def patch_open(board, max_rounds=6):
+def patch_open(board, max_rounds=6, only=None):
     """Connections Freerouting left open, finished here (W27a: the brief's 'hand-route any leftovers in the generator').
     Per net (GND excepted: the logic pour joins it), the copper of that net (pads, tracks, vias, and the power zones as
     drawn by zone_specs, which are filled later) is grouped into connected clusters; the two nearest clusters are joined
@@ -832,48 +844,99 @@ def patch_open(board, max_rounds=6):
                 out.append((p, it[1], it[2]))
         return out
 
-    def try_path(net, a, la, b, lb):
+    def try_path(net, a, la, b, lb, step=0.4, pad=12.0):
+        """A* maze route on a 0.4 mm grid, both layers, vias allowed (cost 8), inside the a-b box + 12 mm; every node keeps the
+        net's class clearance (+ a 0.2 mm margin for the grid) from other copper; the simplified path is re-checked exactly."""
+        import heapq
         clr, w, vd, vdr = cls(net)
         (ax, ay), (bx, by) = a, b
-        cands = []
-        mx, my = (ax + bx) / 2, (ay + by) / 2
-        if la == lb:
-            cands.append([(a, b, la)])
-            for c in ((bx, ay), (ax, by)):
-                cands.append([(a, c, la), (c, b, la)])
-            for c1, c2 in (((mx, ay), (mx, by)), ((ax, my), (bx, my))):
-                cands.append([(a, c1, la), (c1, c2, la), (c2, b, la)])
-        else:
-            for c in ((bx, ay), (ax, by), (mx, my)):
-                cands.append([(a, c, la), "via", (c, b, lb)])
-        for cand in cands:
-            ok, segs, vias = True, [], []
-            for s in cand:
-                if s == "via":
-                    continue
-                p, q, L = s
-                if p == q:
-                    continue
-                g = LineString([p, q])
-                if not clear(net, L, g, w / 2):
-                    ok = False
-                    break
-                segs.append((p, q, L))
-            if not ok:
-                continue
-            if "via" in cand:
-                vp = cand[0][1]
-                if vp in (a, b):
-                    continue
-                vg = Point(vp)
-                if not (clear(net, "F", vg, vd / 2) and clear(net, "B", vg, vd / 2)):
-                    continue
-                vias.append(vp)
-            return segs, vias, w, vd, vdr
-        return None
+        x0, y0 = min(ax, bx) - pad, min(ay, by) - pad
+        nx, ny = int((abs(ax - bx) + 2 * pad) / step) + 2, int((abs(ay - by) + 2 * pad) / step) + 2
+        free = {}
+
+        def xy(i, j):
+            return x0 + i * step, y0 + j * step
+
+        def ok(i, j, L, r):
+            k = (i, j, L, r)
+            if k not in free:
+                free[k] = clear(net, L, Point(xy(i, j)), r)
+            return free[k]
+        si, sj = round((ax - x0) / step), round((ay - y0) / step)
+        ti, tj = round((bx - x0) / step), round((by - y0) / step)
+        rt, rv = w / 2 + 0.2, vd / 2 + 0.2
+        start, goal = (si, sj, la), (ti, tj, lb)
+        h = lambda i, j: math.hypot(i - ti, j - tj)   # noqa: E731
+        openq = [(h(si, sj), 0.0, start)]
+        came, cost = {start: None}, {start: 0.0}
+        moves = [(1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0), (1, 1, 1.414), (1, -1, 1.414), (-1, 1, 1.414), (-1, -1, 1.414)]
+        n = 0
+        found = None
+        while openq and n < 150000:
+            f, g, cur = heapq.heappop(openq)
+            n += 1
+            if cur == goal:
+                found = cur
+                break
+            i, j, L = cur
+            nbrs = []
+            for di, dj, c in moves:
+                ii, jj = i + di, j + dj
+                if 0 <= ii < nx and 0 <= jj < ny and ((ii, jj) in ((si, sj), (ti, tj)) or ok(ii, jj, L, rt)):
+                    nbrs.append(((ii, jj, L), c))
+            OL = "B" if L == "F" else "F"
+            if (i, j) not in ((si, sj), (ti, tj)) and ok(i, j, "F", rv) and ok(i, j, "B", rv):
+                nbrs.append(((i, j, OL), 8.0))
+            for nb, c in nbrs:
+                ng = g + c
+                if ng < cost.get(nb, 1e18):
+                    cost[nb], came[nb] = ng, cur
+                    heapq.heappush(openq, (ng + h(nb[0], nb[1]), ng, nb))
+        if found is None:
+            return None
+        path = []
+        k = found
+        while k is not None:
+            path.append(k)
+            k = came[k]
+        path.reverse()
+        pts = [(xy(i, j), L) for i, j, L in path]
+        pts[0], pts[-1] = (a, la), (b, lb)
+        segs, vias = [], []
+        run = [pts[0]]
+        for (p_, L_) in pts[1:]:
+            if L_ != run[-1][1]:
+                vias.append(run[-1][0])
+                segs.append((run, run[-1][1]))
+                run = [(run[-1][0], L_)]
+            else:
+                run.append((p_, L_))
+        segs.append((run, run[-1][1]))
+        out = []
+        for run, L in segs:
+            rp = [p_ for p_, _ in run]
+            q, k_ = [rp[0]], 0                         # string-pull: jump to the farthest grid point still in clear sight
+            while k_ < len(rp) - 1:
+                nxt = k_ + 1
+                for m in range(len(rp) - 1, k_ + 1, -1):
+                    if clear(net, L, LineString([rp[k_], rp[m]]), w / 2):
+                        nxt = m
+                        break
+                q.append(rp[nxt])
+                k_ = nxt
+            for p_, q_ in zip(q, q[1:]):
+                if p_ != q_:
+                    out.append((p_, q_, L))
+        for p_, q_, L in out:
+            if not clear(net, L, LineString([p_, q_]), w / 2):
+                return None
+        for vp in vias:
+            if not (clear(net, "F", Point(vp), vd / 2) and clear(net, "B", Point(vp), vd / 2)):
+                return None
+        return out, vias, w, vd, vdr
 
     made = 0
-    nets = sorted({it[0] for it in items if it[0] and it[0] != "GND" and not it[0].startswith("unconnected")})
+    nets = sorted({it[0] for it in items if it[0] and it[0] != "GND" and not it[0].startswith("unconnected") and (only is None or it[0] in only)})
     left = 0
     for net in nets:
         for _ in range(40):
@@ -888,7 +951,7 @@ def patch_open(board, max_rounds=6):
                         for (pb, lb, gb) in anchors(gl[j]):
                             pairs.append((math.dist(pa, pb), pa, la, pb, lb))
             pairs.sort()
-            for d, pa, la, pb, lb in pairs[:60]:
+            for d, pa, la, pb, lb in pairs[:6]:
                 r = try_path(net, pa, la, pb, lb)
                 if r:
                     segs, vias, w, vd, vdr = r
