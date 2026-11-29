@@ -56,7 +56,7 @@
    "DRC violations"
   ],
   [
-   "204",
+   "206",
    "unconnected pads"
   ],
   [
@@ -65,15 +65,15 @@
   ]
  ],
  "kinds": {
-  "silk_overlap": 49,
-  "silk_over_copper": 18,
+  "silk_overlap": 52,
+  "silk_over_copper": 17,
   "lib_footprint_issues": 177,
-  "silk_edge_clearance": 9,
-  "unconnected_items": 204
+  "silk_edge_clearance": 7,
+  "unconnected_items": 206
  },
- "tracks": 20,
- "track_m": 0.02469999757078541,
- "vias": 37,
+ "tracks": 19,
+ "track_m": 0.023499994337248847,
+ "vias": 36,
  "ipc2221_width_mm_20K_one_layer": {
   "arm branch 20 A": 6.144414576058237,
   "clamp leg 9.4 A rms": 2.1687110590439205,

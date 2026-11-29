@@ -112,13 +112,13 @@ Base frame (mm, x forward, y left, z up from the floor, as base.py); outlines fr
 | Item | Specification |
 |---|---|
 | **Power board** outline | polygon (−54, −53) → (46, −53) → (46, −46) → (174, −46) → (174, −110) → (108, −110) → (108, −174) → (46, −174) → (46, −79) → (−54, −79): the 315° L + the strip to the battery's −y side. 1.6 mm thick |
-| Power board height | underside **z 34** on 6 mm belly posts (belly top z 28; bottom-side SMD and lead ends, ≤ 3 mm); parts to **z 82** over the L (C1 4.7 mF snap-in Ø30 × ≈ 45 mm ESTIMATE), to **z 62** over the strip (Q6 + its bar, the M5 studs with lugs) |
+| Power board height | underside **z 34** on 6 mm belly posts (belly top z 28; bottom-side SMD and lead ends, ≤ 3 mm); parts to **z 82** over the L (C1 4.7 mF snap-in Ø30 × ≈ 45 mm ESTIMATE), to **z 62** over the strip (Q6 + its bar, the M5 / M4 studs with lugs, F4's ATO holder) |
 | **Logic board** outline | (46, −46) → (174, −46) → (174, −110) → (108, −110) → (108, −174) → (46, −174), directly above the power board's L; 1.6 mm |
 | Logic board height | underside **z 85** (≥ 2 mm over C1), parts to **z 104** (vertical JST-VH headers ≈ 17 mm); the deck's seam lugs start at z 129 |
 | **Mounting** (M3, Ø3.2 holes) | 4 stacks, each belly post (M3 insert, top z 34) → power board → M3 male-female spacer **49.4 mm** (power top z 35.6 → logic underside z 85; a 50 mm stock spacer puts the logic board at 85.6) → logic board → M3 screw: **(50.5, −106.7), (170.5, −76.0), (104.5, −170.5), (49.5, −170.5)**; plus one power-only post at **(−49.5, −66.0)** in the strip. These replace the 4 `PB_PADS` / 2 `PB_SCREWS` |
 | Heatsink bars (insulated Al, on the TO-220 / TO-247 tabs) | band A: along y −46.6…−51.6, x 46.6–167.7, z 36–62 (3 mm from the w0 cartridge's can face, keep that gap open for air); strip: x 27.3–37.8 at y −53.6…−58.6 (Q6). The clamp's energy goes to the NH-50 plate (chassis), the bars take the semiconductor losses (a few W, ESTIMATE) |
-| 10 AWG stud terminals (lugs from above) | **power board:** J2 F1_OUT ← F1 (19, −72), J3 battery − (85, −150), J4 VIN → K1 (40.4, −72), J5 VBUS ← K1 (78, −117), J10 VBUS → NH-50 common (161.8, −86), J7 / J8 / J9 → R1 / R2 / R3 (100.3, −70), (127.9, −70), (155.5, −70), J22 / J23 → R7 (72.7, −68) / (1.0, −72), J11 / J12 arm + / − (102.5, −142) / (102.5, −153), J20 / J21 base + / − (52, −156.5) / (63, −156.5); J6 pre-charge R5 terminal block (84.5, −102.7) |
-| Harness connectors | power: caster solenoids J24–J27 (JST-VH 2-pin, in the strip, x −40…0.5, y −58…−72); logic board top edge (y −47…−61): J13 K1 coil / aux (55, −52), J14 / J15 mushrooms S1 / S2 (75, −54) / (93, −54), J16 ARM (108.5, −52), J17 TH1 (120, −52), J18 Pi (137, −50); ribbon J30 → J31 at (77, −167.5), ≈ 50 mm vertical |
+| 10 AWG stud terminals (lugs from above) | **power board:** J2 F1_OUT ← F1 (19, −72), J3 battery − (85, −150), J4 VIN → K1 (40.4, −72), J5 VBUS ← K1 (78, −117), J10 VBUS → NH-50 common (161.8, −86), J7 / J8 / J9 → R1 / R2 / R3 (100.3, −70), (127.9, −70), (155.5, −70), J22 / J23 → R7 (72.7, −68) / (−40, −66.5), J11 / J12 arm + / − (102.5, −142) / (102.5, −153), J20 / J21 base + / − (−4, −68) / (−22.8, −70) (in the strip, with F4 at (−14, −57)); J6 pre-charge R5 terminal block (84.5, −102.7) |
+| Harness connectors | power: caster solenoids J24–J27 (JST-VH 2-pin, one column in leg B under the logic board, pins at x 62.4 / 66.4, y −126.2 / −136.2 / −146.2 / −156.2: plugged before the logic board goes on, ≈ 25 mm free above a mated plug); logic board top edge (y −47…−61): J13 K1 coil / aux (55, −52), J14 / J15 mushrooms S1 / S2 (75, −54) / (93, −54), J16 ARM (108.5, −52), J17 TH1 (120, −52), J18 Pi (137, −50); ribbon J30 → J31 at (77, −167.5), ≈ 50 mm vertical |
 | Keep-outs | nothing else inside the two volumes (z 34–104 over the L, z 34–62 over the strip); the caster tube (r 34 at (145, −145)), the w0 / w270 cartridges and liners and the battery tray bound them (2 mm skin in the probe); the B-BAT / B-PLUG / B-RING / B-DOCK / B-SOL / B-ESB harness routes in rnd/parts/harness_cad.py end at the old placeholder and are to be re-pointed to these terminals (harness owner) |
 | Not in any envelope yet | the **chassis power parts**: K1 (ALEV100 contactor), F1 (60 A MIDI), R1–R3 and R7 (NH-50 on their plate + TH1), R5 (RH-50). base.py's A5 v2 note puts "K1, K2 + pre-charge, the clamp's Al plate" inside the 90 × 56 × 45 placeholder; they need their own place within ≈ 0.3 m of the studs above (base engineer) |
 
@@ -284,7 +284,7 @@ Layouts: rnd/kicad_layouts.py (data), rnd/kicad_pcb.py (build, route, check). Th
 prepreg 0.21 / In1 35 µm / core 1.0 / In2 35 µm / prepreg 0.21 / B.Cu 70 µm), ENIG; 177 footprints (SMD on both sides); 5 × M3.
 - **Heatsink rows:** band A's top edge (pins at board Y 9, tabs to the edge, one insulated Al bar): Q9 (base switch), Q10 + D7 (base
   clamp leg), Q1 / D4, Q2 / D5, Q3 / D6 (arm clamp legs); each leg is Q (G, D, S) then D (A, K, A), so the gate is at the leg's outer
-  end and one drain island takes the Q drain and both anodes. The strip's top edge carries Q6 (ideal diode) on its own short bar.
+  end and one drain island takes the Q drain and both anodes. The strip's top edge carries Q6 (ideal diode) on its own short bar, its controller U1 right beside it (VIN pin toward the drain finger).
 - **Planes:** In1 = PGND (one solid zone); In2 = VBUS_B (strip, base leg, leg B left) | VBUS (arm legs, leg B right), split between
   D7 and Q1 and at leg B's middle. Every through-hole pin of PGND / VBUS / VBUS_B is joined by its plane; every SMD pad of those nets
   gets a short track and a via into its plane from the generator («FANOUT»); the router never sees them.
@@ -302,7 +302,9 @@ prepreg 0.21 / In1 35 µm / core 1.0 / In2 35 µm / prepreg 0.21 / B.Cu 70 µm),
 - **Arm branch** (leg B right): J5 (VBUS from K1) on a local F.Cu VBUS pour (stitched to the In2 plane) to U19's IP+ pins, ARM_F (IP−)
   to F3, ARM_LEAD (F.Cu, 17 mm wide) to J11; J12 (arm −) and J3 (battery −) on a B.Cu PGND pour + In1. The B.Cu under the J5 and
   ARM_LEAD pours is left free: it is the signals' way down to J30.
-- **Base outputs** (leg B left): C4, R8 and F4 on the VBUS_B plane, BASE_OUT (F.Cu) from F4 to J20, J21 on PGND.
+- **Base outputs** (the strip, outside the logic board's shadow so the lugs go on from above): F4 and R8 on the VBUS_B plane, BASE_OUT
+  (F.Cu, 15 mm wide) from F4 to J20, J21 on PGND; C4 stays in leg B on the plane. The caster drivers (Q11, Q17–Q19 + D8, D27–D29,
+  J24–J27) are one block in leg B beside J30 (CASTER_REL is a short run to the header; run 8 had it open from the strip).
 - **Small-signal parts** (the clamp comparators, one-shots, OR gates, drivers U9 / U31, regulators, DISC_B, Q4 / Q5 drivers): packed
   in the strip, in band A below the clamp parts and on the **bottom side** under band A; GND (logic) is a pour on both outer layers
   wherever there is no power copper, joined to PGND only at **NT2** beside C1 (the star point). NT1 ties VBUS_SNS to VBUS at the VBUS
@@ -312,8 +314,8 @@ prepreg 0.21 / In1 35 µm / core 1.0 / In2 35 µm / prepreg 0.21 / B.Cu 70 µm),
   internal B1: 0.1 mm up to 30 V); class track clearance 0.2 mm (W27a, a reviewer item).
 - **Copper vs current (IPC-2221, 20 K):** supply 37.3 A needs 14.5 mm external 2 oz: F1_OUT ≥ 15 mm on B.Cu, VIN ≥ 14 mm on F.Cu + B.Cu
   ✓; arm branch 20 A 6.1 mm: VBUS / ARM_F / ARM_LEAD pours ≥ 8 mm ✓; clamp leg 9.4 A rms 2.2 mm: islands 22.6 mm ✓; base branch:
-  VBUS_B runs Q9 → F4 in the In2 plane (1 oz, ≥ 26 mm wide, ≈ 95 mm: ≈ 1.8 mΩ ESTIMATE, 9 mW at the 2.2 A sustained current, ≈ 0.7 W at
-  the 20 A fuse rating; **reviewer:** acceptable, or add an F.Cu VBUS_B pour along the strip).
+  VBUS_B runs Q9 → F4 in the In2 plane (1 oz, ≥ 26 mm wide, ≈ 70 mm along the strip: ≈ 1.3 mΩ ESTIMATE, 6 mW at the 2.2 A sustained
+  current, ≈ 0.5 W at the 20 A fuse rating; **reviewer:** acceptable, or add an F.Cu VBUS_B pour along the strip).
 
 **Logic board** (`safety_logic.kicad_pcb`): the L, bounding box 128 × 128 mm (12 160 mm²), 2 layers, 1 oz, 1.6 mm; 211 footprints
 (top side); 4 × M3 (the shared stacks). Harness connectors J13–J18 along the top edge (toward the base centre), J31 along the leg's
