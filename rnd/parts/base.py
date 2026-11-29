@@ -655,7 +655,7 @@ def fasteners():
         # wheel pod → deck: 4 × M5 × 20 + washer from the deck top into inserts set from the bridge underside
         for lab, (x, y, z), ax in [s for s in S["pod"] if s[0].startswith(w + " ")]:
             rr = math.hypot(x, y)
-            rem = ()
+            rem = ("lidar",) if a == 0 and abs(y) < 1.0 else ()   # W25d: w0's single outer bolt sits under the lidar (fitted before it)
             add("pod_deck", "wheel pod → deck", lab, "shcs+washer", 5, 20, (x, y, Z1 + 0.8 + HEAD[5][1]), up, "M5 × 20 ISO 4762 + ISO 7089 washer",
                 "M5 insert set from the bridge underside (pulled into its shoulder)", rem)
             ins("pod_deck", "wheel pod → deck", lab, 5, (x, y, zb - POD_BRIDGE["t"] + INS[5][1]), up)

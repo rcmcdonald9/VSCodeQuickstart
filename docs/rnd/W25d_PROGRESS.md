@@ -8,21 +8,37 @@ nuts), every margin kept (≥ 2 printed / inserts, ≥ 1.5 steel), base ≤ 10 k
 BUILD_v4 hands-on time change.
 
 ## Done
-- Read RND_PLAN §1 / item 15, base_fasteners.md, W24b_PROGRESS, base.py, budget.md, rnd/fea.py.
-- Mass audit (scratch): params Base.struct_mass 3.09 = base.masses() − skirt − coupling + the W24b deltas; the base
-  covers (belly + liners, 0.71 kg before W24b) were never in the budget (W24b added only their +0.21 delta), and the
-  caster guides (Ø68 printed block + tube, ≈ 1.3 kg solid), rim, torque hangers, ballast cradles and lids are in no budget
-  line. See the report for the honest figure.
+- Mass audit (scratch, `scratchpad/w25d`, `slice_base.py`: PrusaSlicer, the print plan's 4 walls / 25 %, no supports):
+  the printed base parts slice to **3.76 kg** (base commit), but the budget carries only ≈ 2.50 kg of printed parts
+  (struct 3.09 − fasteners 0.84 − bearings 0.16 − cam 0.05, + shell 0.33, + coupling half 0.125). Not in any budget line:
+  the belly + liners (0.71 kg before W24b: struct_mass 2.0 predates the D23 covers; W24b added only their +0.21 delta),
+  the 4 caster guides (0.58 kg sliced), rim (0.11), torque hangers (0.09), ballast cradles + lids (0.14). Honest base
+  at the base commit ≈ 8.79 + 1.27 ≈ **10.1 kg** (D33 ceiling 10 kg).
+- Seam lugs checked (suspected align bug): fine (base.MIN is centred in x, y).
+- 4bf91e4: fasteners 237 → 155 screws, 181 → 117 inserts / nuts, 4 standoffs → 0 (base.py, covers.base_frame /
+  battery tray; margins in base.fastener_loads(), all ≥ 2.07 on printed / inserts):
+  wheel 6 → 3 per wheel (0.4 N·m), ties 4 → 2, hub → output 4 → 2, pod → deck 4 → 3 (inner pair + 1 outer; w0's outer
+  one sits under the lidar: fitted before it), pod → belly 4 → 2, liners 2 → 0 (captured), caster foot 4 → 2 (x 0,
+  y ±8), skirt top 8 → 0 (the 16 rim screws, M3 × 20, now clamp rim + deck + 4 top tabs per quarter), skirt bottom 8 → 0
+  (Ø5 × 3 printed pegs into the belly), electronics 8 + 4 standoffs → 2 (printed belly posts), power board 4 → 2,
+  battery tray 4 → 2. Fastener mass 0.84 → 0.56 kg.
+- rnd/fea_deck.py (new): joined deck = 4 quarters with the seam opened to 1 mm, bolted joints as bonded plugs
+  (seam lugs, coupling, caster guides), pods fixed at their bolt patches; one LU per support set (P1).
+- assembly_seq.py: W25d before / after table in write_base_report, guide-change notes updated.
 
 ## Next
-1. rnd/fea_deck.py: the 4 quarters (1 mm FEA seam gap) joined only at the bolts (seam lugs, coupling, caster guides), 3 cases.
-2. Fastener cuts in base.py / covers.py / assembly_seq.py, margins recomputed in fastener_loads().
-3. Checks (assembly_seq, integration, spacing, swept, assembly_check, guide steps 1–4, tip / threshold with a scratch
-   params override), `python -m rnd.check --since e62b877`.
+1. FEA results → docs/rnd/fea_deck.md; decide seam / caster-guide counts from them.
+2. `python -m rnd.assembly_seq` (base tool access + docs/rnd/base_fasteners.md), then integration, spacing, swept,
+   assembly_check (printability), guide checker steps 1–4, tip / threshold with a scratch params override.
+3. Re-slice the changed parts for the honest mass; struct_mass for the lead.
+4. `python -m rnd.check --since e62b877`; report.
 
 ## Resume
 ```
 cd /home/user/VSCodeQuickstart/.claude/worktrees/agent-ae0359a418f5ca169
 git log --oneline e62b877..HEAD
-cat docs/rnd/W25d_PROGRESS.md
+python -m rnd.fea_deck --h 7 --order 1          # joined-deck FEA → docs/rnd/fea_deck.md (≈ 5–10 min)
+python -m rnd.assembly_seq                      # base tool access + docs/rnd/base_fasteners.md
+python -m rnd.video.web_export_cad && for s in 1 2 3 4; do python rnd/video/web_assembly_check.py --only $s; done
+python -m rnd.check --since e62b877
 ```
