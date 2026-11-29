@@ -30,7 +30,7 @@
    slowdown); threshold mode locks at once; the unloaded locked-travel cap (0.20 m/s since SW-T8; 0.25 in W16a) passes the
    W15b snag model, 0.30 m/s does not.
 8c. SW-T8 payload-dependent locked cap (W17d, docs/rnd/tip.md *Snag at the locked cap*): `caster_locked_v_for` at the band
-   edges (6.0 / 6.01 / 10.0 / 10.01 kg → 0.20 / 0.15 / 0.15 / 0 m/s), applied while locked, locking and pulsing and held with
+   edges (2.5 / 2.51 / 10.0 / 10.01 kg → 0.20 / 0.15 / 0.15 / 0 m/s; the 0.20 band was ≤ 6 kg before the W24b base), applied while locked, locking and pulsing and held with
    0.8 m/s commanded; a payload step into a heavier band while moving brakes to the new cap at the limit in force; a
    deferred lock engages at the lower speed of the heavier band; no travel above 10 kg; threshold mode stays at 0.12 m/s.
 12. Base stop category 1 (sw/safety.py 17., tip.md *E-stop / snag braking*): BASE_STOP_DECEL is read from tip.json's 30 mm
@@ -788,7 +788,7 @@ def test_casters():
 
     def wait(secs):
         t[0] += secs
-    # default: locked, solenoid off, 0.20 m/s (SW-T8 ≤ 6 kg band; the flat 0.25 of W16a failed the W17d snag rows), 1.0 m/s²; SW-T4 value
+    # default: locked, solenoid off, 0.20 m/s (SW-T8 ≤ 2.5 kg band; the flat 0.25 of W16a failed the W17d snag rows), 1.0 m/s²; SW-T4 value
     assert CASTER_LOCKED_V == 0.20 and s.casters_locked() and not s.caster_solenoid() and s.base_speed_limit() == CASTER_LOCKED_V and s.base_accel_limit() == 1.0
     assert Supervisor.threshold_speed() == s.threshold_speed() == THRESHOLD_SPEED == 0.12
     # threshold release: free, speed ≤ 0.12, accel ≤ 0.5 (0.3 loaded)
@@ -868,13 +868,13 @@ def test_caster_lock_at_speed():
     """8b. SW-T2 change (W15b, docs/rnd/safety_board_sim.md *Caster lock at speed*): a lock waits for ≤ V_CASTER_LOCK;
     threshold mode locks at once; the unloaded locked-travel cap (0.20 m/s, SW-T8) checked against the W15b snag model.
     SW-T8 changed the numbers, not the logic: the lock now engages at ≤ min(V_CASTER_LOCK, caster_locked_v_for(payload))
-    = 0.20 m/s for these ≤ 6 kg cases (was V_CASTER_LOCK = CASTER_LOCKED_V = 0.25), so the planned times are 1.20 s."""
+    = 0.20 m/s for these ≤ 2.5 kg cases (was V_CASTER_LOCK = CASTER_LOCKED_V = 0.25), so the planned times are 1.20 s."""
     from rnd import safety_board_sim as sb
     from sw.safety import (BASE_STOP_GRACE, CASTER_LOCKED_V, CASTER_RELEASED_A, PERSON_V, THRESHOLD_SPEED, V_CASTER_LOCK,
                            Supervisor)
     dt = 0.002
     assert V_CASTER_LOCK == 0.25 and CASTER_LOCKED_V == Supervisor.caster_locked_v_for(1.5) == 0.20 and sb.V_CASTER_LOCK == V_CASTER_LOCK
-    V_ENG = min(V_CASTER_LOCK, CASTER_LOCKED_V)                      # SW-T8: where a deferred lock engages (≤ 6 kg)
+    V_ENG = min(V_CASTER_LOCK, CASTER_LOCKED_V)                      # SW-T8: where a deferred lock engages (≤ 2.5 kg)
 
     def rig(release="transit", v=0.8):
         t = [0.0]
@@ -1008,9 +1008,9 @@ def test_locked_cap():
                            THRESHOLD_SPEED, V_CASTER_LOCK, Supervisor)
     dt = 0.002
     f = Supervisor.caster_locked_v_for
-    # 1. the bands and their edges (the tip.md table: ≤ 6 kg 0.20, 6–10 kg 0.15, above 10 kg 0)
-    assert CASTER_LOCKED_V_BY == ((6.0, 0.20), (10.0, 0.15))
-    edges = {0.0: 0.20, 2.5: 0.20, 6.0: 0.20, 6.01: 0.15, 9.07: 0.15, 10.0: 0.15, 10.01: 0.0, 20.0: 0.0}
+    # 1. the bands and their edges (the tip.md table with the W24b base: ≤ 2.5 kg 0.20, 2.5–10 kg 0.15, above 10 kg 0)
+    assert CASTER_LOCKED_V_BY == ((2.5, 0.20), (10.0, 0.15))
+    edges = {0.0: 0.20, 1.0: 0.20, 2.5: 0.20, 2.51: 0.15, 6.0: 0.15, 9.07: 0.15, 10.0: 0.15, 10.01: 0.0, 20.0: 0.0}
     assert all(f(kg) == v for kg, v in edges.items()), {kg: f(kg) for kg in edges}
     assert all(THRESHOLD_SPEED <= v for _, v in CASTER_LOCKED_V_BY)                 # threshold mode is under every travel cap
 
@@ -1036,7 +1036,7 @@ def test_locked_cap():
         return float(np.hypot(*out[:2]))
 
     out = []
-    # 2. the cap in force at each edge, locked, held with 0.8 m/s commanded (> 6 kg needs the area clear, SW-T7)
+    # 2. the cap in force at each edge, locked, held with 0.8 m/s commanded (> 2.5 kg needs the area clear, SW-T7)
     held = {}
     for kg, v in edges.items():
         s, t = rig(kg)
@@ -1053,13 +1053,13 @@ def test_locked_cap():
     drive(s, t, 0.8, 2.0)
     s.set_payload(8.0)                                           # past the transit limit and into the 0.15 band
     assert s.caster_state()["state"] == "locking" and s.base_speed_limit() == 0.15
-    out.append("cap at 6.0 / 6.01 / 10.0 / 10.01 kg: " + " / ".join(f"{held[kg]:.2f}" for kg in (6.0, 6.01, 10.0, 10.01)) + " m/s held")
+    out.append("cap at 2.5 / 2.51 / 10.0 / 10.01 kg: " + " / ".join(f"{held[kg]:.2f}" for kg in (2.5, 2.51, 10.0, 10.01)) + " m/s held")
     # 3. threshold mode stays at 0.12 m/s at any payload it allows
     for kg in (0.0, 2.5):
         s, t = rig(kg, "threshold")
         assert s.base_speed_limit() == THRESHOLD_SPEED and drive(s, t, 0.8, 2.0) <= THRESHOLD_SPEED + 1e-9, kg
     # 4. a payload step into a heavier band while moving (locked): braked to the new cap at the limit in force, then held
-    for kg0, kg1, v0, v1 in ((4.0, 9.07, 0.20, 0.15), (0.0, 8.0, 0.20, 0.15), (9.07, 10.01, 0.15, 0.0), (0.0, 12.0, 0.20, 0.0)):
+    for kg0, kg1, v0, v1 in ((1.5, 9.07, 0.20, 0.15), (1.5, 3.0, 0.20, 0.15), (0.0, 8.0, 0.20, 0.15), (9.07, 10.01, 0.15, 0.0), (0.0, 12.0, 0.20, 0.0)):
         s, t = rig(kg0)
         assert abs(drive(s, t, 0.8, 3.0) - v0) < 1e-9
         a_force = s.base_accel_limit()
@@ -1080,9 +1080,9 @@ def test_locked_cap():
     #    a lighter band raises the cap without a brake count; the same band changes nothing
     s, t = rig(9.07)
     drive(s, t, 0.8, 2.0)
-    s.set_payload(4.0)
+    s.set_payload(1.5)
     assert s.base_speed_limit() == 0.20 and "locked cap lowered (payload)" not in s.counts
-    s.set_payload(5.0)
+    s.set_payload(2.5)
     assert "locked cap lowered (payload)" not in s.counts
     # 5. a deferred forced lock engages at ≤ min(V_CASTER_LOCK, the new band's cap): 0.8 m/s transit, then 8 kg in the hands
     s, t = rig(0.0, "transit")
@@ -1108,7 +1108,7 @@ def test_locked_cap():
     drive(s, t, 0.8, 3.0, v_meas=[0.8, 0.0], trace=tr)
     t_to = (next(i for i, (_, lk, _) in enumerate(tr) if lk) + 1) * dt
     assert abs(t_to - ((0.8 - v_eng) / a_br + BASE_STOP_GRACE)) < 2 * dt and s.counts.get("caster lock timeout") == 1, t_to
-    #    an unloaded deferral (a person approaching) engages at the ≤ 6 kg cap, 0.20 m/s
+    #    an unloaded deferral (a person approaching) engages at the ≤ 2.5 kg cap, 0.20 m/s
     s, t = rig(0.0, "transit")
     drive(s, t, 0.8, 3.0)
     s.set_person_approach(True)
@@ -1123,7 +1123,7 @@ def test_locked_cap():
         assert drive(s, t, 0.5, 2.0) == 0.0 and s.casters_locked()
         assert not s.release_casters("transit") and not s.release_casters("threshold")
     out.append("> 10 kg: base held at 0 m/s (area clear), releases refused")
-    return ("SW-T8 payload-dependent locked cap (`caster_locked_v_for`: ≤ 6 kg 0.20, ≤ 10 kg 0.15, above 0 m/s; threshold mode "
+    return ("SW-T8 payload-dependent locked cap (`caster_locked_v_for`: ≤ 2.5 kg 0.20, ≤ 10 kg 0.15, above 0 m/s; threshold mode "
             f"{THRESHOLD_SPEED} m/s): " + "; ".join(out) + " ✅")
 
 
@@ -1377,7 +1377,7 @@ def test_base_stop():
 
     out = []
     # 1. e-stop at each payload's top speed: ramp at min(limit in force, table), heartbeat split, torque off at the end
-    # (locked rows at the SW-T8 cap for the payload: 0.20 m/s ≤ 6 kg, 0.15 m/s for the basket; was the flat 0.25 for all)
+    # (locked rows at the SW-T8 cap for the payload: 0.20 m/s ≤ 2.5 kg, 0.15 m/s above (the basket); was the flat 0.25 for all)
     for payload, release, clear, v in ((0.0, "transit", False, 0.8), (0.0, None, False, VL), (2.5, None, False, VL),
                                        (9.07, None, True, Supervisor.caster_locked_v_for(9.07))):
         s, t, q = rig(payload, release, clear)

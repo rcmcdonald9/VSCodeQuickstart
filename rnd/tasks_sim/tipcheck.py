@@ -122,7 +122,7 @@ def run():
     out = dict(method=__doc__.split("\n\n", 1)[1].strip(), need_mm=T.NEED * 1000, f_drag=F_DRAG, modes=[])
     out["modes"].append(check_mode("carry (LOAD_WS, today: reference)", S.LOAD_WS, (2.5, 9.07), d, body, cas, P0))
     m = S.LOAD_MODES
-    out["modes"].append(check_mode("floor_tool (stick vacuum)", m["floor_tool"]["box"], (1.75, 2.6, 3.0), d, body, cas, P0, drag={1.75: F_DRAG}))
+    out["modes"].append(check_mode("floor_tool (stick vacuum)", m["floor_tool"]["box"], (1.75, 2.5, 2.6, 3.0), d, body, cas, P0, drag={1.75: F_DRAG}))
     out["modes"].append(check_mode("basket (bed set-down)", m["basket"]["box"], (9.07, 10.0), d, body, cas, P0, basket=True))
     OUT.write_text(json.dumps(out, indent=1, default=float))
     return out

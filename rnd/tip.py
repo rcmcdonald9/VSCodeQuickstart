@@ -544,7 +544,7 @@ def snag_study(d1, b1, P):
     r_clear = lambda v: R_REACH + V_WALK * (T_PERCEPT + v / s.A_LOAD + T_LOWER)
     d28 = dict(r_today=r_clear(v_today(9.07)), r_rule=r_clear(cap_for(9.07)), r_set=getattr(s, "BASKET_CLEAR_R", None), kg=s.PERSON_MAX_KG)
     d28["ok"] = bool(d28["r_set"] and d28["r_set"] >= max(d28["r_today"], d28["r_rule"]) - 1e-9)
-    st_txt = "; ".join((f"≤ {c['kg']:.0f} kg" if c["lo"] < 0 else f"{c['lo']:.0f}–{c['kg']:.0f} kg") + f": {c['cap']:.2f} m/s" for c in steps)
+    st_txt = "; ".join((f"≤ {c['kg']:g} kg" if c["lo"] < 0 else f"{c['lo']:g}–{c['kg']:g} kg") + f": {c['cap']:.2f} m/s" for c in steps)
     sw_text = (f"`Supervisor.caster_locked_v_for(payload)` (a staticmethod, as `base_stop_decel_for`) → the base speed cap with the casters locked (or locking / pulsing), "
                f"{'which replaced' if enforced else 'replacing'} W16a's flat 0.25 m/s for any payload in `base_speed_limit()`: **{st_txt}; above {CAP_KG[-1]:.0f} kg: 0 (no travel)** "
                "(snag table: the lowest allowed speed of any pose the supervisor allows at that payload, rounded down to 0.05 m/s). "
@@ -579,9 +579,9 @@ def cap_txt(sn):
         return f"{sn['v_locked']} m/s for any payload"
     lo, out = None, []
     for kg, v in sn["v_locked_by"]:
-        out.append((f"≤ {kg:.0f} kg" if lo is None else f"{lo:.0f}–{kg:.0f} kg") + f" {v:.2f}")
+        out.append((f"≤ {kg:g} kg" if lo is None else f"{lo:g}–{kg:g} kg") + f" {v:.2f}")
         lo = kg
-    return "; ".join(out) + f" m/s; above {lo:.0f} kg 0"
+    return "; ".join(out) + f" m/s; above {lo:g} kg 0"
 
 
 def snag_lines(sn, rules, more):
@@ -648,7 +648,7 @@ def snag_lines(sn, rules, more):
           f"{pc(max(r['frac'] for r in sn['with_rule'] if r['load'] > 6))} of the tip energy and ≤ {max(r['F'] for r in sn['with_rule'] if r['load'] > 6):.0f} N). "
           f"Rule options for the basket:", "",
           f"1. **Payload-dependent locked cap ({'SW-T8, in sw/safety.py since W18b' if sn['enforced'] else 'proposed, SW-T8 below'}):** " + "; ".join(
-              (f"≤ {c['kg']:.0f} kg" if c["lo"] < 0 else f"{c['lo']:.0f}–{c['kg']:.0f} kg") + f" {c['cap']:.2f} m/s" for c in sn["steps"]) +
+              (f"≤ {c['kg']:g} kg" if c["lo"] < 0 else f"{c['lo']:g}–{c['kg']:g} kg") + f" {c['cap']:.2f} m/s" for c in sn["steps"]) +
           f"; no travel above {CAP_KG[-1]:.0f} kg. The octagon keeps carrying the braking and push cases (A10 rows above, unchanged), and the snag "
           f"has ≥ {(sn['basket_v_allow'] / sn['basket_cap']) ** 2:.1f}× margin on the basket's energy and force.",
           f"2. **Basket only in threshold mode** (casters released, {sn['v_threshold']} m/s): no snag while the feet float, but braking at "
@@ -670,7 +670,7 @@ def snag_lines(sn, rules, more):
           f"{R_REACH + V_WALK * (T_PERCEPT + 0.25 / sn['a_load'] + T_LOWER):.1f} m; stop at A_LOAD, then {T_LOWER:.0f} s to lower and release, ESTIMATE) "
           f"{'≤' if d28['ok'] else '>'} {d28['r_set']} m {'✅' if d28['ok'] else '❌'}. The snag is a separate failure (the robot falls with nobody "
           f"near), so it needs its own rule (option 1); D28's {d28['kg']} kg boundary is not a snag boundary (the caps step at "
-          + ", ".join(f"{c['kg']:.0f} kg" for c in sn["steps"][:-1]) + ").",
+          + ", ".join(f"{c['kg']:g} kg" for c in sn["steps"][:-1]) + ").",
           ""]
     return L
 
@@ -808,7 +808,7 @@ def main():
          f"{max(b['F'] for b in sn['basket'] if b['var'] != 'hand point'):.0f} N per foot (limit {sn['f_lim']:.0f} N). Allowed: basket "
          f"{sn['basket_v_allow']:.2f} m/s, 2.5 kg {sn['v_allow_25']:.2f} m/s. "
          + (f"One flat {sn['v_top']:.2f} m/s for every payload would fail {len(sn['flat_fail'])} states ({flat_txt(sn['flat_fail'])}). " if sn["flat_fail"] else "")
-         + "The caps this page derives (" + "; ".join((f"≤ {c['kg']:.0f} kg" if c["lo"] < 0 else f"{c['lo']:.0f}–{c['kg']:.0f} kg") + f" {c['cap']:.2f} m/s" for c in sn["steps"])
+         + "The caps this page derives (" + "; ".join((f"≤ {c['kg']:g} kg" if c["lo"] < 0 else f"{c['lo']:g}–{c['kg']:g} kg") + f" {c['cap']:.2f} m/s" for c in sn["steps"])
          + (f"; {'= ' if sn['caps_match'] else 'DIFFER FROM '}SW-T8 in sw/safety.py)" if sn['enforced'] else '; SW-T8, NOT in sw/safety.py yet)') + ". D28 / SW-T7 still holds.", "",
          "## What changed (A10 v2)", "",
          f"1. **Mass low in the base.** The battery already sat on the belly (z ≈ 33–98 mm). The A5 v2 power stage (contactor, pre-charge, "
