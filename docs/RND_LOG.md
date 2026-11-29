@@ -1562,3 +1562,8 @@ One long push instead of half-hour runs. In order:
 - rnd/parts/harness_cad.py: 74 routes as swept tubes on the robot CAD with 65 connector bodies, 245 ties and 12 clock-spring spirals; 0 through solids, 0 under bend radius, 0 moving gaps < 2 mm over every joint range and the lift stroke, given 40 mounting features handed to the part owners (harness.md). rnd.check 6/6 at the agent; harness_cad added to rnd/check.py's CAD set.
 - 55 module leads + 12 trunks, each pre-wired at its module's guide sub-step and plugged at its own step; base hook-up before the deck, hook-ups at steps 13–14, with continuity / 120 Ω / 60 Ω tests (docs/rnd/harness_build.md, harness_guide.json). Drag chain → two rolling ribbon loops.
 - Cost: harness $227 from CAD lengths vs $132 carried (+$95, BOM line pending W22b's electrical merge). R15: 10 × OD on flexing runs only (lead decision, §4 item 13).
+
+## 2026-11-29 W23a hand study merged
+- The CAD jaw cannot close (stops at +45.4°, 10.1 mm gap; pinch ≥ 23 mm above a table); the D21 hook foot blocks flat grasps. MuJoCo (5 grippers × 14 cases, ± 8 mm noise): current ≥ 80 % on 3/14, $3 pivot fix 4/14, parallel rack 11/14. Benchmark: every published cloth/dish result uses parallel jaws with tips that meet.
+- Lead decision: draw (a′), one fixed + one rack finger on the same STS3215 (≈ +$20, +25 g; symmetric (a) behind a switch), hook as a lip on the fixed finger; buy nothing until bench B1–B3 and the $3 (c) print. Vacuum push and the R2d elbow-on-rim posture are open.
+- Two owner-approved Fable answers recorded with adopted/rejected tables (hand_study.md §7). Cost +$0 until the bench.
