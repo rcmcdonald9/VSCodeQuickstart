@@ -477,9 +477,9 @@ BASE_GUIDE_CHANGES = [
     "Findings to drop from web_steps.json: belly × pod plates (fixed: the pods stand on the belly), liner × belly (0.5 mm clear now), and the battery "
     "note (service path through belly_4).",
     "W31b (owner: hide the deck-top screws; D35: the snap-on cover is the default): last sub-step of step 4, after the lidar and the "
-    "clips: the 4 cosmetic cover segments `top_cover_deck_q0` … `q3` (base.deck_cover_quarter, PIP_DECK_COVER=shell) are lowered straight "
+    "clips: the 5 cosmetic cover pieces `top_cover_deck_q0`, `q1`, `q1a`, `q2`, `q3` (base.deck_cover_quarter, PIP_DECK_COVER=shell) are lowered straight "
     "down inside the rim, each between the coupling and the rim, and pressed until their 3 lip bumps click into the rim's groove (no tool, "
-    "no screw); caption \"Snap the four top-cover pieces in place inside the rim\". Service: lift each one at its inner edge by the coupling. "
+    "no screw); caption \"Snap the top-cover pieces in place inside the rim\". Service: lift each one at its inner edge by the coupling. "
     "The name contains `deck` but does not start with it, so the step-3 `deck*` pattern does not take it; it needs its own pattern / move "
     "(appear above, move −z 60). (`PIP_DECK_COVER=caps`: 37 `screw_cap_*` pushed onto the heads at the same point instead.)",
     "W25d caption text: step 2b \"Slide a liner into each wheel well\" (no screw); \"Fit the four skirt quarters around the sides\" → \"… their bottom pegs "
