@@ -721,7 +721,7 @@ def _hand_routes_rack(S, f):
                                                           "jaw_moving": "carriage: lead hole into the servo pocket", "grip_servo": "servo lead exit"},
                    note="rolling loop lying flat in the 6 mm layer under the plate (fixed run y −26, moving run y 0, R 13, ±55 mm): the one flexing lead of (a′); drawn fully open"))
     out.append(_mk(f"{S}-TOF", {"sh4": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -94.0), (0.0, 0.0, Z), (16.0, 0.0, Z), (32.0, 0.0, Z),
-                   (F + 8.0, 0.0, -108.0), (F + 8.0, -6.0, -117.4), (F + 7.0, -17.0, -117.4)]],
+                   (F + 8.0, 0.0, -108.0), (F + 10.8, -1.0, -117.4), (F + 10.8, -17.0, -117.4)]],
                    group="pigtail", skip=(0.0, 2.0), via={"grip_base": "gripper base: lead groove, Ø4 channel and ToF groove", "palm_tof": "ToF board"}))
     out.append(_mk(f"{S}-TAC", {"sh4": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -94.0), (0.0, 0.0, Z), (16.0, 0.0, Z), (32.0, 0.0, Z),
                    (F + 8.0, 0.0, -108.0), (F + 9.2, 0.0, -126.0), (F + 9.2, 0.0, -145.0), (F + 5.0, 0.0, -150.0), (F + 3.0, 0.0, -157.0)]],

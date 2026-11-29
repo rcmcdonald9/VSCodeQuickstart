@@ -265,8 +265,12 @@ class Gripper:
             _box(f"{p}rod1", (X(-144.1, 38.0)[0], 3, -120.4), (X(-144.1, 38.0)[1], 9, -114.4), "hard"),
             _box(f"{p}garage", (X(-144.6, -110.6)[0], -28.7, -161.2), (X(-144.6, -110.6)[1], 32.0, -151.65), "hard"),
             _box(f"{p}end_block", (-14, -24.2, -118), (0, 15, -106.4), "hard"),
-            _box(f"{p}hook_plate", (-14, -11, -166), (-10, 11, -122), "hard"),
-            _box(f"{p}hook_lip", (-19, -11, -166), (-10, 11, -158), "hard"),
+            # W29a hook lip (gripper_rack.hook_geom; sim x = 30 − CAD x): plate CAD x 40 … 44 up to z −118.6; lip root x 40 … 52
+            # z −166 … −159, outer half x 52 … 60 z −164 … −159 (the rising underside as a step), up-stand x 57.5 … 60 z −159 … −157
+            _box(f"{p}hook_plate", (-14, -11, -166), (-10, 11, -118.6), "hard"),
+            _box(f"{p}hook_lip", (-22, -11, -166), (-10, 11, -159), "hard"),
+            _box(f"{p}hook_lip2", (-30, -11, -164), (-22, 11, -159), "hard"),
+            _box(f"{p}hook_stand", (-30, -11, -159), (-27.5, 11, -157), "hard"),
             _box(f"{p}wrist_cam", (-14, -66, -103), (14, -34, -71), "hard"),   # gripper_rack.CAMS (static side, above the plate)
         ])
         ab, gb = self._cad_finger(p, "b", -1, -118.0, -122.0, 28.0, pos="-0.0005 0 0")

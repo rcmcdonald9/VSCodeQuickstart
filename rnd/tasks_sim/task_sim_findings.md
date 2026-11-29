@@ -1,21 +1,21 @@
 
 **Bottom line (W28b, 2026-11-29).** With the drawn rack1 hand, **5 of the 8 use cases run end to end as designed** (W25a: 4):
 fetch, floor pickup, **kitchen** (new: the hook lip is off the pinch face), high shelf and stick vacuum. Robustness rose
-where the jaw was the limit: **fetch 17 → 45/50**, and the **Ø66 can now fits** (110 mm opening; 45/50, W25a ✗); the
+where the jaw was the limit: **fetch 17 → 46/50**, and the **Ø66 can now fits** (110 mm opening; 47/50, W25a ✗); the
 kitchen runs at 14/50 (W25a ✗; its no-hook study 7/50). Where reach was the limit nothing changed much (floor 30 →
 31/50, shelf 16 → 20/50): l_hand is unchanged. The vacuum passes under W25b's pole rule (push-only strokes) only with a
-new closed loop on the floor head and 5 lanes, and less robustly than W25a's push + pull: **MC 10/50** (W25a 32/50), 116 s. **Still failing as designed: the laundry basket (the elbows
+new closed loop on the floor head and 5 lanes, and less robustly than W25a's push + pull: **MC 12/50** (W25a 32/50; W28b 10), 116 s. **Still failing as designed: the laundry basket (the elbows
 at the rim when the basket is raised to bed height, as in W25a) and both cloth folds (geometry + open-loop cloth, as W25a).**
 The basket's $0 fallback, **(b) set it on the floor by the bed** (with the base-stopped set-down box (a)), passes
-nominally and 30/50 in the Monte Carlo. Tipping and heat limit nothing. **The wrists do, in two places**: the vacuum (pitch 4.7 N·m peak / 2.1 p90 against
+nominally and 32/50 in the Monte Carlo with W29a's lip (W28b's lip: 30/50). Tipping and heat limit nothing. **The wrists do, in two places**: the vacuum (pitch 4.7 N·m peak / 2.1 p90 against
 3 rated, roll 1.5 / 0.9 against 0.98, nominal) and W25a's tilted basket posture (3.2 N·m), now replaced by a vertical hand.
 
 ## What changed the results (W28b findings)
 
 **R1. The parallel jaw fixes the grasp failures, not the reach ones.** Fetch's W25a failures were the Ø40 can creeping out
 of the V-jaw's tip corners (22/50) and the hook foot brushing the table (11/50); on rack1's parallel pads both are gone
-(45/50: 4 tracking faults in the 45° reach, 1 placement). The Ø66 can (W25a: the 44 mm root could not take it) runs
-45/50. The kitchen passes as designed because the 15 mm plate is now pinched on the pads, not on the D21 foot's end face.
+(W29b re-run 46/50: 3 tracking faults in the 45° reach, 1 placement; W28b 45). The Ø66 can (W25a: the 44 mm root could not take it) runs
+47/50 (W28b 45). The kitchen passes as designed because the 15 mm plate is now pinched on the pads, not on the D21 foot's end face.
 Floor and shelf stay reach-limited (the top-down floor reach has ≈ 1 cm to spare at the lift's bottom; the 1.45 m shelf
 grasp is at the edge of reach): the rack1 fingertips are where today's are (l_hand 0.156).
 
@@ -36,13 +36,25 @@ grasp is at the edge of reach): the rack1 fingertips are where today's are (l_ha
   hand's cheek landed on the bar top and the hook stopped 13 mm short. The ramped capture check caught it before the 9 kg
   came off the floor (that is what it is for).
 
+**R2b. W29a's hook lip (the W29b re-run).** The lip is now a 13.5 mm seat past the plate (the 12 mm bar sits on it whole)
+with a 2 mm up-stand at its end, its seat at z −159 (3 mm under the grasp point; W28b's top −158). Run with the lip patched
+in (W29a) and again here: (1) the lip's height does not move the raise: with the seat anywhere in z −154 … −164 the upper
+arm's clearance to the basket at the raise to bed height is the same to the millimetre, because the arm meets the basket's
+near face side-on, not its rim from above, so neither raising nor lowering the lip helps the elbows (the "10 mm lower"
+fact above costs nothing there); (2) the floor-by-bed fallback goes 30 → **32/50**: the lip-caused capture refusals are
+gone, and the 10 grasp failures left are one hand stopping ≈ 40 mm high and ≈ 6° tilted short of its bar (the same seeds
+fail with W28b's lip: reach on that side, not the lip); (3) the wrists pitched 10° toward the centre ((c) tilt-in) now
+pass the capture check (the up-stand holds the sloped bar) and fail later, at the raise (−10 mm), like the others;
+(4) kitchen 14/50 and floor 31/50 are unchanged with the longer lip (20 mm proud of the finger). The planner's approach and
+release offsets behind the lip grow by 0.011 m (the up-stand would land on the bar going down and catch it coming up).
+
 **R3. The basket options, $0 first (table below).** (a) The base-stopped set-down box x ≤ 0.50 m passes the tip re-check
 (worst 39 mm base stopped; 20 mm if the base moved: so the supervisor refuses it while moving and holds the base at 0),
 and the ramped capture check works (it re-seats a hook that is not carrying its share), but neither moves the elbows at
 the raise, so (a) alone still fails there. (c) No $0 posture clears the rim: abducting the shoulders even 4° leaves no IK
 for a vertical hand (the wrist pitch is at its 107° limit already), tilting the wrists toward the centre slopes the lip
-(the capture check fails), tilting them the other way still meets the rim (2 mm), W25a's tilt along the bar overloads the
-wrist (R2). **(b) the floor by the bed** passes nominally and 30/50 in the Monte Carlo: carried at x 0.45 the basket would land on the base front, so it is
+(W28b: the capture check failed; W29a's up-stand holds it, and the raise then fails at −10 mm), tilting them the other way still meets the rim (2 mm), W25a's tilt along the bar overloads the
+wrist (R2). **(b) the floor by the bed** passes nominally and 32/50 in the Monte Carlo (W28b's lip 30/50, R2b): carried at x 0.45 the basket would land on the base front, so it is
 pushed back out to x 0.496 in the set-down box (a) before it is lowered; a guarded landing (step down until the hooks
 unload or the hands stop on the support, then the feed-forward to ¼ and 0) replaced W25a's lowering on the full
 feed-forward, which in noisy trials faulted at 28° when the basket landed early; the basket's far side is set 6 cm from the
@@ -52,11 +64,11 @@ bed (at 3 cm it swung into the bed's side). Lift +0.10 m: the comparison above (
 reach at the vacuum: W25a, re-checked: still no IK). Push-only with W25a's open-loop lanes covered 70–84 %: the head swivels
 on its neck and drifts 3–10 cm sideways on a push, and lags a sideways shift. Closing the loop on the head camera (aim each
 lane on the head, steer the push at each quarter, push on to the patch's far end, lift the head 3 cm for the shifts) and
-5 lanes × 0.15 m gives 91 % nominal, at 116 s (W25a 75 s). But it is not robust (MC 10/50: coverage 18, tracking faults
+5 lanes × 0.15 m gives 91 % nominal, at 116 s (W25a 75 s). But it is not robust (MC 12/50, W28b 10: coverage 16, tracking faults
 18, mostly the wrist roll, reach 4) and it loads the wrists: steering the base sideways while the head drags puts 4–4.7 N·m
 on the wand hand's wrist pitch (3 rated) and lifting the whole 2.6 kg tool by its handle 1.3–1.5 N·m on the handle hand's
 roll (0.98 rated: rack1's grasp sits 10–19 mm off the roll axis, W25b). Push + pull in the side posture (W25a's design,
-against the rule) with the same loop: nominal ✓ at 96 s, MC 14/50 (coverage 16, faults 16, reach 4), the same wrist loads. W25a's open
+against the rule) with the same loop: nominal ✓ at 96 s, MC 13/50 (W28b 14; coverage 16, faults 17, reach 4), the same wrist loads. W25a's open
 loop on the pivot jaw gave 32/50; on rack1 the same open loop covers only 78 % nominal (the wand sits differently in the
 parallel jaw and the head drifts more), so the vacuum lost robustness with the new hand, not only with the pole rule. The vacuum's cheapest next step is a gentler steering gain and no head
 lift (the return dragged, not cleaning), or W25c's pole adapter so the 'under' posture is reachable; both are $0 planner /
@@ -80,10 +92,10 @@ some phases continue with a person near.
 
 | Task | Still fails | Cause | Cheapest next fix | Cost | Design change? |
 |---|---|---|---|---|---|
-| Laundry basket onto the bed | as designed, (a), (c), and now lift +0.10 m | the upper arm meets the basket at the raise to bed height; rack1's lip rides 10 mm higher on the hand than the D21 foot | (b) as the task definition ($0, passes); else lower the hook lip ≈ 10 mm (printed, the lip's underside at the tip line: the CAD owner's call; it must not reach under the pinch face) and the lift +0.10 m | $0 / $0 print / lift ≲ $15 | owner (task definition) / gripper CAD / lift |
-| Basket, any carry | the 5 mm of lip under a 12 mm bar | the 4 mm hook plate takes 4 of the lip's 9 mm | lip 9 mm past the plate (13 mm proud) with a 2 mm up-stand at its end, so the bar cannot walk off | $0 print | gripper CAD (W25b owner) |
-| Basket on the floor by the bed (b) | MC 30/50 | the ramped capture check refuses a hook (12: the 5 mm lip with the wrist camera's σ 3 mm), the hands 5–7 mm past the 0.45 box face lowering from the carry (6), the load clearance at the lift (2) | the deeper lip above; plan the carry 1 cm inside the box face; a second re-seat | $0 | gripper CAD (lip) |
+| Laundry basket onto the bed | as designed, (a), (c), lift +0.10 m | the upper arm meets the basket's near face side-on at the raise to bed height (the lip's height makes no difference: R2b) | (b) as the task definition ($0, passes); else the lift +0.10 m with a posture change, not the lip | $0 / lift ≲ $15 | owner (task definition) / lift |
+| Basket, any carry | fixed (W29a) | W28b: 5 mm of lip under the 12 mm bar, no stop at its end | done: 13.5 mm seat + 2 mm up-stand, captured under a 20 % side load (gripper_rack.md) | $0 print | — |
+| Basket on the floor by the bed (b) | MC 32/50 | one hand stops ≈ 40 mm high, 6° tilted, short of its bar (10: reach on that side, the same seeds with W28b's lip), the hands 5–7 mm past the 0.45 box face lowering from the carry (6), the load clearance at the lift (2) | re-square the base on the wrist cameras' bar fix before the hooks go down; plan the carry 1 cm inside the box face | $0 | no |
 | Kitchen | MC 14/50 | the plate lands on a tine (±1 cm vs 32 mm pitch), the base next to the open door, reach from behind the door | wrist-camera fix on the slot before the descent; a side approach past the door | $0 | no |
 | Floor, shelf | MC 31, 20/50 | reach at the lift's bottom / the 1.45 m shelf | a tilted floor grasp; the lift +0.10 m for the shelf | $0 / lift | lift: yes |
-| Vacuum | MC 10/50 | coverage on the push-only lanes; time ×1.5 | the closed head loop is in; 'under' reach (a pole adapter, W25c) would allow pulls again | $0 | no |
+| Vacuum | MC 12/50 | coverage on the push-only lanes; time ×1.5 | the closed head loop is in; 'under' reach (a pole adapter, W25c) would allow pulls again | $0 | no |
 | Towel, T-shirt | as W25a | the upper arm on the table laying the far half; the hem 0.62 m out; open-loop cloth | 12(d): closed-loop cloth (drag toward the robot, re-grasp), then the lift | $0 + the lift | the lift: yes |
