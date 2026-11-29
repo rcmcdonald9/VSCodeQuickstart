@@ -67,7 +67,41 @@ pitch_hub 3.0–3.1 mm, pre-existing since W22a merged the drawn V-band clamp in
 run on 83b4cf6); not from W24a (neither part changed): a guide item (bring the band on open / after the ferrules mate).
 Soft guard: ok, crushed 0, stack margin 0.007 → 0.151 mm, live 2203 → 2184. rnd.joints: report unchanged.
 
+Steps 6, 7, 11, 12 (same scratch steps): 0 except 7.2 torso_shell_l/r × sh_pitch_hub / sh_bracket_wall_spring_ring
+0.2–0.6 mm: torso parts W24a did not touch (W22a's DETACH_RECESS / DETACH_PLATE came after 83b4cf6): a guide item.
+
+## Later fixes (from the first rnd.check run, 5389 s)
+
+- pinch: the elbow row became a shear (16.0 … 16.2) but the W22a yaw row arm_upper_bone × roll_yaw_stop_pin came back
+  (7.8 … 8.9; the neck cup's 8.4 mm annulus was only marginally out of the probe's reach): arm.NECK_CUP floor (1.2 mm,
+  r 22.5 … 32.7) closes it. Commit 9da862a.
+- stiffness: 6.0 mm (bone FEA term 1.90 → 2.23 from the notches): arm.STIFF_T 4.3 → 5.0 → bone term 1.853 (single-case
+  run, scratchpad bone_stiff.py). Commit 5d882a0. Tried: +Y slab alone 5.4 (2.01), SIDE_T 3.3 (did not mesh).
+- First run otherwise: assembly_seq, spacing (10 / 0 hard, report unchanged), integration, assembly_check (99/99 fit),
+  swept (0 under), dexterity (35/78/76/66, unchanged), harness, joints (unchanged) ✅; stow 554 (≤ 570) ✅.
+
+## CAD volume deltas vs fc89c8e (per arm unless noted; printed PETG 1.27 g/cm³ solid)
+
+yaw band +8.5 cm³ (≈ +10.8 g), upper bone +10.6 cm³ with STIFF_T 5.0 + floor (≈ +13.5 g), bone cap +1.5, seat caps
+−1.0, spring ring +2.8 / link −2.4 printed (bar moved; ≈ +0.6 g net), TPU skirt −1.0 cm³ (−1.2 g); robot: mast cap
++1.6 cm³ (+2 g, + 2 × M3 + 2 inserts ≈ 2 g), lift cover −1.1 cm³, duct +0.3. Total ≈ +50 g (32.63 → ≈ 32.68 kg;
+params masses not edited: lead). BOM: + 2 × M3 × 16 + 2 inserts (mast cap) and 2 × M3 × 10 csk + 2 inserts per arm
+(spring bar; they replace the ring's undrawn screws): ≈ $1 total, one batched line.
+
+## Guide path changes needed (web_steps.json, for the lead; exact patch: docs/rnd/W24a_guide_patch.py)
+
+- step 8 parts + `{s}_roll_roll_gim_housing_plate`; 8.2: motor from +X as now, then the plate from −X (80 mm) before the
+  8 motor screws; caption: sleeves pressed into the link, plate from behind.
+- 10.1: caption: the spring ring carries its bar (one print), 2 × M3 csk from the front into the link's stub (path
+  unchanged, checked).
+- 13.1: parts `mast_cap_*`; mast_cap_l from +Y and mast_cap_r from −Y (120 mm each), then the pan sleeve; 2 × M3.
+- 16.1 lift cover, 9.3 band / plate / flange, 9.7 hood + skirt, 10.2 cassette, 8.3 collar / adapter: paths unchanged.
+- findings: remove the 15 W24a entries (gim_housing, collar, outflange, flange × shaft, plate_bot × band, skirt × can /
+  can cap / ears / ferrule, cassette, mast cap × 3, lift cover × 3); keep belly × pod and liner × belly (base track).
+- new items for the guide (pre-existing, not W24a): 8.1 ferrule_m (with the W22a clamp) × pitch hub 3.1 mm; 7.2 torso
+  halves × pitch hub / spring ring 0.2–0.6 mm.
+- Until the JSON is updated, web_assembly.py stops with "parts in no step" (mast_cap_l/_r, roll_gim_housing_plate).
+
 ## Next
 
-- Export, run the checker with `--steps steps_w24a.json` on 5.5, 8, 9, 10, 13.1, 16; then pinch, joints, stiffness,
-  dexterity, stow, rnd.check --since fc89c8e.
+- Final rnd.check --since fc89c8e (running) + stow; then report.
