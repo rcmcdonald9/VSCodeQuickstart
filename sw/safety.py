@@ -20,6 +20,11 @@ it also accepted NaN or stale feedback and released most faults on the next cycl
    basket study passed (rnd/basket.py: load ≤ 0.45 m in front of the base centre, hands ≤ 0.80 m high, ≥ 0.20 m
    up), and `base_accel_limit()` drops from 1.0 to 0.3 m/s² (tip margin while braking, rnd/tip.py). Pointing the load at a
    wheel is the base planner's job; `load_heading_ok(heading)` checks it (within ±20° of a wheel axis).
+   **6b. Task load-box modes (W25a, docs/rnd/task_sim.md):** `set_payload(kg, mode=...)` with a LOAD_MODES entry widens the
+   box for the one task that needs it: "floor_tool" (a stick vacuum, ≤ 2.5 kg declared: hands to x ≤ 0.65 m) and "basket"
+   (the R2d bed set-down, ≤ 10 kg: hands to z ≤ 0.85 m). Over its max_kg a mode is refused ("load mode refused", LOAD_WS
+   applies); it ends at the next set_payload() that does not declare it, and at or under LOAD_KG. The accel cap, SW-T8 caps
+   and the people-near / approach boxes are unchanged (they still intersect). Tip re-check: rnd/tasks_sim/tipcheck.py.
 5. **Heartbeat:** `heartbeat_ok()` is true only after a complete healthy cycle; the loop toggles the hardware watchdog line
    only then (electrical.md A5; the A5 v2 watchdog times out after 8 ms, four missed cycles).
 7. **Collision detection (D23 / R17, loop 47):** with a `collision=CollisionDetector(...)` (sw/collision.py) and the measured
@@ -142,6 +147,19 @@ V_FAULT, TRACK_FAULT = 4.0, 0.35                          # rad/s measured, rad 
 KP_MAX, KD_MAX = 60.0, 3.0
 LOAD_KG = 1.0
 LOAD_WS = ((0.10, -0.45, 0.20), (0.45, 0.45, 0.80))               # base frame, m (R2d basket study)                                # N·m/rad, N·m·s/rad at the joint (bench defaults)
+# 6b. task load-box modes (W25a, docs/rnd/task_sim.md; tip re-check: rnd/tasks_sim/tipcheck.py → docs/rnd/task_sim_tip.json).
+# set_payload(kg, mode=...) declares one for the task in hand; any later set_payload without it returns to "carry" (LOAD_WS).
+# Each mode only widens LOAD_WS where its tip re-check passed, only up to its max_kg; the people-near boxes still intersect.
+LOAD_MODES = {
+    "carry": dict(box=LOAD_WS, max_kg=math.inf),
+    # a floor-supported tool (stick vacuum: most of its weight on the floor head): hands up to 0.65 m out, ≤ 2.5 kg declared.
+    # Re-check: head on the floor (1.75 kg + 15 N head drag) and head lifted (2.6 / 3.0 kg at the hands), A_LOAD braking:
+    # ZMP reserve ≥ 30 mm, e-stop, snag at 0.20 m/s and the SW-T6 transition (≤ 3.5 m) pass
+    "floor_tool": dict(box=((0.10, -0.45, 0.20), (0.65, 0.45, 0.80)), max_kg=2.5),
+    # the R2d basket's bed set-down: hands up to 0.85 m high, ≤ 10 kg (SW-T8's last travel band). Re-check: 9.07 / 10 kg at
+    # the far face, A_LOAD braking ≥ 30 mm; snag at the 0.15 m/s basket cap passes (≤ 21 % of the tip energy, ≤ 270 N)
+    "basket": dict(box=((0.10, -0.45, 0.20), (0.45, 0.45, 0.85)), max_kg=10.0),
+}
 PN_EXIT_SPEED = 0.2               # rad/s: how fast entering people-near mode walks a joint out of its restricted zone (D25)
 PN_RADIUS, PN_RELEASE, PN_HOLD_S, PN_STALE_S = 1.5, 1.8, 2.0, 0.5   # people-near trigger: on within 1.5 m, off beyond 1.8 m for 2 s
 # base limits (A10 v2, rnd/tip.py): accel m/s², speed m/s
@@ -275,6 +293,7 @@ class Supervisor:
         self.healthy_cycle = False
         self.counts = {}
         self.payload = 0.0
+        self.load_mode = "carry"          # 6b.: the task load-box mode in force (LOAD_MODES)
         self._ws_free = (self.ws_lo.copy(), self.ws_hi.copy())
         self._load_box = self._person_box = None
         # SW-T2 casters ("locked" | "released" | "locking" | "reseat") and the base command state (SW-T1/T2/T4)
@@ -378,9 +397,13 @@ class Supervisor:
                 self.lo[k], self.hi[k] = limits[n][0] + self._margin, limits[n][1] - self._margin
 
     # ---- load mode (R2d)
-    def set_payload(self, kg, box=None):
-        """box: (lo, hi) in the supervisor's FK frame; default LOAD_WS (full-robot base frame). Enter load mode only with
-        the hand inside the box (the planner moves there first); targets outside it are then rejected.
+    def set_payload(self, kg, box=None, mode="carry"):
+        """box: (lo, hi) in the supervisor's FK frame; default the mode's box (LOAD_WS for "carry", full-robot base frame).
+        Enter load mode only with the hand inside the box (the planner moves there first); targets outside it are then rejected.
+        mode (6b., W25a): a task load-box mode from LOAD_MODES ("floor_tool": hands to 0.65 m out; "basket": hands to 0.85 m
+        high), declared with the payload by the task that needs it. It is refused (counted "load mode refused", the "carry"
+        box applies) above its max_kg; it lasts only until the next set_payload() call that does not declare it again, and
+        ends at or under LOAD_KG. The people-near / approach boxes (SW-T1 / SW-T6) still intersect it unchanged.
         SW-T8: a heavier locked-cap band while the base moves faster than the new cap brakes it to that cap first, at the
         limit in force before the change (the one it was moving under, never past BASE_STOP_DECEL(new payload)): the next
         limit_base() calls do it whatever the planner commands (counted "locked cap lowered (payload)")."""
@@ -390,7 +413,13 @@ class Supervisor:
         if self.collision is not None and hasattr(self.collision.twin, "set_payload"):
             self.collision.twin.set_payload(self.payload)          # the twin must know what the hand carries
             self.collision.reset()
-        self._load_box = tuple(map(np.array, box or LOAD_WS)) if self.payload > LOAD_KG else None
+        if mode not in LOAD_MODES:
+            raise ValueError(f"unknown load mode {mode!r} (LOAD_MODES: {', '.join(LOAD_MODES)})")
+        if mode != "carry" and self.payload > LOAD_MODES[mode]["max_kg"] + 1e-9:
+            self._count("load mode refused")
+            mode = "carry"
+        self.load_mode = mode if self.payload > LOAD_KG else "carry"
+        self._load_box = tuple(map(np.array, box or LOAD_MODES[self.load_mode]["box"])) if self.payload > LOAD_KG else None
         self._update_ws()
         self._caster_tick()                                         # a heavier load may end a caster release
         v_now = float(np.hypot(*self._v_base))

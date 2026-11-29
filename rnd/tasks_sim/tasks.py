@@ -184,13 +184,22 @@ class Fetch(Task):
                          mu=0.8 * F(rng, 0.75, 1.1, noisy))
         return dict(furn=furn, objs=objs, base0=(0.0, 0.0, 0.0), goal_rel=(0.38, -0.20), q0=tuck_q(0.95))
 
-    def g45(self, R, p_world, base=None):
+    GRASP_TILT = 45.0        # hand axis from vertical (deg): 45 = D4b's forward-down grasp
+    GRASP_DZ = 0.030         # grasp point on the object's axis, below its top (m)
+
+    CARRY_TILT = 45.0        # hand axis from vertical during the carry (90: level, the object's weight across the fingers)
+
+    def g45(self, R, p_world, base=None, tilt=None):
         """45° grasp (D4b: counters are reached top-down or at 45°): hand pointing forward-down in the robot's x–z plane,
-        jaws across the object (robot y), on the object's axis 30 mm under its top."""
+        jaws across the object (robot y), on the object's axis GRASP_DZ under its top."""
         b = R.base if base is None else base
-        t = math.radians(45)
+        t = math.radians(self.GRASP_TILT if tilt is None else tilt)
         a = math.sin(t) * RB.rot_world(b, (1, 0, 0)) + np.array([0, 0, -math.cos(t)])
-        return side_grasp(p_world, self.W_OBJ, a, RB.rot_world(b, (0, 1, 0)))
+        g = side_grasp(p_world, self.W_OBJ, a, RB.rot_world(b, (0, 1, 0)))
+        g["off"] = (g["off"][0], 0.0, self.GRASP_IN)          # the object this much further into the jaws (toward the palm)
+        return g
+
+    GRASP_IN = 0.0           # m: grasp site this far up the hand axis (the object nearer the jaw root)
 
     def script(self, R, sc):
         p0 = R.measure(R.body_pos("obj"), HEAD_SIGMA)                 # head camera from the start pose
@@ -198,19 +207,26 @@ class Fetch(Task):
         R.drive("drive to the table", (p0[0] - 0.55, p0[1] + 0.20, 0.0))
         R.transit = False                                              # casters re-lock before manipulating
         p = R.measure(R.body_pos("obj"), HEAD_SIGMA)
-        zg = 0.75 + self.H_OBJ - 0.03
+        zg = 0.75 + self.H_OBJ - self.GRASP_DZ
         R.approach("reach", self.g45(R, (p[0], p[1], zg)), back=0.10 * self.g45(R, p)["a"], go_in=False)
         p = R.measure(R.body_pos("obj"), WRIST_SIGMA)
         R.line("approach", {"r": self.g45(R, (p[0], p[1], zg))}, n=6)
         R.grip("close", ["r"], True)
         R.set_hold(self.M_OBJ)
         R.line("lift", {"r": self.g45(R, (p[0], p[1], zg + 0.06))}, n=4)
-        R.line("withdraw", {"r": self.g45(R, (p[0] - 0.12, p[1], zg + 0.10))}, n=6)
-        R.goto("raise to carry (over counter height)", targets={"r": self.g45(R, RB.to_world(R.base, (0.36, -0.22, 1.05)))}, flip=False)
+        R.line_or_goto("withdraw", {"r": self.g45(R, (p[0] - 0.12, p[1], zg + 0.10))}, n=6)
+        R.goto("raise to carry (over counter height)", targets={"r": self.g45(R, RB.to_world(R.base, (0.36, -0.22, 1.05)), tilt=self.CARRY_TILT)}, flip=False)
         goal_base = (-1.20 + 0.30, 0.0, math.pi)                     # base front 5 cm off the counter
         gx, gy = sc["goal_rel"]
-        R.drive("carry to the counter (turn 180°)", goal_base)
-        zp = 0.90 + self.H_OBJ - 0.03 + 0.004
+        if self.CARRY_TILT != self.GRASP_TILT:
+            # planner rule (W25a): carry with the hand level, so the object's weight lies across the fingers instead of along
+            # them (at 45° a Ø40 can creeps out of the fingertips in ≈ 10 s); tilt back to the placing pose short of the counter
+            R.drive("carry to the counter (turn 180°)", (goal_base[0] + 0.30, goal_base[1], goal_base[2]))
+            R.goto("tilt to the placing pose", targets={"r": self.g45(R, RB.to_world(R.base, (0.36, -0.22, 1.05)))}, flip=False)
+            R.drive("up to the counter", goal_base)
+        else:
+            R.drive("carry to the counter (turn 180°)", goal_base)
+        zp = 0.90 + self.H_OBJ - self.GRASP_DZ + 0.004
         tg = self.g45(R, RB.to_world(R.base, (gx, gy, zp)))
         R.approach("over the counter", dict(tg, p=tg["p"] + np.array([0, 0, 0.05])), back=0.10 * tg["a"], go_in=True)
         R.line("set down", {"r": tg}, n=4)

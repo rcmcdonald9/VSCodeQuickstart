@@ -357,6 +357,18 @@ class Run:
                            f"'{name}' at {info.get('at', 0) * 100:.0f} % of the line: {why}")
         self._exec(name, [self.q.copy()] + qs, None, grip, payload, dwell)
 
+    def line_or_goto(self, name, to, n=8, **kw):
+        """Planner rule (W25a, $0): a free-space Cartesian line with no continuous IK (a branch jump) is re-planned as a
+        collision-checked joint-space move to the same targets. Only for moves in free space (lift, withdraw, carry): a move
+        that has to stay on its line (into a slot, along a shelf) keeps line()."""
+        try:
+            self.line(name, to, n=n, **kw)
+        except PlanFail as e:
+            if e.kind != "reach / joint limits":
+                raise
+            self.events.append((round(self.t, 2), f"'{name}': line re-planned in joint space ({e.why[:60]})"))
+            self.goto(name + " (joint space)", targets=to, flip=False, **kw)
+
     def approach(self, name, target, back, side="r", n=6, stage=None, go_in=True, **kw):
         """Grasp-first planning: solve the grasp pose, then walk the approach line backwards from it (continuation, same
         IK branch) to the pre-grasp (target − back) and, optionally, a staging point (pre-grasp − stage); move there in

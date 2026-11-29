@@ -39,6 +39,10 @@
    harder; the arm heartbeat drops at once while the base channel keeps its heartbeat until the ramp ends, then base
    torque goes off; wheels still turning hold it on until stopped, but never past the ramp + BASE_STOP_GRACE; a
    collision hold ramps the base and keeps it powered; a stationary base loses torque at once; reset re-enables it.
+12b. Task load-box modes (sw/safety.py 6b., W25a; tip re-check rnd/tasks_sim/tipcheck.py): "floor_tool" lets a 1.75 kg hand load
+   reach 0.60 m out (stops at the 0.65 m face) where the default box stops it at 0.45 m; "basket" lets 9.07 kg go to 0.85 m
+   high, still x ≤ 0.45; over max_kg a mode is refused; a set_payload without the mode returns to LOAD_WS; a person
+   approaching gives PERSON_WS (and the basket stop) in either mode; ≤ 1 kg no mode; an unknown mode is an error.
 13. Twin IK determinism (rnd/twin.py): a target solved, then another, then the first again, and on a fresh solver gives
    identical solutions (the random restarts are seeded per call from the call's inputs, not from one shared RNG).
 """
@@ -46,6 +50,8 @@ from __future__ import annotations
 
 import math
 import os
+import json
+from pathlib import Path
 
 import numpy as np
 
@@ -1428,6 +1434,78 @@ def test_base_stop():
             f"still turning hold it until < {V_STOPPED} m/s, at most ramp + {BASE_STOP_GRACE} s); a collision hold keeps the "
             "base powered at 0; a stationary base loses torque at once ✅")
 
+def test_load_modes():
+    """6b. task load-box modes (W25a): floor_tool (x ≤ 0.65) and basket (z ≤ 0.85) widen LOAD_WS only while declared, only
+    up to their max_kg; the people-near / approach boxes and base caps are unchanged."""
+    from sw.safety import LOAD_MODES, LOAD_WS, PERSON_WS, A_LOAD, PERSON_V, Supervisor
+    J = json.loads(Path(__file__).resolve().parent.joinpath("description", "joints.json").read_text())
+    t = [0.0]
+    dt = 0.002
+    # a stand-in fk in the full-robot base frame: the hand point is the first three joint values (m), limits opened to ±5
+    sup = Supervisor(fk=lambda q: np.array(q[:3], float), clock=lambda: t[0], ws_lo=(0.0, -1.0, 0.0), ws_hi=(1.0, 1.0, 1.4), power=False,
+                     limits={j["name"]: (-5.0, 5.0) for j in J})
+    rest = np.zeros(sup.n - 3)
+
+    def reach(p_start, p_want, n=400):
+        """Reset with the hand at p_start, then command p_want for n cycles; returns the farthest hand point reached."""
+        q = np.r_[p_start, rest]
+        assert sup.reset(q, 0.002)
+        qm, far = q.copy(), np.array(p_start, float)
+        for _ in range(n):
+            t[0] += dt; sup.tick()
+            v = sup.check(np.r_[p_want, rest], 20 * np.ones(sup.n), np.ones(sup.n), None, qm, np.zeros(sup.n), 0.002)
+            assert not v.stop, v.reasons
+            qm = v.q.copy()
+            far = np.where(np.abs(qm[:3] - p_start) > np.abs(far - p_start), qm[:3], far)
+        return far
+    out = []
+    # floor tool: 1.75 kg declared, the vacuum handle at 0.60 m out is reachable; 0.70 m is not (stops at the 0.65 face)
+    sup.set_payload(1.75, mode="floor_tool")
+    assert sup.load_mode == "floor_tool" and np.allclose(sup.ws_hi, LOAD_MODES["floor_tool"]["box"][1]) and sup.base_accel_limit() == A_LOAD
+    f1 = reach((0.30, 0.0, 0.70), (0.60, 0.0, 0.70))
+    f2 = reach((0.30, 0.0, 0.70), (0.80, 0.0, 0.70))
+    assert abs(f1[0] - 0.60) < 1e-6 and 0.64 < f2[0] <= 0.65 + 1e-6, (f1, f2)
+    # the same load in the default carry box: x ≤ 0.45
+    sup.set_payload(1.75)
+    assert sup.load_mode == "carry" and np.allclose(sup.ws_hi, LOAD_WS[1])
+    f3 = reach((0.30, 0.0, 0.70), (0.60, 0.0, 0.70))
+    assert f3[0] <= 0.45 + 1e-6, f3
+    out.append(f"floor_tool 1.75 kg: hand to {f1[0]:.2f} m out (asked 0.80 → stops at {f2[0]:.3f}); carry box: stops at {f3[0]:.3f}")
+    # over its max_kg the mode is refused and counted
+    sup.set_payload(3.0, mode="floor_tool")
+    assert sup.load_mode == "carry" and sup.counts.get("load mode refused") == 1 and np.allclose(sup.ws_hi, LOAD_WS[1])
+    # basket: 9.07 kg, handles to 0.85 m (0.90 asked stops at 0.85), still x ≤ 0.45; the SW-T8 basket cap and A_LOAD unchanged
+    sup.set_area_clear(True)
+    sup.set_payload(9.07, mode="basket")
+    assert sup.load_mode == "basket" and np.allclose(sup.ws_hi, LOAD_MODES["basket"]["box"][1])
+    assert sup.base_speed_limit() == Supervisor.caster_locked_v_for(9.07) == 0.15 and sup.base_accel_limit() == A_LOAD
+    b1 = reach((0.40, 0.0, 0.70), (0.40, 0.0, 0.90))
+    b2 = reach((0.40, 0.0, 0.70), (0.55, 0.0, 0.70))
+    assert 0.84 < b1[2] <= 0.85 + 1e-6 and 0.44 < b2[0] <= 0.45 + 1e-6, (b1, b2)   # the last 3 mm slew step inside
+    # declared again without the mode (e.g. the next task step): back to LOAD_WS (z ≤ 0.80)
+    sup.set_payload(9.07)
+    assert sup.load_mode == "carry" and np.allclose(sup.ws_hi, LOAD_WS[1])
+    out.append(f"basket 9.07 kg: handles to {b1[2]:.2f} m (asked 0.90), x stops at {b2[0]:.3f}; base cap 0.15 m/s, {A_LOAD} m/s² unchanged")
+    # people rules unchanged: a person approaching intersects PERSON_WS with the mode's box; > 2.5 kg stops the base
+    sup.set_payload(1.75, mode="floor_tool")
+    sup.set_person_approach(True)
+    assert np.allclose(sup.ws_hi, PERSON_WS[1]) and sup.base_speed_limit() == PERSON_V
+    sup.set_payload(9.07, mode="basket")
+    assert np.allclose(sup.ws_hi, PERSON_WS[1]) and sup.base_speed_limit() == 0.0
+    sup.set_person_approach(False)
+    # at or under LOAD_KG no mode and no box; an unknown mode is an error
+    sup.set_payload(0.8, mode="basket")
+    assert sup.load_mode == "carry" and np.allclose(sup.ws_hi, (1.0, 1.0, 1.4))
+    try:
+        sup.set_payload(2.0, mode="bed")
+        raise AssertionError("unknown mode accepted")
+    except ValueError:
+        pass
+    sup.set_payload(0.0)
+    return ("Task load-box modes (6b., W25a): " + "; ".join(out) + "; floor_tool at 3.0 kg refused (counted, LOAD_WS applies); "
+            "a person approaching gives PERSON_WS in either mode and stops the base with the basket; ≤ 1 kg: no mode; unknown mode → ValueError ✅")
+
+
 def test_twin_ik_determinism():
     """13. rnd/twin.py IK: the random restarts are seeded per call from its inputs, so results don't depend on run order."""
     import time
@@ -1450,7 +1528,7 @@ def test_twin_ik_determinism():
 
 def main():
     out = [test_mit(), test_driver(), test_supervisor(), test_people_near(), test_collision(), test_power(), test_person_reach(), test_casters(), test_caster_lock_at_speed(), test_locked_cap(),
-           test_hand_speed(), test_person_approach(), test_roll_latch(), test_base_stop(),
+           test_hand_speed(), test_person_approach(), test_roll_latch(), test_base_stop(), test_load_modes(),
            test_twin_ik_determinism()]
     from pathlib import Path
     Path("docs/sw").mkdir(parents=True, exist_ok=True)
