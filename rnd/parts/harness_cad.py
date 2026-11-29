@@ -495,7 +495,7 @@ def base_routes():
         end = (RING_R * math.cos(math.radians(a)) * 0.92, RING_R * math.sin(math.radians(a)) * 0.92, RING_Z - 6)
         pts = [_rz((83.0, 0.0, 80.0), ang), _rz((80.0, 4.0, 84.0), ang), _rz((79.0, 32.0, 96.0), ang), _rz((70.0, 40.0, 122.0), ang), end]
         R.append(_mk(f"B-W{ang:03d}", {"16s": 2, "26tp": 1}, pts, group="pigtail", skip=(3.0, 0.0)))
-    R.append(_mk("B-LIFT", {"16s": 2, "26tp": 1}, [(-217.0, -18.0, 199.5), (-231.0, -18.0, 199.5), (-228.0, -45.0, 162.0),
+    R.append(_mk("B-LIFT", {"16s": 2, "26tp": 1}, [(-217.0, -18.0, 199.5), (-231.0, -18.0, 199.5), (-232.0, -45.0, 162.0),
                  (-205.0, -58.0, 159.0), (-170.0, -60.0, 160.0), (-170.0, -60.0, 136.0), (-120.0, -50.0, 137.0),
                  (-92.0, -36.0, 138.0), (-70.0, -36.0, 138.0)], group="pigtail", skip=(2.0, 0.0),
                  via={"lift_cover": "lift cover: rear pocket for the lift pigtail's bend", "deck": "deck quarter: Ø12 grommet hole for the lift pigtail"}))
@@ -520,9 +520,9 @@ def base_routes():
     R.append(_mk("B-DOCK", {"18s": 2, "26c": 1}, [(176.0, 168.0, 70.0), (205.0, 118.0, 72.0), (160.0, 92.0, 128.0), (105.0, 30.0, 128.0),
                  (108.0, -48.0, 126.0), (134.0, -58.0, 104.0), (134.0, -58.0, 75.5)], group="pigtail", skip=(12.0, 1.0),
                  note="dock pads (+, −, ID) → ideal-diode guard / F 7.5 A on the power board; ID → base node"))
-    R.append(_mk("B-LDR", {"26c": 4}, [(160.0, 6.0, 158.0), (147.0, 0.0, 155.0), (140.0, 0.0, 138.0), (112.0, 30.0, 136.0), (75.0, 20.0, 132.0),
-                 (40.0, 10.0, 128.0), (20.0, 2.0, 134.0), (8.0, 0.0, 138.0), (-8.0, 0.0, 138.0)], group="pigtail",
-                 via={"deck": "deck quarter: Ø8 grommet hole behind the lidar", "lidar": "lidar: cable exit"}, skip=(2.0, 4.0),
+    R.append(_mk("B-LDR", {"26c": 4}, [(160.0, 0.0, 158.0), (147.0, 0.0, 155.0), (140.0, 0.0, 138.0), (136.0, 0.0, 130.0), (116.0, -10.0, 130.0), (108.0, -30.0, 134.0), (70.0, -30.0, 136.0),
+                 (40.0, -20.0, 130.0), (20.0, -6.0, 134.0), (8.0, 0.0, 138.0), (-8.0, 0.0, 138.0)], group="pigtail",
+                 via={"deck": "deck quarter: Ø8 grommet hole behind the lidar", "lidar": "lidar: cable exit"}, skip=(4.0, 4.0),
                  note="RPLIDAR C1 UART (5 V, GND, TX, RX) to the plug; the USB-UART adapter moves to the torso"))
     R.append(_mk("B-BLT", {"26c": 3}, [(126.0, 220.0, 48.0), (112.0, 196.0, 50.0), (100.0, 150.0, 68.0), (92.0, 112.0, 70.0)],
                  group="pigtail", via={"skirt": "skirt quarter: Ø5 hole for the light-ring lead", "bumper_light": "light ring: lead exit"},
