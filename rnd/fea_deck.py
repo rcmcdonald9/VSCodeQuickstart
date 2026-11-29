@@ -41,7 +41,8 @@ MIN = (Align.CENTER, Align.CENTER, Align.MIN)
 SEAM_GAP = 1.0                   # FEA seam gap (the CAD's 0.15 mm, widened so the mesh does not bridge it)
 LIFT = 1.0                       # coupling / guide block stand-off: they touch the deck only through their bolt plugs
 BLOCK_H = 20.0                   # top of the caster guide block kept in the model
-CURV = (7, 1.5)                  # gmsh: elements per 2π on curved faces, minimum element size (mm)
+SCHWARZ = (125.0, 12.0)          # Schwarz blocks: box size, overlap (mm)
+CURV = (6, 2.0)                  # gmsh: elements per 2π on curved faces, minimum element size (mm)
 POD_PATCH = 7.0                  # pod bolt patch radius (washer / insert face)
 G = 9.81
 
@@ -148,11 +149,38 @@ def assemble(mesh, order=1):
     ib = Basis(mesh, e)
     K = asm(linear_elasticity(*lame_parameters(E, NU)), ib).tocsr()
     bnd = mesh.boundary_facets()
-    return dict(mesh=mesh, e=e, ib=ib, K=K, bnd=bnd, mids=mesh.p[:, mesh.facets[:, bnd]].mean(axis=1), lu={})
+    xy = np.zeros((2, K.shape[0]))
+    for c in range(3):                                                  # every dof's node position (vertices; P2: + edge midpoints)
+        xy[:, ib.nodal_dofs[c]] = mesh.p[:2]
+        if order == 2:
+            xy[:, ib.edge_dofs[c]] = mesh.p[:2][:, mesh.edges].mean(axis=1)
+    return dict(mesh=mesh, e=e, ib=ib, K=K, bnd=bnd, mids=mesh.p[:, mesh.facets[:, bnd]].mean(axis=1), lu={}, dof_xy=xy)
+
+
+def schwarz(A, xy, box=SCHWARZ[0], ov=SCHWARZ[1]):
+    """One-level additive Schwarz preconditioner: overlapping x–y boxes (box mm, overlap ov mm), each block a principal
+    submatrix of the SPD reduced stiffness (so every block is SPD, floating or not), factorised once (SuperLU)."""
+    from scipy.sparse.linalg import LinearOperator, splu
+    blocks = []
+    lo = xy.min(axis=1)
+    nx, ny = (int(np.ceil((xy[k].max() - lo[k]) / box)) for k in (0, 1))
+    for i in range(nx):
+        for j in range(ny):
+            x0, y0 = lo[0] + i * box, lo[1] + j * box
+            idx = np.nonzero((xy[0] >= x0 - ov) & (xy[0] < x0 + box + ov) & (xy[1] >= y0 - ov) & (xy[1] < y0 + box + ov))[0]
+            if len(idx):
+                blocks.append((idx, splu(A[idx][:, idx].tocsc())))
+
+    def apply(r):
+        z = np.zeros_like(r)
+        for idx, lu in blocks:
+            z[idx] += lu.solve(r[idx])
+        return z
+    return A, LinearOperator(A.shape, matvec=apply), len(blocks)
 
 
 def solve(ctx, fixkey, fixed, loads, joints_=()):
-    from scipy.sparse.linalg import splu
+    from scipy.sparse.linalg import cg
     from skfem import ElementTetP1, FacetBasis, LinearForm, asm
     from skfem.models.elasticity import lame_parameters
     mesh, e, ib, K, bnd, mids = (ctx[k] for k in ("mesh", "e", "ib", "K", "bnd", "mids"))
@@ -178,10 +206,13 @@ def solve(ctx, fixkey, fixed, loads, joints_=()):
     if fixkey not in ctx["lu"]:
         D = ib.get_dofs(facets=bnd[fixed(mids)]).all()
         I = np.setdiff1d(np.arange(K.shape[0]), D)
-        ctx["lu"][fixkey] = (I, splu(K[I][:, I].tocsc(), permc_spec="MMD_AT_PLUS_A"))
-    I, lu = ctx["lu"][fixkey]
-    xs = lu.solve(f[I])
-    how = "LU"
+        ctx["lu"][fixkey] = (I, schwarz(K[I][:, I].tocsr(), ctx["dof_xy"][:, I]))
+    I, (A, Mp, nb) = ctx["lu"][fixkey]
+    it = [0]
+    xs, info = cg(A, f[I], rtol=1e-8, maxiter=4000, M=Mp, callback=lambda xk: it.__setitem__(0, it[0] + 1))
+    if info != 0:
+        raise RuntimeError(f"PCG did not converge ({info})")
+    how = f"PCG + additive Schwarz ({nb} blocks), {it[0]} its"
     u = np.zeros(K.shape[0])
     u[I] = xs
     lam, mu = lame_parameters(E, NU)
@@ -267,6 +298,40 @@ def cases():
     return C
 
 
+def calib(h, order=1):
+    """Bending-stress calibration of the mesh: a 6 mm × 30 mm × 150 mm strip (the deck's thickness), clamped at one end,
+    100 N at the other, meshed and solved exactly as the deck. Returns (FEA top-fibre σ_x at mid-span / beam theory)."""
+    from scipy.sparse.linalg import spsolve
+    from skfem import condense
+    t, b, L, F = base.DECK_T, 30.0, 150.0, 100.0
+    strip = Pos(L / 2, 0, 0) * Box(L, b, t, align=MIN)
+    m = mesh(strip, h)
+    ctx = assemble(m, order)
+    K, ib, bnd, mids = ctx["K"], ctx["ib"], ctx["bnd"], ctx["mids"]
+    fz = np.zeros(K.shape[0])
+    end = bnd[mids[0] > L - 0.01]
+    from skfem import ElementTetP1, FacetBasis, LinearForm, asm
+    fb = FacetBasis(m, ctx["e"], facets=end)
+    area = b * t
+    fz += asm(LinearForm(lambda v, w: -F / area * v[2]), fb)
+    D = ib.get_dofs(facets=bnd[mids[0] < 0.01]).all()
+    u = np.zeros(K.shape[0])
+    A, bb, _, I = condense(K, fz, D=D)
+    u[I] = spsolve(A.tocsc(), bb)
+    from skfem.models.elasticity import lame_parameters
+    lam, mu = lame_parameters(E, NU)
+    Gd = ib.interpolate(u).grad
+    exx = Gd[0, 0].mean(axis=1)
+    eyy, ezz = Gd[1, 1].mean(axis=1), Gd[2, 2].mean(axis=1)
+    sxx = 2 * mu * exx + lam * (exx + eyy + ezz)
+    cen = m.p[:, m.t].mean(axis=1)
+    sel = (np.abs(cen[0] - L / 2) < 12) & (cen[2] > t * 0.5)
+    zc = cen[2][sel]
+    k = np.polyfit(zc - t / 2, sxx[sel], 1)[0]                           # σ_x gradient through the thickness
+    beam = F * (L / 2) / (b * t ** 3 / 12)                               # M / I (MPa per mm)
+    return float(k / beam), m.t.shape[1]
+
+
 def _deck_mask(cen):
     """Elements of the deck quarters (not the plugs, the coupling or the guide blocks)."""
     zb = base.Z1 - base.DECK_T
@@ -284,9 +349,11 @@ def _deck_mask(cen):
 
 def main(argv=()):
     argv = list(argv) or sys.argv[1:]
-    h = float(argv[argv.index("--h") + 1]) if "--h" in argv else 6.0
+    h = float(argv[argv.index("--h") + 1]) if "--h" in argv else 12.0
     order = int(argv[argv.index("--order") + 1]) if "--order" in argv else 2
     t0 = time.time()
+    cal = calib(h, order)
+    print(f"bending calibration (6 mm strip, h {h}, P{order}): FEA / beam theory = {cal[0]:.3f}", flush=True)
     solid = model()
     ns = len(solid.solids())
     msh = mesh(solid, h)
@@ -310,18 +377,21 @@ def main(argv=()):
         print(f"{name}\n  vm99 {row['vm99']:.2f} MPa (max {row['vmax']:.2f} at {row['peak']}, deck{quarter}), dmax {row['dmax']:.2f} mm, {r['n']:,} tets / {r['ndof']:,} dof, {r['how']} {r['t_solve']:.0f} s", flush=True)
         for j in js[:6]:
             print(f"    {j['name']}: N {j['N']:+.0f} N, V {j['V']:.0f} N ({j['n_el']} el)", flush=True)
-    write(res, h, order, ns)
+        write(res, h, order, ns, cal)                                   # after every case (a long run keeps what it has)
     return res
 
 
-def write(res, h, order, ns):
+def write(res, h, order, ns, cal=None):
     from collections import defaultdict
     cap = dict(seam=base.CAP["comp"] * 26.5, coupling=base.CAP["ins"][5], caster=base.CAP["comp"] * 50.0)
     hand = {r["group"]: r["load"] for r in base.fastener_loads()}
     L = ["# Joined-deck FEA (W25d, generated by `python -m rnd.fea_deck`)", "",
          __doc__.split("\n\n", 1)[1].strip(), "",
-         f"Mesh: {res[0]['n']:,} tets (P{order}, h {h} mm, {res[0]['ndof']:,} dof), {ns} fused solid(s). "
-         "Stress: 99.5th percentile of the deck elements' von Mises (plugs, coupling and guide blocks excluded).", "",
+         f"Mesh: {res[0]['n']:,} tets (P{order}, h {h} mm, {res[0]['ndof']:,} dof), {ns} fused solid(s); {res[0]['how']} (one-level additive "
+         "Schwarz on overlapping x–y boxes: no sparse direct solve of the whole model fits this machine). "
+         + (f"Bending check of the same mesh settings on a 6 × 30 × 150 mm cantilever strip: FEA / beam theory = **{cal[0]:.2f}** "
+            "(P1 tets at this size read 0.36 or even the wrong sign, hence P2). " if cal else "")
+         + "Stress: 99.5th percentile of the deck elements' von Mises (plugs, coupling and guide blocks excluded).", "",
          "| Case | Deck von Mises (99.5th pct) | Max (where) | Margin vs 12 MPa | Max displacement | Deck volume ≥ 1 / ≥ 2 MPa |",
          "|---|---|---|---|---|---|"]
     for r in res:
