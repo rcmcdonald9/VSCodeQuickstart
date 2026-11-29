@@ -5,7 +5,7 @@
 | Piece | Best-fit size (mm) | Volume (cm³) | Fits |
 |---|---|---|---|
 | skirt quarter | 124 × 250 × 250 | 103 | ✅ |
-| deck quarter | 26 × 246 × 246 | 270 | ✅ |
+| deck quarter | 26 × 246 × 246 | 245 | ✅ |
 | cover belly_1 | 10 × 232 × 232 | 95 | ✅ |
 | cover belly_2 | 10 × 232 × 232 | 95 | ✅ |
 | cover belly_3 | 10 × 232 × 232 | 96 | ✅ |

@@ -299,7 +299,117 @@ def deck_sites():
     return S
 
 
-def _deck_features(q):
+# W30a (2026-11-29): the A11 chassis plate. W25d's joined-deck FEA: the 6 mm PETG deck failed the mast case (29 MPa vs 12,
+# 8.6 mm sag: the coupling's front bolts push the deck down ≈ 100 mm from the nearest pod). The $40 A11 line (3 mm 6061,
+# laser-cut, in the BOM since loop 40 but dropped from the W24b CAD) becomes a plate in a 3 mm pocket on the deck's underside
+# (z 149 … 152: the deck prints top face down, so the pocket is its last layers, no support), clamped by bolts that are already
+# there: the 12 pod bolts, the 6 hanger bolts, the 4 coupling bolts (now tapped M5 in the plate: the 4 under-deck bosses and
+# their inserts go) and the w180 hanger pair through the coupling, and the cradle screws. It ties the 4 quarters across all
+# four seams and carries the mast moment to the pods. Every stack keeps its height (the plate replaces 3 mm of the deck), so
+# no screw changes length except the coupling's (M5 × 60 into inserts → M5 × 50 into the plate). Fitted in step 3: laid on the
+# pod bridges + hanger flanges, then the bench-joined deck is lowered over it (its pocket locates the plate).
+CHASSIS = dict(t=3.0, clear=0.3, r_max=178.0, tap=4.2, density=2.70e-3, round=4.0,
+               keep=(("box", -56.0, 0.0, 112.0, 120.0, 0.0),        # under the coupling (x −110 … −10, |y| ≤ 50): x −112 … 0, |y| ≤ 60
+                     ("box", -25.0, 0.0, 70.0, 292.0, 0.0)),        # the band to the w90 / w270 pods' inner bolts (x −34, y ±133): x −60 … 10
+               cut=(("rbox", -60.0, 0.0, 44.0, 44.0, 8.0),          # window under the mast foot (low stress: the coupling is rigid)
+                    ("poly", ((-113.0, 41.0), (-113.0, 61.0), (-93.0, 61.0))),     # rear corners (low stress)
+                    ("poly", ((-113.0, -41.0), (-93.0, -61.0), (-113.0, -61.0)))))
+#                                             W30a iterations (mast case, fea_deck): v0 a 0.44 kg spider 9.8 / 80 MPa, 1.14 mm; v2 + a w180 arm
+#                                             0.23 kg 10.8 / 115 MPa, 1.86 mm; v6 (this, before the trims) 0.20 kg 10.6 / 129 MPa, 1.96 mm; v7 + a w0 arm
+#                                             0.27 kg 10.2 / 118 MPa, 1.38 mm (over the 10 kg base, D33)
+#                                             keep: the plate's outline as a union of primitives (world mm): ("box", cx, cy, w, h, deg),
+#                                             ("arm", azimuth, r0, r1, width), ("disc", cx, cy, r), ("poly", ((x, y), …)); then the keep-outs
+#                                             (chassis_keepout) and the r_max circle trim it
+
+
+def chassis_keepout():
+    """2D regions the plate must stay out of (world mm): the front seams' lugs (printed with the deck, they hang from the pocket
+    face), the ballast hatches, the plug pass-through, the lidar's inserts and lead hole, the lift-pigtail hole, the caster guides."""
+    from build123d import Circle, Rectangle
+    ko = []
+    for a in SEAM["az"]:
+        for r in SEAM["r"]:
+            u = (math.cos(math.radians(a)), math.sin(math.radians(a)))
+            ko.append(Pos(u[0] * r, u[1] * r) * Rot(0, 0, a) * Rectangle(SEAM["L"] + 4.0, 2 * (SEAM["gap"] + SEAM["t"]) + 3.0))
+    for side in (1, -1):
+        (x0, x1), (y0, y1), _ = BAL_X, BAL_Y, BAL_Z
+        ko.append(Pos((x0 + x1) / 2, side * (y0 + y1) / 2) * Rectangle(x1 - x0 + 4.0, y1 - y0 + 4.0))
+    ko.append(Pos(-20.0, 0.0) * Rectangle(26.0, 46.0))                                      # plug pass-through (22 × 42) + 2
+    cx, cy = LIDAR["c"]
+    ko.append(Pos(cx, cy) * Circle(LIDAR["screw_r"] + 6.0))                                   # lidar inserts (r 35) + its lead hole (x 147.5)
+    for (x, y), d, _ in HARNESS["deck_holes"]:
+        ko.append(Pos(x, y) * Circle(d / 2 + 4.0))
+    for az in CASTER_AZ:
+        p = (_at(az) * Pos(0, 0, 0)).position
+        ko.append(Pos(p.X, p.Y) * Circle(TUBE_RO + 3.0))
+    return ko
+
+
+def chassis_outline(spec=None):
+    """The plate's 2D outline (a build123d Sketch at z 0, world x / y), holes not cut."""
+    from build123d import Circle, Polygon, Rectangle
+    from build123d import RectangleRounded
+    c = dict(CHASSIS, **(spec or {}))
+
+    def prim(k):
+        if k[0] == "box":
+            return Pos(k[1], k[2]) * Rot(0, 0, k[5]) * Rectangle(k[3], k[4])
+        if k[0] == "rbox":                                                       # ("rbox", cx, cy, w, h, corner r): lightening windows
+            return Pos(k[1], k[2]) * RectangleRounded(k[3], k[4], k[5])
+        if k[0] == "arm":
+            _, az, r0, r1, w = k
+            return Rot(0, 0, az) * Pos((r0 + r1) / 2, 0) * Rectangle(r1 - r0, w)
+        if k[0] == "disc":
+            return Pos(k[1], k[2]) * Circle(k[3])
+        return Polygon(*k[1], align=None)
+    f = None
+    for k in c["keep"]:
+        f = prim(k) if f is None else f + prim(k)
+    for k in c.get("cut", ()):
+        f -= prim(k)
+    f &= Circle(c["r_max"])
+    for k in chassis_keepout():
+        f -= k
+    if c.get("round", 0) > 0:                                                    # laser-cut corners rounded (the re-entrant ones are
+        from build123d import Sketch, fillet as _fil                             # the plate's stress raisers)
+        faces = []
+        for fc in f.faces():
+            try:
+                fc = _fil([v for v in fc.vertices()], c["round"])
+            except Exception:
+                pass
+            faces.append(fc)
+        f = Sketch() + faces
+    return f
+
+
+def chassis_holes(spec=None):
+    """[(x, y, Ø, what)] through the plate: every deck-top screw inside its outline (clearance; the coupling's 4 tapped M5)."""
+    c = dict(CHASSIS, **(spec or {}))
+    S = deck_sites()
+    out = []
+    for g, d in (("pod", CLR[5]), ("hanger", CLR[5]), ("cradle", CLR[3])):
+        out += [(x, y, d, g) for lab, (x, y, z), ax in S[g]]
+    out += [(x, y, c["tap"], "coupling (tapped M5)") for x, y in COUPLING_BOLTS]
+    return out
+
+
+def chassis_plate(spec=None) -> Part:
+    """W30a: the A11 chassis plate (3 mm 6061-T6, laser-cut; 4 holes tapped M5) in the deck's underside pocket, z 149 … 152."""
+    c = dict(CHASSIS, **(spec or {}))
+    from build123d import Circle
+    f = chassis_outline(spec)
+    for x, y, d, _ in chassis_holes(spec):
+        f -= Pos(x, y) * Circle(d / 2)
+    return Pos(0, 0, Z1 - DECK_T) * extrude(f, c["t"])
+
+
+def chassis_mass(spec=None):
+    c = dict(CHASSIS, **(spec or {}))
+    return chassis_plate(spec).volume * c["density"] / 1000
+
+
+def _deck_features(q, plate=True):
     """(adds, cuts) for deck quarter q."""
     S = deck_sites()
     adds, cuts = [], []
@@ -308,12 +418,13 @@ def _deck_features(q):
     for lab, (x, y, z), ax in S["pod"] + S["hanger"] + S["coupling"]:
         if inq(x, y):
             cuts.append(Pos(x, y, zb) * Cylinder(CLR[5] / 2, DECK_T, align=MIN))
-    for x, y in COUPLING_BOLTS:                                                  # coupling: insert bosses under the deck
-        if inq(x, y):
-            b = COUPLING_BOSS
-            adds.append(Pos(x, y, b["z0"]) * Cylinder(b["r"], zb - b["z0"], align=MIN))
-            cuts += [Pos(x, y, b["z0"]) * Cylinder(INS[5][0] / 2, INS[5][1], align=MIN),
-                     Pos(x, y, b["z0"]) * Cylinder(CLR[5] / 2, zt - b["z0"], align=MIN)]
+    if not plate:                                                                # W24b: the coupling's inserts in bosses under the deck
+        for x, y in COUPLING_BOLTS:                                              # (W30a: tapped into the chassis plate instead)
+            if inq(x, y):
+                b = COUPLING_BOSS
+                adds.append(Pos(x, y, b["z0"]) * Cylinder(b["r"], zb - b["z0"], align=MIN))
+                cuts += [Pos(x, y, b["z0"]) * Cylinder(INS[5][0] / 2, INS[5][1], align=MIN),
+                         Pos(x, y, b["z0"]) * Cylinder(CLR[5] / 2, zt - b["z0"], align=MIN)]
     for lab, (x, y, z), ax in S["caster"]:
         if inq(x, y):
             cuts.append(Pos(x, y, zb) * Cylinder(CLR[4] / 2, DECK_T, align=MIN))
@@ -348,13 +459,25 @@ def _deck_features(q):
     return adds, cuts
 
 
-def deck_quarter(q) -> Part:
+def _grow(f, d):
+    """2D outward offset (the pocket's clearance round the plate)."""
+    from build123d import offset
+    return offset(f, d)
+
+
+def deck_quarter(q, plate=True, spec=None, pocket_grow=None) -> Part:
     """Quarter deck (printed top face down, ribbed infill), with cut-outs for the wheels. W24b: seam lugs (front seams),
-    the coupling's insert bosses, and the holes, countersinks and inserts of every screw driven from the deck top."""
+    the coupling's insert bosses, and the holes, countersinks and inserts of every screw driven from the deck top.
+    W30a: the 3 mm underside pocket for the chassis plate (plate=False: the W24b / W25d deck, bosses and no pocket)."""
     r = R_SHELL - 4
     p = Pos(0, 0, Z1 - DECK_T) * Cylinder(r, DECK_T, align=MIN)
     p &= Rot(0, 0, 90 * q + 45) * Pos(r / 2, r / 2, Z1 - DECK_T) * Box(r, r, DECK_T, align=MIN)      # one diagonal quadrant
-    adds, cuts = _deck_features(q)
+    if plate:
+        c = dict(CHASSIS, **(spec or {}))
+        g = c["clear"] if pocket_grow is None else pocket_grow
+        o = chassis_outline(spec)
+        p -= Pos(0, 0, Z1 - DECK_T) * extrude(_grow(o, g) if g > 0 else o, c["t"])
+    adds, cuts = _deck_features(q, plate)
     for a in adds:
         p += a
     for k in range(4):                                                               # wheel cut-outs (the wheels rise to z 152.5)
@@ -638,6 +761,7 @@ def module():
     for q in range(4):
         out += [(f"deck{q}", deck_quarter(q), "white"), (f"skirt{q}", skirt_quarter(q), "white")]
     c, lever, plug = coupling()
+    out += [("deck_plate", chassis_plate(), "dark")]   # W30a: A11, 3 mm 6061 in the deck's underside pocket (named deck_*: it is part of the deck, every deck mate / deck-off rule applies)
     out += [("rim", rim(), "white"), ("battery", battery(), "dark"), ("coupling", c, "white"), ("cam_lever", lever, "orange"), ("plug", plug, "dark"),
             ("lidar", lidar(), "dark"),
             ("bumper_light", bumper_light(), "orange"),
@@ -662,7 +786,8 @@ def masses(density=1.27):
     return {"pods": pods, "wheel shafts + flanges": shafts, "wheel hubs (W24b, bolted)": hubs, "deck quarters (ribbed)": deck,
             "skirt quarters": skirt, "mast coupling + lever": coup,
             "bearings 8×61808 (ESTIMATE)": 0.16, "cans for 4 wheel cartridges (printed)": 4 * cm.can().volume / 1e6 * density * 0.7,
-            "W24b base fasteners + inserts (base_fasteners.md)": fx, "cam, connector (ESTIMATE)": 0.05}
+            "W24b base fasteners + inserts (base_fasteners.md)": fx, "cam, connector (ESTIMATE)": 0.05,
+            "chassis plate A11 (3 mm 6061, W30a)": chassis_mass()}
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -762,10 +887,9 @@ def fasteners():
             add("hanger", "torque hanger → deck", lab, "shcs+washer", 5, 20, (x, y, z + 0.8 + HEAD[5][1]), up, "M5 × 20 ISO 4762 + washer",
                 "M5 insert set from the hanger flange's underside")
         ins("hanger", "torque hanger → deck", lab, 5, (x, y, zb - HANGER["t"] + INS[5][1]), up)
-    for lab, (x, y, z), ax in S["coupling"]:
-        add("coupling", "mast coupling → deck", lab, "shcs+washer", 5, 60, (x, y, z + 0.8 + HEAD[5][1]), up, "M5 × 60 ISO 4762 + washer",
-            "M5 insert set from below into a boss under the deck")
-        ins("coupling", "mast coupling → deck", lab, 5, (x, y, COUPLING_BOSS["z0"] + INS[5][1]), up)
+    for lab, (x, y, z), ax in S["coupling"]:                               # W30a: tapped M5 in the chassis plate (were inserts in bosses)
+        add("coupling", "mast coupling → deck", lab, "shcs+washer", 5, 50, (x, y, z + 0.8 + HEAD[5][1]), up, "M5 × 50 ISO 4762 + washer",
+            "M5 thread tapped in the 3 mm 6061 chassis plate (A11, W30a)")
     for lab, (x, y, z), ax in S["caster"]:
         add("caster_deck", "caster guide → deck", lab, "shcs+washer", 4, 20, (x, y, z + 0.8 + HEAD[4][1]), up, "M4 × 20 ISO 4762 + washer",
             "DIN 562 M4 square nut in a side slot of the guide block")
@@ -831,7 +955,7 @@ def fasteners():
 
 
 BASE_OPEN = ("@deck_off",)   # the upper core lifted off, then the deck: the probe keeps only the base parts below the deck (assembly_seq)
-DECK_OFF = ("deck", "rim", "coupling", "cam_lever", "plug", "lidar", "ballast_lid")
+DECK_OFF = ("deck", "rim", "coupling", "cam_lever", "plug", "lidar", "ballast_lid")   # (W30a: the deck_plate comes off with the deck: "deck" prefix)
 BATTERY_TRAY = dict(opening=(80.0, 42.5), lip=(44.0, 50.5), ring=(49.0, 55.5, 3.0), pad_r=4.5, pad_z=Z0 + BELLY_T + 6.5,
                     pads=((36.0, 46.5), (-36.0, 46.5), (36.0, -46.5), (-36.0, -46.5)), screws=((36.0, 46.5), (-36.0, -46.5)),   # W25d: 2 diagonal screws (was 4)
                     wall=(75.5, 38.0, 2.0, 35.0), ribs=(-25.0, 0.0, 25.0))
@@ -870,7 +994,8 @@ def fastener_mass():
 G = 9.81
 LOADS = dict(m_robot=32.6, m_basket=9.07, wheel_share=0.455, bump=2.0, tau=11.0, r_wheel=0.0762, a_stop=0.6 * G, shock=3.0,
              snag=440.0, snag_real=252.0, m_upper=22.0, h_upper=0.55, x_basket=0.46, a_mast=1.0)
-CAP = dict(ins={3: 800.0, 4: 1200.0, 5: 1600.0}, bear=30.0, comp=45.0, proof={3: 2900.0, 4: 5000.0, 5: 8200.0})
+CAP = dict(ins={3: 800.0, 4: 1200.0, 5: 1600.0}, bear=30.0, comp=45.0, proof={3: 2900.0, 4: 5000.0, 5: 8200.0},
+           tap5=3100.0)   # W30a: M5 tapped in 3 mm 6061-T6: 3.75 threads, ≈ 30 mm² × 207 MPa shear ≈ 6.2 kN, halved for a thin sheet (ESTIMATE)
 
 
 def fastener_loads():
@@ -931,8 +1056,10 @@ def fastener_loads():
         Fp * lever / 0.032, C["ins"][5], "insert pull-out (ESTIMATE); the w180 pair adds its coupling share (below)")
     Mc = L["m_basket"] * G * L["x_basket"] + (L["m_upper"] + L["m_basket"]) * L["a_mast"] * L["h_upper"]
     Tc = Mc / 0.090 / 4
-    row("coupling", 6, "M5 × 60 into M5 inserts (4) + the w180 hanger pair", f"basket at the load-box face + a {L['a_mast']} m/s² stop: M {Mc:.0f} N·m, 4 rear bolts, 90 mm lever",
-        Tc + Fp * lever / 0.032, C["ins"][5], "insert pull-out (ESTIMATE); worst bolt = w180 hanger pair (hanger + coupling share)")
+    row("coupling", 6, "M5 × 50 tapped into the chassis plate (4; W30a, were inserts in bosses) + the w180 hanger pair (M5 × 60 into its inserts)",
+        f"basket at the load-box face + a {L['a_mast']} m/s² stop: M {Mc:.0f} N·m, 4 rear bolts, 90 mm lever",
+        Tc + Fp * lever / 0.032, C["ins"][5], "insert pull-out (ESTIMATE); worst bolt = w180 hanger pair (hanger + coupling share); the plate's M5 thread "
+        f"(3 mm 6061-T6, {C['tap5']:.0f} N stripping, ESTIMATE) carries {Tc:.0f} N")
     pk = HARNESS["plug_pocket"]                                  # W25d: the W24c plug pocket leaves the socket's front wall as 2 stubs
     stub = (60.6 / 2 - pk["y"]) * 2
     Fw = Mc / (2 / 3 * 0.040)                                    # mast moment as a bearing couple over the 40 mm socket depth
