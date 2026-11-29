@@ -2,11 +2,6 @@
 
 Base commit: fc89c8e (branch worktree-agent-a1e492cde3802449f)
 
-## Plan
-1. Fastener design for every base joint (base.py data → CAD holes/bosses/inserts → assembly_seq.base_fasteners()).
-2. Base findings: belly × pod lip, battery service path, liner × belly.
-3. Hand calcs (docs/rnd/base_fasteners.md), tool access (assembly_seq), guide checker steps 1–4, all checks.
-
 ## Done
 - rnd/parts/base.py: fastener geometry constants (CLR / INS / HEAD / CSK / NUT), wheel train redrawn (pod plates 4 mm
   inboard and standing on the belly, 12 mm bridge to r 128 with 4 × M5 inserts from below, plate-foot M3 inserts, liner
@@ -15,23 +10,29 @@ Base commit: fc89c8e (branch worktree-agent-a1e492cde3802449f)
   insert bosses, all deck-top holes / countersinks / inserts), rim csk, skirt tabs + clip bosses, caster guide (M4 holes,
   square-nut side slots, solenoid holes; tube stands on the belly), caster plate 36 × 48 + 4 foot screws, cradle flange
   (+ floor joined to its wall), coupling holes (6 × M5 × 60), lidar adapter ears, electronics on 8 mm standoffs.
-  `fasteners()` (422 entries: screws + inserts + nuts), `fastener_mass()`, `fastener_loads()`, `fastener_bom()`.
+  `fasteners()` (418 entries: 237 screws + 181 inserts / nuts), `fastener_mass()` 0.84 kg, `fastener_loads()`,
+  `fastener_bom()` ≈ $33.
 - rnd/parts/covers.py base_frame(): 3 mm belly split on the wheel axes, no pod cut (pods stand on it), csk holes for
   every from-below screw, battery opening + frame ring + pads, new `battery_tray()` = belly_4 (service path), liners
   0.5 mm above the belly with 2 × M3 holes.
 - rnd/assembly_seq.py: wheel-shaft journals follow base.POD_PLATES; `base_fasteners()` (web_export_cad format),
-  `base_tool_access()`, `write_base_report()` → docs/rnd/base_fasteners.md/.json; main() adds the W24b section.
-- rnd/spacing.py: MATE += the 4 hub × motor pairs and skirt × deck (bolted now) — the only edit outside the brief's list.
-- Base clash scan (module + base_frame): 0 overlaps > 0.5 mm³.
+  `base_tool_access()` (237/237), `write_base_report()` → docs/rnd/base_fasteners.md/.json; main() W24b section.
+- rnd/spacing.py: MATE += the 4 hub × motor pairs and skirt × deck (bolted now) — outside the brief's file list.
+- rnd/build_guide.py rows 4c / 9 → docs/BUILD_v4.md (+1 h hands-on, 25.3 h).
+- Checks: base clash scan 0 overlaps; shank-in-hole scan clean after the length fixes; guide checker (re-exported CAD)
+  steps 1–4: 0 interferences, 0 findings (were 5: 4 belly × pod, 1 liner × belly); tip 16/16 (worst 33 mm; the 36 → 33
+  drift is from params already on the base commit, not W24b: tip reads no changed CAD), threshold ok15, stow 554 mm.
+- Mass: base.masses() 2.51 → 3.39 kg, base covers 0.71 → 0.92 kg: ≈ +1.1 kg on the base (fasteners 0.84 vs the 0.12
+  line); params Base.struct_mass left to the lead.
 
 ## Next
-- tool access results → fix blocked screws; exporter + guide checker --only 1..4; checks; report.
+- `python -m rnd.check --since fc89c8e` (running) → report to the lead.
 
 ## Resume
 ```
 cd /home/user/VSCodeQuickstart/.claude/worktrees/agent-a1e492cde3802449f
 git log --oneline fc89c8e..HEAD
-python <scratchpad>/w24b/tool.py <scratchpad>/w24b/robot.pkl --report   # base tool access only (+ base_fasteners.md)
-python -m rnd.video.web_export_cad && for s in 1 2 3 4; do python rnd/video/web_assembly_check.py --only $s --jobs 4; done
-python -m rnd.assembly_seq; python -m rnd.check --since fc89c8e
+python -m rnd.assembly_seq                     # base tool access + docs/rnd/base_fasteners.md
+python -m rnd.video.web_export_cad && for s in 1 2 3 4; do python rnd/video/web_assembly_check.py --only $s --jobs 3; done
+python -m rnd.check --since fc89c8e
 ```
