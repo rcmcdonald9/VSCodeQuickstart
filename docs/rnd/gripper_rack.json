@@ -6,19 +6,19 @@
    "grasp_roof_z": -115.9,
    "clear_depth_mm": 52.1,
    "x_open": [
-    -143.6,
+    -144.6,
     49.0
    ],
    "x_closed": [
-    -143.6,
+    -144.6,
     49.0
    ],
    "y": [
     -66.1,
     29.0
    ],
-   "length_mm": 192.6,
-   "roll_swept_r_mm": 158.1
+   "length_mm": 193.6,
+   "roll_swept_r_mm": 159.0
   },
   "mesh": {
    "n": 36,
@@ -37,8 +37,8 @@
    "sigma_stall_MPa": 54.2
   },
   "masses": {
-   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.1517273436564262,
-   "\u00d86 steel rods": 0.08039156529755025,
+   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.15086012709721608,
+   "\u00d86 steel rods": 0.08083547233950249,
    "hook (PETG-CF 80 %) + \u00d83 pin": 0.005619880741597593,
    "silicone pads": 0.001152,
    "screws, inserts, set screws (ESTIMATE)": 0.014,
@@ -48,7 +48,7 @@
    {
     "part": "grip_base",
     "dims": [
-     191.6,
+     192.6,
      95.0,
      78.0
     ],
@@ -96,7 +96,7 @@
     "orientation": "on its side (lip and pin bore in-layer), PETG-CF"
    }
   ],
-  "mass_kg": 0.2589,
+  "mass_kg": 0.2585,
   "sweep": [
    {
     "opening": 110.0,
@@ -256,13 +256,13 @@
     "moving": "grip_servo",
     "static": "grip_base",
     "gaps": [
-     2.6,
-     3.3,
-     3.3,
-     3.3,
-     3.3,
-     3.3,
-     3.3
+     3.6,
+     4.1,
+     4.1,
+     4.1,
+     4.1,
+     4.1,
+     4.1
     ],
     "verdict": "ok (always <= 8 or >= 25)"
    },
@@ -971,7 +971,7 @@
     "d": 2.5,
     "L": 4.0,
     "head": [
-     -141.6,
+     -142.6,
      -12.0,
      -100.4
     ],
@@ -993,7 +993,7 @@
     "d": 2.5,
     "L": 4.0,
     "head": [
-     -141.6,
+     -142.6,
      6.0,
      -100.4
     ],
@@ -1254,41 +1254,41 @@
    ],
    [
     "grip_base",
-    "plate-top groove 5 \u00d7 2 from the flex slot to the wire pass (static under the palm cap)",
+    "plate-top groove 5 \u00d7 2.4 from the wire pass to the flex slot (static under the palm cap)",
     [
-     -35,
-     -24.5,
-     -101.4
+     -80,
+     -26,
+     -101.6
     ],
     "L/R-GRP"
    ],
    [
     "grip_base",
-    "flex-lead slot through the plate at x \u221270\u2026\u221260 (the rolling loop's fixed end)",
+    "flex-lead slot through the plate at x \u2212139.5\u2026\u2212132 (the rolling loop's fixed end, by the \u2212X end wall)",
     [
-     -65,
-     -27,
+     -136,
+     -26.6,
      -103
     ],
     "L/R-GRP"
    ],
    [
     "grip_base",
-    "flex-loop channel y \u221230.5\u2026\u221224.6 under the plate, floor lip (guarded rolling loop, R 15, \u00b155 mm)",
+    "flex-loop channel y \u221230.5\u2026\u221224.6 under the plate + floor lip: guarded rolling loop, fixed run on the floor, moving run at z \u2212112, R \u2265 12, \u00b155 mm",
     [
-     -60,
-     -27,
+     -90,
+     -26.6,
      -126
     ],
     "L/R-GRP"
    ],
    [
     "jaw_moving",
-    "servo lead exit window in the carriage's \u2212Y wall at the connector end",
+    "servo lead exit window in the carriage's \u2212Y wall at the connector end (z \u2212125 \u2026 \u2212110.5)",
     [
      -131,
      -23.4,
-     -134
+     -117
     ],
     "L/R-GRP"
    ],
@@ -1331,6 +1331,16 @@
      -118
     ],
     "L/R-TOF"
+   ],
+   [
+    "grip_base",
+    "camera USB lead: plate-top groove from the wire pass to the camera cheeks on the \u2212Y edge",
+    [
+     18,
+     -18,
+     -101.6
+    ],
+    "L/R-CAM"
    ]
   ],
   "camera": [
@@ -1388,19 +1398,19 @@
    "grasp_roof_z": -141.65,
    "clear_depth_mm": 26.4,
    "x_open": [
-    -80.0,
-    80.0
+    -81.0,
+    81.0
    ],
    "x_closed": [
-    -80.0,
-    80.0
+    -81.0,
+    81.0
    ],
    "y": [
     -77.5,
     35.5
    ],
-   "length_mm": 160.0,
-   "roll_swept_r_mm": 111.4
+   "length_mm": 162.0,
+   "roll_swept_r_mm": 112.1
   },
   "mesh": {
    "n": 18,
@@ -1419,8 +1429,8 @@
    "sigma_stall_MPa": 66.1
   },
   "masses": {
-   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.13468122365762325,
-   "\u00d86 steel rods": 0.0705812196704058,
+   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.13546746365762327,
+   "\u00d86 steel rods": 0.07146903375431027,
    "hook (PETG-CF 80 %) + \u00d83 pin": 0.004144692831708707,
    "silicone pads": 0.001152,
    "screws, inserts, set screws (ESTIMATE)": 0.0132,
@@ -1430,7 +1440,7 @@
    {
     "part": "grip_base",
     "dims": [
-     160.0,
+     162.0,
      95.5,
      46.5
     ],
@@ -1508,13 +1518,13 @@
     "orientation": "on its side (lip and pin bore in-layer), PETG-CF"
    }
   ],
-  "mass_kg": 0.2298,
+  "mass_kg": 0.2314,
   "sweep": [
    {
     "opening": 110.0,
     "clash": [],
     "min_static": [
-     1.0,
+     2.0,
      "grip_rack_a",
      "grip_base"
     ],
@@ -1696,7 +1706,7 @@
     "moving": "grip_rack_a",
     "static": "grip_base",
     "gaps": [
-     1.0,
+     2.0,
      2.0,
      2.0,
      2.0,
@@ -1906,7 +1916,7 @@
     "moving": "jaw_b",
     "static": "grip_base",
     "gaps": [
-     1.0,
+     2.0,
      8.9,
      8.9,
      9.6,
@@ -1990,13 +2000,13 @@
     "moving": "grip_rack_b",
     "static": "grip_base",
     "gaps": [
-     1.0,
-     16.0,
+     2.0,
+     17.0,
      24.2,
      24.2,
-     20.0,
-     16.5,
-     15.0
+     21.0,
+     17.5,
+     16.0
     ],
     "verdict": "guarded (pinion channel)"
    },
@@ -2102,8 +2112,8 @@
     "moving": "finray_fixed",
     "static": "grip_base",
     "gaps": [
-     20.5,
-     35.1,
+     21.5,
+     36.1,
      44.6,
      44.6,
      44.6,
@@ -2214,8 +2224,8 @@
     "moving": "finger_hook",
     "static": "grip_base",
     "gaps": [
-     7.0,
-     21.6,
+     8.0,
+     22.4,
      33.2,
      33.2,
      33.2,
@@ -2326,8 +2336,8 @@
     "moving": "pad_fixed",
     "static": "grip_base",
     "gaps": [
-     17.8,
-     32.2,
+     18.7,
+     33.2,
      44.6,
      44.6,
      44.6,

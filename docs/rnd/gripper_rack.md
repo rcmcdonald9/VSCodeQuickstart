@@ -5,7 +5,7 @@ RND_PLAN §4 item 11: the lead's decision was to draw (a′) (hand_study.md §5)
 ## Summary
 
 - **Loop 16's ‘+40 mm of hand’ is not true for these layouts.** Both rack variants keep the fingertips at today's z −168, so l_hand stays **0.156 m** (grasp point = pad centre, 12 mm above the tip). rack1 also gives more clear finger depth than today (52 mm under the rods vs 30 mm under today's servo sleeve); rack2 gives 26 mm (its servo sits over the grasp zone, as in loop 16's picture: for today's depth it would need tips ≈ 4 mm lower, for 40 mm ≈ 14 mm lower).
-- **The real costs are mass and width, and the study under-counted the mass.** Gripper below the roll, FROM CAD: rack1 259 g, rack2 230 g, against 108 g for today's pivot on the same roll-up (**+151 g / +122 g**; the study guessed +25 / +35 g). About 80 g of it is the two Ø6 steel rods (CF rods: −64 g, BOM). Length along the jaw: rack1 193 mm, rack2 160 mm, today 111 mm.
+- **The real costs are mass and width, and the study under-counted the mass.** Gripper below the roll, FROM CAD: rack1 258 g, rack2 231 g, against 108 g for today's pivot on the same roll-up (**+150 g / +123 g**; the study guessed +25 / +35 g). About 80 g of it is the two Ø6 steel rods (CF rods: −64 g, BOM). Length along the jaw: rack1 194 mm, rack2 162 mm, today 111 mm.
 - **(a′) with one rack cannot keep its servo fixed.** A fixed pinion and one straight rack of stroke S sweep 2·S + mesh (≈ 226 mm for 110 mm): the hand would be ≈ 230 mm long or the rack would stick out. rack1 therefore carries the STS3215 on the finger carriage, its pinion rolling on a fixed rack. And a single-turn single rack needs Ø ≥ 35: the lead's Ø18 pinion gives 56.5 mm per turn, so 110 mm is single-turn only with two racks (rack2). rack1 uses a **36T module-1 pinion (Ø36, 350° for 110 mm)**, the same 55.6 N per N·m as rack2's Ø18 on two racks.
 - **Wrist and arm checks with the real numbers** (dependent analyses below): wrist pitch 1.86 → 1.98 N·m static in arm_sizing's worst case (3.26× peak), 1.858 → 2.023 N·m with the CAD COM (+8.9 %, 67 % of the J4310's rated); basket passes; tip 16/16; stow 564 mm vs 570; dexterity top-down 36 % / side 78 %.
 - **CAD checks pass on rack1, and on rack2 but for its open stops** (details below): the jaw closes to 0 gap with the tips touching first (0.5° toe-in, root gap 0.42 mm), no clash and no nip against the servo or the body over the stroke, tooth stress at the 1 N·m firmware cap 18–23 MPa (PETG-CF in-layer, ESTIMATE ≈ 45 MPa), the 2 mm tips and the hook lip far inside their strength, every fastener reachable (R14 (c) probe), every print ≤ 256 mm, 0 failing pinch rows on rack1 (rack2: its two open stops are unguarded crush points, not drawn shrouded).
@@ -19,10 +19,10 @@ RND_PLAN §4 item 11: the lead's decision was to draw (a′) (hand_study.md §5)
 | fingertip z (hand frame) | -168 | -168 | -168 |
 | lowest part above the grasp zone | servo sleeve z -137.8 | rods z -115.9 | finger bridges z -141.7 |
 | clear finger depth | 30 mm | **52 mm** | 26 mm |
-| length along the jaw axis | 111 mm | 193 mm (x -144 … 49) | 160 mm (x -80 … 80) |
+| length along the jaw axis | 111 mm | 194 mm (x -145 … 49) | 162 mm (x -81 … 81) |
 | width across the jaw (y) | 53 mm | 95 mm; camera cheeks to y −66 | 113 mm + camera |
-| swept radius about the wrist-roll axis | 61 mm | 158 mm | 111 mm |
-| gripper mass below the roll (same roll-up) | 108 g | 259 g | 230 g |
+| swept radius about the wrist-roll axis | 61 mm | 159 mm | 112 mm |
+| gripper mass below the roll (same roll-up) | 108 g | 258 g | 231 g |
 | pinion | horn | 36T m1 Ø36 on the moving servo, fixed rack | 18T m1 Ø18 on the fixed servo, two racks |
 | turns for 110 mm | – | 0.973 (350.1°) | 0.973 (350.1°) |
 | hold torque for 30 N | – | 0.54 N·m | 0.54 N·m |
@@ -34,13 +34,13 @@ Masses (kg, FROM CAD volumes; printed PETG-CF at 70 % effective density as hand.
 
 | Item | rack1 | rack2 |
 |---|---|---|
-| printed (base, carriage(s) + fingers, rack(s), pinion) | 0.152 | 0.135 |
-| Ø6 steel rods | 0.080 | 0.071 |
+| printed (base, carriage(s) + fingers, rack(s), pinion) | 0.151 | 0.135 |
+| Ø6 steel rods | 0.081 | 0.071 |
 | hook (PETG-CF 80 %) + Ø3 pin | 0.006 | 0.004 |
 | silicone pads | 0.001 | 0.001 |
 | screws, inserts, set screws (ESTIMATE) | 0.014 | 0.013 |
 | tactile board + ToF board (ESTIMATE, as today) | 0.006 | 0.006 |
-| **total** | **0.259** | **0.230** |
+| **total** | **0.259** | **0.231** |
 | today's pivot, same roll-up (printed (base, sleeve, moving jaw, fixed stem), D21 finger hook (PETG-CF, 80 %) + Ø3 pin, TPU fin-ray fingers + pads, screws (ESTIMATE, hand.masses)) | 0.108 | |
 
 params.GRIPPERS: gripper_dm = the difference (+0.151 / +0.122 kg; the dependent analyses ran at +0.147 / +0.121, before the camera cheeks: < 0.5 % on any torque) on top of gripper_mech_mass; the camera module stays in wrist_cam_mass. rack1's COM sits ≈ 52 mm off the roll axis (fully open), ≈ 0.17 N·m on the roll servo with the jaw plane horizontal.
@@ -82,7 +82,7 @@ params.GRIPPERS: gripper_dm = the difference (+0.151 / +0.122 kg; the dependent 
 
 | Opening (mm) | Clashes | Nearest static part outside the jaw (mm) | Tip gap (mm) | Root gap (mm) |
 |---|---|---|---|---|
-| 110 | none | 1.0 (grip_rack_a ↔ grip_base) | 110.0 | 110.0 |
+| 110 | none | 2.0 (grip_rack_a ↔ grip_base) | 110.0 | 110.0 |
 | 90 | none | 2.0 (grip_rack_a ↔ grip_base) | 90.0 | 90.0 |
 | 70 | none | 2.0 (grip_rack_a ↔ grip_base) | 70.0 | 70.0 |
 | 50 | none | 2.0 (grip_rack_a ↔ grip_base) | 50.0 | 50.0 |
@@ -93,7 +93,7 @@ params.GRIPPERS: gripper_dm = the difference (+0.151 / +0.122 kg; the dependent 
 | 0.5 | none | 2.0 (grip_rack_a ↔ grip_base) | 0.5 | 0.5 |
 | 0 | none | 2.0 (grip_rack_a ↔ grip_base) | 0.0 | 0.0 |
 
-Reading: the fingers close to 0 at the tip line and the hard tip edges meet within 0.0 mm in z (both tips are drawn at z −168, the tolerance budget is the print: ± 0.1–0.2 mm). With 0.5° of toe-in the roots stay 0.4 mm apart, so the tips touch first; under a 30 N grip each finger bends ≈ 0.2 mm (calcs), which closes most of that. Nothing else touches: the nearest moving ↔ static pair is ≥ 2 mm (R15 moving target) except rack1's servo body against a rod inside the carriage (1.35 mm, above the 1 mm hard limit: the carriage's own wall sits between them) and rack2's carriages at their 1 mm open stop.
+Reading: the fingers close to 0 at the tip line and the hard tip edges meet within 0.0 mm in z (both tips are drawn at z −168, the tolerance budget is the print: ± 0.1–0.2 mm). With 0.5° of toe-in the roots stay 0.4 mm apart, so the tips touch first; under a 30 N grip each finger bends ≈ 0.2 mm (calcs), which closes most of that. Nothing else touches: the nearest moving ↔ static pair is ≥ 2 mm (R15 moving target) except rack1's servo body against a rod inside the carriage (1.35 mm, above the 1 mm hard limit: the carriage's own wall sits between them) and nothing at the open stops (2 mm).
 
 **Mesh and teeth (Lewis, one tooth carrying the tip load; PETG-CF printed with the profile in-layer):**
 
@@ -147,26 +147,26 @@ A full FEA is not needed at these margins (cost rule 6: the gate passes). B7 (10
 | pad_moving | grip_servo | 16.0 … 25.5 | shielded (a part sits in the gap) |
 | pad_moving | grip_pinion | 19.6 … 52.5 | guarded (pinion channel) |
 | pad_moving | palm_tof | 15.6 … 34.8 | shielded (a part sits in the gap) |
-| jaw_b | grip_base | 1.0 … 9.6 | shielded (a part sits in the gap) |
+| jaw_b | grip_base | 2.0 … 9.6 | shielded (a part sits in the gap) |
 | jaw_b | grip_servo_sleeve | 2.0 … 43.2 | shear (gap across the motion) |
 | jaw_b | grip_servo | 3.6 … 44.9 | shielded (a part sits in the gap) |
 | jaw_b | grip_pinion | 2.0 … 45.1 | guarded (pinion channel) |
 | jaw_b | palm_tof | 14.1 … 69.0 | shielded (a part sits in the gap) |
 | jaw_b | wrist_cam | 4.5 … 20.2 | shear (gap across the motion) |
-| grip_rack_b | grip_base | 1.0 … 24.2 | guarded (pinion channel) |
-| finray_fixed | grip_base | 20.5 … 44.6 | shielded (a part sits in the gap) |
+| grip_rack_b | grip_base | 2.0 … 24.2 | guarded (pinion channel) |
+| finray_fixed | grip_base | 21.5 … 44.6 | shielded (a part sits in the gap) |
 | finray_fixed | grip_servo_sleeve | 14.4 … 45.5 | shielded (a part sits in the gap) |
 | finray_fixed | grip_servo | 16.0 … 47.6 | shielded (a part sits in the gap) |
 | finray_fixed | grip_pinion | 19.6 … 52.4 | guarded (pinion channel) |
 | finray_fixed | palm_tof | 21.0 … 70.7 | shielded (a part sits in the gap) |
-| finger_hook | grip_base | 7.0 … 33.2 | shielded (a part sits in the gap) |
+| finger_hook | grip_base | 8.0 … 33.2 | shielded (a part sits in the gap) |
 | finger_hook | grip_servo_sleeve | 3.0 … 53.3 | shielded (a part sits in the gap) |
 | finger_hook | grip_servo | 4.6 … 55.0 | shielded (a part sits in the gap) |
 | finger_hook | grip_pinion | 11.6 … 57.5 | guarded (pinion channel) |
 | finger_hook | grip_rod_0 | 23.6 … 23.6 | shear (constant gap) |
 | finger_hook | grip_rod_1 | 22.9 … 22.9 | shear (constant gap) |
 | finger_hook | palm_tof | 24.7 … 79.2 | shielded (a part sits in the gap) |
-| pad_fixed | grip_base | 17.8 … 44.6 | shielded (a part sits in the gap) |
+| pad_fixed | grip_base | 18.7 … 44.6 | shielded (a part sits in the gap) |
 | pad_fixed | grip_servo_sleeve | 14.4 … 47.0 | shielded (a part sits in the gap) |
 | pad_fixed | grip_servo | 16.0 … 49.1 | shielded (a part sits in the gap) |
 | pad_fixed | grip_pinion | 21.4 … 54.5 | guarded (pinion channel) |
@@ -176,8 +176,8 @@ A full FEA is not needed at these margins (cost rule 6: the gate passes). B7 (10
 
 | Variant | Carriage end ↔ end wall at full open | Enclosure | R17 |
 |---|---|---|---|
-| rack1 | 1 mm (x -139.6) | garage: floor 1 mm under the carriage, flex-channel wall (−Y, ≤ 4.3 mm off), pinion guard + lip (+Y), plate above; openings ≤ 4.3 mm | ✅ enclosed |
-| rack2 | 1 mm at both ends (x ±76) | none drawn (the carriages' ends and ±Y faces are open) | ❌ crush point: needs rack1's garage (or the ≤ 15 N rule on opening too) |
+| rack1 | 2 mm (x -140.6) | garage: floor 1 mm under the carriage, flex-channel wall (−Y, ≤ 4.3 mm off), pinion guard + lip (+Y), plate above; openings ≤ 4.3 mm | ✅ enclosed |
+| rack2 | 2 mm at both ends (x ±77) | none drawn (the carriages' ends and ±Y faces are open) | ❌ crush point: needs rack1's garage (or the ≤ 15 N rule on opening too) |
 
 The jaw itself (finger faces, pads, rack1's full-width root block against the end block) is exempt as in rnd.pinch and is handled by the force rule: close at ≤ 15 N and ≤ 50 mm/s over the last 25 mm until an object is confirmed (hand_study §5).
 
@@ -194,8 +194,8 @@ The jaw itself (finger faces, pads, rack1's full-width root block against the en
 | rack M3 x -95 | shcs M3 × 8 | (-95.0, 21.0, -100.4) | (0, 0, 1) | ✅ straight | hand_wr_, hand_palm |
 | rack M3 x -45 | shcs M3 × 8 | (-45.0, 21.0, -100.4) | (0, 0, 1) | ✅ straight | hand_wr_, hand_palm |
 | rack M3 x +5 | shcs M3 × 8 | (5.0, 21.0, -100.4) | (0, 0, 1) | ✅ straight | hand_wr_, hand_palm |
-| rod set screw y -12 | set M2.5 × 4 | (-141.6, -12.0, -100.4) | (0, 0, 1) | ✅ straight | hand_wr_, hand_palm |
-| rod set screw y +6 | set M2.5 × 4 | (-141.6, 6.0, -100.4) | (0, 0, 1) | ✅ straight | hand_wr_, hand_palm |
+| rod set screw y -12 | set M2.5 × 4 | (-142.6, -12.0, -100.4) | (0, 0, 1) | ✅ straight | hand_wr_, hand_palm |
+| rod set screw y +6 | set M2.5 × 4 | (-142.6, 6.0, -100.4) | (0, 0, 1) | ✅ straight | hand_wr_, hand_palm |
 | servo retainer M2.5 z -138 (carriage on the bench) | shcs M2.5 × 8 | (-133.0, 14.0, -137.65) | (0, 1, 0) | ✅ straight | grip_pinion, grip_rack, grip_base, grip_rod |
 | servo retainer M2.5 z -122 (carriage on the bench) | shcs M2.5 × 8 | (-133.0, 14.0, -121.65) | (0, 1, 0) | ✅ straight | grip_pinion, grip_rack, grip_base, grip_rod |
 | pinion → horn M3 (+5, +5) | shcs M3 × 8 | (-96.85, 25.0, -124.7) | (0, 1, 0) | ✅ straight | grip_base |
@@ -239,12 +239,12 @@ Format: `gripper_rack.fasteners()` / `hand.gripper_fasteners()` give label, kind
 
 | Part | Size (mm) | Fits | Print orientation |
 |---|---|---|---|
-| rack1 grip_base | 191.6 × 95 × 78 | ✅ | on its −Y face: the fixed finger's 2 mm tip, chamfer and V-groove and the guard lie in the layer plane |
+| rack1 grip_base | 192.6 × 95 × 78 | ✅ | on its −Y face: the fixed finger's 2 mm tip, chamfer and V-groove and the guard lie in the layer plane |
 | rack1 grip_rack | 128.8 × 8 × 6.2 | ✅ | on its side (tooth profile in-layer) |
 | rack1 jaw_moving | 59.6 × 58.6 × 37.6 | ✅ | on its −Y face: the moving finger's tip in-layer; rod bores horizontal (teardrop) |
 | rack1 grip_pinion | 37.9 × 37.9 × 10 | ✅ | flat, axis vertical (tooth profile in-layer) |
 | rack1 finger_hook | 44 × 22 × 9 | ✅ | on its side (lip and pin bore in-layer), PETG-CF |
-| rack2 grip_base | 160 × 95.5 × 46.5 | ✅ | flat on its top face (plate, end walls, camera ear; no finger) |
+| rack2 grip_base | 162 × 95.5 × 46.5 | ✅ | flat on its top face (plate, end walls, camera ear; no finger) |
 | rack2 grip_servo_sleeve | 48.6 × 37.6 × 30.2 | ✅ | flat, open face up |
 | rack2 grip_pinion | 20 × 19.8 × 10 | ✅ | flat, axis vertical (tooth profile in-layer) |
 | rack2 jaw_moving | 71 × 59.6 × 20 | ✅ | on its −Y face: the moving finger's tip in-layer; rod bores horizontal (teardrop) |
@@ -262,18 +262,19 @@ The thin tips: every finger is printed on its side (Y face on the bed), so the 2
 - Palm mount tried first (hand frame, (52, −40, −79), 35°): every jaw point blocked by the gripper base plate, at every opening.
 - Harness features cut (docs/rnd/harness.md *Harness as built*, hand side):
   - grip_base: Ø8 wire pass (spindle bore) through the plate at (0, 0, -103) (L/R-TRK-W)
-  - grip_base: plate-top groove 5 × 2 from the flex slot to the wire pass (static under the palm cap) at (-35, -24.5, -101.4) (L/R-GRP)
-  - grip_base: flex-lead slot through the plate at x −70…−60 (the rolling loop's fixed end) at (-65, -27, -103) (L/R-GRP)
-  - grip_base: flex-loop channel y −30.5…−24.6 under the plate, floor lip (guarded rolling loop, R 15, ±55 mm) at (-60, -27, -126) (L/R-GRP)
-  - jaw_moving: servo lead exit window in the carriage's −Y wall at the connector end at (-131, -23.4, -134) (L/R-GRP)
+  - grip_base: plate-top groove 5 × 2.4 from the wire pass to the flex slot (static under the palm cap) at (-80, -26, -101.6) (L/R-GRP)
+  - grip_base: flex-lead slot through the plate at x −139.5…−132 (the rolling loop's fixed end, by the −X end wall) at (-136, -26.6, -103) (L/R-GRP)
+  - grip_base: flex-loop channel y −30.5…−24.6 under the plate + floor lip: guarded rolling loop, fixed run on the floor, moving run at z −112, R ≥ 12, ±55 mm at (-90, -26.6, -126) (L/R-GRP)
+  - jaw_moving: servo lead exit window in the carriage's −Y wall at the connector end (z −125 … −110.5) at (-131, -23.4, -117) (L/R-GRP)
   - grip_base: tactile lead channel 1.5 × 4 up the fixed finger's back + Ø4 up through the end block and the plate at (39, 0, -135) (L/R-TAC)
   - grip_base: MLX90393 pocket behind the fixed pad + lead slot to the back channel at (33, 0, -157) (L/R-TAC)
   - finger_hook: matching 4 × 1.6 groove in the hook plate over the finger's back channel at (40.8, 0, -140) (L/R-TAC)
   - grip_base: ToF seat under the end block + lead groove to the tactile channel; plate-top groove to the wire pass at (37, -19, -118) (L/R-TOF)
+  - grip_base: camera USB lead: plate-top groove from the wire pass to the camera cheeks on the −Y edge at (18, -18, -101.6) (L/R-CAM)
   - palm: the wrist-roll clock-spring cassette r 12 … 24.5 × 10 under the servo round the dog (hand.WR_CASS; 8 → 10 mm for the USB camera lead), its hub ring on the dog, the dog's Ø8 wire bore and side window; the spindle's Ø8 bore continues it.
   - wrist-pitch cassette r 31 … 46 × 24: the rotating face (hand.wp_cassette_face) is drawn, bonded round the palm boss at y 29.5 … 31. The static cup (hand.wp_cassette_cup, y 31 … 55) is not placed: it overlaps the can flange (r 31 … 40, y 39 … 43) and the forearm's wrist rim (arm.py, another track), and it sits over the six can-flange screws at r 36, so the wrist can comes off only after the ribbon is unwound. Between the palm and the can flange there are only 18.5 mm of axial room (y 20.5 … 39) for a 22.8 mm ribbon. For the arm track: make room in the rim, or two narrower ribbons.
 - Static routing for the tactile pad (a′): the pad and its MLX90393 sit in the fixed finger; the lead runs up a 1.5 × 4 channel on the finger's back (under the hook plate, which has the matching groove), through a Ø4 hole in the end block and the plate, and along a plate-top groove to the Ø8 wire pass. The ToF joins it from its pocket under the end block. Nothing on the moving side but the servo lead.
-- The servo lead (rack1's only flexing lead): plate-top groove → slot at x −65 → a rolling loop (R ≥ 14, ±55 mm) in the guarded channel under the plate on −Y → the carriage's exit window. harness_cad.py has rack1's four hand routes (GRP, TOF, TAC, CAM).
+- The servo lead (rack1's only flexing lead): plate-top groove → slot at x −65 → a rolling loop (R ≥ 12, ±55 mm) in the guarded channel under the plate on −Y (fixed run on the channel floor from the slot by the −X end wall, moving run at z −112 to the carriage's exit window; the bend travels half the stroke) → the carriage. harness_cad.py has rack1's four hand routes (GRP, TOF, TAC, CAM).
 
 ## 4. Simulation matrix with the drawn geometry (rnd/hand_sim CAD models `cad_rack1`, `cad_rack2`)
 
@@ -332,7 +333,7 @@ Printed parts (base, carriage + fingers, rack, pinion, hook) ≈ 0.2 kg of PETG-
 
 ## 7. Open, for the lead
 
-- **Choose between rack1 and rack2 on width vs depth**: rack1 is 190 mm along the jaw (open or closed; the carriage needs the room) with 52 mm of clear finger depth and no flexing sensor lead; rack2 is 160 mm with 26 mm of depth, two moving fingers and a moving pad lead. The wider rack1 sweeps a Ø316 circle on the wrist roll (today Ø123): dishwasher racks and shelves (W23b) need a re-run of rnd/tasks_sim with the drawn hand (another track's file).
+- **Choose between rack1 and rack2 on width vs depth**: rack1 is 190 mm along the jaw (open or closed; the carriage needs the room) with 52 mm of clear finger depth and no flexing sensor lead; rack2 is 160 mm with 26 mm of depth, two moving fingers and a moving pad lead. The wider rack1 sweeps a Ø318 circle on the wrist roll (today Ø123): dishwasher racks and shelves (W23b) need a re-run of rnd/tasks_sim with the drawn hand (another track's file).
 - **The 2.4× mass** (+151 g) is mostly steel rods: CF rods (−64 g) are the first thing to try at B8.
 - **Camera**: USB UVC on the gripper (this CAD) vs the palm (blocked view): electrical owner's decision; the roll cassette is drawn 10 mm wide for it.
 - The wrist-pitch cassette's static cup needs the arm track (forearm rim).
