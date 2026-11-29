@@ -34,7 +34,7 @@
  "status": "FAIL",
  "fails": [
   "yaw coulomb_pct +118.14 (limit 20.0)",
-  "wpitch coulomb_pct +30.26 (limit 20.0)"
+  "wpitch coulomb_pct +30.38 (limit 20.0)"
  ],
  "motion": {
   "seconds": 45.0,
@@ -66,8 +66,8 @@
   },
   "wpitch": {
    "drift": {
-    "coulomb_pct": 30.261,
-    "viscous_pct": -0.815,
+    "coulomb_pct": 30.382,
+    "viscous_pct": -0.841,
     "kt_pct": 0.015,
     "backlash_deg": -0.022,
     "latency_mean_ms": -0.333,
@@ -96,9 +96,9 @@
     }
    },
    "wpitch": {
-    "coulomb_nm": 0.05294,
-    "viscous_nms": 0.45253,
-    "kt_scale": 1.01863,
+    "coulomb_nm": 0.05286,
+    "viscous_nms": 0.45159,
+    "kt_scale": 1.01861,
     "backlash_rad": 0.004196,
     "latency_ms": {
      "mean": 2.333,
@@ -118,9 +118,9 @@
     }
    },
    "wpitch": {
-    "coulomb_nm": 0.06896,
-    "viscous_nms": 0.44884,
-    "kt_scale": 1.01878,
+    "coulomb_nm": 0.06892,
+    "viscous_nms": 0.44779,
+    "kt_scale": 1.01876,
     "backlash_rad": 0.003815,
     "latency_ms": {
      "mean": 2.0,
@@ -155,17 +155,17 @@
    [
     "loop period (SW1: p99 |period \u2212 2 ms| < 1 ms)",
     "\u2139\ufe0f",
-    "p50 0.54, p99.9 13.10, max 204.27 ms; jitter p99 3.14 ms; > 8 ms: 164 \u2014 virtual run: compute time per cycle, not a real-time measurement"
-   ],
-   [
-    "CAN B1 controller health",
-    "\u26a0\ufe0f",
-    "state ERROR-ACTIVE, TEC/REC 0/0, during the run: bus-off +0, restarts +0, bus errors +3, RX dropped +0"
+    "p50 0.49, p99.9 1.48, max 11.46 ms; jitter p99 1.62 ms; > 8 ms: 3 \u2014 virtual run: compute time per cycle, not a real-time measurement"
    ],
    [
     "CAN B2 controller health",
     "\u26a0\ufe0f",
     "state ERROR-ACTIVE, TEC/REC 0/0, during the run: bus-off +0, restarts +0, bus errors +3, RX dropped +2"
+   ],
+   [
+    "CAN B1 controller health",
+    "\u26a0\ufe0f",
+    "state ERROR-ACTIVE, TEC/REC 0/0, during the run: bus-off +0, restarts +0, bus errors +3, RX dropped +0"
    ]
   ],
   "loop": {
@@ -186,40 +186,40 @@
     "> 25"
    ],
    "counts": [
-    54833,
-    1871,
-    199,
-    63,
-    94,
-    103,
-    187,
-    3566,
-    101,
-    89,
-    48,
-    27
+    60904,
+    216,
+    19,
+    11,
+    9,
+    11,
+    5,
+    3,
+    0,
+    3,
+    0,
+    0
    ],
    "interval_ms": {
-    "p50": 0.539,
-    "p99": 5.14,
-    "p999": 13.097,
-    "p9999": 53.087,
-    "max": 204.269
+    "p50": 0.493,
+    "p99": 0.865,
+    "p999": 1.479,
+    "p9999": 3.879,
+    "max": 11.458
    },
    "jitter_ms": {
-    "p99": 3.14,
-    "p999": 11.097,
-    "max": 202.269
+    "p99": 1.621,
+    "p999": 1.637,
+    "max": 9.458
    },
    "over_ms": {
-    "3": 4018,
-    "4": 3831,
-    "6": 265,
-    "8": 164,
-    "10": 89,
-    "15": 53,
-    "20": 34,
-    "25": 27
+    "3": 11,
+    "4": 6,
+    "6": 3,
+    "8": 3,
+    "10": 2,
+    "15": 0,
+    "20": 0,
+    "25": 0
    }
   },
   "samples": [
@@ -269,9 +269,9 @@
     },
     "cpus": 4,
     "loadavg": [
-     14.76171875,
-     14.59521484375,
-     13.7041015625
+     5.59033203125,
+     6.2685546875,
+     5.89013671875
     ],
     "drive_temp_c": {
      "yaw": 38,
@@ -325,9 +325,9 @@
     },
     "cpus": 4,
     "loadavg": [
-     14.70068359375,
-     14.5849609375,
-     13.7060546875
+     5.54296875,
+     6.2470703125,
+     5.88525390625
     ],
     "drive_temp_c": {
      "yaw": 39,
@@ -381,9 +381,9 @@
     },
     "cpus": 4,
     "loadavg": [
-     14.72509765625,
-     14.59228515625,
-     13.71337890625
+     5.54296875,
+     6.2470703125,
+     5.88525390625
     ],
     "drive_temp_c": {
      "yaw": 39,
@@ -437,9 +437,9 @@
     },
     "cpus": 4,
     "loadavg": [
-     14.6669921875,
-     14.58203125,
-     13.71533203125
+     5.73974609375,
+     6.2763671875,
+     5.89697265625
     ],
     "drive_temp_c": {
      "yaw": 40,
@@ -494,9 +494,9 @@
    },
    "cpus": 4,
    "loadavg": [
-    14.44189453125,
-    14.525390625,
-    13.64794921875
+    4.85595703125,
+    6.18359375,
+    5.8544921875
    ]
   },
   "end": {
@@ -545,9 +545,9 @@
    },
    "cpus": 4,
    "loadavg": [
-    14.86962890625,
-    14.65771484375,
-    13.7744140625
+    5.72216796875,
+    6.2412109375,
+    5.89453125
    ]
   }
  },
