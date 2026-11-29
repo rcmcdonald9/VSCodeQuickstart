@@ -179,7 +179,7 @@ HOOK_SCREW_Z2 = (-151.0,)                                        # rack2: finger
 
 
 # ------------------------------------------------------------------------------------------------ rack1 (a′)
-R1 = dict(F=30.0, plate_t=6.0, rod_y=(-12.0, 6.0), rack_back=4.0, n=36, gap_top=2.0, stop_gap=1.0, wall=4.0,
+R1 = dict(F=30.0, plate_t=6.0, rod_y=(-12.0, 6.0), rack_back=4.0, n=36, gap_top=2.0, stop_gap=2.0, wall=4.0,
           garage=34.0, y_pin=(17.0, 17.0 + FACE_B))           # the pinion stands 2 mm off the horn on its hub (moving rack ≥ 2 mm from the horn)
 
 
@@ -221,10 +221,10 @@ def r1_parts(opening=STROKE, cam=True):
     # ---- grip_base: plate + −X end wall + garage floor + flex channel + pinion guard + end block + the fixed finger
     base = B(x0, x1, ch0, gy1, zp, zb)
     base += Pos(0, 0, zb) * (Cylinder(11.5, 2.3, align=MIN) - Cylinder(10.2, 10, align=MIN))     # spacer boss (lower inner race)
-    base += B(x0, x0 + g["wall"], ch0, gy1, g["c_bot"] - 3.0, zp)                                   # −X end wall (rod ends)
-    base += B(x0, x0 + g["garage"], ch0, g["y_pin"][0] - 2.0, g["c_bot"] - 3.0, g["c_bot"] - 1.0)     # garage floor (R17: encloses the open stop; the guard lip closes the pinion side)
-    base += B(x0, F - 20.0, ch0, ch1, g["c_bot"] - 3.0, zp)                                         # flex-loop channel wall (−Y)
-    base += B(x0, F - 20.0, ch0, y0c - 0.4, g["c_bot"] - 3.0, g["c_bot"] - 1.0)                     # its floor lip
+    base += B(x0, x0 + g["wall"], ch0, gy1, g["c_bot"] - 4.0, zp)                                   # −X end wall (rod ends)
+    base += B(x0, x0 + g["garage"], ch0, g["y_pin"][0] - 2.0, g["c_bot"] - 4.0, g["c_bot"] - 2.0)     # garage floor (R17: encloses the open stop; the guard lip closes the pinion side)
+    base += B(x0, F - 20.0, ch0, ch1, g["c_bot"] - 4.0, zp)                                         # flex-loop channel wall (−Y)
+    base += B(x0, F - 20.0, ch0, y0c - 0.4, g["c_bot"] - 4.0, g["c_bot"] - 2.0)                     # its floor lip
     base += B(x0, x1, gy0, gy1, g["z_lip"] - 2.0, zp)                                               # pinion guard (+Y)
     base += B(x0, x1, g["y_pin"][0] - 2.6, gy1, g["z_lip"] - 2.0, g["z_lip"])                       # guard lip under the pinion
     base += B(F, x1, y0c, gy0, -118.0, zp)                                                          # end block over the fixed finger
@@ -277,6 +277,8 @@ def r1_parts(opening=STROKE, cam=True):
     root = B(M - FINGER["t"], M, y0c, y1c, -118.0, g["c_top"])                  # full-width root block: the jaw's root closes flush on the end block
     root = Pos(M, 0, Z_TIP) * Rot(0, -FINGER["toe_deg"], 0) * Pos(-M, 0, -Z_TIP) * root
     jaw = car + fm + root
+    for y in g["rod_y"]:                                                         # the rods run through the root block too
+        jaw -= cyl_x(y, zr, BORE_D / 2, cx0 - 1, M + 1)
     out.append(("jaw_moving", jaw, "white"))
     xs = M - g["shaft_in"]
     out.append(("grip_servo", B(sx0, sx1, ys0, ys1, g["z_s"] - SERVO["w"] / 2, g["z_s"] + SERVO["w"] / 2)
@@ -311,7 +313,7 @@ PIN_PHASE = {36: math.pi / 36, 18: math.pi / 18}               # tooth phase tha
 
 
 # ------------------------------------------------------------------------------------------------ rack2 (a)
-R2 = dict(plate_t=6.0, n=18, rod_y=(-31.5, 30.5), blk=20.0, wall=4.0, stop_gap=1.0, y_pin=(17.0, 17.0 + FACE_B),
+R2 = dict(plate_t=6.0, n=18, rod_y=(-31.5, 30.5), blk=20.0, wall=4.0, stop_gap=2.0, y_pin=(17.0, 17.0 + FACE_B),
           bridge=None)
 
 
@@ -1047,7 +1049,7 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
       "the tolerance budget is the print: ± 0.1–0.2 mm). With 0.5° of toe-in the roots stay 0.4 mm apart, so the tips touch first; "
       "under a 30 N grip each finger bends ≈ 0.2 mm (calcs), which closes most of that. Nothing else touches: the nearest moving ↔ static "
       "pair is ≥ 2 mm (R15 moving target) except rack1's servo body against a rod inside the carriage (1.35 mm, above the 1 mm hard limit: "
-      "the carriage's own wall sits between them) and rack2's carriages at their 1 mm open stop.")
+      "the carriage's own wall sits between them) and nothing at the open stops (2 mm).")
     w("")
     w("**Mesh and teeth (Lewis, one tooth carrying the tip load; PETG-CF printed with the profile in-layer):**")
     w("")
