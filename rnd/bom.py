@@ -66,6 +66,7 @@ W24A_HW = (6 * 0.04 + 6 * 0.06, "ESTIMATE at the base kit prices (rnd/parts/base
 # W25b gripper (a′) lines (gripper_rack.md §5), per gripper unless noted; all after bench B1–B3 (+ the $3 (c) print, B4–B6)
 GRIP_ROD = (2.00, "ESTIMATE (gripper_rack.md §5): Ø6 pultruded CF rod, cut from 200 mm")
 GRIP_PAD = (4.00, "ESTIMATE (gripper_rack.md §5): silicone / EPDM 30–40 Shore A, 1.5 mm, 100 × 100")
+GRIP_LINES = ("Gripper rack", "Gripper pads", "Gripper fasteners")      # the W25b lines' name prefixes (not the D9 "Gripper ToF" line)
 GRIP_FX = (3.00, "ESTIMATE (gripper_rack.md §5); most lines are already in the M1 kit's M3 / M2.5 assortments (then $0)")
 # W22b netlist v5 parts the board lines did not price (safety_board_kicad.md *W22b: what changed*), ESTIMATE DigiKey-class unit prices:
 # (fab-BOM refs checked, what, $)
@@ -567,7 +568,7 @@ def _split(n, q, u, d=BASELINE):
         return [(SUBSYS[4], v)]
     if n.startswith("Base fasteners"):
         return [(SUBSYS[2], v)]
-    if n.startswith("Gripper"):
+    if n.startswith(GRIP_LINES):
         return [(SUBSYS[1], v)]
     lo = n.lower()
     rules = [
@@ -728,7 +729,7 @@ def w28a_rows(I):
         ("Torque-hanger and wheel-hub screw lines out (in the W24b list: hanger, hub_motor, tie and wheel groups)", O["hangers"] + O["hubs"], 0.0,
          "superseded by W24b"),
         ("W24a: 6 × M3 + 6 inserts (mast cap halves, spring-bar rings)", 0.0, _g(I, "W24a assembly fixes"), "W24a assembly findings (parts go in along real paths)"),
-        (f"W25b gripper {GRIPPER}: 4 CF rods, one pad sheet, 2 fastener sets, all after bench B1–B3", 0.0, _g(I, "Gripper"),
+        (f"W25b gripper {GRIPPER}: 4 CF rods, one pad sheet, 2 fastener sets, all after bench B1–B3", 0.0, _g(I, *GRIP_LINES),
          "a parallel 30 N grip over 110 mm; CF because steel fails R2 (1.459×); pads for the 2 mm tips"),
         ("W22b board v5: U34 + 100 nF, F5, U32, D9, U58, U59 + R62 / R63 / C49, 15 N11 glue parts, C4 film; the value swaps' net", 0.0,
          _g(I, "Safety-board netlist v5"), "N1–N13 (the KiCad drawing's issues) and the brown-out clear; parts checked in the fab BOM CSV"),

@@ -1,19 +1,19 @@
 {
- "total": 6659.38,
- "with_d20": 6926.18,
- "with_d20_inline": 6926.18,
+ "total": 6851.46,
+ "with_d20": 7118.26,
+ "with_d20_inline": 7118.26,
  "base_timer": {
   "selected": "board",
   "status": "D32 (owner 2026-11-28): board timers for now; G9SA kept as an option",
   "totals": {
    "board": {
-    "total": 6659.38,
-    "with_d20": 6926.18,
+    "total": 6851.46,
+    "with_d20": 7118.26,
     "unit": 8.0
    },
    "g9sa": {
-    "total": 7226.76,
-    "with_d20": 7493.56,
+    "total": 7418.84,
+    "with_d20": 7685.64,
     "unit": 501.38
    }
   }
@@ -34,16 +34,102 @@
   "before": 6542.66,
   "before_d20": 6809.46
  },
+ "w28a": {
+  "before": 6659.38,
+  "before_d20": 6926.18,
+  "rows": [
+   {
+    "change": "W24c harness from the CAD routes (wire, connectors, ties, labels, sleeving) replaces the connector line less its pogo blocks, the drag-chain umbilical and the clock-spring ribbon stock",
+    "before": 108.0,
+    "after": 177.13,
+    "need": "rule 7a(a): a CAD harness pre-wired per module; every row's route or need is in harness.md (the drag chain became two rolling loops)"
+   },
+   {
+    "change": "W24c: of it, the head RGB-D USB 3.0 flat FPC, its own line, **bench USB 2 first**",
+    "before": 0.0,
+    "after": 37.8,
+    "need": "the Gemini 2's USB 3 across the lift's R 23 loop; buy only if USB 2 fails the bench"
+   },
+   {
+    "change": "Pogo blocks kept (2 \u00d7 10-pin arm detach + the coupling block, 12 \u2192 14 pins: the 2 pins are in the harness rows)",
+    "before": 24.0,
+    "after": 24.0,
+    "need": "Neon #2 F10 (USB on the arm plugs); W24c lidar UART"
+   },
+   {
+    "change": "Arm clock-spring cassettes' PET carrier + PTFE tape (was inside the ribbon-stock line; the W24c table prices only the lift ribbons')",
+    "before": 0.0,
+    "after": 8.0,
+    "need": "the 12 cassette ribbons (harness.md); not covered by the harness table"
+   },
+   {
+    "change": "W24b base fasteners: 237 screws + 186 inserts / nuts / standoffs / strap (423 items, read from base_fasteners.json so W25d's D33 cut updates it)",
+    "before": 0.0,
+    "after": 32.88,
+    "need": "\u00a74 10a / rule 7a: the base had no fastener design"
+   },
+   {
+    "change": "Torque-hanger and wheel-hub screw lines out (in the W24b list: hanger, hub_motor, tie and wheel groups)",
+    "before": 5.6,
+    "after": 0.0,
+    "need": "superseded by W24b"
+   },
+   {
+    "change": "W24a: 6 \u00d7 M3 + 6 inserts (mast cap halves, spring-bar rings)",
+    "before": 0.0,
+    "after": 0.6,
+    "need": "W24a assembly findings (parts go in along real paths)"
+   },
+   {
+    "change": "W25b gripper rack1: 4 CF rods, one pad sheet, 2 fastener sets, all after bench B1\u2013B3",
+    "before": 0.0,
+    "after": 18.0,
+    "need": "a parallel 30 N grip over 110 mm; CF because steel fails R2 (1.459\u00d7); pads for the 2 mm tips"
+   },
+   {
+    "change": "W22b board v5: U34 + 100 nF, F5, U32, D9, U58, U59 + R62 / R63 / C49, 15 N11 glue parts, C4 film; the value swaps' net",
+    "before": 0.0,
+    "after": 6.27,
+    "need": "N1\u2013N13 (the KiCad drawing's issues) and the brown-out clear; parts checked in the fab BOM CSV"
+   },
+   {
+    "change": "U20 board-timer pair (D32), renamed only: the G9SA in the fab CSV is the switchable option, not counted",
+    "before": 8.0,
+    "after": 8.0,
+    "need": "D32 (owner); W27a draws it"
+   }
+  ],
+  "fab_bom_check": {
+   "ok": 34,
+   "n": 34,
+   "u20_in_csv": "G9SA-321-T075 set 2.0s"
+  },
+  "flags": [
+   "**Chassis ring (A11) $40:** not in the W24b base CAD (the deck is joined by its seam lugs, the mast coupling and the caster guides: base_fasteners.md); no row needs it now. Kept until W25d's joined-deck FEA (D33) says whether the deck needs it; \u2212$46 landed if not (the D26 straps and the inline-roll clamp ring 'ride on the chassis-ring order' and would ship on their own).",
+   "**Fasteners (other) $60:** an unsourced lump that also covered the base, whose fasteners are now the W24b line (possible double count, size unknown). Replace it with the \u00a74 10(c) whole-robot fastener audit's list for the torso and head.",
+   "**Tactile pads, 4 \u00d7 $10:** the BOM says 2 per gripper (D9's sensor pack), but the CAD (pivot and rack1) draws one pad per gripper, in the fixed finger, with one harness route (L/R-TAC). \u2212$23 landed if D9 means one per gripper: lead / owner to confirm, not changed here.",
+   "**Head USB 3.0 flat FPC:** in the total as drawn, marked *bench USB 2 first*; if the Gemini 2 works on the slim USB 2.0 lead on the bench, the line becomes \u2248 2.1 m \u00d7 $3.",
+   "**Wrist camera and the harness's CSI FFC:** the $55 camera line counted its FFC and slim USB, which the harness line now prices from CAD (\u2248 $3\u20138 a hand of overlap), and harness_cad.json / harness.md predate W25b's USB camera route (4 m of CSI FFC, $16, still in the harness rows). Both settle with W27a's USB UVC camera swap and a harness re-run.",
+   "**Gripper PETG-CF:** gripper_rack.md's printed parts are \u2248 0.2 kg of PETG-CF a gripper (\u2248 $5); the BOM has no PETG-CF line (the pivot's PETG-CF hook had none either). Print in PETG from the bundles' spare, or the gripper owner states why CF and a 0.5 kg spool is added.",
+   "**D29 row 9 (one caster solenoid, cable release):** cost_down.md now reads 'not adopted' because tip.json's d29_caster_release.a10_ok turned False in the W24b / W25a tip re-runs (real worst negative for both layouts), while PIP_CASTER_RELEASE=cable stays the BOM default (\u2212$18 landed). Tip / base owner to re-check.",
+   "**Deferrable lines already in the total (W22a, unchanged):** the wrist full-complement 6804s + turned spindle ($60, fault rows only, could wait for the M1 bench) and the V-band disc stacks ($11, buy with coupon C21, keep only if C21 confirms the loss)."
+  ]
+ },
+ "ledger_since_d29": {
+  "d29": 6366.16,
+  "now": 6851.46,
+  "delta": 485.3
+ },
  "options": {
   "**Roll latch** (PIP_ROLL_GUARD=latch, default off; power_off": 32.199999999999996
  },
  "subsystems": {
   "Arms \u00d72: actuators": 1412.2,
-  "Arms \u00d72: drive, joints, bones": 1669.34,
-  "Base: wheels, tip, ballast": 663.26,
-  "Lift + mast": 249.71,
-  "Head + face": 170.53,
-  "Power + safety electronics": 992.01,
+  "Arms \u00d72: drive, joints, bones": 1644.04,
+  "Base: wheels, tip, ballast": 694.63,
+  "Lift + mast": 250.4,
+  "Head + face": 214.0,
+  "Power + safety electronics": 1133.92,
   "Compute, sensing, comms": 992.45,
   "Printing + covers + misc. fasteners": 425.48,
   "Dock": 83.95
@@ -103,8 +189,8 @@
    {
     "n": 9,
     "item": "One caster solenoid pulling 4 cables",
-    "status": "**adopted** (PIP_CASTER_RELEASE=cable)",
-    "landed": 17.64
+    "status": "not adopted (PIP_CASTER_RELEASE=cable)",
+    "landed": 0.0
    },
    {
     "n": 10,

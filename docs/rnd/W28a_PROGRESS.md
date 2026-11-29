@@ -10,12 +10,15 @@ Landed total before: **$6,659.38** (bom.json at a899638; $6,926.18 with D20). Ta
 - Baseline `python -m rnd.bom` (47 s): total unchanged; cost_down.md's D29 row 9 now reads "not adopted" because
   tip.json's d29_caster_release.a10_ok is False after the W24b/W25a tip re-runs (the BOM still uses PIP_CASTER_RELEASE=cable).
 
+- rnd/bom.py: W28a lines in items() (harness from harness.md's table, USB 3 FPC "bench USB 2 first", pogo kept, arm-cassette carrier;
+  base fasteners from base_fasteners.json; W24a M3; rack1 gripper lines behind params.GRIPPER; board v5 line; D32 timer line renamed);
+  connector / drag-chain / ribbon / torque-hanger / wheel-hub lines out; D34 assert; w28a_block (change table, CSV check 34/34,
+  ledger, flags) at the top of BOM_v4.md; bom.json "w28a" + "ledger_since_d29".
+- Regenerated: **$6,659 → $6,851 landed (+$192; +$167 of lines)**; with D20 $7,118; g9sa option $7,419. Ledger since D29 +$485.
+  PIP_GRIPPER=pivot $6,830; PIP_BASE_TIMER=g9sa has exactly one U20 line.
+
 ## Next
-1. rnd/bom.py: harness line from docs/rnd/harness.md's table (no build123d import), pogo blocks kept, USB 3 FPC split out
-   ("bench USB 2 first"), arm-cassette carrier/tape kept; base fasteners from docs/rnd/base_fasteners.json (written from
-   rnd.parts.base.fastener_bom() by rnd.assembly_seq); W24a M3; rack1 gripper lines; board v5 line + CSV check; timer line renamed.
-2. Remove the drag chain / connectors / ribbon lines, the torque-hanger and wheel-hub fastener lines.
-3. W28a block in BOM_v4.md (change table, ledger, flags); regenerate; rnd.check --since a899638.
+1. `python -m rnd.check --since a899638`; final commit; report (totals, change table, flags, RND_LOG entry).
 
 ## Resume
 ```
