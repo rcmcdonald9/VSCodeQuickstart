@@ -71,7 +71,7 @@ assert ROLL_DRIVE in ROLL_DRIVES, f"PIP_ROLL_DRIVE must be one of {list(ROLL_DRI
 _RD = ROLL_DRIVES[ROLL_DRIVE]
 
 # D20 actuator switch (R2c, owner 2026-11-27: 20 lb two-handed hug + the R2d laundry basket). "gim6010" = GIM6010-8 at
-# shoulder pitch (3:1) and elbow (2:1, 20T:40T), loops 10–46; "d20" = GIM8108-8 at both, 3:1 (elbow 20T:60T). The default
+# shoulder pitch (3:1) and elbow (2:1, 20T:40T, loops 10–46; W32a 2.2:1, 20T:44T); "d20" = GIM8108-8 at both, 3:1 (elbow 20T:60T). The default
 # stays "gim6010" until the seller confirms the GIM8108-8 runs at 24 V (most listings are 48 V) and sends the flange drawing.
 # PIP_ARM_MOTORS=d20 selects D20 for a whole run (CAD rnd/parts/arm.py + shoulder.py, twin, checks), as PIP_ROLL_DRIVE does.
 # elbow_belt_c: the elbow belt centre distance in the CAD (arm.BELT_C). The masses are the CAD roll-ups (arm.masses(),
@@ -83,8 +83,11 @@ ARM_MOTOR_SETS = {
     # no eccentric any more (fixed centre, rnd/belts.py FIXED_CENTRE): + 0.25 mm of designed preload stretch → 70.95 / 84.14.
     # Astra #3 m6 (2026-11-28): D26 tension ring (± 0.30 mm, set by span frequency); the CAD centre is the stock belt + the
     # target stretch (rnd/belts.py D26_OFFSET: + 0.51 glass cord / + 0.44 PU steel cord) → 71.21 / 84.32.
-    "gim6010": dict(shoulder_pitch=("GIM6010-8", 3.0), elbow=("GIM6010-8", 2.0), elbow_teeth=40, elbow_belt_c=0.07121,
-                    bone_mass_upper=0.94, pitch_module_mass=1.07),   # Astra #3 m7 (2026-11-28): integral C45+QT pinion shafts, arm.masses +0.054 (elbow stage), shoulder.masses +0.14 (the v4 roll-up never counted the 20T + Ø12 shaft)   # D26 (2026-11-27): no Oldham, C45 stub + 6001, pitch idler: CAD −34 g arm, −24 g pitch module   # merged: + Neon F3 crush sleeves (+0.05) + metal pitch Oldham hub (+0.017)   # Neon #2 (2026-11-27, cartridge track): + 6061 elbow core tube (51 g, arm.ELBOW_CORE) + metal motor-side Oldham hub (+17 g over the printed one) = 0.85 → 0.92; the pitch hub (+17 g) and the yaw hub (+17 g) are for shoulder.masses() / roll.masses() (they still count it printed)    # merged: + C1/M8 hub tie studs + ring + 608 balancer pulleys (+0.05)    # D24 v2 / Fable M5 (2026-11-27): D50 Oldham (+29 g per stage; arm.masses 1.028 → 1.055, shoulder.masses 0.791 → 0.818) + the elbow AS5048A bracket/board/magnet (+12 g, ESTIMATE): 0.81 → 0.85, 0.80 → 0.83. R2b last mile (2026-11-27): housing 238 → 349 g (arm.STIFF_T 4.3 + SIDE_T 2.8), 0.79 → 0.90, minus the yaw KX74 socket (88 g, now in the roll track's bolted yaw stage) → 0.81; shoulder.masses() 0.729 → 0.791 (balancer crank + fork + spring ring, closed bracket windows), 0.76 → 0.80
+    # W32a (2026-11-29, R2 whole workspace 1.43 → ≥ 1.5 once the arm covers carry mass): elbow 20T:40T → 20T:44T (2.2:1),
+    # the printed integral pulley ($0); 295-5M → 305-5M (stock-belt exact centre 69.87 + D26_OFFSET 0.55 = 70.42 mm, motor
+    # 0.79 mm lower); the 44T shaft + pulley prints 10.5 g heavier (arm.elbow_pulley_hub volume × 1.27 × 0.7) + 0.6 g belt.
+    "gim6010": dict(shoulder_pitch=("GIM6010-8", 3.0), elbow=("GIM6010-8", 2.2), elbow_teeth=44, elbow_belt_c=0.07042,
+                    bone_mass_upper=0.94 + 0.011, pitch_module_mass=1.07),   # Astra #3 m7 (2026-11-28): integral C45+QT pinion shafts, arm.masses +0.054 (elbow stage), shoulder.masses +0.14 (the v4 roll-up never counted the 20T + Ø12 shaft)   # D26 (2026-11-27): no Oldham, C45 stub + 6001, pitch idler: CAD −34 g arm, −24 g pitch module   # merged: + Neon F3 crush sleeves (+0.05) + metal pitch Oldham hub (+0.017)   # Neon #2 (2026-11-27, cartridge track): + 6061 elbow core tube (51 g, arm.ELBOW_CORE) + metal motor-side Oldham hub (+17 g over the printed one) = 0.85 → 0.92; the pitch hub (+17 g) and the yaw hub (+17 g) are for shoulder.masses() / roll.masses() (they still count it printed)    # merged: + C1/M8 hub tie studs + ring + 608 balancer pulleys (+0.05)    # D24 v2 / Fable M5 (2026-11-27): D50 Oldham (+29 g per stage; arm.masses 1.028 → 1.055, shoulder.masses 0.791 → 0.818) + the elbow AS5048A bracket/board/magnet (+12 g, ESTIMATE): 0.81 → 0.85, 0.80 → 0.83. R2b last mile (2026-11-27): housing 238 → 349 g (arm.STIFF_T 4.3 + SIDE_T 2.8), 0.79 → 0.90, minus the yaw KX74 socket (88 g, now in the roll track's bolted yaw stage) → 0.81; shoulder.masses() 0.729 → 0.791 (balancer crank + fork + spring ring, closed bracket windows), 0.76 → 0.80
     # FROM CAD (2026-11-27, PIP_ARM_MOTORS=d20): elbow housing 98 → 109 wide (the Ø102.6 can), 12 mm taller at the top (belt centre
     # 70 → 84.0 mm, 76T belt: the can has to clear the −Y 61808 boss) and 16 mm deeper (the integral 60T), Ø50 Oldham,
     # Ø84 flange. CAD deltas over the GIM6010 set: arm.masses() 0.995 → 1.138 kg (+0.14: housing + seat caps +40 g, 60T +37 g,
@@ -172,6 +175,26 @@ LOAD_CHAIN_DM = dict(bone_mass_upper=0.050 + 0.009, gripper_mech_mass=0.011, pit
 # sleeve 42.4 cm³ (robot); roll / yaw stages = the lead channels, the ferrule's plug pocket and the yaw-wall rib.
 W26A_DM = dict(bone_mass_upper=0.0164, bone_mass_fore=0.0351, gripper_mech_mass=0.0209, pitch_module_mass=0.104, torso_struct_mass=0.072,
                head_mass=0.054, roll_stage_mass=0.001, yaw_stage_mass=-0.002)
+# W32a (2026-11-29) the D23 arm covers, FROM CAD (rnd/parts/covers.py, part volumes × 1.27 g/cm³ PETG solid: 2.2 mm walls
+# print as perimeters; the TPU 95A skirt × 1.22). Until W32a no mass term carried them (W26a §6), except the wrist boot's
+# W26a growth (+11.0 cm³, already in W26A_DM bone_mass_fore). Per arm, by the body they ride on (inline roll, D31 skirt on):
+#   upper bone (covers.arm_frame): elbow bay dome 34.15 cm³ + collar door 7.57 = 53.0 g;
+#   forearm (covers.forearm_frame): fairing halves 2 × 16.29 + elbow hub cap 12.04 + wrist boot halves 2 × 34.44 cm³
+#     = 113.48 cm³ − the 11.0 already counted = 130.1 g;
+#   roll output / roll motor face (covers.roll_frame, pitch_frame): yaw hood 66.79 cm³ (84.8 g) + TPU skirt 25.43 cm³ (31.0 g)
+#     + front collar 35.35 cm³ (44.9 g) = 160.7 g. The belt roll's concept covers and the D20 elbow dome are not drawn: the
+#     same masses are carried for those switches (ESTIMATE).
+# ARM_COVERS keeps each piece's centroid (mm, in the frame of the body it rides on: roll module, upper-arm, forearm; CAD +Y
+# outboard, the right arm mirrors y) for rnd/spring.py, which places them there instead of at the lumped term's point.
+ARM_COVERS = {
+    "roll":  [("cover_yaw (hood)", 0.08482, (-87.5, 71.3, -4.5)), ("cover_yaw_tpu_skirt", 0.03102, (-65.4, 23.9, -2.3)),
+              ("cover_roll_front (collar)", 0.04489, (36.7, 70.0, 0.0))],
+    "upper": [("cover_elbow_bay", 0.04337, (0.0, -65.2, -125.0)), ("cover_collar_door", 0.00961, (52.8, -20.5, -129.5))],
+    "fore":  [("cover_forearm_f + _r", 0.04138, (0.0, 105.5, -142.9)), ("cover_elbow_cap", 0.01529, (0.0, 102.5, 0.0)),
+              ("cover_wrist_f + _r (boot)", 0.08748, (0.0, 74.4, -282.4))],
+}
+ARM_COVERS_COUNTED = {"fore": 0.0110 * 1.27}       # kg already in a mass term before W32a (the boot's W26a growth)
+COVERS_DM = {k: round(sum(m for _, m, _ in v) - ARM_COVERS_COUNTED.get(k, 0.0), 4) for k, v in ARM_COVERS.items()}
 
 # W25b gripper (RND_PLAN §4 item 11, docs/rnd/hand_study.md §5, docs/rnd/gripper_rack.md): "rack1" (default, lead decision
 # 2026-11-29) = (a′) one fixed finger + one finger on a carriage that carries the STS3215 and a 36T module-1 pinion
@@ -217,10 +240,14 @@ class Arm:
         "wrist_roll":     ("STS3215-C018", 1.0),
         "gripper":        ("STS3215-C018", 1.0),
     })
-    spring_k_nm: float = 4.5       # shoulder balancer torque at the horizontal arm, τ = K·sin(pitch). Loop 5 (rnd/spring.py):
-                                   # replaces the "85 % everywhere" assumption; K tuned for a 0.5 kg typical payload
-    bone_mass_upper: float = _AM["bone_mass_upper"] + _RD["bone_upper_dm"] + LOAD_CHAIN_DM["bone_mass_upper"] + W26A_DM["bone_mass_upper"]  # W22a: + the W21a bone tie (LOAD_CHAIN_DM); + roll drive delta (ROLL_DRIVES bone_upper_dm; inline: longer neck); ARM_MOTOR_SETS (D20). GIM6010: D24/D19 (2026-11-27, rnd/parts/arm.py masses): 98 mm housing, no elbow KX74 socket / torque arm, Oldham drive + bolted-can nose/flange/cap, integral 40T = −0.06; + 0.10 for the D13 elbow stage metal (steel shaft, alu pulley, 6801s) the loop-38 roll-up never counted. Loop 40: +98 g housing stiffener (A8, P2 FEA; rnd/parts/arm.py housing_stiffener). FROM CAD (loop 23 roll-up: shell + cap + torque arm 216 g, cassette 52 g, CF neck 10 g, 40T hub 92 g, elbow small hub + KX74 108 g, bearings 90 g, hardware 70 g ESTIMATE = 0.638 kg; +9 g for the 110 mm housing = 0.647), rounded up
-    bone_mass_fore: float = 0.28 + W26A_DM["bone_mass_fore"]   # W26a: + the elbow / wrist cassettes and the boot (W26A_DM). D24 (2026-11-27): wrist KX56 socket (57 g) → bolted output flange + can flange + forearm rim (+23 g). FROM CAD (loop 9): side link with CF Ø30 tube + wrist KX56 socket + bearings + fasteners
+    spring_k_nm: float = 5.4       # shoulder balancer torque at the horizontal arm, τ = K·sin(pitch). Loop 5 (rnd/spring.py):
+                                   # replaces the "85 % everywhere" assumption; K tuned for a 0.5 kg typical payload (4.5).
+                                   # W32a (2026-11-29): 4.5 → 5.4 = the bare arm's least-squares fit with the covers' mass
+                                   # (5.39); every K up to the slot end lowers the pitch p95 at 0 / 0.5 / 1 kg (spring.md sweep).
+                                   # Pulley A at a = 57.8 mm of the 40–60 slot (rnd/balancer.py), nominal spring rate; a spring
+                                   # > 3.7 % under its 18.7 N/mm cannot reach it (incoming rate check, or a 64 mm slot)
+    bone_mass_upper: float = _AM["bone_mass_upper"] + _RD["bone_upper_dm"] + LOAD_CHAIN_DM["bone_mass_upper"] + W26A_DM["bone_mass_upper"] + COVERS_DM["upper"]  # W32a: + the arm covers (ARM_COVERS). W22a: + the W21a bone tie (LOAD_CHAIN_DM); + roll drive delta (ROLL_DRIVES bone_upper_dm; inline: longer neck); ARM_MOTOR_SETS (D20). GIM6010: D24/D19 (2026-11-27, rnd/parts/arm.py masses): 98 mm housing, no elbow KX74 socket / torque arm, Oldham drive + bolted-can nose/flange/cap, integral 40T = −0.06; + 0.10 for the D13 elbow stage metal (steel shaft, alu pulley, 6801s) the loop-38 roll-up never counted. Loop 40: +98 g housing stiffener (A8, P2 FEA; rnd/parts/arm.py housing_stiffener). FROM CAD (loop 23 roll-up: shell + cap + torque arm 216 g, cassette 52 g, CF neck 10 g, 40T hub 92 g, elbow small hub + KX74 108 g, bearings 90 g, hardware 70 g ESTIMATE = 0.638 kg; +9 g for the 110 mm housing = 0.647), rounded up
+    bone_mass_fore: float = 0.28 + W26A_DM["bone_mass_fore"] + COVERS_DM["fore"]   # W32a: + the forearm covers (ARM_COVERS). W26a: + the elbow / wrist cassettes and the boot (W26A_DM). D24 (2026-11-27): wrist KX56 socket (57 g) → bolted output flange + can flange + forearm rim (+23 g). FROM CAD (loop 9): side link with CF Ø30 tube + wrist KX56 socket + bearings + fasteners
     bone_wall_mm: float = 1.2      # printed shell wall (rnd/bones.py: strength is never binding)
     cf_tubes: bool = True          # carbon-tube neck + forearm (loop 9: bone-bending sag at the hand 4.1 → 1.5 mm)
     gripper_mech_mass: float = 0.28 + LOAD_CHAIN_DM["gripper_mech_mass"] + GRIPPERS[GRIPPER]["gripper_dm"] + W26A_DM["gripper_mech_mass"]  # W26a: + the wrist cassette's drum. W25b: + the PIP_GRIPPER delta (GRIPPERS). W22a: + the W21a wrist roll (6061 spindle, full-complement 6804s; LOAD_CHAIN_DM). D24 (2026-11-27, hand.masses 0.390 → 0.365): KX56 hub + collar → palm boss extension + 6 × M3. FROM CAD (loop 16 gripper v2: fin-ray TPU fingers, tactile pads, palm ToF; rnd/parts/hand.py)
@@ -232,7 +259,7 @@ class Arm:
     elbow_motor_at: float | None = None
     pitch_module_mass: float = _AM["pitch_module_mass"] + LOAD_CHAIN_DM["pitch_module_mass"] + DETACH_FITS[DETACH_FIT]["pitch_dm"] + W26A_DM["pitch_module_mass"]    # W22a: + the V-band disc stack (LOAD_CHAIN_DM) + the outboard plane's longer hub (DETACH_FITS); ARM_MOTOR_SETS (D20). GIM6010: D24/D19 (2026-11-27, shoulder.masses 0.758 → 0.729): bolted cartridge + Oldham, no KX74 socket / torque fork, integral 60T, bolted pitch hub + outer wall. FROM CAD (loop 7; loop 8 lightening 0.81 → 0.76; loop 10 60T pulley 0.79, rnd/parts/shoulder.py): bracket, pitch shaft + 50T pulley + balancer lever +
                                        # KX-V ferrule, small hub + KX74 socket, bearings, spring/cable/pulley A, V-band clamp. Torso side.
-    roll_stage_mass: float = _RD["roll_stage_mass"] + W26A_DM["roll_stage_mass"]      # inline: ROLL_DRIVES. Belt: FROM CAD (loop 40, rnd/parts/roll.py masses(split=True)): ferrule, roll link + spring ring, roll shaft + split 72T + spring hub, D13 stage + KX74 socket, 2×61808. Loop 10: 0.58
+    roll_stage_mass: float = _RD["roll_stage_mass"] + W26A_DM["roll_stage_mass"] + COVERS_DM["roll"]      # W32a: + the yaw hood, skirt, front collar (ARM_COVERS). inline: ROLL_DRIVES. Belt: FROM CAD (loop 40, rnd/parts/roll.py masses(split=True)): ferrule, roll link + spring ring, roll shaft + split 72T + spring hub, D13 stage + KX74 socket, 2×61808. Loop 10: 0.58
     yaw_stage_mass: float = _RD["yaw_stage_mass"] + _AM.get("yaw_stage_dm", 0.0) + W26A_DM["yaw_stage_mass"]       # (+ ARM_MOTOR_SETS yaw_stage_dm: inline-yaw sets only) # inline: ROLL_DRIVES. Belt: FROM CAD (loop 40, incl. the A8 box walls): clevis + yaw block, yaw shaft + flange + split 40T + spring ring, D13 stage + KX74 socket, 2×61808. Loop 10: 0.47
     elbow_hub_mass: float = 0.12   # big pulley + hub + 2×61808 + tensioner when the motor is remote (ESTIMATE)
     wrist_pitch_range_deg: float = 120.0   # ±140 folded the hand into the forearm (collision study); ±120 is realistic and reaches more
@@ -327,6 +354,7 @@ def with_roll_drive(d: Design, drive: str) -> Design:
     keep["yaw_drop"] += am.get("yaw_drop_dm", 0.0)
     keep["yaw_stage_mass"] += am.get("yaw_stage_dm", 0.0)
     keep["roll_stage_mass"] += W26A_DM["roll_stage_mass"]                   # W26a: the CAD deltas ride on every drive, as in Arm's defaults
+    keep["roll_stage_mass"] += COVERS_DM["roll"]                            # W32a: the covers too (same order as Arm's defaults)
     keep["yaw_stage_mass"] += W26A_DM["yaw_stage_mass"]
     keep["bone_mass_upper"] = d.arm.bone_mass_upper - ROLL_DRIVES[d.arm.roll_drive]["bone_upper_dm"] + v["bone_upper_dm"]
     return replace(d, arm=replace(d.arm, roll_drive=drive, joints=j, **keep))
@@ -347,6 +375,7 @@ def with_arm_motors(d: Design, name: str) -> Design:
     keep["bone_mass_upper"] += LOAD_CHAIN_DM["bone_mass_upper"]
     keep["pitch_module_mass"] += W26A_DM["pitch_module_mass"]              # W26a: the CAD deltas on every set (same order as Arm's defaults)
     keep["bone_mass_upper"] += W26A_DM["bone_mass_upper"]
+    keep["bone_mass_upper"] += COVERS_DM["upper"]                          # W32a
     old = ARM_MOTOR_SETS[d.arm.arm_motors]                                   # inline-yaw sets (inline study): yaw actuator + deltas
     j["upper_yaw"] = v.get("upper_yaw") or (("GIM6010-8", 2.0) if "upper_yaw" in old else d.arm.joints["upper_yaw"])
     keep["yaw_stage_mass"] = d.arm.yaw_stage_mass - old.get("yaw_stage_dm", 0.0) + v.get("yaw_stage_dm", 0.0)

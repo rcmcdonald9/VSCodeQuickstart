@@ -20,8 +20,27 @@ N = 6000
 SEED = 4
 
 
+def place_covers(m, d: Design):
+    """W32a: the arm covers' mass sits in lumped terms (params.COVERS_DM in roll_stage_mass / bone_mass_upper /
+    bone_mass_fore), which the twin puts at the roll axis and at the two bone capsules' centres. Move each cover to its CAD
+    centroid (params.ARM_COVERS) by shifting its body's centre of mass; the body masses do not change. Static gravity
+    torques depend only on mass and COM, so this is exact for the workspace check (the inertia is left as the twin's)."""
+    from .params import ARM_COVERS
+    a = d.arm
+    lumped = {"roll": (0.0, 0.0, 0.0), "upper": (0.0, 0.0, -(a.l_upper - a.yaw_drop) / 2), "fore": (0.0, 0.0, -(a.l_fore - 0.06) / 2)}
+    for side, s in (("l", 1), ("r", -1)):
+        for key, pieces in ARM_COVERS.items():
+            bid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, f"{key}_{side}")
+            M = m.body_mass[bid]
+            y0 = a.roll_offset_y * 1000 if key == "roll" else 0.0
+            for _, mc, (x, y, z) in pieces:
+                p = np.array([x, s * (y - y0), z]) / 1000
+                m.body_ipos[bid] += mc * (p - np.array(lumped[key])) / M
+    return m
+
+
 def _model(d):
-    m = mujoco.MjModel.from_xml_string(build_xml(d))
+    m = place_covers(mujoco.MjModel.from_xml_string(build_xml(d)), d)
     return m, mujoco.MjData(m)
 
 

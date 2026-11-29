@@ -165,7 +165,7 @@ def centre_for(z_small, z_big, belt_teeth):
 
 
 # Stock belts (teeth = pitch length / 5) per stage. Gates/Optibelt-class HTD 5M stock lengths (ESTIMATE until ordered).
-STOCK_TEETH = {"shoulder_pitch": 71, "shoulder_roll": 95, "upper_yaw": 63, "elbow": 59, "elbow_d20": 76}
+STOCK_TEETH = {"shoulder_pitch": 71, "shoulder_roll": 95, "upper_yaw": 63, "elbow": 61, "elbow_d20": 76}   # W32a: elbow 20T:44T on 305-5M (was 40T, 295-5M)
 
 
 def cad_centres():
@@ -222,7 +222,7 @@ PRINT_CENTRE_TOL = 0.1               # mm, two bearing seats in one FDM print (E
 D26_TENSION = dict(f_err=0.04, mu_err=0.05, span_err=0.02, step=0.30 * math.sin(math.radians(5.0)), bond=0.02, runin=0.05,
                    alpha=68e-6 - 6e-6, dT=(-10.0, 20.0), mu_kg_m=0.06, window=(0.75, 1.35), EA_steel=150e3)
 # mu: HTD 5M 15 mm ≈ 60 g/m (ESTIMATE, weigh one belt); EA_steel: PU steel cord (shoulder.idler, ESTIMATE)
-D26_OFFSET = {"elbow": 0.51, "upper_yaw": 0.55, "elbow_d20": 0.44}   # CAD: mm over the stock belt's exact centre = the target stretch
+D26_OFFSET = {"elbow": 0.55, "upper_yaw": 0.55, "elbow_d20": 0.44}   # CAD: mm over the stock belt's exact centre = the target stretch (W32a: elbow 305-5M off_target 0.548 → 0.55; was 0.51 on 295-5M)
 
 
 GIM6010_OUT_BRG_N = 800.0            # GIM6010-8 output: "max radial load 800 N, max axial 200 N" (OpenELAB reseller listing, found

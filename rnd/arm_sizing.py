@@ -27,12 +27,17 @@ def point_masses(d: Design, reach: float | None = None):
     l2 = lf + lh
     c2 = 1.0 if reach is None else max(-1.0, min(1.0, (reach - lu) / l2))     # forearm cosine to the horizontal
     fx = lambda t: lu + t * c2                                                 # t along the forearm from the elbow
+    # W32a: the upper-arm and forearm covers (params.ARM_COVERS, carried in bone_mass_upper / bone_mass_fore) stand at their
+    # CAD centroids along the arm instead of at the bones' midpoints; the roll covers stay in the roll stage.
+    from .params import ARM_COVERS
+    cu = [(f"cover: {n}", mc, a.yaw_drop - z / 1000) for n, mc, (_, _, z) in ARM_COVERS["upper"]]
+    cf = [(f"cover: {n}", mc, fx(-z / 1000)) for n, mc, (_, _, z) in ARM_COVERS["fore"]]
     pts = [("roll stage", a.roll_stage_mass, 0.03), ("shoulder_roll", m["shoulder_roll"], a.roll_offset_y * 0.5),
            ("yaw stage", a.yaw_stage_mass, a.yaw_drop * 0.8), ("upper_yaw", m["upper_yaw"], a.yaw_drop * 0.6),
-           ("upper bone", a.bone_mass_upper, 0.5 * lu),
+           ("upper bone", a.bone_mass_upper - sum(p[1] for p in cu), 0.5 * lu), *cu,
            *((("elbow", m["elbow"], lu),) if a.elbow_motor_at is None else
              (("elbow motor (remote)", m["elbow"], a.elbow_motor_at), ("elbow hub", a.elbow_hub_mass, lu))),
-           ("fore bone", a.bone_mass_fore, fx(0.5 * lf)), ("wrist_pitch", m["wrist_pitch"], fx(lf)),
+           ("fore bone", a.bone_mass_fore - sum(p[1] for p in cf), fx(0.5 * lf)), *cf, ("wrist_pitch", m["wrist_pitch"], fx(lf)),
            ("wrist_roll", m["wrist_roll"], fx(lf + 0.04)),
            ("gripper", m["gripper"] + a.gripper_mech_mass + a.wrist_cam_mass, fx(lf + 0.08)),
            ("payload", a.payload, fx(l2))]
