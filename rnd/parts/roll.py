@@ -1387,7 +1387,8 @@ def yaw_band() -> Part:
 # (10 × 2.3 mm) in a 12 × 4.4 slot (0.6 mm round its check tube); round leads Ø(2 r + 1.6), r the bundle envelope
 # (rnd/harness.py bundle_r). Strength (rnd/joints.py, rnd/fea.py, rnd/stiffness.py rows): every cut is an internal channel
 # or a groove in a wall away from the bolt and bearing seats; checked with rnd.stiffness (≤ 6 mm) and rnd.joints.
-RIB = dict(w=12.0, h=4.4)
+RIB = dict(w=12.0, h=4.4, w_arm=10.8)   # w_arm: down the clevis arm the slot is 10.8 wide (0.4 a side of the ribbon), so the arm's
+                                       # lower M5 crush sleeve (y 82.2, z −29.6, Ø8) keeps 1.5 mm of print beside it
 HX = {
     # roll link: ribbon from the arm half of the detach plug (ferrule bore) along the side block to the spring ring (TRK-R)
     "link_ribbon": [(0.3, 15.9, 0.3), (4.2, 19.7, 1.3), (9.7, 20.0, 1.8), (15.2, 20.0, 2.2), (20.7, 20.0, 2.6), (25.7, 20.0, 3.0), (29.5, 20.0, 3.0)],
@@ -1429,9 +1430,9 @@ def harness_cuts(part: str):
     if part == "roll_link":
         return _hx("link_ribbon", RIB["w"], RIB["h"], tdir=(0, 1, 0)) + _hx("link_roll_lead", LEAD_D["rol"])
     if part == "roll_spring_hub":
-        return _hx("arm_ribbon", RIB["w"], RIB["h"], wdir=(0, 1, 0))
+        return _hx("arm_ribbon", RIB["w_arm"], RIB["h"], wdir=(0, 1, 0))
     if part == "yaw_block":
-        return (_hx("arm_ribbon", RIB["w"], RIB["h"], wdir=(0, 1, 0)) + _hx("yaw_lead", LEAD_D["yaw"]) + _hx("yen_lead", LEAD_D["yen"])
+        return (_hx("arm_ribbon", RIB["w_arm"], RIB["h"], wdir=(0, 1, 0)) + _hx("yaw_lead", LEAD_D["yaw"]) + _hx("yen_lead", LEAD_D["yen"])
                 + _hx("node_lead", LEAD_D["snd"]))
     if part == "roll_spring_ring":
         x0, x1 = ROLL_SPR_X
