@@ -1214,10 +1214,11 @@
           "dur": 3.4
         },
         {
-          "caption": "Lift the carriage into the gripper's garage, its pinion on the rack, and push the two carbon rods in from the open end through the carriage; lock each rod with an M2.5 set screw from the plate top.",
+          "caption": "Lift the carriage up under the plate further in, its pinion on the rack, and roll it out over the garage floor to full open; then push the two carbon rods in from the open end through the carriage and lock each with an M2.5 set screw from the plate top.",
           "fasteners": ["Rods: 2 × Ø6 carbon fibre", "Set screws: {fx:grip_set/2} cup point (ISO 4026)"],
           "moves": [
-            {"parts": ["{s}_arm_hand_jaw_moving", "{s}_arm_hand_pad_moving", "{s}_arm_hand_grip_servo", "{s}_arm_hand_grip_pinion", "{s}_arm_hand_grip_shroud", "{s}_fx_grip_servo_*", "{s}_fx_grip_horn_*", "{s}_fx_grip_shroud_*"], "from": [0, 0, -1], "dist": 240, "t": [0, 0.45], "frame": "wrist", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_arm_hand_jaw_moving", "{s}_arm_hand_pad_moving", "{s}_arm_hand_grip_servo", "{s}_arm_hand_grip_pinion", "{s}_arm_hand_grip_shroud", "{s}_fx_grip_servo_*", "{s}_fx_grip_horn_*", "{s}_fx_grip_shroud_*"], "from": [0, 0, -1], "dist": 240, "t": [0, 0.3], "frame": "wrist", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_arm_hand_jaw_moving", "{s}_arm_hand_pad_moving", "{s}_arm_hand_grip_servo", "{s}_arm_hand_grip_pinion", "{s}_arm_hand_grip_shroud", "{s}_fx_grip_servo_*", "{s}_fx_grip_horn_*", "{s}_fx_grip_shroud_*"], "from": [1, 0, 0], "dist": 60, "t": [0.3, 0.45], "frame": "wrist", "exact": true, "rdelay": 0.03},
             {"parts": ["{s}_arm_hand_grip_rod_*"], "from": [-1, 0, 0], "dist": 200, "t": [0.45, 0.82], "frame": "wrist", "exact": true, "rdelay": 0.03},
             {"parts": ["{s}_fx_grip_set_*"], "from": "axis", "dist": 14, "t": [0.84, 0.98], "stagger": 0.05, "spin": 720}
           ],

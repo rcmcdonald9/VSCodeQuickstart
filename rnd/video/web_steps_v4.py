@@ -471,10 +471,13 @@ g2 = {"caption": "Screw the rack under the gripper plate with {n:grip_rack/2} M3
       "moves": [mv([H_ + "grip_rack"], [0, 0, -1], 40, (0, 0.2), frame="wrist", exact=True, rdelay=0.03), fx(["{s}_fx_grip_rack_*"], (0.2, 0.4), 0.04),
                 mv(BASE_G, [0, 0, -1], 140, (0.42, 0.8), frame="wrist", exact=True, rdelay=0.03), fx(["{s}_fx_grip_spindle_*"], (0.82, 0.98), 0.03)],
       "dur": 3.4}
-g3 = {"caption": "Lift the carriage into the gripper's garage, its pinion on the rack, and push the two carbon rods in from the open end through the "
-                 "carriage; lock each rod with an M2.5 set screw from the plate top.",
+g3 = {"caption": "Lift the carriage up under the plate further in, its pinion on the rack, and roll it out over the garage floor to full open; "
+                 "then push the two carbon rods in from the open end through the carriage and lock each with an M2.5 set screw from the plate top.",
       "fasteners": ["Rods: 2 × Ø6 carbon fibre", "Set screws: {fx:grip_set/2} cup point (ISO 4026)"],
-      "moves": [mv(CARR, [0, 0, -1], 240, (0, 0.45), frame="wrist", exact=True, rdelay=0.03),   # staged below the plate's path (g2)
+      # staged below the plate's path (g2) and 60 mm toward the fixed finger: the garage floor (x −140 … −115, under the
+      # servo and shroud at full open) leaves the carriage a way up only further in; it then slides out to full open
+      "moves": [mv(CARR, [0, 0, -1], 240, (0, 0.3), frame="wrist", exact=True, rdelay=0.03),
+                mv(CARR, [1, 0, 0], 60, (0.3, 0.45), frame="wrist", exact=True, rdelay=0.03),
                 mv([H_ + "grip_rod_*"], [-1, 0, 0], 200, (0.45, 0.82), frame="wrist", exact=True, rdelay=0.03), fx(["{s}_fx_grip_set_*"], (0.84, 0.98), 0.05)],
       "dur": 3.4}
 gr["caption"] = ("Fit the fixed finger's pad and tactile pad, the basket hook on the finger's back with {n:grip_hook/2} M3 screws and its Ø3 pin, "
