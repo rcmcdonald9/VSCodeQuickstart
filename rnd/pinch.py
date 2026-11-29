@@ -22,6 +22,18 @@ working while the arm CAD changes:
    step; a gap that closes from > 8 into < 25 fails. A gap held constant in 8…25 (within SHEAR_TOL over the sweep:
    two surfaces sliding past each other, nothing closes) is listed as a shear point, not counted. Gaps > 40 mm read
    as open.
+   **Reachable samples only (W32a).** A cell's gap at a step is the distance from its nearest *reachable* sample to the
+   static part: a moving-surface sample counts when the probe touches it at one step or more of that joint's sweep, and
+   the reach flags and the static side come from those same samples. Until W32a the gap was the minimum over all of the
+   cell's samples while the cell was flagged reachable if any one sample was, so a 20 mm cell that straddles an outside
+   surface and an enclosed one (W26a: the upper bone's tie columns, reachable below the neck cup's floor and closed
+   inside the cup above it) reported the enclosed surface's gap under the outside surface's flag: a gap no finger can
+   be in. The rule asks the question the gate asks, *can a finger be in this gap*, per surface point instead of per
+   20 mm box, so it neither depends on where the cell grid falls nor loosens anything a finger can reach: a sample that
+   is reachable at any step is kept at every step, including the steps where its gap closes below the probe and the
+   probe no longer fits (those are exactly the pinch steps), and a cell whose samples are all reachable is evaluated as
+   before. The lift's deformers, resampled at each height, have no sample identity across steps and keep the old
+   aggregation. The report lists every row the rule changes (the same sweep aggregated both ways); no tolerance moved.
 4. **Soft parts** (names with bellows / boot / gaiter: TPU 95A or fabric) block the probe but are not pinch
    surfaces; in a rigid joint sweep they keep their reference shape (their folding is not simulated, ESTIMATE).
    **Compliant-cover rule** (wave 5): a TPU 95A boot counts as closing the gaps it covers only if its wall is
@@ -482,6 +494,7 @@ class Tracker:
     def __init__(self, rb):
         self.rb = rb
         self.gaps = {}      # joint -> {(cell key, static part): [list of (pose, gap, reach)]}
+        self.legacy = {}    # the same under the pre-W32a aggregation (gap over all of a cell's samples), for the comparison
         self.expo = {}      # part name -> (max accessible area mm², joint, pose)
         self.sets = {}      # (joint, side) -> names moving with it (the kinematic tree, from the experiments)
         self.deform = set()
@@ -505,6 +518,36 @@ class Tracker:
                 self.expo[n] = (a, joint, pose)
 
 
+def _cells(hist, b, keep=None):
+    """One step's records → per cell: the nearest static surface over the cell's samples (all, or `keep`), its part, and
+    the reach flags (any moving sample accessible and any of their nearest static samples accessible)."""
+    sel = slice(None) if keep is None else keep
+    k, sp, dd, am, as_, ams, ass = (b[n][sel] for n in ("k", "sp", "dd", "am", "as_", "ams", "ass"))
+    if not len(k):
+        return
+    order = np.lexsort((dd, k))                         # per cell: the nearest static surface, whichever part
+    k, sp, dd, am, as_, ams, ass = k[order], sp[order], dd[order], am[order], as_[order], ams[order], ass[order]
+    brk = np.nonzero(np.r_[True, k[1:] != k[:-1]])[0]
+    ra = np.logical_or.reduceat(am, brk) & np.logical_or.reduceat(as_, brk)
+    rs = np.logical_or.reduceat(ams, brk) & np.logical_or.reduceat(ass, brk)
+    for b0, r, r2 in zip(brk, ra, rs):
+        hist.setdefault(int(k[b0]), []).append((b["pose"], float(dd[b0]), int(sp[b0]), bool(r), bool(r2)))
+
+
+def _aggregate(tr, joint, buf, poses):
+    """W32a (docstring item 3): a cell's gap at each step is taken over its **reachable samples** only: the moving-surface
+    samples the probe touches at one step or more of this sweep (sid ≥ 0: a sample index that is the same point at every
+    step; sid −1: the lift's resampled deformers, kept as before). Their reach flags and nearest static samples come from
+    the same samples. The pre-W32a aggregation (every sample of the cell) goes to tr.legacy for the comparison."""
+    hist, old = tr.gaps.setdefault(joint, {}), tr.legacy.setdefault(joint, {})
+    ever = np.unique(np.concatenate([b["sid"][b["am"] & (b["sid"] >= 0)] for b in buf])) if buf else np.zeros(0, int)
+    for b in buf:
+        _cells(old, b)
+        _cells(hist, b, (b["sid"] < 0) | np.isin(b["sid"], ever))
+    for h in (hist, old):
+        h.setdefault("_poses", []).extend(poses)
+
+
 def run_joint(rb, tr, joint, bodies, angles, quick):
     """Sweep one rotary joint (all sides together) and record gaps + exposure."""
     from scipy.spatial import cKDTree
@@ -524,7 +567,7 @@ def run_joint(rb, tr, joint, bodies, angles, quick):
         for n in mem:
             side_of[rb.idx[n]] = b
     eidx = tr.expose_idx()
-    hist = tr.gaps.setdefault(joint, {})
+    buf = []
     for th in angles:
         P = rb.P.copy(); N = rb.N.copy()
         for b, (side, mem, u, c, sense, ref) in enumerate(bodies):
@@ -544,17 +587,11 @@ def run_joint(rb, tr, joint, bodies, angles, quick):
         as_ = np.array([acc.get(i, False) for i in sj[near]])
         ams = np.array([accs.get(i, False) for i in midx[near]])
         ass = np.array([accs.get(i, False) for i in sj[near]])
-        k = ckey[near]; spart = rb.I[sj[near]]; dd = d[near]
-        order = np.lexsort((dd, k))                         # per cell: the nearest static surface, whichever part
-        k, spart, dd, am, as_, ams, ass = k[order], spart[order], dd[order], am[order], as_[order], ams[order], ass[order]
-        brk = np.nonzero(np.r_[True, k[1:] != k[:-1]])[0]
-        ra = np.logical_or.reduceat(am, brk) & np.logical_or.reduceat(as_, brk) if len(brk) else []
-        rs = np.logical_or.reduceat(ams, brk) & np.logical_or.reduceat(ass, brk) if len(brk) else []
-        for b0, r, r2 in zip(brk, ra, rs):
-            hist.setdefault(int(k[b0]), []).append((th, float(dd[b0]), int(spart[b0]), bool(r), bool(r2)))
-        hist.setdefault("_poses", []).append(th)
+        buf.append(dict(pose=th, k=ckey[near], sid=midx[near], sp=rb.I[sj[near]], dd=d[near], am=am.astype(bool), as_=as_.astype(bool),
+                        ams=ams.astype(bool), ass=ass.astype(bool)))
         rb.log(f"    {joint} {th:7.1f}: {near.sum():,} moving samples within {BOUND:.0f} mm, {int(acc_all.sum()):,} accessible"
                + (f" ({int(acc_soft.sum()):,} with the soft guards)" if rb.gmask.any() else ""))
+    _aggregate(tr, joint, buf, list(angles))
 
 
 def lift_membership(rb, tr, lifts):
@@ -582,7 +619,7 @@ def lift_membership(rb, tr, lifts):
 def run_lift(rb, tr, lifts, membership):
     """Prismatic lift: rigid movers translate, deformers are resampled at each height."""
     from scipy.spatial import cKDTree
-    hist = tr.gaps.setdefault("lift", {})
+    buf = []
     soft = np.array([bool(SOFT.search(n)) for n in rb.names])
     skip = np.array([bool(SKIP_GAP.search(n)) for n in rb.names]) | soft
     builds, rigid_n, deform_n = membership
@@ -638,18 +675,12 @@ def run_lift(rb, tr, lifts, membership):
             k = (I[ai].astype(np.int64) << 42) ^ ((cell[:, 0] & 0x3FFF) << 28) ^ ((cell[:, 1] & 0x3FFF) << 14) ^ (cell[:, 2] & 0x3FFF)
             am = np.array([acc.get(i, False) for i in ai]); as_ = np.array([acc.get(i, False) for i in bj])
             ams = np.array([accs.get(i, False) for i in ai]); ass = np.array([accs.get(i, False) for i in bj])
-            sp = I[bj]
-            order = np.lexsort((d, k))
-            k, sp, d, am, as_, ams, ass = k[order], sp[order], d[order], am[order], as_[order], ams[order], ass[order]
-            brk = np.nonzero(np.r_[True, k[1:] != k[:-1]])[0]
-            if not len(brk):
-                continue
-            ra = np.logical_or.reduceat(am, brk) & np.logical_or.reduceat(as_, brk)
-            rs = np.logical_or.reduceat(ams, brk) & np.logical_or.reduceat(ass, brk)
-            for b0, r, r2 in zip(brk, ra, rs):
-                hist.setdefault(int(k[b0]), []).append((L, float(d[b0]), int(sp[b0]), bool(r), bool(r2)))
-        hist.setdefault("_poses", []).append(L)
+            # sample identity across heights (_aggregate): the non-deformer samples keep their index (P[~dsel] comes first,
+            # in the same order at every height); a deformer is resampled per height, so its samples get −1 (as before W32a)
+            sid = np.where(dmask[ai], -1, ai)
+            buf.append(dict(pose=L, k=k, sid=sid, sp=I[bj], dd=d, am=am.astype(bool), as_=as_.astype(bool), ams=ams.astype(bool), ass=ass.astype(bool)))
         rb.log(f"    lift {L:.2f} m: {len(rigid)} parts ride the lift, deforming: {', '.join(deform) or 'none'}, {int(acc_all.sum()):,} accessible")
+    _aggregate(tr, "lift", buf, list(lifts))
 
 
 # ---------------------------------------------------------------------------------------------- evaluation + report
@@ -673,17 +704,18 @@ def _tree(rb, tr):
     return parent, child
 
 
-def evaluate(rb, tr, window=None, joints=None, soft=False):
+def evaluate(rb, tr, window=None, joints=None, soft=False, legacy=False):
     """Rows per location (joint, moving part, static part). Tier 1 (counted, R17): the moving body against its parent
     link (the joint's own nips: elbow fold, shoulder–torso, wrist–forearm, head–neck), and for the lift the carriage
     body against the mast, base, head and bellows. Tier 2 (listed): everything else, e.g. a hand reaching the base
     at an extreme yaw or a hanging arm on the base rim at the lowest lift; those are clamping zones handled by the
     planner's keep-outs and force limiting (D23 (5)), not by cover geometry.
     window: {joint: (lo, hi)} evaluates those joints over the poses inside the window only (people-near ranges);
-    joints: evaluate only these joints; soft: probe reach with the soft guards in (item 7), not the gate's."""
+    joints: evaluate only these joints; soft: probe reach with the soft guards in (item 7), not the gate's;
+    legacy: the pre-W32a cell aggregation (tr.legacy: the gap over all of a cell's samples), for the comparison only."""
     parent, child = _tree(rb, tr)
     rows = {}
-    for joint, hist in tr.gaps.items():
+    for joint, hist in (tr.legacy if legacy else tr.gaps).items():
         if joints is not None and joint not in joints:
             continue
         wlo, whi = (window or {}).get(joint, (-np.inf, np.inf))
@@ -791,8 +823,20 @@ def people_near_scan(rb, tr, pn):
     return out
 
 
+def _rule_diff(new, old):
+    """W32a: rows (gate or people-near) whose result differs between the reachable-sample aggregation and the old one."""
+    o, n = {_loc(r): r for r in old}, {_loc(r): r for r in new}
+    same = lambda a, b: a is not None and b is not None and all(abs(a[k] - b[k]) < 1e-9 for k in ("min", "max")) and a["ok"] == b["ok"] and a["shear"] == b["shear"]
+    cell = lambda r: None if r is None else dict(min=r["min"], max=r["max"], ok=r["ok"], shear=r["shear"], at=r["at"], mark=_mark(r))
+    return [dict(joint=loc[0], moving=loc[1], static=loc[2], tier=loc[3], old=cell(o.get(loc)), new=cell(n.get(loc)))
+            for loc in sorted(set(o) | set(n), key=lambda x: (x[3], x[0], x[1], x[2])) if not same(o.get(loc), n.get(loc))]
+
+
 def report(rb, tr, joints_done, skipped, t_run, quick):
     gaps, expo = evaluate(rb, tr)
+    gaps_old, _ = evaluate(rb, tr, legacy=True)
+    diff = _rule_diff(gaps, gaps_old)
+    nf_old = sum(1 for r in gaps_old if r["tier"] == 1 and not r["ok"])
     t1 = [r for r in gaps if r["tier"] == 1]
     t2 = [r for r in gaps if r["tier"] == 2]
     gf = [r for r in t1 if not r["ok"]]
@@ -809,6 +853,9 @@ def report(rb, tr, joints_done, skipped, t_run, quick):
                    f"({sum(1 for r in t1 if r['joint'] in win and not r['ok'])} → {sum(1 for r in pf if r['joint'] in win)} on "
                    f"{', '.join(win)}; {len(pz)} reach-clamping zones; exposure is reported over the full range).")
         scan = people_near_scan(rb, tr, win)
+        gpn_old, _ = evaluate(rb, tr, win, legacy=True)
+        diff_pn = _rule_diff(gpn, gpn_old)
+        pf_old = sum(1 for r in gpn_old if r["tier"] == 1 and not r["ok"])
     sg_rows, sg_pn, sg_lines = [], [], []
     g_live = bool(rb.gmask.any())
     if rb.guards:
@@ -869,6 +916,14 @@ def report(rb, tr, joints_done, skipped, t_run, quick):
     L += _gap_table(t1, pn)
     L += ["", "## Tier 2: clamping at reach (listed; planner keep-outs + force limit, D23 (5))", ""]
     L += _gap_table([r for r in t2 if not r["ok"]], pn)
+    fmt = lambda c: "—" if c is None else f"{c['min']:.1f} … {_mx(c['max'])} at {c['at']:.4g} {c['mark']}"
+    L += ["", "## W32a aggregation rule: rows that differ from the pre-W32a rule (item 3)", "",
+          f"Same sweep, two aggregations: tier-1 gap fails {nf_old} → {len(gf)} over the full ranges"
+          + (f", {pf_old} → {len(pf)} with people near" if pn else "") + ". '—': no row (the cell has no reachable sample "
+          "under 25 mm). Only cells that had samples the probe never touches can differ.", "",
+          "| Range | Joint | Moving part | Static part | Tier | Pre-W32a: min … max (mm) | W32a: min … max (mm) |", "|---|---|---|---|---|---|---|"]
+    L += [f"| {lab} | {x['joint']} | {x['moving']} | {x['static']} | {x['tier']} | {fmt(x['old'])} | {fmt(x['new'])} |"
+          for lab, dl in (("full", diff), ("people near", diff_pn if pn else [])) for x in dl] or ["| — | none | | | | | |"]
     for j, rows in scan.items():
         lo, hi = win[j]
         L += ["", f"## People-near limit scan: {j} (D25)", "",
@@ -883,7 +938,9 @@ def report(rb, tr, joints_done, skipped, t_run, quick):
           "rule": {"closed_mm": CLOSED, "open_mm": OPEN, "probe_d_mm": 2 * PROBE_R},
           "gaps": [{**r, "sides": sorted(r["sides"])} for r in gaps], "exposed": expo,
           "compliant": rb.compliant, "compliant_rule": {"wall_min_mm": TPU_WALL_MIN, "strain": TPU_STRAIN},
-          "dropped": rb.dropped, "soft_unjudged": rb.unjudged}
+          "dropped": rb.dropped, "soft_unjudged": rb.unjudged,
+          "rule_change": {"rule": "W32a: a cell's gap over its reachable samples only (item 3)", "legacy_gap_fails": nf_old,
+                          "legacy_people_near_gap_fails": pf_old if pn else None, "changed": diff, "changed_people_near": diff_pn if pn else []}}
     if rb.guards:
         js["soft_guard"] = {"rule": rb.guard_rule, "live": g_live, "soft_guarded": len(sg_rows), "unguarded": len(gf) - len(sg_rows),
                             "rows": [dict(joint=r["joint"], moving=r["moving"], static=r["static"], min=r["min"], max=r["max"]) for r in sg_rows],

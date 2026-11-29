@@ -59,7 +59,7 @@ BACK = 0.97                         # HTD 5M: pitch line → belt back (3.6 thic
 #   - installation: no slack is needed. The small pulley keeps only its motor-side flange (the hub-side flange is turned
 #     off), so with the idler retracted the belt slides axially, in mesh, off the pulley's teeth onto the hub toward wall B
 #     (and back on): Gates' rule for fixed-centre drives (one pulley flangeless on the installation side). The big pulleys
-#     (pitch 60T, yaw 40T flangeless; elbow 40T flanged both sides) and the idler's flanges keep the belt tracking.
+#     (pitch 60T, yaw 40T flangeless; elbow 44T (W32a; was 40T) flanged both sides) and the idler's flanges keep the belt tracking.
 IDLER_TAKEUP = dict(preload=0.25, EA=50e3, tol_belt=0.46, tol_centre=0.4, stretch_in=0.2)
 INSTALL_SLACK = 0.0
 RELEASE_SLACK = 0.5                 # slack with the idler at the retracted end of its slot (the belt slides off loose)
@@ -620,7 +620,7 @@ def stage(joint, ratio, z_small, centre_mm, width_mm, d: Design = BASELINE):
 # exact centre for its stock belt (70.70 for 295-5M, D20 83.89 for 380-5M); pitch 70 → 70.15 and yaw 80 → 80.93 belong to
 # shoulder.py / roll.py (adjuster() reports what each CAD centre leaves of the ±1 mm eccentric).
 STAGES = [("shoulder_pitch", 3.0, 20, 70, 15), ("shoulder_roll", 80 / 18, 18, 103.3, 15), ("upper_yaw", 2.0, 20, 81.48, 15),
-          ("elbow", BASELINE.arm.elbow_teeth / 20, 20, round(BASELINE.arm.elbow_belt_c * 1000, 2), 15)]   # D20 switch: 20T:40T or 20T:60T
+          ("elbow", BASELINE.arm.elbow_teeth / 20, 20, round(BASELINE.arm.elbow_belt_c * 1000, 2), 15)]   # D20 switch: 20T:44T (W32a; was 20T:40T) or 20T:60T
 from .params import ROLL_DRIVE as _RD                     # D24 (owner, 2026-11-27): the inline GIM8108-36 roll has no belt
 if _RD == "inline":
     STAGES = [s for s in STAGES if s[0] != "shoulder_roll"]

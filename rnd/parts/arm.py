@@ -2,7 +2,7 @@
 
 Layout (upper-arm frame: origin at the yaw interface, arm hanging along -Z, elbow axis along Y at z = -ELBOW_Z):
 - Upper bone: flange (bolts to the yaw hub) → Ø72 neck tube → elbow housing that holds the elbow cartridge M
-  (axis Y, 70 mm above the elbow axis), its pulley hub (2 × 61804), the belt, and the 40T elbow pulley on 2 × 61808.
+  (axis Y, 70 mm above the elbow axis), its pulley hub (2 × 61804), the belt, and the 44T elbow pulley on 2 × 61808 (W32a: was 40T).
 - Forearm: a **side link** bolted to the elbow pulley hub on the +Y side. Its distal housing holds the wrist-pitch
   cartridge with the output facing **back toward the arm's centre plane** (-Y). The hand therefore sits close to the
   centre plane (net lateral offset ≈ 0), and it swings *beside* the forearm link instead of folding into it.
@@ -29,7 +29,7 @@ FORE_L = 280.0              # elbow axis → wrist axis (params: l_fore)
 # D20 switch (params.ARM_MOTORS, PIP_ARM_MOTORS=d20): GIM8108-8 elbow cartridge (Ø96 ESTIMATE, can r 51.3) at 3:1 (20T:60T).
 D20 = _D.arm.arm_motors == "d20"
 MOT = cm.MOTORS[_D.arm.joints["elbow"][0]]              # elbow motor (cartridge_m.MOTORS entry)
-E_TEETH = _D.arm.elbow_teeth                           # elbow big pulley: 40T (2:1) or 60T (D20, 3:1)
+E_TEETH = _D.arm.elbow_teeth                           # elbow big pulley: 44T (2.2:1, W32a; was 40T) or 60T (D20, 3:1)
 BELT_C = _D.arm.elbow_belt_c * 1000                    # elbow belt centre distance (rnd/belts.py): 70; D20 84.0 (76T belt): the r 51.3 can clears the −Y 61808 boss (r 35, cut to 31.5 by the bay)
 # D20 housing: 109 wide (can Ø102.6 + ≥ 1.0 mm + skin; the soft skin sits 0.6 mm inside its nominal face), 16 mm deeper below the axis (60T flange r 49.2, belt ≥ 3 mm), top
 # 54 mm above the motor axis (the inner stiffener layer is cut over the can; the CF neck keeps a 40 mm = 1 × OD bond)
@@ -511,7 +511,7 @@ def cf_fore() -> Part:
 
 
 def elbow_pulley_hub() -> Part:
-    """Elbow shaft, D19 (2026-11-27): Ø40 tube with the flanged 40T printed on it in one piece (no keyed joint; Astra
+    """Elbow shaft, D19 (2026-11-27): Ø40 tube with the flanged big pulley (E_TEETH: 44T since W32a, was 40T) printed on it in one piece (no keyed joint; Astra
     review #2b finding 1: loop 40's split 40T could not pass the tube). The 61808s and 6708s slide on from the two ends;
     the whole cassette (shaft + plates + belt + small stage) goes up into the housing's U-seats, closed by
     elbow_seat_cap()."""
@@ -735,7 +735,7 @@ def assembly(elbow_deg: float = -55.0, wrist_deg: float = -35.0):
             ("e_seat_cap_m", elbow_seat_cap("-"), "white"), ("e_seat_cap_p", elbow_seat_cap("+"), "white")]
     # (the yaw stage above the flange lives in rnd/parts/roll.py)
     fe = Pos(0, 0, -ELBOW_Z) * Rot(0, elbow_deg, 0)
-    out.append(("e_shaft40", fe * elbow_pulley_hub(), "steel"))                           # D19: integral 40T, turns with the forearm (its clamp, double-D)
+    out.append(("e_shaft40", fe * elbow_pulley_hub(), "steel"))                           # D19: integral 44T (W32a; was 40T), turns with the forearm (its clamp, double-D)
     out.append(("e_hub_core", fe * elbow_core_tube(), "steel"))                           # Neon #2 finding 7: bonded 6061 core ("hub"/"shaft": a mate in rnd.spacing)
     from .encoder import elbow_parts                                                     # M3 (Fable): AS5048A joint encoder on the tube's −Y end
     st, rot = elbow_parts()
@@ -788,7 +788,7 @@ def _joints():
         ("arm_e_shaft40", "arm_upper_bone", "bearing", "2 × 61808 in the bosses (not drawn), closed by the seat caps"),
         ("arm_e_shaft40", "arm_e_cassette", "bearing", "2 × 6708 in the cassette plates (not drawn)"),
         ("arm_e_shaft40", "arm_cover_elbow_cap", "press", "the hub cap's Ø41 ring pushes into the shaft end (light interference)"),
-        ("arm_e_belt", "arm_e_*", "mesh", "the elbow belt on the 20T and the integral 40T"),
+        ("arm_e_belt", "arm_e_*", "mesh", "the elbow belt on the 20T and the integral 44T (W32a; 305-5M)"),
         *cartridge_joints("arm_e_", "elbow", "arm_e_cassette", "arm_e_cassette"),
         ("arm_e_cassette", "arm_upper_bone", "captured", "the cassette hangs on the elbow shaft; plate B's pin tab in the bone's slot block (SLOT_X)"),
         ("arm_e_cassette", "arm_e_cassette", "screw", "2 × M5 through-bolts on the spacer posts (plates A + B; inside the entry)"),
