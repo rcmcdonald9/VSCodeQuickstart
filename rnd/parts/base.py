@@ -343,20 +343,25 @@ def chassis_keepout():
 def chassis_outline(spec=None):
     """The plate's 2D outline (a build123d Sketch at z 0, world x / y), holes not cut."""
     from build123d import Circle, Polygon, Rectangle
+    from build123d import RectangleRounded
     c = dict(CHASSIS, **(spec or {}))
+
+    def prim(k):
+        if k[0] == "box":
+            return Pos(k[1], k[2]) * Rot(0, 0, k[5]) * Rectangle(k[3], k[4])
+        if k[0] == "rbox":                                                       # ("rbox", cx, cy, w, h, corner r): lightening windows
+            return Pos(k[1], k[2]) * RectangleRounded(k[3], k[4], k[5])
+        if k[0] == "arm":
+            _, az, r0, r1, w = k
+            return Rot(0, 0, az) * Pos((r0 + r1) / 2, 0) * Rectangle(r1 - r0, w)
+        if k[0] == "disc":
+            return Pos(k[1], k[2]) * Circle(k[3])
+        return Polygon(*k[1], align=None)
     f = None
     for k in c["keep"]:
-        if k[0] == "box":
-            s = Pos(k[1], k[2]) * Rot(0, 0, k[5]) * Rectangle(k[3], k[4])
-        elif k[0] == "arm":
-            _, az, r0, r1, w = k
-            m = (r0 + r1) / 2
-            s = Rot(0, 0, az) * Pos(m, 0) * Rectangle(r1 - r0, w)
-        elif k[0] == "disc":
-            s = Pos(k[1], k[2]) * Circle(k[3])
-        else:
-            s = Polygon(*k[1], align=None)
-        f = s if f is None else f + s
+        f = prim(k) if f is None else f + prim(k)
+    for k in c.get("cut", ()):
+        f -= prim(k)
     f &= Circle(c["r_max"])
     for k in chassis_keepout():
         f -= k

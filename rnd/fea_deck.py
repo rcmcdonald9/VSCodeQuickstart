@@ -556,6 +556,13 @@ def run_case(ctx, key, fixkey, name, fixed, loads, J):
     return row
 
 
+def _mesh_job(cfg, h):
+    CFG.update(cfg)
+    parts = model()
+    m, mat = mesh(parts, h)
+    return m.p, m.t, mat, (base.chassis_mass(CFG["spec"]) if CFG["plate"] else 0.0), len([p for p in parts if p is not None])
+
+
 def main(argv=()):
     argv = list(argv) or sys.argv[1:]
     out = argv[argv.index("--out") + 1] if "--out" in argv else "fea_deck"
@@ -569,7 +576,9 @@ def main(argv=()):
         CFG.update(plate=False, tubes=False)
     if "--spec" in argv:                                                # a plate variant for design iterations (JSON of CHASSIS keys)
         CFG["spec"] = json.loads(Path(argv[argv.index("--spec") + 1]).read_text())
-        CFG["spec"]["keep"] = tuple(tuple(k) for k in CFG["spec"]["keep"])
+        for kk in ("keep", "cut"):
+            if kk in CFG["spec"]:
+                CFG["spec"][kk] = tuple(tuple(k) for k in CFG["spec"][kk])
     h = float(argv[argv.index("--h") + 1]) if "--h" in argv else 20.0
     order = int(argv[argv.index("--order") + 1]) if "--order" in argv else 2
     only = argv[argv.index("--only") + 1].split(",") if "--only" in argv else list(CASE_KEYS)
@@ -577,10 +586,12 @@ def main(argv=()):
     cal = calib(h, order) if "--nocal" not in argv else ()
     if cal:
         print(f"bending calibration (h {h}, P{order}): 6 mm PETG strip FEA / beam = {cal[0]:.3f}; 3 mm 6061 + 3 mm PETG strip FEA / composite beam = {cal[1]:.3f}", flush=True)
-    parts = model()
-    plate_kg = base.chassis_mass(CFG["spec"]) if CFG["plate"] else 0.0
-    msh, mat = mesh(parts, h)
-    ns = len([p for p in parts if p is not None])
+    import multiprocessing as mp
+    from concurrent.futures import ProcessPoolExecutor
+    from skfem import MeshTet
+    with ProcessPoolExecutor(1, mp_context=mp.get_context("spawn")) as ex:   # CAD + gmsh in a child: its memory goes back before the solve
+        P, T, mat, plate_kg, ns = ex.submit(_mesh_job, dict(CFG), h).result()
+    msh = MeshTet(P, T)
     print(f"model: {ns} volume(s) (plate {plate_kg:.3f} kg), mesh {msh.t.shape[1]:,} tets, {int((mat == 1).sum()):,} in the plate ({time.time() - t0:.0f} s)", flush=True)
     J = joints()
     res = []
@@ -639,6 +650,8 @@ def write(res, h, order, ns, cal=(), out="fea_deck", plate_kg=None):
                  f"{cap[g] / max(w['N'], 1):.1f}× |")
     L += [""] + READING
     o = Path(out) if "/" in out else DOCS / out                        # (a path: design iterations outside docs/)
+    if "/" not in out:                                                   # the 10 mm stress maps only in the iteration files
+        res = [{k: v for k, v in r.items() if not k.endswith("_map")} for r in res]
     o.with_suffix(".md").write_text("\n".join(L) + "\n")
     o.with_suffix(".json").write_text(json.dumps(dict(h=h, order=order, ns=ns, cal=list(cal) if cal else None, plate_kg=plate_kg, cases=res), indent=1))
 
