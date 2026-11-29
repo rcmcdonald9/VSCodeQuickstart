@@ -9,10 +9,10 @@
  },
  "summary": {
   "routes": 74,
-  "static_fail": 6,
+  "static_fail": 5,
   "bend_fail": 0,
-  "features": 48,
-  "sweep_hard": 2,
+  "features": 40,
+  "sweep_hard": 0,
   "sweep_soft": 0,
   "corners": 257,
   "corners_under_10xOD_everywhere": 50
@@ -502,7 +502,12 @@
     2.7
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "e_tray",
+     -1.15
+    ]
+   ],
    "crossings": [],
    "note": ""
   },
@@ -829,7 +834,7 @@
    "fails": [
     [
      "e_tray",
-     -2.96
+     -2.35
     ]
    ],
    "crossings": [],
@@ -851,12 +856,7 @@
     4.0
    ],
    "bend_fail": [],
-   "fails": [
-    [
-     "e_tray",
-     -1.57
-    ]
-   ],
+   "fails": [],
    "crossings": [],
    "note": "pitch encoder (AS5048A, SPI) \u2192 torso node: it is on the torso side of the detach plug"
   },
@@ -1292,7 +1292,7 @@
    "fails": [
     [
      "e_tray",
-     -2.96
+     -2.35
     ]
    ],
    "crossings": [],
@@ -1314,12 +1314,7 @@
     4.0
    ],
    "bend_fail": [],
-   "fails": [
-    [
-     "e_tray",
-     -1.57
-    ]
-   ],
+   "fails": [],
    "crossings": [],
    "note": "pitch encoder (AS5048A, SPI) \u2192 torso node: it is on the torso side of the detach plug"
   },
@@ -1722,42 +1717,6 @@
    "frame": "world"
   },
   {
-   "route": "L-TRK-F",
-   "part": "l_arm_cover_wrist_f",
-   "owner": "rnd/parts/covers.py",
-   "feature": "wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge",
-   "depth": 1.4,
-   "at_world": [
-    372.7,
-    367.5,
-    439.7
-   ],
-   "at_part_frame": [
-    0.0,
-    97.5,
-    -236.0
-   ],
-   "frame": "l.fore"
-  },
-  {
-   "route": "L-TRK-F",
-   "part": "l_arm_cover_wrist_r",
-   "owner": "rnd/parts/covers.py",
-   "feature": "wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge",
-   "depth": 1.4,
-   "at_world": [
-    372.7,
-    367.5,
-    439.7
-   ],
-   "at_part_frame": [
-    0.0,
-    97.5,
-    -236.0
-   ],
-   "frame": "l.fore"
-  },
-  {
    "route": "L-TRK-W",
    "part": "l_arm_hand_palm",
    "owner": "rnd/parts/hand.py",
@@ -1810,42 +1769,6 @@
     -82.8
    ],
    "frame": "l.grip"
-  },
-  {
-   "route": "L-ROL",
-   "part": "l_roll_roll_link",
-   "owner": "rnd/parts/roll.py",
-   "feature": "roll link: internal ribbon channel 12 \u00d7 4 mm (ferrule bore \u2192 neck \u2192 along the spring bar)",
-   "depth": 12.9,
-   "at_world": [
-    34.9,
-    244.5,
-    793.8
-   ],
-   "at_part_frame": [
-    -12.9,
-    44.5,
-    48.8
-   ],
-   "frame": "l.pitch"
-  },
-  {
-   "route": "L-YAW",
-   "part": "l_roll_yaw_block",
-   "owner": "rnd/parts/roll.py",
-   "feature": "yaw block: ribbon channel 12 \u00d7 4 mm down the +X clevis arm to the yaw band",
-   "depth": 3.2,
-   "at_world": [
-    73.5,
-    312.0,
-    690.7
-   ],
-   "at_part_frame": [
-    -2.3,
-    112.0,
-    -60.8
-   ],
-   "frame": "l.rollout"
   },
   {
    "route": "L-YAW",
@@ -2082,42 +2005,6 @@
    "frame": "l.grip"
   },
   {
-   "route": "R-TRK-F",
-   "part": "r_arm_cover_wrist_f",
-   "owner": "rnd/parts/covers.py",
-   "feature": "wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge",
-   "depth": 1.4,
-   "at_world": [
-    557.4,
-    -367.3,
-    747.9
-   ],
-   "at_part_frame": [
-    0.0,
-    97.3,
-    -237.8
-   ],
-   "frame": "r.fore"
-  },
-  {
-   "route": "R-TRK-F",
-   "part": "r_arm_cover_wrist_r",
-   "owner": "rnd/parts/covers.py",
-   "feature": "wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge",
-   "depth": 1.4,
-   "at_world": [
-    555.8,
-    -367.5,
-    747.1
-   ],
-   "at_part_frame": [
-    0.0,
-    97.5,
-    -236.0
-   ],
-   "frame": "r.fore"
-  },
-  {
    "route": "R-TRK-W",
    "part": "r_arm_hand_palm",
    "owner": "rnd/parts/hand.py",
@@ -2170,42 +2057,6 @@
     -82.8
    ],
    "frame": "r.grip"
-  },
-  {
-   "route": "R-ROL",
-   "part": "r_roll_roll_link",
-   "owner": "rnd/parts/roll.py",
-   "feature": "roll link: internal ribbon channel 12 \u00d7 4 mm (ferrule bore \u2192 neck \u2192 along the spring bar)",
-   "depth": 12.9,
-   "at_world": [
-    9.7,
-    -244.5,
-    754.6
-   ],
-   "at_part_frame": [
-    -12.9,
-    44.5,
-    48.8
-   ],
-   "frame": "r.pitch"
-  },
-  {
-   "route": "R-YAW",
-   "part": "r_roll_yaw_block",
-   "owner": "rnd/parts/roll.py",
-   "feature": "yaw block: ribbon channel 12 \u00d7 4 mm down the +X clevis arm to the yaw band",
-   "depth": 3.2,
-   "at_world": [
-    116.3,
-    -312.0,
-    727.0
-   ],
-   "at_part_frame": [
-    -2.3,
-    112.0,
-    -60.8
-   ],
-   "frame": "r.rollout"
   },
   {
    "route": "R-YAW",
@@ -2516,14 +2367,6 @@
    "kind": "robot pose (the link itself meets that part)"
   },
   {
-   "joint": "l.elbow",
-   "route": "L-TRK-F",
-   "part": "l_arm_e_spring_hub",
-   "clearance": -0.2,
-   "at": -150.0,
-   "kind": "hard"
-  },
-  {
    "joint": "r.pitch",
    "route": "R-PEN",
    "part": "r_sh_pitch_hub_crank",
@@ -2538,14 +2381,6 @@
    "clearance": 1.68,
    "at": -15.0,
    "kind": "feature: yaw block: ribbon channel 12 \u00d7 4 mm down the +X clevis arm to the yaw band"
-  },
-  {
-   "joint": "r.elbow",
-   "route": "R-TRK-F",
-   "part": "r_arm_e_spring_hub",
-   "clearance": -1.76,
-   "at": -135.0,
-   "kind": "hard"
   },
   {
    "joint": "r.wroll",

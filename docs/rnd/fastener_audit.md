@@ -24,28 +24,64 @@ Report: docs/rnd/fastener_audit.md + .json. Exit 1 if a pair in a track-owned fi
 non-base) has no joint; base and hand gaps are listed for their owners (OWNER_GAPS_OK) and do not fail the check until
 their owners declare them.
 
-**300 touching / stacked part pairs** among 214 parts (left arm + everything else; the right arm is its mirror). **290 have a declared joint, 10 have none: 1 in this track's files, 9 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 37.
+**300 touching / stacked part pairs** among 213 parts (left arm + everything else; the right arm is its mirror). **291 have a declared joint, 9 have none: 0 in this track's files, 9 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 11.
 
 | Kind | Pairs |
 |---|---|
-| screw | 148 |
+| screw | 149 |
 | clear | 48 |
-| captured | 34 |
+| captured | 36 |
 | bond | 19 |
 | press | 13 |
 | clip | 11 |
-| **none (gap)** | 10 |
+| **none (gap)** | 9 |
 | fused | 8 |
 | mesh | 3 |
-| abut | 3 |
 | bearing | 2 |
 | slide | 1 |
+| abut | 1 |
+
+## Fastener count (D33, the track's modules; per arm for the arm modules)
+
+From the JOINTS tables (screws, bolts, studs and set screws; inserts and nuts are not counted). Before = after minus the W26a changes below (D33).
+
+| Module | Before | After | Δ |
+|---|---|---|---|
+| shoulder pitch | 36 | 35 | -1 |
+| roll + yaw | 82 | 72 | -10 |
+| arm | 47 | 37 | -10 |
+| covers (arm) | 8 | 8 | +0 |
+| torso / mast / head | 68 | 67 | -1 |
+| covers (lift / torso / head) | 19 | 7 | -12 |
+| **robot (both arms)** | **433** | **378** | **-55** |
+
+| Module | Joint | Before | After | Margin | Tool access |
+|---|---|---|---|---|---|
+| shoulder pitch | pitch spring ring → outer wall | 3 | 0 | bayonet lugs + detent; the ring carries only the spiral's ≈ 0.05 N·m (ESTIMATE before) | none needed |
+| shoulder pitch | shoulder tie → carriage (new: the module had no fixing) | 0 | 2 | 2 × M5 in shear ≈ 60 N each at the 19 N·m ×1.5 case; lip takes the vertical | from above, torso shell off (build order: before the shell) |
+| roll + yaw | male ferrule → roll link | 4 | 0 | one print: the joint is gone (ESTIMATE before) | — |
+| roll + yaw | roll spring hub → clevis arm | 2 | 0 | 2 dogs + axial capture; the hub drives only the spiral (ESTIMATE before) | — |
+| roll + yaw | yaw spring ring → bottom plate | 2 | 0 | pocket + CA dab against ≈ 0.05 N·m (ESTIMATE before) | — |
+| roll + yaw | yaw hood → top plate | 4 | 2 | 2 M3 + 2 hooks for a 60 g cover (docstring's 4, not drawn) | M3 from below the plate's edge, hood on |
+| arm | bone cap → upper bone | 4 | 0 | 2 snap latches; the cap closes the cassette opening only (the seat caps carry the bearings) | — |
+| arm | elbow bay dome → housing | 4 | 2 | 2 M3 + 2 hooks for a 30 g dome | along −Y, as before |
+| arm | wrist boot halves | 4 | 2 | 2 M3 on a diagonal + 2 snap hooks; the boot rides the forearm, no load | along ±X, as before |
+| arm | forearm fairing halves | 2 | 0 | the snap lugs at both ends were already drawn | — |
+| torso / mast / head | torso half-shells → shoulder ties (new: the shell had no fixing) | 0 | 4 | 2 × M4 per half; the shell carries only its own weight | from above |
+| torso / mast / head | electronics deck → carriage (new: the e-tray floated) | 0 | 2 | ≈ 17 N per M3 insert at 1 g, ≥ 10× at 3 g | from the front, AI bay above clear |
+| torso / mast / head | head bracket → mast (new: it stood on the tube end) | 0 | 1 | 1 M5 + rivet nut ≈ 2 kN vs ≈ 200 N (lift by the handle) | from −Y, mast cap off |
+| torso / mast / head | handle → head bracket | 2 | 0 | printed with the bracket (ESTIMATE before) | — |
+| torso / mast / head | steel rack → mast | 9 | 5 | 2–3 M4 per length in shear vs the pawl's ≤ 0.6 kN | from behind, before the carriage |
+| torso / mast / head | lift cover → deck | 4 | 2 | 2 M3 + 2 tabs into the lift bracket; the cover carries no load | from above, as before |
+| covers (lift / torso / head) | collars → torso shell | 8 | 4 | 2 M3 per collar + 2 locating pins; collars carry no load | from above / below, as before |
+| covers (lift / torso / head) | spine pod → back wall | 4 | 2 | 2 M3 + 2 hooks under the top collar (and the back plate printed with it) | from behind, as before |
+| covers (lift / torso / head) | mast cap halves | 2 | 1 | 1 M3 + 1 snap hook (2 M3 into the bracket stay) | rear boss, as before |
+| covers (lift / torso / head) | belt duct → mast | 5 | 0 | clamped in the mast cap halves, foot in the lift cover's chimney (the drawn M3 path was impossible; ESTIMATE before) | — |
 
 ## Gaps (no fastener, clip, press fit, adhesive or capture)
 
 | Owner | Part | Part | Gap (mm) |
 |---|---|---|---|
-| rnd/parts/arm.py | arm_forearm | arm_e_spring_hub | 0.3 |
 | rnd/parts/base.py | coupling | plug | 0.0 |
 | rnd/parts/hand.py | arm_hand_finray_fixed | arm_hand_pad_fixed | 0.0 |
 | rnd/parts/hand.py | arm_hand_finray_fixed | arm_hand_finger_hook | 0.0 |
@@ -58,7 +94,7 @@ their owners declare them.
 
 ## Parts not held (no declared joint path to the ground)
 
-arm_e_spring_hub, arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_servo, arm_hand_grip_servo_sleeve, arm_hand_jaw_fixed, arm_hand_jaw_moving, arm_hand_pad_fixed, arm_hand_palm_tof, arm_hand_wrist_cam, base_electronics, cam_lever, caster135_unit, caster225_unit, caster315_unit, caster45_unit, plug, w0_can, w0_hub, w0_motor, w0_shaft, w0_wheel, w180_can, w180_hub, w180_motor, w180_shaft, w180_wheel, w270_can, w270_hub, w270_motor, w270_shaft, w270_wheel, w90_can, w90_hub, w90_motor, w90_shaft, w90_wheel
+arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_servo, arm_hand_grip_servo_sleeve, arm_hand_jaw_fixed, arm_hand_jaw_moving, arm_hand_pad_fixed, arm_hand_palm_tof, arm_hand_wrist_cam, cam_lever, plug
 
 ## Every pair
 
@@ -70,8 +106,6 @@ arm_e_spring_hub, arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_ser
 | arm_bone_cap | arm_e_seat_cap_p | 0.2 | clear | 0.2 mm split gap | rnd/parts/arm.py |
 | arm_cf_fore | arm_cover_forearm_f | 0.0 | clear | the fairing's bore runs 0.6 mm round the CF tube | rnd/parts/arm.py |
 | arm_cf_fore | arm_cover_forearm_r | 0.0 | clear | the fairing's bore runs 0.6 mm round the CF tube | rnd/parts/arm.py |
-| arm_cf_fore | arm_cover_wrist_f | 0.0 | abut | touching neighbours, each held by its own joints (no load between them) | — |
-| arm_cf_fore | arm_cover_wrist_r | 0.0 | abut | touching neighbours, each held by its own joints (no load between them) | — |
 | arm_e_al_pulley | arm_e_belt | 0.0 | mesh | the elbow belt on the 20T and the integral 40T | rnd/parts/arm.py |
 | arm_e_belt | arm_e_shaft40 | 0.0 | mesh | the elbow belt on the 20T and the integral 40T | rnd/parts/arm.py |
 | arm_e_brg_B_6001 | arm_e_brg_B_bushing | 0.02 | bond | 6001 bonded in its bushing (Loctite 638) | rnd/parts/arm.py |
@@ -91,7 +125,6 @@ arm_e_spring_hub, arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_ser
 | arm_e_shaft40 | arm_cover_elbow_cap | 0.0 | press | the hub cap's Ø41 ring pushes into the shaft end (light interference) | rnd/parts/arm.py |
 | arm_e_shaft_12 | arm_e_brg_B_6001 | 0.0 | press | 6001 inner race pressed on the stub | rnd/parts/arm.py |
 | arm_e_shaft_12 | arm_e_al_pulley | 0.0 | screw | 2 × M4 set screws on the stub's flat (20T, D26 stage) | rnd/parts/arm.py |
-| arm_e_spring_ring | arm_e_spring_hub | 0.25 | clear | elbow sleeve inside the ring's locating bore (0.3 mm) | rnd/parts/arm.py |
 | arm_enc_bracket | arm_enc_pcb | 0.0 | screw | 2 × M2 into the bracket's pilots | rnd/parts/arm.py |
 | arm_enc_magnet_holder | arm_enc_magnet | 0.0 | bond | magnet bonded in its holder | rnd/parts/arm.py |
 | arm_forearm | arm_cf_fore | 0.0 | bond | Ø30 CF tube bonded 30 mm into both sockets | rnd/parts/arm.py |
@@ -101,7 +134,7 @@ arm_e_spring_hub, arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_ser
 | arm_forearm | arm_cover_elbow_cap | 0.0 | captured | on the hub's outer face, held by its ring in the shaft end | rnd/parts/arm.py |
 | arm_forearm | arm_cover_wrist_f | 0.0 | screw | 2 × M3 × 16 across the split on a diagonal (drawn) + 2 snap hooks at the other corners (W26a, D33: was 4 × M3; hooks not drawn); the halves close round the forearm's wrist housing | rnd/parts/arm.py |
 | arm_forearm | arm_cover_wrist_r | 0.0 | screw | 2 × M3 × 16 across the split on a diagonal (drawn) + 2 snap hooks at the other corners (W26a, D33: was 4 × M3; hooks not drawn); the halves close round the forearm's wrist housing | rnd/parts/arm.py |
-| arm_forearm | arm_e_spring_hub | 0.3 | ❌ | — | — |
+| arm_forearm | arm_e_spring_ring | 0.25 | clear | the cassette's rotating hub (drawn with the forearm: dogs in its pockets, trapped between the ring's back face and the forearm) runs 0.3 mm off the ring | rnd/parts/arm.py |
 | arm_upper_bone | arm_bone_cap | 0.0 | clip | W26a (D33): 2 snap latches on the cap's ±X lips into windows in the skin; the spigot locates it (was 4 × M3 into corner inserts, ESTIMATE, not drawn); latches not drawn | rnd/parts/arm.py |
 | arm_upper_bone | arm_e_seat_cap_m | 0.0 | screw | 2 × M4 × 10 from below into the −Y boss lugs' inserts (SEAT_SCREW) | rnd/parts/arm.py |
 | arm_upper_bone | arm_e_seat_cap_p | 0.0 | screw | 2 × M3 × 10 from below into the +Y boss lugs' inserts (SEAT_SCREW) | rnd/parts/arm.py |
@@ -240,6 +273,8 @@ arm_e_spring_hub, arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_ser
 | collar_bot | back_plate | 0.0 | captured | the back plate's foot over the bottom collar | rnd/parts/covers.py |
 | collar_top | spine_pod | 0.0 | captured | the pod's top edge under the top collar (it hooks under it) | rnd/parts/covers.py |
 | mast_cap_l | mast_cap_r | 0.3 | screw | 1 × M3 × 16 across the split (rear boss) + 1 snap hook under the top plate (W26a, D33: was 2 × M3; hook not drawn) | rnd/parts/covers.py |
+| mast_cap_l | belt_duct | 0.0 | captured | W26a: its top end clamped line-to-line in the two cap halves' floor notches; the foot located in the lift cover's chimney (1 mm) (was 'M3 into the mast's rear face', impossible: the carriage and pod ride between them; ≈ 5 × M3) | rnd/parts/covers.py |
+| mast_cap_r | belt_duct | 0.0 | captured | W26a: its top end clamped line-to-line in the two cap halves' floor notches; the foot located in the lift cover's chimney (1 mm) (was 'M3 into the mast's rear face', impossible: the carriage and pod ride between them; ≈ 5 × M3) | rnd/parts/covers.py |
 | spine_pod | back_plate | 0.0 | fused | W26a (D33): printed with the pod (one part, drawn as two) | rnd/parts/covers.py |
 | arm_hand_finray_fixed | arm_hand_pad_fixed | 0.0 | ❌ | — | — |
 | arm_hand_finray_fixed | arm_hand_finger_hook | 0.0 | ❌ | — | — |
@@ -330,6 +365,7 @@ arm_e_spring_hub, arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_ser
 | sh_shaft_12 | sh_al_pulley | 0.0 | screw | 2 × M4 set screws on the stub's flat (20T, D26 stage) | rnd/parts/shoulder.py |
 | ai_bay | e_tray | 0.0 | clip | the deck's 4 Ø6 posts push into sockets under the bay (W26a) | rnd/parts/upper.py |
 | carriage | e_tray | 0.0 | screw | 2 × M3 × 10 through the deck's back flange into inserts in the carriage's front face (W26a, HUB_TRAY) | rnd/parts/upper.py |
+| carriage | sh_bracket | 0.0 | screw | 2 × M5 × 16 down through the shoulder tie's top flange into heat-set inserts in the carriage's top end; the tie's lip hooks under the carriage's foot (W26a, SHOULDER_TIE: the arm's wrench into the carriage) | rnd/parts/shoulder.py |
 | carriage | spine_pod | 0.0 | clear | cut round the carriage's pawl box (touching at the cut) | rnd/parts/covers.py |
 | carriage | back_plate | 0.0 | clear | cut round the carriage | rnd/parts/covers.py |
 | handle | mast_cap_l | 0.0 | clear | the cap's top plate is cut round the handle's feet | rnd/parts/covers.py |
@@ -355,11 +391,11 @@ arm_e_spring_hub, arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_ser
 | lift_shaft_12 | lift_al_pulley | 0.0 | screw | 2 × M4 set screws on the stub's flat (20T, D26 stage) | rnd/parts/upper.py |
 | mast | ratchet | 0.0 | screw | 5 × M4 × 10 into rivet nuts in the mast's back face: 3 on the 500 mm rack, 2 on the 300 (W26a, D33: was every 100 mm, ≈ 9; the pawl's ≤ 0.6 kN holding load in shear on 2+ screws per length); printed fillers bonded (not drawn) | rnd/parts/upper.py |
 | mast | carriage | 0.0 | slide | 8 × 625 on the tube's flat faces (axles in the bosses, not drawn) | rnd/parts/upper.py |
-| mast | head_bracket | 0.2 | screw | 1 × M5 × 16 from the rear through the bracket's sleeve into a rivet nut in the mast (W26a, HEAD_SOCKET) | rnd/parts/upper.py |
+| mast | head_bracket | 0.2 | screw | 1 × M5 × 16 from the −Y side through the bracket's sleeve into a rivet nut in the mast (W26a, HEAD_SOCKET) | rnd/parts/upper.py |
 | tilt_bearing | head_pivot_stub | 0.0 | press | the stub's Ø25 through the 6805's inner race (wave spring + PTFE washer) | rnd/parts/upper.py |
 | torso_shell | estop | 0.0 | screw | 1 × panel nut on the mushroom's M22 bushing through the torso top | rnd/parts/upper.py |
 | torso_shell | chest_light | 0.0 | bond | LED strip in its front groove (adhesive backing) | rnd/parts/upper.py |
-| torso_shell | sh_bracket | 0.0 | screw | 2 × M4 × 12 per half-shell, down through the torso top into the shoulder tie's bosses (W26a) | rnd/parts/shoulder.py |
+| torso_shell | sh_bracket | 0.0 | screw | 4 × M4 × 12, 2 per half-shell, down through the torso top into the shoulder ties' bosses (W26a; counted once: torso) | rnd/parts/shoulder.py |
 | torso_shell | sh_bracket_wall_spring_ring | 0.0 | clear | the R17 port shroud runs inside the shoulder port; the shell's front corner touches its ring (0.5 mm³, pre-existing, W22a note); no load | rnd/parts/shoulder.py |
 | torso_shell | collar_bot | 0.0 | screw | 2 × M3 × 8 per collar on a diagonal into the shell's inserts + 2 locating pins (W26a, D33: was 4) | rnd/parts/covers.py |
 | torso_shell | collar_top | 0.0 | screw | 2 × M3 × 8 per collar on a diagonal into the shell's inserts + 2 locating pins (W26a, D33: was 4) | rnd/parts/covers.py |

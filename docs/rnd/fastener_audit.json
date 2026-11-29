@@ -1,11 +1,10 @@
 {
  "summary": {
   "pairs": 300,
-  "gaps": 10,
-  "track_gaps": 1,
+  "gaps": 9,
+  "track_gaps": 0,
   "owner_gaps": 9,
   "loose": [
-   "arm_e_spring_hub",
    "arm_hand_finger_hook",
    "arm_hand_finray_fixed",
    "arm_hand_grip_servo",
@@ -15,33 +14,8 @@
    "arm_hand_pad_fixed",
    "arm_hand_palm_tof",
    "arm_hand_wrist_cam",
-   "base_electronics",
    "cam_lever",
-   "caster135_unit",
-   "caster225_unit",
-   "caster315_unit",
-   "caster45_unit",
-   "plug",
-   "w0_can",
-   "w0_hub",
-   "w0_motor",
-   "w0_shaft",
-   "w0_wheel",
-   "w180_can",
-   "w180_hub",
-   "w180_motor",
-   "w180_shaft",
-   "w180_wheel",
-   "w270_can",
-   "w270_hub",
-   "w270_motor",
-   "w270_shaft",
-   "w270_wheel",
-   "w90_can",
-   "w90_hub",
-   "w90_motor",
-   "w90_shaft",
-   "w90_wheel"
+   "plug"
   ]
  },
  "rows": [
@@ -1329,7 +1303,7 @@
    "module_b": "torso / mast / head",
    "owner": "rnd/parts/upper.py",
    "kind": "screw",
-   "how": "1 \u00d7 M5 \u00d7 16 from the rear through the bracket's sleeve into a rivet nut in the mast (W26a, HEAD_SOCKET)",
+   "how": "1 \u00d7 M5 \u00d7 16 from the \u2212Y side through the bracket's sleeve into a rivet nut in the mast (W26a, HEAD_SOCKET)",
    "declared_in": "rnd/parts/upper.py"
   },
   {
@@ -1466,6 +1440,17 @@
   },
   {
    "a": "carriage",
+   "b": "sh_bracket",
+   "gap": 0.0,
+   "module_a": "torso / mast / head",
+   "module_b": "shoulder pitch",
+   "owner": "rnd/parts/upper.py",
+   "kind": "screw",
+   "how": "2 \u00d7 M5 \u00d7 16 down through the shoulder tie's top flange into heat-set inserts in the carriage's top end; the tie's lip hooks under the carriage's foot (W26a, SHOULDER_TIE: the arm's wrench into the carriage)",
+   "declared_in": "rnd/parts/shoulder.py"
+  },
+  {
+   "a": "carriage",
    "b": "spine_pod",
    "gap": 0.0,
    "module_a": "torso / mast / head",
@@ -1516,7 +1501,7 @@
    "module_b": "shoulder pitch",
    "owner": "rnd/parts/upper.py",
    "kind": "screw",
-   "how": "2 \u00d7 M4 \u00d7 12 per half-shell, down through the torso top into the shoulder tie's bosses (W26a)",
+   "how": "4 \u00d7 M4 \u00d7 12, 2 per half-shell, down through the torso top into the shoulder ties' bosses (W26a; counted once: torso)",
    "declared_in": "rnd/parts/shoulder.py"
   },
   {
@@ -2819,14 +2804,14 @@
   },
   {
    "a": "arm_forearm",
-   "b": "arm_e_spring_hub",
-   "gap": 0.3,
+   "b": "arm_e_spring_ring",
+   "gap": 0.25,
    "module_a": "arm",
    "module_b": "arm",
    "owner": "rnd/parts/arm.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "clear",
+   "how": "the cassette's rotating hub (drawn with the forearm: dogs in its pockets, trapped between the ring's back face and the forearm) runs 0.3 mm off the ring",
+   "declared_in": "rnd/parts/arm.py"
   },
   {
    "a": "arm_cf_fore",
@@ -2849,28 +2834,6 @@
    "kind": "clear",
    "how": "the fairing's bore runs 0.6 mm round the CF tube",
    "declared_in": "rnd/parts/arm.py"
-  },
-  {
-   "a": "arm_cf_fore",
-   "b": "arm_cover_wrist_f",
-   "gap": 0.0,
-   "module_a": "arm",
-   "module_b": "covers (arm)",
-   "owner": "rnd/parts/arm.py",
-   "kind": "abut",
-   "how": "touching neighbours, each held by its own joints (no load between them)",
-   "declared_in": null
-  },
-  {
-   "a": "arm_cf_fore",
-   "b": "arm_cover_wrist_r",
-   "gap": 0.0,
-   "module_a": "arm",
-   "module_b": "covers (arm)",
-   "owner": "rnd/parts/arm.py",
-   "kind": "abut",
-   "how": "touching neighbours, each held by its own joints (no load between them)",
-   "declared_in": null
   },
   {
    "a": "arm_wrist_can",
@@ -3247,6 +3210,28 @@
    "declared_in": "rnd/parts/covers.py"
   },
   {
+   "a": "mast_cap_l",
+   "b": "belt_duct",
+   "gap": 0.0,
+   "module_a": "covers (lift / torso / head)",
+   "module_b": "covers (lift / torso / head)",
+   "owner": "rnd/parts/covers.py",
+   "kind": "captured",
+   "how": "W26a: its top end clamped line-to-line in the two cap halves' floor notches; the foot located in the lift cover's chimney (1 mm) (was 'M3 into the mast's rear face', impossible: the carriage and pod ride between them; \u2248 5 \u00d7 M3)",
+   "declared_in": "rnd/parts/covers.py"
+  },
+  {
+   "a": "mast_cap_r",
+   "b": "belt_duct",
+   "gap": 0.0,
+   "module_a": "covers (lift / torso / head)",
+   "module_b": "covers (lift / torso / head)",
+   "owner": "rnd/parts/covers.py",
+   "kind": "captured",
+   "how": "W26a: its top end clamped line-to-line in the two cap halves' floor notches; the foot located in the lift cover's chimney (1 mm) (was 'M3 into the mast's rear face', impossible: the carriage and pod ride between them; \u2248 5 \u00d7 M3)",
+   "declared_in": "rnd/parts/covers.py"
+  },
+  {
    "a": "belly_0",
    "b": "belly_1",
    "gap": 0.3,
@@ -3333,17 +3318,6 @@
    "kind": "screw",
    "how": "4 \u00d7 M3 countersunk ('battery tray \u2192 belly pan')",
    "declared_in": "rnd/parts/base.py (audit's reading)"
-  },
-  {
-   "a": "arm_e_spring_ring",
-   "b": "arm_e_spring_hub",
-   "gap": 0.25,
-   "module_a": "arm",
-   "module_b": "arm",
-   "owner": "rnd/parts/arm.py",
-   "kind": "clear",
-   "how": "elbow sleeve inside the ring's locating bore (0.3 mm)",
-   "declared_in": "rnd/parts/arm.py"
   }
  ]
 }
