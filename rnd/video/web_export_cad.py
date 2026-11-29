@@ -12,7 +12,9 @@ Sources: rnd/assembly_seq.py fasteners() (the drive-train screws R14 (c) probes:
 pitch hub tie nuts, outer wall, elbow seat caps, forearm pinch, yaw tie, palm, wrist can flange, inline-roll motor and
 clevis screws), cartridge_m.cap_fasteners (rear-cap and motor screws of every bolted cartridge), belt_stage.STUB (the 8
 drive-stub screws of each direct stage), roll (the output adapter's 3 dowels) and shoulder.FERRULE (the V-band clamp at
-the detach plane). Base, mast, head and wheel-module screws have no positions in the CAD: they are not drawn.
+the detach plane), and rnd/assembly_seq.py base_fasteners() (W24b: every base screw, heat-set insert and nut, already in
+this format with names fx_base_<group>_NNN, so a re-export picks up any change to the base's fastener design). Mast and
+head screws have no positions in the CAD: they are not drawn.
 """
 from __future__ import annotations
 
@@ -27,11 +29,42 @@ POSES = {"l": dict(pitch=-15, elbow=-70, wrist=-20), "r": dict(pitch=-70, elbow=
 LIFT = 0.75
 
 
+def _split_detach_clamp(parts):
+    """W22a put the stock V-band clamp in the arm ferrule's solid (roll.module_inline: "ferrule_m" = ferrule + clamp), so
+    the guide can't show the ferrule going onto the pitch hub (a closed band can't pass the hub's flange) or the clamp
+    closing. For the guide only (the CAD is unchanged), the ferrule and the clamp are exported as two parts, placed exactly
+    as robot.build places the module: <side>_roll_ferrule_m and <side>_roll_vband_clamp. Skipped (with a note) if the
+    ferrule_m solid no longer is ferrule + clamp."""
+    from build123d import Plane, Pos, Rot, mirror
+    from rnd.params import BASELINE as D
+    from rnd.parts import roll
+    if not (getattr(roll, "INLINE", False) and hasattr(roll, "detach_clamp") and hasattr(roll, "detach_ferrule_male")):
+        return parts
+    a = D.arm
+    fer, clamp = roll.detach_ferrule_male(), roll.detach_clamp()
+    out = []
+    for n, p, c in parts:
+        side = n[0]
+        if n.endswith("_roll_ferrule_m") and side in "lr":
+            s = 1 if side == "l" else -1
+            piv = Pos(a.shoulder_x * 1000, s * a.shoulder_y * 1000, LIFT * 1000) * Rot(0, POSES[side]["pitch"], 0)
+            mir = (lambda q: q) if s == 1 else (lambda q: mirror(q, Plane.XZ))
+            f1, c1 = piv * mir(fer), piv * mir(clamp)
+            if abs(f1.volume + c1.volume - p.volume) > 0.02 * p.volume:
+                print(f"note: {n} is not ferrule + clamp any more; exported as one part")
+                out.append((n, p, c))
+                continue
+            out += [(n, f1, c), (f"{side}_roll_vband_clamp", c1, "steel")]
+        else:
+            out.append((n, p, c))
+    return out
+
+
 def export_parts():
     from build123d import export_stl
     from rnd.parts import robot
     OUT.mkdir(parents=True, exist_ok=True)
-    parts = robot.build(LIFT, POSES, covers=True)
+    parts = _split_detach_clamp(robot.build(LIFT, POSES, covers=True))
     lines = []
     for n, p, c in parts:
         export_stl(p, str(OUT / f"{n}.stl"), tolerance=0.05, angular_tolerance=0.2)   # ≈ the earlier asm_cmp exports (web size)
@@ -161,13 +194,38 @@ def fasteners():
                 pt = (roll.X_ADAPT[1] - 1.0, roll.ROLL_Y + m36["out_pcd"] / 2 * math.cos(t), m36["out_pcd"] / 2 * math.sin(t))
                 add(side, "roll (inline)", f"output adapter dowel {k}", "dowel", 4.0, 10.0, _placement(side, "pivot"), fr["roll"], pt, (1, 0, 0),
                     "BUILD_v4 step 7b (3 dowels, Loctite 638); roll.MOT36 out_pcd, X_ADAPT (Ø4 × 10 ESTIMATE)", key="roll_dowel")
-        # the V-band clamp at the detach plane (shoulder frame y = Y_FER + 18), round the two ferrules
+        # the V-band clamp at the detach plane (shoulder frame y = Y_FER + 18), round the two ferrules; since W22a the CAD
+        # draws the real clamp (roll.detach_clamp, exported as <side>_roll_vband_clamp), so this stand-in is only drawn without it
         f = shoulder.FERRULE
-        add(side, "pitch", "V-band clamp", "vband", f["od"], 2 * f["t"] + 4.0, _placement(side, "shoulder"), fr["shoulder"],
-            (0.0, shoulder.Y_FER + 18, 0.0), (0, 1, 0), "BUILD_v4 intro (one V-band clamp per arm); M1 kit (3\" quick-release); shoulder.FERRULE", key="vband")
+        if not hasattr(roll, "detach_clamp"):
+            add(side, "pitch", "V-band clamp", "vband", f["od"], 2 * f["t"] + 4.0, _placement(side, "shoulder"), fr["shoulder"],
+                (0.0, shoulder.Y_FER + 18, 0.0), (0, 1, 0), "BUILD_v4 intro (one V-band clamp per arm); M1 kit (3\" quick-release); shoulder.FERRULE", key="vband")
     for k, e in enumerate(out):
         e["name"] = (f"{e['side']}_fx_" if e["side"] else "fx_") + f"{e['key']}_{k:03d}"
-    return out
+    # W24b: the base (world coordinates, side "", key base_<group>, size = the BOM text). Renamed for the guide's patterns:
+    # fx_base_<group>[_ins|_nut]_<unit>_NNN, unit = the part the fastener belongs to as the guide groups it (w0 … w270,
+    # caster45 …, skirt0 …, cradle_l / _r; none for the deck-wide groups), so a step can move a pod with its pre-set inserts.
+    import re
+    base = aseq.base_fasteners()
+    for k, e in enumerate(base):
+        lab = e["label"]
+        m = (re.search(r"\b(w\d+) ", lab) or re.search(r"\bcaster (\d+) ", lab) or re.search(r"\bskirt (\d) ", lab)
+             or re.search(r"\bballast cradle ([lr]) ", lab))
+        unit = ""
+        if m:
+            unit = {"w": "", "c": "caster", "s": "skirt", "b": "cradle_"}[m.group(0)[0]] + m.group(1)
+        elif e["key"] == "base_clip":                          # light-ring clip inserts sit in skirt quarter q (90q … 90q + 90°)
+            unit = f"skirt{int(math.degrees(math.atan2(e['head'][1], e['head'][0])) % 360 // 90)}"
+        kind = {"insert": "ins", "nut": "nut"}.get(e["kind"])
+        if e["key"] == "base_electronics" and e["kind"] == "csk":
+            kind = "standoff"                          # from below into the standoffs (the tray screws go in from the top)
+        e["key"] = e["key"] + (f"_{kind}" if kind else "")
+        slot = ""
+        if e["key"] == "base_caster_deck_nut":                 # the side slot opens outboard (local +x) or inboard
+            slot = "_o" if re.search(r"\(\+\d", lab) else "_i"
+        e["name"] = "fx_" + e["key"] + slot + (f"_{unit}" if unit else "") + f"_{k:03d}"
+    assert len({e["name"] for e in base + out}) == len(base) + len(out)
+    return out + base
 
 
 def stage_frames():
