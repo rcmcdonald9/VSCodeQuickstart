@@ -564,11 +564,11 @@ HX = {
 # (r 27, 0.3 mm), bonded to the housing's +Y face (VHB ring, 0 fasteners: it carries only the spiral's reaction, ≈ 0.05 N·m),
 # outer wall r 52 … 53.6, back face 1.6 mm. Rotating hub: tube r 33.4 … 35 (the spiral's inner wall) + lid r 33.4 … 51.7
 # closing the cavity, driven by two dogs into pockets in the forearm's hub face and captured axially between the ring's back
-# face and the forearm (0.3 mm a side): no fastener. Cavity y 55.6 … 73.9 (18.3 mm for the 16 mm ribbon). The ribbon comes
+# face (1.0 mm) and the forearm (0.3 mm): no fastener. Cavity y 55.6 … 73.9 (18.3 mm for the 16 mm ribbon). The ribbon comes
 # in through a 12 × 6 window at the top of the back face (from the +Y slab channel) and leaves through a 6 × 12 window in
 # the hub tube facing the forearm's CF tube. 5.9 mm static ↔ forearm gap, constant (planes normal to the elbow axis; ≤ 8 mm).
 ESPRING = dict(r_in=35.0, r_out=52.0, wall=1.6, y_face=54.0, back_t=1.6, cav=(55.6, 73.9), sleeve_r=27.3, hub_t=1.6, lid_t=1.2,
-               gap=0.3, dog=dict(w=5.6, r=(33.4, 39.7), depth=3.7, ang=(90.0, 270.0)), win_ring=(12.0, 6.0), win_hub=(6.0, 12.0))
+               gap=0.3, run=1.0, dog=dict(w=5.6, r=(33.4, 39.7), depth=3.7, ang=(90.0, 270.0)), win_ring=(12.0, 6.0), win_hub=(6.0, 12.0))
 
 
 def _ax_ring(y0, r0, r1, L, z=-ELBOW_Z):
@@ -593,8 +593,8 @@ def elbow_spring_hub() -> Part:
     c0, c1 = k["cav"]
     ri, ro = k["r_in"] - k["hub_t"], k["r_in"]
     fy = FORE_Y - 11.0                                                       # forearm's inner face (79.5)
-    hub = _ax_ring(k["y_face"] + k["back_t"] + k["gap"], ri, ro, fy - k["gap"] - (k["y_face"] + k["back_t"] + k["gap"]), z=0.0)
-    hub += _ax_ring(c1, ri, k["r_out"] - k["gap"], k["lid_t"], z=0.0)
+    hub = _ax_ring(k["y_face"] + k["back_t"] + k["run"], ri, ro, fy - k["gap"] - (k["y_face"] + k["back_t"] + k["run"]), z=0.0)
+    hub += _ax_ring(c1, ri, k["r_out"] - k["run"], k["lid_t"], z=0.0)                    # 1.0 mm running gaps to the ring (rnd.spacing running ≥ 0.3)
     d = k["dog"]
     for a in d["ang"]:
         t = math.radians(a)
