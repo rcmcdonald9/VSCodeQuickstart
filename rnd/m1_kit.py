@@ -524,6 +524,10 @@ HOLD_B = dict(
 )
 
 # Exact questions for the seller (SteadyWin reseller: aifitlab / Robotics Center / openelab), one message.
+# W25b: gripper bench tests B1–B3, proposed (docs/rnd/hand_study.md §6); one STS3215, $0–3, in no step total.
+GRIPPER_BENCH = ['## Gripper bench B1–B3 (PROPOSED, not yet in a step; W25b, docs/rnd/hand_study.md §6, docs/rnd/gripper_rack.md)', '', '**Proposed.** One STS3215 (a Step 2 line, or any SO-100 servo on hand), the USB-TTL adapter, a printed lever (≈ $1 of PETG) and the Step 1a kitchen scale: **$0–3**. They come before anything for the parallel jaw is bought (RND_PLAN §1 cost rule): they fix the hold force, the grip-then-relax strategy and the e-stop behaviour. Then the $3 (c) pivot print (B4–B5) decides whether the parallel jaw is needed at all.', '', '| # | Test | Rig | Pass |', '|---|---|---|---|', "| B1 | Holding heat: hold 0.25 / 0.40 / 0.54 / 0.80 N·m on the lever for 10 min each at ≈ 25 °C (lever arm 50 mm, so 5.0 / 8.0 / 10.8 / 16.0 N on the scale); log Present_Temperature and Present_Current every 5 s | lever on the horn (4 × M3 on the 9.9 mm square), scale under its tip, servo clamped | **≤ 60 °C steady at 0.54 N·m** (30 N on either drawn pinion: rack1's 36T Ø36 on one rack, rack2's 18T Ø18 on two); the slope gives the real K/W (replaces hand_study §3.2's 20 K/W ESTIMATE). Fail → hold at the force B1 allows (≥ 22 N bottle neck) and rely on B2 |", '| B2 | Grip, then relax: squeeze to 10.8 N on the scale (0.54 N·m), then drop Torque_Limit to 35 % and wait 60 s | same | **≥ 70 % of the force left after 60 s** (gear friction holds; the hold current drops ≈ 3×) |', '| B3 | Power off: unpowered back-drive torque at the horn (pull the lever with the scale); hang 1.1 kg at 18 mm from the horn axis (a full bottle on either jaw); power-cycle after 1.5 turns and read Present_Position; read back Max_Torque_Limit after a power cycle | same + 1.1 kg | **back-drive ≤ 0.36 N·m** (≤ 20 N to pry either drawn jaw open by hand after an e-stop); record whether the 1.1 kg holds; **confirm the absolute position is single-turn only** (both drawn jaws use 350° of one turn) and that the ≈ 1 N·m cap survives the power cycle |', '', 'Decision: B1–B3 in → print the $3 (c) jaw (B4–B5). Rods, pads and screws for the parallel jaw (≈ $10, docs/rnd/gripper_rack.md §5) only after B5 shows the need. Nothing in this section is in a step total.', '']
+
+
 SELLER_QUESTIONS = [
     "**GIM8108-8, 24 V:** we run a 24 V bus (6S Li-ion, 25.2 V full; our regen clamp switches on at 26.0 V ± 1 % and off at 25.7 V, and the drive end "
     "stays ≤ 27.5 V at our regen limit; please confirm the drive's absolute maximum input voltage). Which driver "
@@ -804,8 +808,8 @@ def main():
     L += [f"**Step 2, today's plan (common + hold A *no* + hold B *yes*): ${t['s2_plan']:,.0f} + {c:.0%} = ${t['s2_plan_c']:,.0f}.**", "",
           "### Option (not in any total)", "", "Priced so the owner's decision costs nothing to make; bought with Step 2 only if the owner picks it.", ""]
     _table(L, OPTIONS)
-    L += ["",
-          "## Questions for the seller (Step 0: send as one message now; 5 and 6 can change 1a, the rest gate 1b and Step 2)", ""]
+    L += [""] + GRIPPER_BENCH
+    L += ["## Questions for the seller (Step 0: send as one message now; 5 and 6 can change 1a, the rest gate 1b and Step 2)", ""]
     L += [f"{i}. {q}" for i, q in enumerate(SELLER_QUESTIONS, 1)]
     L += ["", "Ask Damiao (or the DM-J4310 reseller) separately: the V1.1 output bearing's allowable radial load and moment.", "",
           "## What changed since the loop-47 list", ""] + [f"- {x}" for x in CHANGES] + [
