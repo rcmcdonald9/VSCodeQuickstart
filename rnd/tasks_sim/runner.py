@@ -128,6 +128,7 @@ class Run:
         self.octa = octagon(d, d.base.caster_r)
         self.tip_rule = tip_rule
         self.ws_zmax = None                                  # variant: a different load-box height (software rule)
+        self.ws_xmax = None                                  # variant: a deeper load box (software rule)
         self.welds = {}                                      # side -> [eq ids] active (cloth pinch)
         self.probe = None                                    # callable(R) at the log rate (task metrics)
         self.K.set_base(self.base)
@@ -201,6 +202,8 @@ class Run:
         box = self.caps.workspace(payload, self.people)
         if box is not None and self.ws_zmax is not None:
             box = (box[0], (box[1][0], box[1][1], self.ws_zmax))
+        if box is not None and self.ws_xmax is not None:
+            box = (box[0], (self.ws_xmax, box[1][1], box[1][2]))
         if box is None:
             return
         lo, hi = np.asarray(box[0]), np.asarray(box[1])

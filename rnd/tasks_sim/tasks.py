@@ -302,6 +302,7 @@ class Kitchen(Task):
     human_s = 6.0
     R_PL, T_PL, M_PL = 0.135, 0.015, 0.55
     TILT = 45.0
+    place_x = 0.50           # plate centre in the rack, robot frame (deeper keeps the elbow above the rack front)
 
     def scene(self, rng, noisy):
         face = 1.0
@@ -332,7 +333,8 @@ class Kitchen(Task):
     def script(self, R, sc):
         c0 = R.body_pos("plate")
         R.transit = True
-        R.drive("drive to the dish rack", (c0[0] - 0.47, c0[1] + 0.15, 0.0))
+        R.goto("arms up", q=tuck_q(1.05, 2))
+        R.drive("drive to the dish rack", (c0[0] - 0.56, c0[1] + 0.15, 0.0))
         R.transit = False
         c = R.measure(R.body_pos("plate"), HEAD_SIGMA)
         g = self.grasp(c, R.base)
@@ -346,10 +348,11 @@ class Kitchen(Task):
         R.line("withdraw", {"r": dict(g, p=g["p"] + np.array([-0.15, 0, 0.14]))}, n=6)
         # the open door reaches 0.55 m out at 0.20 m: the base stays behind it (front edge at the door's end)
         bdw = (sc["face"] - 0.55 - 0.26, sc["slot"] + 0.10, 0.0)
+        R.drive("back off the counter", (bdw[0], R.base[1], 0.0))
         R.drive("carry to the dishwasher", bdw)
         rack_z = sc["rack_z"]
         cz = rack_z + 0.006 + self.R_PL
-        cx = RB.to_world(R.base, (0.50, 0, 0))[0]
+        cx = RB.to_world(R.base, (self.place_x, 0, 0))[0]
         tgt = np.array([cx, sc["slot"], cz])
         g = self.grasp(tgt + np.array([0, 0, 0.16]), R.base)
         R.approach("over the slot", self.grasp(tgt + np.array([0, 0, 0.004]), R.base), back=(0, 0, -0.156), n=10, go_in=False)
@@ -422,4 +425,96 @@ class Shelf(Task):
         return ok, "" if ok else f"box at {np.round(p, 3).tolist()} (upright {up:.2f})"
 
 
-TASKS = {t.key: t for t in (Basket(), Fetch(), Floor(), Kitchen(), Shelf())}
+# ================================================================================================ stick vacuum
+class Vacuum(Task):
+    key, name, hands = "vacuum", "Stick vacuum, both hands: 4 lanes × 0.6 m", 2
+    objects = ("stick vacuum 2.6 kg (handheld unit 1.6 kg, wand 0.62 m Ø32 0.3 kg, floor head 25 × 10 cm 0.7 kg on a pitch + "
+               "swivel neck), standing in a dock; right hand on the Ø30 handle, left hand on the wand top")
+    cam = dict(distance=2.6, azimuth=-60, elevation=-22, lookat=(0.5, -0.2, 0.35))
+    human_s = 20.0
+    TILT = 50.0
+    head_x = 0.80            # LOAD_WS (x ≤ 0.45 with > 1 kg declared) puts the wand grip at ≤ 0.45 m: head 0.80 m out
+                             # variant (Runner.ws_xmax 0.65, a floor-supported-tool box): head 0.95 m out
+    LANES, STROKE, SHIFT = 4, 0.60, 0.20
+
+    def scene(self, rng, noisy):
+        hx, hy = self.head_x + U(rng, 0.02, noisy), -0.06 + U(rng, 0.02, noisy)
+        objs = W.vacuum("vac", (hx, hy, 0.0), tilt_deg=self.TILT, yaw_deg=180.0)
+        root = '<equality><weld name="vac_dock" body1="vac_wand" active="true"/></equality>'
+        return dict(furn="", objs=objs, root=root, base0=(0.0, 0.0, 0.0), q0=tuck_q(0.85, 3), h0=(hx, hy))
+
+    def bar_target(self, R, site, sign_side, r):
+        """Side grasp across a tilted bar: approach horizontally from the hand's own side (±y), jaws ⟂ the bar."""
+        import mujoco
+        p = R.measure(R.site_pos(site), HEAD_SIGMA)
+        wid = mujoco.mj_name2id(R.m, mujoco.mjtObj.mjOBJ_BODY, "vac_wand")
+        u = R.data.xmat[wid].reshape(3, 3)[:, 2]                         # wand axis (handle axis), world
+        a = np.array([0.0, sign_side, 0.0])
+        a = a - (a @ u) * u
+        a /= np.linalg.norm(a)
+        j = np.cross(u, a)
+        return side_grasp(p, 2 * r, a, j)
+
+    def script(self, R, sc):
+        import mujoco
+        m = R.m
+        dock = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_EQUALITY, "vac_dock")
+        R.data.eq_active[dock] = 1
+        head = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "vac")
+        hs = W.VAC
+        cells = set()
+        sc["head_log"] = []
+
+        def probe(R_):
+            D = R_.data
+            p = D.xpos[head]
+            Rm = D.xmat[head].reshape(3, 3)
+            sc["head_log"].append((R_.t, float(p[2]), float(Rm[2, 2])))
+            if sc.get("stroking"):
+                for u_ in np.linspace(-hs["head"][1] / 2, hs["head"][1] / 2, 13):          # head width, 2 cm cells
+                    q_ = p + Rm[:, 1] * u_
+                    cells.add((int(round(q_[0] / 0.02)), int(round(q_[1] / 0.02))))
+        R.probe = probe
+        tr = self.bar_target(R, "vac_handle", 1.0, hs["handle_r"])
+        tl = self.bar_target(R, "vac_wandgrip", -1.0, hs["wand_r"] + 0.001)
+        R.approach("left hand to the wand", tl, back=0.10 * tl["a"], side="l", free=[0] + list(range(7, 13)))
+        R.grip("close left", ["l"], True)
+        R.approach("right hand to the handle", tr, back=0.05 * tr["a"], side="r", free=list(range(1, 7)))   # the lift stays: the left hand holds the wand
+        R.grip("close right", ["r"], True)
+        # hand load ≈ 1.75 kg of the 2.6 kg (the head and part of the wand rest on the floor); feed-forward 0.3 kg under
+        # it so the head stays pressed down; 1.75 kg declared to the supervisor (load mode: hands in LOAD_WS, base 0.2 m/s)
+        R.set_hold(0.80, 0.65, payload=1.75)
+        R.data.eq_active[dock] = 0
+        R.wait("take the weight off the dock", 0.8)
+        b = np.array(R.base, float)
+        sc["stroking"] = True
+        t0 = R.t
+        for k in range(self.LANES):
+            R.drive(f"lane {k + 1}: push", b + np.array([self.STROKE, 0, 0]))
+            R.drive(f"lane {k + 1}: pull", b.copy())
+            if k < self.LANES - 1:
+                b = b + np.array([0, -self.SHIFT, 0])
+                R.drive(f"shift to lane {k + 2}", b.copy())
+        sc["stroking"] = False
+        sc["stroke_time"] = R.t - t0
+        sc["cells"] = cells
+        sc["patch"] = ((sc["h0"][0] - hs["head"][0] / 2, sc["h0"][0] + self.STROKE + hs["head"][0] / 2),
+                       (sc["h0"][1] - (self.LANES - 1) * self.SHIFT - hs["head"][1] / 2, sc["h0"][1] + hs["head"][1] / 2))
+
+    def check(self, R, sc):
+        if "cells" not in sc:
+            return False, "strokes not reached"
+        (x0, x1), (y0, y1) = sc["patch"]
+        want = {(i, j) for i in range(int(round(x0 / 0.02)), int(round(x1 / 0.02)) + 1) for j in range(int(round(y0 / 0.02)), int(round(y1 / 0.02)) + 1)}
+        cov = len(want & sc["cells"]) / len(want)
+        log = [h for h in sc["head_log"]]
+        on_floor = np.mean([z < 0.006 and up > 0.97 for _, z, up in log[len(log) // 3:]])
+        held = all(np.linalg.norm(R.site_pos(s) - R.fingertip(sd)[0]) < 0.06 for s, sd in (("vac_handle", "r"), ("vac_wandgrip", "l")))
+        sc["coverage"], sc["on_floor"] = cov, float(on_floor)
+        area = (x1 - x0) * (y1 - y0)
+        sc["s_per_m2"] = sc["stroke_time"] / area
+        ok = cov > 0.85 and on_floor > 0.95 and held
+        return ok, f"coverage {cov:.0%}, head flat on the floor {on_floor:.0%} of the time, still in both hands: {held}"
+
+
+TASKS = {t.key: t for t in (Basket(), Fetch(), Floor(), Kitchen(), Shelf(), Vacuum())}

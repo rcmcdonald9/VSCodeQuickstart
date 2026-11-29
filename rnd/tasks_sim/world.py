@@ -147,13 +147,13 @@ def vacuum(name, head_pos, tilt_deg=55.0, yaw_deg=180.0):
     wand = (f'<body name="{name}_neck" pos="0 0 {hz}">'
             f'<joint name="{name}_nyaw" type="hinge" axis="0 0 1" range="-80 80" damping="0.05"/>'
             f'<joint name="{name}_npitch" type="hinge" axis="0 1 0" range="-5 85" damping="0.05"/>'
-            f'<body name="{name}_wand" euler="0 {-(90 - tilt_deg)} 0">'
+            f'<body name="{name}_wand" euler="0 {90 - tilt_deg} 0">'
             f'<geom type="capsule" fromto="0 0 0.03 0 0 {L}" size="{V["wand_r"]}" mass="{V["m_wand"]}" rgba=".7 .1 .1 1" {OBJ} friction="0.9 0.02 0.002" condim="6"/>'
             f'<geom name="{name}_unit" type="box" size="0.045 0.04 {Lu / 2}" pos="0.03 0 {L + Lu / 2}" mass="{V["m_unit"]}" rgba=".55 .1 .6 1" {OBJ} friction="0.9 0.02 0.002" condim="6"/>'
             f'<geom name="{name}_grip" type="capsule" fromto="-0.025 0 {L + Lu + 0.005} -0.025 0 {L + Lu + 0.005 + V["handle_L"]}" size="{V["handle_r"]}" mass="0.05" rgba=".15 .15 .15 1" {OBJ} friction="0.9 0.02 0.002" condim="6"/>'
             f'<geom name="{name}_wgrip" type="capsule" fromto="0 0 {L - 0.16} 0 0 {L - 0.02}" size="{V["wand_r"] + 0.001}" mass="0.01" rgba=".15 .15 .15 1" {OBJ} friction="0.9 0.02 0.002" condim="6"/>'
             f'<site name="{name}_handle" pos="-0.025 0 {L + Lu + 0.005 + V["handle_L"] / 2}"/>'
-            f'<site name="{name}_wandgrip" pos="0 0 {L - 0.09}"/>'
+            f'<site name="{name}_wandgrip" pos="0 0 {L - 0.05}"/>'
             f'</body></body>')
     return body(name, head_pos, g_head + wand, (0, 0, yaw_deg))
 

@@ -322,7 +322,7 @@ class Kin:
                 info0 = info
         return best, info0
 
-    def _solve(self, targets, q0, free=None, seeds=True, w_axis=0.15, w_jaw=0.10, w_reg=0.01, tol=(0.006, 10.0, 12.0),
+    def _solve(self, targets, q0, free=None, seeds=True, w_axis=0.15, w_jaw=0.10, w_reg=0.002, tol=(0.006, 10.0, 12.0),
               bounds=None, check=True):
         """targets: {side: dict(p=(3,), a=(3,) approach axis or None, x=(3,) jaw axis or None, off=(3,) tool offset in the
         hand frame)}. free: indices of q that may move (default lift + the target sides' arms). Returns (q, info)."""
