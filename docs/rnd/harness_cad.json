@@ -11,11 +11,11 @@
   "routes": 74,
   "static_fail": 0,
   "bend_fail": 0,
-  "features": 68,
-  "sweep_hard": 1,
-  "sweep_soft": 1,
-  "corners": 293,
-  "corners_under_10xOD_everywhere": 66
+  "features": 20,
+  "sweep_hard": 0,
+  "sweep_soft": 0,
+  "corners": 313,
+  "corners_under_10xOD_everywhere": 69
  },
  "routes": {
   "B-RING": {
@@ -26,13 +26,13 @@
     "22e": 2,
     "26c": 2
    },
-   "length_mm": 370.1,
+   "length_mm": 399.7,
    "r_env": 3.15,
    "bend_static": 10.2,
    "bend_flex": 34.0,
    "bend_fan": 10.2,
    "corners_min": [
-    11.1,
+    11.0,
     10.2
    ],
    "bend_fail": [],
@@ -48,13 +48,13 @@
     "26c": 8,
     "26tp": 1
    },
-   "length_mm": 158.3,
+   "length_mm": 166.6,
    "r_env": 4.88,
    "bend_static": 10.2,
    "bend_flex": 34.0,
    "bend_fan": 10.2,
    "corners_min": [
-    15.3,
+    14.6,
     10.2
    ],
    "bend_fail": [],
@@ -68,7 +68,7 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 92.0,
+   "length_mm": 91.6,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
@@ -88,7 +88,7 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 92.0,
+   "length_mm": 91.6,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
@@ -108,7 +108,7 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 92.0,
+   "length_mm": 91.6,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
@@ -128,7 +128,7 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 92.0,
+   "length_mm": 91.6,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
@@ -148,7 +148,7 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 233.3,
+   "length_mm": 120.5,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
@@ -167,7 +167,7 @@
    "wires": {
     "18s": 2
    },
-   "length_mm": 159.6,
+   "length_mm": 187.7,
    "r_env": 1.63,
    "bend_static": 6.0,
    "bend_flex": 20.0,
@@ -187,7 +187,7 @@
     "26tp": 1,
     "26c": 2
    },
-   "length_mm": 36.6,
+   "length_mm": 70.7,
    "r_env": 1.27,
    "bend_static": 5.4,
    "bend_flex": 18.0,
@@ -206,13 +206,13 @@
    "wires": {
     "10s": 2
    },
-   "length_mm": 58.2,
+   "length_mm": 105.1,
    "r_env": 4.06,
    "bend_static": 15.0,
    "bend_flex": 50.0,
    "bend_fan": 15.0,
    "corners_min": [
-    18.3,
+    22.5,
     15.0
    ],
    "bend_fail": [],
@@ -246,7 +246,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 213.4,
+   "length_mm": 234.5,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
@@ -266,7 +266,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 329.4,
+   "length_mm": 353.9,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
@@ -286,7 +286,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 438.9,
+   "length_mm": 448.2,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
@@ -306,7 +306,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 494.2,
+   "length_mm": 510.8,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
@@ -326,7 +326,7 @@
     "18s": 2,
     "26c": 1
    },
-   "length_mm": 338.9,
+   "length_mm": 352.9,
    "r_env": 1.71,
    "bend_static": 6.0,
    "bend_flex": 20.0,
@@ -345,13 +345,13 @@
    "wires": {
     "26c": 4
    },
-   "length_mm": 297.3,
+   "length_mm": 205.7,
    "r_env": 1.03,
    "bend_static": 2.7,
    "bend_flex": 9.0,
    "bend_fan": 2.7,
    "corners_min": [
-    5.5,
+    6.8,
     2.7
    ],
    "bend_fail": [],
@@ -384,7 +384,7 @@
     "22e": 4,
     "26c": 1
    },
-   "length_mm": 387.0,
+   "length_mm": 395.3,
    "r_env": 1.26,
    "bend_static": 3.0,
    "bend_flex": 10.0,
@@ -406,7 +406,7 @@
     "26tp": 1,
     "26c": 12
    },
-   "length_mm": 1284.2,
+   "length_mm": 1328.6,
    "r_env": 1.45,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
@@ -432,20 +432,22 @@
     "26c": 1,
     "usb3f": 1
    },
-   "length_mm": 1248.4,
+   "length_mm": 1303.5,
    "r_env": 1.4,
    "bend_static": 5.4,
    "bend_flex": 18.0,
    "bend_fan": 5.4,
    "corners_min": [
-    23.4,
+    27.0,
     18.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [
-    "loop:lift|lift|lift~0.5",
-    "loop:lift|lift~0.5|world"
+    "loop:?|lift|lift~0.5",
+    "loop:?|lift~0.5|world",
+    "loop:lift|lift|lift",
+    "loop:lift|lift~0.5|lift~0.5"
    ],
    "note": "head lead across the lift: rolling loop R 23.3 on the duct's \u2212y face, fixed end at z 1160"
   },
@@ -455,7 +457,7 @@
     "22e": 4,
     "26c": 2
    },
-   "length_mm": 141.6,
+   "length_mm": 164.3,
    "r_env": 1.36,
    "bend_static": 3.0,
    "bend_flex": 10.0,
@@ -474,7 +476,7 @@
    "wires": {
     "26c": 3
    },
-   "length_mm": 112.4,
+   "length_mm": 154.4,
    "r_env": 0.9,
    "bend_static": 2.7,
    "bend_flex": 9.0,
@@ -493,7 +495,7 @@
    "wires": {
     "22e": 2
    },
-   "length_mm": 136.1,
+   "length_mm": 179.7,
    "r_env": 0.81,
    "bend_static": 3.0,
    "bend_flex": 10.0,
@@ -512,7 +514,7 @@
    "wires": {
     "usb2": 1
    },
-   "length_mm": 151.0,
+   "length_mm": 179.0,
    "r_env": 1.26,
    "bend_static": 11.0,
    "bend_flex": 22.0,
@@ -531,7 +533,7 @@
    "wires": {
     "18s": 2
    },
-   "length_mm": 127.9,
+   "length_mm": 173.0,
    "r_env": 1.63,
    "bend_static": 6.0,
    "bend_flex": 20.0,
@@ -554,7 +556,7 @@
     "26c": 1,
     "usb3f": 1
    },
-   "length_mm": 373.1,
+   "length_mm": 367.1,
    "r_env": 1.4,
    "bend_static": 5.4,
    "bend_flex": 18.0,
@@ -598,7 +600,7 @@
    "wires": {
     "sts3": 1
    },
-   "length_mm": 43.1,
+   "length_mm": 37.0,
    "r_env": 0.69,
    "bend_static": 6.0,
    "bend_flex": 12.0,
@@ -638,13 +640,13 @@
     "26tp": 2,
     "usb2": 1
    },
-   "length_mm": 237.0,
+   "length_mm": 280.9,
    "r_env": 1.6,
    "bend_static": 11.0,
    "bend_flex": 22.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    14.5,
+    12.1,
     11.0
    ],
    "bend_fail": [],
@@ -798,13 +800,13 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 60.3,
+   "length_mm": 59.8,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
    "bend_fan": 7.800000000000001,
    "corners_min": [
-    8.5,
+    10.0,
     7.800000000000001
    ],
    "bend_fail": [],
@@ -818,7 +820,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 90.2,
+   "length_mm": 124.6,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
@@ -1091,13 +1093,13 @@
     "26tp": 2,
     "usb2": 1
    },
-   "length_mm": 237.0,
+   "length_mm": 280.9,
    "r_env": 1.6,
    "bend_static": 11.0,
    "bend_flex": 22.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    14.5,
+    12.1,
     11.0
    ],
    "bend_fail": [],
@@ -1251,13 +1253,13 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 60.3,
+   "length_mm": 59.8,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
    "bend_fan": 7.800000000000001,
    "corners_min": [
-    8.5,
+    10.0,
     7.800000000000001
    ],
    "bend_fail": [],
@@ -1271,7 +1273,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 90.2,
+   "length_mm": 124.6,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
@@ -1540,330 +1542,6 @@
  },
  "features": [
   {
-   "route": "B-LIFT",
-   "part": "lift_cover",
-   "owner": "rnd/parts/covers.py",
-   "feature": "lift cover: rear pocket for the lift pigtail's bend",
-   "depth": 3.4,
-   "at_world": [
-    -224.8,
-    -18.7,
-    198.5
-   ],
-   "at_part_frame": [
-    -224.8,
-    -18.7,
-    198.5
-   ],
-   "frame": "world"
-  },
-  {
-   "route": "U-UMB",
-   "part": "torso_shell",
-   "owner": "rnd/parts/upper.py",
-   "feature": "torso back wall: ribbon slot",
-   "depth": 2.1,
-   "at_world": [
-    -98.7,
-    50.1,
-    716.0
-   ],
-   "at_part_frame": [
-    -98.7,
-    50.1,
-    716.0
-   ],
-   "frame": "lift"
-  },
-  {
-   "route": "U-UMB",
-   "part": "spine_pod",
-   "owner": "rnd/parts/covers.py",
-   "feature": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on \u00b1y",
-   "depth": 2.5,
-   "at_world": [
-    -118.4,
-    53.9,
-    714.9
-   ],
-   "at_part_frame": [
-    -118.4,
-    53.9,
-    714.9
-   ],
-   "frame": "lift"
-  },
-  {
-   "route": "H-LIFT",
-   "part": "torso_shell",
-   "owner": "rnd/parts/upper.py",
-   "feature": "torso back wall: ribbon slot",
-   "depth": 2.2,
-   "at_world": [
-    -98.8,
-    -50.4,
-    715.8
-   ],
-   "at_part_frame": [
-    -98.8,
-    -50.4,
-    715.8
-   ],
-   "frame": "lift"
-  },
-  {
-   "route": "H-LIFT",
-   "part": "collar_top",
-   "owner": "rnd/parts/covers.py",
-   "feature": "torso collars: duct hole +4 mm on \u00b1y for the fixed runs",
-   "depth": 0.5,
-   "at_world": [
-    -135.0,
-    -12.1,
-    855.5
-   ],
-   "at_part_frame": [
-    -135.0,
-    -12.1,
-    855.5
-   ],
-   "frame": "lift"
-  },
-  {
-   "route": "H-LIFT",
-   "part": "spine_pod",
-   "owner": "rnd/parts/covers.py",
-   "feature": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on \u00b1y",
-   "depth": 2.4,
-   "at_world": [
-    -112.0,
-    -54.0,
-    714.0
-   ],
-   "at_part_frame": [
-    -112.0,
-    -54.0,
-    714.0
-   ],
-   "frame": "lift"
-  },
-  {
-   "route": "H-LIFT",
-   "part": "mast_cap_r",
-   "owner": "rnd/parts/covers.py",
-   "feature": "mast cap: floor opening beside the duct (\u2212y) + 6 \u00d7 24 ribbon slot in its top beside the head bracket",
-   "depth": 2.0,
-   "at_world": [
-    -134.5,
-    -34.4,
-    1186.6
-   ],
-   "at_part_frame": [
-    -134.5,
-    -34.4,
-    1186.6
-   ],
-   "frame": "world"
-  },
-  {
-   "route": "T-PWL",
-   "part": "torso_shell",
-   "owner": "rnd/parts/upper.py",
-   "feature": "torso back wall: ribbon slot",
-   "depth": 2.6,
-   "at_world": [
-    -99.0,
-    48.8,
-    744.0
-   ],
-   "at_part_frame": [
-    -99.0,
-    48.8,
-    744.0
-   ],
-   "frame": "lift"
-  },
-  {
-   "route": "H-NECK",
-   "part": "yoke",
-   "owner": "rnd/parts/upper.py",
-   "feature": "yoke: \u00d810 cable bore along the neck bar + its entry at the riser hub",
-   "depth": 11.8,
-   "at_world": [
-    26.9,
-    -2.4,
-    1354.2
-   ],
-   "at_part_frame": [
-    26.9,
-    -2.4,
-    1354.2
-   ],
-   "frame": "pan"
-  },
-  {
-   "route": "H-NECK",
-   "part": "head_pivot_stub",
-   "owner": "rnd/parts/upper.py",
-   "feature": "\u2212Y pivot stub: \u00d817 bore (exists) + \u00d88 side exit 12 mm inboard of its flange",
-   "depth": 3.4,
-   "at_world": [
-    47.6,
-    -108.7,
-    1377.9
-   ],
-   "at_part_frame": [
-    47.6,
-    -108.7,
-    1377.9
-   ],
-   "frame": "tilt"
-  },
-  {
-   "route": "L-TRK-R",
-   "part": "l_roll_roll_link",
-   "owner": "rnd/parts/roll.py",
-   "feature": "roll link: internal ribbon channel 12 \u00d7 4 mm (ferrule bore \u2192 neck \u2192 along the spring bar)",
-   "depth": 2.6,
-   "at_world": [
-    65.5,
-    220.0,
-    753.0
-   ],
-   "at_part_frame": [
-    6.1,
-    20.0,
-    1.5
-   ],
-   "frame": "l.pitch"
-  },
-  {
-   "route": "L-TRK-Y",
-   "part": "l_roll_roll_spring_hub",
-   "owner": "rnd/parts/roll.py",
-   "feature": "roll spring hub: ribbon slot through its disc (the spiral's inner end) into the clevis channel",
-   "depth": 2.3,
-   "at_world": [
-    127.8,
-    270.6,
-    741.1
-   ],
-   "at_part_frame": [
-    63.2,
-    70.6,
-    -26.1
-   ],
-   "frame": "l.rollout"
-  },
-  {
-   "route": "L-TRK-Y",
-   "part": "l_roll_yaw_block",
-   "owner": "rnd/parts/roll.py",
-   "feature": "yaw block: ribbon channel 12 \u00d7 4 mm down the +X clevis arm to the yaw band",
-   "depth": 9.3,
-   "at_world": [
-    128.8,
-    273.4,
-    704.7
-   ],
-   "at_part_frame": [
-    54.8,
-    73.4,
-    -61.6
-   ],
-   "frame": "l.rollout"
-  },
-  {
-   "route": "L-TRK-Y",
-   "part": "l_roll_yaw_shaft",
-   "owner": "rnd/parts/roll.py",
-   "feature": "yaw shaft: side window at the hub level into its \u00d816 bore (the ribbon's inner end, harness.md)",
-   "depth": 7.6,
-   "at_world": [
-    97.2,
-    270.0,
-    675.1
-   ],
-   "at_part_frame": [
-    16.5,
-    70.0,
-    -82.0
-   ],
-   "frame": "l.yawout"
-  },
-  {
-   "route": "L-TRK-Y",
-   "part": "l_arm_upper_bone",
-   "owner": "rnd/parts/arm.py",
-   "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
-   "depth": 4.5,
-   "at_world": [
-    86.5,
-    270.0,
-    651.1
-   ],
-   "at_part_frame": [
-    0.0,
-    0.0,
-    -3.1
-   ],
-   "frame": "l.arm"
-  },
-  {
-   "route": "L-TRK-A",
-   "part": "l_arm_upper_bone",
-   "owner": "rnd/parts/arm.py",
-   "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
-   "depth": 4.6,
-   "at_world": [
-    105.8,
-    294.9,
-    579.1
-   ],
-   "at_part_frame": [
-    -0.0,
-    24.9,
-    -77.7
-   ],
-   "frame": "l.arm"
-  },
-  {
-   "route": "L-TRK-A",
-   "part": "l_arm_cf_neck",
-   "owner": "rnd/parts/arm.py",
-   "feature": "neck tube: the elbow node and the ribbon ride inside it (\u00d838 bore); slot at its bottom end",
-   "depth": 1.0,
-   "at_world": [
-    105.2,
-    289.6,
-    581.4
-   ],
-   "at_part_frame": [
-    -0.0,
-    19.6,
-    -75.3
-   ],
-   "frame": "l.arm"
-  },
-  {
-   "route": "L-TRK-F",
-   "part": "l_arm_forearm",
-   "owner": "rnd/parts/arm.py",
-   "feature": "forearm ends: ribbon channel into / out of the CF tube",
-   "depth": 6.8,
-   "at_world": [
-    171.7,
-    354.7,
-    457.8
-   ],
-   "at_part_frame": [
-    0.5,
-    84.7,
-    -34.1
-   ],
-   "frame": "l.fore"
-  },
-  {
    "route": "L-TRK-W",
    "part": "l_arm_hand_palm",
    "owner": "rnd/parts/hand.py",
@@ -1916,204 +1594,6 @@
     -82.8
    ],
    "frame": "l.grip"
-  },
-  {
-   "route": "L-ROL",
-   "part": "l_roll_roll_link",
-   "owner": "rnd/parts/roll.py",
-   "feature": "roll link: internal ribbon channel 12 \u00d7 4 mm (ferrule bore \u2192 neck \u2192 along the spring bar)",
-   "depth": 12.9,
-   "at_world": [
-    34.9,
-    244.5,
-    793.8
-   ],
-   "at_part_frame": [
-    -12.9,
-    44.5,
-    48.8
-   ],
-   "frame": "l.pitch"
-  },
-  {
-   "route": "L-REN",
-   "part": "l_roll_roll_spring_ring",
-   "owner": "rnd/parts/roll.py",
-   "feature": "roll clock-spring ring: move the ribbon exit window to the \u2212y side at the bar (y 30, z 0)",
-   "depth": 1.5,
-   "at_world": [
-    130.1,
-    231.3,
-    774.3
-   ],
-   "at_part_frame": [
-    74.0,
-    31.3,
-    5.3
-   ],
-   "frame": "l.pitch"
-  },
-  {
-   "route": "L-YAW",
-   "part": "l_roll_yaw_block",
-   "owner": "rnd/parts/roll.py",
-   "feature": "yaw block: ribbon channel 12 \u00d7 4 mm down the +X clevis arm to the yaw band",
-   "depth": 8.9,
-   "at_world": [
-    128.7,
-    296.0,
-    702.2
-   ],
-   "at_part_frame": [
-    54.0,
-    96.0,
-    -64.0
-   ],
-   "frame": "l.rollout"
-  },
-  {
-   "route": "L-YAW",
-   "part": "l_roll_cover_yaw",
-   "owner": "rnd/parts/covers.py",
-   "feature": "yaw hood: 8 mm raised boss over the yaw cartridge's rear-cap hole (the pigtail's exit bend)",
-   "depth": 2.8,
-   "at_world": [
-    -22.8,
-    272.2,
-    749.9
-   ],
-   "at_part_frame": [
-    -80.0,
-    72.2,
-    21.4
-   ],
-   "frame": "l.rollout"
-  },
-  {
-   "route": "L-YEN",
-   "part": "l_roll_yaw_block",
-   "owner": "rnd/parts/roll.py",
-   "feature": "yaw block: ribbon channel 12 \u00d7 4 mm down the +X clevis arm to the yaw band",
-   "depth": 7.5,
-   "at_world": [
-    128.7,
-    296.0,
-    702.2
-   ],
-   "at_part_frame": [
-    54.0,
-    96.0,
-    -64.0
-   ],
-   "frame": "l.rollout"
-  },
-  {
-   "route": "L-SND",
-   "part": "l_roll_yaw_block",
-   "owner": "rnd/parts/roll.py",
-   "feature": "yaw block: ribbon channel 12 \u00d7 4 mm down the +X clevis arm to the yaw band",
-   "depth": 9.5,
-   "at_world": [
-    129.3,
-    291.0,
-    703.2
-   ],
-   "at_part_frame": [
-    54.8,
-    91.0,
-    -63.2
-   ],
-   "frame": "l.rollout"
-  },
-  {
-   "route": "L-ELB",
-   "part": "l_arm_upper_bone",
-   "owner": "rnd/parts/arm.py",
-   "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
-   "depth": 4.5,
-   "at_world": [
-    105.8,
-    252.5,
-    578.9
-   ],
-   "at_part_frame": [
-    -0.0,
-    -17.5,
-    -77.8
-   ],
-   "frame": "l.arm"
-  },
-  {
-   "route": "L-EEN",
-   "part": "l_arm_upper_bone",
-   "owner": "rnd/parts/arm.py",
-   "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
-   "depth": 3.4,
-   "at_world": [
-    109.3,
-    255.0,
-    579.7
-   ],
-   "at_part_frame": [
-    3.6,
-    -15.0,
-    -78.0
-   ],
-   "frame": "l.arm"
-  },
-  {
-   "route": "L-WRP",
-   "part": "l_arm_forearm",
-   "owner": "rnd/parts/arm.py",
-   "feature": "forearm ends: ribbon channel into / out of the CF tube",
-   "depth": 2.4,
-   "at_world": [
-    407.0,
-    365.4,
-    436.7
-   ],
-   "at_part_frame": [
-    0.0,
-    95.4,
-    -270.4
-   ],
-   "frame": "l.fore"
-  },
-  {
-   "route": "L-WRP",
-   "part": "l_arm_cover_wrist_f",
-   "owner": "rnd/parts/covers.py",
-   "feature": "wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge",
-   "depth": 0.3,
-   "at_world": [
-    398.6,
-    366.5,
-    437.4
-   ],
-   "at_part_frame": [
-    0.0,
-    96.5,
-    -262.0
-   ],
-   "frame": "l.fore"
-  },
-  {
-   "route": "L-WRP",
-   "part": "l_arm_cover_wrist_r",
-   "owner": "rnd/parts/covers.py",
-   "feature": "wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge",
-   "depth": 0.3,
-   "at_world": [
-    398.6,
-    366.5,
-    437.4
-   ],
-   "at_part_frame": [
-    0.0,
-    96.5,
-    -262.0
-   ],
-   "frame": "l.fore"
   },
   {
    "route": "L-WRR",
@@ -2242,150 +1722,6 @@
    "frame": "l.grip"
   },
   {
-   "route": "R-TRK-R",
-   "part": "r_roll_roll_link",
-   "owner": "rnd/parts/roll.py",
-   "feature": "roll link: internal ribbon channel 12 \u00d7 4 mm (ferrule bore \u2192 neck \u2192 along the spring bar)",
-   "depth": 2.6,
-   "at_world": [
-    64.6,
-    -220.0,
-    770.3
-   ],
-   "at_part_frame": [
-    20.7,
-    20.0,
-    2.7
-   ],
-   "frame": "r.pitch"
-  },
-  {
-   "route": "R-TRK-Y",
-   "part": "r_roll_roll_spring_hub",
-   "owner": "rnd/parts/roll.py",
-   "feature": "roll spring hub: ribbon slot through its disc (the spiral's inner end) into the clevis channel",
-   "depth": 2.3,
-   "at_world": [
-    106.1,
-    -270.6,
-    800.4
-   ],
-   "at_part_frame": [
-    63.2,
-    70.6,
-    -26.1
-   ],
-   "frame": "r.rollout"
-  },
-  {
-   "route": "R-TRK-Y",
-   "part": "r_roll_yaw_block",
-   "owner": "rnd/parts/roll.py",
-   "feature": "yaw block: ribbon channel 12 \u00d7 4 mm down the +X clevis arm to the yaw band",
-   "depth": 9.3,
-   "at_world": [
-    136.6,
-    -273.4,
-    780.4
-   ],
-   "at_part_frame": [
-    54.8,
-    73.4,
-    -61.6
-   ],
-   "frame": "r.rollout"
-  },
-  {
-   "route": "R-TRK-Y",
-   "part": "r_roll_yaw_shaft",
-   "owner": "rnd/parts/roll.py",
-   "feature": "yaw shaft: side window at the hub level into its \u00d816 bore (the ribbon's inner end, harness.md)",
-   "depth": 7.6,
-   "at_world": [
-    142.7,
-    -270.0,
-    737.5
-   ],
-   "at_part_frame": [
-    16.5,
-    70.0,
-    -82.0
-   ],
-   "frame": "r.yawout"
-  },
-  {
-   "route": "R-TRK-Y",
-   "part": "r_arm_upper_bone",
-   "owner": "rnd/parts/arm.py",
-   "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
-   "depth": 4.5,
-   "at_world": [
-    156.2,
-    -270.0,
-    715.0
-   ],
-   "at_part_frame": [
-    0.0,
-    0.0,
-    -3.1
-   ],
-   "frame": "r.arm"
-  },
-  {
-   "route": "R-TRK-A",
-   "part": "r_arm_upper_bone",
-   "owner": "rnd/parts/arm.py",
-   "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
-   "depth": 4.6,
-   "at_world": [
-    226.3,
-    -294.9,
-    689.5
-   ],
-   "at_part_frame": [
-    0.0,
-    24.9,
-    -77.7
-   ],
-   "frame": "r.arm"
-  },
-  {
-   "route": "R-TRK-A",
-   "part": "r_arm_cf_neck",
-   "owner": "rnd/parts/arm.py",
-   "feature": "neck tube: the elbow node and the ribbon ride inside it (\u00d838 bore); slot at its bottom end",
-   "depth": 1.0,
-   "at_world": [
-    224.0,
-    -289.6,
-    690.3
-   ],
-   "at_part_frame": [
-    0.0,
-    19.6,
-    -75.3
-   ],
-   "frame": "r.arm"
-  },
-  {
-   "route": "R-TRK-F",
-   "part": "r_arm_forearm",
-   "owner": "rnd/parts/arm.py",
-   "feature": "forearm ends: ribbon channel into / out of the CF tube",
-   "depth": 7.1,
-   "at_world": [
-    373.1,
-    -355.1,
-    662.1
-   ],
-   "at_part_frame": [
-    0.2,
-    85.1,
-    -34.5
-   ],
-   "frame": "r.fore"
-  },
-  {
    "route": "R-TRK-W",
    "part": "r_arm_hand_palm",
    "owner": "rnd/parts/hand.py",
@@ -2438,204 +1774,6 @@
     -82.8
    ],
    "frame": "r.grip"
-  },
-  {
-   "route": "R-ROL",
-   "part": "r_roll_roll_link",
-   "owner": "rnd/parts/roll.py",
-   "feature": "roll link: internal ribbon channel 12 \u00d7 4 mm (ferrule bore \u2192 neck \u2192 along the spring bar)",
-   "depth": 12.9,
-   "at_world": [
-    9.7,
-    -244.5,
-    754.6
-   ],
-   "at_part_frame": [
-    -12.9,
-    44.5,
-    48.8
-   ],
-   "frame": "r.pitch"
-  },
-  {
-   "route": "R-REN",
-   "part": "r_roll_roll_spring_ring",
-   "owner": "rnd/parts/roll.py",
-   "feature": "roll clock-spring ring: move the ribbon exit window to the \u2212y side at the bar (y 30, z 0)",
-   "depth": 1.5,
-   "at_world": [
-    80.3,
-    -231.3,
-    821.4
-   ],
-   "at_part_frame": [
-    74.0,
-    31.3,
-    5.3
-   ],
-   "frame": "r.pitch"
-  },
-  {
-   "route": "R-YAW",
-   "part": "r_roll_yaw_block",
-   "owner": "rnd/parts/roll.py",
-   "feature": "yaw block: ribbon channel 12 \u00d7 4 mm down the +X clevis arm to the yaw band",
-   "depth": 8.9,
-   "at_world": [
-    138.6,
-    -296.0,
-    778.9
-   ],
-   "at_part_frame": [
-    54.0,
-    96.0,
-    -64.0
-   ],
-   "frame": "r.rollout"
-  },
-  {
-   "route": "R-YAW",
-   "part": "r_roll_cover_yaw",
-   "owner": "rnd/parts/covers.py",
-   "feature": "yaw hood: 8 mm raised boss over the yaw cartridge's rear-cap hole (the pigtail's exit bend)",
-   "depth": 2.8,
-   "at_world": [
-    12.6,
-    -272.2,
-    682.1
-   ],
-   "at_part_frame": [
-    -80.0,
-    72.2,
-    21.4
-   ],
-   "frame": "r.rollout"
-  },
-  {
-   "route": "R-YEN",
-   "part": "r_roll_yaw_block",
-   "owner": "rnd/parts/roll.py",
-   "feature": "yaw block: ribbon channel 12 \u00d7 4 mm down the +X clevis arm to the yaw band",
-   "depth": 7.5,
-   "at_world": [
-    138.6,
-    -296.0,
-    778.9
-   ],
-   "at_part_frame": [
-    54.0,
-    96.0,
-    -64.0
-   ],
-   "frame": "r.rollout"
-  },
-  {
-   "route": "R-SND",
-   "part": "r_roll_yaw_block",
-   "owner": "rnd/parts/roll.py",
-   "feature": "yaw block: ribbon channel 12 \u00d7 4 mm down the +X clevis arm to the yaw band",
-   "depth": 9.5,
-   "at_world": [
-    138.1,
-    -291.0,
-    779.9
-   ],
-   "at_part_frame": [
-    54.8,
-    91.0,
-    -63.2
-   ],
-   "frame": "r.rollout"
-  },
-  {
-   "route": "R-ELB",
-   "part": "r_arm_upper_bone",
-   "owner": "rnd/parts/arm.py",
-   "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
-   "depth": 4.5,
-   "at_world": [
-    226.4,
-    -252.5,
-    689.4
-   ],
-   "at_part_frame": [
-    0.0,
-    -17.5,
-    -77.8
-   ],
-   "frame": "r.arm"
-  },
-  {
-   "route": "R-EEN",
-   "part": "r_arm_upper_bone",
-   "owner": "rnd/parts/arm.py",
-   "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
-   "depth": 3.4,
-   "at_world": [
-    227.8,
-    -255.0,
-    692.7
-   ],
-   "at_part_frame": [
-    3.6,
-    -15.0,
-    -78.0
-   ],
-   "frame": "r.arm"
-  },
-  {
-   "route": "R-WRP",
-   "part": "r_arm_forearm",
-   "owner": "rnd/parts/arm.py",
-   "feature": "forearm ends: ribbon channel into / out of the CF tube",
-   "depth": 2.4,
-   "at_world": [
-    586.9,
-    -365.4,
-    761.7
-   ],
-   "at_part_frame": [
-    -0.0,
-    95.4,
-    -270.4
-   ],
-   "frame": "r.fore"
-  },
-  {
-   "route": "R-WRP",
-   "part": "r_arm_cover_wrist_f",
-   "owner": "rnd/parts/covers.py",
-   "feature": "wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge",
-   "depth": 0.3,
-   "at_world": [
-    579.4,
-    -366.5,
-    758.1
-   ],
-   "at_part_frame": [
-    0.0,
-    96.5,
-    -262.0
-   ],
-   "frame": "r.fore"
-  },
-  {
-   "route": "R-WRP",
-   "part": "r_arm_cover_wrist_r",
-   "owner": "rnd/parts/covers.py",
-   "feature": "wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge",
-   "depth": 0.3,
-   "at_world": [
-    579.4,
-    -366.5,
-    758.1
-   ],
-   "at_part_frame": [
-    0.0,
-    96.5,
-    -262.0
-   ],
-   "frame": "r.fore"
   },
   {
    "route": "R-WRR",
@@ -2769,33 +1907,17 @@
    "joint": "lift",
    "route": "U-UMB",
    "part": "collar_top",
-   "clearance": -2.48,
-   "at": 0.5,
-   "kind": "feature: torso collars: duct hole +4 mm on \u00b1y for the fixed runs"
+   "clearance": 1.45,
+   "at": 0.35,
+   "kind": "feature: torso collars: duct hole +4 mm on \u2212y, +14 on +y (the umbilical fold and fixed leg)"
   },
   {
    "joint": "lift",
    "route": "U-UMB",
    "part": "spine_pod",
-   "clearance": -2.34,
-   "at": 0.4,
-   "kind": "feature: spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on \u00b1y"
-  },
-  {
-   "joint": "lift",
-   "route": "H-LIFT",
-   "part": "collar_top",
-   "clearance": -1.53,
-   "at": 1.05,
-   "kind": "feature: torso collars: duct hole +4 mm on \u00b1y for the fixed runs"
-  },
-  {
-   "joint": "lift",
-   "route": "H-LIFT",
-   "part": "spine_pod",
-   "clearance": -0.5,
+   "clearance": 1.45,
    "at": 0.35,
-   "kind": "feature: spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on \u00b1y"
+   "kind": "feature: spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on \u2212y, +14 on +y (fold well)"
   },
   {
    "joint": "l.pitch",
@@ -2811,7 +1933,7 @@
    "part": "deck0",
    "clearance": 1.19,
    "at": 40.0,
-   "kind": "under 2 mm"
+   "kind": "robot pose (the link itself meets that part)"
   },
   {
    "joint": "l.pitch",
@@ -2827,7 +1949,7 @@
    "part": "rim",
    "clearance": -3.45,
    "at": 40.0,
-   "kind": "hard"
+   "kind": "robot pose (the link itself meets that part)"
   },
   {
    "joint": "l.roll",
@@ -2841,7 +1963,7 @@
    "joint": "l.yaw",
    "route": "B-CLF3",
    "part": "l_arm_hand_grip_base",
-   "clearance": -1.6,
+   "clearance": 0.73,
    "at": -150.0,
    "kind": "robot pose (the link itself meets that part)"
   },
@@ -2849,7 +1971,7 @@
    "joint": "l.yaw",
    "route": "B-ESB",
    "part": "l_arm_hand_grip_base",
-   "clearance": -2.31,
+   "clearance": -2.26,
    "at": -150.0,
    "kind": "robot pose (the link itself meets that part)"
   },
@@ -2960,20 +2082,20 @@
  ],
  "loops": {
   "U-UMB": {
-   "L_min": 1284.2328389608515,
-   "L_max": 1284.2328389608515,
+   "L_min": 1328.6291934332203,
+   "L_max": 1328.6291934332205,
    "bend_ratio_min": 1.0210526315789472,
    "at": null
   },
   "H-LIFT": {
-   "L_min": 1248.422863997455,
-   "L_max": 1248.4228639974551,
-   "bend_ratio_min": 1.2999999999999998,
+   "L_min": 1298.3028348879207,
+   "L_max": 1303.5273144056846,
+   "bend_ratio_min": 1.3166666666666667,
    "at": null
   },
   "H-NECK": {
-   "L_min": 358.83480930872895,
-   "L_max": 422.2647844837506,
+   "L_min": 352.8005634157201,
+   "L_max": 416.23053859074173,
    "bend_ratio_min": 1.0333333333333334,
    "at": "pan -90.00"
   }

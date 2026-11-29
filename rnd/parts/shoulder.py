@@ -111,6 +111,43 @@ HUB_SCREW_R = HUB_TIE["r"]
 WEB_X = -BELT_C / 2 - 10 - 190.0 / 2 + 4                           # back-web centre (x)
 
 
+def wire_channel(pts, w, h=None, wdir=None, ext=None, tdir=None):
+    """W26a harness features (docs/rnd/harness.md "Mounting features"): the solid to cut for a lead's path through a printed
+    part, along the points `pts` (part frame, mm; taken from the harness route's filleted centreline, rnd/parts/harness_cad.py,
+    so the channel follows the bends the lead really makes). A w × w square channel for a round lead when `h` is None (it
+    contains the Ø w the lead needs), else a w × h slot whose w side
+    lies along `wdir` (a flat ribbon's width), or whose h side lies along `tdir` (the ribbon's thickness direction). Each
+    segment runs on `ext` (default half the section) past its ends so consecutive pieces overlap at the bends. Check the
+    result's volume (≈ section × length) after changing a path: OCC can drop pieces of a bad fuse silently."""
+    import numpy as np
+    from build123d import Location, Plane
+    out = None
+    P = [np.asarray(p, float) for p in pts]
+    e = (w / 2 if h is None else min(w, h) / 2) if ext is None else ext
+    sq = h is None                                  # a round lead: a w × w square channel (swept circles and fused cylinders left
+    if sq:                                          # degenerate faces that would not tessellate)
+        h = w
+    for k, (a, b) in enumerate(zip(P[:-1], P[1:])):
+        L = float(np.linalg.norm(b - a))
+        if L < 1e-6:
+            continue
+        u = (b - a) / L
+        c = (a + b) / 2
+        if sq:
+            ref = np.array([0, 0, 1.0]) if abs(u[2]) < 0.9 else np.array([1.0, 0, 0])
+            v = np.cross(u, ref)
+        elif tdir is not None:
+            t = np.asarray(tdir, float) - u * float(np.dot(tdir, u))
+            v = np.cross(t / np.linalg.norm(t), u)
+        else:
+            v = np.asarray(wdir, float) - u * float(np.dot(wdir, u))
+        v /= np.linalg.norm(v)
+        pl = Plane(origin=tuple(c), x_dir=tuple(u), z_dir=tuple(np.cross(u, v)))
+        s = Location(pl) * Box(L + 2 * e, w, h)
+        out = s if out is None else out + s
+    return out
+
+
 def _rot_y(p):            # build along Z, then lay along +Y
     return Rot(-90, 0, 0) * p
 
@@ -181,7 +218,28 @@ def pitch_hub() -> Part:
     for a in _tie_angles():
         x, z = HUB_TIE["r"] * math.cos(a), HUB_TIE["r"] * math.sin(a)
         s -= Pos(x, Y_TUBE_END, z) * _rot_y(Cylinder(HUB_TIE["sleeve_hole"] / 2, y_face - Y_TUBE_END, align=MIN))   # Neon 3: crush sleeve
-    return s
+    return s - plug_keys(y_face, -1)                                                     # W26a: keyed pocket for the plug's torso half
+
+
+# W26a (docs/rnd/harness.md: "pitch hub: pocket for the torso half of the detach plug in the Ø24 bore + the ribbon from the
+# side window"; "arm-side ferrule: pocket for the arm half (Ø24 bore, 16 mm deep)"). Each plug half (XT60 + 10-pin pogo in a
+# printed Ø23.6 carrier, potted) sits in the Ø24 bore behind its detach face, 16 mm deep; two keyways at ±Z (4 × 1.5, r 12 …
+# 13.5) clock the two halves to the ferrules' dowels (pogo pins line up when the V-band closes) and take the carrier's
+# two snap fingers, which latch on the keyway's end step (clip, no fastener). The keyways sit at 90° from the hub-tie
+# crush sleeves (45° + k·90°, r 15.5 ± 3.55): ≥ 1.2 mm of print between. The pitch clock-spring ring gets the 11 × 4 window
+# at its top for the arm ribbon's torso run (it came down onto the ring's crown).
+PLUG = dict(depth=16.0, key=(4.0, 1.5), r=12.0, ring_win=(11.0, 4.0))
+
+
+def plug_keys(y_face, sign):
+    """The two keyways of a plug pocket: from the detach face y_face, `depth` along sign·y (−1: into the pitch hub, inboard)."""
+    k = PLUG
+    w, d = k["key"]
+    out = None
+    for sz in (1, -1):
+        b = Pos(0, y_face + sign * k["depth"] / 2, sz * (k["r"] + d / 2 - 0.25)) * Box(w, k["depth"], d + 0.5)
+        out = b if out is None else out + b
+    return out
 
 
 def hub_clamp_ring() -> Part:
@@ -263,7 +321,61 @@ def bracket_body() -> Part:
     p += Pos(WEB_X, (W_IN + y1) / 2, 10) * Box(8, y1 - W_IN, _ZS)
     for z in WEB_INSERTS_Z:
         p -= Pos(WEB_X, y1, z) * Rot(90, 0, 0) * Cylinder(2.8, 8, align=MIN)           # M4 heat-set inserts in the web end
-    return p
+    return p + shoulder_tie() - Pos(CAGE["x0"] + 1, Y_BAL, CAGE["z"]) * Rot(0, -90, 0) * Cylinder(CAGE["r_in"], CAGE["L"] + 2, align=MIN)   # W26a: the tie (the cage bore stays open)
+
+
+# W26a (rnd/fastener_audit.py; rnd/fea.py carriage_case: "the shoulder-module ↔ carriage interface is not drawn"). Nothing held
+# the pitch module: the bracket touched only the torso's 2 mm half-shell. The shoulder tie, printed with the bracket body
+# (PETG-CF), fills the space behind the pitch can (x ≤ −126, 4.4 mm behind the can, which drops out downward for a swap)
+# from the inner wall's rear (under the balancer cage) to the carriage's side face (|y| 43), as the FEA's fixed region
+# (x < −132) assumed. On the carriage it laps over the top end with a 6 mm flange (2 × M5 × 16 down into heat-set inserts in
+# the carriage's 12 mm wall) and hooks a 2.5 mm lip under its foot, so the arm's wrench goes in as bearing on the side face,
+# the lip and the flange, with the M5 in shear (moment ≈ 19 N·m ×1.5 over the 165 mm lip–flange lever: ≈ 115 N, ≈ 60 N per
+# M5; vertical ≈ 75 N on the lip; ESTIMATE, the C-series insert coupons). A window (y 44 … 57 world, 46 tall) lets the lift
+# umbilical / head lead / pawl lead pass it to the hub tray; the carriage's 625 bosses are notched round. Two bosses on its
+# top take the torso half-shell's 2 × M4 (the shell had no fixing). Module frame: world = (shoulder x + x, ±(180 + y), lift + z).
+SHOULDER_TIE = dict(x=(-150.0, -126.0), y_car=-137.0, z=(-70.0, 90.0), flange=(6.0, -149.0), lip=(2.5, -149.0), window=(-136.0, -123.0, -44.0, 2.0),
+                    pocket=(-146.0, -130.0, -133.0, -58.5, -62.0, 82.0), m5=((-138.0, -143.0), (-130.0, -143.0)), boss=((-127.0, -105.0), (-127.0, -80.0)), boss_h=13.0, boss_r=4.5,
+                    bosses_car=((-135.5, -104.5, -150.0, -135.5, -64.5, -39.5), (-135.5, -104.5, -150.0, -135.5, 59.5, 84.5)),
+                    plate_win=((-118.0, -68.0, -52.0, -6.0), (-118.0, -68.0, 10.0, 56.0)))   # W26a R4 mass trim: 2 windows per side plate (y0, y1, z0, z1)
+
+
+def shoulder_tie() -> Part:
+    k = SHOULDER_TIE
+    (x0, x1), (z0, z1) = k["x"], k["z"]
+    y0, y1 = k["y_car"], W_IN - WALL_T / 2 + 0.01
+    t = Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
+    ft, fy = k["flange"]
+    t += Pos((x0 + x1) / 2, (fy + y0 + 0.01) / 2, z1 + ft / 2) * Box(x1 - x0, y0 + 0.01 - fy, ft)          # flange over the carriage's top end
+    t += Pos((x0 + x1) / 2, (y0 + 0.01) / 2 + (fy + y0) / 2 - y0 / 2, z1 - 0.01 + ft / 2) * Box(x1 - x0, 0.01, ft)   # (fuse sliver)
+    t += Pos((x0 + x1) / 2, (fy + y0 + 0.01) / 2, z0 - k["lip"][0] / 2) * Box(x1 - x0, y0 + 0.01 - fy, k["lip"][0])  # lip under its foot
+    t += Pos((x0 + x1) / 2, y0 + 3.0, z0 - k["lip"][0] / 2) * Box(x1 - x0, 6.0, k["lip"][0])
+    t += Pos((x0 + x1) / 2, y0 + 3.0, z1 + ft / 2) * Box(x1 - x0, 6.0, ft)
+    px0, px1, py0, py1, pz0, pz1 = k["pocket"]                                            # lightening: two 4 mm side plates + ends
+    t -= Pos((px0 + px1) / 2, (py0 + py1) / 2, (pz0 + pz1) / 2) * Box(px1 - px0, py1 - py0, pz1 - pz0)
+    for wy0, wy1, wz0, wz1 in k["plate_win"]:                                           # side-plate windows (ribs ≥ 5 mm; 16 mm between)
+        t -= Pos((x0 + x1) / 2, (wy0 + wy1) / 2, (wz0 + wz1) / 2) * Box(x1 - x0 + 2, wy1 - wy0, wz1 - wz0)
+    wy0, wy1, wz0, wz1 = k["window"]
+    t -= Pos((x0 + x1) / 2, (wy0 + wy1) / 2, (wz0 + wz1) / 2) * Box(x1 - x0 + 2, wy1 - wy0, wz1 - wz0)
+    for bx0, bx1, by0, by1, bz0, bz1 in k["bosses_car"]:                                   # round the carriage's 625 bosses
+        t -= Pos((bx0 + bx1) / 2, (by0 + by1) / 2, (bz0 + bz1) / 2) * Box(bx1 - bx0, by1 - by0, bz1 - bz0)
+    for mx, my in k["m5"]:
+        t -= Pos(mx, my, z1 - 1) * Cylinder(2.65, ft + 2, align=MIN)
+    t &= _torso_inside(1.0)
+    for bx, by in k["boss"]:                                                             # half-shell M4 bosses up to the torso top (flat there)
+        t += Pos(bx, by, z1 - 0.01) * (Cylinder(k["boss_r"], k["boss_h"], align=MIN) - Cylinder(2.8, k["boss_h"] + 1, align=MIN))
+        t -= Pos(bx, by, z1 + k["boss_h"] - 8.0) * Cylinder(2.8, 8.1, align=MIN)                           # M4 heat-set insert
+    return t
+
+
+def _torso_inside(clear):
+    """The torso shell's inside less `clear` (module frame of the left module; the shell is symmetric in y): the tie stays
+    1 mm inside its rounded back-top and back-bottom edges (the guide checker, step 7.3: the half-shells slide over it)."""
+    from .soft import soft_box
+    from . import upper
+    t, (z0, z1) = 2.0 + clear, upper.TORSO_Z
+    inner = soft_box(230 - 2 * t, 390 - 2 * t, z1 - z0 - 2 * t, 70 - t, 30 - t)
+    return Pos(15.0 - _D.arm.shoulder_x * 1000, -_D.arm.shoulder_y * 1000 + (Y_FER + 18), (z0 + z1) / 2) * inner
 
 
 def bracket_wall_out() -> Part:
@@ -345,6 +457,8 @@ def spring_ring() -> Part:
     ps, ya = PORT_SHROUD, y1 + 1.0
     p += Pos(0, ya, 0) * _rot_y(Cylinder(ps["r_out"], ps["y1"] - ya, align=MIN) - Cylinder(ps["r_in"], ps["y1"] - ya, align=MIN))
     p += Pos(0, ps["y1"] - ps["t"], 0) * _rot_y(Cylinder(ps["r_out"], ps["t"], align=MIN) - Cylinder(ps["face_r_in"], ps["t"], align=MIN))
+    w = PLUG["ring_win"]                                                                # W26a: ribbon window at the top (the torso run comes down into it)
+    p -= Pos(0, (y0 + y1) / 2, r_out + 0.75) * Box(w[1], w[0], 4.0)
     return p
 
 
@@ -440,3 +554,50 @@ def masses(density=1.27):
          "V-band clamp, stainless 3\" (ESTIMATE)": 0.11,
          "screws: 3 × M4 ear bolts + nuts, 3 × M4 wall, inserts (ESTIMATE)": 0.010}
     return m
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# W26a fastener audit (rnd/fastener_audit.py, RND_PLAN §4 10(c)): what holds each part of this module. (part a, part b, kind,
+# how) with fnmatch patterns on the robot part names without the l_/r_ prefix; a screw joint's "how" starts with its count
+# per arm. "(not drawn)" = specified here, not yet in the CAD. The D26 cartridge rows are the same for every bolted stage.
+def cartridge_joints(p, site, wall_a, wall_b):
+    return [(f"{p}can", wall_a, "screw", f"4 × M4 × 12 + washers + nuts: D24 v2 flange ears (site {site})"),
+            (f"{p}can_cap", f"{p}can", "screw", "2 × M3 × 10 into the sleeve lugs' heat-set inserts"),
+            (f"{p}motor", f"{p}can_cap", "screw", "3 × M3 × 8 DIN 7984: rear cap → motor"),
+            (f"{p}motor", f"{p}can", "captured", "motor in the can, clamped by its rear cap"),
+            (f"{p}kx_hub_v2", f"{p}motor", "screw", "8 × M3 × 6 DIN 7984 + Loctite 243: drive stub → motor output (belt_stage.STUB)"),
+            (f"{p}kx_hub_v2", f"{p}shaft_12", "fused", "the D26 drive stub (one C45 part, drawn as hub + shaft)"),
+            (f"{p}shaft_12", f"{p}brg_B_6001", "press", "6001 inner race pressed on the stub"),
+            (f"{p}brg_B_6001", f"{p}brg_B_bushing", "bond", "6001 bonded in its bushing (Loctite 638)"),
+            (f"{p}brg_B_bushing", wall_b, "bond", "bushing bonded in wall B's Ø38.2 seat (D26)"),
+            (f"{p}shaft_12", f"{p}al_pulley", "screw", "2 × M4 set screws on the stub's flat (20T, D26 stage)"),
+            (f"{p}tension_ring", f"{p}can", "captured", "ring between the can nose and wall A (clamped by the ears)"),
+            (f"{p}tension_ring", wall_a, "captured", "clamped by the flange ears")]
+
+
+JOINTS = [
+    ("sh_bracket_wall", "sh_bracket", "screw", "3 × M4 × 12 into heat-set inserts in the web's end (WEB_INSERTS_Z)"),
+    ("sh_bracket_slot_strap", "sh_bracket", "screw", "4 × M4 × 10 + washers: 2 into the wall's inserts, 2 into the key's (SLOT_KEY)"),
+    ("sh_bracket_slot_key", "sh_bracket_slot_strap", "screw", "the strap's 2 inner M4 (counted with the strap)"),
+    ("sh_bracket_slot_key", "sh_bracket", "captured", "keyed in the inner wall's exit slot (0.2 mm), held by the strap"),
+    ("sh_bracket_slot_key", "sh_can", "clear", "the key closes the slot under the can's stage hole; no load (swap: key and strap off)"),
+    *cartridge_joints("sh_", "pitch4", "sh_bracket", "sh_bracket_wall"),
+    ("sh_shaft", "sh_pitch_hub", "screw", "4 × M4 tie studs + nuts on the C45 ring (HUB_TIE: crank → tube → hub in compression; double-D drive)"),
+    ("sh_shaft", "sh_pitch_hub_crank", "captured", "the crank is the hub ties' threaded end (studs Loctited in it; counted above)"),
+    ("sh_shaft", "sh_bracket", "bearing", "61808 A in the inner wall (bearing not drawn); axially by the crank and the hub"),
+    ("sh_pitch_hub", "sh_bracket_wall", "bearing", "61808 B in the outer wall (not drawn)"),
+    ("sh_shaft", "sh_bracket_wall", "bearing", "through the outer wall's 61808 B (not drawn)"),
+    ("sh_idler_axle", "sh_bracket_wall", "screw", "1 × M5 idler axle bolt, head on the outer wall, captive nut (D26)"),
+    ("sh_idler_axle", "sh_bracket", "captured", "axle tip in the inner wall's blind slot"),
+    ("sh_idler_roller", "sh_idler_axle", "bearing", "roller on its bearing"),
+    ("sh_pulleyA", "sh_bracket", "captured", "608 on a Ø8 axle in the balancer fork's slot, axle between the cheeks (M8)"),
+    ("sh_enc_pcb", "sh_bracket", "screw", "2 × M2 into the pitch post's pilots (encoder.py)"),
+    ("sh_bracket_wall_spring_ring", "sh_bracket_wall", "clip", "W26a (D33): 3 bayonet lugs into the outer wall's spigot, twist-lock + a detent "
+     "(was 'screwed to the outer wall', 3 × M3 ESTIMATE, not drawn); lugs not drawn"),
+    ("sh_pitch_hub", "roll_ferrule_m", "clip", "V-band quick-release clamp (roll_vband_clamp) + 3 dowels at the detach plane"),
+    ("sh_bracket", "carriage", "screw", "2 × M5 × 16 down through the shoulder tie's top flange into heat-set inserts in the carriage's top end; "
+     "the tie's lip hooks under the carriage's foot (W26a, SHOULDER_TIE: the arm's wrench into the carriage)"),
+    ("torso_shell", "sh_bracket", "screw", "4 × M4 × 12, 2 per half-shell, down through the torso top into the shoulder ties' bosses (W26a; counted once: torso)"),
+    ("sh_bracket_wall_spring_ring", "torso_shell", "clear", "the R17 port shroud runs inside the shoulder port; the shell's front corner touches "
+     "its ring (0.5 mm³, pre-existing, W22a note); no load"),
+]

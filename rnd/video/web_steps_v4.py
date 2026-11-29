@@ -1,4 +1,4 @@
-"""Builds rnd/video/web_steps.json for guide v4 from the v3 file, so re-runs are idempotent:
+"""Builds rnd/video/web_steps.json (guide v5 since 2026-11-29; the file name is kept) from the v3 file, so re-runs are idempotent:
 
     git show 54932aa:rnd/video/web_steps.json > /tmp/steps_v3.json
     python rnd/video/web_steps_v4.py rnd/video/web_steps.json /tmp/steps_v3.json
@@ -13,6 +13,11 @@ v4 = v3 plus
   written here: web_assembly.py inserts them at build time from docs/rnd/harness_guide.json, anchored by "hx" (each v4
   step / sub-step names the v3 step title / sub-step index it stands for, which is how harness_guide.json counts), so a
   regenerated harness file lands in the guide without editing this script.
+
+v5 = v4 plus W25d / W30a in the base steps (no standoffs, liner or skirt screws; the chassis plate before the deck; the
+coupling's M5 × 50 into the plate), and the "v5" section: W25b's rack1 gripper with its own fasteners, W26a's shoulder ties,
+electronics deck, elbow and wrist clock springs, head bracket M5, D33 counts; the clock-spring spirals and the harness checked
+as parts (web_assembly_check.py).
 
 Fastener counts in captions are templates ({fx:key}, {each:key}, {eachn:key}, {n:key}, ...) that web_assembly.py fills from
 fasteners.json, so a re-export picks up a changed base fastener count."""
@@ -129,40 +134,38 @@ s1 = {
  "title": "Belly, wheel pods and electronics", "hx": "Wheel pods, belly and battery",
  "body": ["The 3 mm belly pan is the build plate: four quarters split on the wheel axes, with an opening in the middle for the battery tray.",
           "The four wheel pods stand on the belly in a plus shape, one pointing forward, and are screwed to it from below. Each pod holds a 40 mm shaft in two bearings, so wheel loads never reach the motor's bearing.",
-          "Set every heat-set insert in its printed part on the bench first: the pods carry theirs for the deck, belly and liner screws.",
+          "Set every heat-set insert in its printed part on the bench first: the pods carry theirs for the deck and belly screws.",
           "Each module is pre-wired as it is built, from the CAD harness: power leads red, signal grey, USB blue, flat ribbons amber, "
           "base trunks violet, with a white label sleeve behind each connector. A parked connector waits just short of its grey socket and slides in when it is plugged."],
  "fasteners": ["Pods to the belly: {fx:base_pod_belly} countersunk ({each:base_pod_belly} per pod)",
-               "Electronics: {fx:base_electronics_standoff} countersunk into {n:base_electronics_standoff} × M3 × 8 standoffs, then {fx:base_electronics}",
+               "Electronics tray: {fx:base_electronics} from the tray top into inserts in {n:base_electronics} printed belly posts",
                "Power board: {fx:base_power_board} countersunk into its aluminium clamp plate",
-               "Heat-set inserts set first: {n:base_pod_deck_ins+base_pod_belly_ins+base_liner_ins} in the pods, {n:base_battery_ins} in the belly"],
+               "Heat-set inserts set first: {n:base_pod_deck_ins+base_pod_belly_ins} in the pods, {n:base_battery_ins+base_electronics_ins} in the belly"],
  "src": BASE_SRC,
- "parts": ["belly_[0-3]", "fx_base_battery_ins_*", "w[0-9]*_pod", "fx_base_pod_deck_ins_*", "fx_base_pod_belly_*", "fx_base_liner_ins_*",
+ "parts": ["belly_[0-3]", "fx_base_battery_ins_*", "w[0-9]*_pod", "fx_base_pod_deck_ins_*", "fx_base_pod_belly_*",
            "w[0-9]*_shaft", "fx_base_wheel_ins_*", "base_electronics", "fx_base_electronics_*", "power_board", "fx_base_power_board_*"],
  "view": {"az": 35, "el": 32},
  "subs": [
-  {"hx": 1, "caption": "Lay the four belly pan quarters on the bench as the build plate, their inserts for the battery tray already set.",
-   "moves": [mv(["belly_[0-3]", "fx_base_battery_ins_*"], [0, 0, 1], 140, (0, 0.8), per="^(belly_\\d|fx)", stagger=0.04)], "dur": 2.4},
+  {"hx": 1, "caption": "Lay the four belly pan quarters on the bench as the build plate, their inserts for the battery tray and the electronics tray's posts already set.",
+   "moves": [mv(["belly_[0-3]", "fx_base_battery_ins_*", "fx_base_electronics_ins_*"], [0, 0, 1], 140, (0, 0.8), per="^(belly_\\d|fx)", stagger=0.04)], "dur": 2.4},
   {"hx": 0, "caption": "Stand the four wheel pods on the belly in a plus shape, one pointing forward, and screw each to the belly from "
                        "below with {eachn:base_pod_belly} countersunk screws into the inserts in its plate feet.",
-   "fasteners": ["Pods to the belly: {fx:base_pod_belly} countersunk", "Inserts already set in each pod: {eachn:base_pod_deck_ins} × M5 (deck), {eachn:base_pod_belly_ins} × M3 (belly), {eachn:base_liner_ins} × M3 (liner)"],
-   "moves": [mv(["w*_pod", "fx_base_pod_deck_ins_*", "fx_base_pod_belly_ins_*", "fx_base_liner_ins_*"], [0, 0, 1], 200, (0, 0.6),
+   "fasteners": ["Pods to the belly: {fx:base_pod_belly} countersunk", "Inserts already set in each pod: {eachn:base_pod_deck_ins} × M5 (deck), {eachn:base_pod_belly_ins} × M3 (belly)"],
+   "moves": [mv(["w*_pod", "fx_base_pod_deck_ins_*", "fx_base_pod_belly_ins_*"], [0, 0, 1], 200, (0, 0.6),
                 per="^(?:.*_)?(w\\d+)_", stagger=0.05),
              fx(["fx_base_pod_belly_w*"], (0.6, 0.86), 0.006)], "dur": 3.0},
   {"caption": "Slide each 40 mm wheel shaft into its pod's two bearings from outboard. Its flange carries the {eachn:base_wheel_ins} M5 inserts for the wheel.",
    "moves": [mv(["w*_shaft", "fx_base_wheel_ins_*"], "radial", 160, (0, 0.82), per="^(?:.*_)?(w\\d+)_", stagger=0.06, exact=True)], "dur": 2.4},
-  {"hx": 2, "caption": "Screw {n:base_electronics_standoff} standoffs to the belly from below, then set the base electronics in their diagonal bay on "
-                       "them with the {n:base_electronics} tray screws, and the power board on the belly, screwed from below into its aluminium clamp plate.",
-   "fasteners": ["Electronics: {fx:base_electronics_standoff} countersunk from below into the standoffs, {fx:base_electronics} through the tray floor",
+  {"hx": 2, "caption": "Set the base electronics tray in its diagonal bay on its {n:base_electronics} printed belly posts and screw it down from the tray top "
+                       "with {n:base_electronics} M3 × 8 screws, then the power board on the belly, screwed from below into its aluminium clamp plate.",
+   "fasteners": ["Electronics tray: {fx:base_electronics} from the tray top into the posts' inserts (no standoffs)",
                  "Power board: {fx:base_power_board} countersunk from below"],
-   "moves": [fx(["fx_base_electronics_standoff_*"], (0, 0.25), 0.03),
-             mv(["base_electronics", "fx_base_electronics_[0-9]*"], [0, 0, 1], 200, (0.2, 0.6), exact=True),   # screws set in the tray floor
-
+   "moves": [mv(["base_electronics"], [0, 0, 1], 200, (0, 0.45), exact=True), fx(["fx_base_electronics_[0-9]*"], (0.45, 0.7), 0.03),
              mv(["power_board"], [0, 0, 1], 200, (0.4, 0.75)), fx(["fx_base_power_board_*"], (0.75, 0.95), 0.03)], "dur": 3.2},
  ]}
 
 CART = lambda a: [f"w{a}_can", f"w{a}_motor", f"w{a}_hub", f"w{a}_torque_hanger", f"fx_base_motor_can_w{a}_*", f"fx_base_hub_motor_w{a}_*",
-                  f"fx_base_tie_ins_w{a}_*", f"fx_base_hanger_ins_w{a}_*", f"h_B-W{a:03d}*"]
+                  f"fx_base_tie_ins_w{a}_*", f"fx_base_hanger_ins_w{a}_*"]   # v5: the wheel leads are laid after the cartridges are in
 s2 = {
  "title": "Wheel motors, battery and casters", "hx": "Wheel motors and casters",
  "body": ["Each wheel cartridge is built on the bench: the motor goes into its printed can, and the wheel hub is bolted to the motor's output.",
@@ -222,50 +225,55 @@ s2 = {
 # the solenoid screws are named by their caster (fx_base_solenoid_caster45_NNN), so "fx_base_*caster45_*" carries them too
 
 s3 = {
- "title": "Wheels, skirt and deck", "hx": "Wheels, skirt and deck",
- "body": ["A liner lines each wheel well; it hangs on two screws from the pod's outer plate, so it goes on before the wheel.",
-          "The skirt quarters are screwed to the belly from below. The ribbed deck is printed in four quarters and joined on the bench, upside down, then lowered on as one piece.",
-          "Everything below the deck hangs on screws driven from the deck top into inserts set from below, so each screw pulls its insert into its own shoulder."],
- "fasteners": ["Liners: {fx:base_liner} button head", "Wheels: {fx:base_wheel} ({each:base_wheel} per wheel)", "Skirt bottom tabs: {fx:base_skirt_bot} countersunk",
+ "title": "Wheels, skirt, chassis plate and deck", "hx": "Wheels, skirt and deck",
+ "body": ["A liner lines each wheel well. It needs no screws: the pod bosses, the skirt, the belly and the deck hold it.",
+          "The skirt quarters' bottom pegs drop into holes in the belly. A 3 mm aluminium chassis plate lies on the pods and hangers under the deck "
+          "and carries the mast's load to the pods; the pod, hanger and coupling bolts clamp it.",
+          "The ribbed deck is printed in four quarters, joined on the bench upside down, and lowered over the plate as one piece. Everything below "
+          "the deck hangs on screws driven from the deck top into inserts set from below. The rim's screws also hold the skirt's top tabs."],
+ "fasteners": ["Liners: no screws", "Wheels: {fx:base_wheel} ({each:base_wheel} per wheel)", "Skirt bottom pegs: no screws",
+               "Chassis plate: no screws of its own (clamped by the pod, hanger and coupling bolts)",
                "Deck seams: {fx:base_seam} + {n:base_seam_nut} nuts", "Pods to the deck: {fx:base_pod_deck} + washers",
                "Torque hangers: {n:base_hanger/w0+base_hanger/w90+base_hanger/w270} × M5 × 20 + washers", "Caster guides: {fx:base_caster_deck} + washers",
-               "Ballast cradles: {fx:base_cradle}", "Skirt top tabs: {fx:base_skirt_top} countersunk", "Rim: {fx:base_rim} countersunk"],
- "src": BASE_SRC + ["docs/rnd/assembly.md (print fit)"],
+               "Ballast cradles: {fx:base_cradle}", "Rim (also holds the skirt top tabs): {fx:base_rim} countersunk"],
+ "src": BASE_SRC + ["docs/rnd/assembly.md (print fit)", "docs/rnd/fea_deck.md (W30a chassis plate)", "docs/RND_LOG.md, W25d and W30a"],
  "view": {"az": 35, "el": 30},
- "parts": ["liner_*", "fx_base_liner_w*", "w[0-9]*_wheel", "fx_base_wheel_w*", "skirt*", "fx_base_skirt_*", "fx_base_clip_ins_*", "deck*",
-           "fx_base_seam_*", "fx_base_coupling_ins_*", "fx_base_rim_*", "fx_base_lidar_ins_*", "fx_base_pod_deck_w*", "fx_base_hanger_w0_*",
+ "parts": ["liner_*", "w[0-9]*_wheel", "fx_base_wheel_w*", "skirt*", "fx_base_clip_ins_*", "fx_base_rim_ins_*", "deck_plate*", "deck*",
+           "fx_base_seam_*", "fx_base_rim_*", "fx_base_lidar_ins_*", "fx_base_pod_deck_w*", "fx_base_hanger_w0_*",
            "fx_base_hanger_w90_*", "fx_base_hanger_w270_*", "fx_base_caster_deck_caster*", "fx_base_cradle_cradle_*", "rim"],
  "subs": [
-  {"hx": 0, "caption": "Fit a liner into each wheel well from outside, over the wheel shaft, and screw it to the pod's outer plate with {eachn:base_liner} M3 button-head screws.",
-   "fasteners": ["Liners: {fx:base_liner} button head (ISO 7380)"],
-   "moves": [mv(["liner_*"], "radial", 200, (0, 0.62), per="^(liner_w\\d+)", stagger=0.04), fx(["fx_base_liner_w*"], (0.64, 0.92), 0.01)], "dur": 2.8},
+  {"hx": 0, "caption": "Slide a liner into each wheel well from outside, over the wheel shaft. It needs no screws: the pod bosses, skirt, belly and deck capture it.",
+   "moves": [mv(["liner_*"], "radial", 200, (0, 0.9), per="^(liner_w\\d+)", stagger=0.04)], "dur": 2.4},
   {"hx": 1, "caption": "Fit each 6-inch omni wheel on its shaft flange, inside its liner, with {eachn:base_wheel} M5 × 55 screws; turn the wheel to reach each bolt.",
    "fasteners": ["Wheels: {fx:base_wheel} into the flange inserts"],
    "moves": [mv(["w*_wheel"], "radial", 200, (0, 0.6), per="^(w\\d+)_", stagger=0.05), fx(["fx_base_wheel_w*"], (0.62, 0.95), 0.004)], "dur": 3.0},
-  {"hx": 2, "caption": "Fit the four skirt quarters round the sides and screw their bottom tabs to the belly from below, {eachn:base_skirt_bot} countersunk M3 each.",
-   "fasteners": ["Skirt bottom tabs: {fx:base_skirt_bot} countersunk", "Inserts already set in each quarter: top and bottom tabs, light-ring clips"],
-   "moves": [mv(["skirt*", "fx_base_skirt_top_ins_*", "fx_base_skirt_bot_ins_*", "fx_base_clip_ins_*"], [0, 0, 1], 260, (0, 0.62), per="^(?:.*_)?(skirt\\d)", stagger=0.04),
-             fx(["fx_base_skirt_bot_skirt*"], (0.65, 0.95), 0.02)], "dur": 2.8},
-  {"hx": 3, "caption": "Lay the four ribbed deck quarters upside down on the bench and join them along the two front seams with {fx:base_seam} "
-                       "screws and nuts in the lugs' hex pockets. The deck's inserts for the coupling, rim and lidar are set first.",
-   "fasteners": ["Deck seams: {fx:base_seam} + {n:base_seam_nut} M4 nuts", "Inserts already set in the deck: {n:base_coupling_ins} × M5 (coupling), {n:base_rim_ins} × M3 (rim), {n:base_lidar_ins} × M3 (lidar)"],
-   "moves": [appear(["fx_base_coupling_ins_*", "fx_base_rim_ins_*", "fx_base_lidar_ins_*"]),
-             appear(["deck*"]),
+  {"hx": 2, "caption": "Fit the four skirt quarters round the sides: their bottom pegs drop into the belly's holes, no screws. Their top tabs carry the rim's inserts.",
+   "fasteners": ["Skirt: no screws (bottom pegs into the belly; the top tabs are held by the rim screws)", "Inserts already set in each quarter: {eachn:base_rim_ins} × M3 (rim, top tabs), {eachn:base_clip_ins} × M3 (light-ring clips)"],
+   "moves": [mv(["skirt*", "fx_base_rim_ins_*", "fx_base_clip_ins_*"], [0, 0, 1], 260, (0, 0.9), per="^(?:.*_)?(skirt\\d)", stagger=0.04)], "dur": 2.6},
+  # hx 3 (v3: the deck): the base hook-up and its plugs come before the plate, which closes the bay from above
+  {"hx": 3, "caption": "Lay the aluminium chassis plate on the pods and the torque hangers' flanges, its holes over theirs. It has no screws of its own: "
+              "the pod, hanger and coupling bolts clamp it, and the coupling's screws thread into it.",
+   "fasteners": ["Chassis plate: 3 mm 6061, clamped by the pod, hanger and coupling bolts (the coupling's M5 thread into it)"],
+   "moves": [mv(["deck_plate*"], [0, 0, 1], 220, (0, 0.9))], "dur": 2.4, "view": {"az": 35, "el": 50}},
+  {"caption": "Lay the four ribbed deck quarters upside down on the bench and join them along the two front seams with {fx:base_seam} "
+                       "screws and nuts in the lugs' hex pockets. The deck's inserts for the lidar are set first.",
+   "fasteners": ["Deck seams: {fx:base_seam} + {n:base_seam_nut} M4 nuts", "Inserts already set in the deck: {n:base_lidar_ins} × M3 (lidar)"],
+   "moves": [appear(["fx_base_lidar_ins_*"]),
+             appear(["deck[0-9]*"]),
              fx(["fx_base_seam_nut_*"], (0.4, 0.62), 0.02, dist=10, spin=0), fx(["fx_base_seam_[0-9]*"], (0.62, 0.92), 0.02)],
    "dur": 3.0, "view": {"az": 35, "el": 50}},
-  {"caption": "Lower the joined deck onto the base as one piece, over the pods, hangers, caster guides, cradles and skirt tabs.",
-   "moves": [mv(["deck*", "fx_base_coupling_ins_*", "fx_base_rim_ins_*", "fx_base_lidar_ins_*", "fx_base_seam_*"], [0, 0, 1], 420, (0, 0.9), exact=True)],
+  {"caption": "Lower the joined deck over the chassis plate as one piece: its underside pocket locates it on the plate, over the pods, hangers, caster guides, cradles and skirt tabs.",
+   "moves": [mv(["deck[0-9]*", "fx_base_lidar_ins_*", "fx_base_seam_*"], [0, 0, 1], 420, (0, 0.9), exact=True)],
    "dur": 2.6},
-  {"caption": "From the deck top, screw down the pods ({eachn:base_pod_deck} M5 each), three torque hangers (2 M5 each; the rear one waits for the "
-              "mast coupling), the caster guides ({eachn:base_caster_deck} M4 each, into the square nuts), the ballast cradles and the skirt top tabs.",
+  {"caption": "From the deck top, screw down the pods ({eachn:base_pod_deck} M5 each, through the chassis plate), three torque hangers (2 M5 each; the rear one waits for the "
+              "mast coupling), the caster guides ({eachn:base_caster_deck} M4 each, into the square nuts) and the ballast cradles.",
    "fasteners": ["Pods: {fx:base_pod_deck} + washers", "Hangers: {n:base_hanger/w0+base_hanger/w90+base_hanger/w270} × M5 × 20 + washers",
-                 "Caster guides: {fx:base_caster_deck} + washers", "Ballast cradles: {fx:base_cradle}", "Skirt top tabs: {fx:base_skirt_top} countersunk"],
+                 "Caster guides: {fx:base_caster_deck} + washers", "Ballast cradles: {fx:base_cradle}"],
    "moves": [fx(["fx_base_pod_deck_w*"], (0, 0.35), 0.004), fx(["fx_base_hanger_w0_*", "fx_base_hanger_w90_*", "fx_base_hanger_w270_*"], (0.2, 0.5), 0.01),
-             fx(["fx_base_caster_deck_caster*"], (0.35, 0.7), 0.004), fx(["fx_base_cradle_cradle_*"], (0.6, 0.8), 0.02),
-             fx(["fx_base_skirt_top_skirt*"], (0.7, 0.95), 0.008)], "dur": 3.6, "view": {"az": 35, "el": 55}},
-  {"caption": "Fit the rim round the deck edge (printed as 8 arcs) with {fx:base_rim} countersunk screws.",
-   "fasteners": ["Rim: {fx:base_rim} countersunk"],
-   "moves": [mv(["rim"], [0, 0, 1], 160, (0, 0.6)), fx(["fx_base_rim_[0-9]*"], (0.6, 0.95), 0.008)], "dur": 2.8, "view": {"az": 35, "el": 45}},
+             fx(["fx_base_caster_deck_caster*"], (0.35, 0.7), 0.004), fx(["fx_base_cradle_cradle_*"], (0.6, 0.9), 0.02)], "dur": 3.6, "view": {"az": 35, "el": 55}},
+  {"caption": "Fit the rim round the deck edge (printed as 8 arcs) with {fx:base_rim} countersunk screws. They go through the rim and the deck into the skirt's top tabs, so they hold the skirt too.",
+   "fasteners": ["Rim: {fx:base_rim} countersunk, into the inserts in the skirt's top tabs"],
+   "moves": [mv(["rim"], [0, 0, 1], 160, (0, 0.6)), fx(["fx_base_rim_skirt*"], (0.6, 0.95), 0.008)], "dur": 2.8, "view": {"az": 35, "el": 45}},
  ]}
 
 s4 = copy.deepcopy(st["Ballast, lidar and light ring"])
@@ -287,13 +295,15 @@ s4["subs"] = [
 
 s5 = st["Mast, lift drive and carriage"]
 s5["parts"] = s5["parts"] + ["fx_base_coupling_[0-9]*", "fx_base_hanger_w180_*"]
-s5["subs"][0] = {"hx": 0, "caption": "Fit the mast coupling on the deck and bolt it down with {n:base_coupling+base_hanger/w180} M5 × 60 screws from its top; "
-                                     "the rear pair also hold the rear torque hanger. Its blind-mate plug carries power (3 XT60 connectors) and signals (a 14-pin pogo block) up to the torso.",
-                 "fasteners": ["Coupling: {n:base_coupling+base_hanger/w180} × M5 × 60 + washers, into deck and hanger inserts"],
+s5["subs"][0] = {"hx": 0, "caption": "Fit the mast coupling on the deck and bolt it straight down from its top: {n:base_coupling} M5 × 50 screws into the chassis plate's "
+                                     "tapped holes, and {n:base_hanger/w180} M5 × 60 that also hold the rear torque hanger. Its blind-mate plug carries power (3 XT60 connectors) "
+                                     "and signals (a 14-pin pogo block) up to the torso.",
+                 "fasteners": ["Coupling: {fx:base_coupling} + washers, into the chassis plate's tapped holes", "Rear hanger: {fx:base_hanger/w180} + washers, through the coupling into the hanger's inserts"],
                  "moves": [mv(["coupling", "plug"], [0, 0, 1], 260, (0, 0.65)), fx(["fx_base_coupling_[0-9]*", "fx_base_hanger_w180_*"], (0.65, 0.95), 0.03)],
                  "dur": 2.8}
-s5["body"][0] = "The mast coupling bolts to the deck. The upper body plugs into it blind (3 power plugs and a 14-pin pogo block) and a cam lever locks it."
-s5["fasteners"] = ["Coupling: 6 × M5 × 60 + washers"] + s5["fasteners"]
+s5["body"][0] = ("The mast coupling bolts through the deck into the aluminium chassis plate under it. The upper body plugs into it blind "
+                 "(3 power plugs and a 14-pin pogo block) and a cam lever locks it.")
+s5["fasteners"] = ["Coupling: {fx:base_coupling} into the chassis plate + {fx:base_hanger/w180} through the rear hanger, with washers"] + s5["fasteners"]
 
 # ================================================================================================= W24c hook-up steps
 for t, new in (("Wiring: base and lift", "Hook-up: lift, lidar and umbilical"), ("Wiring: torso, head and arms", "Hook-up: torso, head and arms")):
@@ -319,15 +329,42 @@ d["harness"] = {
   "file": "docs/rnd/harness_guide.json",
   # trunk routes laid at a different sub-step than the trunk's "fitted" anchor (each segment where it can be laid)
   "route_at": {"B-RING": "hookup:2:0", "{S}-TRK-Y": "sub:Yaw stage and upper arm#4", "{S}-TRK-A": "sub:Yaw stage and upper arm#4",
-               "{S}-TRK-F": "sub:Forearm, wrist and hand#0"},
+               "{S}-TRK-F": "sub:Forearm, wrist and hand#0",
+               # v5 (harness swept): the pitch ribbon's hub run after the hub is on; the torso run and the umbilical after the
+               # electronics deck (their ends are on the hub board, which stands on it)
+               "{S}-TRK-P": "sub:Shoulder pitch modules#3", "{S}-TRK-T": "sub:Torso#0", "U-UMB": "sub:Torso#0",
+               "H-NECK": "sub:Head#3", "{S}-TRK-R": "sub:Shoulder roll#2"},   # the shoulder ribbon after the roll motor and the front collar (both came in along it); the neck run through the −Y pivot stub, once the head halves (and their stubs) are on
   # trunk-end connectors that are parked when laid and plugged later (the others are fixed in their housings)
   "end_plug": {"B-RING:a": "hookup:2:0", "B-PLUG:b": "sub:Mast, lift drive and carriage#0", "U-UMB:a": "hookup:13:1",
                "U-UMB:b": "hookup:14:0", "H-LIFT:a": "hookup:14:1", "{S}-TRK-T:a": "hookup:14:2", "H-NECK:b": "sub:Head#4"},
   "hookup_titles": {"2": "Base hook-up, before the deck", "13": "Hook-up: lift, lidar and umbilical", "14": "Hook-up: torso, head and arms"},
+  # v5: each clock-spring spiral rides the cassette part that carries it (wound into it on the bench)
+  "spiral_with": {"pitch": "{s}_sh_bracket_wall_spring_ring", "roll": "{s}_roll_roll_spring_ring", "yaw": "{s}_roll_yaw_spring_ring",
+                  "elbow": "{s}_arm_e_spring_ring", "wrist": "{s}_arm_forearm", "wroll": "{s}_arm_hand_wr_cassette_hub"},   # the wrist ribbon is wound into the forearm's open cassette before the hand (its drum) goes on
+  # v5: designed connector pairs the checker does not test against each other (a plug in its fixed counterpart)
+  "mated": [
+    ["h_B-PLUG_b_*", "plug", "the plug bundle's base half is the coupling plug's housing (the CAD 'plug' part)"],
+    ["h_U-UMB_a_*", "h_B-PLUG_b_*", "the umbilical's upper half mates the base half (the blind-mate plug)"],
+    ["h_U-UMB_a_*", "plug", "the umbilical's upper half seats in the coupling plug"],
+    ["h_B-W???_[cm]*", "h_B-RING*", "a wheel lead's XT30 plugs into the base ring's drop, spliced onto the ring there"],
+    ["h_B-BMS_[cm]*", "h_B-RING*", "the BMS lead's SM4 plugs into the ring's drop"],
+    ["h_B-NODE_[cm]*", "h_B-RING*", "the base node's SM4 is the ring's end"],
+    ["h_B-LIFT_[cm]*", "h_B-RING*", "the lift lead's XT30 plugs into the ring's lift drop"],
+    ["h_{S}-TRK-P_b_*", "h_{S}-TRK-R_a_*", "the arm detach plug: the torso half mates the arm half as the V-band closes"],
+    ["h_{S}-TRK-[TP]*", "h_SP-pitch-{S}", "the pitch ribbon winds into its clock-spring spiral there (one ribbon)"],
+    ["h_{S}-TRK-[RY]*", "h_SP-roll-{S}", "the shoulder ribbon and its roll spiral (one ribbon)"],
+    ["h_{S}-TRK-[YA]*", "h_SP-yaw-{S}", "the shoulder ribbon and its yaw spiral (one ribbon)"],
+    ["h_{S}-TRK-[AF]*", "h_SP-elbow-{S}", "the forearm ribbon and its elbow spiral (one ribbon)"],
+    ["h_{S}-TRK-[FW]*", "h_SP-wrist-{S}", "the hand ribbon and its wrist spiral (one ribbon)"],
+    ["h_{S}-TRK-W*", "h_SP-wroll-{S}", "the hand ribbon and its wrist-roll spiral (one ribbon)"],
+    ["h_H-CAM", "h_H-NECK*", "the camera's USB 3 FPC branches out of the head lead there"],
+  ],
 }
 d["colours"].update({"cable_trunk": "#5B4F96", "tie": "#1E2229", "label": "#F7F7F2", "conn": "#E8E3D3", "mate": "#59606B"})
 d["meta"]["cad"] = "rnd/parts/robot.py build(covers=True), exported by rnd/video/web_export_cad.py to rnd/out/web/"
-d["meta"]["version"] = "v4 (2026-11-29): W24a assembly fixes, W24b base fasteners, W24c harness pre-wiring"
+d["meta"]["version"] = ("v5 (2026-11-29): W25b rack1 gripper, W25d base fastener cut, W26a harness features and fixes (D33), W30a chassis plate; "
+                       "the harness swept like the CAD parts")
+d["meta"]["title"] = "Pip v4 build guide"
 
 # steps 16 / 17 text
 st["Finished robot"]["body"][2] = "Next comes bring-up (sw/bringup.py): test the lift pawl, the e-stop and the watchdog before any powered arm motion."
@@ -335,6 +372,171 @@ st["Finished robot"]["body"].insert(2, "This guide draws {screws:*} screws, dowe
                                        "{inserts:base_*} of them in the base), and the harness from the CAD: {h:pigtails} module leads, {h:trunks} trunks, "
                                        "{h:connectors} connectors and {h:ties} tie points.")
 st["Finished robot"]["body"][1] = st["Finished robot"]["body"][1].replace("about 24 hours", "about 25 hours")
+
+
+# ================================================================================================ v5: W25b, W26a, D33
+# docs/rnd/W26a_features.md (harness features, shoulder tie, e-deck, head bracket, wrist cassette, V-band clamp part),
+# docs/rnd/fastener_audit.md (D33 fastener counts), docs/rnd/gripper_rack.md (rack1 gripper, its fasteners).
+W26A_SRC = ["docs/rnd/W26a_features.md (W26a: harness features, structural fixes)", "docs/rnd/fastener_audit.md (D33 fastener count)"]
+
+# step 6: the shoulder tie (printed with the bracket) bolts the module to the carriage; the pitch spring ring has bayonet lugs
+s6 = st["Shoulder pitch modules"]
+s6["parts"] = s6["parts"] + ["{s}_fx_sh_tie_*"]
+s6["src"] = s6.get("src", []) + W26A_SRC
+s6["body"][0] = ("Each shoulder is a printed bracket with a one-piece pitch shaft and its big pulley. A tie printed with the bracket reaches "
+                 "the carriage's side face and is bolted to its top end, so the carriage carries the shoulder. The torso halves slide on over it afterwards.")
+s6["fasteners"] = ["Shoulder tie: {fx:sh_tie/2} into the carriage's top end (per shoulder)"] + s6["fasteners"]
+sub = s6["subs"][0]
+sub["caption"] = ("Bring each shoulder bracket in from the side and set it beside the carriage, its tie's lip under the carriage's foot, then bolt "
+                  "the tie to the carriage's top end with {n:sh_tie/2} M5 screws from above. The torso halves slide on over it later.")
+sub["fasteners"] = ["Shoulder tie: {fx:sh_tie/2} from above into the carriage (per shoulder)"]
+sub["moves"] = sub["moves"] + [fx(["{s}_fx_sh_tie_*"], (0.94, 1.0), 0.02, rdelay=0.0)]
+sub["moves"][0]["t"] = [0, 0.86]
+s6["subs"][2]["caption"] = ("Close the bracket with its outer wall and 3 M4 screws; the pitch clock spring's ring twists onto the wall's bayonet "
+                            "lugs until its detent clicks, with no screws.")
+
+# step 7: the electronics deck (e-tray + hub tray, one print) on the carriage; torso halves on the shoulder ties
+s7["parts"] = ["fx_edeck_*" if q == "e_tray" else q for q in s7["parts"]] + ["e_tray"]
+s7["src"] = s7.get("src", []) + W26A_SRC
+s7["body"][0] = ("The electronics deck, the e-tray and the hub tray printed as one, holds the Raspberry Pi 5 and the DC-DC converter and "
+                 "screws to the carriage; the AI bay sits on its four posts.")
+s7["fasteners"] = ["Electronics deck: {fx:edeck} into the carriage, from the front", "Torso halves: 2 × M4 each into the shoulder ties' bosses (not drawn)"]
+s7.pop("note", None)                                       # W26a: the port starts at |y| 172, the spring ring clears the shell
+s7["note"] = "Each torso half comes in 1.3 mm forward of its seat, then settles back, to clear the pitch hub's flange."
+sub = s7["subs"][0]
+sub["caption"] = ("Fit the electronics deck, with the Raspberry Pi 5 and the DC-DC converter, and screw it to the carriage with {n:edeck} M3 "
+                  "screws from the front; then set the AI bay on the deck's four posts.")
+sub["fasteners"] = ["Electronics deck: {fx:edeck} into the carriage"]
+sub["moves"] = [mv(["e_tray", "e_pi5", "e_dcdc"], [1, 0, 0], 280, (0, 0.55)), fx(["fx_edeck_*"], (0.55, 0.75), 0.04),
+                mv(["ai_bay"], [1, 0, 0], 280, (0.6, 1))]
+s7["subs"][1]["caption"] = ("Slide the lower torso collar up the mast to the carriage; it is a closed ring, so it went onto the mast before the carriage. "
+                            "Then slide the two torso halves on from the sides, over the shoulder modules, and screw each to the shoulder ties' bosses "
+                            "with 2 M4 screws. The pitch hubs come out through the round ports.")
+s7["subs"][1]["fasteners"] = ["Torso halves: 2 × M4 each into the shoulder ties' bosses (not drawn: no position in the CAD yet)"]
+
+# step 8: the V-band clamp is its own CAD part (W26a); the detach plug's arm half sits in its carrier in the ferrule's pocket
+s8["src"] = s8.get("src", []) + W26A_SRC
+s8["subs"][0]["caption"] = ("Slide the roll link's ferrule onto the pitch hub: the detach plug's arm half, snapped into its carrier in the ferrule's pocket, "
+                            "mates with the torso half as it goes on. Then close the V-band clamp round the two ferrules' flanges and fold its lever down. "
+                            "This one clamp holds the whole arm on, so an arm comes off in one move.")
+
+# step 9: yaw hood 2 × M3 + 2 hooks (D33)
+s9["src"] = s9.get("src", []) + W26A_SRC
+s9["subs"][6]["caption"] = ("Lower the yaw hood, with its soft TPU skirt, over the yaw stage just behind its seat so it clears the rear arm, then slide it "
+                            "8 mm forward onto its 2 hooks and fix it with 2 M3 screws from below the plate's edge.")
+s9["subs"][6]["fasteners"] = ["Yaw hood: 2 × M3 + 2 hooks (not drawn)"]
+
+# step 10: the bone cap snaps on (D33: 2 latches, no screws)
+s10["src"] = s10.get("src", []) + W26A_SRC
+s10["subs"][3]["caption"] = "Snap the bone cap onto the bottom of the upper arm (2 latches, no screws), and fit the elbow's joint encoder on the inner side."
+
+# step 12: the elbow clock-spring cassette ring (new part), the wrist cassette, the rack1 gripper and its fasteners
+s12["src"] = s12.get("src", []) + W26A_SRC + ["docs/rnd/gripper_rack.md (W25b rack1 gripper, its fasteners and tool access)"]
+s12["parts"] = ["{s}_arm_e_spring_ring"] + s12["parts"] + ["{s}_fx_grip_*"]
+s12["body"] = ["The elbow clock spring carries the arm ribbon across the elbow: its static ring sticks to the upper arm, its hub is printed with the forearm's entry.",
+               "The forearm (a carbon tube bonded between two printed ends) clamps onto the elbow shaft. The wrist motor goes into its can and slides into the forearm end; "
+               "the wrist clock spring sits behind the forearm's rim, its drum on the hand.",
+               "The gripper is a rack and pinion: the servo rides the moving finger's carriage on two carbon rods, its pinion running on a rack under the gripper plate, "
+               "for a 110 mm opening. The fixed finger carries the hook for the laundry basket."]
+s12["fasteners"] = ["Forearm clamp: 2 × M5", "Wrist can flange: {fx:wrist_flange/2}", "Palm: {fx:palm/2}",
+                    "Gripper: {fx:grip_*/2} (per hand) and a Ø3 × 22 hook pin"]
+el = {"caption": "Stick the elbow clock spring's static ring on the upper arm's outer face with VHB tape, located on the elbow sleeve; "
+                 "its hub comes with the forearm.",
+      "fasteners": ["Elbow clock-spring ring: VHB tape, located on the elbow sleeve (no screws)"],
+      "moves": [mv(["{s}_arm_e_spring_ring"], [0, 1, 0], 120, (0, 0.9), frame="pitch", rdelay=0.04)], "dur": 2.2}
+s12["subs"].insert(0, el)
+fa, wr, pa, gr = s12["subs"][1:5]
+wr["caption"] = ("Fit the wrist motor into its can and slide it into the end of the forearm from the hand side. {fx:wrist_flange/2} screws hold the can flange, "
+                 "their tips stopping short of the wrist clock spring behind the rim.")
+wr["fasteners"] = ["Can flange: {fx:wrist_flange/2} into nuts in the rim's pockets (nuts not drawn)", "Output flange: 6 × M3 (no position in the CAD yet, not drawn)"]
+pa["caption"] = ("Fit the hand to the wrist with {fx:palm/2} screws from the palm side, with the wrist-roll spindle, its bearings and the end cap; the wrist "
+                 "clock spring's drum, bonded to the hand's face, closes round the cassette behind the forearm's rim.")
+pa["fasteners"] = ["Palm: {fx:palm/2} (nuts not drawn)"]
+pa["moves"][0]["parts"] = ["{s}_arm_hand_palm", "{s}_arm_hand_wr_*", "{s}_arm_hand_wp_*"]
+H_ = "{s}_arm_hand_"
+CARR = [H_ + "jaw_moving", H_ + "pad_moving", H_ + "grip_servo", H_ + "grip_pinion", H_ + "grip_shroud",
+        "{s}_fx_grip_servo_*", "{s}_fx_grip_horn_*", "{s}_fx_grip_shroud_*"]
+g1 = {"caption": "On the bench, build the moving finger's carriage: the gripper servo into the carriage with {n:grip_servo/2} M2.5 screws, the pinion on "
+                 "its horn with {n:grip_horn/2} M3 screws, then the shroud over the pinion with {n:grip_shroud/2} M2.5 screws from below.",
+      "fasteners": ["Servo: {fx:grip_servo/2}", "Pinion to horn: {fx:grip_horn/2}", "Shroud: {fx:grip_shroud/2}"],
+      "moves": [appear([H_ + "jaw_moving", H_ + "pad_moving"]),
+                mv([H_ + "grip_servo"], [0, 1, 0], 60, (0, 0.3), frame="wrist", rdelay=0.03), fx(["{s}_fx_grip_servo_*"], (0.3, 0.45), 0.05),
+                mv([H_ + "grip_pinion"], [0, 1, 0], 40, (0.45, 0.62), frame="wrist", exact=True, rdelay=0.03), fx(["{s}_fx_grip_horn_*"], (0.62, 0.78), 0.03),
+                mv([H_ + "grip_shroud"], [0, 0, -1], 40, (0.78, 0.9), frame="wrist", exact=True, rdelay=0.03), fx(["{s}_fx_grip_shroud_*"], (0.9, 1.0), 0.03)],
+      "dur": 3.6}
+BASE_G = [H_ + "grip_base", H_ + "grip_rack", "{s}_fx_grip_rack_*"]
+g2 = {"caption": "Screw the rack under the gripper plate with {n:grip_rack/2} M3 screws from the plate top, then bolt the plate to the wrist-roll spindle "
+                 "with {n:grip_spindle/2} M3 low-head screws from below, before the carriage goes in.",
+      "fasteners": ["Rack: {fx:grip_rack/2} into heat-set inserts in the rack", "Plate to spindle: {fx:grip_spindle/2} low-head (DIN 7984) into the spindle's tapped holes"],
+      "moves": [mv([H_ + "grip_rack"], [0, 0, -1], 40, (0, 0.2), frame="wrist", exact=True, rdelay=0.03), fx(["{s}_fx_grip_rack_*"], (0.2, 0.4), 0.04),
+                mv(BASE_G, [0, 0, -1], 140, (0.42, 0.8), frame="wrist", exact=True, rdelay=0.03), fx(["{s}_fx_grip_spindle_*"], (0.82, 0.98), 0.03)],
+      "dur": 3.4}
+g3 = {"caption": "Lift the carriage up under the plate further in, its pinion on the rack, and roll it out over the garage floor to full open; "
+                 "then push the two carbon rods in from the open end through the carriage and lock each with an M2.5 set screw from the plate top.",
+      "fasteners": ["Rods: 2 × Ø6 carbon fibre", "Set screws: {fx:grip_set/2} cup point (ISO 4026)"],
+      # staged below the plate's path (g2) and 60 mm toward the fixed finger: the garage floor (x −140 … −115, under the
+      # servo and shroud at full open) leaves the carriage a way up only further in; it then slides out to full open
+      "moves": [mv(CARR, [0, 0, -1], 240, (0, 0.3), frame="wrist", exact=True, rdelay=0.03),
+                mv(CARR, [1, 0, 0], 60, (0.3, 0.45), frame="wrist", exact=True, rdelay=0.03),
+                mv([H_ + "grip_rod_*"], [-1, 0, 0], 200, (0.45, 0.82), frame="wrist", exact=True, rdelay=0.03), fx(["{s}_fx_grip_set_*"], (0.84, 0.98), 0.05)],
+      "dur": 3.4}
+gr["caption"] = ("Fit the fixed finger's pad and tactile pad, the basket hook on the finger's back with {n:grip_hook/2} M3 screws and its Ø3 pin, "
+                 "the palm distance sensor and the wrist camera with {n:grip_cam/2} M2 screws.")
+gr["fasteners"] = ["Hook: {fx:grip_hook/2} into heat-set inserts in the finger; Ø3 × 22 steel pin", "Camera: {fx:grip_cam/2}"]
+gr["moves"] = [mv([H_ + "finray_fixed", H_ + "pad_fixed"], [-1, 0, 0], 60, (0, 0.25), frame="wrist", exact=True, rdelay=0.03),
+               mv([H_ + "finger_hook"], [1, 0, 0], 80, (0.25, 0.5), frame="wrist", exact=True, rdelay=0.03), fx(["{s}_fx_grip_hook_*"], (0.5, 0.65), 0.04),
+               fx(["{s}_fx_grip_pin_*"], (0.62, 0.72), 0.0, spin=0),
+               mv([H_ + "palm_tof"], [0, 0, -1], 60, (0.6, 0.78), frame="wrist", exact=True, rdelay=0.03),
+               mv([H_ + "wrist_cam"], [0, -1, 0], 80, (0.7, 0.88), frame="wrist", exact=True, rdelay=0.03), fx(["{s}_fx_grip_cam_*"], (0.88, 0.98), 0.04)]   # a part a later hand adds fails resolve ('parts with no move'): add it here
+gr["dur"] = 3.6
+s12["subs"] = [el, fa, wr, pa, g1, g2, g3, gr]
+
+# step 13: mast cap halves 1 M3 + 1 snap hook (D33); step 5: head bracket sleeve + M5, belt duct clamped (W26a)
+sub = s13["subs"][0]
+sub["caption"] = ("Close the two mast cap halves round the top bracket, the belt idler, the belt duct's top and the mast from the sides; they join with "
+                  "1 M3 screw and a snap hook and clamp the duct in their floor notches. Then fit the pan motor sleeve on top.")
+sub["fasteners"] = ["Mast cap halves: 1 × M3 × 16 + 1 snap hook (not drawn)", "Head screws (not drawn: no position in the CAD yet)"]
+s13["fasteners"] = ["Mast cap halves: 1 × M3 × 16 + 1 snap hook"]
+s13["src"] = s13.get("src", []) + W26A_SRC
+s5["parts"] = s5["parts"] + ["fx_head_bracket_*"]
+s5["src"] = s5["src"] + W26A_SRC
+s5["fasteners"] = s5["fasteners"] + ["Head bracket: {fx:head_bracket} into a rivet nut in the mast (from −Y)"]
+s5["body"][3] = "The top bracket sits on a 20 mm sleeve over the mast's end with one M5 into a rivet nut, and carries the belt idler and the carry handle."
+s5["subs"][4]["caption"] = ("Lower the mast into the coupling and lock it with the cam lever. The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its "
+                            "back face, and the lift belt runs up beside it. Set the belt duct over the belt: its top is clamped later by the mast cap halves, "
+                            "its foot by the lift cover.")
+s5["subs"][6]["caption"] = ("Fit the top bracket, with the belt idler and the carry handle, on its sleeve over the mast's end and fix it with "
+                            "{n:head_bracket} M5 screw from the −Y side into the mast's rivet nut.")
+s5["subs"][6]["fasteners"] = ["Head bracket: {fx:head_bracket} into a rivet nut"]
+s5["subs"][6]["moves"] = s5["subs"][6]["moves"] + [fx(["fx_head_bracket_*"], (0.9, 1.0), 0.0)]
+s5["subs"][6]["moves"][0]["t"] = [0, 0.88]
+
+# v5 sequence (checker, harness swept): the upper torso collar used to be threaded on with the carriage (5.6), where it sits
+# over the shoulder ties' M5 heads (6.1: the screws ran into it). It is a closed ring, so it still has to go over the mast top
+# before the top bracket: the collar and the top bracket (with its idler, handle and M5) move to the torso step, after the
+# halves (the bracket's sleeve needs nothing below it). W26a: the tie screws are driven "torso shell + top collar off".
+hb = s5["subs"].pop(6)
+hb.pop("hx", None)
+s5["parts"] = [q for q in s5["parts"] if q not in ("collar_top", "head_bracket", "handle", "belt_idler", "fx_head_bracket_*")]
+sub = s5["subs"][5]
+sub["caption"] = "Slide the carriage down the mast. It runs on 8 small bearings, and its spring pawl drops into the ratchet whenever the power is off."
+sub["moves"] = [m for m in sub["moves"] if m["parts"] != ["collar_top"]]
+s7["parts"] = s7["parts"] + ["collar_top", "head_bracket", "handle", "belt_idler", "fx_head_bracket_*"]
+col = {"caption": "Thread the upper torso collar down over the mast top onto the halves: it waited until now because it covers the shoulder "
+                  "ties' screw heads. Both collars ride with the torso.",
+       "moves": [mv(["collar_top"], [0, 0, 1], 420, (0, 0.9), exact=True)], "dur": 2.2}
+s7["subs"][2:2] = [col, hb]
+s7["src"] = s7["src"] + ["docs/BUILD_v4.md, step 8 (top bracket)"]
+s7["body"].insert(2, s5["body"].pop(3) + " It goes on once the upper collar is down.")
+s7["fasteners"] = s7["fasteners"] + [f for f in s5["fasteners"] if f.startswith("Head bracket")]
+s5["fasteners"] = [f for f in s5["fasteners"] if not f.startswith("Head bracket")]
+
+# step 16 (covers): D33 counts, text only (cover screws have no positions in the CAD)
+s16 = st["Covers"]
+s16["src"] = s16.get("src", []) + W26A_SRC
+s16["fasteners"] = ["Lift cover: 2 × M3 + 2 tabs", "Spine pod: 2 × M3 + 2 hooks", "Torso collars: 2 × M3 each + 2 locating pins",
+                    "Elbow bay dome: 2 × M3 + 2 hooks", "Wrist boot: 2 × M3 + 2 snap hooks", "Forearm fairing halves: snap lugs, no screws",
+                    "(cover screws not drawn: no positions in the CAD yet)"]
 
 old = d["steps"]
 i0 = old.index(st["Wheel pods, belly and battery"])

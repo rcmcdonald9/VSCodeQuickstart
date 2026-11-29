@@ -62,7 +62,27 @@ def _args(argv):
     return out, Path(opt["--src"]), opt["--list"], Path(opt["--steps"])
 
 
-def load_parts(src: Path, lst: str):
+# v5: the pitch output (one-piece shaft, hub, balancer crank) turns with the arm, but robot.build draws it at pitch 0 while
+# the roll module beyond it sits at the pose's pitch (rnd/parts/harness_cad.py maps it the same way). The guide turns it to
+# the pose about the pitch axis, so the arm ribbon's hub window, the hub's tie nuts (web_export_cad places them on the
+# pivot) and the detach plug's torso half line up with the arm. rnd/out/web keeps the robot.build convention.
+PITCH_OUTPUT = ("sh_shaft", "sh_pitch_hub", "sh_pitch_hub_crank")
+
+
+def _pitch_turn(n, m, poses):
+    side = n[0]
+    if not (side in "lr" and n[2:] in PITCH_OUTPUT and poses):
+        return m
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from rnd.params import BASELINE as D
+    o = np.array([D.arm.shoulder_x * 1000, (1 if side == "l" else -1) * D.arm.shoulder_y * 1000, 750.0])
+    m = m.copy()
+    m.vertices = (np.asarray(m.vertices) - o) @ rot_y(poses[side]["pitch"]).T + o
+    return m
+
+
+def load_parts(src: Path, lst: str, poses=None):
     prefix = lst.rsplit(".", 1)[0] + "_"
     parts = []
     for line in (src / lst).read_text().splitlines():
@@ -70,7 +90,8 @@ def load_parts(src: Path, lst: str):
             continue
         n, c = line.split()
         m = trimesh.load(src / f"{n}.stl", force="mesh")
-        parts.append(dict(name=n[len(prefix):] if n.startswith(prefix) else n, colour=c, mesh=m))
+        nm = n[len(prefix):] if n.startswith(prefix) else n
+        parts.append(dict(name=nm, colour=c, mesh=_pitch_turn(nm, m, poses)))
     return parts
 
 
@@ -156,8 +177,10 @@ def fastener_local(e):
         parts.append(_cyl(0.48 * d, -L, -hk + 0.3, 12))
     elif k == "nut":
         parts.append(_minus(_hex(NUT_AF.get(d, 1.7 * d), -L, 0.0), _cyl(d / 2, -L - 1, 1, 12)))
-    elif k == "dowel":
+    elif k in ("dowel", "pin"):
         parts.append(_cyl(d / 2, -L, 0.0, 14))
+    elif k == "set":                                       # W25b: grub screw (ISO 4026), hex socket in its top
+        parts.append(_minus(_cyl(0.48 * d, -L, 0.0, 12), _hex(SOCKET.get(d, 0.5 * d), -0.5 * L, 1.0)))
     elif k == "insert":
         parts.append(_minus(_cyl(0.7 * d, -L, 0.0, 10), _cyl(d / 2, -L - 1, 1, 10)))
     elif k == "vband":
@@ -434,7 +457,7 @@ def insert_harness(sd, H):
     for pt in H["pigtails"]:
         nm = _hname(pt["id"])
         it = dict(kind="pigtail", pt=pt, after=sub_of(pt["prewire"]["title"], pt["prewire"]["after_sub"], pt["id"]), tube=nm, rest=[])
-        specs.append(dict(name=nm, kind="tube", P=pt["route"], r=pt["radius"], colour=HCOL[_wire_class(pt["wires"])]))
+        specs.append(dict(name=nm, kind="tube", P=pt["route"], r=pt["radius"], colour=HCOL[_wire_class(pt["wires"])], skip=pt.get("skip")))
         specs.append(dict(name=nm + "_ties", kind="ties", ties=ties.get(pt["id"], []), label_end=pt["route"], r=pt["radius"], colour="tie",
                           at=pt["route"][-1]))
         it["nties"] = len(ties.get(pt["id"], []))
@@ -467,7 +490,8 @@ def insert_harness(sd, H):
             else:
                 it["after"] = anchor(a) if a else sub_of(tr["fitted"]["title"], tr["fitted"]["after_sub"], tr["id"])
             flat = "B-" not in seg["route"]
-            specs.append(dict(name=nm, kind="tube", P=seg["points"], r=seg["radius"], colour="cable_ribbon" if flat else "cable_trunk", flat=flat))
+            specs.append(dict(name=nm, kind="tube", P=seg["points"], r=seg["radius"], colour="cable_ribbon" if flat else "cable_trunk", flat=flat,
+                              skip=seg.get("skip"), runs=seg.get("runs")))
             specs.append(dict(name=nm + "_ties", kind="ties", ties=ties.get(seg["route"], []), r=seg["radius"], colour="tie", at=seg["points"][-1]))
             seg_item[seg["route"]] = it
             items.append(it)
@@ -553,6 +577,30 @@ def insert_harness(sd, H):
         if how == "once" and "lug" not in sub["caption"]:
             many = " both " in sub["caption"] or "each lead" in sub["caption"]
             sub["caption"] = sub["caption"].rstrip(".") + (", then plug them in at once." if many else ", then plug it in at once.")
+    # ---------- v5: clock-spring spirals, wound into their cassette on the bench: each rides every (non-"rest") move of the
+    # cassette part that carries it (harness "spiral_with": joint -> that part, "{s}" = the arm)
+    sw = hs.get("spiral_with", {})
+    for sp in H.get("spirals", []):
+        if not sp.get("points") or sp["joint"] not in sw:
+            continue
+        side = sp["side"]
+        nm = f"h_SP-{sp['joint']}-{side.upper()}"
+        host = sw[sp["joint"]].replace("{s}", side)
+        specs.append(dict(name=nm, kind="tube", P=sp["points"], r=sp.get("t", 2.3) / 2, colour="cable_ribbon", flat=True, spiral=True))
+        hit = None
+        for si, st in enumerate(steps):
+            for sub in st["subs"]:
+                for m in sub["moves"]:
+                    if "plug" in m or m.get("rest") or m.get("grow"):
+                        continue
+                    if any(fnmatch.fnmatchcase(host, q.replace("{s}", side).replace("{S}", side.upper())) for q in m["parts"]):
+                        pat = f"h_SP-{sp['joint']}-" + ("{S}" if any("{s}" in q for q in m["parts"]) else side.upper())
+                        if pat not in m["parts"]:
+                            m["parts"] = m["parts"] + [pat]
+                        hit = si if hit is None else hit
+        if hit is None:
+            raise SystemExit(f"harness: spiral {nm}: no move carries {host}")
+        part_step[nm] = hit
     for si, st in enumerate(steps):
         st["parts"] = [n for n, s in part_step.items() if s == si] + st["parts"]
     sd["_harness"] = specs
@@ -640,12 +688,30 @@ def _park(c):
     return [round(-d * a, 2) for a in c["axis"]]
 
 
+def _clip(P, a, b):
+    """The polyline P without its first a mm and last b mm (None if nothing is left)."""
+    P = np.asarray(P, float)
+    L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    if L[-1] - a - b < 1.0:
+        return None
+    t = np.r_[a, L[(L > a) & (L < L[-1] - b)], L[-1] - b]
+    return np.array([np.interp(t, L, P[:, k]) for k in range(3)]).T
+
+
 def build_harness(specs):
     out = []
     for s in specs:
         if s["kind"] == "tube":
-            m = tube(s["P"], max(0.8, s["r"]), sec=10 if s["r"] > 2.0 else (8 if s["r"] > 1.2 else 6), smooth=1, caps=True)
-            out.append(dict(name=s["name"], colour=s["colour"], mesh=m, cable=True))
+            sec = 10 if s["r"] > 2.0 else (8 if s["r"] > 1.2 else 6)
+            runs = [r for r in (s.get("runs") or [s["P"]]) if len(r) > 1]   # v5: a trunk segment broken at its clock springs
+            m = trimesh.util.concatenate([tube(r, max(0.8, s["r"]), sec=sec, smooth=1, caps=True) for r in runs])
+            e = dict(name=s["name"], colour=s["colour"], mesh=m, cable=True)
+            if s.get("skip") and any(s["skip"]):                  # the checker's copy: the lead's terminations (where it leaves its
+                Pc = [_clip(r, s["skip"][0] if k == 0 else 0.0, s["skip"][1] if k == len(runs) - 1 else 0.0) for k, r in enumerate(runs)]
+                Pc = [r for r in Pc if r is not None]             # module / enters its connector) trimmed as rnd/parts/harness_cad.py
+                if Pc:                                            # trims them (Route.skip)
+                    e["chk"] = trimesh.util.concatenate([tube(r, max(0.8, s["r"]), sec=sec, smooth=1, caps=True) for r in Pc])
+            out.append(e)
         elif s["kind"] == "ties":
             parts = []
             for t in s["ties"]:
@@ -905,7 +971,7 @@ def load_all(src, lst, sd):
     """CAD parts (torso split), then the fasteners (fasteners.json), the harness (harness_guide.json: tubes, ties,
     connectors and their mates) and any simplified cables (web_steps.json "cables"). Expands sd first (prepare)."""
     prepare(sd, src)
-    parts = split_parts(load_parts(src, lst), sd.get("split", []))
+    parts = split_parts(load_parts(src, lst, sd.get("poses")), sd.get("split", []))
     by_name = {p["name"]: p for p in parts}
     return parts + load_fasteners(src) + build_harness(sd.get("_harness", [])) + build_cables(sd.get("cables", []), by_name)
 
