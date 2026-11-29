@@ -20,9 +20,16 @@ Base commit: c712f6e (branch worktree-agent-a4e0c03da40e4150a); main merged at 7
   vacuum shared-lift plan + wrist camera + stroke overshoot; floor_tool mode.
 - W23b results kept as docs/rnd/task_sim_w23b.json (before); report.py merges only task_sim_batch_*.json.
 
+## Results (docs/rnd/task_sim.md, all on the merged tree)
+- as designed: basket ✗ (geometry), fetch ✓ 17/50, floor ✓ 30/50, kitchen ✗ (hook foot), shelf ✓ 16/50, vacuum ✓ 32/50,
+  towel ✗, T-shirt ✗ → 4/8 (W23b 2/8). No hook: fetch 32, floor 34, kitchen 7, shelf 18, vacuum 39 /50.
+  Lift +0.10: basket 8, fetch 19, floor 30, shelf 31, vacuum 32 /50; kitchen ✗ (reach the rim).
+- vacuum W25c rules: 'under' not reachable (wand hand 90 mm / 39° short); push-only 20/50 (vs 32/50), grip losses 7 vs 8.
+- basket push-in rejected (≈ 300 N reaction: tip hazard); set-down box x ≤ 0.50 base-stopped is the next $0 candidate.
+
 ## Next
-1. full re-run on the merged tree (running): rigid → docs/rnd/task_sim.json, cloth → task_sim_batch_cloth.json
-2. task_sim_findings.md (remaining failures, planner vs geometry, next fixes), report, rnd.check --since c712f6e, commit
+- `python -m rnd.check --since c712f6e` (running; covers the merged main files too), revert regenerated files outside
+  this track's scope, final commit, report to the lead.
 
 ## Resume
 ```
