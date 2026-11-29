@@ -556,7 +556,7 @@
     "26c": 1,
     "usb3f": 1
    },
-   "length_mm": 373.1,
+   "length_mm": 370.1,
    "r_env": 1.4,
    "bend_static": 5.4,
    "bend_flex": 18.0,
@@ -600,7 +600,7 @@
    "wires": {
     "sts3": 1
    },
-   "length_mm": 43.1,
+   "length_mm": 40.1,
    "r_env": 0.69,
    "bend_static": 6.0,
    "bend_flex": 12.0,
@@ -2094,8 +2094,8 @@
    "at": null
   },
   "H-NECK": {
-   "L_min": 358.83480930872895,
-   "L_max": 422.2647844837506,
+   "L_min": 355.8179200691289,
+   "L_max": 419.24789524415047,
    "bend_ratio_min": 1.0333333333333334,
    "at": "pan -90.00"
   }

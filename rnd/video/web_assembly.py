@@ -73,6 +73,8 @@ def _pitch_turn(n, m, poses):
     side = n[0]
     if not (side in "lr" and n[2:] in PITCH_OUTPUT and poses):
         return m
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
     from rnd.params import BASELINE as D
     o = np.array([D.arm.shoulder_x * 1000, (1 if side == "l" else -1) * D.arm.shoulder_y * 1000, 750.0])
     m = m.copy()

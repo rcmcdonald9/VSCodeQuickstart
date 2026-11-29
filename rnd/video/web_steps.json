@@ -455,14 +455,12 @@
       "body": [
         "The mast coupling bolts through the deck into the aluminium chassis plate under it. The upper body plugs into it blind (3 power plugs and a 14-pin pogo block) and a cam lever locks it.",
         "The lift motor cartridge slides into its bracket behind the mast and drives a belt pulley.",
-        "The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face. The carriage rides it on 8 small bearings; its spring pawl drops into the ratchet whenever power is off.",
-        "The top bracket sits on a 20 mm sleeve over the mast's end with one M5 into a rivet nut, and carries the belt idler and the carry handle."
+        "The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face. The carriage rides it on 8 small bearings; its spring pawl drops into the ratchet whenever power is off."
       ],
       "fasteners": [
         "Coupling: {fx:base_coupling} into the chassis plate + {fx:base_hanger/w180} through the rear hanger, with washers",
         "Lift cartridge ears: 4 × M4 × 12 with washers",
-        "Rear cap: 2 × M3 × 10 into heat-set inserts, 3 × M3 × 8 into the motor (fitted on the bench)",
-        "Head bracket: {fx:head_bracket} into a rivet nut in the mast (from −Y)"
+        "Rear cap: 2 × M3 × 10 into heat-set inserts, 3 × M3 × 8 into the motor (fitted on the bench)"
       ],
       "src": [
         "docs/BUILD_v4.md, steps 5 and 8",
@@ -492,14 +490,9 @@
         "ratchet",
         "belt_duct",
         "carriage",
-        "collar_top",
-        "head_bracket",
-        "handle",
-        "belt_idler",
         "fx_lift_*",
         "fx_base_coupling_[0-9]*",
-        "fx_base_hanger_w180_*",
-        "fx_head_bracket_*"
+        "fx_base_hanger_w180_*"
       ],
       "subs": [
         {
@@ -556,22 +549,12 @@
           "hx": 4
         },
         {
-          "caption": "Slide the carriage down the mast. It runs on 8 small bearings, and its spring pawl drops into the ratchet whenever the power is off. Then thread the upper torso collar on; both collars ride with the torso.",
+          "caption": "Slide the carriage down the mast. It runs on 8 small bearings, and its spring pawl drops into the ratchet whenever the power is off.",
           "moves": [
-            {"parts": ["carriage", "lift_pawl"], "from": [0, 0, 1], "dist": 520, "t": [0, 0.7]},
-            {"parts": ["collar_top"], "from": [0, 0, 1], "dist": 420, "t": [0.62, 1], "exact": true}
+            {"parts": ["carriage", "lift_pawl"], "from": [0, 0, 1], "dist": 520, "t": [0, 0.7]}
           ],
           "dur": 2.8,
           "hx": 5
-        },
-        {
-          "caption": "Fit the top bracket, with the belt idler and the carry handle, on its sleeve over the mast's end and fix it with {n:head_bracket} M5 screw from the −Y side into the mast's rivet nut.",
-          "moves": [
-            {"parts": ["head_bracket", "handle", "belt_idler"], "from": [0, 0, 1], "dist": 220, "t": [0, 0.88]},
-            {"parts": ["fx_head_bracket_*"], "from": "axis", "dist": 14, "t": [0.9, 1.0], "stagger": 0.0, "spin": 720}
-          ],
-          "hx": 6,
-          "fasteners": ["Head bracket: {fx:head_bracket} into a rivet nut"]
         }
       ],
       "view": {"az": 145, "el": 12},
@@ -689,20 +672,38 @@
       "body": [
         "The electronics deck, the e-tray and the hub tray printed as one, holds the Raspberry Pi 5 and the DC-DC converter and screws to the carriage; the AI bay sits on its four posts.",
         "The two torso halves slide on from the sides, over the shoulder modules, and close around the carriage. The pitch hubs come out through the round ports in their sides.",
+        "The top bracket sits on a 20 mm sleeve over the mast's end with one M5 into a rivet nut, and carries the belt idler and the carry handle. It goes on once the upper collar is down.",
         "The e-stop button sits on top and the chest light on the front."
       ],
       "fasteners": [
         "Electronics deck: {fx:edeck} into the carriage, from the front",
-        "Torso halves: 2 × M4 each into the shoulder ties' bosses (not drawn)"
+        "Torso halves: 2 × M4 each into the shoulder ties' bosses (not drawn)",
+        "Head bracket: {fx:head_bracket} into a rivet nut in the mast (from −Y)"
       ],
       "src": [
         "docs/BUILD_v4.md, step 8",
         "docs/RND_LOG.md, build-out step 3",
         "rnd/parts/shoulder.py and upper.py (the half-shells slide on outboard over the pitch modules)",
         "docs/rnd/W26a_features.md (W26a: harness features, structural fixes)",
-        "docs/rnd/fastener_audit.md (D33 fastener count)"
+        "docs/rnd/fastener_audit.md (D33 fastener count)",
+        "docs/BUILD_v4.md, step 8 (top bracket)"
       ],
-      "parts": ["fx_edeck_*", "e_pi5", "e_dcdc", "ai_bay", "torso_shell_*", "estop", "chest_light", "collar_bot", "e_tray"],
+      "parts": [
+        "fx_edeck_*",
+        "e_pi5",
+        "e_dcdc",
+        "ai_bay",
+        "torso_shell_*",
+        "estop",
+        "chest_light",
+        "collar_bot",
+        "e_tray",
+        "collar_top",
+        "head_bracket",
+        "handle",
+        "belt_idler",
+        "fx_head_bracket_*"
+      ],
       "subs": [
         {
           "caption": "Fit the electronics deck, with the Raspberry Pi 5 and the DC-DC converter, and screw it to the carriage with {n:edeck} M3 screws from the front; then set the AI bay on the deck's four posts.",
@@ -726,6 +727,21 @@
           "dur": 3.0,
           "hx": 1,
           "fasteners": ["Torso halves: 2 × M4 each into the shoulder ties' bosses (not drawn: no position in the CAD yet)"]
+        },
+        {
+          "caption": "Thread the upper torso collar down over the mast top onto the halves: it waited until now because it covers the shoulder ties' screw heads. Both collars ride with the torso.",
+          "moves": [
+            {"parts": ["collar_top"], "from": [0, 0, 1], "dist": 420, "t": [0, 0.9], "exact": true}
+          ],
+          "dur": 2.2
+        },
+        {
+          "caption": "Fit the top bracket, with the belt idler and the carry handle, on its sleeve over the mast's end and fix it with {n:head_bracket} M5 screw from the −Y side into the mast's rivet nut.",
+          "moves": [
+            {"parts": ["head_bracket", "handle", "belt_idler"], "from": [0, 0, 1], "dist": 220, "t": [0, 0.88]},
+            {"parts": ["fx_head_bracket_*"], "from": "axis", "dist": 14, "t": [0.9, 1.0], "stagger": 0.0, "spin": 720}
+          ],
+          "fasteners": ["Head bracket: {fx:head_bracket} into a rivet nut"]
         },
         {
           "caption": "Fit the e-stop button on top of the torso and the chest light on the front.",
@@ -1201,7 +1217,7 @@
           "caption": "Lift the carriage into the gripper's garage, its pinion on the rack, and push the two carbon rods in from the open end through the carriage; lock each rod with an M2.5 set screw from the plate top.",
           "fasteners": ["Rods: 2 × Ø6 carbon fibre", "Set screws: {fx:grip_set/2} cup point (ISO 4026)"],
           "moves": [
-            {"parts": ["{s}_arm_hand_jaw_moving", "{s}_arm_hand_pad_moving", "{s}_arm_hand_grip_servo", "{s}_arm_hand_grip_pinion", "{s}_arm_hand_grip_shroud", "{s}_fx_grip_servo_*", "{s}_fx_grip_horn_*", "{s}_fx_grip_shroud_*"], "from": [0, 0, -1], "dist": 90, "t": [0, 0.45], "frame": "wrist", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_arm_hand_jaw_moving", "{s}_arm_hand_pad_moving", "{s}_arm_hand_grip_servo", "{s}_arm_hand_grip_pinion", "{s}_arm_hand_grip_shroud", "{s}_fx_grip_servo_*", "{s}_fx_grip_horn_*", "{s}_fx_grip_shroud_*"], "from": [0, 0, -1], "dist": 240, "t": [0, 0.45], "frame": "wrist", "exact": true, "rdelay": 0.03},
             {"parts": ["{s}_arm_hand_grip_rod_*"], "from": [-1, 0, 0], "dist": 200, "t": [0.45, 0.82], "frame": "wrist", "exact": true, "rdelay": 0.03},
             {"parts": ["{s}_fx_grip_set_*"], "from": "axis", "dist": 14, "t": [0.84, 0.98], "stagger": 0.05, "spin": 720}
           ],
@@ -1468,7 +1484,18 @@
         "h_{S}-TRK-P_b_*",
         "h_{S}-TRK-R_a_*",
         "the arm detach plug: the torso half mates the arm half as the V-band closes"
-      ]
+      ],
+      [
+        "h_{S}-TRK-[TP]*",
+        "h_SP-pitch-{S}",
+        "the pitch ribbon winds into its clock-spring spiral there (one ribbon)"
+      ],
+      ["h_{S}-TRK-[RY]*", "h_SP-roll-{S}", "the shoulder ribbon and its roll spiral (one ribbon)"],
+      ["h_{S}-TRK-[YA]*", "h_SP-yaw-{S}", "the shoulder ribbon and its yaw spiral (one ribbon)"],
+      ["h_{S}-TRK-[AF]*", "h_SP-elbow-{S}", "the forearm ribbon and its elbow spiral (one ribbon)"],
+      ["h_{S}-TRK-[FW]*", "h_SP-wrist-{S}", "the hand ribbon and its wrist spiral (one ribbon)"],
+      ["h_{S}-TRK-W*", "h_SP-wroll-{S}", "the hand ribbon and its wrist-roll spiral (one ribbon)"],
+      ["h_H-CAM", "h_H-NECK*", "the camera's USB 3 FPC branches out of the head lead there"]
     ]
   }
 }

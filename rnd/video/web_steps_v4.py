@@ -347,6 +347,13 @@ d["harness"] = {
     ["h_B-NODE_[cm]*", "h_B-RING*", "the base node's SM4 is the ring's end"],
     ["h_B-LIFT_[cm]*", "h_B-RING*", "the lift lead's XT30 plugs into the ring's lift drop"],
     ["h_{S}-TRK-P_b_*", "h_{S}-TRK-R_a_*", "the arm detach plug: the torso half mates the arm half as the V-band closes"],
+    ["h_{S}-TRK-[TP]*", "h_SP-pitch-{S}", "the pitch ribbon winds into its clock-spring spiral there (one ribbon)"],
+    ["h_{S}-TRK-[RY]*", "h_SP-roll-{S}", "the shoulder ribbon and its roll spiral (one ribbon)"],
+    ["h_{S}-TRK-[YA]*", "h_SP-yaw-{S}", "the shoulder ribbon and its yaw spiral (one ribbon)"],
+    ["h_{S}-TRK-[AF]*", "h_SP-elbow-{S}", "the forearm ribbon and its elbow spiral (one ribbon)"],
+    ["h_{S}-TRK-[FW]*", "h_SP-wrist-{S}", "the hand ribbon and its wrist spiral (one ribbon)"],
+    ["h_{S}-TRK-W*", "h_SP-wroll-{S}", "the hand ribbon and its wrist-roll spiral (one ribbon)"],
+    ["h_H-CAM", "h_H-NECK*", "the camera's USB 3 FPC branches out of the head lead there"],
   ],
 }
 d["colours"].update({"cable_trunk": "#5B4F96", "tie": "#1E2229", "label": "#F7F7F2", "conn": "#E8E3D3", "mate": "#59606B"})
@@ -463,7 +470,7 @@ g2 = {"caption": "Screw the rack under the gripper plate with {n:grip_rack/2} M3
 g3 = {"caption": "Lift the carriage into the gripper's garage, its pinion on the rack, and push the two carbon rods in from the open end through the "
                  "carriage; lock each rod with an M2.5 set screw from the plate top.",
       "fasteners": ["Rods: 2 × Ø6 carbon fibre", "Set screws: {fx:grip_set/2} cup point (ISO 4026)"],
-      "moves": [mv(CARR, [0, 0, -1], 90, (0, 0.45), frame="wrist", exact=True, rdelay=0.03),
+      "moves": [mv(CARR, [0, 0, -1], 240, (0, 0.45), frame="wrist", exact=True, rdelay=0.03),   # staged below the plate's path (g2)
                 mv([H_ + "grip_rod_*"], [-1, 0, 0], 200, (0.45, 0.82), frame="wrist", exact=True, rdelay=0.03), fx(["{s}_fx_grip_set_*"], (0.84, 0.98), 0.05)],
       "dur": 3.4}
 gr["caption"] = ("Fit the fixed finger's pad and tactile pad, the basket hook on the finger's back with {n:grip_hook/2} M3 screws and its Ø3 pin, "
@@ -496,6 +503,26 @@ s5["subs"][6]["caption"] = ("Fit the top bracket, with the belt idler and the ca
 s5["subs"][6]["fasteners"] = ["Head bracket: {fx:head_bracket} into a rivet nut"]
 s5["subs"][6]["moves"] = s5["subs"][6]["moves"] + [fx(["fx_head_bracket_*"], (0.9, 1.0), 0.0)]
 s5["subs"][6]["moves"][0]["t"] = [0, 0.88]
+
+# v5 sequence (checker, harness swept): the upper torso collar used to be threaded on with the carriage (5.6), where it sits
+# over the shoulder ties' M5 heads (6.1: the screws ran into it). It is a closed ring, so it still has to go over the mast top
+# before the top bracket: the collar and the top bracket (with its idler, handle and M5) move to the torso step, after the
+# halves (the bracket's sleeve needs nothing below it). W26a: the tie screws are driven "torso shell + top collar off".
+hb = s5["subs"].pop(6)
+hb.pop("hx", None)
+s5["parts"] = [q for q in s5["parts"] if q not in ("collar_top", "head_bracket", "handle", "belt_idler", "fx_head_bracket_*")]
+sub = s5["subs"][5]
+sub["caption"] = "Slide the carriage down the mast. It runs on 8 small bearings, and its spring pawl drops into the ratchet whenever the power is off."
+sub["moves"] = [m for m in sub["moves"] if m["parts"] != ["collar_top"]]
+s7["parts"] = s7["parts"] + ["collar_top", "head_bracket", "handle", "belt_idler", "fx_head_bracket_*"]
+col = {"caption": "Thread the upper torso collar down over the mast top onto the halves: it waited until now because it covers the shoulder "
+                  "ties' screw heads. Both collars ride with the torso.",
+       "moves": [mv(["collar_top"], [0, 0, 1], 420, (0, 0.9), exact=True)], "dur": 2.2}
+s7["subs"][2:2] = [col, hb]
+s7["src"] = s7["src"] + ["docs/BUILD_v4.md, step 8 (top bracket)"]
+s7["body"].insert(2, s5["body"].pop(3) + " It goes on once the upper collar is down.")
+s7["fasteners"] = s7["fasteners"] + [f for f in s5["fasteners"] if f.startswith("Head bracket")]
+s5["fasteners"] = [f for f in s5["fasteners"] if not f.startswith("Head bracket")]
 
 # step 16 (covers): D33 counts, text only (cover screws have no positions in the CAD)
 s16 = st["Covers"]

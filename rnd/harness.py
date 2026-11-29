@@ -426,7 +426,7 @@ PIGTAILS = [
     dict(route="B-NODE", module="Base sensor node (RP2040, IMU, optical flow, dock ID)", label="B-BND-PC A", circ="logic 24 V + CAN A (bus end, 120 Ω on)",
          conn="SM4", mate="base-ring end SM4", park="on the node lid", trunk="base ring", step=0, sub=2, test="120 Ω across H–L at the SM4 (terminator on)"),
     *[dict(route=f"B-CLF{k}", module=f"Cliff ToF {k} (VL53L1X, belly window)", label=f"B-CLF{k}-S", circ="3V3, GND, SDA, SCL, XSHUT", conn="GH5",
-           mate="base-node header", park="tied on the path to the node", trunk="base node", step=0, sub=1, test="I²C scan: 0x29 with only its XSHUT high")
+           mate="base-node header", park="tied on the path to the node", trunk="base node", step=0, sub=2, test="I²C scan: 0x29 with only its XSHUT high")
       for k in (1, 2, 3, 4)],
     dict(route="B-DOCK", module="Dock contacts (+, −, ID; skirt at 45°)", label="B-DCK-P", circ="charge + / − (5 A), ID", conn="VH2 + XH2",
          mate="power-board charge input (VH2); ID to the base node (XH2)", park="pad carrier", trunk="power board", step=2, sub=2,

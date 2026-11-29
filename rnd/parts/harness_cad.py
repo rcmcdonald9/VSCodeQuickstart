@@ -629,14 +629,14 @@ def head_routes():
     pts = [("world", (-110.0, -34.0, 1244.0)), ("pan~0.25", (-100.0, -44.0, 1262.0)), ("pan~0.5", (-84.0, -44.0, 1277.0)),
            ("pan~0.75", (-68.0, -34.0, 1289.0)), ("pan", (-58.0, -21.0, 1298.0)), ("pan", (-40.0, 0.0, 1312.0)),
            ("pan", (25.0, 0.0, 1353.0)), ("pan", (47.5, -20.0, 1367.4)), ("pan", (47.5, -62.0, 1367.4)),
-           ("tilt", (47.5, -104.0, 1367.4)), ("tilt", (47.5, -112.0, 1385.0)), ("tilt", (60.0, -100.0, 1398.0)), ("tilt", (68.0, -70.0, 1400.0))]
+           ("tilt", (47.5, -104.0, 1367.4)), ("tilt", (47.5, -112.0, 1385.0)), ("tilt", (60.0, -100.0, 1398.0)), ("tilt", (67.2, -72.9, 1399.8))]   # v5: the SM4 ends at the screen board's header
     R.append(_mk("H-NECK", {"18e": 2, "22e": 2, "26tp": 1, "26c": 1, "usb3f": 1}, pts, ribbon=True, group="head lead",
                  cross={0: "loop:pan", 1: "loop:pan", 2: "loop:pan", 3: "loop:pan", 8: "loop:tilt"}, flex=range(0, 9), skip=(2.0, 2.0),
                  via={"yoke": "yoke: Ø10 cable bore along the neck bar + its entry at the riser hub", "head_pivot_stub": "−Y pivot stub: Ø17 bore (exists) + Ø8 side exit 12 mm inboard of its flange"},
                  note="pan ±90°: free loop ≈ 120 mm; tilt −10…+15°: torsion on the −Y pivot axis"))
     R.append(_mk("H-CAM", {"usb3f": 1}, [("tilt", (60.0, -100.0, 1398.0)), ("tilt", (64.0, -80.0, 1350.0)), ("tilt", (62.0, -48.0, 1318.0))],
                  group="pigtail", skip=(1.0, 4.0), note="Gemini 2 USB 3.0 on the flat FPC (USB-C at the camera)"))
-    R.append(_mk("H-TLT", {"sts3": 1}, [("pan", (47.5, 30.0, 1367.4)), ("pan", (47.5, 55.0, 1367.4)), ("pan", (38.0, 70.0, 1372.0))],
+    R.append(_mk("H-TLT", {"sts3": 1}, [("pan", (47.5, 30.0, 1367.4)), ("pan", (47.5, 55.0, 1367.4)), ("pan", (39.6, 67.5, 1371.2))],   # v5: plug at the servo's socket
                  group="pigtail", skip=(1.0, 5.0), via={"yoke": "yoke: Ø8 hole from the cross-tube bore into the +Y boss for the tilt servo lead"}))
     R.append(_mk("H-PAN", {"sts3": 1}, [("world", (-60.0, -14.0, 1262.0)), ("world", (-80.0, -30.0, 1250.0)), ("world", (-104.0, -34.0, 1246.0))],
                  group="pigtail", skip=(1.0, 2.0)))
@@ -978,11 +978,11 @@ def sweep(R, routes, log=print, quick=False):
 
 
 SPRINGS = {  # joint: (static frame, axis origin, axis, r_in, r_out, cavity centre along the axis) — the cassettes as drawn here
-    "pitch": ("sh", (0.0, 0.0, 0.0), (0, 1, 0), 25.5, 45.0, -22.0),
+    "pitch": ("sh", (0.0, 0.0, 0.0), (0, 1, 0), 25.5, 45.0, -28.0),     # v5: cavity y −34.3 … −21.5 in the drawn ring (was −22, on its floor)
     "roll": ("pitch", (0.0, 70.0, 0.0), (1, 0, 0), 22.0, 38.0, 70.7),
     "yaw": ("rollout", (0.0, 70.0, 0.0), (0, 0, 1), 22.5, 42.5, -82.5),
-    "elbow": ("arm", (0.0, 0.0, -200.7), (0, 1, 0), 35.0, 52.0, 56.0),
-    "wrist": ("fore", (0.0, 0.0, -280.0), (0, 1, 0), 31.0, 46.0, 43.0),
+    "elbow": ("arm", (0.0, 0.0, -200.7), (0, 1, 0), 35.0, 52.0, 66.5),   # v5: W26a cassette cavity y 58.1 … 74.9 (arm.ESPRING)
+    "wrist": ("fore", (0.0, 0.0, -280.0), (0, 1, 0), 32.7, 50.0, 61.5),  # v5: W26a cassette behind the rim, r 32.7 … 50, y 49.5 … 73.5 (arm.WRIST_CASS)
     "wroll": ("hand", (0.0, 0.0, 0.0), (0, 0, 1), 12.0, 24.0, -77.0)}
 
 

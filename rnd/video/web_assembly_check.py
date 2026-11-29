@@ -58,7 +58,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def _opts(argv):
     o = {"--src": ROOT / "rnd" / "out" / "web", "--steps": ROOT / "rnd" / "video" / "web_steps.json", "--only": None, "--tol": "0.2",
-         "--step-mm": "1.0", "--md": ROOT / "docs" / "video" / "assembly_check.md", "--json": None, "--jobs": "4", "--stream": None}
+         "--step-mm": "1.0", "--md": ROOT / "docs" / "video" / "assembly_check.md", "--json": None, "--jobs": "4", "--stream": None, "--report-from": None}
     for k in list(o):
         if k in argv:
             o[k] = argv[argv.index(k) + 1]
@@ -432,10 +432,17 @@ def report(fails, checked, n_parts, n_cable, o, found=()):
 
 def main(argv):
     o = _opts(argv)
-    fails, checked, n, nc = run(o)
+    if o["--report-from"]:                        # re-split a saved run (--json) against the current findings and rewrite the report
+        r = json.loads(Path(o["--report-from"]).read_text())
+        fails, checked, n, nc = r["fails"] + r["findings"], [tuple(c) for c in r["checked"]], r["parts"], r["harness"]
+        for f in fails:
+            f.pop("why", None)
+    else:
+        fails, checked, n, nc = run(o)
+    raw = list(fails)
     fails, found = split_findings(fails, o)
     if o["--json"]:
-        Path(o["--json"]).write_text(json.dumps(dict(fails=fails, findings=found), indent=1))
+        Path(o["--json"]).write_text(json.dumps(dict(fails=fails, findings=found, checked=checked, parts=n, harness=nc), indent=1))
     if not o["--only"]:
         report(fails, checked, n, nc, o, found)
     for f in found:
