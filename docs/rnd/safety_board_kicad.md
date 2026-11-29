@@ -14,8 +14,8 @@ wait for. **W22b (owner, 2026-11-28: "Fix the safety board first, then we'll rev
 | Netlist ERC (KiCad pin matrix on the exported netlist) | 0 errors, 0 warnings ([safety_board_erc.txt](../../hardware/safety_board/safety_board_erc.txt)) |
 | Cross-check drawing ↔ model ↔ electrical.py | **0 differences**: 153/153 nets identical node-for-node; 51/51 netlist rows drawn, 186/186 net claims, 19/19 block-diagram chains ([safety_board_crosscheck.txt](../../hardware/safety_board/safety_board_crosscheck.txt)). **No generator patches left for N1–N13**: every part the W20b drawing added for them is now a netlist-v5 part (Origin `netlist v5`) |
 | Board sim (`python -m rnd.safety_board_sim`, ngspice) | re-run on v5: same verdicts as before (111 ✅ / 49 ❌ rows, the ❌ being the documented counter-examples and limits); see *Sim re-run* below |
-| PCB | 240 × 135 mm, 2 layers, 2 oz (70 µm), 290 footprints; power copper as zones; logic **autorouted with Freerouting 1.9.0**: 2524 track segments (10.6 m), 245 vias; **87 connections left unrouted** (listed under *Routing status*) |
-| KiCad DRC (pcbnew 7.0.11) | **0 clearance errors**; rule violations: none; unconnected: 87; warnings: 27 silk overlaps, 1 silk-to-edge, 1 silk clipped by mask, 0 dangling vias, 199 "footprint not found in library" (headless library-table artefact, as in W20b) ([safety_board_drc.rpt](../../hardware/safety_board/safety_board_drc.rpt)) |
+| PCB | 240 × 135 mm, 2 layers, 2 oz (70 µm), 290 footprints; power copper as zones; logic **autorouted with Freerouting 1.9.0**: 2789 track segments (11.2 m), 275 vias; **70 connections left unrouted** (listed under *Routing status*) |
+| KiCad DRC (pcbnew 7.0.11) | **0 clearance errors**; rule violations: none; unconnected: 70; warnings: 27 silk overlaps, 1 silk-to-edge, 1 silk clipped by mask, 0 dangling vias, 199 "footprint not found in library" (headless library-table artefact, as in W20b) ([safety_board_drc.rpt](../../hardware/safety_board/safety_board_drc.rpt)) |
 | Fabrication outputs | [hardware/safety_board/fab/](../../hardware/safety_board/fab/): Gerbers (F/B copper, mask, paste, silk, edge), Excellon drill (PTH / NPTH) + drill map, PCB front / back PDFs, schematic PDF, BOM CSV, pick-and-place CSV |
 
 ## W22b: what changed (netlist v4 → v5, routed board)
@@ -122,12 +122,12 @@ placement had the power pins above their pours (499 unconnected pads) and the lo
 - **Creepage:** VBUS, VIN, VBUS_B, F1_OUT, BASE_OUT and the arm-branch zones keep **1.0 mm** from every other net (checklist: ≥ 1 mm VBUS ↔ logic), except at the pin fingers between two power nets (0.5 mm); PGND / DRN zones 0.5 mm.
 - **Grounds:** logic GND is a pour on both layers over the logic area (and the routed GND tracks); it meets PGND only at the net tie **NT2**, beside C1 (its PGND pad on an anchor via into the PGND plane ≈ 25 mm from C1−). NT1 ties VBUS_SNS to VBUS at the VBUS copper edge near J5. Both net ties have a no-pour / no-track area around their copper.
 
-**Routing status.** Freerouting 1.9.0, run 1: 5 passes from the DSN (48 min wall on a shared machine), then route optimisation.
+**Routing status.** Freerouting 1.9.0: run 1, 5 passes from the DSN (48 min wall on a shared 4-core machine); run 2 (--continue: the routed board's tracks as wiring), 15 passes (47 min): 87 → 70 open connections.
 
-**87 connections are not routed** (KiCad DRC 'unconnected items'; each is a ratsnest line in pcbnew). By net:
+**70 connections are not routed** (KiCad DRC 'unconnected items'; each is a ratsnest line in pcbnew). By net:
 
-- supply / ground nets: +3V3 9, GND 9, PGND 4, VBUS_B 2, +12V 1, VBUS 1, VIN 1
-- logic nets (one connection each unless noted): ARM_OK, AUX_DB, AUX_DB_N, AUX_RD, BCLAMP_CMD, BEN_L (2), BEN_N, CASTER_REL, CLAMP_CMD, DISC, DISCB_RC, DISCB_REF, DISC_B, DISC_N, DISC_RC, DISC_X (2), FAULT_A, FORCE, GPIO22, GPIO24, G_B, HB_BUF, K2X, K2_DRIVE, LATCH, LATCH_CLRn, OC, OV, OV_B (3), PRE_OK, PRE_TIMEOUT (2), PT_RC, Q11_G (2), Q4_DRV, RUN, RUN_N, RUN_OK, TH1_OK (2), U21_EN, U21_PWR, U21_TMR, U24_C, U25_C, U25_RC, U6_TRIG, U8_OUT, UV12, V12_SNS, VBB_UP, VREF (2), WD_OK (2)
+- supply / ground nets: +3V3 5, GND 4, PGND 3, VBUS_B 2, VBUS 1, VIN 1
+- logic nets (one connection each unless noted): ARM_OK, AUX_DB, AUX_DB_N, AUX_RD, BCLAMP_CMD, BEN_L (2), BEN_N, CASTER_REL, CLAMP_CMD, DISC, DISCB_RC, DISCB_REF, DISC_B, DISC_N, DISC_X, FAULT_A, FORCE, GPIO22, GPIO24, G_B, HB_BUF, K2X, K2_DRIVE, LATCH, LATCH_CLRn, OC, OV, OV_B (3), PRE_TIMEOUT (2), PT_RC, Q11_G (2), RUN, RUN_N, RUN_OK, TH1_OK, U21_EN, U21_PWR, U21_TMR, U24_C, U25_C, U25_RC, U6_TRIG, U8_OUT, UV12, V12_SNS, VBB_UP, VREF, WD_OK (2)
 
 Most are long logic runs across the board (the channel's drivers to the logic area, the Pi connector, the base-channel one-shots); the supply / ground ones are small taps (decoupling, dividers, a pull-down) to a rail or to the edge of a zone, not the high-current copper, which the zones carry. They are finished by another Freerouting pass on the routed board (`--continue`, then `--ses`) or by hand in pcbnew before ordering; the DRC has no clearance error with them open, and every routed connection is in the Gerbers.
 

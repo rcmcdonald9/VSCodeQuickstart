@@ -22,3 +22,11 @@ Caused by: java.lang.NullPointerException: Cannot invoke "com.google.gson.JsonEl
 	... 9 more
 2026-11-29 02:11:02.372 [Thread-22] INFO  Starting auto-routing...
 2026-11-29 02:11:50.194 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 02:57:13.566 [Thread-22] INFO  Auto-routing was completed in 46 minute(s) 11.19 seconds.
+2026-11-29 02:57:13.670 [Thread-22] INFO  Starting route optimization on 1 thread...
+2026-11-29 02:57:36.757 [Thread-22] INFO  Route optimization was completed in 23.08 seconds and it improved the design by ~0.04%.
+2026-11-29 02:57:36.862 [Thread-22] INFO  Saving 'cont.ses'...
+
+real	47m4.379s
+user	33m13.412s
+sys	0m6.027s
