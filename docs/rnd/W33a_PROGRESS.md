@@ -46,9 +46,19 @@ Final verification uses the full `python -m rnd.video.web_export_cad`.
 
 ## Status
 
-- [x] baseline step 12: 171 (129 + 36 + WRP 6)
-- [x] step 12 after: 6 (WRP only: the wrist-pitch motor drop, forearm owner) — hand 0
-- [x] harness_cad 0 / 0 / 0 sweep 0 hard 0 soft
-- [x] gripper_rack re-run: jaw sweep no clash, tooth stress unchanged, pinch / tools unchanged, FoS rows unchanged
-- [ ] steps 13–17 re-swept (16.3 wrist cover × WRR fixed by lowering the WRR loop; re-check)
-- [ ] full export + step 12 + rnd.check --since 12790d8; docs (gripper_rack.md, harness.md, harness_build.md)
+- [x] baseline step 12: 171 (129 gripper pre-wire 12.12 + 36 palm 12.7 + WRP 6)
+- [x] step 12 after (full web_export_cad, harness_cad, `--only 12,…,17 --jobs 2`): **6** — WRP only (the wrist-pitch motor's
+      XT30 drop at the forearm, not a hand lead: forearm / arm owner). Hand: 167 → **0**.
+- [x] steps 13–17 unchanged by the hand work: 9 / 5 / 106 / 19 / 0 (as the v5 baseline). 16.3's wrist cover first swept
+      through the WRR loop: the loop now sits inboard (x ≤ 11) and at z −67.5, between the cover's install path and the camera's roll sweep.
+- [x] harness_cad 0 through solids / 0 bend / sweep 0 hard 0 soft, 0 declared feature crossings (no `via` needed in the hand)
+- [x] gripper_rack re-run: jaw sweep no clash at 10 openings (min static 2.0 mm), tooth stress 18.4 / 14.3 MPa unchanged,
+      FoS rows unchanged, pinch rows unchanged in verdict, every fastener reachable; hand_sim inputs unchanged (11 / 14 stands)
+- [x] mass: gripper 159.35 → 159.22 g, hand 423.88 → 423.20 g; params.GRIPPERS dm 0.051 unchanged, so R2 1.505× stands
+- [ ] rnd.check --since 12790d8 (running at hand-back)
+
+## For the lead
+
+- docs/video/assembly_check.md is still the v5 full run (516): with this branch step 12 reads 6, so the total is ≈ 351
+  (516 − 165) until the next full sweep (steps 1–11 do not contain hand parts).
+- Left in step 12: WRP (forearm owner); it plugs inside the wrist can / motor (park and probe both blocked).
