@@ -16,7 +16,7 @@ Base commit: c712f6e (branch worktree-agent-a4e0c03da40e4150a); main merged at 7
   basket 8/8 (worst 37), e-stop a30 ≥ 0.45 > 0.3 ramp, snag passes at the caps, SW-T6 floor tool 3.4 m ≤ 3.5.
 - planner rules (see task_sim_head.md): 1 rad/s transfers; denser path checks; held object vs arm + furniture (W23b's 18–25°
   wrist-pitch "lag" was a hidden collision); tracking > TRACK_FAULT fails a run; re-localize after drives; base re-position
-  on a failed reach; basket square-up / bed edge / push-in; shelf base pull-out + standoff; plate top-down into the rack;
+  on a failed reach; basket square-up / bed edge / soft landing (push-in rejected); shelf base pull-out + standoff; plate top-down into the rack;
   vacuum shared-lift plan + wrist camera + stroke overshoot; floor_tool mode.
 - W23b results kept as docs/rnd/task_sim_w23b.json (before); report.py merges only task_sim_batch_*.json.
 
