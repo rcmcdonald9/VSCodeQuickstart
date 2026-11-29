@@ -1574,3 +1574,8 @@ One long push instead of half-hour runs. In order:
 - Cost since D29: +$33 (base fasteners, rule 7a). Base +1.1 kg → params Base.struct_mass 2.0 → 3.09 (lead); params checks + tip re-run in progress. Build time +1.0 h.
 - Params re-run with Base.struct_mass 3.09: rnd.check (basket, test_params, run_all --quick) ✅; tip A10 16/16, worst 37 mm (was 36); R12 102 mm; R4 1.6×; **R3 base module 8.8 kg ❌ vs the 8 kg target** (piece limit 10, battery and ballast lift out separately) → §4 item 15 ($0 trims first).
 - D33 (owner): base target 10 kg (8.8 ✅) and a standing fewest-fasteners rule; W25d re-aimed from mass to fastener count. Reports regenerated: A10 16/16 worst 37 mm, R4 1.66× (35.2 kg). **Snag at the locked cap: 22/23 at sw/safety.py's SW-T8 caps.** With the heavier base, tip.py derives ≤ 2 kg 0.20 / 2–10 kg 0.15 m/s against SW-T8's ≤ 6 kg 0.20, so SW-T8's 6 kg band must drop to 2 kg. Handed to W25a (owns sw/safety.py).
+
+## 2026-11-29 W25c pole adapter evaluation merged (verdict: defer)
+- Pole survey Ø16–38 (broom/mop 23.8–25.4 mm); one V-saddle + strap concept at $1.59 per adapter with an interface spec for (a′); MuJoCo 50 trials per cell; hand_sim's vacuum re-run reproduces 28 %.
+- A perfect grip keeps wrist pitch ≤ 2.8 N·m; the plain (a′) grip held "under" holds the vacuum (100 %, 0.5 N·m); the mop and broom need the adapter (0 → 84–100 %, 6–9° play). Docking: 32–36 % at ± 8° yaw, 86–94 % with tag orientation. Reach, base and people-near pauses limit all three end to end.
+- Verdict: defer; a robot vacuum for floor jobs; "under" posture + push-only strokes → W25a; wrist roll ≈ 2 N·m vs 0.98 rated → W25b. Cost +$0. Owner decides whether mopping/scrubbing is wanted.
