@@ -144,5 +144,46 @@ def run():
     return res
 
 
+# W31a: the two boards (rnd/kicad_layouts.py outlines) as volumes in the base: (z0, z1, part)
+# power: underside z 34 on 6 mm belly posts (bottom-side SMD + lead ends), tallest part C1 (4.7 mF snap-in, ≈ 45 mm
+# ESTIMATE) → z 82 over the L; the strip's parts are ≤ 26 mm (Q6 + bar, the M5 studs with lugs) → z 62
+# logic: on 4 spacers, underside z 85, tallest part the vertical JST-VH harness headers (≈ 17 mm) → z 104
+BOARD_Z = {"power": [(34.0, 82.0, "L"), (34.0, 62.0, "strip")], "logic": [(85.0, 104.0, "L")]}
+
+
+def world(name, pts):
+    return [(x - 54.0, -46.0 - y) for x, y in pts] if name == "power" else [(x + 46.0, -46.0 - y) for x, y in pts]
+
+
+def check_boards():
+    """every 2 mm column inside each board outline (inset 2 mm) must be free over the board's z band in the saved occupancy
+    (python -m rnd.kicad_fit first); returns [(board, part, z band, free?, blocked columns)]"""
+    from matplotlib.path import Path as MPath
+    from .kicad_layouts import LAYOUTS
+    d = np.load(OUT.with_suffix(".npz"))
+    xs, zs, occ = d["xs"], d["zs"], d["occ"]
+    X, Y = np.meshgrid(xs, xs, indexing="ij")
+    pts = np.stack([X.ravel(), Y.ravel()], -1)
+    res = []
+    for name, bands in BOARD_Z.items():
+        outline = world(name, LAYOUTS[name]()["outline"])
+        inside = MPath(outline).contains_points(pts, radius=-2.0).reshape(X.shape)
+        if not inside.any():
+            inside = MPath(outline).contains_points(pts, radius=2.0).reshape(X.shape)
+        strip = X < 46.0
+        for z0, z1, part in bands:
+            sel = inside & (strip if part == "strip" else ~strip)
+            k = (zs >= z0) & (zs <= z1)
+            hit = sel & occ[:, :, k].any(axis=2)
+            res.append((name, part, (z0, z1), not hit.any(), int(hit.sum()), int(sel.sum())))
+    return res
+
+
 if __name__ == "__main__":
-    run()
+    import sys as _sys
+    if "--check" in _sys.argv:
+        for r in check_boards():
+            print(f"{r[0]:6s} {r[1]:6s} z {r[2][0]:.0f}–{r[2][1]:.0f}: {'free' if r[3] else 'BLOCKED'} "
+                  f"({r[4]} occupied of {r[5]} 2 mm columns inside the outline)")
+    else:
+        run()
