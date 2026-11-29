@@ -1006,19 +1006,52 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
                 return None
         return out, vias, w, vd, vdr, victims or set()
 
-    made = 0
-    nets = sorted({it[0] for it in items if it[0] and (it[0] != "GND" or use_fill) and not it[0].startswith("unconnected") and (only is None or it[0] in only)})
-    left_by = {}
-    work = list(nets)
-    ripped = 0
-    while work:
-        net = work.pop(0)
-        left_by[net] = 0
+    def add_path(net, segs, vias, w, vd, vdr):
+        ni = board.FindNet(net)
+        objs = []
+        for p, q, L in segs:
+            tr = pcbnew.PCB_TRACK(board)
+            tr.SetStart(V(*p))
+            tr.SetEnd(V(*q))
+            tr.SetWidth(MM(w))
+            tr.SetLayer(pcbnew.F_Cu if L == "F" else pcbnew.B_Cu)
+            tr.SetNet(ni)
+            board.Add(tr)
+            items.append((net, L, LineString([p, q]).buffer(w / 2, 4), [p, q], tr))
+            objs.append(tr)
+        for vp in vias:
+            v = pcbnew.PCB_VIA(board)
+            v.SetPosition(V(*vp))
+            v.SetWidth(MM(vd))
+            v.SetDrill(MM(vdr))
+            v.SetNet(ni)
+            board.Add(v)
+            for L in "FB":
+                items.append((net, L, Point(vp).buffer(vd / 2, 8), [vp], v))
+            objs.append(v)
+        tree.clear()
+        return objs
+
+    def hide(objs):
+        ids = {id(o) for o in objs}
+        saved = [it for it in items if it[4] is not None and id(it[4]) in ids]
+        for it in saved:
+            items.remove(it)
+        tree.clear()
+        return saved
+
+    def drop(objs):
+        hide(objs)
+        for o in objs:
+            board.Delete(o)
+
+    def join(net, allow_rip):
+        """join the clusters of one net; returns (objects added, connections made, clusters left apart)"""
+        added, n_made = [], 0
         for _ in range(40):
             gl = clusters(net)
             if len(gl) < 2:
-                break
-            done = False
+                return added, n_made, 0
             pairs = []
             for i in range(len(gl)):
                 for j in range(i + 1, len(gl)):
@@ -1029,50 +1062,52 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
             pairs.sort()
             tries = ([(x, 12.0, 0.4, 0.2, False) for x in pairs[:6]] + [(x, 6.0, 0.2, 0.05, False) for x in pairs[:4]]   # then a fine grid,
                      + [(x, 30.0, 0.4, 0.2, False) for x in pairs[:2]])                                        # then a wider box
-            if ripped < rip_budget and net in PREROUTE:                                                   # the clamp / stop-path nets only
-                tries += [(x, 12.0, 0.4, 0.2, True) for x in pairs[:2]]                                    # then rip-up
+            if allow_rip:
+                tries += [(x, 12.0, 0.4, 0.2, True) for x in pairs[:3]]                                    # then rip-up
+            done = False
             for (d, pa, la, pb, lb), box_pad, stp, mg, rp_ in tries:
                 r = try_path(net, pa, la, pb, lb, pad=box_pad, step=stp, margin=mg, rip=rp_)
-                if r:
-                    segs, vias, w, vd, vdr, victims = r
-                    for obj in victims:                  # rip-up: the tracks / vias in the way go, their nets are re-joined later
-                        vn = obj.GetNetname()
-                        for it in [it for it in items if it[4] is obj]:
-                            items.remove(it)
-                        board.Delete(obj)
-                        if vn not in work:
-                            work.append(vn)
-                        ripped += 1
-                    if victims:
-                        tree.clear()
-                    ni = board.FindNet(net)
-                    for p, q, L in segs:
-                        tr = pcbnew.PCB_TRACK(board)
-                        tr.SetStart(V(*p))
-                        tr.SetEnd(V(*q))
-                        tr.SetWidth(MM(w))
-                        tr.SetLayer(pcbnew.F_Cu if L == "F" else pcbnew.B_Cu)
-                        tr.SetNet(ni)
-                        board.Add(tr)
-                        items.append((net, L, LineString([p, q]).buffer(w / 2, 4), [p, q], tr))
-                        tree.pop(L, None)
-                    for vp in vias:
-                        v = pcbnew.PCB_VIA(board)
-                        v.SetPosition(V(*vp))
-                        v.SetWidth(MM(vd))
-                        v.SetDrill(MM(vdr))
-                        v.SetNet(ni)
-                        board.Add(v)
-                        for L in "FB":
-                            items.append((net, L, Point(vp).buffer(vd / 2, 8), [vp], v))
-                            tree.pop(L, None)
-                    made += 1
+                if not r:
+                    continue
+                segs, vias, w, vd, vdr, victims = r
+                if not victims:
+                    added += add_path(net, segs, vias, w, vd, vdr)
+                    n_made += 1
                     done = True
                     break
+                # rip-up as a transaction: the victims' nets must all re-join without ripping, else everything is undone
+                saved = hide(victims)
+                new = add_path(net, segs, vias, w, vd, vdr)
+                re_objs, ok_all = [], True
+                for vn in sorted({o.GetNetname() for o in victims}):
+                    a2, m2, l2 = join(vn, False)
+                    re_objs += a2
+                    if l2:
+                        ok_all = False
+                        break
+                if ok_all:
+                    for o in victims:
+                        board.Delete(o)
+                    rip_count[0] += len(victims)
+                    added += new + re_objs
+                    n_made += 1
+                    done = True
+                    break
+                drop(new + re_objs)
+                items.extend(saved)
+                tree.clear()
             if not done:
-                left_by[net] = len(gl) - 1
-                break
-    return made, sum(left_by.values())
+                return added, n_made, len(gl) - 1
+        return added, n_made, len(clusters(net)) - 1
+
+    rip_count = [0]
+    made, left = 0, 0
+    nets = sorted({it[0] for it in items if it[0] and (it[0] != "GND" or use_fill) and not it[0].startswith("unconnected") and (only is None or it[0] in only)})
+    for net in sorted(nets, key=lambda n: (n not in PREROUTE, n)):        # the clamp / stop-path nets first
+        _, m, l_ = join(net, rip_count[0] < rip_budget and net in PREROUTE)
+        made += m
+        left += l_
+    return made, left
 
 
 def tie_ends(board, ties=("NT1", "NT2", "NT3")):
