@@ -376,6 +376,20 @@ def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
     netclasses(b, margin=0.02)
     for z in list(b.Zones()):            # a routed board (--continue): the router sees keepouts, not the filled copper
         b.Delete(z)
+    edge = 0.9                           # board-edge band the router must keep out of (DRC edge clearance 0.5 mm)
+    for tr in list(b.GetTracks()):       # earlier routes inside it are dropped and routed again
+        bb = tr.GetBoundingBox()
+        x0, y0 = pcbnew.ToMM(bb.GetX()) - OX, pcbnew.ToMM(bb.GetY()) - OY
+        x1, y1 = pcbnew.ToMM(bb.GetRight()) - OX, pcbnew.ToMM(bb.GetBottom()) - OY
+        if x0 < edge or y0 < edge or x1 > BW - edge or y1 > BH - edge:
+            b.Delete(tr)
+    for layer in ("F.Cu", "B.Cu"):
+        for (a, c, d, e) in ((0, 0, BW, edge), (0, BH - edge, BW, BH), (0, 0, edge, BH), (BW - edge, 0, BW, BH)):
+            sp = pcbnew.SHAPE_POLY_SET()
+            sp.NewOutline()
+            for x, y in ((a, c), (d, c), (d, e), (a, e)):
+                sp.Append(MM(OX + x), MM(OY + y))
+            add_keepout(b, layer, sp)
     netmap = {n: b.FindNet(n) for n in nets_all}
     specs = zone_specs()
     full = []
