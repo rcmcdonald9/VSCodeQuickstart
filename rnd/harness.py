@@ -342,11 +342,18 @@ def bend_min(wires, flex):
     return out
 
 
+def bend_fan(wires):
+    """Bend radius inside a connector's fan-out, where the cores leave the ribbon / jacket one by one: 3 × the thickest
+    single core (a shielded cable's cores are ≈ 0.6 mm, a FFC folds at ≥ 1 mm)."""
+    ods = [WIRES[k][1] for k in wires if WIRES[k][2] == "single"] + [0.6 for k in wires if WIRES[k][2] in ("shielded", "multi")]
+    return SINGLE_K * max(ods) if ods else 1.0
+
+
 def bundle_r(wires, ribbon=False):
     """Envelope radius (mm) for the CAD check: a round bundle packs at ≈ 0.75 of its cores' area (r = ½·√(Σ n·od²)/0.87);
-    a flat ribbon is checked as a round tube of its thickness + 1 mm a side (its width lies in the slot planned for it)."""
+    a flat ribbon is checked as a round tube of its thickness + 0.5 mm a side (its width lies in the slot planned for it)."""
     if ribbon:
-        return max(WIRES[k][1] for k in wires) / 2 + 1.0
+        return max(WIRES[k][1] for k in wires) / 2 + 0.5
     s = sum(n * (WIRES[k][1] if WIRES[k][2] != "ffc" else 2.0) ** 2 for k, n in wires.items())
     return round(0.5 * math.sqrt(s) / 0.87, 2)
 

@@ -201,28 +201,33 @@ class Robot:
         self.pose()
 
     def pose(self, st=None):
-        """World meshes and AABBs for a joint state (cached per state)."""
+        """Frames and part AABBs (from the local boxes' corners) for a joint state; the meshes stay frame-local."""
         key = json.dumps(st or {}, sort_keys=True)
         if key == self._cache_state:
             return
         F = self.kin.frames(st)
         self.F = F
-        self.world = {}
         self.aabb = {}
         for n in self.names:
-            m = self.local[n].copy()
-            m.apply_transform(F[self.frame[n]])
-            self.world[n] = m
-            self.aabb[n] = m.bounds
-        self._pq = {}
+            lo, hi = self.local[n].bounds
+            C = np.array([[x, y, z, 1.0] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+            W = (F[self.frame[n]] @ C.T).T[:, :3]
+            self.aabb[n] = (W.min(0), W.max(0))
         self._cache_state = key
 
+    def world_mesh(self, n):
+        m = self.local[n].copy()
+        return m.apply_transform(self.F[self.frame[n]])
+
     def sdist(self, n, P):
-        """Signed distance of points P to part n (positive inside), current state."""
+        """Signed distance of world points P to part n (positive inside) at the current state, queried in the part's
+        own frame so each mesh's search tree is built once."""
         import trimesh
         if n not in self._pq:
-            self._pq[n] = trimesh.proximity.ProximityQuery(self.world[n])
-        return self._pq[n].signed_distance(P)
+            self._pq[n] = trimesh.proximity.ProximityQuery(self.local[n])
+        Fi = np.linalg.inv(self.F[self.frame[n]])
+        Q = (Fi @ np.c_[P, np.ones(len(P))].T).T[:, :3]
+        return self._pq[n].signed_distance(Q)
 
     def near(self, P, pad):
         lo, hi = P.min(0) - pad, P.max(0) + pad
@@ -376,22 +381,35 @@ class Route:
     skip: (mm at the start, mm at the end) not checked (the lead leaves a board or a connector inside its own part)."""
 
     def __init__(self, rid, cable, pts, r, bend, flex=False, via=None, skip=(4.0, 4.0), ties=(), cross=None, note="",
-                 group=None, bend_static=None):
+                 group=None, bend_static=None, bend_fan=None, fan=(0.0, 0.0)):
         self.id, self.cable, self.pts, self.r = rid, cable, pts, r
         self.via, self.skip, self.ties, self.cross, self.note = via or {}, skip, list(ties), cross or {}, note
-        self.group = group
+        self.group, self.fan = group, fan
         n = len(pts) - 1
         self.flexset = set(range(n)) if flex is True else set() if not flex else set(flex)
         self.flexset |= set(self.cross)
         self.bend_f, self.bend_s = bend, (bend_static if bend_static is not None else bend)
+        self.bend_fan = bend_fan if bend_fan is not None else self.bend_s
         self.bend = self.bend_f if self.flexset else self.bend_s
 
-    def corner_need(self, i):
-        """Required radius at waypoint i: the flexing rule if both neighbouring segments flex."""
-        return self.bend_f if (i - 1) in self.flexset and i in self.flexset else self.bend_s     # a corner at a clamp is fixed
+    def corner_need(self, i, s=None, L=None):
+        """Required radius at waypoint i: none next to a clock-spring segment (the spiral is the bend: rnd/harness.py);
+        the flexing rule if both neighbouring segments flex; the single-core rule inside a connector's fan-out (the
+        last `fan` mm at an end, where the ribbon's cores are separated); else the fixed rule."""
+        if any(str(self.cross.get(k, "")).startswith("spring") for k in (i - 1, i)):
+            return 0.0
+        if (i - 1) in self.flexset and i in self.flexset:
+            return self.bend_f
+        if s is not None and (s <= self.fan[0] or L - s <= self.fan[1]):
+            return self.bend_fan
+        return self.bend_s
 
-    def corners(self, radii):
+    def corners(self, radii, F=None):
         """[(waypoint, achieved r, needed r)] for every corner of the centreline."""
+        if F is not None:
+            P = self.polyline(F)
+            cum = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+            return [(i, round(r, 1), self.corner_need(i, cum[i], cum[-1])) for i, r in radii]
         return [(i, round(r, 1), self.corner_need(i)) for i, r in radii]
 
     def polyline(self, F):
@@ -428,7 +446,7 @@ def _mk(rid, wires, pts, flex=False, ribbon=False, frame="world", **kw):
     from .. import harness as H
     pts = [(frame, p) if not (isinstance(p, tuple) and isinstance(p[0], str)) else p for p in pts]
     return Route(rid, wires, pts, H.bundle_r(wires, ribbon), H.bend_min(wires, True), flex=flex,
-                 bend_static=H.bend_min(wires, False), **kw)
+                 bend_static=H.bend_min(wires, False), bend_fan=H.bend_fan(wires), **kw)
 
 
 RING_R, RING_Z = 60.0, 140.0       # base trunk ring under the deck (deck underside z 149; battery top z 98; hangers r ≥ 73)
@@ -566,6 +584,119 @@ def head_routes():
     R.append(_mk("H-PAN", {"sts3": 1}, [("world", (-60.0, -14.0, 1262.0)), ("world", (-80.0, -30.0, 1250.0)), ("world", (-104.0, -34.0, 1246.0))],
                  group="pigtail", skip=(1.0, 2.0)))
     return R
+
+
+# Arm trunk (D14 ribbon: 2 × 16 AWG ETFE, CAN B1 + B2 pairs, slim USB; one per arm) in the arm's own frames, so the same
+# local points serve both sides (the right arm's frames carry the mirror). Through the printed links it runs in internal
+# channels the link owners cut (the `via` list); it never crosses a motor, bearing, shaft, belt or pulley.
+ARM_RIBBON = {"16e": 2, "26tp": 2, "usb2": 1}
+ARM_VIA = {"roll_link": "roll link: internal ribbon channel 12 × 4 mm (ferrule bore → neck → along the spring bar)",
+           "ferrule_m": "arm-side ferrule: pocket for the arm half of the detach plug (Ø24 bore, 16 mm deep)",
+           "pitch_hub": "pitch hub: pocket for the torso half of the detach plug in the Ø24 bore + the ribbon from the side window",
+           "yaw_block": "yaw block: ribbon channel 12 × 4 mm down the +X clevis arm to the yaw band",
+           "roll_spring_hub": "roll spring hub: ribbon slot through its disc (the spiral's inner end) into the clevis channel",
+           "roll_spring_ring": "roll clock-spring ring: move the ribbon exit window to the −y side at the bar (y 30, z 0)",
+           "yaw_spring_ring": "yaw clock-spring ring: ribbon window on its +X side (x 44, z −82)",
+           "yaw_band": "yaw band: 12 × 4 slot for the ribbon at x 50–58",
+           "yaw_plate_bot": "bottom yaw plate: ribbon slot into the cassette",
+           "yaw_shaft": "yaw shaft: side window at the hub level into its Ø16 bore (the ribbon's inner end, harness.md)",
+           "upper_bone": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
+           "cf_neck": "neck tube: the elbow node and the ribbon ride inside it (Ø38 bore); slot at its bottom end",
+           "bone_tie": "neck tube: slot at its bottom end",
+           "forearm": "forearm ends: ribbon channel into / out of the CF tube",
+           "cf_fore": "CF forearm tube: the ribbon runs inside (Ø28 bore); end slots",
+           "cover_wrist": "wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge",
+           "sh_bracket": "shoulder bracket inner wall: Ø8 hole for the pitch-encoder lead",
+           "torso_shell": "torso shell: (see the arm trunk's torso run)"}
+
+
+def arm_routes(s):
+    """One arm's harness (s = 'l' or 'r'). Frames: s.sh (torso side of pitch), s.pitch (pitch output = roll stator),
+    s.rollout (roll output = yaw stator), s.yawout / s.arm (upper arm), s.fore, s.hand, s.grip."""
+    S = s.upper()
+    f = lambda k: f"{s}.{k}"
+    R = []
+    # torso run: hub tray → riser at the bracket's inboard side → over the bracket top → down outboard of its outer wall
+    # into the pitch clock-spring ring's top window (shoulder-module frame: pitch axis = Y through the origin)
+    R.append(_mk(f"{S}-TRK-T", ARM_RIBBON, [(f("sh"), p) for p in [(-50.0, -160.0, 15.0), (-8.0, -126.0, 32.0), (0.0, -112.0, 70.0),
+                 (0.0, -100.0, 94.0), (0.0, -28.0, 96.0), (0.0, -22.0, 74.0), (0.0, -22.0, 50.0)]], ribbon=True, group="arm trunk",
+                 skip=(2.0, 2.0), fan=(15.0, 0.0), via={"spring_ring": "pitch clock-spring ring: ribbon window at the top (z 46, y −22, 11 × 4)"},
+                 note="torso run of the arm ribbon, tied to the bracket top (2 printed tie bars)"))
+    # pitch crossing (clock spring) → hub side window → Ø24 bore → torso half of the detach plug (pitch-output frame)
+    R.append(_mk(f"{S}-TRK-P", ARM_RIBBON, [(f("sh"), (0.0, -22.0, 50.0)), (f("pitch"), (24.0, -23.0, 0.0)), (f("pitch"), (0.0, -23.0, 0.0)),
+                 (f("pitch"), (0.0, -14.0, 0.0))], ribbon=True, group="arm trunk", cross={0: "spring:pitch"}, skip=(0.0, 1.0), fan=(0.0, 15.0),
+                 via=ARM_VIA))
+    # arm side of the plug → roll link neck → under the spring bar → roll ring (−y window)
+    roll_in = [(0.0, 14.0, 0.0), (0.0, 20.0, 1.0), (25.0, 20.0, 3.0), (52.0, 20.0, 3.0), (64.0, 25.0, 2.0), (70.7, 30.0, 0.0)]
+    R.append(_mk(f"{S}-TRK-R", ARM_RIBBON, [(f("pitch"), p) for p in roll_in], ribbon=True, group="arm trunk", skip=(1.0, 2.0), via=ARM_VIA,
+                 fan=(15.0, 0.0)))
+    # roll crossing → hub bore → down the +X clevis arm → yaw band → yaw ring (+X window) → yaw crossing → yaw-shaft bore
+    yaw = [(f("pitch"), (70.7, 30.0, 0.0)), (f("rollout"), (66.0, 70.0, -23.0)), (f("rollout"), (58.0, 72.0, -32.0)),
+           (f("rollout"), (56.0, 74.0, -56.0)), (f("rollout"), (52.0, 72.0, -74.0)), (f("rollout"), (45.0, 70.0, -82.0)),
+           (f("yawout"), (22.0, 70.0, -82.0)), (f("yawout"), (0.0, 70.0, -82.0)), (f("yawout"), (0.0, 70.0, -119.3))]
+    R.append(_mk(f"{S}-TRK-Y", ARM_RIBBON, yaw, ribbon=True, group="arm trunk", cross={0: "spring:roll", 5: "spring:yaw"},
+                 skip=(0.0, 0.0), via=ARM_VIA))
+    # upper arm: down the neck tube (elbow node inside it) → over the cartridge → +Y wall channel → elbow cassette
+    up = [(0.0, 0.0, -20.0), (0.0, 4.0, -45.0), (0.0, 8.0, -70.0), (0.0, 30.0, -80.0), (0.0, 49.0, -94.0), (0.0, 49.0, -146.0)]
+    R.append(_mk(f"{S}-TRK-A", {**ARM_RIBBON, "sts3": 1, "sh4": 1}, [(f("arm"), p) for p in up], ribbon=True, group="arm trunk",
+                 skip=(0.0, 1.0), via=ARM_VIA, note="below the elbow node the ribbon also carries 12 V + TTL (servos) and the I²C pair (tactile, ToF)"))
+    # elbow crossing → forearm's elbow end → CF tube → wrist end (DM-J4310 drop, CSI bridge)
+    fore = [(f("arm"), (0.0, 49.0, -146.0)), (f("fore"), (0.0, 62.0, -32.0)), (f("fore"), (0.0, 97.5, -46.0)), (f("fore"), (0.0, 97.5, -236.0)),
+            (f("fore"), (0.0, 96.0, -250.0)), (f("fore"), (0.0, 96.5, -262.0))]
+    R.append(_mk(f"{S}-TRK-F", {**ARM_RIBBON, "sts3": 1, "sh4": 1}, fore, ribbon=True, group="arm trunk", cross={0: "spring:elbow"},
+                 skip=(0.0, 1.0), via=ARM_VIA))
+    # wrist: from the bridge (CSI FFC, 12 V/TTL, I²C) across wrist pitch into the palm, wrist-roll servo, across wrist roll
+    wr = [(f("fore"), (0.0, 96.5, -300.0)), (f("hand"), (0.0, 30.0, -30.0)), (f("hand"), (6.0, 22.0, -40.0)), (f("hand"), (6.0, 22.0, -74.0)),
+          (f("hand"), (20.0, 8.0, -77.0)),
+          (f("grip"), (8.0, 0.0, -80.0)), (f("grip"), (0.0, 0.0, -88.0)), (f("grip"), (0.0, 0.0, -106.0))]
+    R.append(_mk(f"{S}-TRK-W", {"sts3": 1, "sh4": 1, "csi": 1}, wr, ribbon=True, group="arm trunk", cross={0: "spring:wrist", 4: "spring:wroll"},
+                 skip=(0.0, 1.0), via={"palm": "palm: wrist-roll cassette r 12–24 × 13 mm under the servo (not in the CAD)",
+                                       "wr_spindle": "wrist-roll spindle: Ø8 wire bore (exists) + side window at its top",
+                                       "wr_dog": "wrist-roll dog: Ø8 bore", "grip_base": "gripper base: Ø8 wire pass (exists)",
+                                       "wr_cap": "wrist-roll cap: centre hole"}))
+    # motor and sensor pigtails
+    R.append(_mk(f"{S}-PIT", {"16s": 2, "26tp": 1}, [(f("sh"), p) for p in [(-70.0, -144.0, 0.0), (-70.0, -150.0, 0.0), (-55.0, -156.0, -8.0),
+                 (-20.0, -160.0, -22.0)]], group="pigtail", skip=(2.0, 0.0)))
+    R.append(_mk(f"{S}-PEN", {"sh4": 1, "26c": 1}, [(f("sh"), p) for p in [(-8.0, -82.0, 14.0), (-8.0, -96.0, 22.0), (-10.0, -120.0, 30.0),
+                 (-25.0, -150.0, 25.0), (-35.0, -160.0, 20.0)]], group="pigtail", skip=(1.0, 0.0), via=ARM_VIA,
+                 note="pitch encoder (AS5048A, SPI) → torso node: it is on the torso side of the detach plug"))
+    R.append(_mk(f"{S}-ROL", {"16e": 2, "26tp": 1}, [(f("pitch"), p) for p in [(-22.0, 70.0, 47.0), (-15.0, 48.0, 50.0), (-4.0, 30.0, 44.0),
+                 (2.0, 21.0, 20.0)]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA,
+                 note="GIM8108-36: lead leaves the driver's rear rim radially; drop to a T in the roll-link channel"))
+    R.append(_mk(f"{S}-REN", {"26c": 1}, [(f("pitch"), p) for p in [(74.0, 72.0, 7.5), (78.0, 70.0, 20.0), (78.0, 50.0, 32.0), (78.0, 34.0, 10.0), (72.0, 30.0, 3.0)]], group="pigtail",
+                 skip=(1.0, 0.0), via=ARM_VIA, note="roll encoder PWM (1 core; 3V3 from an LDO on the 24 V pair) joins the ribbon at the ring"))
+    R.append(_mk(f"{S}-YAW", {"16e": 2, "26tp": 1}, [(f("rollout"), p) for p in [(-81.5, 70.0, 15.0), (-81.5, 70.0, 24.0), (-58.0, 104.0, 24.0),
+                 (-38.0, 114.0, 4.0), (-38.0, 114.0, -45.0), (-30.0, 112.0, -60.0), (40.0, 112.0, -62.0), (54.0, 96.0, -64.0)]],
+                 group="pigtail", skip=(3.0, 0.0), via={**ARM_VIA, "cover_yaw": "yaw hood: 8 mm raised boss over the yaw cartridge's rear-cap hole (the pigtail's exit bend)"},
+                 note="yaw cartridge: lead out of the rear cap under the hood, down beside the can, along the band's +Y wall to the shoulder node"))
+    R.append(_mk(f"{S}-YEN", {"sh4": 1}, [(f("rollout"), p) for p in [(6.0, 102.0, -51.0), (30.0, 110.0, -56.0), (54.0, 96.0, -64.0)]],
+                 group="pigtail", skip=(1.0, 0.0), via=ARM_VIA))
+    R.append(_mk(f"{S}-SND", {"26tp": 1, "16e": 2}, [(f("rollout"), p) for p in [(54.0, 96.0, -64.0), (56.0, 84.0, -62.0), (56.0, 74.0, -56.0)]],
+                 group="pigtail", skip=(0.0, 0.0), via=ARM_VIA, note="shoulder node: end of CAN B1 (120 Ω), reads the roll + yaw encoders"))
+    R.append(_mk(f"{S}-ELB", {"18e": 2, "26tp": 1}, [(f("arm"), p) for p in [(0.0, -66.0, -129.5), (0.0, -67.5, -125.0), (0.0, -67.5, -80.4),
+                 (0.0, -45.0, -80.4), (0.0, -30.0, -80.0), (0.0, 4.0, -74.0)]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, ribbon=True))
+    R.append(_mk(f"{S}-EEN", {"sh4": 1}, [(f("arm"), p) for p in [(0.0, -68.5, -189.0), (12.0, -67.5, -175.0), (12.0, -67.5, -83.0),
+                 (12.0, -50.0, -80.5), (4.0, -20.0, -79.0), (2.0, 4.0, -74.0)]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA))
+    R.append(_mk(f"{S}-WRP", {"16e": 2, "26tp": 1}, [(f("fore"), p) for p in [(0.0, 93.5, -280.0), (0.0, 95.5, -270.0), (0.0, 96.5, -262.0)]],
+                 group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, note="DM-J4310: end of CAN B2 (120 Ω in its plug)"))
+    R.append(_mk(f"{S}-WRR", {"sts3": 1}, [(f("hand"), p) for p in [(26.0, 0.0, -40.0), (14.0, 16.0, -38.0), (6.0, 24.0, -40.0)]],
+                 group="pigtail", skip=(2.0, 0.0), via={"palm": "palm: lead path from the servo pocket", "wr_sleeve": "servo sleeve: lead exit"}))
+    R.append(_mk(f"{S}-GRP", {"sts3": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -106.0), (-10.0, 6.0, -110.0), (-14.0, 10.0, -118.0)]],
+                 group="pigtail", skip=(0.0, 3.0), via={"grip_base": "gripper base: lead path", "grip_servo": "servo lead exit"}))
+    R.append(_mk(f"{S}-TOF", {"sh4": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -106.0), (30.0, 18.0, -108.0), (46.0, 26.0, -116.0)]],
+                 group="pigtail", skip=(0.0, 3.0), via={"grip_base": "gripper base: lead groove to the ToF", "palm_tof": "ToF board"}))
+    R.append(_mk(f"{S}-TAC", {"sh4": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -106.0), (24.0, -10.0, -110.0), (30.0, -12.0, -132.0),
+                 (30.0, -12.0, -150.0)]], group="pigtail", skip=(0.0, 3.0),
+                 via={"grip_base": "gripper base: lead groove", "finray": "fixed finger: lead channel to the tactile pad", "jaw_fixed": "fixed jaw: lead channel",
+                      "pad_fixed": "tactile pad", "finger_hook": "finger hook: lead channel"},
+                 note="fixed-jaw tactile pad; the moving-jaw pad's lead follows the moving jaw (Qwiic daisy chain)"))
+    R.append(_mk(f"{S}-CAM", {"csi": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -106.0), (30.0, 16.0, -107.0), (46.0, 14.0, -112.0), (50.0, 4.0, -115.0)]],
+                 group="pigtail", skip=(0.0, 3.0), via={"grip_base": "gripper base: FFC slot", "wrist_cam": "camera FFC socket"}))
+    return R
+
+
+def all_routes():
+    return base_routes() + torso_routes() + head_routes() + arm_routes("l") + arm_routes("r")
 
 
 def check_route(R, rt, st=None, joint=None):
