@@ -56,7 +56,7 @@ MATE = [("can", "motor"), ("tension_ring", "can"), ("tension_ring", "cassette"),
 MATE += [("grip_rack", "grip_base"), ("grip_rod", "grip_base"), ("grip_servo", "grip_pinion"), ("grip_pinion", "grip_rack"), ("grip_servo", "jaw_moving"),
          ("finray_fixed", "grip_base"), ("pad_fixed", "grip_base"), ("pad_moving", "jaw_moving"), ("finger_hook", "grip_base"), ("palm_tof", "grip_base"),
          ("palm_tof", "grip_servo_sleeve"), ("finray_fixed", "jaw_b"), ("pad_fixed", "jaw_b"), ("finger_hook", "jaw_b"), ("grip_rack_a", "jaw_moving"), ("grip_rack_b", "jaw_b"),
-         ("wrist_cam", "palm"), ("wr_cassette_hub", "wr_dog"), ("wr_cassette_hub", "wr_spindle"), ("wp_cassette_face", "palm"), ("grip_shroud", "jaw_moving")]
+         ("wrist_cam", "palm"), ("wr_cassette_hub", "wr_dog"), ("wr_cassette_hub", "wr_spindle"), ("wp_cassette_face", "palm"), ("grip_shroud", "jaw_moving"), ("grip_shroud", "grip_servo")]
 RUNNING = [("grip_rod", "jaw_moving"), ("grip_rod", "jaw_b"), ("wr_cassette_hub", "palm"),   # W25b: carriage bores on the rods; the clock-spring hub in its cavity
            ("bracket", "idler_roller"), ("head_drive_stub", "tilt_sleeve"), ("yoke", "head_pivot_stub"), ("bracket", "pitch_hub"), ("yaw_plate_bot", "yaw_shaft"), ("yaw_flange", "yaw_stop_pin"), ("bracket", "kx_hub_v2"), ("bracket", "al_pulley"), ("bracket", "flange_coupling"), ("e_cassette", "e_al_pulley"), ("e_cassette", "e_kx_hub_v2"), ("e_cassette", "e_flange_coupling"), ("e_cassette", "e_hub"), ("roll_link", "roll_smallhub"), ("yaw_block", "yaw_smallhub"), ("bracket", "smallhub"),
            ("yaw_shaft", "yaw_stop_pin"), ("bracket", "pulleyA"), ("roll_link", "al_pulley"), ("yaw_block", "al_pulley"),

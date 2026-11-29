@@ -229,9 +229,9 @@ def r1_parts(opening=STROKE, cam=True):
     base += Pos(0, 0, zb) * (Cylinder(11.5, 2.3, align=MIN) - Cylinder(10.2, 10, align=MIN))     # spacer boss (lower inner race)
     base += B(x0, x0 + g["wall"], py0, py1, g["c_bot"] - 4.0, zp)                                   # −X end wall (rod ends)
     gx1 = x0 + g["garage"]                                                                          # garage (R17: encloses the open stop)
-    base += B(x0, gx1, y0c - 4.5, y1c - 0.5, g["c_bot"] - 4.0, g["c_bot"] - 2.0)                    # … floor under the carriage
-    base += B(x0, gx1, y1c - 0.5, py1, g["z_sh"][0] - 4.0, g["z_sh"][0] - 2.0)                      # … and stepped down under its shroud
-    base += B(x0, gx1, y1c - 2.5, y1c - 0.5, g["z_sh"][0] - 4.0, g["c_bot"] - 2.0)                  # … the step
+    base += B(x0, gx1, y0c - 4.5, y1c - 2.5, g["c_bot"] - 4.0, g["c_bot"] - 2.0)                    # … floor under the carriage
+    base += B(x0, gx1, y1c - 4.5, py1, g["z_sh"][0] - 4.0, g["z_sh"][0] - 2.0)                      # … and stepped down under its shroud
+    base += B(x0, gx1, y1c - 4.5, y1c - 2.5, g["z_sh"][0] - 4.0, g["c_bot"] - 2.0)                  # … the step (2 mm off the shroud lip)
     base += B(x0, gx1, y0c - 4.5, y0c - 2.5, g["c_bot"] - 4.0, zp)                                  # … −Y wall
     base += B(x0, gx1, g["y_sh"][1] + 2.0, py1, g["z_sh"][0] - 4.0, zp)                             # … +Y wall (outside the carriage shroud)
     base += B(F, x1, y0c, g["y_pin"][0] - 2.0, -118.0, zp)                                          # end block over the fixed finger
