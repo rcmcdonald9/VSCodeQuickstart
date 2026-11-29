@@ -41,6 +41,7 @@ MIN = (Align.CENTER, Align.CENTER, Align.MIN)
 SEAM_GAP = 1.0                   # FEA seam gap (the CAD's 0.15 mm, widened so the mesh does not bridge it)
 LIFT = 1.0                       # coupling / guide block stand-off: they touch the deck only through their bolt plugs
 BLOCK_H = 20.0                   # top of the caster guide block kept in the model
+CURV = (7, 1.5)                  # gmsh: elements per 2π on curved faces, minimum element size (mm)
 POD_PATCH = 7.0                  # pod bolt patch radius (washer / insert face)
 G = 9.81
 
@@ -94,7 +95,7 @@ def model():
 
 
 def mesh(part, h):
-    """rnd.fea._mesh_part with curvature sizing (12 elements per turn: the Ø4.5–5.5 holes) and HXT, on the fused model."""
+    """rnd.fea._mesh_part with curvature sizing (CURV: the Ø4.5–5.5 holes) and HXT, on the fused model."""
     import tempfile
     import gmsh
     import meshio
@@ -108,8 +109,8 @@ def mesh(part, h):
         gmsh.model.occ.importShapes(str(stp))
         gmsh.model.occ.synchronize()
         gmsh.option.setNumber("Mesh.CharacteristicLengthMax", h)
-        gmsh.option.setNumber("Mesh.CharacteristicLengthMin", 0.8)
-        gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", 12)
+        gmsh.option.setNumber("Mesh.CharacteristicLengthMin", CURV[1])
+        gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", CURV[0])
         gmsh.option.setNumber("Mesh.Algorithm3D", 10)
         gmsh.model.mesh.generate(3)
         msh = Path(td) / "p.msh"
@@ -139,17 +140,23 @@ def _rigid_patch_traction(pts, area, F, M):
     return c, np.asarray(F, float) / area.sum(), Om
 
 
-def solve(mesh, fixed, loads, order=2, joints_=()):
-    from scipy.sparse.linalg import cg, spsolve
-    from skfem import Basis, ElementTetP1, ElementTetP2, ElementVector, FacetBasis, LinearForm, asm, condense
+def assemble(mesh, order=1):
+    """Basis, stiffness and boundary facets, built once per mesh; LU factors are cached per support set (ctx["lu"])."""
+    from skfem import Basis, ElementTetP1, ElementTetP2, ElementVector, asm
     from skfem.models.elasticity import lame_parameters, linear_elasticity
-    el = ElementTetP2() if order == 2 else ElementTetP1()
-    e = ElementVector(el)
+    e = ElementVector(ElementTetP2() if order == 2 else ElementTetP1())
     ib = Basis(mesh, e)
-    K = asm(linear_elasticity(*lame_parameters(E, NU)), ib)
-    f = np.zeros(K.shape[0])
+    K = asm(linear_elasticity(*lame_parameters(E, NU)), ib).tocsr()
     bnd = mesh.boundary_facets()
-    mids = mesh.p[:, mesh.facets[:, bnd]].mean(axis=1)
+    return dict(mesh=mesh, e=e, ib=ib, K=K, bnd=bnd, mids=mesh.p[:, mesh.facets[:, bnd]].mean(axis=1), lu={})
+
+
+def solve(ctx, fixkey, fixed, loads, joints_=()):
+    from scipy.sparse.linalg import splu
+    from skfem import ElementTetP1, FacetBasis, LinearForm, asm
+    from skfem.models.elasticity import lame_parameters
+    mesh, e, ib, K, bnd, mids = (ctx[k] for k in ("mesh", "e", "ib", "K", "bnd", "mids"))
+    f = np.zeros(K.shape[0])
     P1 = ElementTetP1()
     for sel, F, M in loads:
         facets = bnd[sel(mids)]
@@ -167,18 +174,14 @@ def solve(mesh, fixed, loads, order=2, joints_=()):
             t = [t0[0] + Om[1] * d[2] - Om[2] * d[1], t0[1] + Om[2] * d[0] - Om[0] * d[2], t0[2] + Om[0] * d[1] - Om[1] * d[0]]
             return t[0] * v[0] + t[1] * v[1] + t[2] * v[2]
         f += asm(trac, fb)
-    D = ib.get_dofs(facets=bnd[fixed(mids)]).all()
-    A, b, x0, I = condense(K, f, D=D)
     t0 = time.time()
-    if A.shape[0] < 160_000:
-        xs = spsolve(A.tocsc(), b)
-        how = "direct"
-    else:
-        dinv = 1.0 / A.diagonal()
-        from scipy.sparse.linalg import LinearOperator
-        Mp = LinearOperator(A.shape, matvec=lambda v: dinv * v)
-        xs, info = cg(A, b, rtol=1e-9, maxiter=60_000, M=Mp)
-        how = f"cg info {info}"
+    if fixkey not in ctx["lu"]:
+        D = ib.get_dofs(facets=bnd[fixed(mids)]).all()
+        I = np.setdiff1d(np.arange(K.shape[0]), D)
+        ctx["lu"][fixkey] = (I, splu(K[I][:, I].tocsc(), permc_spec="MMD_AT_PLUS_A"))
+    I, lu = ctx["lu"][fixkey]
+    xs = lu.solve(f[I])
+    how = "LU"
     u = np.zeros(K.shape[0])
     u[I] = xs
     lam, mu = lame_parameters(E, NU)
@@ -238,7 +241,7 @@ def cases():
     pods = {a: _pod_patch(a, zb) for a in (0, 90, 180, 270)}
     fix_all = lambda x: pods[0](x) | pods[90](x) | pods[180](x) | pods[270](x)
     C = []
-    C.append((f"mast: upper + basket {m_up * G:.0f} N down, M {Mc:.0f} N·m forward (basket at the box face + {L['a_mast']} m/s² stop), {m_up * L['a_mast']:.0f} N forward",
+    C.append(("all pods", f"mast: upper + basket {m_up * G:.0f} N down, M {Mc:.0f} N·m forward (basket at the box face + {L['a_mast']} m/s² stop), {m_up * L['a_mast']:.0f} N forward",
               fix_all, [(top, (m_up * L["a_mast"], 0.0, -m_up * G), (0.0, Mc * 1000, 0.0))]))
     Fz, Ft = L["bump"] * L["wheel_share"] * W, L["tau"] / L["r_wheel"]
     for a in (0, 90):
@@ -249,7 +252,7 @@ def cases():
         contact = np.array([base.R_W * u[0], base.R_W * u[1], 0.0])
         M = np.cross(contact - c, F)
         others = [b for b in (0, 90, 180, 270) if b != a]
-        C.append((f"bump w{a}: wheel {Fz:.0f} N up + {Ft:.0f} N radial at the floor (M {np.linalg.norm(M) / 1000:.1f} N·m on the pod), upper weight + basket moment on the coupling",
+        C.append((f"pods but w{a}", f"bump w{a}: wheel {Fz:.0f} N up + {Ft:.0f} N radial at the floor (M {np.linalg.norm(M) / 1000:.1f} N·m on the pod), upper weight + basket moment on the coupling",
                   lambda x, o=others: pods[o[0]](x) | pods[o[1]](x) | pods[o[2]](x),
                   [(pods[a], tuple(F), tuple(M)), (top, (0.0, 0.0, -m_up * G), (0.0, Mbasket * 1000, 0.0))]))
     for az, kind in ((135.0, "rear seam, no lugs"), (45.0, "front seam, lugs")):
@@ -259,7 +262,7 @@ def cases():
         zf = zb - LIFT - BLOCK_H
         M = np.cross(np.array([0, 0, 10.0 - zf]), F)
         sel = lambda x, cc=cc, zf=zf: (np.abs(x[2] - zf) < 0.3) & (np.hypot(x[0] - cc[0], x[1] - cc[1]) < base.TUBE_RO + 0.5)
-        C.append((f"snag caster {az:.0f}° ({kind}): {L['snag']:.0f} N tangential at the glide (M {np.linalg.norm(M) / 1000:.0f} N·m at the deck underside: {L['snag'] * (zb - 10) / 1000:.0f})",
+        C.append(("all pods", f"snag caster {az:.0f}° ({kind}): {L['snag']:.0f} N tangential at the glide (M {np.linalg.norm(M) / 1000:.0f} N·m at the deck underside: {L['snag'] * (zb - 10) / 1000:.0f})",
                   fix_all, [(sel, tuple(F), tuple(M))]))
     return C
 
@@ -290,8 +293,10 @@ def main(argv=()):
     print(f"model: {ns} solid(s), mesh {msh.t.shape[1]:,} tets ({time.time() - t0:.0f} s)", flush=True)
     J = joints()
     res = []
-    for name, fixed, loads in cases():
-        r = solve(msh, fixed, loads, order=order, joints_=J)
+    ctx = assemble(msh, order)
+    print(f"assembled {ctx['K'].shape[0]:,} dof ({time.time() - t0:.0f} s)", flush=True)
+    for fixkey, name, fixed, loads in cases():
+        r = solve(ctx, fixkey, fixed, loads, joints_=J)
         dm = _deck_mask(r["cen"])
         vmd = r["vm"][dm]
         k = np.argmax(np.where(dm, r["vm"], -1))
