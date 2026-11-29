@@ -17,10 +17,14 @@ for the W25b palm). Base commit: 54932aa. Main merged in four times (guide v4 W2
 - rnd.check --since 54932aa (100 min): all ✅ except harness_cad (owners' static rows), pinch (crash on the W25b palm →
   fixed in pinch._sample; re-run), stiffness (OOM in the shared run → re-run alone: 5.89 mm ✅).
 
+- Coordinator round 5: W26A_DM CAD masses in params (R2 1.505 → 1.482 after the trim: wrist drum 1.0 mm, flanges 1.2,
+  elbow cassette walls 1.2, wrist inner wall = the housing tube); pinch RIGID_GROUPS (V-band clamp + ferrule_m one body);
+  stop-pin row traced to a bone rib end reached through the TRK-Y Ø16 bore → 13 × 6 slot; umbilical fold: duct hole +14
+  on +y with a walled fold well (top collar, pod floor).
+
 ## Next
-1. Final pinch re-run (running): expect 7 joint-nip rows (main's 5, two of them split by the separate clamp part) and 0
-   exposed; stop-pin row pre-existing; elbow hand rows are tier 2.
-2. Report.
+1. Re-export (partial: upper, arms, lift) → harness_cad → run_all --quick, basket, tip, stow, stiffness → pinch.
+2. rnd.check --since 54932aa once in full; restore non-track regenerated reports; report.
 
 ## Resume
 ```bash
