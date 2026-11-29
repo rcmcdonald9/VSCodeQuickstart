@@ -1,31 +1,31 @@
 # W26a: harness mounting features, fastener audit, fewest fasteners (progress)
 
 Track files: rnd/parts/roll.py, shoulder.py, arm.py, upper.py; covers.py (non-base functions only); rnd/assembly_seq.py
-(non-base entries); docs; rnd/fastener_audit.py (new); rnd/check.py (CAD set). Base commit: 54932aa.
+(non-base entries); docs; rnd/fastener_audit.py (new); rnd/check.py (CAD set). Small additive edits outside the list,
+needed by the new parts: rnd/spacing.py (MATE / RUNNING rows), rnd/parts/collision.py (the clamp in the ferrule hull).
+Base commit: 54932aa. Main merged in twice (guide v4 W26b; W25b gripper).
 
 ## Done
-- Harness features cut along the routes' centrelines (shoulder.wire_channel; HX tables in roll.py / arm.py, NECK_LEAD /
-  LIFT_LEAD in upper.py, YAW_LEAD_PATH / MAST_CAP_RIBBON / POD / FOLD in covers.py, PLUG in shoulder.py).
-  New parts: arm e_spring_ring (static) + e_spring_hub (drawn in the forearm entry); hub tray = part of the e_tray deck.
-  First harness_cad run (before the round-channel fuse fix): 6 static fails (2 base, 4 = my e-deck posts, moved), sweep 2
-  (e_spring_hub frame, fixed by drawing it with the forearm).
-- rnd/fastener_audit.py: FCL contacts on rnd/out/web, JOINTS tables in the 5 track modules, BASE_JOINTS / HAND_JOINTS
-  readings, held-to-ground union-find, D33 census; added to rnd/check.py CAD set (heavy: re-exports stale meshes).
-- Structural gaps fixed: shoulder tie (bracket ↔ carriage, 2 × M5), torso half-shells (2 × M4 each into the ties),
-  e-deck on the carriage (2 × M3), head bracket sleeve + 1 × M5, belt duct clamped by the mast cap halves.
-- D33 trims (see D33 table in rnd/fastener_audit.py).
-- assembly_seq.fasteners(): tie M5 (pitch), head bracket M5 + deck M3 (lift rows).
+- Harness features cut (docs/rnd/W26a_features.md §1). harness_cad: 0 through solids and 0 feature crossings in the
+  track's files; the 2 static fails left are the base's (B-RING × deck0/2/3, B-LDR × w0_pod).
+- rnd/fastener_audit.py + JOINTS tables; 0 track gaps; structural fixes (shoulder tie, torso halves, e-deck, head bracket,
+  belt duct); D33 trims (census in docs/rnd/fastener_audit.md).
+- Coordinator items: V-band clamp own part `<side>_roll_vband_clamp`; torso port from |y| 172 (pitch spring ring 2.6 mm
+  clear); wrist-pitch cassette behind the rim (arm.WRIST_CASS) + boot round it; guide 7.3 tie fix (tie 1 mm inside the
+  torso's rounded edges).
+- Guide check 7, 8 (with a scratch steps file adding arm_e_spring_ring to step 9): 7.3 had 2 contacts (tie × shell edge)
+  → fixed, re-running.
 
 ## Next
-1. Partial export (scratch partial.py) → harness_cad → fastener_audit; fix leftovers.
-2. Full export + rnd.check --since 54932aa (pinch, joints, stiffness, dexterity, stow, spacing, integration, assembly_check,
-   swept, harness, audit).
-3. Docs: harness.md feature table status, fastener_audit.md, report.
+1. Guide 7, 8 re-check; harness_cad; fastener_audit.
+2. `python -m rnd.check --since 54932aa`.
+3. Report (features, harness, audit, counts, BOM / mass, guide changes, RND_LOG lines).
 
 ## Resume
 ```bash
-python -m rnd.video.web_export_cad --parts      # ≈ 11 min on the shared machine: rnd/out/web/*.stl
-python -m rnd.parts.harness_cad                 # ≈ 2.5 min → docs/rnd/harness_cad.json
-python -m rnd.fastener_audit                    # seconds once the meshes are fresh → docs/rnd/fastener_audit.md/.json
-python -m rnd.check --since 54932aa             # once at the end
+python -m rnd.video.web_export_cad              # ≈ 10 min: rnd/out/web/*.stl + fasteners.json
+python rnd/video/web_assembly_check.py --steps <web_steps with arm_e_spring_ring in step 9> --only 7,8 --jobs 2
+python -m rnd.parts.harness_cad                 # ≈ 2.5 min
+python -m rnd.fastener_audit                    # seconds when the meshes are fresh (re-exports if stale)
+python -m rnd.check --since 54932aa
 ```
