@@ -14,7 +14,7 @@ pair is classified, and the first matching rule wins:
 Swept checks over the joint ranges are separate (rnd/swept.py, rnd/pinch.py); the head is also checked here at both
 ends of its tilt range (upper.TILT_RANGE), since its pivot moves the shell round the yoke.
 
-**Pairs under target: 11; under the hard limit: 0.**
+**Pairs under target: 10; under the hard limit: 0.**
 
 | Module | Part A | Part B | Kind | Gap (mm) | Target / hard | |
 |---|---|---|---|---|---|---|
@@ -25,7 +25,6 @@ ends of its tilt range (upper.TILT_RANGE), since its pivot moves the shell round
 | upper | lift_bracket | lift_cover | static | 0.84 | 1.0 / 0.5 | ⚠️ target |
 | roll/yaw | roll_arm_rear | yaw_can | static | 0.98 | 1.0 / 0.5 | ⚠️ target |
 | arm | upper_bone | e_brg_B_bushing | static | 1.0 | 1.0 / 0.5 | ⚠️ target |
-| arm | forearm | hand_palm | static | 1.0 | 1.0 / 0.5 | ⚠️ target |
 | shoulder | al_pulley | idler_roller | moving | 1.4 | 2.0 / 1.0 | ⚠️ target |
 | arm | hand_grip_base | hand_jaw_moving | moving | 2.0 | 2.0 / 1.0 | ⚠️ target |
 | arm | e_cassette | e_belt | belt | 3.0 | 3.0 / 1.0 | ⚠️ target |
