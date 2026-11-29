@@ -29,7 +29,7 @@ things for every drive shaft:
 | elbow shaft (D19: 40T one piece; 2 × 61808 in capped U-seats + 2 × 6708; the cassette goes in from below) | z 3.7…9.7 (Ø40.0): ✅ −Z end; z 37.7…42.9 (Ø40.0): ✅ +Z end; z -57.5…-50.5 (Ø40.0): ✅ −Z end; z 50.5…57.5 (Ø40.0): ✅ +Z end | ✅ | ✅ |
 | D26 direct stage, stub v5 (Astra #3 m7: C45+QT integral pinion shaft = Ø42 flange on the motor output + neck + hobbed 20T + Ø12 seat, one piece; the 6001 slides on from its free end) at pitch, yaw, elbow | z -42.0…-34.0 (Ø12.0): ✅ −Z end | ✅ | ✅ |
 | D16 wrist-roll spindle (loop 43: from above, shoulder on the upper bearing; bearings from below, end cap) | z -91.1…-84.1 (Ø20.0): ✅ −Z end; z -98.1…-91.1 (Ø20.0): ✅ −Z end | ✅ | ✅ |
-| wheel shaft + flange (×4; W24b: plates 4 mm inboard, tied to the hub by 4 × M4) | z -17.5…-10.5 (Ø40.0): ✅ +Z end; z -35.5…-28.5 (Ø40.0): ✅ +Z end | ✅ | ✅ |
+| wheel shaft + flange (×4; W24b: plates 4 mm inboard, tied to the hub by 2 × M4 (W25d, was 4)) | z -17.5…-10.5 (Ø40.0): ✅ +Z end; z -35.5…-28.5 (Ø40.0): ✅ +Z end | ✅ | ✅ |
 
 ## R14 (c) tool access
 
@@ -159,26 +159,23 @@ Every base screw (rnd/parts/base.py fasteners(); loads, sizes and BOM in [base_f
 
 | Group | Joint | Screws | Pass | Blocked (by) |
 |---|---|---|---|---|
-| pod_deck | wheel pod → deck | 16 | 16/16 ✅ | — |
-| pod_belly | wheel pod → belly pan | 16 | 16/16 ✅ | — |
-| liner | wheel-well liner → pod | 8 | 8/8 ✅ | — |
+| pod_deck | wheel pod → deck | 12 | 12/12 ✅ | — |
+| pod_belly | wheel pod → belly pan | 8 | 8/8 ✅ | — |
 | motor_can | wheel motor → can | 12 | 12/12 ✅ | — |
-| hub_motor | wheel hub → GIM output | 16 | 16/16 ✅ | — |
-| tie | wheel shaft → hub | 16 | 16/16 ✅ | — |
-| wheel | omni wheel → shaft flange | 24 | 24/24 ✅ | — |
+| hub_motor | wheel hub → GIM output | 8 | 8/8 ✅ | — |
+| tie | wheel shaft → hub | 8 | 8/8 ✅ | — |
+| wheel | omni wheel → shaft flange | 12 | 12/12 ✅ | — |
 | hanger | torque hanger → deck | 8 | 8/8 ✅ | — |
 | coupling | mast coupling → deck | 4 | 4/4 ✅ | — |
 | caster_deck | caster guide → deck | 16 | 16/16 ✅ | — |
-| caster_foot | caster foot → top plate (bench) | 16 | 16/16 ✅ | — |
+| caster_foot | caster foot → top plate (bench) | 8 | 8/8 ✅ | — |
 | caster_rod | caster guide rod → top plate (bench) | 8 | 8/8 ✅ | — |
 | solenoid | lock solenoid → caster guide (bench) | 8 | 8/8 ✅ | — |
 | cradle | ballast cradle → deck | 4 | 4/4 ✅ | — |
-| skirt_top | skirt top tab → deck | 8 | 8/8 ✅ | — |
-| skirt_bot | skirt bottom tab → belly pan | 8 | 8/8 ✅ | — |
-| rim | rim arcs → deck | 16 | 16/16 ✅ | — |
+| rim | rim arcs + skirt top tabs → deck | 16 | 16/16 ✅ | — |
 | lidar | lidar adapter → deck | 3 | 3/3 ✅ | — |
 | clip | bumper light ring clips → skirt | 8 | 8/8 ✅ | — |
-| seam | deck quarter seams (bench, deck upside down) | 6 | 6/6 ✅ | — |
-| battery | battery tray (belly_4) → belly pan | 4 | 4/4 ✅ | — |
-| electronics | electronics bay → belly pan (standoffs) | 8 | 8/8 ✅ | — |
-| power_board | power board (Al clamp plate) → belly pan | 4 | 4/4 ✅ | — |
+| seam | deck quarter seams (bench, deck upside down) | 4 | 4/4 ✅ | — |
+| battery | battery tray (belly_4) → belly pan | 2 | 2/2 ✅ | — |
+| electronics | electronics bay → belly posts | 2 | 2/2 ✅ | — |
+| power_board | power board (Al clamp plate) → belly pan | 2 | 2/2 ✅ | — |
