@@ -117,7 +117,18 @@ def cartridge_d_stack() -> float:
 # ---------------- palm + wrist roll ----------------
 def palm() -> Part:
     from .torque import with_pin_slot
-    return with_pin_slot(wrist_roll_sleeve(), _palm_body(), 1.95, 2.0) - palm_screw_cuts()   # loop 25: slotted pad for the wrist-roll cartridge's Ø4 torque pin
+    return with_pin_slot(wrist_roll_sleeve(), _palm_body(), 1.95, 2.0) - palm_screw_cuts() - wrr_lead_slot()   # loop 25: slotted pad for the wrist-roll cartridge's Ø4 torque pin
+
+
+# W33a (guide v5 harness sweep): the wrist-roll servo's lead (L/R-WRR) leaves the sleeve's bus window through the palm's +Y
+# wall and plugs, in front of the palm's +Y face below the wrist-pitch cassette, into the hand ribbon's TTL tail: a Ø20
+# finger reaches it from +Y once the hand is on (rnd/parts/harness_cad.py WRR route).
+WRR_SLOT = dict(x=(26.0, 34.0), y=(13.5, 21.5), z=(-47.5, -41.5))
+
+
+def wrr_lead_slot() -> Part:
+    s = WRR_SLOT
+    return Pos(sum(s["x"]) / 2, sum(s["y"]) / 2, sum(s["z"]) / 2) * Box(s["x"][1] - s["x"][0], s["y"][1] - s["y"][0], s["z"][1] - s["z"][0])
 
 
 def palm_screw_cuts() -> Part:
@@ -226,7 +237,7 @@ def wrist_roll_parts():
     sp += Pos(0, 0, zf - 3.0) * Cylinder(11.5, 1.1, align=MIN)                     # shoulder on the upper inner race (0.4 mm under the skirt step)
     sp -= Pos(0, 0, zf - 4.0) * Box(4.2, 30, 10, align=MIN)                         # dog slot
     sp -= Cylinder(4.0, 400)                                                         # wire pass (servo + tactile + ToF)
-    sp -= Pos(0, 0, zf - SPINDLE_DROP) * Cone(5.0, 4.0, 1.0, align=MIN)          # W25b: 1 x 45 deg chamfer at the bore exit (the gripper leads turn into the plate grooves)
+    sp -= Pos(0, 0, zf - SPINDLE_DROP) * Cone(5.6, 4.0, 1.6, align=MIN)          # W25b: chamfer at the bore exit; W33a: 1 → 1.6 × 45° (the hand ribbon turns into its plate groove at R 12; clear of the M3 holes at r 5.75)
     for k in range(4):                                                               # 4 × M3 tapped / insert holes for the gripper base
         a = math.pi / 2 * k + math.pi / 4
         sp -= Pos(7.0 * math.cos(a), 7.0 * math.sin(a), zf - SPINDLE_DROP) * Cylinder(1.25, 8, align=MIN)
@@ -359,7 +370,8 @@ def wr_cassette_cut() -> Part:
     c = WR_CASS
     cav = Pos(0, 0, c["z0"]) * Cylinder(c["r_out"], c["h"], align=MIN)          # the spring's inner end rides the hub ring (r 9.6 … 11.5)
     win = Pos(6.0, 23.5, c["z0"] + 2.0) * Rot(0, 0, 15) * Box(8.0, 6.0, 4.5, align=MIN)      # trunk entry (TRK-W at (6, 22, −74))
-    return cav + win
+    top = Pos(7.0, 21.5, c["z0"] + c["h"] - 0.5) * Box(10.0, 9.0, 6.0, align=MIN)             # W33a: the ribbon comes down into the cavity through the shell's top
+    return cav + win + top
 
 
 def wr_cassette_shell() -> Part:
