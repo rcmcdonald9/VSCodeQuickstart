@@ -43,7 +43,7 @@ hand or hook brushing the table in the reach) are at that 1 cm.
 | Fetch | MC 17/50 (32/50 without the hook) | the Ø40 can held at 45° only at the fingertip corners (the hook's end face, or the fin-ray tip without it) creeps out in ≈ 10 s of carry (22); hand brushes the table at the 1 cm localization (11) | gripper (rigid V-jaw: 44 mm root, line contact at the tip) | W23a's gripper (parallel or conforming fingers, hook off the tip); planner: 1 cm more hand clearance at tables | $0 planner; gripper per W23a | gripper: **yes (W23a)** |
 | Floor pickup | MC 30/50 | the top-down floor reach has ≈ 1 cm to spare at the lift's bottom (14 reach failures, no base position helps) | geometry | grasp tilted along the object (TILT, not yet tuned) or a lower lift bottom | $0 / hardware | lift bottom: yes |
 | High shelf | MC 16/50 (18 no hook, 31 lift +0.10) | the 1.45 m grasp is at the edge of reach (25 reach failures even with 8 base positions) | geometry (shoulder height) | lift +0.10 m (same change as the basket) | as the basket | yes |
-| Stick vacuum | MC 32/50 | coverage 72–85 % against 85 % when the swivel head wanders (15), reach (3) | planner (open-loop strokes) | close the loop on the head position (camera) between lanes | $0 | no |
+| Stick vacuum | MC 32/50 (39/50 no hook) | lost from a hand (8), coverage < 85 % as the swivel head wanders (7), reach (3) | gripper (8) + planner (open-loop lanes) | W23a's jaw for the hold; close the loop on the head position between lanes | $0 planner; gripper per W23a | gripper: yes (W23a) |
 | Towel, T-shirt | as designed and with lift +0.10 / +0.20 | the elbow on the table top laying the far half; the T-shirt's hem 0.62 m out; open-loop cloth | geometry + planner | 12(d): closed-loop cloth (drag toward the robot, re-grasp), then the lift | $0 + the lift | the lift: yes |
 
 **Planner fragility vs geometry.** Fixed by planner rules in W25a: the vacuum (load-box mode, shared-lift planning, wrist
@@ -56,7 +56,26 @@ three tasks; the lift helps the basket, the shelf and the cloth.
 
 ## Stick vacuum: the W25c pole rules (docs/rnd/pole_adapter.md), with and without
 
-VACUUM_RULES
+Run on the whole robot (the hand study used a compliant 6-DoF stand-in with no reach limits and no arm collisions):
+
+| Vacuum configuration | Nominal | Monte Carlo (50) | Failures | Cycle (s) | Wrist pitch peak / rms (N·m, worst hand) |
+|---|---|---|---|---|---|
+| W23b: floor-supported box, side posture, push + pull | ✅ | 1/50 | reach 21 (shared lift), coverage + the vacuum slipping out 28 | 60 | — |
+| **W25a as designed: floor_tool mode, side posture, push + pull** | ✅ | **32/50** | the vacuum lost from a hand (8), coverage < 85 % with both hands on (7), reach (3) | 75 | 2.5 / 0.48 |
+| + push-only strokes, head lifted 3 cm for the return | ✅ | 20/50 | lost from a hand (7), coverage 64–82 % (20: only the pushes clean, the trailing swivel head leaves the lane ends), reach (3) | 80 | 2.5 / 0.46 |
+| (study) without the D21 hook foot | ✅ | 39/50 | lost from a hand (6), coverage (2), reach (3) | 74 | — |
+| + 'under' posture, both hands (from above) | ❌ reach | — | the lower (wand) hand cannot reach the pole 'under' anywhere: closest 90 mm / 39° (the upper 23 mm / 11°), from all 7 base positions | — | — |
+| 'under' on the upper handle only (from below) | ❌ reach | — | the approach line to the handle runs out of reach (closest 9 mm) | — | — |
+
+Reading. The W23b MC failures were not the grip: 21 were reach (fixed by planning both grasps on one shared lift height and
+re-positioning the base) and the slips came from closing on the head camera's 10 mm estimate (fixed by the wrist-camera
+rule). With those, the side posture still loses the vacuum from a hand in 8 of 50 trials (W23b: about half of its 28
+outcome failures), and the wrist pitch stays at ≤ 0.83 of its rated 3 N·m (peak 2.5 N·m, rms 0.5): the grip, not the
+wrist, is the residual limit, and it is W23a's (a parallel / conforming jaw). **The 'under' posture is not reachable by this arm at the vacuum pose** (pole_adapter.md
+noted its reach was unchecked), so it is not adopted for the vacuum; it stays the rule for a pole the arm can reach from
+above. **Push-only strokes are not adopted for the vacuum either:** removing the pull stroke cut the grip losses only from 8 to 7,
+and it halves the cleaning strokes (20/50 against 32/50, +6 % cycle). They remain the right
+rule for the mop (pole_adapter.md: its 71 N pull couple). The vacuum's remaining loss is coverage (open-loop lanes).
 
 ## Supervisor rule changes (sw/safety.py)
 
