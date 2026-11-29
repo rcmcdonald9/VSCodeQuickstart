@@ -697,6 +697,38 @@ FABLE_NOTES = [
 ]
 
 
+FABLE2_NOTES = [
+    ("Keep two fingers: a parallel jaw with thin tips that meet, plus a rigid palm hook; dexterous hands (AmazingHand "
+     "≈ $122–200 at 400 g, ≈ 0.19 N·m servos; RUKA, LEAP and up) are the wrong trade",
+     "§1 benchmark (LEAP ≈ $2k, AmazingHand on SCS0009 micro servos); the task list has no in-hand manipulation",
+     "**Adopted**"),
+    ("Fork an existing open design (Robonine, PathOn SO-101 symmetric gripper, Pollen Pinc'Open ≈ €25) rather than "
+     "designing from scratch", "§1 (Robonine 84 mm, ≈ $62 BOM; Pinc'Open)", "**Adopted** for the CAD step"),
+    ("Opening ≥ 110 mm: one turn of the Ø18 pinion already gives 113 mm (two racks)", "π·18 = 56.5 mm per rack per turn ✓",
+     "**Adopted** in the spec (the sim keeps 100 mm and still holds the Ø82 mug; 110 adds the clearance a learned policy needs)"),
+    ("Firmware torque cap ≈ 1 N·m (≈ 54 N): at stall the rack gives ≈ 163 N and ≈ 68 MPa on a printed tooth",
+     "2.94 / 0.018 = 163 N ✓", "**Adopted** as the hard limit, with the 25–30 N hold and the ≤ 15 N closing rule of §5"),
+    ("A real linear rail (≈ $8–12) if printed slides bind: 30 N at an 80 mm finger is ≈ 2.4 N·m on the carriage",
+     "30 × 0.08 = 2.4 N·m ✓", "**Adopted as a fallback** decided at B8 (cost rule: rods first)"),
+    ("Fixtures on the objects, e.g. a printed collar on the vacuum handle", "sim: vacuum with and without a collar (§4)",
+     "**Tested, not adopted as the fix.** The parallel jaws do not fail by sliding along the handle. They lose the "
+     "wand at the second hand when the 25 N drag pivots the vacuum, and a collar does not stop that. The V-groove at "
+     "the finger roots, Fable's first-answer suggestion, is what helps (§4)"),
+    ("Basket: 67 N per hand is ≈ 4× the arm's payload", "docs/rnd/basket.md: with the D20 actuators the basket passes "
+     "(shoulder pitch 3.1–4.2× peak in the carry poses)", "**Rejected**: the lead's brief to Fable gave it the wrong payload"),
+    ("Vacuum push: 25 N at the 0.156 m grasp point is 3.9 N·m on the wrist pitch, above its 3 N·m rating",
+     "sim (25 N drag on the head, two hands, hand axis across the wand): the moments the vacuum puts on each wrist (§4)",
+     "**Confirmed in this posture.** The 3–4.5 N·m on the wrist pitch is above the 3 N·m rated but under the 7 N·m peak. "
+     "Rule: push with the line of force through the wrist (forearm along the wand), or accept short peaks. The basket "
+     "is a different case: it is carried hands-down, ≤ 0.1 N·m (basket.md)"),
+    ("Mug Ø82 and bottle Ø85 leave only 15–18 mm of clearance at 100 mm", "§2 opening column", "**Adopted**: hence the 110 mm"),
+    ("Three-finger (two-against-one) tips on the same 1-DoF jaw, GET-style, if cylinders slip", "–",
+     "**Noted** as a later fingertip swap; nothing here shows it is needed yet"),
+    ("What would change its mind: ≥ 2 priority tasks below 70–80 % over 20 teleoperated trials, traced to the hand; "
+     "tasks needing in-hand motion; a hand at ≤ $150, ≤ 250 g, ≥ 15 N per fingertip with cloth results", "–",
+     "**Adopted** as the trigger to revisit the end effector after the bench"),
+]
+
 # Mechanistic reading of the trials (written after looking at the runs and their renders; see §4)
 SIM_NOTES = []
 
@@ -1157,22 +1189,35 @@ def report(res):
       "rnd/tasks_sim.")
     w("")
     # ---- 7
-    w("## 7. Fable consultation (one prompt, owner-approved)")
+    w("## 7. Fable consultations (owner-approved)")
     w("")
-    w("Prompt: [hand_fable_prompt.md](hand_fable_prompt.md). This session has no Agent tool, so the lead ran it. The answer "
-      "is kept verbatim in [hand_fable_answer.md](hand_fable_answer.md). Each claim was checked against this study before "
-      "it was used:")
+    w("This session has no Agent tool, so the lead ran both prompts. The answers are kept verbatim. Each claim was checked "
+      "against this study before it was used.")
+    w("")
+    w("### 7.1 First answer: design guidance on the gripper")
+    w("")
+    w("Prompt: [hand_fable_prompt.md](hand_fable_prompt.md). Answer: [hand_fable_answer.md](hand_fable_answer.md).")
     w("")
     w("| Fable's point | Checked against | Verdict |")
     w("|---|---|---|")
     for a, b, c in FABLE_NOTES:
         w(f"| {a} | {b} | {c} |")
     w("")
+    w("### 7.2 Second answer: is a two-finger gripper still the right hand?")
+    w("")
+    w("The owner's question went through the lead. Answer: [hand_fable_answer2.md](hand_fable_answer2.md). Verdict: keep "
+      "two fingers, fork an open parallel design, add a palm hook and object fixtures; dexterous hands are the wrong trade.")
+    w("")
+    w("| Fable's point | Checked against | Verdict |")
+    w("|---|---|---|")
+    for a, b, c in FABLE2_NOTES:
+        w(f"| {a} | {b} | {c} |")
+    w("")
     w("## Files")
     w("- rnd/hand_study.py: benchmark, requirements, CAD analysis, FEA, report.")
     w("- rnd/hand_sim/: grippers.py, objects.py and trials.py (the gripper models and object set are reusable).")
     w("- docs/rnd/hand_study.json and hand_sim.json: the numbers.")
-    w("- docs/rnd/hand_fable_prompt.md and hand_fable_answer.md: the Fable consultation.")
+    w("- docs/rnd/hand_fable_prompt.md, hand_fable_answer.md and hand_fable_answer2.md: the Fable consultations.")
     w("- Figures: img/hand_section.png, img/hand_sim_rates.png, img/hand_sim_frames.png.")
     return "\n".join(L) + "\n"
 
