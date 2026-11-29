@@ -360,6 +360,7 @@ def skirt_quarter(q) -> Part:
             s += Rot(0, 0, az) * Pos((t["r"][0] + t["r"][1]) / 2, 0, z0) * Box(t["r"][1] - t["r"][0], t["w"], z1 - z0, align=MIN)
         x, y = _polar(t["screw_r"], az)
         cuts += [Pos(x, y, t["top"][0]) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN),          # top tab: insert from below
+                 Pos(x, y, t["top"][0]) * Cylinder(CLR[3] / 2, t["top"][1] - t["top"][0], align=MIN),
                  Pos(x, y, t["bot"][1] - INS[3][1]) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN),   # bottom tab: insert from above
                  Pos(x, y, t["bot"][0]) * Cylinder(CLR[3] / 2, t["bot"][1] - t["bot"][0], align=MIN)]
     for a in CLIP["az"]:
@@ -653,7 +654,7 @@ def fasteners():
         for sz, sy in POD_FEET:
             p = _stage_pt(a, zlo - Z_AX, sy, sz)
             lab = f"{w} pod foot M3 r {HUB_R - sz:.0f} y {sy:+.1f}"
-            add("pod_belly", "wheel pod → belly pan", lab, "csk", 3, 10, (p[0], p[1], Z0), down, "M3 × 10 ISO 10642", "M3 insert in the plate foot")
+            add("pod_belly", "wheel pod → belly pan", lab, "csk", 3, 8, (p[0], p[1], Z0), down, "M3 × 8 ISO 10642", "M3 insert in the plate foot")
             ins("pod_belly", "wheel pod → belly pan", lab, 3, (p[0], p[1], zlo), down)
         # liner → pod outer plate: 2 × M3 × 8 button heads from the well (wheel off)
         for sx, sy in LINER_SCREWS:
@@ -726,7 +727,7 @@ def fasteners():
             add("solenoid", "lock solenoid → caster guide (bench)", f"caster {az:.0f} solenoid M3 z {z:.0f}", "shcs", 3, 6, (h.X, h.Y, h.Z),
                 (e.X - h.X, e.Y - h.Y, e.Z - h.Z), "M3 × 6 ISO 4762", "JF-1264B frame thread (ESTIMATE)", (f"only:caster{az:.0f}_guide",))
     for lab, (x, y, z), ax in S["cradle"]:
-        add("cradle", "ballast cradle → deck", lab, "shcs", 3, 12, (x, y, z + HEAD[3][1]), up, "M3 × 12 ISO 4762", "M3 insert set from the flange top")
+        add("cradle", "ballast cradle → deck", lab, "shcs", 3, 10, (x, y, z + HEAD[3][1]), up, "M3 × 10 ISO 4762", "M3 insert set from the flange top")
         ins("cradle", "ballast cradle → deck", lab, 3, (x, y, zb), up)
     for lab, (x, y, z), ax in S["skirt_top"]:
         add("skirt_top", "skirt top tab → deck", lab, "csk", 3, 12, (x, y, z), up, "M3 × 12 ISO 10642", "M3 insert set from the tab underside", ("rim",))
@@ -746,7 +747,7 @@ def fasteners():
             u = (math.cos(math.radians(az)), math.sin(math.radians(az)), 0.0)
             r = R_SHELL + 1.5 + 2.0
             lab = f"bumper-ring clip M3 {az:.0f}°"
-            add("clip", "bumper light ring clips → skirt", lab, "lowhead", 3, 8, (u[0] * r, u[1] * r, CLIP["z"]), u, "M3 × 8 ISO 7380 button (clip from the LED-strip kit)",
+            add("clip", "bumper light ring clips → skirt", lab, "lowhead", 3, 6, (u[0] * r, u[1] * r, CLIP["z"]), u, "M3 × 6 ISO 7380 button (clip from the LED-strip kit)",
                 "M3 insert set from outside into the skirt boss")
             ins("clip", "bumper light ring clips → skirt", lab, 3, (u[0] * R_SHELL, u[1] * R_SHELL, CLIP["z"]), u)
     for lab, (x, y, z), ax in S["seam"]:
@@ -835,7 +836,7 @@ def fastener_loads():
         T, C["ins"][5], "insert pull-out (ESTIMATE); belly tie and the bridge edge not counted")
     Mx = Ft * (Z1 - DECK_T) / 1000
     row("pod_deck", 16, "(same, tangential)", f"drive force {Ft:.0f} N tangential at the floor: M {Mx:.1f} N·m on bolts 68 mm apart", Mx / 0.068 / 2, C["ins"][5], "insert pull-out (ESTIMATE)")
-    row("pod_belly", 16, "M3 × 10 countersunk into M3 inserts", f"half the floor forces ({Ft:.0f} N radial + {Ft:.0f} N tangential) into the belly, 4 screws",
+    row("pod_belly", 16, "M3 × 8 countersunk into M3 inserts", f"half the floor forces ({Ft:.0f} N radial + {Ft:.0f} N tangential) into the belly, 4 screws",
         0.5 * math.hypot(Ft, Ft) / 4, 3.0 * BELLY_T * C["bear"], "bearing in the 3 mm belly (ESTIMATE)")
     row("liner", 8, "M3 × 8 button into M3 inserts", "liner 0.08 kg + a 50 N push, 2 screws", 25.0, C["ins"][3], "insert pull-out")
     row("motor_can", 12, "DIN 7984 M3 × 8 into the GIM housing", f"reaction torque {L['tau']} N·m on 3 screws at r 28.5", L["tau"] / (3 * 0.0285),
@@ -870,13 +871,13 @@ def fastener_loads():
     row("solenoid", 8, "M3 × 6 into the solenoid frame", "solenoid 0.05 kg × 3 g + 10 N pull", 12.0, C["proof"][3] * 0.3, "thread in the frame (ESTIMATE)")
     Fb = 2.45 * G * L["shock"]
     nc = len(CRADLE["screws_x"])
-    row("cradle", 2 * nc, "M3 × 12 into M3 inserts", f"ballast 2.45 kg × {L['shock']} g, 32 mm outboard of a 5.75 mm flange lever, {nc} screws",
+    row("cradle", 2 * nc, "M3 × 10 into M3 inserts", f"ballast 2.45 kg × {L['shock']} g, 32 mm outboard of a 5.75 mm flange lever, {nc} screws",
         Fb * 0.032 / 0.00575 / nc + Fb / nc, C["ins"][3], "insert pull-out (ESTIMATE)")
     row("skirt_top", 8, "M3 × 12 countersunk into M3 inserts", "200 N kick on a skirt quarter, 2 top + 2 bottom tabs", 50.0, C["ins"][3], "insert pull-out")
     row("skirt_bot", 8, "M3 × 10 countersunk into M3 inserts", "(as above)", 50.0, C["ins"][3], "insert pull-out")
     row("rim", 16, "M3 × 12 countersunk into M3 inserts", "100 N lift on one 45° arc, 2 screws", 50.0, C["ins"][3], "insert pull-out")
     row("lidar", 3, "M3 × 8 button into M3 inserts", "lidar 0.15 kg × 5 g + 20 N cable pull", 0.15 * G * 5 + 20.0, C["ins"][3], "insert pull-out")
-    row("clip", 8, "M3 × 8 button into M3 inserts", "100 N scrape on one clip (impacts press the ring onto the skirt)", 100.0, 3.0 * 2.0 * C["bear"] + 300.0, "bearing in the skirt + boss")
+    row("clip", 8, "M3 × 6 button into M3 inserts", "100 N scrape on one clip (impacts press the ring onto the skirt)", 100.0, 3.0 * 2.0 * C["bear"] + 300.0, "bearing in the skirt + boss")
     Fseam = 2 * (Mc / (2 * 0.1475)) * 0.105 / 2 / 0.018 / len(SEAM["r"])
     row("seam", 6, "M4 × 20 + nuts (3 per front seam)", f"mast moment {Mc:.0f} N·m as a couple on the w0 / w180 pods, half per front seam × 2 (indeterminate deck), 18 mm lever",
         Fseam, C["comp"] * 26.5, "printed lug under the nut (45 MPa × 26.5 mm²); lug bending 30 × 8 mm ≈ same margin (ESTIMATE)")
