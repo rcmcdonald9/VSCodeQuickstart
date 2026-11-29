@@ -391,12 +391,14 @@ def _base_robot():
 
 
 def base_tool_access(parts=None):
-    """[(group, joint, label, ok, how, blockers)] for every base screw (inserts and nuts are set on the bench: not probed)."""
-    import math as _m
+    """[(group, joint, label, ok, how, blockers)] for every base screw (inserts and nuts are set on the bench: not probed).
+    Order of attempts: as assembled (covers on, both arms in the service pose); if only upper-core parts block it, again with
+    the upper core lifted off the base (R3: cam lever + blind-mate plug, the base's normal service state). "@construction" =
+    a bench step whose sub-parts are one solid in the CAD (the caster unit): open by construction, not probed."""
     from build123d import Pos as _P
     from .parts import base
     parts = parts if parts is not None else _base_robot()
-    below = [q for q in parts if q[0].startswith(BASE_BELOW_DECK) and not q[0].startswith(base.DECK_OFF)]
+    is_base = lambda n: n.startswith(BASE_BELOW_DECK + base.DECK_OFF)
     I = _P(0, 0, 0)
     rows = []
     fx = [e for e in base.fasteners() if e["kind"] not in ("insert", "nut")]
@@ -407,26 +409,29 @@ def base_tool_access(parts=None):
     for e in fx:
         rem = e["removed"]
         only = [k[5:] for k in rem if k.startswith("only:")]
+        keep = [k for k in rem if not k.startswith(("only:", "@"))]
+        if "@construction" in rem:
+            rows.append((e["group"], e["joint"], e["label"], True, "bench, before the foot goes on: the plate's underside is open (unit drawn as one solid, not probed)", []))
+            continue
+        P = [q for q in parts if not q[0].startswith(tuple(keep) or ("\0",)) and not any(k in q[0] for k in REMOVED_ALWAYS)
+             and (not only or q[0].startswith(tuple(only)))]
         if "@deck_off" in rem:
-            P = below
-        else:
-            keep = [k for k in rem if not k.startswith(("only:", "@"))]
-            P = [q for q in parts if not q[0].startswith(tuple(keep) or ("\0",)) and not any(k in q[0] for k in REMOVED_ALWAYS)
-                 and (not only or q[0].startswith(tuple(only)))]
-        hit = _hits(_driver(I, e["head"], e["axis"], e["cb"]), P)
+            P = [q for q in P if is_base(q[0]) and not q[0].startswith(base.DECK_OFF)]
+        probe = lambda o, P: _hits(_driver(I, o["head"], o["axis"], o["cb"]), P)
+        hit = probe(e, P)
         how = f"straight Ø{2 * DRIVER['r']:.0f} × {DRIVER['L']:.0f}"
-        if only:
-            how += " (bench: " + ", ".join(only) + ")"
-        elif "@deck_off" in rem:
-            how += " (upper core and deck off)"
-        elif rem:
-            how += " (" + ", ".join(rem) + " off)"
+        note = (" (bench: " + ", ".join(only) + ")") if only else (" (upper core and deck off)" if "@deck_off" in rem else
+                                                                    (" (" + ", ".join(keep) + " off)" if keep else ""))
         if hit and e["turn"]:                                    # the wheel turns: any of its bolt positions will do
             for o in wheel_heads[e["label"].split(" ")[0]]:
-                if not _hits(_driver(I, o["head"], o["axis"], o["cb"]), P):
-                    hit, how = [], f"straight Ø{2 * DRIVER['r']:.0f} × {DRIVER['L']:.0f} after turning the wheel to the {o['label'].split()[-1]} position"
+                if not probe(o, P):
+                    hit, note = [], f" after turning the wheel to the {o['label'].split()[-1]} position"
                     break
-        rows.append((e["group"], e["joint"], e["label"], not hit, how if not hit else "blocked", sorted(set(hit))))
+        if hit and not only and all(not is_base(h) for h in hit):   # upper-core parts in the way: the core lifts off for base service
+            P2 = [q for q in P if is_base(q[0])]
+            if not probe(e, P2):
+                hit, note = [], note + " (upper core lifted off)"
+        rows.append((e["group"], e["joint"], e["label"], not hit, how + note if not hit else "blocked", sorted(set(hit))))
     return rows
 
 

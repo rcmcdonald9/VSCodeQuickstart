@@ -231,11 +231,11 @@ COUPLING_BOSS = dict(r=6.0, z0=137.0)          # under-deck bosses for the coupl
 CASTER_BOLTS = ((24.0, 12.0), (24.0, -12.0), (-24.0, 12.0), (-24.0, -12.0))   # guide block, local (radial, tangential): 2 each side of the seam
 SQ_NUT = dict(s=7.0, t=2.2, z=136.0)           # DIN 562 M4 square nut in a side slot of the guide block (top at z 138.2)
 SOLENOID_SCREWS = ((-34.0, 0.0, 100.0), (-34.0, 0.0, 120.0))   # 2 × M3 on the block's inboard face (pocket not drawn, ESTIMATE)
-CRADLE = dict(y=(48.0, 59.5), t=8.0, screws_x=(-140.0, -105.0, -70.0))   # cradle top flange under the deck, 3 × M3
+CRADLE = dict(y=(48.0, 59.5), t=8.0, screws_x=(-145.0, -122.0))   # cradle top flange under the deck, 2 × M3 (outboard of the mast coupling)
 SKIRT_TABS = dict(az=(28.0, 62.0), r=(238.0, 248.5), w=16.0, top=(143.0, 149.0), bot=(28.0, 34.0), screw_r=243.0)
-CLIP = dict(az=(25.0, 65.0), z=57.0, r=(242.0, 248.5))   # bumper-ring clip screws (the clips come with the LED strip)
+CLIP = dict(az=(25.0, 65.0), z=60.0, r=(242.0, 248.5))   # bumper-ring clip screws (the clips come with the LED strip)
 RIM_SCREWS = dict(az=(16.0, 36.0, 54.0, 74.0), r=244.0)  # 2 per arc: the rim prints as 8 arcs (4 arcs would be 310 mm chords)
-LIDAR = dict(c=(R_SHELL - 70, 0.0), r_body=28.0, ear_r=35.0, ear_w=11.0, t=3.0, screw_r=31.0, ang=(180.0, 75.0, -75.0))
+LIDAR = dict(c=(R_SHELL - 70, 0.0), r_body=28.0, ear_r=39.0, ear_w=11.0, t=3.0, screw_r=35.0, ang=(180.0, 75.0, -75.0))
 
 
 def deck_sites():
@@ -497,7 +497,7 @@ def ballast_kg():
 
 def ballast_cradle(side=1):
     """Printed cradle: a 2.5 mm floor under the block, cantilevered from an inboard wall screwed to the deck underside.
-    W24b: an 8 mm top flange on the wall (inboard of the hatch) takes 3 × M3 × 12 from the deck top (inserts from above)."""
+    W24b: an 8 mm top flange on the wall (inboard of the hatch) takes 2 × M3 × 12 from the deck top (inserts from above), outboard of the mast coupling."""
     (x0, x1), (y0, y1), (z0, z1) = BAL_X, BAL_Y, BAL_Z
     zt = Z1 - DECK_T
     c = Pos((x0 + x1) / 2, side * (y0 - 1.0 + y1) / 2, z0 - 2.5) * Box(x1 - x0, y1 - y0 + 1.0, 2.5, align=MIN)   # W24b: the floor now meets the wall (it stood 1 mm off it)
@@ -645,7 +645,7 @@ def fasteners():
         # wheel pod → deck: 4 × M5 × 20 + washer from the deck top into inserts set from the bridge underside
         for lab, (x, y, z), ax in [s for s in S["pod"] if s[0].startswith(w + " ")]:
             rr = math.hypot(x, y)
-            rem = ("lidar",) if a == 0 and rr > 150 else ()
+            rem = ()
             add("pod_deck", "wheel pod → deck", lab, "shcs+washer", 5, 20, (x, y, Z1 + 0.8 + HEAD[5][1]), up, "M5 × 20 ISO 4762 + ISO 7089 washer",
                 "M5 insert set from the bridge underside (pulled into its shoulder)", rem)
             ins("pod_deck", "wheel pod → deck", lab, 5, (x, y, zb - POD_BRIDGE["t"] + INS[5][1]), up)
@@ -666,7 +666,7 @@ def fasteners():
             t = 2 * math.pi * k / cm.MOTOR["rear_holes"]
             x, y = cm.MOTOR["rear_pcd"] / 2 * math.cos(t), cm.MOTOR["rear_pcd"] / 2 * math.sin(t)
             h, e = _can_pt(a, x, y, -0.5), _can_pt(a, x, y, -1.5)
-            ax = tuple((h[i] - e[i]) for i in range(3))
+            ax = tuple((e[i] - h[i]) for i in range(3))                     # out of the floor, toward the centre bay
             add("motor_can", "wheel motor → can", f"{w} motor → can M3 {math.degrees(t):.0f}°", "lowhead", 3, 8, h, ax, "M3 × 8 DIN 7984",
                 "GIM6010 housing thread (rear pattern, PCD ESTIMATE)", (f"only:{w}_can", f"only:{w}_motor", f"only:{w}_hub"))
         # hub → GIM output: 4 × M3 × 12 through counterbores in the boss (bench, before the cartridge goes in)
@@ -719,7 +719,7 @@ def fasteners():
         for s in (1, -1):
             v = (_at(az) * Pos(0, s * ROD_Y, zp - HEAD[4][1])).position
             add("caster_rod", "caster guide rod → top plate (bench)", f"caster {az:.0f} rod M4 y {s * ROD_Y:+.0f}", "shcs", 4, 10, (v.X, v.Y, v.Z), down,
-                "M4 × 10 ISO 4762 (3 N·m)", "tapped M4 end of the Ø8 shaft (commercial tapped-end shaft)", (f"only:caster{az:.0f}_unit",))
+                "M4 × 10 ISO 4762 (3 N·m)", "tapped M4 end of the Ø8 shaft (commercial tapped-end shaft)", (f"only:caster{az:.0f}_unit", "@construction"))
         for x, y, z in SOLENOID_SCREWS:
             h = (_at(az) * Pos(x - HEAD[3][1], y, z)).position
             e = (_at(az) * Pos(x - HEAD[3][1] - 1, y, z)).position
@@ -763,7 +763,7 @@ def fasteners():
         add("electronics", "electronics bay → belly pan (standoffs)", f"electronics standoff M3 ({x:.0f}, {y:.0f})", "csk", 3, 6, (x, y, Z0), down,
             "M3 × 6 ISO 10642 + M3 × 8 F-F standoff", "brass standoff")
         add("electronics", "electronics bay → belly pan (standoffs)", f"electronics tray M3 ({x:.0f}, {y:.0f})", "shcs", 3, 6, (x, y, EB["z"][0] + 2.0 + HEAD[3][1]), up,
-            "M3 × 6 ISO 4762", "the standoff's top thread", BASE_OPEN)
+            "M3 × 6 ISO 4762", "the standoff's top thread", BASE_OPEN + ("base_electronics",))
     for x, y in PB_SCREWS:
         add("power_board", "power board (Al clamp plate) → belly pan", f"power board M3 ({x:.0f}, {y:.0f})", "csk", 3, 8, (x, y, Z0), down,
             "M3 × 8 ISO 10642", "M3 tapped in the 5 mm Al clamp plate")
@@ -869,8 +869,9 @@ def fastener_loads():
     row("caster_rod", 8, "M4 × 10 into tapped rod ends (3 N·m)", "rod end moment ≈ 220 N × 30 mm = 6.6 N·m vs preload 3.75 kN × r 4", 6.6, 3.75 * 4, "gapping moment (N·m), steel")
     row("solenoid", 8, "M3 × 6 into the solenoid frame", "solenoid 0.05 kg × 3 g + 10 N pull", 12.0, C["proof"][3] * 0.3, "thread in the frame (ESTIMATE)")
     Fb = 2.45 * G * L["shock"]
-    row("cradle", 6, "M3 × 12 into M3 inserts", f"ballast 2.45 kg × {L['shock']} g, 32 mm outboard of a 5.75 mm flange lever, 3 screws",
-        Fb * 0.032 / 0.00575 / 3 + Fb / 3, C["ins"][3], "insert pull-out (ESTIMATE)")
+    nc = len(CRADLE["screws_x"])
+    row("cradle", 2 * nc, "M3 × 12 into M3 inserts", f"ballast 2.45 kg × {L['shock']} g, 32 mm outboard of a 5.75 mm flange lever, {nc} screws",
+        Fb * 0.032 / 0.00575 / nc + Fb / nc, C["ins"][3], "insert pull-out (ESTIMATE)")
     row("skirt_top", 8, "M3 × 12 countersunk into M3 inserts", "200 N kick on a skirt quarter, 2 top + 2 bottom tabs", 50.0, C["ins"][3], "insert pull-out")
     row("skirt_bot", 8, "M3 × 10 countersunk into M3 inserts", "(as above)", 50.0, C["ins"][3], "insert pull-out")
     row("rim", 16, "M3 × 12 countersunk into M3 inserts", "100 N lift on one 45° arc, 2 screws", 50.0, C["ins"][3], "insert pull-out")
