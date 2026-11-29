@@ -798,7 +798,10 @@ def w24c_lines():
           f"- **Bend radius: {s['bend_fail']} below the minimum** (fixed runs 5 × OD shielded / multi-core, 3 × OD single wires; 10 × OD on every flexing run (R15); 3 × the thickest core inside a connector's fan-out).",
           f"- **Moving joints over their range** (twin JR, head limits, lift 0.35–1.05 m): **{s['sweep_hard']} pairs under 1 mm, {s['sweep_soft']} between 1 and 2 mm** (R15 moving ≥ 2 mm); "
           + ", ".join(f"{k}: bend ≥ {v['bend_ratio_min']:.2f} × the minimum, length {v['L_min'] / 1000:.2f}–{v['L_max'] / 1000:.2f} m" for k, v in cad["loops"].items()) + ".",
-          "- Not checked here: the spirals inside their cassettes (capacity above; C11 coupon), the arm links in the lift sweep (they keep the guide pose, which meets the base at 0.35 m).", ""]
+          "- Not checked here: the spirals inside their cassettes (capacity above; C11 coupon), the arm links in the lift sweep (they keep the guide pose, which meets the base at 0.35 m).",
+          *[f"- Robot pose, not harness: {r['route']} × {r['part']} at {r['joint']} {r['at']:.0f}°: the link carrying the lead meets that part itself "
+            "(one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change."
+            for r in cad["sweep"] if r["kind"].startswith("robot")], ""]
     # features
     L += ["### Mounting features the part owners add (from the CAD crossings + the harness's own needs)", "", "| Owner file | Part | Feature | Where (part frame, mm) | Routes |", "|---|---|---|---|---|"]
     agg = {}

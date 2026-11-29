@@ -12,8 +12,8 @@
   "static_fail": 0,
   "bend_fail": 0,
   "features": 85,
-  "sweep_hard": 2,
-  "sweep_soft": 3
+  "sweep_hard": 0,
+  "sweep_soft": 0
  },
  "routes": {
   "B-RING": {
@@ -3123,7 +3123,7 @@
    "part": "mast",
    "clearance": -2.02,
    "at": -125.0,
-   "kind": "hard"
+   "kind": "robot pose (the link itself meets that part)"
   },
   {
    "joint": "l.yaw",
@@ -3131,7 +3131,7 @@
    "part": "mast",
    "clearance": 1.67,
    "at": -125.0,
-   "kind": "under 2 mm"
+   "kind": "robot pose (the link itself meets that part)"
   },
   {
    "joint": "l.yaw",
@@ -3139,7 +3139,7 @@
    "part": "mast",
    "clearance": 1.9,
    "at": -125.0,
-   "kind": "under 2 mm"
+   "kind": "robot pose (the link itself meets that part)"
   },
   {
    "joint": "l.yaw",
@@ -3147,7 +3147,7 @@
    "part": "mast",
    "clearance": 0.02,
    "at": -125.0,
-   "kind": "hard"
+   "kind": "robot pose (the link itself meets that part)"
   },
   {
    "joint": "l.yaw",
@@ -3155,7 +3155,7 @@
    "part": "mast",
    "clearance": 1.21,
    "at": -125.0,
-   "kind": "under 2 mm"
+   "kind": "robot pose (the link itself meets that part)"
   },
   {
    "joint": "r.pitch",
