@@ -22,3 +22,15 @@ Caused by: java.lang.NullPointerException: Cannot invoke "com.google.gson.JsonEl
 	... 9 more
 2026-11-29 12:16:10.469 [Thread-22] INFO  Starting auto-routing...
 2026-11-29 12:16:59.030 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 12:45:25.877 [Thread-22] WARN  CalcFromSide: start corner was not found
+2026-11-29 12:48:35.938 [Thread-22] WARN  CalcFromSide: start corner was not found
+2026-11-29 12:48:48.658 [Thread-22] WARN  CalcFromSide: start corner was not found
+2026-11-29 12:48:55.170 [Thread-22] WARN  CalcFromSide: start corner was not found
+2026-11-29 12:49:01.561 [Thread-22] WARN  CalcFromSide: start corner was not found
+2026-11-29 12:49:07.965 [Thread-22] WARN  CalcFromSide: start corner was not found
+2026-11-29 12:50:14.614 [Thread-22] WARN  CalcFromSide: start corner was not found
+2026-11-29 13:06:07.190 [Thread-22] INFO  Auto-routing was completed in 49 minute(s) 56.72 seconds.
+2026-11-29 13:06:07.293 [Thread-22] INFO  Starting route optimization on 1 thread...
+2026-11-29 13:10:52.943 [Thread-22] INFO  Route optimization was completed in 4 minute(s) 45.65 seconds.
+2026-11-29 13:10:52.986 [Thread-22] INFO  Saving 'r7.ses'...
+exit 0
