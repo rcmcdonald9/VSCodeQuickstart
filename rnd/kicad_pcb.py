@@ -639,6 +639,7 @@ def main(argv=None):
         import_ses(board, ses)
         prune_anchors(board)
         drop_edge(board)
+        merge_close_vias(board)
         if os.environ.get("PIP_PCB_PATCH", "1") != "0":
             netclasses(board)
             n_fix, n_left = patch_open(board)
@@ -658,7 +659,7 @@ def main(argv=None):
             bb = fp.GetBoundingBox(False, False)
             sp = pcbnew.SHAPE_POLY_SET()
             sp.NewOutline()
-            m = MM(0.8)
+            m = MM(1.1)                 # W27a: ≥ the 1.0 mm power-zone clearance to the tie's own copper polygon
             for x, y in ((bb.GetX() - m, bb.GetY() - m), (bb.GetRight() + m, bb.GetY() - m), (bb.GetRight() + m, bb.GetBottom() + m), (bb.GetX() - m, bb.GetBottom() + m)):
                 sp.Append(int(x), int(y))
             z = add_keepout(board, "F.Cu", sp)
@@ -670,6 +671,10 @@ def main(argv=None):
     board = pcbnew.LoadBoard(str(PCB))
     netclasses(board)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    if routed and os.environ.get("PIP_PCB_PATCH", "1") != "0":     # W27a: GND pads the pour could not reach, joined to it
+        n_g, l_g = patch_open(board, only=["GND"], use_fill=True)
+        print(f"GND pads joined to the pour after the fill: {n_g} (left: {l_g})")
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     board.Save(str(PCB))
     restore_pro()
     summary = drc(board)
@@ -730,7 +735,7 @@ def import_ses(board, ses):
 
 
 # ------------------------------------------------------------------ leftovers: the generator's own small router (W27a)
-def patch_open(board, max_rounds=6, only=None):
+def patch_open(board, max_rounds=6, only=None, use_fill=False):
     """Connections Freerouting left open, finished here (W27a: the brief's 'hand-route any leftovers in the generator').
     Per net (GND excepted: the logic pour joins it), the copper of that net (pads, tracks, vias, and the power zones as
     drawn by zone_specs, which are filled later) is grouped into connected clusters; the two nearest clusters are joined
@@ -769,7 +774,27 @@ def patch_open(board, max_rounds=6, only=None):
             a, b = mm(t.GetStart()), mm(t.GetEnd())
             g = LineString([a, b]).buffer(pcbnew.ToMM(t.GetWidth()) / 2, 4) if a != b else Point(a).buffer(pcbnew.ToMM(t.GetWidth()) / 2)
             items.append((n, lay.get(t.GetLayer(), "F"), g, [a, b]))
-    zones = [(net, layer[0], Polygon(pts), clr) for net, layer, pts, prio, clr in zone_specs()]
+    if use_fill:                                     # after the fill: the filled copper of every zone (GND pours included)
+        zones = []
+        for z in board.Zones():
+            if z.GetIsRuleArea():
+                continue
+            for lid, L in lay.items():
+                if not z.IsOnLayer(lid):
+                    continue
+                ps = z.GetFilledPolysList(lid)
+                for i in range(ps.OutlineCount()):
+                    ol = ps.Outline(i)
+                    shell = [mm(ol.CPoint(k)) for k in range(ol.PointCount())]
+                    holes = []
+                    for h in range(ps.HoleCount(i)):
+                        hl = ps.Hole(i, h)
+                        holes.append([mm(hl.CPoint(k)) for k in range(hl.PointCount())])
+                    if len(shell) >= 3:
+                        g = Polygon(shell, [hh for hh in holes if len(hh) >= 3]).buffer(0)
+                        zones.append((z.GetNetname(), L, g, pcbnew.ToMM(z.GetLocalClearance())))
+    else:
+        zones = [(net, layer[0], Polygon(pts), clr) for net, layer, pts, prio, clr in zone_specs()]
     for net, L, g, clr in zones:
         items.append((net, L, g, []))
     blocked = {"F": [], "B": []}                                         # board edge band, net-tie areas
@@ -792,29 +817,37 @@ def patch_open(board, max_rounds=6, only=None):
                 parent[i] = parent[parent[i]]
                 i = parent[i]
             return i
+        st_m = STRtree([it[2] for it in mine])
         for i in range(len(mine)):
-            for j in range(i + 1, len(mine)):
-                if mine[i][1] == mine[j][1] and mine[i][2].intersects(mine[j][2]):
+            for j in st_m.query(mine[i][2]):
+                j = int(j)
+                if j > i and mine[i][1] == mine[j][1] and mine[i][2].intersects(mine[j][2]):
                     parent[f(i)] = f(j)
         groups = {}
         for i, it in enumerate(mine):
             groups.setdefault(f(i), []).append(it)
         # items on different layers of one pad / via share an anchor: merge groups with a common anchor point
         gl = list(groups.values())
-        merged = True
-        while merged:
-            merged = False
-            for i in range(len(gl)):
-                for j in range(i + 1, len(gl)):
-                    ai = {(round(x, 3), round(y, 3)) for it in gl[i] for x, y in it[3]}
-                    aj = {(round(x, 3), round(y, 3)) for it in gl[j] for x, y in it[3]}
-                    if ai & aj:
-                        gl[i] += gl.pop(j)
-                        merged = True
-                        break
-                if merged:
-                    break
-        return gl
+        owner = {}                                     # anchor point → group: groups sharing a point (a pad / via on both layers) merge
+        par = list(range(len(gl)))
+
+        def g(i):
+            while par[i] != i:
+                par[i] = par[par[i]]
+                i = par[i]
+            return i
+        for gi, grp in enumerate(gl):
+            for it in grp:
+                for x, y in it[3]:
+                    k = (round(x, 3), round(y, 3))
+                    if k in owner:
+                        par[g(gi)] = g(owner[k])
+                    else:
+                        owner[k] = gi
+        out = {}
+        for gi, grp in enumerate(gl):
+            out.setdefault(g(gi), []).extend(grp)
+        return list(out.values())
 
     zone_ids = {id(z[2]): z[3] for z in zones}
     tree = {}
@@ -837,11 +870,23 @@ def patch_open(board, max_rounds=6, only=None):
                 return False
         return not any(geom.distance(b) < w_half + 0.05 for b in blocked[L])
 
-    def anchors(group):
+    inner_cache = {}
+
+    def anchors(group, toward=()):
         out = []
         for it in group:
             for p in it[3]:
                 out.append((p, it[1], it[2]))
+            if not it[3] and toward:                  # a zone: a point just inside it nearest to each anchor of the other group
+                if id(it[2]) not in inner_cache:
+                    inner_cache[id(it[2])] = it[2].buffer(-0.35)
+                inner = inner_cache[id(it[2])]
+                if inner.is_empty:
+                    continue
+                for q, _, _ in toward[:12]:
+                    from shapely.ops import nearest_points
+                    p = nearest_points(inner, Point(q))[0]
+                    out.append(((p.x, p.y), it[1], it[2]))
         return out
 
     def try_path(net, a, la, b, lb, step=0.4, pad=12.0):
@@ -936,7 +981,7 @@ def patch_open(board, max_rounds=6, only=None):
         return out, vias, w, vd, vdr
 
     made = 0
-    nets = sorted({it[0] for it in items if it[0] and it[0] != "GND" and not it[0].startswith("unconnected") and (only is None or it[0] in only)})
+    nets = sorted({it[0] for it in items if it[0] and (it[0] != "GND" or use_fill) and not it[0].startswith("unconnected") and (only is None or it[0] in only)})
     left = 0
     for net in nets:
         for _ in range(40):
@@ -947,8 +992,9 @@ def patch_open(board, max_rounds=6, only=None):
             pairs = []
             for i in range(len(gl)):
                 for j in range(i + 1, len(gl)):
-                    for (pa, la, ga) in anchors(gl[i]):
-                        for (pb, lb, gb) in anchors(gl[j]):
+                    aj0, ai0 = anchors(gl[j]), anchors(gl[i])
+                    for (pa, la, ga) in anchors(gl[i], aj0):
+                        for (pb, lb, gb) in anchors(gl[j], ai0):
                             pairs.append((math.dist(pa, pb), pa, la, pb, lb))
             pairs.sort()
             for d, pa, la, pb, lb in pairs[:6]:
@@ -983,6 +1029,33 @@ def patch_open(board, max_rounds=6, only=None):
                 left += len(gl) - 1
                 break
     return made, left
+
+
+def merge_close_vias(board, gap=0.25):
+    """two vias of one net closer than drill + 0.25 mm (hole-to-hole rule): the second is removed and the tracks that ended
+    on it are moved to the first (W27a; Freerouting sometimes leaves such pairs)"""
+    vias = [t for t in board.GetTracks() if t.GetClass() == "PCB_VIA"]
+    gone = set()
+    n = 0
+    for i, a in enumerate(vias):
+        if id(a) in gone:
+            continue
+        for b in vias[i + 1:]:
+            if id(b) in gone or a.GetNetCode() != b.GetNetCode():
+                continue
+            pa, pb = a.GetPosition(), b.GetPosition()
+            d = pcbnew.ToMM(int(math.hypot(pa.x - pb.x, pa.y - pb.y)))
+            if d < pcbnew.ToMM(max(a.GetDrillValue(), b.GetDrillValue())) + gap:
+                for t in board.GetTracks():
+                    if t.GetClass() == "PCB_TRACK" and t.GetNetCode() == b.GetNetCode():
+                        if t.GetStart() == pb:
+                            t.SetStart(pa)
+                        if t.GetEnd() == pb:
+                            t.SetEnd(pa)
+                board.Delete(b)
+                gone.add(id(b))
+                n += 1
+    return n
 
 
 def drop_edge(board, keep=0.5):
