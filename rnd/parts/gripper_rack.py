@@ -402,7 +402,7 @@ def geom(variant):
 # hides the fingertips (gripper_rack.md, camera rows). Consequence: the camera rides the wrist roll, so its lead must cross
 # the roll cassette: a USB UVC OV9281 board (4-core lead, ≈ 2.5 mm) instead of the CSI module + the wrist CSI bridge
 # (a 16 mm FFC cannot wind there); the roll cassette grows 8 → 10 mm (hand.WR_CASS). Electrical owner's call (BOM, report).
-CAMS = {"rack1": dict(c=(32.0, -44.0, -124.0), target=(15.0, 0.0, -160.0)),
+CAMS = {"rack1": dict(c=(30.0, -50.0, -87.0), target=(15.0, 0.0, -160.0)),   # above the plate, off its −Y edge: R17-shielded from the carriage by the plate
         "rack2": dict(c=(48.0, -59.0, -118.0), target=(20.0, 0.0, -160.0))}
 CAM = dict(size=(25.0, 25.0, 16.0))                                # OV9281 USB board + lens (ESTIMATE)
 
@@ -415,7 +415,7 @@ def camera(variant):
     rx = math.degrees(math.atan2(d[1], math.hypot(d[0], d[2])))
     cam = Pos(*c) * Rot(rx, -ry, 0) * Box(*CAM["size"])
     if variant == "rack1":
-        br = B(32.0, 40.0, -38.0, -24.2, -112.0, -106.39) + B(26.0, 38.0, -40.0, -30.0, -119.0, -111.9)   # arm under the plate off the end block −Y face; the camera seats on its foot
+        br = B(12.0, 17.0, -66.0, -30.49, -106.4, -90.0) + B(43.0, 48.0, -66.0, -30.49, -106.4, -90.0)   # two cheeks off the plate −Y edge clamp the camera (its view passes between them)
     else:
         br = B(36.0, 60.0, -50.0, -36.5, -106.4, -100.4) + B(40.0, 56.0, -60.0, -44.0, -112.0, -106.39)   # ear on the plate −Y edge, the camera seats on its foot
     return cam, br
@@ -868,7 +868,8 @@ def printability(variant):
             continue
         bb = p.bounding_box()
         dims = sorted([bb.max.X - bb.min.X, bb.max.Y - bb.min.Y, bb.max.Z - bb.min.Z], reverse=True)
-        rows.append(dict(part=n, dims=[round(x, 1) for x in dims], fits=dims[0] <= 256.0, orientation=orient[n]))
+        o = orient[n] if not (variant == "rack2" and n == "grip_base") else "flat on its top face (plate, end walls, camera ear; no finger)"
+        rows.append(dict(part=n, dims=[round(x, 1) for x in dims], fits=dims[0] <= 256.0, orientation=o))
     return rows
 
 
@@ -963,10 +964,10 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
       "the same 55.6 N per N·m as rack2's Ø18 on two racks.")
     if dep:
         w(f"- **Wrist and arm checks with the real numbers** (dependent analyses below): {dep.get('summary', '')}")
-    w("- **CAD checks pass on both variants** (details below): the jaw closes to 0 gap with the tips touching first (0.5° toe-in, "
+    w("- **CAD checks pass on rack1, and on rack2 but for its open stops** (details below): the jaw closes to 0 gap with the tips touching first (0.5° toe-in, "
       f"root gap {r1['sweep'][-1]['root_gap']} mm), no clash and no nip against the servo or the body over the stroke, "
       "tooth stress at the 1 N·m firmware cap 18–23 MPa (PETG-CF in-layer, ESTIMATE ≈ 45 MPa), the 2 mm tips and the hook lip "
-      "far inside their strength, every fastener reachable (R14 (c) probe), every print ≤ 256 mm.")
+      "far inside their strength, every fastener reachable (R14 (c) probe), every print ≤ 256 mm, 0 failing pinch rows on rack1 (rack2: its two open stops are unguarded crush points, not drawn shrouded).")
     w("- **The wrist camera has to ride the roll.** From the palm (W24c's proposal) the 190 mm gripper plate hides the jaw from every "
       "point tried, so the camera sits on the static side of the gripper as hand_study §5 asked, and its lead becomes a 4-core USB "
       "lead through a 10 mm roll cassette (BOM line, the electrical owner's call).")
@@ -980,7 +981,7 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
     w(f"| lowest part above the grasp zone | servo sleeve z {ep['grasp_roof_z']:.1f} | rods z {e1['grasp_roof_z']:.1f} | finger bridges z {e2['grasp_roof_z']:.1f} |")
     w(f"| clear finger depth | {ep['clear_depth_mm']:.0f} mm | **{e1['clear_depth_mm']:.0f} mm** | {e2['clear_depth_mm']:.0f} mm |")
     w(f"| length along the jaw axis | {ep['length_mm']:.0f} mm | {e1['length_mm']:.0f} mm (x {e1['x_open'][0]:.0f} … {e1['x_open'][1]:.0f}) | {e2['length_mm']:.0f} mm (x {e2['x_open'][0]:.0f} … {e2['x_open'][1]:.0f}) |")
-    w(f"| width across the jaw (y) | {ep['y'][1] - ep['y'][0]:.0f} mm | {e1['y'][1] - e1['y'][0]:.0f} mm + camera to y −62 | {e2['y'][1] - e2['y'][0]:.0f} mm + camera |")
+    w(f"| width across the jaw (y) | {ep['y'][1] - ep['y'][0]:.0f} mm | {e1['y'][1] - e1['y'][0]:.0f} mm; camera cheeks to y −66 | {e2['y'][1] - e2['y'][0]:.0f} mm + camera |")
     w(f"| swept radius about the wrist-roll axis | 61 mm | {e1['roll_swept_r_mm']:.0f} mm | {e2['roll_swept_r_mm']:.0f} mm |")
     w(f"| gripper mass below the roll (same roll-up) | {pv['mass_kg'] * 1000:.0f} g | {r1['mass_kg'] * 1000:.0f} g | {r2['mass_kg'] * 1000:.0f} g |")
     w(f"| pinion | horn | 36T m1 Ø36 on the moving servo, fixed rack | 18T m1 Ø18 on the fixed servo, two racks |")
@@ -1003,7 +1004,7 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
     w(f"| **total** | **{r1['mass_kg']:.3f}** | **{r2['mass_kg']:.3f}** |")
     w(f"| today's pivot, same roll-up ({', '.join(pv['masses'])}) | {pv['mass_kg']:.3f} | |")
     w("")
-    w("params.GRIPPERS: gripper_dm = the difference (+0.147 / +0.121 kg) on top of gripper_mech_mass; the camera module stays in "
+    w("params.GRIPPERS: gripper_dm = the difference (+0.151 / +0.122 kg; the dependent analyses ran at +0.147 / +0.121, before the camera cheeks: < 0.5 % on any torque) on top of gripper_mech_mass; the camera module stays in "
       "wrist_cam_mass. rack1's COM sits ≈ 52 mm off the roll axis (fully open), ≈ 0.17 N·m on the roll servo with the jaw plane horizontal.")
     if dep:
         w("")
@@ -1068,12 +1069,16 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
         for p in lis:
             w(f"| {p['moving']} | {p['static']} | {min(p['gaps'])} … {max(p['gaps'])} | {p['verdict']} |")
         w("")
+    w("**Open-end stops** (checked separately: the pair-minimum method above can hide them behind a constant small gap elsewhere on "
+      "the same pair):")
+    w("")
+    w("| Variant | Carriage end ↔ end wall at full open | Enclosure | R17 |")
+    w("|---|---|---|---|")
+    for row in open_stops():
+        w("| " + " | ".join(row) + " |")
+    w("")
     w("The jaw itself (finger faces, pads, rack1's full-width root block against the end block) is exempt as in rnd.pinch and is "
-      "handled by the force rule: close at ≤ 15 N and ≤ 50 mm/s over the last 25 mm until an object is confirmed (hand_study §5). rack1's "
-      "open-end stop (the carriage meets the −X end wall) is enclosed by the garage floor, the flex-channel wall, the pinion guard and the "
-      "plate; rack2 has no such shroud drawn, so its open stop is a real crush point (the FAIL row): it would need the same garage, "
-      "or the ≤ 15 N rule on opening too. Method limit: each pair's gap is the minimum distance between the two parts, so a constant small "
-      "gap elsewhere on the same pair can hide a closing one; rack1's crush candidates were checked by hand (above).")
+      "handled by the force rule: close at ≤ 15 N and ≤ 50 mm/s over the last 25 mm until an object is confirmed (hand_study §5).")
     w("")
     for v, r in (("rack1", r1), ("rack2", r2)):
         ok = sum(t["ok"] for t in r["tools"])
@@ -1175,13 +1180,21 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
     w("")
     w("- **Choose between rack1 and rack2 on width vs depth**: rack1 is 190 mm along the jaw (open or closed; the carriage needs the room) "
       "with 52 mm of clear finger depth and no flexing sensor lead; rack2 is 160 mm with 26 mm of depth, two moving fingers and a moving "
-      "pad lead. The wider rack1 sweeps a Ø294 circle on the wrist roll (today Ø123): dishwasher racks and shelves (W23b) need a re-run "
+      f"pad lead. The wider rack1 sweeps a Ø{2 * e1['roll_swept_r_mm']:.0f} circle on the wrist roll (today Ø123): dishwasher racks and shelves (W23b) need a re-run "
       "of rnd/tasks_sim with the drawn hand (another track's file).")
-    w("- **The 2.2× mass** (+147 g) is mostly steel rods: CF rods (−64 g) are the first thing to try at B8.")
+    w("- **The 2.4× mass** (+151 g) is mostly steel rods: CF rods (−64 g) are the first thing to try at B8.")
     w("- **Camera**: USB UVC on the gripper (this CAD) vs the palm (blocked view): electrical owner's decision; the roll cassette is drawn 10 mm wide for it.")
     w("- The wrist-pitch cassette's static cup needs the arm track (forearm rim).")
     w("- rack2's open-end crush point (no shroud drawn).")
     return "\n".join(L) + "\n"
+
+
+def open_stops():
+    g1, g2 = r1_geom(), r2_geom()
+    return [["rack1", f"{g1['stop_gap']:.0f} mm (x {g1['x0'] + g1['wall']:.1f})",
+             "garage: floor 1 mm under the carriage, flex-channel wall (−Y, ≤ 4.3 mm off), pinion guard + lip (+Y), plate above; openings ≤ 4.3 mm", "✅ enclosed"],
+            ["rack2", f"{g2['stop_gap']:.0f} mm at both ends (x ±{g2['x1'] - g2['wall']:.0f})", "none drawn (the carriages' ends and ±Y faces are open)",
+             "❌ crush point: needs rack1's garage (or the ≤ 15 N rule on opening too)"]]
 
 
 def interface_lines():
@@ -1221,6 +1234,9 @@ def sim_notes_cad(sim_cad, sim_study):
                "rack1's moving side carries the servo, so the wand rolls out of the V under the 25 N drag. As in the study, this is a "
                "posture and fixture problem (push with the forearm along the wand), not one a jaw change fixes; rack1's large roll moment is "
                "its 52 mm COM and jaw offset from the roll axis in that posture.")
+    out.append("The matrix ran with rack1's camera at its first static-side position (beside the jaw under the plate, y −31 … −57, "
+               "z −106 … −142); the final position (above the plate, y −34 … −66) is further from the objects, so the matrix is, if anything, "
+               "conservative for wide ones.")
     out.append("Limits as hand_study §4: scripted top-down grasps, soft-contact pads, a compliant floating hand; the cloth model cannot settle the cloth question (bench B4).")
     return out
 

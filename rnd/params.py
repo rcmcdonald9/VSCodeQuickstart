@@ -175,11 +175,11 @@ LOAD_CHAIN_DM = dict(bone_mass_upper=0.050 + 0.009, gripper_mech_mass=0.011, pit
 # guessed ≈ 0.19 for a parallel jaw). gripper_dm: kg added to gripper_mech_mass, FROM CAD (gripper_rack.masses minus the
 # same roll-up of the pivot gripper; the camera stays in wrist_cam_mass, now on the palm).
 GRIPPER = os.environ.get("PIP_GRIPPER", "rack1")
-# FROM CAD (2026-11-29, gripper_rack.masses vs pivot_gripper_mass 0.108 kg): rack1 0.255 kg (+0.147: 80 g of it is the two
-# Ø6 × 182 steel rods), rack2 0.229 kg (+0.121). The study had guessed +25 g / +35 g.
+# FROM CAD (2026-11-29, gripper_rack.masses vs pivot_gripper_mass 0.108 kg): rack1 0.259 kg (+0.151: 80 g of it is the two
+# Ø6 × 182 steel rods), rack2 0.230 kg (+0.122). The study had guessed +25 g / +35 g.
 GRIPPERS = {"pivot": dict(l_hand=0.156, gripper_dm=0.0),
-            "rack1": dict(l_hand=0.156, gripper_dm=0.147),
-            "rack2": dict(l_hand=0.156, gripper_dm=0.121)}
+            "rack1": dict(l_hand=0.156, gripper_dm=0.151),
+            "rack2": dict(l_hand=0.156, gripper_dm=0.122)}
 assert GRIPPER in GRIPPERS, f"PIP_GRIPPER must be one of {list(GRIPPERS)}"
 
 

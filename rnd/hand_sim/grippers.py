@@ -270,7 +270,7 @@ class Gripper:
             _box(f"{p}end_block", (-14, -24.2, -118), (0, 27, -106.4), "hard"),
             _box(f"{p}hook_plate", (-14, -11, -166), (-10, 11, -122), "hard"),
             _box(f"{p}hook_lip", (-19, -11, -166), (-10, 11, -158), "hard"),
-            _box(f"{p}wrist_cam", (-15, -57, -142), (11, -31, -106), "hard"),   # gripper_rack.CAMS (static side)
+            _box(f"{p}wrist_cam", (-14, -66, -103), (14, -34, -71), "hard"),   # gripper_rack.CAMS (static side; the W25b matrix ran with it at (-15, -57, -142)…(11, -31, -106))
         ])
         ab, gb = self._cad_finger(p, "b", -1, -118.0, -122.0, 28.0, pos="-0.0005 0 0")
         aa, ga = self._cad_finger(p, "a", +1, -108.4, -122.0, 28.0)
