@@ -634,7 +634,7 @@ def build(argv):
                     add_via(board, nets, net, x, y)
                 y += p
             x += p
-    if LAY.get("planes"):
+    if LAY.get("planes") and "--ses" not in argv:     # with --ses the session carries the fanout (locked wiring)
         netclasses(board)
         n_f, failed = fanout(board)
         for tr in board.GetTracks():
@@ -983,7 +983,7 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
         moves = [(1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0), (1, 1, 1.414), (1, -1, 1.414), (-1, 1, 1.414), (-1, -1, 1.414)]
         n = 0
         found = None
-        while openq and n < 400000:
+        while openq and n < (2500000 if pad > 40 else 400000):
             f, g, cur = heapq.heappop(openq)
             n += 1
             if cur == goal:
@@ -1110,6 +1110,8 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
             pairs.sort()
             tries = ([(x, 12.0, 0.4, 0.2, False) for x in pairs[:6]] + [(x, 6.0, 0.2, 0.05, False) for x in pairs[:4]]   # then a fine grid,
                      + [(x, 30.0, 0.4, 0.2, False) for x in pairs[:2]])                                        # then a wider box
+            if net in PREROUTE:                         # W31a: the stop path gets a wide search (long LATCH / FORCE runs)
+                tries += [(x, 60.0, 0.5, 0.15, False) for x in pairs[:3]]
             if allow_rip:
                 tries += [(x, 12.0, 0.4, 0.2, True) for x in pairs[:3]] + [(x, 25.0, 0.4, 0.15, True) for x in pairs[:3]]   # then rip-up
             done = False
