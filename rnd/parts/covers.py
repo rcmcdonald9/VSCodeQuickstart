@@ -938,7 +938,8 @@ MAST_CAP_SPLIT = dict(pts=((-150.0, 10.0),))     # (x, z − Z_TOP) of the split
 # W26a (harness.md "mast cap: floor opening beside the duct (−y) + 6 × 24 ribbon slot in its top beside the head bracket"): the
 # head lead's fixed run leaves the duct's −y face at z 1160, rises inside the cap's −Y half along its side wall and goes out
 # through the top behind the head bracket to the pan loop (rnd/parts/harness_cad.py H-LIFT; world frame).
-MAST_CAP_RIBBON = dict(floor=(28.0, 6.0), floor_y=-34.0,     # floor slot 6 wide (≤ 8, R17: a 13 mm one let the probe reach the belt idler) slot=(24.0, 6.0), slot_x=-114.0, slot_y=-34.0,
+# (floor slot 6 wide, ≤ 8 for R17: a 13 mm opening let the Ø12 probe reach the belt idler)
+MAST_CAP_RIBBON = dict(floor=(28.0, 6.0), floor_y=-34.0, slot=(24.0, 6.0), slot_x=-114.0, slot_y=-34.0,
                        path=[(-135.0, -24.0, 1170.0), (-134.9, -30.8, 1180.0), (-134.6, -33.6, 1184.9), (-134.0, -35.4, 1190.3), (-133.2, -36.0, 1195.9),
                              (-131.4, -36.0, 1207.1), (-129.6, -36.0, 1218.2), (-127.9, -35.9, 1223.4), (-124.9, -35.6, 1227.8), (-120.6, -35.2, 1231.2),
                              (-115.7, -34.6, 1233.6), (-112.0, -34.2, 1237.3), (-110.5, -34.1, 1240.5), (-110.0, -34.0, 1246.0)])
