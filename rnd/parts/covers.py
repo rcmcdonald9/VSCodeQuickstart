@@ -894,7 +894,8 @@ DUCT_HOLE_DY = (4.0, 14.0)       # W26a (−y, +y) beyond the duct + 3 mm: −y 
 # face (17 mm, constant along the lift: a shear point, listed, not counted) and the ribbon; the pod interior (carriage,
 # pawl, belt clamp) stays behind a ≤ 8 mm opening. ≈ 22 cm³ PETG on the lift (params W26A_DM torso).
 FOLD_WELL = dict(x1=-117.8, y0=9.0)   # W33b: +x wall from y 9 (was 2: in the duct's path as the pod slides on; 3 mm past its +y face)
-POD_MOUTH = (-13.0, 9.0)              # W33b: y span of the floor's opening forward of the duct passage (duct y −10 … 6, + 3 mm a side)
+POD_MOUTH = (-15.0, 9.0)              # W33b: y span of the floor's opening forward of the duct passage (duct y −10 … 6 + 3 mm; on −y the head
+                                      # lead's fixed leg on the duct face, y −13.5 … −10.7, + 1.5)
 def _torso_box():
     from . import upper
     return _bb([p for n, p, _ in upper.torso(750.0) if n == "torso_shell"][0])
@@ -929,12 +930,12 @@ def torso_frame(lift_mm):
         out.append((n, c, "white"))
     zp = lift_mm - 30 - 20 - 12                                                          # under the pawl (upper.carriage: pawl at lift − 30, 40 tall)
     yp = 2 * POD["y_wall"]                                                               # W26a: side walls out to |y| 63 (the rolling loops' moving runs)
-    pod = Pos((xr + xt + 2) / 2, 0, (zp + zt) / 2) * Box(xt + 2 - xr, yp, zt - zp)
-    pod -= Pos((xr + WALL + xt + 2) / 2, 0, (zp + WALL + zt) / 2 + 1) * Box(xt + 2 - xr - WALL, yp - 2 * WALL, zt - zp - WALL + 2)
+    xfront = xt                                                                          # W33b: the pod stands ON the back wall's face (it ran 2 mm into the wall)
+    pod = Pos((xr + xfront) / 2, 0, (zp + zt) / 2) * Box(xfront - xr, yp, zt - zp)
+    pod -= Pos((xr + WALL + xfront) / 2, 0, (zp + WALL + zt) / 2 + 1) * Box(xfront - xr - WALL, yp - 2 * WALL, zt - zp - WALL + 2)
     pod -= _duct_hole(zp)
     hx0, hx1, hy0, hy1 = _duct_hole_xy()                                                 # W26a: fold well walls (FOLD_WELL)
     w = FOLD_WELL
-    xfront = xt + 2                                                                      # the pod's open front, on the torso's back wall
     # W33b (guide v5 checker 16.1: the pod slides on along +x, behind the torso, over the static belt duct and the two ribbons'
     # moving runs, which stand up through its floor): its floor is open forward of the duct passage (POD_MOUTH: the duct + 3 mm
     # a side) and of each ribbon slot, so the duct and the runs come in through the floor as the pod goes on; the well's +x wall
