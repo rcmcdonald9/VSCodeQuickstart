@@ -2,18 +2,18 @@
 
 | Module | Mass (kg) | Target (R3) | Status |
 |---|---|---|---|
-| base | 10.00 | ≤ 10 | ✅ |
+| base | 10.19 | ≤ 12 | ✅ |
 | battery | 1.10 | ≤ 3 | ✅ |
 | ballast (2 removable blocks) | 4.90 | ≤ 10 | ✅ |
 | upper | 9.26 | ≤ 10 | ✅ |
-| arm (each, detachable) | 5.13 | ≤ 10 | ✅ |
-| **total robot** | **35.51** | | |
+| arm (each, detachable) | 5.49 | ≤ 10 | ✅ |
+| **total robot** | **36.43** | | |
 
 **base detail**
 
 | Item | kg |
 |---|---|
-| chassis | 4.220 |
+| chassis | 4.414 |
 | omni wheels | 1.800 |
 | wheel cartridges | 1.552 |
 | power board (A5 v2 contactor, pre-charge, clamp plate; A10 v2: in the base) | 0.750 |
@@ -50,10 +50,10 @@
 
 | Item | kg |
 |---|---|
-| arm bones+shells | 1.341 |
+| arm bones+shells | 1.543 |
 | arm shoulder_roll | 1.000 |
 | upper-arm yaw belt stage | 0.738 |
-| roll stage | 0.451 |
+| roll stage | 0.612 |
 | arm upper_yaw | 0.388 |
 | arm elbow | 0.388 |
 | gripper mechanism | 0.363 |

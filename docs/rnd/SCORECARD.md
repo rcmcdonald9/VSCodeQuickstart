@@ -4,36 +4,36 @@
 
 | Metric | Now | Target | |
 |---|---|---|---|
-| R17 pinch (HARD GATE; rnd/pinch.py): joint-nip fails / exposed drive parts (12 mm probe; every moving gap ≤ 8 mm or ≥ 25 mm over its range) | 6 / 0 | 0 / 0 | ❌ |
+| R17 pinch (HARD GATE; rnd/pinch.py): joint-nip fails / exposed drive parts (12 mm probe; every moving gap ≤ 8 mm or ≥ 25 mm over its range) | 5 / 0 | 0 / 0 | ❌ |
 | A10 tip-over (HARD GATE; rnd/tip.py): 16 cases (1 / 2.5 kg, load at a wheel / between, braking, 30 N push at 1 m), ZMP reserve over every heading, with the rules sw/safety.py enforces | 16/16 (worst 42 mm); 16/16 (worst 42 mm) once SW-T1 person within reach, SW-T2 caster lock (D18b), SW-T4 threshold speed (D2b), SW-T6 person approaching (A10 real states), SW-T7 basket carry are in the supervisor | 16/16 ≥ 30 mm | ✅ |
 | R1 reach coverage, collision-free (6 target sets; counter = top-down or 45°) | 99% | ≥ 95 % | ✅ |
 | R2 two-handed tasks feasible | 4/4 | all | ✅ |
-| R12 min tip-over margin, 1 kg at reach | 102 mm | ≥ 50 mm | ✅ |
-| R2 min joint margin at spec load (rated, planar check) | 1.73× | ≥ 1.5× | ✅ |
-| R2c 20 lb two-handed hug, held close (4.54 kg per forearm at ≤ 0.25 m from the elbow): min rated margin, shoulder pitch / elbow (rnd/payload_study.py) | gim6010: 0.67× (0.20 m: 0.79×) ❌; D20 (on hold): 1.50× → pass with D20 only | ≥ 1.5× rated (a hold), default config | ❌ |
-| R2d 20 lb laundry basket, floor → carry → bed (rnd/basket.py: peak ≥ 1.5× pick / ≥ 2× and ≤ 15 K over a 2-min carry, tip ≥ 30 mm) | gim6010: FAIL (worst 0.62 of the rule); D20 (on hold, basket.json): pass → pass with D20 only | pass, default config | ❌ |
+| R12 min tip-over margin, 1 kg at reach | 101 mm | ≥ 50 mm | ✅ |
+| R2 min joint margin at spec load (rated, planar check) | 1.78× | ≥ 1.5× | ✅ |
+| R2c 20 lb two-handed hug, held close (4.54 kg per forearm at ≤ 0.25 m from the elbow): min rated margin, shoulder pitch / elbow (rnd/payload_study.py) | gim6010: 0.72× (0.20 m: 0.85×) ❌; D20 (on hold): 1.48× → fails with D20 too | ≥ 1.5× rated (a hold), default config | ❌ |
+| R2d 20 lb laundry basket, floor → carry → bed (rnd/basket.py: peak ≥ 1.5× pick / ≥ 2× and ≤ 15 K over a 2-min carry, tip ≥ 30 mm) | gim6010: FAIL (worst 0.63 of the rule); D20 (on hold, basket.json): pass → pass with D20 only | pass, default config | ❌ |
 | R3 upper core (arms detached) | 9.3 kg | ≤ 10 kg | ✅ |
-| R3 each arm (detaches at the shoulder KX) | 5.1 kg | ≤ 10 kg | ✅ |
-| R3 assembled upper (core + arms, for reference) | 19.5 kg | info | — |
-| R3 base module mass | 10.0 kg | ≤ 10 kg (D33) | ✅ |
+| R3 each arm (detaches at the shoulder KX) | 5.5 kg | ≤ 10 kg | ✅ |
+| R3 assembled upper (core + arms, for reference) | 20.2 kg | info | — |
+| R3 base module mass | 10.2 kg | ≤ 12 kg (D35) | ✅ |
 | R3 battery mass | 1.1 kg | ≤ 3 kg | ✅ |
 | R3 ballast blocks (A10 v2, removable, each its own carry piece) | 2 × 2.45 kg | ≤ 10 kg each | ✅ |
 | R7 runtime (estimated duty cycle) | 3.4 h | ≥ 2 h | ✅ |
 | R8 cost, parametric estimate (superseded by the BOM row) | $3,070 (actuators $1,775 ×21) | info | — |
 | R9 KX interface slip torque / actuator peak (min) | 1.16× | ≥ 1.1× | ✅ |
-| R2 min joint margin, whole workspace (rated / 95th pct, 1 kg) | 1.48× | ≥ 1.5× | ❌ |
-| R2 min joint margin, whole workspace (peak / worst pose) | 2.39× | ≥ 1.5× | ✅ |
-| R2 hand sag from bone bending, 1 kg straight out (static) | 1.9 mm | ≤ 2 mm | ✅ |
+| R2 min joint margin, whole workspace (rated / 95th pct, 1 kg) | 1.50× | ≥ 1.5× | ✅ |
+| R2 min joint margin, whole workspace (peak / worst pose) | 2.41× | ≥ 1.5× | ✅ |
+| R2 hand sag from bone bending, 1 kg straight out (static) | 2.0 mm | ≤ 2 mm | ❌ |
 | R2 belts: sustained pull vs working rating / peak vs ultimate (min) | 1.5× / 5.6× | ≥ 1.2× / ≥ 3× | ✅ |
-| R3 arm-detach clamp: lift-off moment / need (×1.5 dynamic) | 1.7× | ≥ 1.5× | ✅ |
-| R12 socket bearing static safety (min) | 3.7 | ≥ 2 | ✅ |
-| R2 hand positioning error, joint chain RSS at 0.6 m (with joint-side encoders; without) | 0.9 mm (4.4) | ≤ 2 mm | ✅ |
-| R2 torso sway from mast bending (worst static) | 1.6 mm | ≤ 2 mm | ✅ |
-| R5 lift: torque margin / full-travel time | 1.65× / 3.5 s | ≥ 1.5× / ≤ 6 s | ✅ |
+| R3 arm-detach clamp: lift-off moment / need (×1.5 dynamic) | 1.6× | ≥ 1.5× | ✅ |
+| R12 socket bearing static safety (min) | 3.5 | ≥ 2 | ✅ |
+| R2 hand positioning error, joint chain RSS at 0.6 m (with joint-side encoders; without) | 0.9 mm (4.3) | ≤ 2 mm | ✅ |
+| R2 torso sway from mast bending (worst static) | 1.7 mm | ≤ 2 mm | ✅ |
+| R5 lift: torque margin / full-travel time | 1.59× / 3.5 s | ≥ 1.5× / ≤ 6 s | ✅ |
 | R6 base speed at rated motor rpm | 0.96 m/s | ≥ 0.8 m/s | ✅ |
-| R4 15 mm threshold: peak torque margin (transient < 1 s) | 1.5× (7.4 of 11 N·m peak) | ≥ 1.5× | ❌ |
+| R4 15 mm threshold: peak torque margin (transient < 1 s) | 1.5× (7.5 of 11 N·m peak) | ≥ 1.5× | ❌ |
 | R10 first-build hands-on time (estimate, BUILD_v4.md): tracked, no hard target (owner 2026-11-26); lower is a priority | 25 h | minimise | — |
-| R8 cost from the itemised BOM (BOM_v4.md) | $6,852 | ≤ $5,500 limit (owner 2026-11-27; aim $4,000) | ❌ |
+| R8 cost from the itemised BOM (BOM_v4.md) | $6,856 | ≤ $5,500 limit (owner 2026-11-27; aim $4,000) | ❌ |
 | R13 printed pieces that fit the P2S (256 mm) | 99/99 | all | ✅ |
 | R13 cross-module clashes > 1 cm³ (3 lift heights) | 0 | 0 | ✅ |
 | Twin v1: drive + pick from floor + place on table (dynamic, real actuator limits) | success | success | ✅ |
@@ -42,8 +42,8 @@
 | Twin v1: min dynamic tip margin (ZMP) | 75 mm | ≥ 30 mm | ✅ |
 | R4 sim: 15 mm threshold on hard floor + carpet (45°, ≤ 0.15 m/s), peak margin | crossed, 1.7× | cross, ≥ 1.5× | ✅ |
 | R4 sim: carpet cruise wheel torque (RMS / rated) | 2.2 / 5 N·m | ≤ 70 % | ✅ |
-| R4 15 mm threshold with the A10 v2 mass (rnd/threshold.py roller model re-run by rnd/tip.py, 45°): peak margin at 0.15 m/s (D2b) / 0.12 m/s (SW-T4) | 1.61× / 1.61× (36.5 kg) | ≥ 1.5× at the planner's crossing speed | ✅ |
-| A10 snag at the locked cap (rnd/tip.py W17: a locked caster meets a step edge; every carry state incl. the R2d basket in its real poses; energy ≤ 25 % of the tip energy, force ≤ ½ rod yield) | 23/23 at each payload's SW-T8 cap (basket at 0.15 m/s: 12 % / 269 N, allowed 0.19 m/s); SW-T8 locked cap by payload (≤ 2 kg 0.20; 2–10 kg 0.15 m/s) in sw/safety.py pass | every state at the cap sw/safety.py enforces | ✅ |
+| R4 15 mm threshold with the A10 v2 mass (rnd/threshold.py roller model re-run by rnd/tip.py, 45°): peak margin at 0.15 m/s (D2b) / 0.12 m/s (SW-T4) | 1.61× / 1.61× (37.0 kg) | ≥ 1.5× at the planner's crossing speed | ✅ |
+| A10 snag at the locked cap (rnd/tip.py W17: a locked caster meets a step edge; every carry state incl. the R2d basket in its real poses; energy ≤ 25 % of the tip energy, force ≤ ½ rod yield) | 23/23 at each payload's SW-T8 cap (basket at 0.15 m/s: 13 % / 272 N, allowed 0.19 m/s); SW-T8 locked cap by payload (≤ 2 kg 0.20; 2–10 kg 0.15 m/s) in sw/safety.py pass | every state at the cap sw/safety.py enforces | ✅ |
 | R5 door stow (rnd/stow.py): whole-robot width across a 45° threshold crossing (D2b), both arms stowed, collision-free, cross-body gaps ≥ 25 mm, valid with people near (roll ≥ +8°) | 554 mm (clear 650 − 2 × 40), tip ≥ 81 mm | ≤ 570 mm, tip ≥ 30 mm | ✅ |
 | Monte Carlo fetch task (derate, mass, friction, μ, calib, can, offset) | 100/100 (95 % LB 96%), tip ≥ 66 mm | LB ≥ 90 %, tip ≥ 30 mm | ✅ |
 | FEA critical printed parts: min margin vs 12 MPa (across layers) | 1.5× (21 cases, max disp 0.40 mm) | ≥ 1.5×, disp < 2 mm | ❌ |
