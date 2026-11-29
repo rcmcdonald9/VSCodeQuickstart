@@ -17,8 +17,8 @@ re-routed (*W27a* below). **Review revision: commit `@@REVHASH@@`** (the commit 
 | Netlist ERC (KiCad pin matrix on the exported netlist) | 0 errors, 0 warnings ([safety_board_erc.txt](../../hardware/safety_board/safety_board_erc.txt)) |
 | Cross-check drawing ↔ model ↔ electrical.py | **0 differences**: 187/187 nets identical node-for-node; 51/51 netlist rows drawn (U20 and U73–U81 are the timer pair's rows), 211/211 net claims, 20/20 block-diagram chains ([safety_board_crosscheck.txt](../../hardware/safety_board/safety_board_crosscheck.txt)). **No generator patches left for N1–N13**: every part the W20b drawing added for them is now a netlist-v5 part (Origin `netlist v5`) |
 | Board sim (`python -m rnd.safety_board_sim`, ngspice) | re-run on W27a: every earlier row keeps its verdict (the base rows at the pair's 1.85 / 2.25 s corners); 8 new board-timer rows, all ✅ (*W27a* below) |
-| PCB | **240 × 160 mm**, 2 layers, 2 oz (70 µm), 369 footprints; power copper as zones; logic **@@TRK@@ track segments (@@LEN@@ m), @@VIAS@@ vias** (clamp / stop-path nets pre-routed by the generator, the rest Freerouting 1.9.0 + the generator's leftover router); **@@UNR@@ connections left unrouted** (listed under *Routing status*) |
-| KiCad DRC (pcbnew 7.0.11, **net classes applied**) | **0 errors** other than the unconnected items (no clearance, hole, courtyard or edge error); unconnected: @@UNR@@; warnings: @@WARN@@, 199 "footprint not found in library" (headless library-table artefact, as in W20b) ([safety_board_drc.rpt](../../hardware/safety_board/safety_board_drc.rpt)). W22b's DRC ran with the classes lost (*W27a*, PCB) |
+| PCB | **240 × 160 mm**, 2 layers, 2 oz (70 µm), 369 footprints; power copper as zones; logic **4100 track segments (16.1 m), 426 vias** (clamp / stop-path nets pre-routed by the generator, the rest Freerouting 1.9.0 + the generator's leftover router); **32 connections left unrouted** (listed under *Routing status*) |
+| KiCad DRC (pcbnew 7.0.11, **net classes applied**) | **0 errors** other than the unconnected items (no clearance, hole, courtyard or edge error); unconnected: 32; warnings: 52 silk overlap, 6 silk over copper, 1 silk edge clearance, 1 track dangling, 199 "footprint not found in library" (headless library-table artefact, as in W20b) ([safety_board_drc.rpt](../../hardware/safety_board/safety_board_drc.rpt)). W22b's DRC ran with the classes lost (*W27a*, PCB) |
 | Fabrication outputs | [hardware/safety_board/fab/](../../hardware/safety_board/fab/): Gerbers (F/B copper, mask, paste, silk, edge), Excellon drill (PTH / NPTH) + drill map, PCB front / back PDFs, schematic PDF, BOM CSV, pick-and-place CSV |
 
 ## W27a: D32's board timer pair drawn, the U21 Kelvin tap, the board routed
@@ -189,11 +189,15 @@ placement had the power pins above their pours (499 unconnected pads) and the lo
 - **Creepage:** VBUS, VIN, VBUS_B, F1_OUT, BASE_OUT and the arm-branch zones keep **1.0 mm** from every other net (checklist: ≥ 1 mm VBUS ↔ logic), except at the pin fingers between two power nets (0.5 mm); PGND / DRN zones 0.5 mm.
 - **Grounds:** logic GND is a pour on both layers over the logic area (and the routed GND tracks); it meets PGND only at the net tie **NT2**, beside C1 (its PGND pad on an anchor via into the PGND plane ≈ 25 mm from C1−). NT1 ties VBUS_SNS to VBUS at the VBUS copper edge near J5. Both net ties have a no-pour / no-track area around their copper.
 
-**Routing status (W27a).** @@ROUTEHIST@@
+**Routing status (W27a).** Placement as above, then the generator pre-routes the clamp / stop-path nets (9 connections locked), Freerouting 1.9.0 routes the rest in one run (6 passes, ≈ 55 min on the shared 4-core machine, under this environment's 2 h job limit), and the generator's leftover router finishes 16 more after the import. Earlier W27a runs (before the B.Cu corridor) reached 30 open after three continuation runs; continuation runs on the final board made Freerouting 1.9 hang at load (zero-length tracks in its own SES; the generator now drops them before a continuation DSN), so this revision stops at one run + the leftover router.
 
-**@@UNR@@ connections are not routed** (KiCad DRC 'unconnected items'; each is a ratsnest line in pcbnew):
+**32 connections are not routed** (KiCad DRC 'unconnected items'; each is a ratsnest line in pcbnew):
 
-@@UNRLIST@@
+- *clamp / stop-path nets (the brief's priority list)* (6): **G_B** pth (51, 9) ↔ track (77, 20); **LATCH** track (71, 64) ↔ pad 1 of U8 (70, 65); **LATCH** pth (56, 81) ↔ track (65, 76); **LATCH** pad 6 of U67 (69, 100) ↔ pth (56, 81); **LATCH** pad 6 of U64 (55, 130) ↔ pad 6 of U67 (69, 100); **U8_OUT** track (72, 67) ↔ pad 4 of U9 (66, 18)
+- *other logic nets* (17): **BEN_L** track (67, 24) ↔ pad 2 of U54 (171, 112); **BT_FAULT_N** pad 6 of U78 (172, 117) ↔ track (171, 120); **BT_IN1** track (57, 118) ↔ pad 1 of U67 (66, 100); **BT_PORn** track (140, 115) ↔ pad 4 of U80 (189, 101); **BT_X** pad 3 of D25 (81, 115) ↔ track (152, 131); **DISCB_RC** track (160, 106) ↔ pad 5 of U26 (66, 115); **EN_A** pth (73, 117) ↔ track (138, 112); **FAULT** pad 2 of U62 (54, 102) ↔ pad 4 of U44 (174, 106); **FORCE_B** track (84, 84) ↔ pad 5 of U25 (220, 112); **HOLD** pad 6 of U8 (72, 65) ↔ pad 4 of U57 (84, 67); **OV** pth (62, 30) ↔ track (85, 63); **PT_RC** pad 2 of R64 (116, 97) ↔ track (80, 101); **TH1_OK** track (31, 147) ↔ pad 6 of U40 (121, 102); **U21_EN** track (65, 24) ↔ pad 1 of R83 (32, 21); **U21_EN** pad 3 of Q15 (80, 120) ↔ pth (77, 27); **U21_UV** pad 1 of R84 (24, 22) ↔ track (27, 20); **U24_RC** pad 7 of U24 (56, 108) ↔ track (42, 110)
+- *supply / ground taps* (9): **GND** zone (1, 62) ↔ pad 4 of U28 (105, 83); **GND** track (26, 20) ↔ track (27, 14); **GND** track (70, 66) ↔ track (62, 27); **VBUS_B** pad 9 of U21 (29, 18) ↔ zone (23, 26); **VBUS_B** track (94, 114) ↔ pad 1 of R99 (59, 124); **VBUS_B** pth (46, 56) ↔ track (95, 112); **VIN** track (21, 20) ↔ track (12, 7); **VIN** via (20, 57) ↔ track (28, 82); **VIN_SNS** track (28, 24) ↔ pad 2 of U21 (25, 18)
+
+(board coordinates in mm from the top-left corner)
 
 **What is left is the channel ↔ logic crossing and a few long logic runs.** Most of the open lines run between the drivers / LM5069
 parts in the power band (the channel x 58–88 and the pocket) and the logic area below y 63, through the corridor at y 50–62 (F.Cu x 61–88; W27a
@@ -219,6 +223,12 @@ python -m rnd.kicad_board --pcb      # schematic + project + netlists + PDF + BO
 python -m rnd.kicad_erc_gui          # KiCad's own ERC (eeschema under Xvfb) → safety_board_erc_kicad.rpt
 python -m rnd.kicad_check            # cross-check only (after a generation)
 ```
+
+W27a flow (what produced this revision): `python -m rnd.kicad_board` → `/usr/bin/python3 -m rnd.kicad_pcb --dsn-only` (placement + the locked
+pre-route) → Freerouting on `out/route/safety_board.dsn` (`-mp 6`, under 100 min) → `/usr/bin/python3 -m rnd.kicad_pcb --ses <file>` (import,
+leftover router, net-tie ends, fills, the post-fill zone-net pass, DRC with the classes, fab/). Switches: `PIP_PCB_H` (board height, 160),
+`PIP_PCB_SWAPS` (placement swaps, 120000), `PIP_PCB_PREROUTE=0` / `PIP_PCB_PATCH=0` (skip the generator's pre-route / leftover router),
+`PIP_PCB_RIP` (rip-ups allowed for the stop-path nets, 30), `PIP_FR_UNLOCK=1` (continuation DSN without "fix" wiring).
 
 Files: rnd/kicad_board.py (design model + schematic writer), rnd/kicad_symbols.py (project symbol library), rnd/kicad_sexp.py (S-expression reader / writer, library flattening), rnd/kicad_check.py (cross-check + netlist ERC), rnd/kicad_pcb.py (board: placement, zones, Freerouting round trip, DRC, fabrication outputs), rnd/kicad_erc_gui.py (GUI ERC). **Do not edit the .kicad_sch files by hand**: change electrical.py (or the drawing layer in kicad_board.py) and regenerate. If electrical.py's table changes in a way the drawing assumed (a part, a net, a value with no constant), `need()` stops the generator with the row that drifted.
 
