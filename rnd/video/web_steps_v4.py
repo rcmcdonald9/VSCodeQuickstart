@@ -65,11 +65,24 @@ s8["fasteners"][0] = "Motor: 8 × M4 × 25 countersunk through the rear plate"
 # 8.1: the V-band clamp is drawn in the CAD since W22a (inside the ferrule_m solid; web_export_cad exports it as its own
 # part, <side>_roll_vband_clamp, and the guide's stand-in ring is gone). A closed band can't pass the pitch hub's flange, so
 # the ferrule goes on first and the clamp closes round both flanges: cut through the detach axis into its two halves, each
-# coming in square to the cut (no point of a half ever passes inside its seated radius on that path).
+# coming in square to the cut (no point of a half ever passes inside its seated radius on that path). Only 6 mm: the clamp
+# (r 73.4) sits in the torso's side dish (r 80, PIP_DETACH_FIT=recess), so each half closes from inside the dish.
+#
+# 7.3: the torso halves slide on along y, but the pitch hub's flange (r 45.5) and the outer wall's spring ring (r 46.5)
+# reach ≈ 1.7–2.7 mm past the plane of the torso's flat front face at the port (x 103.8 at the port edge): straight in,
+# that face sweeps through them (W24a "7.2 torso halves × pitch hub 0.2–0.6 mm"). Each half comes in 1.3 mm forward of its
+# seat, then settles back (forward room is ≈ 2 mm, to the outer-wall screw heads; the port has 3.5–4.5 mm at the back).
+# Left for the CAD owners: the spring ring's rim (r 46.5) overlaps the torso's front face in the seated CAD itself
+# (47.8 mm³ a side, x 103.8–106.5, y ±174.5–177), so no path can seat the halves without that contact.
+s7 = st["Torso"]
+sub = s7["subs"][1]
+sub["moves"] = [m for m in sub["moves"] if m["parts"] not in (["torso_shell_l"], ["torso_shell_r"])] + [
+    mv(["torso_shell_l"], [0, 1, 0], 300, (0.35, 0.9)), mv(["torso_shell_r"], [0, -1, 0], 300, (0.35, 0.9)),
+    mv(["torso_shell_l", "torso_shell_r"], [1, 0, 0], 1.3, (0.9, 1.0), exact=True)]
 s8["parts"] = [q for q in s8["parts"] if q != "{s}_fx_vband_*"] + ["{s}_roll_vband_clamp*"]
 s8["subs"][0]["moves"] = [mv(["{s}_roll_ferrule_m", "{s}_roll_roll_link"], [0, 1, 0], 260, (0, 0.6), rdelay=0.04),
-                          mv(["{s}_roll_vband_clamp_a"], [0, 0, 1], 40, (0.62, 0.92), exact=True, rdelay=0.04),
-                          mv(["{s}_roll_vband_clamp_b"], [0, 0, -1], 40, (0.64, 0.94), exact=True, rdelay=0.04)]
+                          mv(["{s}_roll_vband_clamp_a"], [0, 0, 1], 6, (0.62, 0.92), exact=True, rdelay=0.04),
+                          mv(["{s}_roll_vband_clamp_b"], [0, 0, -1], 6, (0.64, 0.94), exact=True, rdelay=0.04)]
 s8["subs"][0]["caption"] = ("Slide the roll link's ferrule onto the pitch hub, then close the V-band clamp round the two ferrules' flanges "
                             "and fold its lever down. This one clamp holds the whole arm on, so an arm comes off in one move.")
 s8["subs"][0]["dur"] = 2.8

@@ -692,8 +692,9 @@
           "caption": "Slide the lower torso collar up the mast to the carriage; it is a closed ring, so it went onto the mast before the carriage. Then slide the two torso halves on from the sides, over the shoulder modules. The pitch hubs come out through the round ports.",
           "moves": [
             {"parts": ["collar_bot"], "from": [0, 0, -1], "dist": 400, "t": [0, 0.35], "exact": true},
-            {"parts": ["torso_shell_l"], "from": [0, 1, 0], "dist": 300, "t": [0.35, 1.0]},
-            {"parts": ["torso_shell_r"], "from": [0, -1, 0], "dist": 300, "t": [0.35, 1.0]}
+            {"parts": ["torso_shell_l"], "from": [0, 1, 0], "dist": 300, "t": [0.35, 0.9]},
+            {"parts": ["torso_shell_r"], "from": [0, -1, 0], "dist": 300, "t": [0.35, 0.9]},
+            {"parts": ["torso_shell_l", "torso_shell_r"], "from": [1, 0, 0], "dist": 1.8, "t": [0.9, 1.0], "exact": true}
           ],
           "dur": 3.0,
           "hx": 1
@@ -744,8 +745,8 @@
           "fasteners": ["Arm clamp: 3-inch quick-release V-band"],
           "moves": [
             {"parts": ["{s}_roll_ferrule_m", "{s}_roll_roll_link"], "from": [0, 1, 0], "dist": 260, "t": [0, 0.6], "rdelay": 0.04},
-            {"parts": ["{s}_roll_vband_clamp_a"], "from": [0, 0, 1], "dist": 40, "t": [0.62, 0.92], "exact": true, "rdelay": 0.04},
-            {"parts": ["{s}_roll_vband_clamp_b"], "from": [0, 0, -1], "dist": 40, "t": [0.64, 0.94], "exact": true, "rdelay": 0.04}
+            {"parts": ["{s}_roll_vband_clamp_a"], "from": [0, 0, 1], "dist": 6, "t": [0.62, 0.92], "exact": true, "rdelay": 0.04},
+            {"parts": ["{s}_roll_vband_clamp_b"], "from": [0, 0, -1], "dist": 6, "t": [0.64, 0.94], "exact": true, "rdelay": 0.04}
           ],
           "dur": 2.8,
           "hx": 0
