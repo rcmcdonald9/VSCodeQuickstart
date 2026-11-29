@@ -548,7 +548,7 @@ def main(argv=()):
     argv = list(argv) or sys.argv[1:]
     out = argv[argv.index("--out") + 1] if "--out" in argv else "fea_deck"
     if "--report" in argv:                                              # rewrite the md from the saved json
-        d = json.loads((DOCS / f"{out}.json").read_text())
+        d = json.loads(((Path(out) if "/" in out else DOCS / out).with_suffix(".json")).read_text())
         for c in d["cases"]:
             c["band"] = {float(k): v for k, v in c["band"].items()}
         write(d["cases"], d["h"], d["order"], d.get("ns", 2), tuple(d.get("cal") or ()), out, d.get("plate_kg"))
@@ -626,8 +626,9 @@ def write(res, h, order, ns, cal=(), out="fea_deck", plate_kg=None):
         L.append(f"| {name} | {w['N']:+.0f} N ({w['cN']}) | {w['V']:.0f} N ({w['cV']}) | {hand.get(g, '–')} N | {cap[g]:.0f} N | "
                  f"{cap[g] / max(w['N'], 1):.1f}× |")
     L += [""] + READING
-    (DOCS / f"{out}.md").write_text("\n".join(L) + "\n")
-    (DOCS / f"{out}.json").write_text(json.dumps(dict(h=h, order=order, ns=ns, cal=list(cal) if cal else None, plate_kg=plate_kg, cases=res), indent=1))
+    o = Path(out) if "/" in out else DOCS / out                        # (a path: design iterations outside docs/)
+    o.with_suffix(".md").write_text("\n".join(L) + "\n")
+    o.with_suffix(".json").write_text(json.dumps(dict(h=h, order=order, ns=ns, cal=list(cal) if cal else None, plate_kg=plate_kg, cases=res), indent=1))
 
 
 READING = ["**Reading:** (W30a: to be written from the results)"]
