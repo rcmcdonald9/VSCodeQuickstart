@@ -886,6 +886,13 @@ def run(quick=False, log=print):
                 feats.append(dict(route=rt.id, part=n, owner=owner_of(n), feature=k, depth=round(-c, 1),
                                   at_world=[round(float(x), 1) for x in C[i]], at_part_frame=[round(float(x), 1) for x in loc], frame=R.frame[n]))
     n_fail = sum(bool(r["fails"]) for r in rows.values())
+    r15 = [0, 0]                                                   # R15 read as 10 × OD on every bend (fixed runs too)
+    for rt in routes:
+        _, rr = fillet_path(rt.polyline(R.F), rt.bend_f * 1.5, rt.full)
+        for i, r, need in rt.corners(rr, R.F):
+            if need > 0:
+                r15[1] += 1
+                r15[0] += int(r < rt.bend_f - 0.05)
     n_bend = sum(bool(r["bend_fail"]) for r in rows.values())
     log(f"static: {n_fail} routes through a solid part (not a declared feature), {n_bend} below their bend radius, "
         f"{len(feats)} feature crossings ({len({(f['part'][2:] if f['part'][:2] in ('l_', 'r_') else f['part'], f['feature']) for f in feats})} distinct)")
@@ -902,7 +909,8 @@ def run(quick=False, log=print):
         + ", ".join(f"{k} bend ×{v['bend_ratio_min']:.2f} L {v['L_min']:.0f}–{v['L_max']:.0f}" for k, v in loops.items()))
     out = dict(meta=dict(cad="rnd/parts/robot.py build(covers=True), lift 0.75, poses " + json.dumps(POSES), step_mm=STEP, embed_mm=EMBED,
                          move_min=MOVE_MIN, move_hard=MOVE_HARD, generated_by="python -m rnd.parts.harness_cad"),
-               summary=dict(routes=len(routes), static_fail=n_fail, bend_fail=n_bend, features=len(feats), sweep_hard=len(hard), sweep_soft=len(soft)),
+               summary=dict(routes=len(routes), static_fail=n_fail, bend_fail=n_bend, features=len(feats), sweep_hard=len(hard), sweep_soft=len(soft),
+                            corners=r15[1], corners_under_10xOD_everywhere=r15[0]),
                routes=rows, features=feats, sweep=sweep_rows, loops=loops)
     (DOCS / "harness_cad.json").write_text(json.dumps(out, indent=1, default=float))
     export(R, routes)

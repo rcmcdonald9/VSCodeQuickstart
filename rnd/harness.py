@@ -759,6 +759,10 @@ def w24c_lines():
           "(the torso rides the whole mast); the only static structure there is the belt duct. Umbilical on the duct's +Y face (fold former at z 660, U R 19.4 mm, 16 AWG ETFE ≤ 1.9 mm → 10 × OD = 19 mm), head lead on its −Y face "
           "(fixed end at z 1160, U R 23.4 mm), the moving runs on the spine pod's side walls. Both U's hang below the pod (lowest 254 mm at lift 0.35, 7 mm over the lift cover).",
           "- **Head lead from the torso** (it needs the Pi's USB 3 and TTL 3): USB 3.0 on a flat FPC (thin enough to roll at R 23); pan ±90° by a free 120 mm loop over the mast cap, tilt by torsion on the −Y pivot axis.",
+          f"- **Arm feeds in the umbilical: 2 × 16 AWG ETFE per arm** (was 14 AWG silicone, OD 3.4: too stiff for a 19 mm roll). Drop over the "
+          f"{cad['routes']['U-UMB']['length_mm'] / 1000:.2f} m loop at the 38 A arm peak: "
+          f"{2 * OHM_PER_M[16] * HOT * cad['routes']['U-UMB']['length_mm'] / 1000 * 38:.2f} V (14 AWG: {2 * OHM_PER_M[14] * HOT * cad['routes']['U-UMB']['length_mm'] / 1000 * 38:.2f} V); "
+          "with the arm's own 2.6 V the farthest drive still sees ≥ 15.5 V at a 20 V pack (GIM minimum 12 V). U19's 16 A trip protects the 16 AWG.",
           "- **Lidar on UART** (4 cores) instead of a Ø3.8 USB: it rolls in the umbilical, and crosses the coupling on 2 new pogo pins (14-pin block).",
           "- **One XT30(2+2) per motor** (24 V + CAN H/L) instead of a 2-pin VH + 4-pin GH pair; CAN T-splices in the trunk (drop stub ≤ 0.2 m, 1 Mbps).",
           "- **Shoulder ribbon: 28 AWG CAN pairs** (harness.md's own fix) so the roll encoder's PWM core fits: 2 × 1.9 + 4 × 0.8 + 2.2 + 0.8 = 10.0 mm ≤ 10.3 mm cassette height.",
@@ -798,6 +802,8 @@ def w24c_lines():
           f"- **Bend radius: {s['bend_fail']} below the minimum** (fixed runs 5 × OD shielded / multi-core, 3 × OD single wires; 10 × OD on every flexing run (R15); 3 × the thickest core inside a connector's fan-out).",
           f"- **Moving joints over their range** (twin JR, head limits, lift 0.35–1.05 m): **{s['sweep_hard']} pairs under 1 mm, {s['sweep_soft']} between 1 and 2 mm** (R15 moving ≥ 2 mm); "
           + ", ".join(f"{k}: bend ≥ {v['bend_ratio_min']:.2f} × the minimum, length {v['L_min'] / 1000:.2f}–{v['L_max'] / 1000:.2f} m" for k, v in cad["loops"].items()) + ".",
+          f"- **Question for the lead (R15 reading):** R15 says 'cable bend radius ≥ 10 × OD'. Applied to flexing runs it passes; applied to every fixed bend too, "
+          f"{s.get('corners_under_10xOD_everywhere', '?')} of {s.get('corners', '?')} corners fail (fold former, motor-lead exits, connector fan-outs). This harness reads R15 as the flexing rule.",
           "- Not checked here: the spirals inside their cassettes (capacity above; C11 coupon), the arm links in the lift sweep (they keep the guide pose, which meets the base at 0.35 m).",
           *[f"- Robot pose, not harness: {r['route']} × {r['part']} at {r['joint']} {r['at']:.0f}°: the link carrying the lead meets that part itself "
             "(one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change."

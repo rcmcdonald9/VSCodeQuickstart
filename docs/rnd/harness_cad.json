@@ -13,7 +13,9 @@
   "bend_fail": 0,
   "features": 85,
   "sweep_hard": 0,
-  "sweep_soft": 0
+  "sweep_soft": 0,
+  "corners": 257,
+  "corners_under_10xOD_everywhere": 50
  },
  "routes": {
   "B-RING": {
