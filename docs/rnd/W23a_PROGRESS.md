@@ -34,13 +34,6 @@ redesign: the default CAD (rnd/parts/hand.py) is not changed.
 2. Fill SIM_NOTES (mechanistic reading of the runs) in rnd/hand_study.py; re-generate; commit.
 3. `python -m rnd.check --since fdcc3c3`; hand back (benchmark, requirements, verdicts, sim, recommendation, RND_LOG lines).
 
-## Next
-1. Benchmark public grippers/hands (web, cited) → docs/rnd/hand_study.md §1.
-2. Task requirements per use case (rnd/hand_study.py `requirements`).
-3. Current gripper analysis from the CAD (kinematics sweep, force, thermal, fin-ray frame FEA, table reach, hook).
-4. MuJoCo grasp trials (rnd/hand_sim/): current + alternatives, pose noise, cloth pinch, vacuum hold.
-5. Recommendation + M1 Step 2 bench plan; `python -m rnd.check --since fdcc3c3`.
-
 ## Resume
 ```
 cd /home/user/VSCodeQuickstart/.claude/worktrees/agent-ad9f4445edf3a0a35
