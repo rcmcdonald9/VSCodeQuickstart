@@ -52,11 +52,11 @@
  "footprints": 177,
  "drc": [
   [
-   "277",
+   "297",
    "DRC violations"
   ],
   [
-   "208",
+   "98",
    "unconnected pads"
   ],
   [
@@ -67,13 +67,16 @@
  "kinds": {
   "silk_overlap": 76,
   "silk_over_copper": 14,
+  "solder_mask_bridge": 1,
   "lib_footprint_issues": 177,
   "silk_edge_clearance": 10,
-  "unconnected_items": 208
+  "clearance": 6,
+  "track_dangling": 13,
+  "unconnected_items": 98
  },
- "tracks": 19,
- "track_m": 0.02309999296069062,
- "vias": 44,
+ "tracks": 949,
+ "track_m": 3.93223506926334,
+ "vias": 123,
  "ipc2221_width_mm_20K_one_layer": {
   "arm branch 20 A": 6.144414576058237,
   "clamp leg 9.4 A rms": 2.1687110590439205,
@@ -81,6 +84,6 @@
   "supply 37.3 A (robot sustained)": 14.51545419201502,
   "base 2.2 A sustained / 20 A fuse": 6.144414576058237
  },
- "routed": false,
- "dropped_pins": null
+ "routed": true,
+ "dropped_pins": 74
 }

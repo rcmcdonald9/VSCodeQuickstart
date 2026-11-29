@@ -1,764 +1,762 @@
 ** Drc report for safety_logic.kicad_pcb **
 ** Created by rnd/kicad_pcb.py (pcbnew.WriteDRCReport, KiCad 7.0.11) **
 
-** Found 243 DRC violations **
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(129.5750 mm, 31.5000 mm): Reference 'U29'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(129.5750 mm, 25.0000 mm): Reference 'U59'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(116.0750 mm, 30.5000 mm): Reference 'U47'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(115.5750 mm, 37.0000 mm): Reference 'U52'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(82.0750 mm, 68.5000 mm): Reference 'U81'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(85.4450 mm, 75.0000 mm): Reference 'Q14'
-    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(80.0750 mm, 43.5000 mm): Reference 'U58'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(78.0750 mm, 50.0000 mm): Reference 'U43'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(135.9450 mm, 49.0000 mm): Reference 'U34'
-    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(128.5750 mm, 53.5000 mm): Reference 'U40'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(121.5750 mm, 47.5000 mm): Reference 'U41'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-    @(134.0750 mm, 65.5000 mm): Reference 'U77'
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(126.5750 mm, 67.0000 mm): Reference 'U80'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(119.5750 mm, 63.0000 mm): Reference 'U73'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(141.0750 mm, 68.0000 mm): Reference 'U79'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(81.5750 mm, 37.0000 mm): Reference 'U62'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-    @(87.0750 mm, 48.5000 mm): Reference 'U57'
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-    @(100.0750 mm, 54.0000 mm): Reference 'U46'
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(108.0750 mm, 52.0000 mm): Reference 'U60'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(102.5750 mm, 43.0000 mm): Reference 'U17'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(95.0750 mm, 43.5000 mm): Reference 'U15'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(58.0750 mm, 92.0000 mm): Reference 'U71'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(65.0750 mm, 94.5000 mm): Reference 'U72'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(61.5750 mm, 110.0000 mm): Reference 'U64'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(70.0750 mm, 109.5000 mm): Reference 'U65'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(49.9450 mm, 72.5000 mm): Reference 'Q13'
-    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(43.4450 mm, 72.5000 mm): Reference 'Q15'
-    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(56.4450 mm, 72.5000 mm): Reference 'Q12'
-    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(36.9450 mm, 72.5000 mm): Reference 'Q16'
-    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(57.0750 mm, 58.0000 mm): Reference 'U78'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(57.0750 mm, 64.5000 mm): Reference 'U74'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(38.0750 mm, 54.5000 mm): Reference 'U61'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(31.0750 mm, 53.5000 mm): Reference 'U63'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(57.0750 mm, 51.5000 mm): Reference 'U44'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(37.0750 mm, 66.0000 mm): Reference 'U18'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(68.0750 mm, 27.0000 mm): Reference 'U30'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(31.0750 mm, 115.0000 mm): Reference 'U68'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(37.0750 mm, 108.5000 mm): Reference 'U67'
-    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
-[lib_footprint_issues]: Footprint 'C_Rect_L7.2mm_W7.2mm_P5.00mm_FKS2_FKP2_MKS2_MKP2' not found in library 'Capacitor_THT'.
+** Found 244 DRC violations **
+[copper_sliver]: Copper sliver (F.Cu)
     Local override; Severity: warning
-    @(68.3750 mm, 81.3750 mm): Footprint C66
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(129.5750 mm, 31.5000 mm): Reference 'U58'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(129.5750 mm, 25.0000 mm): Reference 'U30'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(116.0750 mm, 30.5000 mm): Reference 'U59'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(101.0750 mm, 51.0000 mm): Reference 'U41'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(95.5750 mm, 36.5000 mm): Reference 'U62'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(69.0750 mm, 66.5000 mm): Reference 'U81'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+    @(76.0750 mm, 65.0000 mm): Reference 'U77'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(57.0750 mm, 49.5000 mm): Reference 'U18'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(68.0750 mm, 27.0000 mm): Reference 'U57'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
+    @(87.4450 mm, 48.0000 mm): Reference 'U34'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(81.0750 mm, 37.0000 mm): Reference 'U17'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(71.0750 mm, 53.0000 mm): Reference 'U43'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(78.0750 mm, 53.0000 mm): Reference 'U63'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(67.0750 mm, 42.5000 mm): Reference 'U52'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(139.0750 mm, 50.5000 mm): Reference 'U15'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(130.5750 mm, 64.5000 mm): Reference 'U78'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(123.5750 mm, 65.5000 mm): Reference 'U79'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(150.0750 mm, 65.0000 mm): Reference 'U80'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(43.0750 mm, 47.0000 mm): Reference 'U29'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(51.0750 mm, 40.5000 mm): Reference 'U47'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(58.0750 mm, 43.0000 mm): Reference 'U60'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(50.0750 mm, 47.0000 mm): Reference 'U46'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(41.5750 mm, 64.5000 mm): Reference 'U73'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(56.0750 mm, 56.0000 mm): Reference 'U44'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(56.0750 mm, 62.5000 mm): Reference 'U74'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(43.0750 mm, 53.5000 mm): Reference 'U61'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(47.9450 mm, 72.5000 mm): Reference 'Q13'
+    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(76.0750 mm, 88.0000 mm): Reference 'U71'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(60.9450 mm, 72.5000 mm): Reference 'Q15'
+    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(54.4450 mm, 72.5000 mm): Reference 'Q12'
+    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(80.0750 mm, 105.5000 mm): Reference 'U67'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(31.0750 mm, 92.0000 mm): Reference 'U72'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(37.0750 mm, 106.0000 mm): Reference 'U68'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(66.0750 mm, 101.5000 mm): Reference 'U64'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+    @(73.0750 mm, 103.5000 mm): Reference 'U65'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(94.0750 mm, 48.5000 mm): Reference 'U40'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(83.9450 mm, 74.5000 mm): Reference 'Q16'
+    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(41.4450 mm, 72.5000 mm): Reference 'Q14'
+    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
     Local override; Severity: warning
-    @(116.0750 mm, 32.9000 mm): Footprint U47
+    @(103.5050 mm, 63.2550 mm): Footprint R76
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(90.5050 mm, 65.7550 mm): Footprint C117
 [lib_footprint_issues]: Footprint 'VSSOP-8_2.3x2mm_P0.5mm' not found in library 'Package_SO'.
     Local override; Severity: warning
-    @(81.4100 mm, 28.7750 mm): Footprint U5
-[lib_footprint_issues]: Footprint 'IDC-Header_2x13_P2.54mm_Vertical' not found in library 'Connector_IDC'.
-    Local override; Severity: warning
-    @(81.6800 mm, 87.6000 mm): Footprint J31
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(69.5050 mm, 64.7550 mm): Footprint R66
-[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
-    Local override; Severity: warning
-    @(52.5250 mm, 43.0250 mm): Footprint TP25
-[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(85.3250 mm, 56.6750 mm): Footprint C54
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(60.5050 mm, 39.7550 mm): Footprint R9
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(50.5050 mm, 61.7550 mm): Footprint C62
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(75.5050 mm, 66.7550 mm): Footprint C123
-[lib_footprint_issues]: Footprint 'SOIC-8_3.9x4.9mm_P1.27mm' not found in library 'Package_SO'.
-    Local override; Severity: warning
-    @(46.2250 mm, 34.8550 mm): Footprint U51
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(75.5050 mm, 71.2550 mm): Footprint C160
-[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(37.3250 mm, 62.6750 mm): Footprint C70
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(122.0050 mm, 39.7550 mm): Footprint C126
-[lib_footprint_issues]: Footprint 'Molex_Micro-Fit_3.0_43045-0800_2x04_P3.00mm_Horizontal' not found in library 'Connector_Molex'.
-    Local override; Severity: warning
-    @(52.0800 mm, 20.2200 mm): Footprint J14
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(120.5050 mm, 55.2550 mm): Footprint C111
+    @(76.4100 mm, 61.2750 mm): Footprint U6
 [lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
     Local override; Severity: warning
-    @(87.0750 mm, 50.9000 mm): Footprint U57
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(36.5050 mm, 26.2550 mm): Footprint R59
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(41.0050 mm, 105.2550 mm): Footprint C148
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(51.5050 mm, 91.7550 mm): Footprint C64
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(80.5050 mm, 33.7550 mm): Footprint R62
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(105.5050 mm, 71.2550 mm): Footprint R122
-[lib_footprint_issues]: Footprint 'DIP-4_W7.62mm' not found in library 'Package_DIP'.
-    Local override; Severity: warning
-    @(58.6250 mm, 45.0750 mm): Footprint U12
-[lib_footprint_issues]: Footprint 'SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm' not found in library 'Jumper'.
-    Local override; Severity: warning
-    @(69.6750 mm, 55.2750 mm): Footprint JP1
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(129.5750 mm, 33.9000 mm): Footprint U29
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(147.0050 mm, 59.2550 mm): Footprint C156
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(42.5050 mm, 26.2550 mm): Footprint R110
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(69.5050 mm, 69.2550 mm): Footprint R119
-[lib_footprint_issues]: Footprint 'Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal' not found in library 'Connector_Molex'.
-    Local override; Severity: warning
-    @(89.0200 mm, 20.2200 mm): Footprint J16
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(93.5050 mm, 51.2550 mm): Footprint C124
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(123.0050 mm, 30.7550 mm): Footprint C121
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(63.5050 mm, 70.7550 mm): Footprint C153
+    @(139.0750 mm, 52.9000 mm): Footprint U15
 [lib_footprint_issues]: Footprint 'SOT-323_SC-70' not found in library 'Package_TO_SOT_SMD'.
     Local override; Severity: warning
-    @(37.7250 mm, 51.0300 mm): Footprint D21
+    @(95.2250 mm, 45.0300 mm): Footprint D21
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(130.5750 mm, 66.9000 mm): Footprint U78
 [lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
     Local override; Severity: warning
-    @(59.0050 mm, 88.7550 mm): Footprint C151
-[lib_footprint_issues]: Footprint 'SOIC-8_3.9x4.9mm_P1.27mm' not found in library 'Package_SO'.
-    Local override; Severity: warning
-    @(48.2250 mm, 50.8550 mm): Footprint U53
+    @(86.5050 mm, 106.7550 mm): Footprint C145
 [lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
     Local override; Severity: warning
-    @(148.0050 mm, 26.2550 mm): Footprint R57
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(31.0750 mm, 117.4000 mm): Footprint U68
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(46.0050 mm, 41.2550 mm): Footprint C130
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(82.0750 mm, 70.9000 mm): Footprint U81
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(121.5750 mm, 49.9000 mm): Footprint U41
-[lib_footprint_issues]: Footprint 'JST_VH_B4P-VH_1x04_P3.96mm_Vertical' not found in library 'Connector_JST'.
-    Local override; Severity: warning
-    @(31.4500 mm, 15.2000 mm): Footprint J13
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(100.0750 mm, 56.4000 mm): Footprint U46
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(142.5050 mm, 30.7550 mm): Footprint C48
+    @(30.5050 mm, 35.2550 mm): Footprint R70
 [lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
     Local override; Severity: warning
-    @(92.0050 mm, 69.2550 mm): Footprint R118
-[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(128.8250 mm, 50.1750 mm): Footprint C50
-[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
-    Local override; Severity: warning
-    @(148.5250 mm, 49.0250 mm): Footprint TP32
-[lib_footprint_issues]: Footprint 'SOT-23' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(49.9450 mm, 74.9000 mm): Footprint Q13
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(58.0750 mm, 94.4000 mm): Footprint U71
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(93.5050 mm, 55.7550 mm): Footprint C127
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(37.5050 mm, 116.2550 mm): Footprint C145
+    @(30.5050 mm, 39.7550 mm): Footprint R69
 [lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
     Local override; Severity: warning
-    @(30.5050 mm, 79.2550 mm): Footprint R73
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(40.0050 mm, 41.2550 mm): Footprint R69
-[lib_footprint_issues]: Footprint 'SOIC-16_3.9x9.9mm_P1.27mm' not found in library 'Package_SO'.
-    Local override; Severity: warning
-    @(43.2250 mm, 96.3950 mm): Footprint U69
-[lib_footprint_issues]: Footprint 'VSSOP-8_2.3x2mm_P0.5mm' not found in library 'Package_SO'.
-    Local override; Severity: warning
-    @(116.4100 mm, 26.7750 mm): Footprint U28
+    @(30.5050 mm, 48.7550 mm): Footprint R72
 [lib_footprint_issues]: Footprint 'SOT-323_SC-70' not found in library 'Package_TO_SOT_SMD'.
     Local override; Severity: warning
-    @(112.7250 mm, 63.5300 mm): Footprint D25
-[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(57.0750 mm, 60.4000 mm): Footprint U78
+    @(150.7250 mm, 61.5300 mm): Footprint D26
 [lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
     Local override; Severity: warning
-    @(109.5050 mm, 26.2550 mm): Footprint C119
-[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(134.0750 mm, 67.9000 mm): Footprint U77
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(43.5050 mm, 109.7550 mm): Footprint R113
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(67.5050 mm, 34.7550 mm): Footprint R56
-[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
-    Local override; Severity: warning
-    @(56.0250 mm, 81.5250 mm): Footprint TP31
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(66.5050 mm, 39.2550 mm): Footprint C115
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(48.5050 mm, 28.2550 mm): Footprint R109
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(69.5050 mm, 73.7550 mm): Footprint R108
-[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
-    Local override; Severity: warning
-    @(73.0250 mm, 44.5250 mm): Footprint TP9
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(79.0050 mm, 76.2550 mm): Footprint R120
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(101.5050 mm, 50.7550 mm): Footprint R64
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(69.5050 mm, 60.2550 mm): Footprint R60
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(114.5050 mm, 53.7550 mm): Footprint C152
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(136.0050 mm, 26.2550 mm): Footprint C118
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(62.5050 mm, 84.2550 mm): Footprint R126
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(43.5050 mm, 114.2550 mm): Footprint R114
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(63.5050 mm, 57.2550 mm): Footprint C157
-[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
-    Local override; Severity: warning
-    @(95.5250 mm, 39.0250 mm): Footprint TP8
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(109.0050 mm, 48.7550 mm): Footprint C109
-[lib_footprint_issues]: Footprint 'DIP-4_W7.62mm' not found in library 'Package_DIP'.
-    Local override; Severity: warning
-    @(135.6250 mm, 37.0750 mm): Footprint U13
-[lib_footprint_issues]: Footprint 'JST_VH_B2P-VH_1x02_P3.96mm_Vertical' not found in library 'Connector_JST'.
-    Local override; Severity: warning
-    @(99.8500 mm, 15.2000 mm): Footprint J17
-[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
-    Local override; Severity: warning
-    @(127.0250 mm, 62.5250 mm): Footprint TP24
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(51.5050 mm, 100.7550 mm): Footprint R116
-[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
-    Local override; Severity: warning
-    @(148.0250 mm, 65.0250 mm): Footprint TP21
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(81.5750 mm, 39.4000 mm): Footprint U62
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(115.0050 mm, 44.7550 mm): Footprint C125
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(86.5050 mm, 45.2550 mm): Footprint R21
-[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
-    Local override; Severity: warning
-    @(102.5250 mm, 33.0250 mm): Footprint TP12
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(51.5050 mm, 96.2550 mm): Footprint R112
-[lib_footprint_issues]: Footprint 'VSSOP-8_2.3x2mm_P0.5mm' not found in library 'Package_SO'.
-    Local override; Severity: warning
-    @(44.9100 mm, 66.7750 mm): Footprint U22
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(126.5750 mm, 69.4000 mm): Footprint U80
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(115.0050 mm, 49.2550 mm): Footprint C20
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(142.0050 mm, 53.7550 mm): Footprint C117
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(57.0750 mm, 66.9000 mm): Footprint U74
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(109.5050 mm, 30.7550 mm): Footprint R55
-[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(61.5750 mm, 112.4000 mm): Footprint U64
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(108.0050 mm, 39.7550 mm): Footprint C49
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(75.5050 mm, 57.7550 mm): Footprint C113
-[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
-    Local override; Severity: warning
-    @(65.5250 mm, 90.0250 mm): Footprint TP11
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(68.0050 mm, 117.2550 mm): Footprint C144
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(47.0050 mm, 87.2550 mm): Footprint R71
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(123.0050 mm, 26.2550 mm): Footprint C120
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(148.5050 mm, 30.7550 mm): Footprint C71
-[lib_footprint_issues]: Footprint 'SOT-89-3' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(54.3750 mm, 110.6000 mm): Footprint U35
-[lib_footprint_issues]: Footprint 'VSSOP-8_2.3x2mm_P0.5mm' not found in library 'Package_SO'.
-    Local override; Severity: warning
-    @(129.4100 mm, 39.7750 mm): Footprint U6
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(30.5050 mm, 30.7550 mm): Footprint C72
-[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
-    Local override; Severity: warning
-    @(49.0250 mm, 81.5250 mm): Footprint TP30
-[lib_footprint_issues]: Footprint 'SOIC-8_3.9x4.9mm_P1.27mm' not found in library 'Package_SO'.
-    Local override; Severity: warning
-    @(32.7250 mm, 86.8550 mm): Footprint U66
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(63.5050 mm, 106.7550 mm): Footprint C143
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(62.5050 mm, 79.7550 mm): Footprint R111
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(68.0750 mm, 29.4000 mm): Footprint U30
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(135.0050 mm, 56.7550 mm): Footprint C110
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(114.5050 mm, 58.2550 mm): Footprint R104
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(54.5050 mm, 28.2550 mm): Footprint C3
-[lib_footprint_issues]: Footprint 'Crystal_C26-LF_D2.1mm_L6.5mm_Horizontal' not found in library 'Crystal'.
-    Local override; Severity: warning
-    @(70.9250 mm, 97.8250 mm): Footprint Y1
-[lib_footprint_issues]: Footprint 'MountingHole_3.2mm_M3' not found in library 'MountingHole'.
-    Local override; Severity: warning
-    @(31.5000 mm, 40.0000 mm): Footprint H6
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(57.5050 mm, 99.7550 mm): Footprint C68
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(63.5050 mm, 61.7550 mm): Footprint R125
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(70.0750 mm, 111.9000 mm): Footprint U65
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(102.5750 mm, 45.4000 mm): Footprint U17
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(30.5050 mm, 26.2550 mm): Footprint R107
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(108.0750 mm, 54.4000 mm): Footprint U60
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(95.0050 mm, 33.2550 mm): Footprint C128
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(129.5750 mm, 27.4000 mm): Footprint U59
-[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(74.3250 mm, 38.6750 mm): Footprint C9
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(120.5050 mm, 59.7550 mm): Footprint C159
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(122.5050 mm, 35.2550 mm): Footprint C108
-[lib_footprint_issues]: Footprint 'SOIC-8_3.9x4.9mm_P1.27mm' not found in library 'Package_SO'.
-    Local override; Severity: warning
-    @(83.7250 mm, 63.3550 mm): Footprint U11
-[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
-    Local override; Severity: warning
-    @(31.0250 mm, 49.0250 mm): Footprint TP33
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(72.0050 mm, 93.2550 mm): Footprint R74
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(109.0050 mm, 35.2550 mm): Footprint R61
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(30.5050 mm, 74.7550 mm): Footprint R96
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(122.0050 mm, 44.2550 mm): Footprint R68
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(30.5050 mm, 65.7550 mm): Footprint C116
-[lib_footprint_issues]: Footprint 'VSSOP-8_2.3x2mm_P0.5mm' not found in library 'Package_SO'.
-    Local override; Severity: warning
-    @(98.9100 mm, 67.2750 mm): Footprint U76
-[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
-    Local override; Severity: warning
-    @(88.5250 mm, 27.5250 mm): Footprint TP5
-[lib_footprint_issues]: Footprint 'Molex_Micro-Fit_3.0_43045-0800_2x04_P3.00mm_Horizontal' not found in library 'Connector_Molex'.
-    Local override; Severity: warning
-    @(70.6800 mm, 20.2200 mm): Footprint J15
-[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(57.0750 mm, 53.9000 mm): Footprint U44
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(38.0750 mm, 56.9000 mm): Footprint U61
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(109.0050 mm, 44.2550 mm): Footprint R20
-[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(128.5750 mm, 55.9000 mm): Footprint U40
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(30.5050 mm, 61.2550 mm): Footprint C112
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(40.0050 mm, 45.7550 mm): Footprint C132
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(106.5050 mm, 59.7550 mm): Footprint C122
+    @(95.0050 mm, 33.2550 mm): Footprint C115
 [lib_footprint_issues]: Footprint 'SOT-23' not found in library 'Package_TO_SOT_SMD'.
     Local override; Severity: warning
-    @(85.4450 mm, 77.4000 mm): Footprint Q14
+    @(83.9450 mm, 76.9000 mm): Footprint Q16
 [lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
     Local override; Severity: warning
-    @(49.5050 mm, 116.7550 mm): Footprint C73
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(65.0750 mm, 96.9000 mm): Footprint U72
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(63.5050 mm, 66.2550 mm): Footprint R97
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(148.0050 mm, 54.7550 mm): Footprint C47
-[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(98.8250 mm, 62.1750 mm): Footprint C69
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(54.5050 mm, 32.7550 mm): Footprint R4
-[lib_footprint_issues]: Footprint 'SOIC-16_3.9x9.9mm_P1.27mm' not found in library 'Package_SO'.
-    Local override; Severity: warning
-    @(32.7250 mm, 97.8950 mm): Footprint U70
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(102.0050 mm, 38.7550 mm): Footprint C129
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(141.0050 mm, 58.2550 mm): Footprint C154
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(30.5050 mm, 70.2550 mm): Footprint C131
-[lib_footprint_issues]: Footprint 'SOT-23' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(36.9450 mm, 74.9000 mm): Footprint Q16
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(57.5050 mm, 104.2550 mm): Footprint C67
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(54.5050 mm, 37.2550 mm): Footprint R70
-[lib_footprint_issues]: Footprint 'VSSOP-8_2.3x2mm_P0.5mm' not found in library 'Package_SO'.
-    Local override; Severity: warning
-    @(102.9100 mm, 26.7750 mm): Footprint U10
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(92.0050 mm, 60.2550 mm): Footprint R130
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(118.5050 mm, 70.7550 mm): Footprint R121
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(112.5050 mm, 68.2550 mm): Footprint R117
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(80.0750 mm, 45.9000 mm): Footprint U58
-[lib_footprint_issues]: Footprint 'SOT-23' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(56.4450 mm, 74.9000 mm): Footprint Q12
-[lib_footprint_issues]: Footprint 'MountingHole_3.2mm_M3' not found in library 'MountingHole'.
-    Local override; Severity: warning
-    @(86.5000 mm, 134.5000 mm): Footprint H8
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(74.5050 mm, 32.7550 mm): Footprint R63
-[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
-    Local override; Severity: warning
-    @(106.0250 mm, 65.5250 mm): Footprint TP34
-[lib_footprint_issues]: Footprint 'SOT-23' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(43.4450 mm, 74.9000 mm): Footprint Q15
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(141.0750 mm, 70.4000 mm): Footprint U79
-[lib_footprint_issues]: Footprint 'JST_PH_B9B-PH-K_1x09_P2.00mm_Vertical' not found in library 'Connector_JST'.
-    Local override; Severity: warning
-    @(110.8500 mm, 13.2000 mm): Footprint J18
-[lib_footprint_issues]: Footprint 'SOT-323_SC-70' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(136.2250 mm, 31.5300 mm): Footprint D23
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(47.0050 mm, 105.2550 mm): Footprint R115
-[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(128.8250 mm, 45.1750 mm): Footprint C51
-[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(37.0750 mm, 68.4000 mm): Footprint U18
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(119.5750 mm, 65.4000 mm): Footprint U73
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(153.0050 mm, 59.2550 mm): Footprint R53
+    @(49.5050 mm, 54.7550 mm): Footprint C122
 [lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
     Local override; Severity: warning
     @(37.3250 mm, 31.1750 mm): Footprint C52
-[lib_footprint_issues]: Footprint 'SOT-23' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(135.9450 mm, 51.4000 mm): Footprint U34
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(53.0050 mm, 87.2550 mm): Footprint R72
-[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(88.5750 mm, 34.4000 mm): Footprint U8
 [lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
     Local override; Severity: warning
-    @(44.5050 mm, 61.7550 mm): Footprint C139
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    @(42.5050 mm, 102.7550 mm): Footprint C148
+[lib_footprint_issues]: Footprint 'MountingHole_3.2mm_M3' not found in library 'MountingHole'.
     Local override; Severity: warning
-    @(142.0050 mm, 26.2550 mm): Footprint R58
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(142.0050 mm, 44.7550 mm): Footprint R67
-[lib_footprint_issues]: Footprint 'SOT-323_SC-70' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(141.2250 mm, 64.5300 mm): Footprint D26
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(74.5050 mm, 28.2550 mm): Footprint C106
-[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
-    Local override; Severity: warning
-    @(71.5050 mm, 50.2550 mm): Footprint C107
-[lib_footprint_issues]: Footprint 'SOT-323_SC-70' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(88.2250 mm, 40.5300 mm): Footprint D20
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(72.0050 mm, 88.7550 mm): Footprint R75
-[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(31.0750 mm, 55.9000 mm): Footprint U63
-[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(78.0750 mm, 52.4000 mm): Footprint U43
+    @(86.5000 mm, 134.5000 mm): Footprint H8
 [lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
     Local override; Severity: warning
     @(61.0250 mm, 29.5250 mm): Footprint TP10
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(42.5050 mm, 80.2550 mm): Footprint R123
-[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
-    Local override; Severity: warning
-    @(37.0750 mm, 110.9000 mm): Footprint U67
 [lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
     Local override; Severity: warning
-    @(147.5050 mm, 70.7550 mm): Footprint C158
-[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
-    Local override; Severity: warning
-    @(75.5050 mm, 62.2550 mm): Footprint R65
+    @(30.5050 mm, 99.7550 mm): Footprint C149
 [lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
     Local override; Severity: warning
-    @(95.5250 mm, 27.5250 mm): Footprint TP13
+    @(97.0250 mm, 64.5250 mm): Footprint TP32
 [lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
     Local override; Severity: warning
-    @(63.5050 mm, 52.7550 mm): Footprint C114
+    @(41.0050 mm, 84.7550 mm): Footprint C147
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(148.0050 mm, 26.2550 mm): Footprint R56
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(43.0750 mm, 49.4000 mm): Footprint U29
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(82.5050 mm, 71.2550 mm): Footprint C156
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(104.0050 mm, 58.7550 mm): Footprint C111
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(102.0050 mm, 38.7550 mm): Footprint C49
+[lib_footprint_issues]: Footprint 'C_Rect_L7.2mm_W7.2mm_P5.00mm_FKS2_FKP2_MKS2_MKP2' not found in library 'Capacitor_THT'.
+    Local override; Severity: warning
+    @(66.8750 mm, 77.3750 mm): Footprint C66
+[lib_footprint_issues]: Footprint 'Molex_Micro-Fit_3.0_43045-0800_2x04_P3.00mm_Horizontal' not found in library 'Connector_Molex'.
+    Local override; Severity: warning
+    @(70.6800 mm, 20.2200 mm): Footprint J15
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(137.0050 mm, 67.2550 mm): Footprint C157
+[lib_footprint_issues]: Footprint 'SOT-23' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(54.4450 mm, 74.9000 mm): Footprint Q12
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(42.5050 mm, 61.2550 mm): Footprint C152
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(78.5250 mm, 83.5250 mm): Footprint TP31
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(129.5750 mm, 33.9000 mm): Footprint U58
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(85.5250 mm, 88.0250 mm): Footprint TP34
+[lib_footprint_issues]: Footprint 'Crystal_C26-LF_D2.1mm_L6.5mm_Horizontal' not found in library 'Crystal'.
+    Local override; Severity: warning
+    @(81.9250 mm, 93.8250 mm): Footprint Y1
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(44.0250 mm, 42.5250 mm): Footprint TP12
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(58.0750 mm, 45.4000 mm): Footprint U60
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(37.0750 mm, 108.4000 mm): Footprint U68
+[lib_footprint_issues]: Footprint 'SOT-89-3' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(58.8750 mm, 104.6000 mm): Footprint U35
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(69.0750 mm, 68.9000 mm): Footprint U81
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(42.5050 mm, 26.2550 mm): Footprint R109
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(103.5050 mm, 67.7550 mm): Footprint R104
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(138.0050 mm, 58.2550 mm): Footprint C124
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(41.5750 mm, 66.9000 mm): Footprint U73
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(123.0050 mm, 30.7550 mm): Footprint C3
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(69.5050 mm, 93.7550 mm): Footprint C65
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(90.5050 mm, 70.2550 mm): Footprint C155
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(62.5050 mm, 59.2550 mm): Footprint C114
+[lib_footprint_issues]: Footprint 'SOIC-8_3.9x4.9mm_P1.27mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(32.7250 mm, 86.8550 mm): Footprint U66
+[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(89.8250 mm, 61.1750 mm): Footprint C54
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(123.5750 mm, 67.9000 mm): Footprint U79
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(57.0750 mm, 51.9000 mm): Footprint U18
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(107.5050 mm, 54.2550 mm): Footprint R64
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(101.0750 mm, 53.4000 mm): Footprint U41
+[lib_footprint_issues]: Footprint 'SOT-323_SC-70' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(107.7250 mm, 49.5300 mm): Footprint D22
+[lib_footprint_issues]: Footprint 'VSSOP-8_2.3x2mm_P0.5mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(102.9100 mm, 26.7750 mm): Footprint U10
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(81.0050 mm, 49.2550 mm): Footprint C116
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(143.5050 mm, 66.2550 mm): Footprint C159
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(137.0050 mm, 71.7550 mm): Footprint R125
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(69.0250 mm, 62.0250 mm): Footprint TP9
+[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(88.3250 mm, 44.6750 mm): Footprint C9
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 62.2550 mm): Footprint R122
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(122.5050 mm, 35.2550 mm): Footprint C118
+[lib_footprint_issues]: Footprint 'SOIC-16_3.9x9.9mm_P1.27mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(61.2250 mm, 93.8950 mm): Footprint U70
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(102.0050 mm, 43.2550 mm): Footprint R62
+[lib_footprint_issues]: Footprint 'SOT-323_SC-70' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(136.2250 mm, 31.5300 mm): Footprint D23
+[lib_footprint_issues]: Footprint 'JST_VH_B4P-VH_1x04_P3.96mm_Vertical' not found in library 'Connector_JST'.
+    Local override; Severity: warning
+    @(31.4500 mm, 15.2000 mm): Footprint J13
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(83.0050 mm, 60.7550 mm): Footprint C126
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 30.7550 mm): Footprint R53
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(36.5050 mm, 80.2550 mm): Footprint C73
+[lib_footprint_issues]: Footprint 'SOIC-8_3.9x4.9mm_P1.27mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(121.7250 mm, 60.3550 mm): Footprint U53
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(43.5050 mm, 109.7550 mm): Footprint C64
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(95.5750 mm, 38.9000 mm): Footprint U62
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(109.0050 mm, 35.2550 mm): Footprint R97
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(77.5050 mm, 75.7550 mm): Footprint R121
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(117.0050 mm, 66.7550 mm): Footprint C132
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(129.5750 mm, 27.4000 mm): Footprint U30
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(60.5050 mm, 35.2550 mm): Footprint R130
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(51.0750 mm, 42.9000 mm): Footprint U47
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(94.0750 mm, 50.9000 mm): Footprint U40
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(36.5050 mm, 56.7550 mm): Footprint C112
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(48.5050 mm, 80.2550 mm): Footprint R111
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(66.0750 mm, 103.9000 mm): Footprint U64
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(114.0050 mm, 52.2550 mm): Footprint C62
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 53.2550 mm): Footprint R71
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(50.0750 mm, 49.4000 mm): Footprint U46
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(36.5050 mm, 47.7550 mm): Footprint C108
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(133.0250 mm, 46.0250 mm): Footprint TP11
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(67.5050 mm, 34.7550 mm): Footprint C127
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(151.5050 mm, 56.2550 mm): Footprint C123
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(142.5050 mm, 30.7550 mm): Footprint R60
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(81.0750 mm, 39.4000 mm): Footprint U17
+[lib_footprint_issues]: Footprint 'SOT-323_SC-70' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(144.2250 mm, 61.5300 mm): Footprint D25
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(69.5050 mm, 98.2550 mm): Footprint R74
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(48.5050 mm, 105.2550 mm): Footprint C67
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(54.5050 mm, 28.2550 mm): Footprint R110
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 57.7550 mm): Footprint C71
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(66.5050 mm, 39.2550 mm): Footprint C125
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(74.5050 mm, 28.2550 mm): Footprint C120
+[lib_footprint_issues]: Footprint 'VSSOP-8_2.3x2mm_P0.5mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(83.9100 mm, 66.2750 mm): Footprint U76
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(108.0050 mm, 39.7550 mm): Footprint C139
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 44.2550 mm): Footprint C72
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(85.0050 mm, 82.2550 mm): Footprint R75
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(54.5050 mm, 32.7550 mm): Footprint C20
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(51.5050 mm, 91.7550 mm): Footprint C150
+[lib_footprint_issues]: Footprint 'SOT-23' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(60.9450 mm, 74.9000 mm): Footprint Q15
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(71.0750 mm, 55.4000 mm): Footprint U43
+[lib_footprint_issues]: Footprint 'MountingHole_3.2mm_M3' not found in library 'MountingHole'.
+    Local override; Severity: warning
+    @(32.5000 mm, 70.7000 mm): Footprint H6
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(51.5050 mm, 100.7550 mm): Footprint R115
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(132.0050 mm, 56.2550 mm): Footprint R96
 [lib_footprint_issues]: Footprint 'MountingHole_3.2mm_M3' not found in library 'MountingHole'.
     Local override; Severity: warning
     @(31.5000 mm, 134.5000 mm): Footprint H9
 [lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
     Local override; Severity: warning
-    @(30.5050 mm, 106.7550 mm): Footprint C150
+    @(53.0050 mm, 87.2550 mm): Footprint C68
 [lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
     Local override; Severity: warning
-    @(142.0050 mm, 49.2550 mm): Footprint R127
+    @(49.5050 mm, 59.2550 mm): Footprint R73
+[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(37.3250 mm, 36.1750 mm): Footprint C51
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(78.0750 mm, 55.4000 mm): Footprint U63
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(150.0750 mm, 67.4000 mm): Footprint U80
+[lib_footprint_issues]: Footprint 'SOT-23' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(47.9450 mm, 74.9000 mm): Footprint Q13
 [lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
     Local override; Severity: warning
-    @(36.5050 mm, 80.2550 mm): Footprint R124
+    @(109.5050 mm, 30.7550 mm): Footprint R61
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(102.5250 mm, 33.0250 mm): Footprint TP8
+[lib_footprint_issues]: Footprint 'VSSOP-8_2.3x2mm_P0.5mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(81.4100 mm, 28.7750 mm): Footprint U28
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(31.0750 mm, 94.4000 mm): Footprint U72
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(61.5050 mm, 84.7550 mm): Footprint R123
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(110.0050 mm, 61.2550 mm): Footprint R77
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(49.5050 mm, 109.7550 mm): Footprint R107
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(76.0750 mm, 90.4000 mm): Footprint U71
+[lib_footprint_issues]: Footprint 'SOIC-16_3.9x9.9mm_P1.27mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(43.2250 mm, 93.8950 mm): Footprint U69
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(126.5050 mm, 49.2550 mm): Footprint R20
+[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(74.3250 mm, 49.6750 mm): Footprint C70
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(132.5050 mm, 51.7550 mm): Footprint R21
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(69.5050 mm, 89.2550 mm): Footprint R108
+[lib_footprint_issues]: Footprint 'IDC-Header_2x13_P2.54mm_Vertical' not found in library 'Connector_IDC'.
+    Local override; Severity: warning
+    @(43.6000 mm, 132.7200 mm): Footprint J31
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(68.0750 mm, 29.4000 mm): Footprint U57
 [lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
     Local override; Severity: warning
-    @(60.5050 mm, 35.2550 mm): Footprint C105
+    @(62.5050 mm, 63.7550 mm): Footprint C153
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(67.0750 mm, 44.9000 mm): Footprint U52
+[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(85.3250 mm, 56.1750 mm): Footprint C69
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(96.5050 mm, 70.2550 mm): Footprint R126
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(143.0050 mm, 70.7550 mm): Footprint R118
 [lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
     Local override; Severity: warning
-    @(55.5050 mm, 117.7550 mm): Footprint C65
+    @(48.5050 mm, 28.2550 mm): Footprint C130
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(60.5050 mm, 39.7550 mm): Footprint C109
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(126.5050 mm, 44.7550 mm): Footprint C107
+[lib_footprint_issues]: Footprint 'JST_VH_B2P-VH_1x02_P3.96mm_Vertical' not found in library 'Connector_JST'.
+    Local override; Severity: warning
+    @(99.8500 mm, 15.2000 mm): Footprint J17
+[lib_footprint_issues]: Footprint 'SOT-23' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(41.4450 mm, 74.9000 mm): Footprint Q14
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(115.5050 mm, 71.2550 mm): Footprint C158
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(74.5050 mm, 32.7550 mm): Footprint C48
+[lib_footprint_issues]: Footprint 'Molex_Micro-Fit_3.0_43045-0800_2x04_P3.00mm_Horizontal' not found in library 'Connector_Molex'.
+    Local override; Severity: warning
+    @(52.0800 mm, 20.2200 mm): Footprint J14
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(87.5050 mm, 39.7550 mm): Footprint C128
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(73.5050 mm, 44.2550 mm): Footprint R57
+[lib_footprint_issues]: Footprint 'DIP-4_W7.62mm' not found in library 'Package_DIP'.
+    Local override; Severity: warning
+    @(135.6250 mm, 37.0750 mm): Footprint U12
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(36.5050 mm, 52.2550 mm): Footprint R67
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(92.0050 mm, 56.2550 mm): Footprint C110
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(101.5050 mm, 47.7550 mm): Footprint R63
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(36.5050 mm, 26.2550 mm): Footprint R59
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(67.5050 mm, 84.7550 mm): Footprint R124
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(136.0050 mm, 26.2550 mm): Footprint C105
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(95.5250 mm, 27.5250 mm): Footprint TP5
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(98.0050 mm, 58.7550 mm): Footprint R9
+[lib_footprint_issues]: Footprint 'JST_PH_B9B-PH-K_1x09_P2.00mm_Vertical' not found in library 'Connector_JST'.
+    Local override; Severity: warning
+    @(110.8500 mm, 13.2000 mm): Footprint J18
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(42.5050 mm, 80.2550 mm): Footprint R120
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(62.5050 mm, 68.2550 mm): Footprint C160
+[lib_footprint_issues]: Footprint 'MountingHole_3.2mm_M3' not found in library 'MountingHole'.
+    Local override; Severity: warning
+    @(152.5000 mm, 40.0000 mm): Footprint H7
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(123.0050 mm, 26.2550 mm): Footprint C106
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(56.0750 mm, 58.4000 mm): Footprint U44
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(80.0750 mm, 107.9000 mm): Footprint U67
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(109.5050 mm, 71.2550 mm): Footprint C154
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(145.5050 mm, 56.2550 mm): Footprint R66
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(75.5050 mm, 95.7550 mm): Footprint C151
+[lib_footprint_issues]: Footprint 'SOIC-8_3.9x4.9mm_P1.27mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(46.2250 mm, 34.8550 mm): Footprint U51
+[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(130.8250 mm, 61.1750 mm): Footprint C50
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(113.5050 mm, 56.7550 mm): Footprint R98
+[lib_footprint_issues]: Footprint 'SOIC-8_3.9x4.9mm_P1.27mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(148.7250 mm, 49.8550 mm): Footprint U11
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(79.5050 mm, 44.7550 mm): Footprint C129
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(137.5050 mm, 62.7550 mm): Footprint R65
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(108.0050 mm, 44.2550 mm): Footprint R58
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(63.5050 mm, 54.7550 mm): Footprint C113
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(37.0250 mm, 42.0250 mm): Footprint TP25
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(140.0250 mm, 46.0250 mm): Footprint TP24
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(74.0250 mm, 38.5250 mm): Footprint TP21
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(116.0750 mm, 32.9000 mm): Footprint U59
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 108.7550 mm): Footprint C146
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(64.5050 mm, 50.2550 mm): Footprint C131
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(80.5050 mm, 33.7550 mm): Footprint R68
+[lib_footprint_issues]: Footprint 'SOT-323_SC-70' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(128.7250 mm, 40.0300 mm): Footprint D20
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(109.5050 mm, 26.2550 mm): Footprint C119
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(54.5050 mm, 37.2550 mm): Footprint C121
+[lib_footprint_issues]: Footprint 'SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm' not found in library 'Jumper'.
+    Local override; Severity: warning
+    @(120.1750 mm, 52.7750 mm): Footprint JP1
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(88.5750 mm, 34.4000 mm): Footprint U8
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(148.5050 mm, 30.7550 mm): Footprint R4
+[lib_footprint_issues]: Footprint 'DIP-4_W7.62mm' not found in library 'Package_DIP'.
+    Local override; Severity: warning
+    @(113.6250 mm, 44.5750 mm): Footprint U13
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(142.0050 mm, 26.2550 mm): Footprint R55
+[lib_footprint_issues]: Footprint 'VSSOP-8_2.3x2mm_P0.5mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(116.4100 mm, 26.7750 mm): Footprint U5
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(56.0750 mm, 64.9000 mm): Footprint U74
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(47.0050 mm, 84.7550 mm): Footprint R119
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(65.5050 mm, 109.2550 mm): Footprint C143
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 78.2550 mm): Footprint R112
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(51.5050 mm, 96.2550 mm): Footprint R116
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(73.0750 mm, 105.9000 mm): Footprint U65
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(76.0750 mm, 67.4000 mm): Footprint U77
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(75.5050 mm, 100.2550 mm): Footprint C144
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(36.5050 mm, 102.7550 mm): Footprint R114
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; Severity: warning
     @(28.0000 mm, 10.0000 mm): Line on Edge.Cuts
-    @(56.5800 mm, 10.1000 mm): Reference 'J14'
-[silk_edge_clearance]: Silkscreen clipped by board edge
-    Rule: board setup constraints silk; Severity: warning
-    @(28.0000 mm, 10.0000 mm): Line on Edge.Cuts
-    @(90.5200 mm, 10.1000 mm): Reference 'J16'
+    @(75.1800 mm, 10.1000 mm): Reference 'J15'
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; Severity: warning
     @(28.0000 mm, 10.0000 mm): Line on Edge.Cuts
@@ -770,1469 +768,37 @@
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; Severity: warning
     @(28.0000 mm, 10.0000 mm): Line on Edge.Cuts
-    @(75.1800 mm, 10.1000 mm): Reference 'J15'
+    @(56.5800 mm, 10.1000 mm): Reference 'J14'
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; Severity: warning
     @(28.0000 mm, 10.0000 mm): Line on Edge.Cuts
     @(118.8500 mm, 10.3000 mm): Reference 'J18'
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(28.0000 mm, 10.0000 mm): Line on Edge.Cuts
+    @(90.5200 mm, 10.1000 mm): Reference 'J16'
 
-** Found 364 unconnected pads **
+** Found 5 unconnected pads **
 [unconnected_items]: Missing connection between items
     Local override; Severity: error
-    @(46.1800 mm, 87.2550 mm): Pad 1 [+12V] of R71 on F.Cu
-    @(84.2200 mm, 95.2200 mm): PTH pad 8 [+12V] of J31
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(81.6800 mm, 87.6000 mm): PTH pad 1 [+24V_L] of J31
-    @(84.2200 mm, 87.6000 mm): PTH pad 2 [+24V_L] of J31
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(52.0800 mm, 20.2200 mm): PTH pad 1 [+24V_L] of J14
-    @(35.6800 mm, 26.2550 mm): Pad 1 [+24V_L] of R59 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(70.3300 mm, 69.2550 mm): Pad 2 [+24V_L] of R119 on F.Cu
-    @(81.6800 mm, 87.6000 mm): PTH pad 1 [+24V_L] of J31
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(70.3300 mm, 69.2550 mm): Pad 2 [+24V_L] of R119 on F.Cu
-    @(49.0075 mm, 75.8500 mm): Pad 2 [+24V_L] of Q13 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(52.4250 mm, 112.1000 mm): Pad 3 [+24V_L] of U35 on F.Cu
-    @(49.0075 mm, 75.8500 mm): Pad 2 [+24V_L] of Q13 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(49.0075 mm, 75.8500 mm): Pad 2 [+24V_L] of Q13 on F.Cu
-    @(35.6800 mm, 26.2550 mm): Pad 1 [+24V_L] of R59 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(84.2200 mm, 87.6000 mm): PTH pad 2 [+24V_L] of J31
-    @(147.7300 mm, 30.7550 mm): Pad 1 [+24V_L] of C71 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(104.4600 mm, 26.5250 mm): Pad 7 [+3V3] of U10 on F.Cu
-    @(104.4600 mm, 26.0250 mm): Pad 8 [+3V3] of U10 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(117.9600 mm, 26.0250 mm): Pad 8 [+3V3] of U28 on F.Cu
-    @(117.9600 mm, 26.5250 mm): Pad 7 [+3V3] of U28 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(50.7000 mm, 48.9500 mm): Pad 8 [+3V3] of U53 on F.Cu
-    @(50.7000 mm, 51.4900 mm): Pad 6 [+3V3] of U53 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(117.9600 mm, 26.5250 mm): Pad 7 [+3V3] of U28 on F.Cu
-    @(114.8600 mm, 26.5250 mm): Pad 2 [+3V3] of U28 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(127.8600 mm, 39.5250 mm): Pad 2 [+3V3] of U6 on F.Cu
-    @(130.9600 mm, 39.0250 mm): Pad 8 [+3V3] of U6 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(82.9600 mm, 28.0250 mm): Pad 8 [+3V3] of U5 on F.Cu
-    @(79.8600 mm, 29.0250 mm): Pad 3 [+3V3] of U5 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(46.4600 mm, 66.0250 mm): Pad 8 [+3V3] of U22 on F.Cu
-    @(43.3600 mm, 67.0250 mm): Pad 3 [+3V3] of U22 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(84.2200 mm, 97.7600 mm): PTH pad 10 [+3V3] of J31
-    @(81.6800 mm, 100.3000 mm): PTH pad 11 [+3V3] of J31
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(104.4600 mm, 26.0250 mm): Pad 8 [+3V3] of U10 on F.Cu
-    @(108.7300 mm, 26.2550 mm): Pad 1 [+3V3] of C119 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(117.9600 mm, 26.0250 mm): Pad 8 [+3V3] of U28 on F.Cu
-    @(122.2300 mm, 26.2550 mm): Pad 1 [+3V3] of C120 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(134.2300 mm, 56.7550 mm): Pad 1 [+3V3] of C110 on F.Cu
-    @(135.0075 mm, 52.3500 mm): Pad 2 [+3V3] of U34 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(29.7300 mm, 65.7550 mm): Pad 1 [+3V3] of C116 on F.Cu
-    @(29.7300 mm, 61.2550 mm): Pad 1 [+3V3] of C112 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(122.2300 mm, 26.2550 mm): Pad 1 [+3V3] of C120 on F.Cu
-    @(122.2300 mm, 30.7550 mm): Pad 1 [+3V3] of C121 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(92.7300 mm, 51.2550 mm): Pad 1 [+3V3] of C124 on F.Cu
-    @(92.7300 mm, 55.7550 mm): Pad 1 [+3V3] of C127 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(29.6800 mm, 74.7550 mm): Pad 1 [+3V3] of R96 on F.Cu
-    @(29.6800 mm, 79.2550 mm): Pad 1 [+3V3] of R73 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(29.7300 mm, 65.7550 mm): Pad 1 [+3V3] of C116 on F.Cu
-    @(29.7300 mm, 70.2550 mm): Pad 1 [+3V3] of C131 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(74.6800 mm, 62.2550 mm): Pad 1 [+3V3] of R65 on F.Cu
-    @(74.7300 mm, 66.7550 mm): Pad 1 [+3V3] of C123 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(59.6800 mm, 39.7550 mm): Pad 1 [+3V3] of R9 on F.Cu
-    @(59.7300 mm, 35.2550 mm): Pad 1 [+3V3] of C105 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(29.7300 mm, 70.2550 mm): Pad 1 [+3V3] of C131 on F.Cu
-    @(29.6800 mm, 74.7550 mm): Pad 1 [+3V3] of R96 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(74.7300 mm, 57.7550 mm): Pad 1 [+3V3] of C113 on F.Cu
-    @(74.6800 mm, 62.2550 mm): Pad 1 [+3V3] of R65 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(39.1800 mm, 41.2550 mm): Pad 1 [+3V3] of R69 on F.Cu
-    @(39.2300 mm, 45.7550 mm): Pad 1 [+3V3] of C132 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(69.2125 mm, 28.4500 mm): Pad 5 [+3V3] of U30 on F.Cu
-    @(73.7300 mm, 28.2550 mm): Pad 1 [+3V3] of C106 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(130.7125 mm, 26.4500 mm): Pad 5 [+3V3] of U59 on F.Cu
-    @(135.2300 mm, 26.2550 mm): Pad 1 [+3V3] of C118 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(121.7300 mm, 35.2550 mm): Pad 1 [+3V3] of C108 on F.Cu
-    @(122.2300 mm, 30.7550 mm): Pad 1 [+3V3] of C121 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(121.7300 mm, 35.2550 mm): Pad 1 [+3V3] of C108 on F.Cu
-    @(121.2300 mm, 39.7550 mm): Pad 1 [+3V3] of C126 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(129.7125 mm, 55.9000 mm): Pad 5 [+3V3] of U40 on F.Cu
-    @(134.2300 mm, 56.7550 mm): Pad 1 [+3V3] of C110 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(62.7300 mm, 52.7550 mm): Pad 1 [+3V3] of C114 on F.Cu
-    @(58.2125 mm, 53.9000 mm): Pad 5 [+3V3] of U44 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(89.7125 mm, 34.4000 mm): Pad 5 [+3V3] of U8 on F.Cu
-    @(94.2300 mm, 33.2550 mm): Pad 1 [+3V3] of C128 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(121.2300 mm, 39.7550 mm): Pad 1 [+3V3] of C126 on F.Cu
-    @(116.7125 mm, 38.4500 mm): Pad 5 [+3V3] of U52 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(88.2125 mm, 49.9500 mm): Pad 5 [+3V3] of U57 on F.Cu
-    @(92.7300 mm, 51.2550 mm): Pad 1 [+3V3] of C124 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(108.2300 mm, 48.7550 mm): Pad 1 [+3V3] of C109 on F.Cu
-    @(109.2125 mm, 53.4500 mm): Pad 5 [+3V3] of U60 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(53.6800 mm, 32.7550 mm): Pad 1 [+3V3] of R4 on F.Cu
-    @(48.7000 mm, 32.9500 mm): Pad 8 [+3V3] of U51 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(68.6800 mm, 60.2550 mm): Pad 1 [+3V3] of R60 on F.Cu
-    @(69.0250 mm, 55.2750 mm): Pad 1 [+3V3] of JP1 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(43.7300 mm, 61.7550 mm): Pad 1 [+3V3] of C139 on F.Cu
-    @(46.4600 mm, 66.0250 mm): Pad 8 [+3V3] of U22 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(122.2300 mm, 30.7550 mm): Pad 1 [+3V3] of C121 on F.Cu
-    @(117.2125 mm, 31.9500 mm): Pad 5 [+3V3] of U47 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(38.2125 mm, 67.4500 mm): Pad 6 [+3V3] of U18 on F.Cu
-    @(43.3600 mm, 67.0250 mm): Pad 3 [+3V3] of U22 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(70.7300 mm, 50.2550 mm): Pad 1 [+3V3] of C107 on F.Cu
-    @(69.0250 mm, 55.2750 mm): Pad 1 [+3V3] of JP1 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(49.6800 mm, 57.2550 mm): Pad 1 [+3V3] of R76 on F.Cu
-    @(50.7000 mm, 51.4900 mm): Pad 6 [+3V3] of U53 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(39.1800 mm, 41.2550 mm): Pad 1 [+3V3] of R69 on F.Cu
-    @(45.2300 mm, 41.2550 mm): Pad 1 [+3V3] of C130 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(65.7300 mm, 39.2550 mm): Pad 1 [+3V3] of C115 on F.Cu
-    @(59.6800 mm, 39.7550 mm): Pad 1 [+3V3] of R9 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(130.7125 mm, 32.9500 mm): Pad 5 [+3V3] of U29 on F.Cu
-    @(130.9600 mm, 39.0250 mm): Pad 8 [+3V3] of U6 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(108.7300 mm, 26.2550 mm): Pad 1 [+3V3] of C119 on F.Cu
-    @(114.8600 mm, 26.5250 mm): Pad 2 [+3V3] of U28 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(73.7300 mm, 28.2550 mm): Pad 1 [+3V3] of C106 on F.Cu
-    @(79.8600 mm, 29.0250 mm): Pad 3 [+3V3] of U5 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(103.7125 mm, 44.4500 mm): Pad 5 [+3V3] of U17 on F.Cu
-    @(101.2300 mm, 38.7550 mm): Pad 1 [+3V3] of C129 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(74.7300 mm, 57.7550 mm): Pad 1 [+3V3] of C113 on F.Cu
-    @(69.0250 mm, 55.2750 mm): Pad 1 [+3V3] of JP1 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(101.2125 mm, 55.4500 mm): Pad 5 [+3V3] of U46 on F.Cu
-    @(105.7300 mm, 59.7550 mm): Pad 1 [+3V3] of C122 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(103.7125 mm, 44.4500 mm): Pad 5 [+3V3] of U17 on F.Cu
-    @(108.2300 mm, 48.7550 mm): Pad 1 [+3V3] of C109 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(135.0075 mm, 52.3500 mm): Pad 2 [+3V3] of U34 on F.Cu
-    @(141.2300 mm, 53.7550 mm): Pad 1 [+3V3] of C117 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(130.7125 mm, 26.4500 mm): Pad 5 [+3V3] of U59 on F.Cu
-    @(130.7125 mm, 32.9500 mm): Pad 5 [+3V3] of U29 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(53.6800 mm, 32.7550 mm): Pad 1 [+3V3] of R4 on F.Cu
-    @(59.7300 mm, 35.2550 mm): Pad 1 [+3V3] of C105 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(127.8600 mm, 39.5250 mm): Pad 2 [+3V3] of U6 on F.Cu
-    @(121.2300 mm, 39.7550 mm): Pad 1 [+3V3] of C126 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(82.7125 mm, 38.4500 mm): Pad 5 [+3V3] of U62 on F.Cu
-    @(81.2125 mm, 44.9500 mm): Pad 5 [+3V3] of U58 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(114.2300 mm, 44.7550 mm): Pad 1 [+3V3] of C125 on F.Cu
-    @(116.7125 mm, 38.4500 mm): Pad 5 [+3V3] of U52 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(32.2125 mm, 54.9500 mm): Pad 5 [+3V3] of U63 on F.Cu
-    @(29.7300 mm, 61.2550 mm): Pad 1 [+3V3] of C112 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(62.7300 mm, 52.7550 mm): Pad 1 [+3V3] of C114 on F.Cu
-    @(69.0250 mm, 55.2750 mm): Pad 1 [+3V3] of JP1 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(122.7125 mm, 48.9500 mm): Pad 5 [+3V3] of U41 on F.Cu
-    @(119.7300 mm, 55.2550 mm): Pad 1 [+3V3] of C111 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(74.7300 mm, 57.7550 mm): Pad 1 [+3V3] of C113 on F.Cu
-    @(79.2125 mm, 52.4000 mm): Pad 5 [+3V3] of U43 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(32.2125 mm, 54.9500 mm): Pad 5 [+3V3] of U63 on F.Cu
-    @(39.2125 mm, 55.9500 mm): Pad 5 [+3V3] of U61 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(96.2125 mm, 44.9500 mm): Pad 5 [+3V3] of U15 on F.Cu
-    @(92.7300 mm, 51.2550 mm): Pad 1 [+3V3] of C124 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(109.2125 mm, 53.4500 mm): Pad 5 [+3V3] of U60 on F.Cu
-    @(105.7300 mm, 59.7550 mm): Pad 1 [+3V3] of C122 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(114.2300 mm, 44.7550 mm): Pad 1 [+3V3] of C125 on F.Cu
-    @(108.2300 mm, 48.7550 mm): Pad 1 [+3V3] of C109 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(43.7300 mm, 61.7550 mm): Pad 1 [+3V3] of C139 on F.Cu
-    @(39.2125 mm, 55.9500 mm): Pad 5 [+3V3] of U61 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(43.7300 mm, 61.7550 mm): Pad 1 [+3V3] of C139 on F.Cu
-    @(49.6800 mm, 57.2550 mm): Pad 1 [+3V3] of R76 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(103.7125 mm, 44.4500 mm): Pad 5 [+3V3] of U17 on F.Cu
-    @(96.2125 mm, 44.9500 mm): Pad 5 [+3V3] of U15 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(79.2125 mm, 52.4000 mm): Pad 5 [+3V3] of U43 on F.Cu
-    @(81.2125 mm, 44.9500 mm): Pad 5 [+3V3] of U58 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(58.2125 mm, 53.9000 mm): Pad 5 [+3V3] of U44 on F.Cu
-    @(50.7000 mm, 51.4900 mm): Pad 6 [+3V3] of U53 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(82.7125 mm, 38.4500 mm): Pad 5 [+3V3] of U62 on F.Cu
-    @(89.7125 mm, 34.4000 mm): Pad 5 [+3V3] of U8 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(88.2125 mm, 49.9500 mm): Pad 5 [+3V3] of U57 on F.Cu
-    @(81.2125 mm, 44.9500 mm): Pad 5 [+3V3] of U58 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(92.7300 mm, 55.7550 mm): Pad 1 [+3V3] of C127 on F.Cu
-    @(86.2000 mm, 61.4500 mm): Pad 8 [+3V3] of U11 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(141.2300 mm, 53.7550 mm): Pad 1 [+3V3] of C117 on F.Cu
-    @(141.1800 mm, 44.7550 mm): Pad 1 [+3V3] of R67 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(48.7000 mm, 32.9500 mm): Pad 8 [+3V3] of U51 on F.Cu
-    @(45.2300 mm, 41.2550 mm): Pad 1 [+3V3] of C130 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(89.7125 mm, 34.4000 mm): Pad 5 [+3V3] of U8 on F.Cu
-    @(82.9600 mm, 28.0250 mm): Pad 8 [+3V3] of U5 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(121.2300 mm, 39.7550 mm): Pad 1 [+3V3] of C126 on F.Cu
-    @(122.7125 mm, 48.9500 mm): Pad 5 [+3V3] of U41 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(45.2300 mm, 41.2550 mm): Pad 1 [+3V3] of C130 on F.Cu
-    @(50.7000 mm, 48.9500 mm): Pad 8 [+3V3] of U53 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(122.7125 mm, 48.9500 mm): Pad 5 [+3V3] of U41 on F.Cu
-    @(129.7125 mm, 55.9000 mm): Pad 5 [+3V3] of U40 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(89.0200 mm, 20.2200 mm): PTH pad 1 [+3V3] of J16
-    @(82.9600 mm, 28.0250 mm): Pad 8 [+3V3] of U5 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(99.8500 mm, 15.2000 mm): PTH pad 1 [+3V3] of J17
-    @(104.4600 mm, 26.0250 mm): Pad 8 [+3V3] of U10 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(58.0800 mm, 20.2200 mm): PTH pad 3 [+3V3] of J14
-    @(53.6800 mm, 32.7550 mm): Pad 1 [+3V3] of R4 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(84.2200 mm, 97.7600 mm): PTH pad 10 [+3V3] of J31
-    @(74.7300 mm, 66.7550 mm): Pad 1 [+3V3] of C123 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.4600 mm, 66.5250 mm): Pad 8 [+3V3_T] of U76 on F.Cu
-    @(100.4600 mm, 67.0250 mm): Pad 7 [+3V3_T] of U76 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(135.9600 mm, 61.0250 mm): Pad 8 [+3V3_T] of U75 on F.Cu
-    @(135.9600 mm, 61.5250 mm): Pad 7 [+3V3_T] of U75 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(135.9600 mm, 61.5250 mm): Pad 7 [+3V3_T] of U75 on F.Cu
-    @(132.8600 mm, 61.5250 mm): Pad 2 [+3V3_T] of U75 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(97.3600 mm, 67.0250 mm): Pad 2 [+3V3_T] of U76 on F.Cu
-    @(100.4600 mm, 67.0250 mm): Pad 7 [+3V3_T] of U76 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(62.7300 mm, 106.7550 mm): Pad 1 [+3V3_T] of C143 on F.Cu
-    @(62.7300 mm, 102.2550 mm): Pad 1 [+3V3_T] of C149 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(29.7300 mm, 106.7550 mm): Pad 1 [+3V3_T] of C150 on F.Cu
-    @(29.7300 mm, 111.2550 mm): Pad 1 [+3V3_T] of C146 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(91.2300 mm, 64.7550 mm): Pad 1 [+3V3_T] of C155 on F.Cu
-    @(91.1800 mm, 69.2550 mm): Pad 1 [+3V3_T] of R118 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(36.7300 mm, 116.2550 mm): Pad 1 [+3V3_T] of C145 on F.Cu
-    @(32.2125 mm, 116.4500 mm): Pad 5 [+3V3_T] of U68 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(42.6800 mm, 109.7550 mm): Pad 1 [+3V3_T] of R113 on F.Cu
-    @(38.2125 mm, 110.9000 mm): Pad 5 [+3V3_T] of U67 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(142.2125 mm, 69.4500 mm): Pad 5 [+3V3_T] of U79 on F.Cu
-    @(146.7300 mm, 70.7550 mm): Pad 1 [+3V3_T] of C158 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(59.2125 mm, 93.4500 mm): Pad 5 [+3V3_T] of U71 on F.Cu
-    @(58.2300 mm, 88.7550 mm): Pad 1 [+3V3_T] of C151 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(119.7300 mm, 59.7550 mm): Pad 1 [+3V3_T] of C159 on F.Cu
-    @(120.7125 mm, 64.4500 mm): Pad 5 [+3V3_T] of U73 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(142.2250 mm, 64.5300 mm): Pad 3 [+3V3_T] of D26 on F.Cu
-    @(142.2125 mm, 69.4500 mm): Pad 5 [+3V3_T] of U79 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(35.2000 mm, 84.9500 mm): Pad 8 [+3V3_T] of U66 on F.Cu
-    @(40.2300 mm, 84.7550 mm): Pad 1 [+3V3_T] of C147 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(135.9600 mm, 61.0250 mm): Pad 8 [+3V3_T] of U75 on F.Cu
-    @(140.2300 mm, 58.2550 mm): Pad 1 [+3V3_T] of C154 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(40.2300 mm, 105.2550 mm): Pad 1 [+3V3_T] of C148 on F.Cu
-    @(42.6800 mm, 109.7550 mm): Pad 1 [+3V3_T] of R113 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(62.7300 mm, 57.2550 mm): Pad 1 [+3V3_T] of C157 on F.Cu
-    @(58.2125 mm, 60.4000 mm): Pad 5 [+3V3_T] of U78 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(58.2125 mm, 65.9500 mm): Pad 5 [+3V3_T] of U74 on F.Cu
-    @(58.2125 mm, 60.4000 mm): Pad 5 [+3V3_T] of U78 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(36.7300 mm, 116.2550 mm): Pad 1 [+3V3_T] of C145 on F.Cu
-    @(38.2125 mm, 110.9000 mm): Pad 5 [+3V3_T] of U67 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(62.7300 mm, 106.7550 mm): Pad 1 [+3V3_T] of C143 on F.Cu
-    @(62.7125 mm, 112.4000 mm): Pad 5 [+3V3_T] of U64 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(29.7300 mm, 111.2550 mm): Pad 1 [+3V3_T] of C146 on F.Cu
-    @(32.2125 mm, 116.4500 mm): Pad 5 [+3V3_T] of U68 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(146.2300 mm, 59.2550 mm): Pad 1 [+3V3_T] of C156 on F.Cu
-    @(140.2300 mm, 58.2550 mm): Pad 1 [+3V3_T] of C154 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(47.6800 mm, 28.2550 mm): Pad 1 [+3V3_T] of R109 on F.Cu
-    @(41.6800 mm, 26.2550 mm): Pad 1 [+3V3_T] of R110 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(135.9600 mm, 61.5250 mm): Pad 7 [+3V3_T] of U75 on F.Cu
-    @(135.2125 mm, 67.9000 mm): Pad 5 [+3V3_T] of U77 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(97.3600 mm, 67.0250 mm): Pad 2 [+3V3_T] of U76 on F.Cu
-    @(91.2300 mm, 64.7550 mm): Pad 1 [+3V3_T] of C155 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(45.7000 mm, 91.9500 mm): Pad 16 [+3V3_T] of U69 on F.Cu
-    @(50.6800 mm, 96.2550 mm): Pad 1 [+3V3_T] of R112 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(140.2300 mm, 58.2550 mm): Pad 1 [+3V3_T] of C154 on F.Cu
-    @(142.2250 mm, 64.5300 mm): Pad 3 [+3V3_T] of D26 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(62.7300 mm, 70.7550 mm): Pad 1 [+3V3_T] of C153 on F.Cu
-    @(58.2125 mm, 65.9500 mm): Pad 5 [+3V3_T] of U74 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(62.7125 mm, 112.4000 mm): Pad 5 [+3V3_T] of U64 on F.Cu
-    @(67.2300 mm, 117.2550 mm): Pad 1 [+3V3_T] of C144 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(62.7300 mm, 102.2550 mm): Pad 1 [+3V3_T] of C149 on F.Cu
-    @(66.2125 mm, 95.9500 mm): Pad 5 [+3V3_T] of U72 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(66.2125 mm, 95.9500 mm): Pad 5 [+3V3_T] of U72 on F.Cu
-    @(59.2125 mm, 93.4500 mm): Pad 5 [+3V3_T] of U71 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(67.2300 mm, 117.2550 mm): Pad 1 [+3V3_T] of C144 on F.Cu
-    @(71.2125 mm, 110.9500 mm): Pad 5 [+3V3_T] of U65 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(127.7125 mm, 68.4500 mm): Pad 5 [+3V3_T] of U80 on F.Cu
-    @(135.2125 mm, 67.9000 mm): Pad 5 [+3V3_T] of U77 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(91.1800 mm, 69.2550 mm): Pad 1 [+3V3_T] of R118 on F.Cu
-    @(83.2125 mm, 69.9500 mm): Pad 5 [+3V3_T] of U81 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(120.7125 mm, 64.4500 mm): Pad 5 [+3V3_T] of U73 on F.Cu
-    @(127.7125 mm, 68.4500 mm): Pad 5 [+3V3_T] of U80 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(119.7300 mm, 59.7550 mm): Pad 1 [+3V3_T] of C159 on F.Cu
-    @(113.7300 mm, 53.7550 mm): Pad 1 [+3V3_T] of C152 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(35.2000 mm, 84.9500 mm): Pad 8 [+3V3_T] of U66 on F.Cu
-    @(35.2000 mm, 93.4500 mm): Pad 16 [+3V3_T] of U70 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(83.2125 mm, 69.9500 mm): Pad 5 [+3V3_T] of U81 on F.Cu
-    @(74.7300 mm, 71.2550 mm): Pad 1 [+3V3_T] of C160 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(50.6800 mm, 96.2550 mm): Pad 1 [+3V3_T] of R112 on F.Cu
-    @(59.2125 mm, 93.4500 mm): Pad 5 [+3V3_T] of U71 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(40.2300 mm, 84.7550 mm): Pad 1 [+3V3_T] of C147 on F.Cu
-    @(45.7000 mm, 91.9500 mm): Pad 16 [+3V3_T] of U69 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(52.4250 mm, 109.1000 mm): Pad 1 [+3V3_T] of U35 on F.Cu
-    @(42.6800 mm, 109.7550 mm): Pad 1 [+3V3_T] of R113 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(62.7300 mm, 106.7550 mm): Pad 1 [+3V3_T] of C143 on F.Cu
-    @(52.4250 mm, 109.1000 mm): Pad 1 [+3V3_T] of U35 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(74.7300 mm, 71.2550 mm): Pad 1 [+3V3_T] of C160 on F.Cu
-    @(62.7300 mm, 70.7550 mm): Pad 1 [+3V3_T] of C153 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(41.6800 mm, 26.2550 mm): Pad 1 [+3V3_T] of R110 on F.Cu
-    @(29.7300 mm, 30.7550 mm): Pad 1 [+3V3_T] of C72 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(113.7300 mm, 53.7550 mm): Pad 1 [+3V3_T] of C152 on F.Cu
-    @(100.4600 mm, 66.5250 mm): Pad 8 [+3V3_T] of U76 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(62.7300 mm, 70.7550 mm): Pad 1 [+3V3_T] of C153 on F.Cu
-    @(58.2300 mm, 88.7550 mm): Pad 1 [+3V3_T] of C151 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(47.6800 mm, 28.2550 mm): Pad 1 [+3V3_T] of R109 on F.Cu
-    @(62.7300 mm, 57.2550 mm): Pad 1 [+3V3_T] of C157 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(101.3600 mm, 26.0250 mm): Pad 1 [ARM_CLK] of U10 on F.Cu
-    @(130.7125 mm, 28.3500 mm): Pad 4 [ARM_CLK] of U59 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(39.2125 mm, 57.8500 mm): Pad 4 [ARM_OK] of U61 on F.Cu
-    @(101.3600 mm, 26.5250 mm): Pad 2 [ARM_OK] of U10 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(73.6800 mm, 32.7550 mm): Pad 1 [ARM_RAW] of R63 on F.Cu
-    @(79.6800 mm, 33.7550 mm): Pad 1 [ARM_RAW] of R62 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(79.6800 mm, 33.7550 mm): Pad 1 [ARM_RAW] of R62 on F.Cu
-    @(92.0200 mm, 20.2200 mm): PTH pad 2 [ARM_RAW] of J16
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(107.2300 mm, 39.7550 mm): Pad 1 [ARM_RC] of C49 on F.Cu
-    @(128.4375 mm, 27.4000 mm): Pad 2 [ARM_RC] of U59 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(81.3300 mm, 33.7550 mm): Pad 2 [ARM_RC] of R62 on F.Cu
-    @(107.2300 mm, 39.7550 mm): Pad 1 [ARM_RC] of C49 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(37.3300 mm, 26.2550 mm): Pad 2 [AUX_A] of R59 on F.Cu
-    @(39.3700 mm, 15.2000 mm): PTH pad 3 [AUX_A] of J13
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(43.3300 mm, 15.2000 mm): PTH pad 4 [AUX_B] of J13
-    @(58.6250 mm, 45.0750 mm): PTH pad 1 [AUX_B] of U12
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(109.8300 mm, 44.2550 mm): Pad 2 [AUX_C] of R20 on F.Cu
-    @(114.2300 mm, 49.2550 mm): Pad 1 [AUX_C] of C20 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(114.2300 mm, 49.2550 mm): Pad 1 [AUX_C] of C20 on F.Cu
-    @(128.4375 mm, 33.9000 mm): Pad 2 [AUX_C] of U29 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(87.2250 mm, 39.8800 mm): Pad 1 [AUX_C] of D20 on F.Cu
-    @(109.8300 mm, 44.2550 mm): Pad 2 [AUX_C] of R20 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(106.9375 mm, 54.4000 mm): Pad 2 [AUX_DB] of U60 on F.Cu
-    @(101.4375 mm, 45.4000 mm): Pad 2 [AUX_DB] of U17 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(101.4375 mm, 45.4000 mm): Pad 2 [AUX_DB] of U17 on F.Cu
-    @(102.5250 mm, 33.0250 mm): PTH pad 1 [AUX_DB] of TP12
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(114.8600 mm, 26.0250 mm): Pad 1 [AUX_DB] of U28 on F.Cu
-    @(114.4375 mm, 38.4500 mm): Pad 1 [AUX_DB] of U52 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(114.4375 mm, 38.4500 mm): Pad 1 [AUX_DB] of U52 on F.Cu
-    @(102.5250 mm, 33.0250 mm): PTH pad 1 [AUX_DB] of TP12
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(101.4375 mm, 45.4000 mm): Pad 2 [AUX_DB] of U17 on F.Cu
-    @(85.9375 mm, 50.9000 mm): Pad 2 [AUX_DB] of U57 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(130.7125 mm, 34.8500 mm): Pad 4 [AUX_DB] of U29 on F.Cu
-    @(114.4375 mm, 38.4500 mm): Pad 1 [AUX_DB] of U52 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(36.9375 mm, 56.9000 mm): Pad 2 [AUX_DB_N] of U61 on F.Cu
-    @(109.2125 mm, 55.3500 mm): Pad 4 [AUX_DB_N] of U60 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(87.3300 mm, 45.2550 mm): Pad 2 [AUX_RAW] of R21 on F.Cu
-    @(81.2125 mm, 46.8500 mm): Pad 4 [AUX_RAW] of U58 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(108.1800 mm, 44.2550 mm): Pad 1 [AUX_RAW] of R20 on F.Cu
-    @(108.1800 mm, 35.2550 mm): Pad 1 [AUX_RAW] of R61 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(95.5250 mm, 39.0250 mm): PTH pad 1 [AUX_RAW] of TP8
-    @(87.3300 mm, 45.2550 mm): Pad 2 [AUX_RAW] of R21 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(108.1800 mm, 35.2550 mm): Pad 1 [AUX_RAW] of R61 on F.Cu
-    @(95.5250 mm, 39.0250 mm): PTH pad 1 [AUX_RAW] of TP8
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(78.9375 mm, 45.9000 mm): Pad 2 [AUX_RAW_N] of U58 on F.Cu
-    @(66.2450 mm, 45.0750 mm): PTH pad 4 [AUX_RAW_N] of U12
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(66.2450 mm, 45.0750 mm): PTH pad 4 [AUX_RAW_N] of U12
-    @(70.3300 mm, 60.2550 mm): Pad 2 [AUX_RAW_N] of R60 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(85.6800 mm, 45.2550 mm): Pad 1 [AUX_RD] of R21 on F.Cu
-    @(89.2250 mm, 40.5300 mm): Pad 3 [AUX_RD] of D20 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(58.2125 mm, 67.8500 mm): Pad 4 [BT_BOTH] of U74 on F.Cu
-    @(132.8600 mm, 61.0250 mm): Pad 1 [BT_BOTH] of U75 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.4600 mm, 68.0250 mm): Pad 5 [BT_FAULT] of U76 on F.Cu
-    @(106.0250 mm, 65.5250 mm): PTH pad 1 [BT_FAULT] of TP34
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(139.9375 mm, 70.4000 mm): Pad 2 [BT_FAULT_N] of U79 on F.Cu
-    @(135.2125 mm, 66.9500 mm): Pad 6 [BT_FAULT_N] of U77 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(135.2125 mm, 66.9500 mm): Pad 6 [BT_FAULT_N] of U77 on F.Cu
-    @(97.3600 mm, 67.5250 mm): Pad 3 [BT_FAULT_N] of U76 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(58.2125 mm, 59.4500 mm): Pad 6 [BT_FAULT_N] of U78 on F.Cu
-    @(97.3600 mm, 67.5250 mm): Pad 3 [BT_FAULT_N] of U76 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(60.4375 mm, 111.4500 mm): Pad 1 [BT_IN1] of U64 on F.Cu
-    @(50.7300 mm, 91.7550 mm): Pad 1 [BT_IN1] of C64 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(50.7300 mm, 91.7550 mm): Pad 1 [BT_IN1] of C64 on F.Cu
-    @(35.9375 mm, 109.9500 mm): Pad 1 [BT_IN1] of U67 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(73.6800 mm, 23.2200 mm): PTH pad 6 [BT_IN1] of J15
-    @(29.6800 mm, 26.2550 mm): Pad 1 [BT_IN1] of R107 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(50.7300 mm, 91.7550 mm): Pad 1 [BT_IN1] of C64 on F.Cu
-    @(29.6800 mm, 26.2550 mm): Pad 1 [BT_IN1] of R107 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(54.7300 mm, 117.7550 mm): Pad 1 [BT_IN2] of C65 on F.Cu
-    @(60.4375 mm, 113.3500 mm): Pad 3 [BT_IN2] of U64 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(35.9375 mm, 111.8500 mm): Pad 3 [BT_IN2] of U67 on F.Cu
-    @(54.7300 mm, 117.7550 mm): Pad 1 [BT_IN2] of C65 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(60.4375 mm, 113.3500 mm): Pad 3 [BT_IN2] of U64 on F.Cu
-    @(68.6800 mm, 73.7550 mm): Pad 1 [BT_IN2] of R108 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(68.6800 mm, 73.7550 mm): Pad 1 [BT_IN2] of R108 on F.Cu
-    @(79.6800 mm, 23.2200 mm): PTH pad 8 [BT_IN2] of J15
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(42.5075 mm, 75.8500 mm): Pad 2 [BT_MID] of Q15 on F.Cu
-    @(43.3300 mm, 80.2550 mm): Pad 2 [BT_MID] of R123 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(50.8825 mm, 74.9000 mm): Pad 3 [BT_MID] of Q13 on F.Cu
-    @(42.5075 mm, 75.8500 mm): Pad 2 [BT_MID] of Q15 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(35.2000 mm, 86.2200 mm): Pad 7 [BT_MIS] of U66 on F.Cu
-    @(97.3600 mm, 66.5250 mm): Pad 1 [BT_MIS] of U76 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(148.5250 mm, 49.0250 mm): PTH pad 1 [BT_OK] of TP32
-    @(141.1800 mm, 49.2550 mm): Pad 1 [BT_OK] of R127 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(141.1800 mm, 49.2550 mm): Pad 1 [BT_OK] of R127 on F.Cu
-    @(142.2125 mm, 71.3500 mm): Pad 4 [BT_OK] of U79 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(80.9375 mm, 70.9000 mm): Pad 2 [BT_POR_RC] of U81 on F.Cu
-    @(92.8300 mm, 69.2550 mm): Pad 2 [BT_POR_RC] of R118 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(125.4375 mm, 69.4000 mm): Pad 2 [BT_POR_RC] of U80 on F.Cu
-    @(140.2250 mm, 63.8800 mm): Pad 1 [BT_POR_RC] of D26 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(92.8300 mm, 69.2550 mm): Pad 2 [BT_POR_RC] of R118 on F.Cu
-    @(125.4375 mm, 69.4000 mm): Pad 2 [BT_POR_RC] of U80 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(35.8500 mm, 62.6750 mm): Pad 1 [BT_POR_RC] of C70 on F.Cu
-    @(80.9375 mm, 70.9000 mm): Pad 2 [BT_POR_RC] of U81 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(127.7125 mm, 70.3500 mm): Pad 4 [BT_PORn] of U80 on F.Cu
-    @(135.9600 mm, 62.0250 mm): Pad 6 [BT_PORn] of U75 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.4600 mm, 67.5250 mm): Pad 6 [BT_PORn] of U76 on F.Cu
-    @(127.7125 mm, 70.3500 mm): Pad 4 [BT_PORn] of U80 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(135.9600 mm, 62.5250 mm): Pad 5 [BT_PROVEN] of U75 on F.Cu
-    @(132.9375 mm, 68.8500 mm): Pad 3 [BT_PROVEN] of U77 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(132.9375 mm, 68.8500 mm): Pad 3 [BT_PROVEN] of U77 on F.Cu
-    @(139.9375 mm, 69.4500 mm): Pad 1 [BT_PROVEN] of U79 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(55.9375 mm, 61.3500 mm): Pad 3 [BT_PROVEN] of U78 on F.Cu
-    @(132.9375 mm, 68.8500 mm): Pad 3 [BT_PROVEN] of U77 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(44.3300 mm, 109.7550 mm): Pad 2 [BT_REF] of R113 on F.Cu
-    @(42.6800 mm, 114.2550 mm): Pad 1 [BT_REF] of R114 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(35.2000 mm, 87.4900 mm): Pad 6 [BT_REF] of U66 on F.Cu
-    @(30.2500 mm, 87.4900 mm): Pad 3 [BT_REF] of U66 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(42.6800 mm, 114.2550 mm): Pad 1 [BT_REF] of R114 on F.Cu
-    @(48.7300 mm, 116.7550 mm): Pad 1 [BT_REF] of C73 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(44.3300 mm, 109.7550 mm): Pad 2 [BT_REF] of R113 on F.Cu
-    @(35.2000 mm, 87.4900 mm): Pad 6 [BT_REF] of U66 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(49.3300 mm, 28.2550 mm): Pad 2 [BT_SRC1] of R109 on F.Cu
-    @(52.0800 mm, 23.2200 mm): PTH pad 5 [BT_SRC1] of J14
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(43.3300 mm, 26.2550 mm): Pad 2 [BT_SRC2] of R110 on F.Cu
-    @(58.0800 mm, 23.2200 mm): PTH pad 7 [BT_SRC2] of J14
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(113.3300 mm, 68.2550 mm): Pad 2 [BT_WC] of R117 on F.Cu
-    @(111.7250 mm, 62.8800 mm): Pad 1 [BT_WC] of D25 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(111.7250 mm, 62.8800 mm): Pad 1 [BT_WC] of D25 on F.Cu
-    @(97.3500 mm, 62.1750 mm): Pad 1 [BT_WC] of C69 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(97.3500 mm, 62.1750 mm): Pad 1 [BT_WC] of C69 on F.Cu
-    @(35.2000 mm, 88.7600 mm): Pad 5 [BT_WC] of U66 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(113.7250 mm, 63.5300 mm): Pad 3 [BT_X] of D25 on F.Cu
-    @(111.6800 mm, 68.2550 mm): Pad 1 [BT_X] of R117 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(120.7125 mm, 66.3500 mm): Pad 4 [BT_X] of U73 on F.Cu
-    @(113.7250 mm, 63.5300 mm): Pad 3 [BT_X] of D25 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(35.2000 mm, 101.0700 mm): Pad 10 [B_CLK] of U70 on F.Cu
-    @(66.2125 mm, 97.8500 mm): Pad 4 [B_CLK] of U72 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(45.7000 mm, 93.2200 mm): Pad 15 [B_CLK32] of U69 on F.Cu
-    @(63.9375 mm, 95.9500 mm): Pad 1 [B_CLK32] of U72 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(30.2500 mm, 98.5300 mm): Pad 5 [B_Q3] of U70 on F.Cu
-    @(56.9375 mm, 94.4000 mm): Pad 2 [B_Q3] of U71 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(30.2500 mm, 97.2600 mm): Pad 4 [B_Q6] of U70 on F.Cu
-    @(56.9375 mm, 93.4500 mm): Pad 1 [B_Q6] of U71 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(84.2200 mm, 115.5400 mm): PTH pad 24 [CASTER_REL] of J31
-    @(120.8500 mm, 13.2000 mm): PTH pad 6 [CASTER_REL] of J18
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(32.2125 mm, 56.8500 mm): Pad 4 [CLR_CMD] of U63 on F.Cu
-    @(38.7250 mm, 51.0300 mm): Pad 3 [CLR_CMD] of D21 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(81.6800 mm, 90.1400 mm): PTH pad 3 [COIL+] of J31
-    @(84.2200 mm, 90.1400 mm): PTH pad 4 [COIL+] of J31
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(73.6800 mm, 20.2200 mm): PTH pad 2 [COIL+] of J15
-    @(31.4500 mm, 15.2000 mm): PTH pad 1 [COIL+] of J13
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(81.6800 mm, 90.1400 mm): PTH pad 3 [COIL+] of J31
-    @(73.6800 mm, 20.2200 mm): PTH pad 2 [COIL+] of J15
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(81.6800 mm, 92.6800 mm): PTH pad 5 [COIL-] of J31
-    @(84.2200 mm, 92.6800 mm): PTH pad 6 [COIL-] of J31
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(35.4100 mm, 15.2000 mm): PTH pad 2 [COIL-] of J13
-    @(81.6800 mm, 92.6800 mm): PTH pad 5 [COIL-] of J31
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(43.7500 mm, 32.9500 mm): Pad 1 [DISC] of U51 on F.Cu
-    @(52.5250 mm, 43.0250 mm): PTH pad 1 [DISC] of TP25
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(52.5250 mm, 43.0250 mm): PTH pad 1 [DISC] of TP25
-    @(79.2125 mm, 51.4500 mm): Pad 6 [DISC] of U43 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(81.6800 mm, 115.5400 mm): PTH pad 23 [DISC_B] of J31
-    @(113.6800 mm, 58.2550 mm): Pad 1 [DISC_B] of R104 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(48.7000 mm, 34.2200 mm): Pad 7 [DISC_N] of U51 on F.Cu
-    @(114.4375 mm, 39.4000 mm): Pad 2 [DISC_N] of U52 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(43.7500 mm, 35.4900 mm): Pad 3 [DISC_RC] of U51 on F.Cu
-    @(48.7000 mm, 35.4900 mm): Pad 6 [DISC_RC] of U51 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(35.8500 mm, 31.1750 mm): Pad 1 [DISC_RC] of C52 on F.Cu
-    @(43.7500 mm, 35.4900 mm): Pad 3 [DISC_RC] of U51 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(122.8300 mm, 44.2550 mm): Pad 2 [DISC_RC] of R68 on F.Cu
-    @(135.2250 mm, 30.8800 mm): Pad 1 [DISC_RC] of D23 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(48.7000 mm, 35.4900 mm): Pad 6 [DISC_RC] of U51 on F.Cu
-    @(122.8300 mm, 44.2550 mm): Pad 2 [DISC_RC] of R68 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(53.6800 mm, 37.2550 mm): Pad 1 [DISC_REF] of R70 on F.Cu
-    @(48.7000 mm, 36.7600 mm): Pad 5 [DISC_REF] of U51 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(43.7500 mm, 34.2200 mm): Pad 2 [DISC_REF] of U51 on F.Cu
-    @(48.7000 mm, 36.7600 mm): Pad 5 [DISC_REF] of U51 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(43.7500 mm, 34.2200 mm): Pad 2 [DISC_REF] of U51 on F.Cu
-    @(40.8300 mm, 41.2550 mm): Pad 2 [DISC_REF] of R69 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(103.7125 mm, 46.3500 mm): Pad 4 [DISC_X] of U17 on F.Cu
-    @(121.1800 mm, 44.2550 mm): Pad 1 [DISC_X] of R68 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(121.1800 mm, 44.2550 mm): Pad 1 [DISC_X] of R68 on F.Cu
     @(137.2250 mm, 31.5300 mm): Pad 3 [DISC_X] of D23 on F.Cu
+    @(82.2125 mm, 40.3500 mm): Pad 4 [DISC_X] of U17 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; Severity: error
-    @(132.9375 mm, 66.9500 mm): Pad 1 [EN_A] of U77 on F.Cu
-    @(118.4375 mm, 64.4500 mm): Pad 1 [EN_A] of U73 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(49.0250 mm, 81.5250 mm): PTH pad 1 [EN_A] of TP30
-    @(55.9375 mm, 65.9500 mm): Pad 1 [EN_A] of U74 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(30.2500 mm, 84.9500 mm): Pad 1 [EN_A] of U66 on F.Cu
-    @(49.0250 mm, 81.5250 mm): PTH pad 1 [EN_A] of TP30
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(118.4375 mm, 64.4500 mm): Pad 1 [EN_A] of U73 on F.Cu
-    @(55.9375 mm, 65.9500 mm): Pad 1 [EN_A] of U74 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(59.2125 mm, 95.3500 mm): Pad 4 [EN_B] of U71 on F.Cu
-    @(63.9375 mm, 96.9000 mm): Pad 2 [EN_B] of U72 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(55.9375 mm, 59.4500 mm): Pad 1 [EN_B] of U78 on F.Cu
-    @(55.9375 mm, 66.9000 mm): Pad 2 [EN_B] of U74 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(56.0250 mm, 81.5250 mm): PTH pad 1 [EN_B] of TP31
-    @(59.2125 mm, 95.3500 mm): Pad 4 [EN_B] of U71 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(55.9375 mm, 66.9000 mm): Pad 2 [EN_B] of U74 on F.Cu
-    @(56.0250 mm, 81.5250 mm): PTH pad 1 [EN_B] of TP31
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(55.9375 mm, 66.9000 mm): Pad 2 [EN_B] of U74 on F.Cu
-    @(118.4375 mm, 65.4000 mm): Pad 2 [EN_B] of U73 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(141.7300 mm, 30.7550 mm): Pad 1 [ESTOP_CH2] of C48 on F.Cu
-    @(141.1800 mm, 26.2550 mm): Pad 1 [ESTOP_CH2] of R58 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(141.1800 mm, 26.2550 mm): Pad 1 [ESTOP_CH2] of R58 on F.Cu
-    @(147.1800 mm, 26.2550 mm): Pad 1 [ESTOP_CH2] of R57 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(141.7300 mm, 30.7550 mm): Pad 1 [ESTOP_CH2] of C48 on F.Cu
-    @(127.4375 mm, 54.9500 mm): Pad 1 [ESTOP_CH2] of U40 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(79.6800 mm, 20.2200 mm): PTH pad 4 [ESTOP_CH2] of J15
-    @(127.4375 mm, 54.9500 mm): Pad 1 [ESTOP_CH2] of U40 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(135.6250 mm, 37.0750 mm): PTH pad 1 [ESTOP_LED] of U13
-    @(142.8300 mm, 26.2550 mm): Pad 2 [ESTOP_LED] of R58 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(58.2125 mm, 54.8500 mm): Pad 4 [FAULT] of U44 on F.Cu
-    @(80.4375 mm, 39.4000 mm): Pad 2 [FAULT] of U62 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(55.9375 mm, 52.9500 mm): Pad 1 [FAULT_A] of U44 on F.Cu
-    @(79.2125 mm, 53.3500 mm): Pad 4 [FAULT_A] of U43 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(29.9375 mm, 55.9000 mm): Pad 2 [FAULT_N] of U63 on F.Cu
-    @(82.7125 mm, 40.3500 mm): Pad 4 [FAULT_N] of U62 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(73.0250 mm, 44.5250 mm): PTH pad 1 [FORCE] of TP9
-    @(76.9375 mm, 51.4500 mm): Pad 1 [FORCE] of U43 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(81.6800 mm, 105.3800 mm): PTH pad 15 [FORCE] of J31
-    @(76.9375 mm, 51.4500 mm): Pad 1 [FORCE] of U43 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(76.9375 mm, 51.4500 mm): Pad 1 [FORCE] of U43 on F.Cu
-    @(130.9600 mm, 40.5250 mm): Pad 5 [FORCE] of U6 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(79.8600 mm, 29.5250 mm): Pad 4 [GND] of U5 on F.Cu
-    @(79.8600 mm, 28.0250 mm): Pad 1 [GND] of U5 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(43.3600 mm, 66.0250 mm): Pad 1 [GND] of U22 on F.Cu
-    @(43.3600 mm, 67.5250 mm): Pad 4 [GND] of U22 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(79.8600 mm, 28.0250 mm): Pad 1 [GND] of U5 on F.Cu
-    @(28.5000 mm, 10.5000 mm): Zone [GND] on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(28.5000 mm, 10.5000 mm): Zone [GND] on F.Cu
-    @(43.3600 mm, 66.0250 mm): Pad 1 [GND] of U22 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(114.8600 mm, 27.5250 mm): Pad 4 [GND] of U28 on F.Cu
-    @(28.5000 mm, 10.5000 mm): Zone [GND] on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(28.5000 mm, 10.5000 mm): Zone [GND] on F.Cu
-    @(127.8600 mm, 40.5250 mm): Pad 4 [GND] of U6 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(132.8600 mm, 62.5250 mm): Pad 4 [GND] of U75 on F.Cu
-    @(28.5000 mm, 10.5000 mm): Zone [GND] on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(28.5000 mm, 10.5000 mm): Zone [GND] on F.Cu
-    @(97.3600 mm, 68.0250 mm): Pad 4 [GND] of U76 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(101.3600 mm, 27.5250 mm): Pad 4 [GND] of U10 on F.Cu
-    @(28.5000 mm, 10.5000 mm): Zone [GND] on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(108.6800 mm, 30.7550 mm): Pad 1 [GPIO17] of R55 on F.Cu
-    @(110.8500 mm, 13.2000 mm): PTH pad 1 [GPIO17] of J18
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(114.8500 mm, 13.2000 mm): PTH pad 3 [GPIO22] of J18
-    @(143.2450 mm, 37.0750 mm): PTH pad 4 [GPIO22] of U13
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(62.6800 mm, 66.2550 mm): Pad 1 [GPIO23] of R97 on F.Cu
-    @(116.8500 mm, 13.2000 mm): PTH pad 4 [GPIO23] of J18
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(115.3300 mm, 58.2550 mm): Pad 2 [GPIO24] of R104 on F.Cu
-    @(118.8500 mm, 13.2000 mm): PTH pad 5 [GPIO24] of J18
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(109.8300 mm, 35.2550 mm): Pad 2 [GPIO27] of R61 on F.Cu
-    @(112.8500 mm, 13.2000 mm): PTH pad 2 [GPIO27] of J18
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(126.8500 mm, 13.2000 mm): PTH pad 9 [GPIO5] of J18
-    @(142.8300 mm, 49.2550 mm): Pad 2 [GPIO5] of R127 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(61.6800 mm, 75.2550 mm): Pad 1 [HB_B] of R98 on F.Cu
-    @(64.3300 mm, 66.2550 mm): Pad 2 [HB_B] of R97 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(43.3600 mm, 66.5250 mm): Pad 2 [HB_B] of U22 on F.Cu
-    @(61.6800 mm, 75.2550 mm): Pad 1 [HB_B] of R98 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(69.2125 mm, 30.3500 mm): Pad 4 [HB_BUF] of U30 on F.Cu
-    @(79.8600 mm, 28.5250 mm): Pad 2 [HB_BUF] of U5 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(66.9375 mm, 29.4000 mm): Pad 2 [HB_IN] of U30 on F.Cu
-    @(66.6800 mm, 34.7550 mm): Pad 1 [HB_IN] of R56 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(110.3300 mm, 30.7550 mm): Pad 2 [HB_IN] of R55 on F.Cu
-    @(66.9375 mm, 29.4000 mm): Pad 2 [HB_IN] of U30 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(88.2125 mm, 51.8500 mm): Pad 4 [HOLD] of U57 on F.Cu
-    @(89.7125 mm, 33.4500 mm): Pad 6 [HOLD] of U8 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.6800 mm, 50.7550 mm): Pad 1 [K2X] of R64 on F.Cu
-    @(98.9375 mm, 55.4500 mm): Pad 1 [K2X] of U46 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(136.7250 mm, 45.5300 mm): Pad 3 [K2X] of D22 on F.Cu
-    @(117.2125 mm, 33.8500 mm): Pad 4 [K2X] of U47 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(117.2125 mm, 33.8500 mm): Pad 4 [K2X] of U47 on F.Cu
-    @(100.6800 mm, 50.7550 mm): Pad 1 [K2X] of R64 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(101.2125 mm, 57.3500 mm): Pad 4 [K2_DRIVE] of U46 on F.Cu
-    @(93.9375 mm, 45.9000 mm): Pad 2 [K2_DRIVE] of U15 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(65.5250 mm, 90.0250 mm): PTH pad 1 [K2_DRIVE] of TP11
-    @(81.6800 mm, 107.9200 mm): PTH pad 17 [K2_DRIVE] of J31
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(101.2125 mm, 57.3500 mm): Pad 4 [K2_DRIVE] of U46 on F.Cu
-    @(65.5250 mm, 90.0250 mm): PTH pad 1 [K2_DRIVE] of TP11
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(114.9375 mm, 31.9500 mm): Pad 1 [LATCH] of U47 on F.Cu
-    @(117.9600 mm, 27.0250 mm): Pad 6 [LATCH] of U28 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(114.9375 mm, 31.9500 mm): Pad 1 [LATCH] of U47 on F.Cu
-    @(104.4600 mm, 27.5250 mm): Pad 5 [LATCH] of U10 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(104.4600 mm, 27.5250 mm): Pad 5 [LATCH] of U10 on F.Cu
-    @(87.4375 mm, 33.4500 mm): Pad 1 [LATCH] of U8 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(38.2125 mm, 109.9500 mm): Pad 6 [LATCH] of U67 on F.Cu
-    @(62.7125 mm, 111.4500 mm): Pad 6 [LATCH] of U64 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(61.0250 mm, 29.5250 mm): PTH pad 1 [LATCH] of TP10
-    @(87.4375 mm, 33.4500 mm): Pad 1 [LATCH] of U8 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(62.7125 mm, 111.4500 mm): Pad 6 [LATCH] of U64 on F.Cu
-    @(87.4375 mm, 33.4500 mm): Pad 1 [LATCH] of U8 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(72.8500 mm, 38.6750 mm): Pad 1 [LATCH_CLRn] of C9 on F.Cu
-    @(61.3300 mm, 39.7550 mm): Pad 2 [LATCH_CLRn] of R9 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(61.3300 mm, 39.7550 mm): Pad 2 [LATCH_CLRn] of R9 on F.Cu
-    @(36.7250 mm, 50.3800 mm): Pad 1 [LATCH_CLRn] of D21 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(104.4600 mm, 27.0250 mm): Pad 6 [LATCH_CLRn] of U10 on F.Cu
-    @(72.8500 mm, 38.6750 mm): Pad 1 [LATCH_CLRn] of C9 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(135.0075 mm, 50.4500 mm): Pad 1 [LATCH_CLRn] of U34 on F.Cu
+    @(96.5894 mm, 44.3800 mm): Track [LATCH_CLRn] on F.Cu, length 4.5211 mm
     @(104.4600 mm, 27.0250 mm): Pad 6 [LATCH_CLRn] of U10 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; Severity: error
-    @(45.7500 mm, 48.9500 mm): Pad 1 [OC] of U53 on F.Cu
-    @(58.2125 mm, 52.9500 mm): Pad 6 [OC] of U44 on F.Cu
+    @(88.6744 mm, 61.4994 mm): Track [OC_RC] on F.Cu, length 3.5826 mm
+    @(119.2500 mm, 60.9900 mm): Pad 3 [OC_RC] of U53 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; Severity: error
-    @(71.1800 mm, 88.7550 mm): Pad 1 [OC_RC] of R75 on F.Cu
-    @(72.8300 mm, 93.2550 mm): Pad 2 [OC_RC] of R74 on F.Cu
+    @(37.3300 mm, 52.2550 mm): Track [U6_RC] on F.Cu, length 3.4370 mm
+    @(77.9600 mm, 61.0250 mm): Pad 7 [U6_RC] of U6 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; Severity: error
-    @(83.8500 mm, 56.6750 mm): Pad 1 [OC_RC] of C54 on F.Cu
-    @(71.1800 mm, 88.7550 mm): Pad 1 [OC_RC] of R75 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(83.8500 mm, 56.6750 mm): Pad 1 [OC_RC] of C54 on F.Cu
-    @(45.7500 mm, 51.4900 mm): Pad 3 [OC_RC] of U53 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(45.7500 mm, 50.2200 mm): Pad 2 [OC_REF] of U53 on F.Cu
-    @(43.6800 mm, 57.2550 mm): Pad 1 [OC_REF] of R77 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(43.6800 mm, 57.2550 mm): Pad 1 [OC_REF] of R77 on F.Cu
-    @(51.3300 mm, 57.2550 mm): Pad 2 [OC_REF] of R76 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(71.1800 mm, 93.2550 mm): Pad 1 [OC_V] of R74 on F.Cu
-    @(81.6800 mm, 113.0000 mm): PTH pad 21 [OC_V] of J31
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(120.4375 mm, 48.9500 mm): Pad 1 [OK3] of U41 on F.Cu
-    @(129.7125 mm, 56.8500 mm): Pad 4 [OK3] of U40 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(62.7125 mm, 113.3500 mm): Pad 4 [OK_A] of U64 on F.Cu
-    @(68.9375 mm, 110.9500 mm): Pad 1 [OK_A] of U65 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(29.9375 mm, 116.4500 mm): Pad 1 [OK_B] of U68 on F.Cu
-    @(38.2125 mm, 111.8500 mm): Pad 4 [OK_B] of U67 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(29.9375 mm, 117.4000 mm): Pad 2 [POR_T] of U68 on F.Cu
-    @(68.9375 mm, 111.9000 mm): Pad 2 [POR_T] of U65 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(68.9375 mm, 111.9000 mm): Pad 2 [POR_T] of U65 on F.Cu
-    @(83.2125 mm, 71.8500 mm): Pad 4 [POR_T] of U81 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(91.1800 mm, 60.2550 mm): Pad 1 [PRE_OK] of R130 on F.Cu
-    @(85.9375 mm, 49.9500 mm): Pad 1 [PRE_OK] of U57 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(84.2200 mm, 110.4600 mm): PTH pad 20 [PRE_OK] of J31
-    @(91.1800 mm, 60.2550 mm): Pad 1 [PRE_OK] of R130 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(76.9375 mm, 53.3500 mm): Pad 3 [PRE_TIMEOUT] of U43 on F.Cu
-    @(81.2500 mm, 61.4500 mm): Pad 1 [PRE_TIMEOUT] of U11 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(81.2500 mm, 61.4500 mm): Pad 1 [PRE_TIMEOUT] of U11 on F.Cu
-    @(127.0250 mm, 62.5250 mm): PTH pad 1 [PRE_TIMEOUT] of TP24
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(86.2000 mm, 62.7200 mm): Pad 7 [PRE_TO_N] of U11 on F.Cu
-    @(98.9375 mm, 56.4000 mm): Pad 2 [PRE_TO_N] of U46 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(81.2500 mm, 63.9900 mm): Pad 3 [PT_RC] of U11 on F.Cu
-    @(86.2000 mm, 63.9900 mm): Pad 6 [PT_RC] of U11 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(127.3500 mm, 50.1750 mm): Pad 1 [PT_RC] of C50 on F.Cu
-    @(134.7250 mm, 44.8800 mm): Pad 1 [PT_RC] of D22 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(86.2000 mm, 63.9900 mm): Pad 6 [PT_RC] of U11 on F.Cu
-    @(102.3300 mm, 50.7550 mm): Pad 2 [PT_RC] of R64 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(127.3500 mm, 50.1750 mm): Pad 1 [PT_RC] of C50 on F.Cu
-    @(102.3300 mm, 50.7550 mm): Pad 2 [PT_RC] of R64 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(81.2500 mm, 62.7200 mm): Pad 2 [PT_REF] of U11 on F.Cu
-    @(76.3300 mm, 62.2550 mm): Pad 2 [PT_REF] of R65 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(86.2000 mm, 65.2600 mm): Pad 5 [PT_REF] of U11 on F.Cu
-    @(81.2500 mm, 62.7200 mm): Pad 2 [PT_REF] of U11 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(76.3300 mm, 62.2550 mm): Pad 2 [PT_REF] of R65 on F.Cu
-    @(68.6800 mm, 64.7550 mm): Pad 1 [PT_REF] of R66 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(119.3300 mm, 70.7550 mm): Pad 2 [QA_B] of R121 on F.Cu
-    @(104.6800 mm, 71.2550 mm): Pad 1 [QA_B] of R122 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(104.6800 mm, 71.2550 mm): Pad 1 [QA_B] of R122 on F.Cu
-    @(84.5075 mm, 76.4500 mm): Pad 1 [QA_B] of Q14 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(79.8300 mm, 76.2550 mm): Pad 2 [QA_C] of R120 on F.Cu
-    @(86.3825 mm, 77.4000 mm): Pad 3 [QA_C] of Q14 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(78.1800 mm, 76.2550 mm): Pad 1 [QA_G] of R120 on F.Cu
-    @(68.6800 mm, 69.2550 mm): Pad 1 [QA_G] of R119 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(68.6800 mm, 69.2550 mm): Pad 1 [QA_G] of R119 on F.Cu
-    @(49.0075 mm, 73.9500 mm): Pad 1 [QA_G] of Q13 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(61.6800 mm, 84.2550 mm): Pad 1 [QB_B] of R126 on F.Cu
-    @(64.3300 mm, 61.7550 mm): Pad 2 [QB_B] of R125 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(36.0075 mm, 73.9500 mm): Pad 1 [QB_B] of Q16 on F.Cu
-    @(61.6800 mm, 84.2550 mm): Pad 1 [QB_B] of R126 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(37.3300 mm, 80.2550 mm): Pad 2 [QB_C] of R124 on F.Cu
-    @(37.8825 mm, 74.9000 mm): Pad 3 [QB_C] of Q16 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(35.6800 mm, 80.2550 mm): Pad 1 [QB_G] of R124 on F.Cu
-    @(41.6800 mm, 80.2550 mm): Pad 1 [QB_G] of R123 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(41.6800 mm, 80.2550 mm): Pad 1 [QB_G] of R123 on F.Cu
-    @(42.5075 mm, 73.9500 mm): Pad 1 [QB_G] of Q15 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(55.5075 mm, 73.9500 mm): Pad 1 [RST_A] of Q12 on F.Cu
-    @(71.2125 mm, 112.8500 mm): Pad 4 [RST_A] of U65 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(32.2125 mm, 118.3500 mm): Pad 4 [RST_B] of U68 on F.Cu
-    @(35.2000 mm, 99.8000 mm): Pad 11 [RST_B] of U70 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(95.5250 mm, 27.5250 mm): PTH pad 1 [RUN] of TP13
-    @(117.9600 mm, 27.5250 mm): Pad 5 [RUN] of U28 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(114.8600 mm, 27.0250 mm): Pad 3 [RUN_N] of U28 on F.Cu
-    @(114.9375 mm, 32.9000 mm): Pad 2 [RUN_N] of U47 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(29.9375 mm, 54.9500 mm): Pad 1 [RUN_OK] of U63 on F.Cu
-    @(36.9375 mm, 55.9500 mm): Pad 1 [RUN_OK] of U61 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(36.9375 mm, 55.9500 mm): Pad 1 [RUN_OK] of U61 on F.Cu
-    @(122.7125 mm, 50.8500 mm): Pad 4 [RUN_OK] of U41 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(55.0800 mm, 20.2200 mm): PTH pad 2 [S1A_S2A] of J14
-    @(70.6800 mm, 20.2200 mm): PTH pad 1 [S1A_S2A] of J15
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(61.0800 mm, 20.2200 mm): PTH pad 4 [S1B_S2B] of J14
-    @(76.6800 mm, 20.2200 mm): PTH pad 3 [S1B_S2B] of J15
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(55.0800 mm, 23.2200 mm): PTH pad 6 [S1C_S2C] of J14
-    @(70.6800 mm, 23.2200 mm): PTH pad 5 [S1C_S2C] of J15
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(61.0800 mm, 23.2200 mm): PTH pad 8 [S1D_S2D] of J14
-    @(76.6800 mm, 23.2200 mm): PTH pad 7 [S1D_S2D] of J15
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(117.6800 mm, 70.7550 mm): Pad 1 [SW_A] of R121 on F.Cu
-    @(135.2125 mm, 68.8500 mm): Pad 4 [SW_A] of U77 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(58.2125 mm, 61.3500 mm): Pad 4 [SW_B] of U78 on F.Cu
-    @(62.6800 mm, 61.7550 mm): Pad 1 [SW_B] of R125 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(68.3750 mm, 81.3750 mm): PTH pad 1 [TA_C] of C66
-    @(63.3300 mm, 79.7550 mm): Pad 2 [TA_C] of R111 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(63.3300 mm, 79.7550 mm): Pad 2 [TA_C] of R111 on F.Cu
-    @(52.3300 mm, 96.2550 mm): Pad 2 [TA_C] of R112 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(30.2500 mm, 86.2200 mm): Pad 2 [TA_C] of U66 on F.Cu
-    @(52.3300 mm, 96.2550 mm): Pad 2 [TA_C] of R112 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(31.0250 mm, 49.0250 mm): PTH pad 1 [TA_C] of TP33
-    @(30.2500 mm, 86.2200 mm): Pad 2 [TA_C] of U66 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(57.3825 mm, 74.9000 mm): Pad 3 [TA_D] of Q12 on F.Cu
-    @(61.6800 mm, 79.7550 mm): Pad 1 [TA_D] of R111 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(152.1800 mm, 59.2550 mm): Pad 1 [TH1_OK] of R53 on F.Cu
-    @(147.2300 mm, 54.7550 mm): Pad 1 [TH1_OK] of C47 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(147.2300 mm, 54.7550 mm): Pad 1 [TH1_OK] of C47 on F.Cu
-    @(129.7125 mm, 54.9500 mm): Pad 6 [TH1_OK] of U40 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(103.8100 mm, 15.2000 mm): PTH pad 2 [TH1_OK] of J17
-    @(129.7125 mm, 54.9500 mm): Pad 6 [TH1_OK] of U40 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(35.9375 mm, 69.3500 mm): Pad 3 [U18_REF] of U18 on F.Cu
-    @(38.2125 mm, 68.4000 mm): Pad 5 [U18_REF] of U18 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(44.3825 mm, 74.9000 mm): Pad 3 [U21_EN] of Q15 on F.Cu
-    @(84.2200 mm, 107.9200 mm): PTH pad 18 [U21_EN] of J31
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(46.4600 mm, 67.0250 mm): Pad 6 [U22_C] of U22 on F.Cu
-    @(49.7300 mm, 61.7550 mm): Pad 1 [U22_C] of C62 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(46.4600 mm, 66.5250 mm): Pad 7 [U22_RC] of U22 on F.Cu
-    @(51.2800 mm, 61.7550 mm): Pad 2 [U22_RC] of C62 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(31.3300 mm, 74.7550 mm): Pad 2 [U22_RC] of R96 on F.Cu
-    @(46.4600 mm, 66.5250 mm): Pad 7 [U22_RC] of U22 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(53.7300 mm, 28.2550 mm): Pad 1 [U5_C] of C3 on F.Cu
-    @(82.9600 mm, 29.0250 mm): Pad 6 [U5_C] of U5 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(55.2800 mm, 28.2550 mm): Pad 2 [U5_RC] of C3 on F.Cu
-    @(55.3300 mm, 32.7550 mm): Pad 2 [U5_RC] of R4 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(82.9600 mm, 28.5250 mm): Pad 7 [U5_RC] of U5 on F.Cu
-    @(55.2800 mm, 28.2550 mm): Pad 2 [U5_RC] of C3 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(127.3500 mm, 45.1750 mm): Pad 1 [U6_C] of C51 on F.Cu
-    @(130.9600 mm, 40.0250 mm): Pad 6 [U6_C] of U6 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(96.2125 mm, 46.8500 mm): Pad 4 [U6_CLRn] of U15 on F.Cu
-    @(127.8600 mm, 40.0250 mm): Pad 3 [U6_CLRn] of U6 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(130.9600 mm, 39.5250 mm): Pad 7 [U6_RC] of U6 on F.Cu
-    @(130.3000 mm, 45.1750 mm): Pad 2 [U6_RC] of C51 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(130.3000 mm, 45.1750 mm): Pad 2 [U6_RC] of C51 on F.Cu
-    @(142.8300 mm, 44.7550 mm): Pad 2 [U6_RC] of R67 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(116.7125 mm, 40.3500 mm): Pad 4 [U6_TRIG] of U52 on F.Cu
-    @(127.8600 mm, 39.0250 mm): Pad 1 [U6_TRIG] of U6 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(101.4375 mm, 44.4500 mm): Pad 1 [U8_OUT] of U17 on F.Cu
-    @(89.7125 mm, 35.3500 mm): Pad 4 [U8_OUT] of U8 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(81.6800 mm, 102.8400 mm): PTH pad 13 [U8_OUT] of J31
-    @(101.4375 mm, 44.4500 mm): Pad 1 [U8_OUT] of U17 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(35.9375 mm, 67.4500 mm): Pad 1 [UV12] of U18 on F.Cu
-    @(31.3300 mm, 79.2550 mm): Pad 2 [UV12] of R73 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(55.9375 mm, 54.8500 mm): Pad 3 [UV12] of U44 on F.Cu
-    @(35.9375 mm, 67.4500 mm): Pad 1 [UV12] of U18 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(47.8300 mm, 87.2550 mm): Pad 2 [V12_SNS] of R71 on F.Cu
-    @(52.1800 mm, 87.2550 mm): Pad 1 [V12_SNS] of R72 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(38.2125 mm, 69.3500 mm): Pad 4 [V12_SNS] of U18 on F.Cu
-    @(47.8300 mm, 87.2550 mm): Pad 2 [V12_SNS] of R71 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(70.3250 mm, 55.2750 mm): Pad 2 [WD_B] of JP1 on F.Cu
-    @(46.4600 mm, 67.5250 mm): Pad 5 [WD_B] of U22 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(148.0250 mm, 65.0250 mm): PTH pad 1 [WD_B] of TP21
-    @(120.4375 mm, 49.9000 mm): Pad 2 [WD_B] of U41 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(120.4375 mm, 49.9000 mm): Pad 2 [WD_B] of U41 on F.Cu
-    @(70.3250 mm, 55.2750 mm): Pad 2 [WD_B] of JP1 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(88.5250 mm, 27.5250 mm): PTH pad 1 [WD_OK] of TP5
-    @(82.9600 mm, 29.5250 mm): Pad 5 [WD_OK] of U5 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(82.9600 mm, 29.5250 mm): Pad 5 [WD_OK] of U5 on F.Cu
-    @(87.4375 mm, 35.3500 mm): Pad 3 [WD_OK] of U8 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(87.4375 mm, 35.3500 mm): Pad 3 [WD_OK] of U8 on F.Cu
-    @(127.4375 mm, 56.8500 mm): Pad 3 [WD_OK] of U40 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(45.7000 mm, 98.3000 mm): Pad 11 [XT_IN] of U69 on F.Cu
-    @(46.1800 mm, 105.2550 mm): Pad 1 [XT_IN] of R115 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(46.1800 mm, 105.2550 mm): Pad 1 [XT_IN] of R115 on F.Cu
-    @(56.7300 mm, 104.2550 mm): Pad 1 [XT_IN] of C67 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(56.7300 mm, 104.2550 mm): Pad 1 [XT_IN] of C67 on F.Cu
-    @(70.9250 mm, 97.8250 mm): PTH pad 1 [XT_IN] of Y1
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(50.6800 mm, 100.7550 mm): Pad 1 [XT_OUT] of R116 on F.Cu
-    @(45.7000 mm, 99.5700 mm): Pad 10 [XT_OUT] of U69 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(47.8300 mm, 105.2550 mm): Pad 2 [XT_OUT] of R115 on F.Cu
-    @(50.6800 mm, 100.7550 mm): Pad 1 [XT_OUT] of R116 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(56.7300 mm, 99.7550 mm): Pad 1 [XT_X] of C68 on F.Cu
-    @(52.3300 mm, 100.7550 mm): Pad 2 [XT_X] of R116 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(72.8250 mm, 97.8250 mm): PTH pad 2 [XT_X] of Y1
-    @(56.7300 mm, 99.7550 mm): Pad 1 [XT_X] of C68 on F.Cu
+    @(95.5250 mm, 21.8833 mm): Track [WD_OK] on B.Cu, length 5.6417 mm
+    @(117.9600 mm, 27.5250 mm): Pad 5 [WD_OK] of U5 on F.Cu
 
 ** Found 0 Footprint errors **
 
