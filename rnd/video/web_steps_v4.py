@@ -543,6 +543,35 @@ i0 = old.index(st["Wheel pods, belly and battery"])
 d["steps"] = old[:i0] + [s1, s2, s3, s4] + old[i0 + 4:]
 assert [s["title"] for s in d["steps"]][4] == "Mast, lift drive and carriage"
 
+# W31b (D35): the snap-on cosmetic deck cover goes on last in step 4, lowered from above.
+_s4 = [s for s in d["steps"] if s["title"].startswith("Ballast")][0]
+if "top_cover_deck_*" not in _s4["parts"]:
+    _s4["parts"] = list(_s4["parts"]) + ["top_cover_deck_*"]
+    _s4["subs"][-1]["moves"].append({"parts": ["top_cover_deck_*"], "from": [0.0, 0.0, 1.0], "dist": 60.0, "t": [0.4, 1.0]})
+    _s4["subs"][-1]["caption"] = _s4["subs"][-1].get("caption", "") + " Snap the cosmetic deck cover on last (no screws; it lifts off by hand)."
+
+# W33b (docs/rnd/w33b/seqpatch_lift_cover.py): the lift cover can't go on over a fitted belt duct (the duct's foot sits in the
+# cover's chimney and its top is clamped by the mast cap), so it moves from step 16 to right after the lift cartridge (5.4), and
+# the duct then drops 8 mm into the chimney at the end of its slide.
+_s5 = [s for s in d["steps"] if s["title"] == "Mast, lift drive and carriage"][0]
+_s16 = [s for s in d["steps"] if s["title"] == "Covers"][0]
+if "lift_cover" in _s16["parts"]:
+    _sub = _s16["subs"][0]
+    _mv = [m for m in _sub["moves"] if m["parts"] == ["lift_cover"]][0]
+    _sub["moves"] = [m for m in _sub["moves"] if m["parts"] != ["lift_cover"]]
+    _sub["caption"] = "Fit the spine pod and the back plate behind the torso."
+    _k = [j for j, s in enumerate(_s5["subs"]) if s.get("hx") == 3][0]
+    _s5["subs"].insert(_k + 1, dict(caption="Fit the lift cover over the lift drive (its pocket closes over the lift lead's plug), 4 × M3 into the deck.",
+                                     moves=[dict(_mv, t=[0, 0.9])], dur=2.4))
+    _s16["parts"] = [p for p in _s16["parts"] if p != "lift_cover"]
+    _s5["parts"] = list(_s5["parts"]) + ["lift_cover"]
+    for _s in _s5["subs"]:
+        for _m in list(_s["moves"]):
+            if _m["parts"] == ["belt_duct"]:
+                _t0, _t1 = _m["t"]
+                _m["t"] = [_t0, _t0 + 0.75 * (_t1 - _t0)]
+                _s["moves"].append(dict(parts=["belt_duct"], **{"from": [0, 0, 1]}, dist=8, t=[_t0 + 0.75 * (_t1 - _t0), _t1]))
+
 one = lambda x: json.dumps(x, ensure_ascii=False)
 
 

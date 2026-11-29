@@ -499,11 +499,8 @@ def base_routes():
             end = (RING_R * math.cos(math.radians(a)) * 0.92, RING_R * math.sin(math.radians(a)) * 0.92, RING_Z - 6)
             pts = pts[:3] + [(-74.0, -44.0, 104.0), (-48.3, -40.0, 112.7), end]
         R.append(_mk(f"B-W{ang:03d}", {"16s": 2, "26tp": 1}, pts, group="pigtail", skip=(3.0, 0.0)))
-    R.append(_mk("B-LIFT", {"16s": 2, "26tp": 1}, [(-217.0, -18.0, 199.5), (-231.0, -18.0, 199.5), (-232.0, -45.0, 166.0),
-                 (-215.0, -80.0, 166.0), (-165.0, -92.0, 166.0), (-165.0, -62.0, 166.0)], group="pigtail", skip=(2.0, 0.0),
-                 # v5: its XT30 at the ring drop's hole (hook-up 13); W31b (guide v5 finger probe): it meets the drop's XT30 (up through
-                 # the hole) 11 mm over the deck top, heading +y, so the finger room runs back over the deck toward −y clear of the deck,
-                 # rim, skirt and the lift can (base.deck_cover_quarter leaves that strip open)
+    from . import upper
+    R.append(_mk("B-LIFT", {"16s": 2, "26tp": 1}, list(upper.LIFT_LEAD["pts"]) + [upper.LIFT_PLUG["front"]], group="pigtail", skip=(2.0, 0.0),   # W33b: behind the can, then outboard of its −Y lug to the plug pocket (upper.LIFT_PLUG)
                  via={"lift_cover": "lift cover: rear pocket for the lift pigtail's bend", "deck": "deck quarter: Ø12 grommet hole for the lift pigtail"}))
     R.append(_mk("B-SOL", {"18s": 2}, [(0.0, 52.0, 118.0), (30.0, 20.0, 116.0), (45.0, -35.0, 114.0), (75.0, -50.0, 108.0), (104.0, -58.0, 100.0),
                  (104.0, -58.0, 75.5)],
@@ -553,23 +550,35 @@ UMB = dict(y_feed=8.1, y_fixed=20.1, y_move=58.8, fold=660.0, Lr=400.0)        #
 HEADL = dict(y_fixed=-12.1, y_move=-58.8, top=1160.0, Lr=920.0)
 
 
-# v5 (guide harness check): the hub tray's leads end on a hub board standing on the tray floor at y = 0 between the AI bay's
-# posts and the pitch cans, each on its own header (front face y ±3, plugging toward the board): +y face = the left-side
-# leads, −y face = the right side; column A x 6, column B x 40 (clear of the bay posts at x 22–25, y ±12, and of the
-# Pi 5 at x ≥ 47 on −y below z 736); rows 13 mm apart. Robot coordinates at lift 0.75 (frame "lift"). The approach point is
-# straight out from the header, past the connector body.
-HUB_CELL = {"UMB": (6.0, 1, 718.0, 27.0), "PWL": (6.0, 1, 731.0, 24.0), "PIT": (6.0, 1, 744.0, 22.0), "TRKT": (6.0, 1, 757.0, 27.0),
-            "EST": (6.0, 1, 770.0, 24.0), "SPK": (40.0, 1, 744.0, 24.0), "PEN": (40.0, 1, 757.0, 9.5), "MIC": (40.0, 1, 770.0, 30.0),
-            "HLIFT": (6.0, -1, 718.0, 24.0), "CHL": (40.0, -1, 770.0, 24.0)}
-HUB_SITE = {k: (x, sy * 3.0, z) for k, (x, sy, z, L) in HUB_CELL.items()}
-HUB_APP = {k: (x, sy * max(36.0 if k != "TRKT" else 44.0, 3.0 + L + 8.0), z) for k, (x, sy, z, L) in HUB_CELL.items()}
+# W33b (guide v5 checker, "hub board finger room", 31 rows): the v5 hub board stood on edge at y = 0 with headers on both
+# faces plugging along ±y, which left 27 mm between a header and the pitch cans for a Ø20 finger plus the park travel. The
+# hub board now lies FLAT on the tray floor (upper.HUB_TRAY, floor top at lift − 37.5) and every lead plugs DOWN into it on
+# a 20 mm grid: columns x −4 / 16 / 36, rows y 0, ±20, ±40 (13 sites; (16, ±20) are the AI bay's posts at (24, ±12)).
+# Above the board the torso is open to its top (z 853) but for the AI bay's ring walls (z ≥ 794, x ≥ 23), so each plug's
+# finger column (Ø20, park + 30 mm over its rear face) is clear: the carriage (x ≤ −16), the deck's back flange (x ≤ −14,
+# z ≤ 734), the cans (|y| ≥ 56.6), the Pi (x ≥ 47) and the posts (≥ 13.2 from a site) stay outside it, and a neighbour's
+# connector (≤ 9 mm half-width) is ≥ 1 mm off it. Leads come in lanes: from the back (umbilical y 47, pawl y 53, head lead
+# y −47) beside the carriage through the shoulder bracket's window (z 706 … 752), then along column x −4; the pitch drops
+# straight off the cans' inboard faces; the pitch ribbons and encoder leads off the bracket tops; speaker, chest light and
+# mic from the front (the mic down inside the AI bay's ring, under its walls); the torso e-stop from the top. In a column
+# the lead to the site nearest its entry edge turns lowest and the farther ones pass over it, above its parked connector.
+# Robot coordinates at lift 0.75 (frame "lift"); the board is not drawn (each site's socket box stands for its header).
+# A route ends on the header's mating face (HUB_Z), so its connector body stands on it along +z.
+HUB_Z = 713.0                                  # header mating face, 0.5 mm over the tray floor (lift − 37.5 = 712.5)
+HUB_SITE = {"PIT": (-4.0, 40.0), "UMB": (-4.0, 20.0), "PWL": (-4.0, 0.0), "HLIFT": (-4.0, -20.0),
+            "PEN": (16.0, 40.0), "EST": (16.0, 0.0),
+            "TRKT": (36.0, 40.0), "SPK": (36.0, 20.0), "MIC": (36.0, 0.0), "CHL": (36.0, -20.0)}   # (x, y); PIT / PEN / TRKT: left (+y), mirrored on the right
 
 
-def _hub_sh(key, app=False):
-    """A hub-board site (or its approach point) in the left shoulder-module frame (the right arm's frame mirrors it)."""
-    from ..params import BASELINE as D
-    x, y, z = (HUB_APP if app else HUB_SITE)[key]
-    return (x - D.arm.shoulder_x * 1000, y - D.arm.shoulder_y * 1000, z - LIFT * 1000)
+def _hub(key, z=HUB_Z):
+    x, y = HUB_SITE[key]
+    return (x, y, z)
+
+
+def _hub_sh(key, z=HUB_Z):
+    """A hub-board site (or the point straight over it at height z) in the left shoulder-module frame (the right arm's frame
+    mirrors it)."""
+    return _hub_sh_pt(_hub(key, z))
 
 
 def _hub_sh_pt(p):
@@ -594,8 +603,8 @@ def torso_routes():
            ("world", (DUCT_X, UMB["y_feed"], UMB["fold"] + 6)), ("world", (DUCT_X, UMB["y_fixed"], UMB["fold"] + 6)),
            ("lift~0.5", (DUCT_X, UMB["y_fixed"], zU - rU)), ("lift~0.5", (DUCT_X, UMB["y_move"], zU - rU)),
            ("lift", (DUCT_X, UMB["y_move"], zp)), ("lift", (DUCT_X, UMB["y_move"], zp + 24)), ("lift", (-112.0, 52.0, zp + 28)),
-           ("lift", (-98.0, 50.0, zp + 28)), ("lift", (-30.0, 50.0, zp + 28)), ("lift", (-8.0, 50.0, zp + 29)), ("lift", HUB_APP["UMB"]),
-           ("lift", HUB_SITE["UMB"])]
+           ("lift", (-98.0, 50.0, zp + 28)), ("lift", (-56.0, 47.0, zp + 28)), ("lift", (-8.0, 47.0, 757.0)), ("lift", (-4.0, 36.0, 757.0)),
+           ("lift", _hub("UMB", 757.0)), ("lift", _hub("UMB"))]                # W33b: up past the bracket's window, over the pitch drop
     R.append(_mk("U-UMB", {"16e": 4, "18e": 4, "26tp": 1, "26c": 12}, umb, ribbon=True, group="lift umbilical",
                  cross={8: "loop:lift", 10: "loop:lift"}, flex=range(8, 11), full=(8, 10), skip=(8.0, 2.0),
                  via={"coupling": "coupling block: pocket for the upper plug half + ribbon exit", "spine_pod": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on −y, +14 on +y (fold well)",
@@ -606,30 +615,48 @@ def torso_routes():
     zH = _u_bottom(HEADL["top"], HEADL["Lr"])
     ycH = (HEADL["y_fixed"] + HEADL["y_move"]) / 2
     rH = (HEADL["y_fixed"] - HEADL["y_move"]) / 2
-    head = [("lift", HUB_SITE["HLIFT"]), ("lift", HUB_APP["HLIFT"]), ("lift", (-8.0, -50.0, zp + 29)), ("lift", (-30.0, -50.0, zp + 28)), ("lift", (-98.0, -50.0, zp + 28)), ("lift", (-112.0, -54.0, zp + 26)),
+    head = [("lift", _hub("HLIFT")), ("lift", _hub("HLIFT", 757.0)), ("lift", (-4.0, -36.0, 757.0)), ("lift", (-8.0, -47.0, 757.0)),
+            ("lift", (-56.0, -47.0, zp + 28)), ("lift", (-98.0, -50.0, zp + 28)), ("lift", (-112.0, -54.0, zp + 26)),
             ("lift", (DUCT_X, HEADL["y_move"], zp + 24)), ("lift", (DUCT_X, HEADL["y_move"], zp)),
             ("lift~0.5", (DUCT_X, HEADL["y_move"], zH - rH)), ("lift~0.5", (DUCT_X, HEADL["y_fixed"], zH - rH)),
             ("world", (DUCT_X, HEADL["y_fixed"], HEADL["top"])), ("world", (DUCT_X, -36.0, 1185.0)), ("world", (-128.0, -36.0, 1228.0)),
             ("world", (-110.0, -34.0, 1236.0)), ("world", (-110.0, -34.0, 1244.0))]
     R.append(_mk("H-LIFT", {"18e": 2, "22e": 2, "26tp": 1, "26c": 1, "usb3f": 1}, head, ribbon=True, group="head lead",
-                 cross={6: "loop:lift", 8: "loop:lift"}, flex=range(6, 9), full=(6, 8), skip=(2.0, 2.0),
+                 cross={8: "loop:lift", 10: "loop:lift"}, flex=range(8, 11), full=(8, 10), skip=(2.0, 2.0),   # W33b: the frame changes (were labelled 6 / 8, one off)
                  via={"spine_pod": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on −y, +14 on +y (fold well)",
                       "collar": "torso collars: duct hole +4 mm on −y, +14 on +y (the umbilical fold and fixed leg)", "torso_shell": "torso back wall: ribbon slot",
                       "back_plate": "back plate: ribbon slot", "mast_cap": "mast cap: floor opening beside the duct (−y) + 6 × 24 ribbon slot in its top beside the head bracket"},
                  note=f"head lead across the lift: rolling loop R {rH:.1f} on the duct's −y face, fixed end at z {HEADL['top']:.0f}"))
     # torso pigtails (lift frame = robot coordinates at lift 0.75)
-    R.append(_mk("T-EST", {"22e": 4, "26c": 2}, [("lift", (-30.0, 80.0, 856.0)), ("lift", (-30.0, 80.0, 846.0)), ("lift", (18.0, 70.0, 842.0)),
-                 ("lift", (14.0, 50.0, 800.0)), ("lift", HUB_APP["EST"]), ("lift", HUB_SITE["EST"])], group="pigtail", skip=(3.0, 1.0)))
+    # W33b: down through the e-stop's Ø22 panel hole (upper.ESTOP), over the shoulder cans' tops, then straight down onto the board
+    R.append(_mk("T-EST", {"22e": 4, "26c": 2}, [("lift", (-30.0, 80.0, 856.0)), ("lift", (-30.0, 80.0, 846.0)), ("lift", (6.0, 36.0, 836.0)),
+                 ("lift", _hub("EST", 800.0)), ("lift", _hub("EST"))], group="pigtail", skip=(3.0, 1.0),
+                 via={"torso_shell": "torso top: the e-stop's Ø22 panel hole (upper.ESTOP)"}))
     R.append(_mk("T-CHL", {"26c": 3}, [("lift", (128.0, -60.0, 720.0)), ("lift", (112.0, -68.0, 730.0)), ("lift", (100.0, -68.0, 752.0)),
-                 ("lift", (50.0, -58.0, 766.0)), ("lift", HUB_APP["CHL"]), ("lift", HUB_SITE["CHL"])], group="pigtail", skip=(1.0, 1.0)))
-    R.append(_mk("T-SPK", {"22e": 2}, [("lift", (110.0, 50.0, 690.0)), ("lift", (110.0, 82.0, 700.0)), ("lift", (60.0, 82.0, 746.0)), ("lift", HUB_APP["SPK"]), ("lift", HUB_SITE["SPK"])],
+                 ("lift", (60.0, -62.0, 752.0)), ("lift", (46.0, -40.0, 752.0)), ("lift", _hub("CHL", 752.0)), ("lift", _hub("CHL"))],
+                 group="pigtail", skip=(1.0, 1.0)))
+    R.append(_mk("T-SPK", {"22e": 2}, [("lift", (110.0, 50.0, 690.0)), ("lift", (110.0, 82.0, 700.0)), ("lift", (60.0, 82.0, 746.0)), ("lift", (46.0, 40.0, 752.0)),
+                 ("lift", _hub("SPK", 752.0)), ("lift", _hub("SPK"))],
                  group="pigtail", note="speaker (3 W, Ø40): not in the CAD; drawn behind the chest at the lower front"))
-    R.append(_mk("T-MIC", {"usb2": 1}, [("lift", (100.0, 0.0, 851.0)), ("lift", (100.0, 52.0, 845.0)), ("lift", (60.0, 52.0, 800.0)),
-                 ("lift", HUB_APP["MIC"]), ("lift", HUB_SITE["MIC"])], group="pigtail", note="USB mic array: not in the CAD; drawn under the torso top at the front"))
-    R.append(_mk("T-PWL", {"18s": 2}, [("lift", (-110.0, 23.0, 741.0)), ("lift", (-108.0, 47.0, 744.0)), ("lift", (-98.0, 49.0, 744.0)),
-                 ("lift", (-20.0, 49.0, 740.0)), ("lift", HUB_APP["PWL"]), ("lift", HUB_SITE["PWL"])], group="pigtail", skip=(4.0, 1.0),
+    R.append(_mk("T-MIC", {"usb2": 1}, [("lift", (100.0, 0.0, 851.0)), ("lift", (100.0, 0.0, 785.0)), ("lift", _hub("MIC", 785.0)), ("lift", _hub("MIC"))],
+                 group="pigtail", note="USB mic array: not in the CAD; drawn under the torso top at the front; W33b: down inside the AI bay's ring and under its rear wall"))
+    R.append(_mk("T-PWL", {"18s": 2}, [("lift", (-110.0, 23.0, 741.0)), ("lift", (-108.0, 47.0, 744.0)), ("lift", (-98.0, 53.0, 744.0)),
+                 ("lift", (-56.0, 53.0, 744.0)), ("lift", (-28.0, 53.0, 764.0)), ("lift", _hub("PIT", 764.0)), ("lift", _hub("PWL", 764.0)), ("lift", _hub("PWL"))],
+                 group="pigtail", skip=(4.0, 1.0),
                  via={"torso_shell": "torso back wall: ribbon slot", "back_plate": "back plate: ribbon slot"}))
     return R
+
+
+# W33b (guide v5 checker, "head", 9 rows): where the head's plugs mate (pan / tilt frames = robot coordinates at pan = tilt = 0).
+# screen: the head lead's SM4 on a header on the screen board's back face (x 73.5) near its top, plugging +x: behind it the
+#   finger column (x 2 … 49, z 1410 … 1430) is inside the round back, over the cross-tube, the bosses and the yoke (it used to
+#   plug +y beside the −Y pivot stub, its column into the stub and the shell's side wall, and its parked body in the wall).
+# cam: the camera's USB-C on its back face (x 53), the FPC branch leaving the head lead between the stub exit and neck_via.
+# tilt_socket: the tilt servo's bus socket, in the tilt sleeve's top window (cartridge_s: x 11.3 … 25.3, y 74.5 … 82.5 here);
+#   ttl: the TTL branch's socket on top of the cross-tube at y 40 (the stock lead's plug goes DOWN onto it, finger room above).
+# pan: the pan servo lead's plug, down onto the head lead's TTL break on the mast cap's top (z 1239), beside the head bracket.
+HEAD_SITE = dict(neck_via=(36.0, -84.0, 1418.0), screen=(73.0, -60.0, 1420.0), cam_branch=(41.75, -98.0, 1401.5), cam=(52.3, -30.0, 1316.0),
+                 tilt_socket=(18.3, 78.5, 1380.5), ttl=(36.0, 40.0, 1386.0), pan=(-98.0, -32.0, 1239.5))
 
 
 def head_routes():
@@ -638,17 +665,26 @@ def head_routes():
     pts = [("world", (-110.0, -34.0, 1244.0)), ("pan~0.25", (-100.0, -44.0, 1262.0)), ("pan~0.5", (-84.0, -44.0, 1277.0)),
            ("pan~0.75", (-68.0, -34.0, 1289.0)), ("pan", (-58.0, -21.0, 1298.0)), ("pan", (-40.0, 0.0, 1312.0)),
            ("pan", (25.0, 0.0, 1353.0)), ("pan", (47.5, -20.0, 1367.4)), ("pan", (47.5, -62.0, 1367.4)),
-           ("tilt", (47.5, -104.0, 1367.4)), ("tilt", (47.5, -112.0, 1385.0)), ("tilt", (60.0, -100.0, 1398.0)), ("tilt", (66.4, -75.8, 1399.6))]   # v5: the SM4 ends at the screen board's header
+           ("tilt", (47.5, -104.0, 1367.4)), ("tilt", (47.5, -112.0, 1385.0)), ("tilt", HEAD_SITE["neck_via"]), ("tilt", (30.0, -60.0, 1420.0)),
+           ("tilt", HEAD_SITE["screen"])]   # W33b: the SM4 plugs +x into a header on the screen board's back, near its top (finger room behind it)
     R.append(_mk("H-NECK", {"18e": 2, "22e": 2, "26tp": 1, "26c": 1, "usb3f": 1}, pts, ribbon=True, group="head lead",
                  cross={0: "loop:pan", 1: "loop:pan", 2: "loop:pan", 3: "loop:pan", 8: "loop:tilt"}, flex=range(0, 9), skip=(2.0, 2.0),
                  via={"yoke": "yoke: Ø10 cable bore along the neck bar + its entry at the riser hub", "head_pivot_stub": "−Y pivot stub: Ø17 bore (exists) + Ø8 side exit 12 mm inboard of its flange"},
                  note="pan ±90°: free loop ≈ 120 mm; tilt −10…+15°: torsion on the −Y pivot axis"))
-    R.append(_mk("H-CAM", {"usb3f": 1}, [("tilt", (60.0, -100.0, 1398.0)), ("tilt", (64.0, -80.0, 1350.0)), ("tilt", (62.0, -48.0, 1318.0))],
-                 group="pigtail", skip=(1.0, 4.0), note="Gemini 2 USB 3.0 on the flat FPC (USB-C at the camera)"))
-    R.append(_mk("H-TLT", {"sts3": 1}, [("pan", (47.5, 30.0, 1367.4)), ("pan", (47.5, 55.0, 1367.4)), ("pan", (41.2, 65.0, 1370.4))],   # v5: plug at the servo's socket
-                 group="pigtail", skip=(1.0, 5.0), via={"yoke": "yoke: Ø8 hole from the cross-tube bore into the +Y boss for the tilt servo lead"}))
-    R.append(_mk("H-PAN", {"sts3": 1}, [("world", (-60.0, -14.0, 1262.0)), ("world", (-80.0, -30.0, 1250.0)), ("world", (-104.0, -34.0, 1246.0))],
-                 group="pigtail", skip=(1.0, 2.0)))
+    # W33b: the camera's USB-C on its back face; the plug comes in from above-behind (15° down), so the finger column behind it
+    # stays inside the head's round back and clear of the neck saddle (a level one reached r 81.6 about the tilt axis: the saddle is at r 78.6)
+    R.append(_mk("H-CAM", {"usb3f": 1}, [("tilt", HEAD_SITE["cam_branch"]), ("tilt", (66.0, -88.0, 1385.0)), ("tilt", (64.0, -80.0, 1350.0)),
+                 ("tilt", (30.0, -48.0, 1330.0)), ("tilt", (23.5, -30.0, 1323.8)), ("tilt", HEAD_SITE["cam"])],
+                 group="pigtail", skip=(1.0, 1.0), note="Gemini 2 USB 3.0 on the flat FPC (USB-C at the camera's back)"))
+    # W33b: the tilt servo's stock lead, from its bus socket (cartridge_s: the sleeve's window on its top face) over the +Y boss to
+    # the head lead's TTL branch, which leaves the cross-tube through a Ø8 hole in its top (upper.TTL_HOLE) and is plugged there
+    R.append(_mk("H-TLT", {"sts3": 1}, [("pan", HEAD_SITE["tilt_socket"]), ("pan", (18.3, 78.5, 1396.0)), ("pan", (30.0, 56.0, 1410.0)),
+                 ("pan", (HEAD_SITE["ttl"][0], HEAD_SITE["ttl"][1], 1410.0)), ("pan", HEAD_SITE["ttl"])],
+                 group="pigtail", skip=(3.0, 0.0), via={"tilt_sleeve": "tilt cartridge sleeve: its bus-connector window (cartridge_s)"}))
+    # W33b: the pan servo's lead plugs DOWN onto the head lead's TTL break lying on the mast cap's top (it plugged −x into the head
+    # bracket's corner: the finger column ran 1.6 mm into the bracket)
+    R.append(_mk("H-PAN", {"sts3": 1}, [("world", (-60.0, -14.0, 1262.0)), ("world", (-82.0, -26.0, 1272.0)), ("world", (HEAD_SITE["pan"][0], HEAD_SITE["pan"][1], 1272.0)),
+                 ("world", HEAD_SITE["pan"])], group="pigtail", skip=(1.0, 0.0)))
     return R
 
 
@@ -691,8 +727,8 @@ def arm_routes(s):
     R = []
     # torso run: hub tray → riser at the bracket's inboard side → over the bracket top → down outboard of its outer wall
     # into the pitch clock-spring ring's top window (shoulder-module frame: pitch axis = Y through the origin)
-    R.append(_mk(f"{S}-TRK-T", ARM_RIBBON, [(f("sh"), p) for p in [_hub_sh("TRKT"), _hub_sh("TRKT", app=True), _hub_sh_pt((24.0, 48.0, 764.0)),
-                 _hub_sh_pt((34.0, 46.0, 790.0)), _hub_sh_pt((52.0, 74.0, 812.0)), (0.0, -112.0, 70.0),
+    R.append(_mk(f"{S}-TRK-T", ARM_RIBBON, [(f("sh"), p) for p in [_hub_sh("TRKT"), _hub_sh("TRKT", 780.0), _hub_sh_pt((44.0, 52.0, 788.0)),
+                 _hub_sh_pt((52.0, 74.0, 812.0)), (0.0, -112.0, 70.0),
                  (0.0, -100.0, 94.0), (0.0, -28.0, 96.0), (0.0, -22.0, 74.0), (0.0, -22.0, 50.0)]], ribbon=True, group="arm trunk",
                  skip=(2.0, 2.0), fan=(15.0, 0.0), via={"spring_ring": "pitch clock-spring ring: ribbon window at the top (z 46, y −22, 11 × 4)"},
                  note="torso run of the arm ribbon, tied to the bracket top (2 printed tie bars)"))
@@ -721,22 +757,29 @@ def arm_routes(s):
     R.append(_mk(f"{S}-TRK-F", {**ARM_RIBBON, "sts3": 1, "sh4": 1}, fore, ribbon=True, group="arm trunk", cross={0: "spring:elbow"},
                  skip=(0.0, 1.0), via=ARM_VIA))
     # wrist: from the bridge (CSI FFC, 12 V/TTL, I²C) across wrist pitch into the palm, wrist-roll servo, across wrist roll
-    wr = [(f("fore"), (0.0, 96.5, -300.0)), (f("hand"), (6.0, 26.0, -28.0)), (f("hand"), (6.0, 22.0, -40.0)), (f("hand"), (6.0, 22.0, -74.0)),
-          (f("hand"), (20.0, 8.0, -77.0)),
-          (f("grip"), (8.0, 0.0, -80.0)), (f("grip"), (0.0, 0.0, -88.0)), (f("grip"), (0.0, 0.0, -106.0))]
     from ..params import GRIPPER
     rackg = GRIPPER != "pivot"                    # W25b: with a rack gripper the camera is a USB board on the gripper (gripper_rack.CAMS): its lead replaces the CSI FFC in the roll trunk
+    wr = [(f("fore"), (0.0, 96.5, -300.0)), (f("hand"), (6.0, 26.0, -28.0)), (f("hand"), (6.0, 22.0, -40.0)), (f("hand"), (6.0, 22.0, -74.0)),
+          (f("hand"), (20.0, 8.0, -77.0))]
+    if GRIPPER == "rack1":                        # W33a: the spring's inner end turns straight down the dog / spindle bore (1.5 mm off the axis, so
+        from .gripper_rack import HARNESS_R1     # the R 12 turn into the plate groove clears the bore's exit chamfer), then the groove under the
+        t = HARNESS_R1["trk"]                    # spindle face and the cap, the through-slot, and its end in the breakout bay
+        wr += [(f("grip"), (1.5, 0.0, -77.0)), (f("grip"), (1.5, 0.0, -79.5)), (f("grip"), (1.5, 0.0, t["z"])), (f("grip"), (t["x_end"] + 2.0, 0.0, t["z"]))]
+        wvia = {"wp_cassette_face": "wrist-pitch cassette face: ribbon window (hand.wp_cassette_face)"}
+    else:
+        wr += [(f("grip"), (8.0, 0.0, -80.0)), (f("grip"), (0.0, 0.0, -88.0)), (f("grip"), (0.0, 0.0, -106.0))]
+        wvia = {"palm": "palm: wrist-roll cassette r 12–24 × 13 mm under the servo (not in the CAD)",
+                "wr_spindle": "wrist-roll spindle: Ø8 wire bore (exists) + side window at its top",
+                "wr_dog": "wrist-roll dog: Ø8 bore", "grip_base": "gripper base: Ø8 wire pass (exists)",
+                "wr_cap": "wrist-roll cap: centre hole",
+                "wp_cassette_face": "wrist-pitch cassette face: ribbon window (hand.wp_cassette_face)"}
     R.append(_mk(f"{S}-TRK-W", {"sts3": 1, "sh4": 1, "usb2": 1} if rackg else {"sts3": 1, "sh4": 1, "csi": 1}, wr, ribbon=True, group="arm trunk", cross={0: "spring:wrist", 4: "spring:wroll"},
-                 skip=(0.0, 1.0), via={"palm": "palm: wrist-roll cassette r 12–24 × 13 mm under the servo (not in the CAD)",
-                                       "wr_spindle": "wrist-roll spindle: Ø8 wire bore (exists) + side window at its top",
-                                       "wr_dog": "wrist-roll dog: Ø8 bore", "grip_base": "gripper base: Ø8 wire pass (exists)",
-                                       "wr_cap": "wrist-roll cap: centre hole",
-                                       "wp_cassette_face": "wrist-pitch cassette face: ribbon window (hand.wp_cassette_face)"}))
+                 skip=(0.0, 1.0), via=wvia))
     # motor and sensor pigtails
-    R.append(_mk(f"{S}-PIT", {"16s": 2, "26tp": 1}, [(f("sh"), p) for p in [(-70.0, -144.0, 0.0), (-70.0, -150.0, 0.0), (-62.0, -158.0, -4.0),
-                 _hub_sh("PIT", app=True), _hub_sh("PIT")]], group="pigtail", skip=(2.0, 0.0)))
+    R.append(_mk(f"{S}-PIT", {"16s": 2, "26tp": 1}, [(f("sh"), p) for p in [(-70.0, -144.0, 0.0), _hub_sh("PIT", 750.0), _hub_sh("PIT")]],
+                 group="pigtail", skip=(2.0, 2.0)))                              # W33b: off the can's inboard face straight down onto the board
     R.append(_mk(f"{S}-PEN", {"sh4": 1, "26c": 1}, [(f("sh"), p) for p in [(-8.0, -82.0, 14.0), (-8.0, -96.0, 22.0), (-10.0, -120.0, 30.0),
-                 (-16.0, -150.0, 14.0), _hub_sh("PEN", app=True), _hub_sh("PEN")]], group="pigtail", skip=(1.0, 0.0), via=ARM_VIA,
+                 (-16.0, -150.0, 14.0), _hub_sh_pt((28.0, 50.0, 762.0)), _hub_sh("PEN", 744.0), _hub_sh("PEN")]], group="pigtail", skip=(1.0, 0.0), via=ARM_VIA,
                  note="pitch encoder (AS5048A, SPI) → torso node: it is on the torso side of the detach plug"))
     R.append(_mk(f"{S}-ROL", {"16e": 2, "26tp": 1}, [(f("pitch"), p) for p in [(-22.0, 70.0, 47.0), (-15.0, 48.0, 50.0), (-4.0, 30.0, 44.0),
                  (2.0, 21.0, 20.0)]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA,
@@ -788,8 +831,13 @@ def arm_routes(s):
                  group="pigtail", skip=(2.0, 0.0), via=ARM_VIA,
                  note="DM-J4310: end of CAN B2 (120 Ω in its plug); W33c: lead from the can's rear over to its +X side, its XT30 pushed down "
                       "into the forearm ribbon's tail socket beside the can (plugged at once, the forearm open; the wrist covers close over it)"))
-    R.append(_mk(f"{S}-WRR", {"sts3": 1}, [(f("hand"), p) for p in [(26.0, 0.0, -40.0), (14.0, 16.0, -38.0), (6.0, 24.0, -40.0)]],
-                 group="pigtail", skip=(2.0, 0.0), via={"palm": "palm: lead path from the servo pocket", "wr_sleeve": "servo sleeve: lead exit"}))
+    if GRIPPER == "rack1":                        # W33a: out of the sleeve's bus window through the palm's +Y wall (hand.WRR_SLOT), down its face,
+        R.append(_mk(f"{S}-WRR", {"sts3": 1}, [(f("hand"), p) for p in [(30.0, 12.5, -44.5), (30.0, 23.0, -44.5), (24.0, 24.5, -67.5), (11.0, 25.5, -67.5),  # a service loop
+                     (11.0, 46.0, -67.5), (-1.0, 46.0, -67.5), (-1.0, 27.5, -67.5)]],                                                     # out and back in (under the wrist cover's path)
+                     group="pigtail", skip=(2.0, 2.0), note="plugs from +Y into the ribbon's TTL tail in front of the palm, below the wrist-pitch cassette"))
+    else:
+        R.append(_mk(f"{S}-WRR", {"sts3": 1}, [(f("hand"), p) for p in [(26.0, 0.0, -40.0), (14.0, 16.0, -38.0), (6.0, 24.0, -40.0)]],
+                     group="pigtail", skip=(2.0, 0.0), via={"palm": "palm: lead path from the servo pocket", "wr_sleeve": "servo sleeve: lead exit"}))
     if GRIPPER == "rack1":
         R += _hand_routes_rack(S, f)
         return R
@@ -808,37 +856,54 @@ def arm_routes(s):
 
 
 def _hand_routes_rack(S, f):
-    """W25b (rnd/parts/gripper_rack.py, rack1 drawn fully open as in arm.assembly): the gripper servo's lead runs in a
-    plate-top groove to a slot and a guarded rolling loop under the plate (the servo rides the carriage); the ToF and the
-    tactile pad are static on the fixed finger's end block; the USB camera sits on the plate's −Y edge (static side)."""
-    from .gripper_rack import r1_geom
+    """W33a (rnd/parts/gripper_rack.py HARNESS_R1, rack1 drawn fully open as in arm.assembly): one lane per lead, every plug
+    where a Ø20 finger reaches it. The servo, ToF and tactile leads start at their part (plugged or soldered there on the
+    bench) and plug DOWN into the hand ribbon's breakout bay behind the palm from above, each through a service loop; the
+    camera lead is the ribbon's USB tail and plugs into the camera's back. (W25b's routes shared one lane from the wire pass
+    (ToF, tactile, camera) and ran through the plate's uncut material.)"""
+    from .gripper_rack import r1_geom, HARNESS_R1, LOOP, TAC_CH, camera_back
     g = r1_geom()
-    F = g["F"]
-    xw = g["F"] - STROKE_R1 - FINGER_T - g["c_len"] + 8.0   # carriage lead window (open pose)
-    out = []
-    Z = g["zb"] - 2.6                                    # plate-top groove (gripper_rack.LEAD_GROOVES, 4 deep): lead centre 2.6 under the plate top
+    H = HARNESS_R1
+    F, zb = g["F"], g["zb"]
+    zbay = zb - g["plate_thin"] + 1.2                    # bay floor (the lightening pocket's 1.2 mm floor)
+    zs = zbay + 0.25                                     # socket faces on the bay floor
+    gw, gd = H["groove"]
+    zg = zb - gd + 1.2                                   # the ToF lead's centre in its lane groove (drawn r 0.8 by the guide)
+    zt_ = zb + 1.0                                       # the tactile lead lying on the plate top
     L = g["zp"] - g["loop"] / 2                          # loop layer centre (z −109.4)
-    xm = F - STROKE_R1 - 14.0                            # the loop's moving end on the carriage (drawn fully open)
-    out.append(_mk(f"{S}-GRP", {"sts3": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -94.0), (0.0, 0.0, Z), (-14.0, -16.0, Z), (-26.0, -26.0, -105.0),
-                   (-40.0, -26.0, L), (-105.0, -26.0, L), (-115.0, -23.0, L), (-120.0, -13.0, L), (-115.0, -3.0, L), (-108.0, 0.0, L), (xm, 0.0, L),
-                   (xm, 0.0, -120.0)]],
-                   group="pigtail", skip=(0.0, 3.0), via={"wr_spindle": "spindle bore exit (1 x 45 deg chamfer): the lead turns into the plate groove",
-                                                          "grip_base": "gripper base: plate-top groove, lead slot and the loop layer under the plate",
-                                                          "jaw_moving": "carriage: lead hole into the servo pocket", "grip_servo": "servo lead exit"},
-                   note="rolling loop lying flat in the 6 mm layer under the plate (fixed run y −26, moving run y 0, R 13, ±55 mm): the one flexing lead of (a′); drawn fully open"))
-    out.append(_mk(f"{S}-TOF", {"sh4": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -94.0), (0.0, 0.0, Z), (16.0, 0.0, Z), (32.0, 0.0, Z),
-                   (F + 8.0, 0.0, -108.0), (F + 10.8, -1.0, -117.4), (F + 10.8, -17.0, -117.4)]],
-                   group="pigtail", skip=(0.0, 2.0), via={"grip_base": "gripper base: lead groove, Ø4 channel and ToF groove", "palm_tof": "ToF board"}))
-    out.append(_mk(f"{S}-TAC", {"sh4": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -94.0), (0.0, 0.0, Z), (16.0, 0.0, Z), (32.0, 0.0, Z),
-                   (F + 8.0, 0.0, -108.0), (F + 9.2, 0.0, -126.0), (F + 9.2, 0.0, -145.0), (F + 5.0, 0.0, -150.0), (F + 3.0, 0.0, -157.0)]],
-                   group="pigtail", skip=(0.0, 3.0),
-                   via={"grip_base": "fixed finger: lead channel up its back + Ø4 through the end block", "finger_hook": "finger hook: matching groove",
-                        "pad_fixed": "tactile pad", "finray_fixed": "tactile pad"},
-                   note="static: the pad is on the fixed finger (a′)"))
-    out.append(_mk(f"{S}-CAM", {"usb2": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -88.0), (0.0, 0.0, Z), (18.0, -18.0, Z), (25.0, -32.0, Z),
-                   (26.0, -40.0, -98.0), (28.0, -46.0, -95.0)]],
-                   group="pigtail", skip=(0.0, 3.0), via={"wr_spindle": "spindle bore exit (1 x 45 deg chamfer): the lead turns into the plate groove", "grip_base": "gripper base: plate-top groove to the camera cheeks", "wrist_cam": "camera USB socket"},
-                   note="USB UVC camera on the gripper's static side (gripper_rack.CAMS): its 4-core lead crosses the roll in the 10 mm cassette"))
+    xm = F - STROKE_R1 - LOOP["mov_in"]                  # the loop's moving end on the carriage (drawn fully open)
+    xf, yf = LOOP["x_fix"], LOOP["y_fix"]
+    out = []
+    sx, sy = H["sock"]["GRP"]
+    out.append(_mk(f"{S}-GRP", {"sts3": 1}, [(f("grip"), p) for p in [(xm, 0.0, -120.0), (xm, 0.0, L), (-108.0, 0.0, L), (-115.0, -3.0, L), (-120.0, -13.0, L),
+                   (-115.0, -23.0, L), (-105.0, yf, L), (xf, yf, L), (xf, yf, -73.0), (sx, sy, -73.0), (sx, sy, zs)]],
+                   group="pigtail", skip=(3.0, 2.0), via={"grip_servo": "servo lead exit"},
+                   note="plugged into the servo on the bench; rolling loop lying flat in the 6 mm layer under the plate (fixed run y −26, moving run y 0, R 13, "
+                        "±55 mm; drawn fully open), up through the riser slot behind the palm and a service loop down into the bay's STS socket"))
+    (hx, hy) = H["tof"]["hole"]
+    ty = H["tof"]
+    sx, sy = H["sock"]["TOF"]
+    out.append(_mk(f"{S}-TOF", {"sh4": 1}, [(f("grip"), p) for p in [(hx, hy, -116.8), (hx, hy, zg - 10.0), (hx, hy, zg), (hx, hy + 10.0, zg), (hx, ty["y"], zg), (sx, ty["y"], zg),
+                   (sx, ty["y"], -78.0), (sx, sy, -78.0), (sx, sy, zs)]],
+                   group="pigtail", skip=(2.0, 2.0), via={"palm_tof": "ToF board"},
+                   note="its own Ø3.2 hole up through the end block, a plate-top groove to the +Y lane, a service loop down into the bay"))
+    tx = H["tac"]
+    sx, sy = H["sock"]["TAC"]
+    yc = sum(TAC_CH) / 2
+    out.append(_mk(f"{S}-TAC", {"sh4": 1}, [(f("grip"), p) for p in [(F + 5.4, yc, -158.0), (F + 5.4, yc, -153.5), (tx["x"], yc, -147.0), (tx["x"], yc, zt_ - 10.0),
+                   (tx["x"], yc, zt_), (tx["x"], yc + 10.0, zt_), (tx["x"], tx["y"], zt_), (sx, tx["y"], zt_), (sx, tx["y"], -78.0), (sx, sy, -78.0), (sx, sy, zs)]],
+                   group="pigtail", skip=(6.0, 2.0), via={"pad_fixed": "tactile pad", "finray_fixed": "tactile pad"},
+                   note="static: the pad is on the fixed finger (a′); up the finger's back channel beside the hook screws and through the end block, along "
+                        "the plate's +Y edge outboard of the ToF lane, a service loop into the bay"))
+    back, n = camera_back("rack1")                        # its USB header on the camera's back face (outward normal n)
+    back, v = np.array(back, float), -np.array(n, float)
+    cy, xu = H["cam"]["y"], H["cam"]["x_up"]
+    zc = zb + 1.26 + 0.15                                # the camera lead (r 1.26) on the plate top
+    pts = [(H["trk"]["x_end"] - 1.0, -4.0, zbay + 1.5), (-40.5, -14.5, zc), (-33.0, cy, zc), (xu, cy, zc), (xu, cy - 10.8, -52.0),
+           tuple(back - v * 40.0), tuple(back - v * 0.3)]
+    out.append(_mk(f"{S}-CAM", {"usb2": 1}, [(f("grip"), tuple(float(x) for x in p)) for p in pts],
+                   group="pigtail", skip=(3.0, 2.0), via={"wrist_cam": "camera USB header"},
+                   note="the hand ribbon's USB tail (it leaves the breakout bay), along the plate's open −Y lane, up and over the camera into its back"))
     return out
 
 

@@ -141,3 +141,13 @@ through the bone flange is now a 13 × 6 slot (≤ 8 one way) anyway; it was not
 < 0.555 m) and the pod floor (lift < 0.722 m); the bottom collar does not reach the duct (x ≥ −115). The duct hole is +14 mm
 on +y (to y 23) and the pod walls that part of the passage off as a well (FOLD_WELL, §1 table): harness_cad U-UMB ×
 collar_top / spine_pod clear (sweep 0 hard, 0 soft).
+
+## 7. Changed by W33b (guide v5 harness interferences; docs/rnd/W33b_PROGRESS.md)
+
+- upper.py lift_cover: the rear tunnel round the lift pigtail is now an open-bottom duct along the new lead path (behind the
+  can, outboard of its −Y lug) plus a plug pocket on the −Y side (LIFT_LEAD, LIFT_PLUG); torso_shell: the e-stop's Ø22.3
+  panel hole (ESTOP); yoke: a Ø8 hole in the cross-tube's top for the head lead's TTL branch (TTL_HOLE).
+- covers.py spine_pod: stands on the back wall's face (it ran 2 mm into it); floor open forward of the duct passage
+  (POD_MOUTH) and of the ribbon slots; fold well's +x wall from y 9 (FOLD_WELL y0, was 2); rear ribbon clips only.
+  cover_yaw: the lead boss stops over the yaw block's raised +Y wall (YAW_BOSS_KEEPOUT).
+- The hub board is flat on the tray floor, every lead plugging down (rnd/parts/harness_cad.py HUB_SITE), not on edge at y 0.

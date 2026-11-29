@@ -24,16 +24,16 @@ Report: docs/rnd/fastener_audit.md + .json. Exit 1 if a pair in a track-owned fi
 non-base) has no joint; base and hand gaps are listed for their owners (OWNER_GAPS_OK) and do not fail the check until
 their owners declare them.
 
-**323 touching / stacked part pairs** among 221 parts (left arm + everything else; the right arm is its mirror). **303 have a declared joint, 20 have none: 0 in this track's files, 20 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 17.
+**347 touching / stacked part pairs** among 226 parts (left arm + everything else; the right arm is its mirror). **327 have a declared joint, 20 have none: 0 in this track's files, 20 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 17.
 
 | Kind | Pairs |
 |---|---|
-| screw | 161 |
-| clear | 44 |
+| screw | 163 |
+| clear | 48 |
 | captured | 36 |
+| clip | 31 |
 | **none (gap)** | 20 |
 | bond | 19 |
-| clip | 13 |
 | press | 13 |
 | fused | 8 |
 | mesh | 3 |
@@ -93,7 +93,7 @@ From the JOINTS tables (screws, bolts, studs and set screws; inserts and nuts ar
 | rnd/parts/hand.py | arm_hand_grip_base | arm_hand_wrist_cam | 0.0 |
 | rnd/parts/hand.py | arm_hand_grip_rack | arm_hand_grip_pinion | 0.0 |
 | rnd/parts/hand.py | arm_hand_grip_rod_0 | arm_hand_jaw_moving | 0.3 |
-| rnd/parts/hand.py | arm_hand_grip_rod_1 | arm_hand_jaw_moving | 0.3 |
+| rnd/parts/hand.py | arm_hand_grip_rod_1 | arm_hand_jaw_moving | 0.29 |
 | rnd/parts/hand.py | arm_hand_grip_servo | arm_hand_grip_pinion | 0.0 |
 | rnd/parts/hand.py | arm_hand_grip_shroud | arm_hand_grip_servo | 0.0 |
 | rnd/parts/hand.py | arm_hand_jaw_moving | arm_hand_grip_shroud | 0.0 |
@@ -117,8 +117,8 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | arm_bone_cap | arm_e_seat_cap_p | 0.2 | clear | 0.2 mm split gap | rnd/parts/arm.py |
 | arm_cf_fore | arm_cover_forearm_f | 0.0 | clear | the fairing's bore runs 0.6 mm round the CF tube | rnd/parts/arm.py |
 | arm_cf_fore | arm_cover_forearm_r | 0.0 | clear | the fairing's bore runs 0.6 mm round the CF tube | rnd/parts/arm.py |
-| arm_e_al_pulley | arm_e_belt | 0.0 | mesh | the elbow belt on the 20T and the integral 40T | rnd/parts/arm.py |
-| arm_e_belt | arm_e_shaft40 | 0.0 | mesh | the elbow belt on the 20T and the integral 40T | rnd/parts/arm.py |
+| arm_e_al_pulley | arm_e_belt | 0.0 | mesh | the elbow belt on the 20T and the integral 44T (W32a; 305-5M) | rnd/parts/arm.py |
+| arm_e_belt | arm_e_shaft40 | 0.0 | mesh | the elbow belt on the 20T and the integral 44T (W32a; 305-5M) | rnd/parts/arm.py |
 | arm_e_brg_B_6001 | arm_e_brg_B_bushing | 0.02 | bond | 6001 bonded in its bushing (Loctite 638) | rnd/parts/arm.py |
 | arm_e_can | arm_e_can_cap | 0.0 | screw | 2 × M3 × 10 into the sleeve lugs' heat-set inserts | rnd/parts/arm.py |
 | arm_e_can | arm_e_motor | 0.0 | captured | motor in the can, clamped by its rear cap | rnd/parts/arm.py |
@@ -182,6 +182,9 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | deck0 | caster135_guide | 0.0 | screw | 16 × M4 + washers + nuts ('caster guide → deck') | rnd/parts/base.py (audit's reading) |
 | deck0 | ballast_cradle_l | 0.0 | screw | 4 × M3 (2 per cradle; 'ballast cradle → deck') | rnd/parts/base.py (audit's reading) |
 | deck0 | ballast_lid_l | 0.3 | clear | 0.3 mm over the deck | rnd/parts/base.py (audit's reading) |
+| deck0 | top_cover_deck_q0 | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
+| deck0 | top_cover_deck_q1 | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
+| deck0 | top_cover_deck_q3 | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
 | deck0 | mast | 0.0 | clear | the mast passes the deck's centre hole; it is held by the coupling (base) | rnd/parts/upper.py |
 | deck0 | liner_w90 | 0.0 | clear | the liner's top edge under the deck | rnd/parts/base.py (audit's reading) |
 | deck1 | skirt1 | 0.0 | screw | 8 × M3 countersunk ('skirt top tab → deck') | rnd/parts/base.py (audit's reading) |
@@ -197,6 +200,10 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | deck1 | ballast_lid_l | 0.3 | clear | 0.3 mm over the deck | rnd/parts/base.py (audit's reading) |
 | deck1 | ballast_cradle_r | 0.0 | screw | 4 × M3 (2 per cradle; 'ballast cradle → deck') | rnd/parts/base.py (audit's reading) |
 | deck1 | ballast_lid_r | 0.3 | clear | 0.3 mm over the deck | rnd/parts/base.py (audit's reading) |
+| deck1 | top_cover_deck_q0 | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
+| deck1 | top_cover_deck_q1 | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
+| deck1 | top_cover_deck_q1a | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
+| deck1 | top_cover_deck_q2 | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
 | deck1 | mast | 0.0 | clear | the mast passes the deck's centre hole; it is held by the coupling (base) | rnd/parts/upper.py |
 | deck1 | lift_bracket | 0.0 | screw | 4 × M4 from under the deck into the bracket's foot inserts (lift_mount) | rnd/parts/upper.py |
 | deck1 | liner_w180 | 0.0 | clear | the liner's top edge under the deck | rnd/parts/base.py (audit's reading) |
@@ -210,6 +217,9 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | deck2 | caster315_guide | 0.0 | screw | 16 × M4 + washers + nuts ('caster guide → deck') | rnd/parts/base.py (audit's reading) |
 | deck2 | ballast_cradle_r | 0.0 | screw | 4 × M3 (2 per cradle; 'ballast cradle → deck') | rnd/parts/base.py (audit's reading) |
 | deck2 | ballast_lid_r | 0.3 | clear | 0.3 mm over the deck | rnd/parts/base.py (audit's reading) |
+| deck2 | top_cover_deck_q1a | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
+| deck2 | top_cover_deck_q2 | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
+| deck2 | top_cover_deck_q3 | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
 | deck2 | mast | 0.0 | clear | the mast passes the deck's centre hole; it is held by the coupling (base) | rnd/parts/upper.py |
 | deck2 | liner_w270 | 0.0 | clear | the liner's top edge under the deck | rnd/parts/base.py (audit's reading) |
 | deck3 | skirt3 | 0.0 | screw | 8 × M3 countersunk ('skirt top tab → deck') | rnd/parts/base.py (audit's reading) |
@@ -218,11 +228,19 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | deck3 | lidar | 0.0 | screw | 3 × M3 button (adapter → deck) | rnd/parts/base.py (audit's reading) |
 | deck3 | caster45_guide | 0.0 | screw | 16 × M4 + washers + nuts ('caster guide → deck') | rnd/parts/base.py (audit's reading) |
 | deck3 | caster315_guide | 0.0 | screw | 16 × M4 + washers + nuts ('caster guide → deck') | rnd/parts/base.py (audit's reading) |
+| deck3 | top_cover_deck_q0 | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
+| deck3 | top_cover_deck_q2 | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
+| deck3 | top_cover_deck_q3 | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
 | deck3 | liner_w0 | 0.0 | clear | the liner's top edge under the deck | rnd/parts/base.py (audit's reading) |
 | deck_plate | ballast_cradle_l | 0.0 | screw | 4 × M3 (2 per cradle; 'ballast cradle → deck') | rnd/parts/base.py (audit's reading) |
 | deck_plate | ballast_cradle_r | 0.0 | screw | 4 × M3 (2 per cradle; 'ballast cradle → deck') | rnd/parts/base.py (audit's reading) |
 | plug | mast | 0.0 | clear | the blind-mate plug's upper half rides the mast foot (base.py) | rnd/parts/upper.py |
 | power_board | belly_3 | 0.0 | screw | 4 × M3 countersunk through the Al clamp plate | rnd/parts/base.py (audit's reading) |
+| rim | top_cover_deck_q0 | 0.44 | clip | W31b cosmetic deck cover: snap bumps click into the 1 mm rim groove | rnd/parts/base.py (audit's reading) |
+| rim | top_cover_deck_q1 | 0.44 | clip | W31b cosmetic deck cover: snap bumps click into the 1 mm rim groove | rnd/parts/base.py (audit's reading) |
+| rim | top_cover_deck_q1a | 0.44 | clip | W31b cosmetic deck cover: snap bumps click into the 1 mm rim groove | rnd/parts/base.py (audit's reading) |
+| rim | top_cover_deck_q2 | 0.44 | clip | W31b cosmetic deck cover: snap bumps click into the 1 mm rim groove | rnd/parts/base.py (audit's reading) |
+| rim | top_cover_deck_q3 | 0.44 | clip | W31b cosmetic deck cover: snap bumps click into the 1 mm rim groove | rnd/parts/base.py (audit's reading) |
 | rim | lift_cover | 0.0 | clear | 3 mm off the deck; the cover's skirt meets the rim's inner edge | rnd/parts/upper.py |
 | skirt0 | skirt1 | 0.0 | clear | neighbouring quarters meet on their seams (each tabbed to the deck and the belly) | rnd/parts/base.py (audit's reading) |
 | skirt0 | deck3 | 0.0 | screw | 8 × M3 countersunk ('skirt top tab → deck') | rnd/parts/base.py (audit's reading) |
@@ -245,15 +263,21 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | skirt3 | liner_w0 | 0.0 | clear | the liner meets the skirt's well opening | rnd/parts/base.py (audit's reading) |
 | skirt3 | liner_w270 | 0.0 | clear | the liner meets the skirt's well opening | rnd/parts/base.py (audit's reading) |
 | skirt3 | belly_3 | 0.0 | screw | 8 × M3 countersunk ('skirt bottom tab → belly pan') | rnd/parts/base.py (audit's reading) |
+| top_cover_deck_q0 | top_cover_deck_q1 | 0.0 | clear | W31b cover sectors butt against each other; no joint needed | rnd/parts/base.py (audit's reading) |
+| top_cover_deck_q0 | top_cover_deck_q3 | 0.0 | clear | W31b cover sectors butt against each other; no joint needed | rnd/parts/base.py (audit's reading) |
+| top_cover_deck_q1a | top_cover_deck_q2 | 0.0 | clear | W31b cover sectors butt against each other; no joint needed | rnd/parts/base.py (audit's reading) |
+| top_cover_deck_q2 | top_cover_deck_q3 | 0.0 | clear | W31b cover sectors butt against each other; no joint needed | rnd/parts/base.py (audit's reading) |
 | w0_can | w0_motor | 0.0 | screw | 12 × M3 × 8 DIN 7984 (3 per wheel; 'wheel motor → can') | rnd/parts/base.py (audit's reading) |
 | w0_hub | w0_shaft | 0.0 | screw | 16 × M4 × 55 (4 per wheel; 'wheel shaft → hub') | rnd/parts/base.py (audit's reading) |
 | w0_motor | w0_hub | 0.0 | screw | 16 × M3 × 12 (4 per wheel; 'wheel hub → GIM output') | rnd/parts/base.py (audit's reading) |
 | w0_pod | deck3 | 0.0 | screw | 16 × M5 × 20 + washers into inserts (4 per pod; 'wheel pod → deck') | rnd/parts/base.py (audit's reading) |
+| w0_pod | deck_plate | 0.0 | screw | 16 × M5 × 20 + washers into inserts (4 per pod; 'wheel pod → deck') | rnd/parts/base.py (audit's reading) |
 | w0_pod | liner_w0 | 0.0 | screw | 8 × M3 × 8 button (2 per liner; 'wheel-well liner → pod') | rnd/parts/base.py (audit's reading) |
 | w0_pod | belly_0 | 0.0 | screw | 16 × M3 × 8 countersunk from below (4 per pod; 'wheel pod → belly pan') | rnd/parts/base.py (audit's reading) |
 | w0_pod | belly_3 | 0.0 | screw | 16 × M3 × 8 countersunk from below (4 per pod; 'wheel pod → belly pan') | rnd/parts/base.py (audit's reading) |
 | w0_shaft | w0_wheel | 0.0 | screw | 24 × M5 × 55 (6 per wheel; 'omni wheel → shaft flange') | rnd/parts/base.py (audit's reading) |
 | w0_torque_hanger | deck3 | 0.0 | screw | 8 × M5 (2 per hanger; 'torque hanger → deck') | rnd/parts/base.py (audit's reading) |
+| w0_torque_hanger | deck_plate | 0.0 | screw | 8 × M5 (2 per hanger; 'torque hanger → deck') | rnd/parts/base.py (audit's reading) |
 | w180_can | w180_motor | 0.0 | screw | 12 × M3 × 8 DIN 7984 (3 per wheel; 'wheel motor → can') | rnd/parts/base.py (audit's reading) |
 | w180_hub | w180_shaft | 0.0 | screw | 16 × M4 × 55 (4 per wheel; 'wheel shaft → hub') | rnd/parts/base.py (audit's reading) |
 | w180_motor | w180_hub | 0.0 | screw | 16 × M3 × 12 (4 per wheel; 'wheel hub → GIM output') | rnd/parts/base.py (audit's reading) |
@@ -310,7 +334,7 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | arm_hand_grip_base | arm_hand_wrist_cam | 0.0 | ❌ | — | — |
 | arm_hand_grip_rack | arm_hand_grip_pinion | 0.0 | ❌ | — | — |
 | arm_hand_grip_rod_0 | arm_hand_jaw_moving | 0.3 | ❌ | — | — |
-| arm_hand_grip_rod_1 | arm_hand_jaw_moving | 0.3 | ❌ | — | — |
+| arm_hand_grip_rod_1 | arm_hand_jaw_moving | 0.29 | ❌ | — | — |
 | arm_hand_grip_servo | arm_hand_grip_pinion | 0.0 | ❌ | — | — |
 | arm_hand_grip_shroud | arm_hand_grip_servo | 0.0 | ❌ | — | — |
 | arm_hand_jaw_moving | arm_hand_grip_shroud | 0.0 | ❌ | — | — |

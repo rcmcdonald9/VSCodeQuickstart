@@ -375,6 +375,7 @@ CONNECTORS = {
     "SH4": ("JST-SH 4-pin Qwiic (board side, both ends)", (6.0, 5.0, 3.0), "1 A", 0.00, "I²C sensors (cable priced as wire)"),
     "STS": ("Molex 5264 3-pin servo plug (stock STS3215 lead)", (8.0, 8.5, 4.5), "3 A", 0.00, "TTL servo bus (servo ports daisy-chain)"),
     "FFC": ("FFC/ZIF 15-way (camera, bridge)", (3.0, 17.0, 2.0), "–", 0.00, "CSI FFC ends"),
+    "USB4": ("4-pin 1.25 mm USB 2.0 header plug (UVC camera board, its stock lead's end)", (6.0, 5.0, 3.0), "–", 0.00, "wrist camera USB (W25b / W33a)"),
     "USBA": ("USB-A plug (stock or over-moulded)", (30.0, 12.0, 4.5), "–", 0.00, "USB 2.0 into the hub"),
     "USBC": ("USB-C plug (stock FPC end)", (20.0, 8.3, 2.6), "–", 0.00, "head RGB-D USB 3.0"),
     "RING": ("M5 ring terminal (power-board studs)", (14.0, 9.0, 2.0), "–", 0.05, "power board"),
@@ -418,7 +419,8 @@ PIGTAILS = [
            trunk="base ring", step=1, sub=1, test="+ / − not shorted (> 1 kΩ once the drive's bulk cap charges); H–L open (drive terminator OFF); + pin → drive VIN")
       for a in (0, 90, 180, 270)],
     dict(route="B-LIFT", module="Lift cartridge (GIM6010-8, on the deck)", label="B-LFT-PC A", circ="24 V (F 10 A) + CAN A", conn="XT30-22",
-         mate="deck-top drop XT30(2+2) (comes up through the deck hole; v5: plugged on the deck top beside it)", park="clip on the lift-bracket foot, under the lift cover", trunk="base ring",
+         mate="deck-top drop XT30(2+2) (comes up through the deck hole; W33b: plugged +x outboard of the can, in the lift cover's plug pocket)",
+         park="none: plugged as it is laid (W33b)", trunk="base ring",
          step=4, sub=2, test="as the wheels; drop pins to the power board's F 10 A output"),
     dict(route="B-SOL", module="Caster-release solenoid (JF-1264B)", label="B-CST-P", circ="VBUS_B via Q11, ≈ 1.1 A", conn="VH2",
          mate="power-board Q11 header", park="tied to the battery-box top rail", trunk="power board", step=1, sub=3,
@@ -461,10 +463,12 @@ PIGTAILS = [
     # --- head ---
     dict(route="H-PAN", module="Head pan servo (STS3215, TTL 3 id 1)", label="H-PAN-T", circ="12 V, GND, TTL", conn="STS", mate="head-lead TTL break (SM3) at the mast-cap slot",
          park="beside the pan sleeve", trunk="head lead", step=12, sub=0, test="servo ping on TTL 3"),
-    dict(route="H-TLT", module="Head tilt servo (STS3215, TTL 3 id 2)", label="H-TLT-T", circ="12 V, GND, TTL", conn="STS", mate="head-lead TTL branch in the cross-tube",
-         park="+Y pivot boss", trunk="head lead", step=12, sub=2, test="servo ping on TTL 3"),
-    dict(route="H-CAM", module="Head RGB-D camera (Gemini 2, USB 3.0)", label="H-CAM-U", circ="USB 3.0 (flat FPC)", conn="USBC", mate="head lead FPC",
-         park="camera boss", trunk="head lead", step=12, sub=4, test="enumerates as SuperSpeed at the Pi (lsusb -t: 5000M)"),
+    dict(route="H-TLT", module="Head tilt servo (STS3215, TTL 3 id 2)", label="H-TLT-T", circ="12 V, GND, TTL", conn="STS",
+         mate="head-lead TTL branch on top of the cross-tube (y 40; W33b: out of its Ø8 hole, the stock lead's plug goes down onto it)",
+         park="over the cross-tube, beside its hole", trunk="head lead", step=12, sub=2, test="servo ping on TTL 3"),
+    dict(route="H-CAM", module="Head RGB-D camera (Gemini 2, USB 3.0)", label="H-CAM-U", circ="USB 3.0 (flat FPC)", conn="USBC",
+         mate="the camera's USB-C on its back face (W33b; the FPC branches off the head lead past the −Y stub)",
+         park="behind the camera", trunk="head lead", step=12, sub=4, test="enumerates as SuperSpeed at the Pi (lsusb -t: 5000M)"),
     # --- arms (per side) ---
     *[x for s, (S, nm, c) in SIDES.items() for x in (
         dict(route=f"{S}-ROL", module=f"{nm.capitalize()} shoulder-roll motor (GIM8108-36, {c}1 0x02)", label=f"{S}-ROL-PC {c}1:0x02", circ=f"24 V + CAN {c}1",
@@ -493,16 +497,24 @@ PIGTAILS = [
              conn="XT30-22", mate="forearm-ribbon tail socket beside the wrist can's +X side", park="above its socket beside the can, under the wrist cover",
              trunk=f"{S} forearm ribbon", step=11, sub=1,
              test="120 Ω across H–L at the plug"),
+        # W33a (guide v5 harness sweep): the hand leads plug where a Ø20 finger reaches them. WRR: out of the palm's +Y wall into
+        # the ribbon's TTL tail in front of the palm; GRP / TOF / TAC: plugged (or soldered) at their part on the bench, laid in
+        # their own lanes and plugged down into the ribbon's breakout bay behind the palm; CAM: the ribbon's USB tail into the
+        # camera's back (rnd/parts/gripper_rack.py HARNESS_R1, harness_cad.py rack1 routes).
         dict(route=f"{S}-WRR", module=f"{nm.capitalize()} wrist-roll servo (STS3215, TTL id 1)", label=f"{S}-WRR-T", circ="12 V, GND, TTL", conn="STS",
-             mate="hand ribbon TTL", park="palm", trunk=f"{S} hand ribbon", step=11, sub=2, test="servo ping"),
+             mate="hand ribbon's TTL tail, in front of the palm's +Y face", park="service loop in front of the palm's +Y face",
+             trunk=f"{S} hand ribbon", step=11, sub=2, test="servo ping"),
         dict(route=f"{S}-GRP", module=f"{nm.capitalize()} gripper servo (STS3215, TTL id 2)", label=f"{S}-GRP-T", circ="12 V, GND, TTL", conn="STS",
-             mate="wrist-roll servo's second port (daisy chain)", park="gripper base", trunk=f"{S} hand ribbon", step=11, sub=3, test="servo ping"),
-        dict(route=f"{S}-TOF", module=f"{nm.capitalize()} palm ToF (VL53L4CD)", label=f"{S}-TOF-S", circ="I²C (Qwiic)", conn="SH4", mate="hand-ribbon I²C (Qwiic chain)",
-             park="gripper base", trunk=f"{S} hand ribbon", step=11, sub=3, test="I²C scan 0x29"),
+             mate="hand ribbon's breakout bay, STS socket (TTL daisy chain)", park="service loop over the breakout bay (the servo end plugged on the bench)",
+             trunk=f"{S} hand ribbon", step=11, sub=3, test="servo ping"),
+        dict(route=f"{S}-TOF", module=f"{nm.capitalize()} palm ToF (VL53L4CD)", label=f"{S}-TOF-S", circ="I²C (Qwiic)", conn="SH4", mate="hand ribbon's breakout bay, Qwiic socket 1",
+             park="service loop over the breakout bay (the board end plugged on the bench)", trunk=f"{S} hand ribbon", step=11, sub=3, test="I²C scan 0x29"),
         dict(route=f"{S}-TAC", module=f"{nm.capitalize()} fingertip tactile pads (2 × MLX90393)", label=f"{S}-TAC-S", circ="I²C (Qwiic chain)", conn="SH4",
-             mate="ToF board's second Qwiic port", park="finger channels", trunk=f"{S} hand ribbon", step=11, sub=3, test="I²C scan 0x0C / 0x0D"),
-        dict(route=f"{S}-CAM", module=f"{nm.capitalize()} wrist camera (OV9281 MIPI-CSI)", label=f"{S}-CAM-S", circ="CSI-2 FFC 15-way", conn="FFC",
-             mate="hand-ribbon FFC → CSI bridge", park="camera socket", trunk=f"{S} hand ribbon", step=11, sub=3, test="bridge enumerates as UVC; 60 fps stream"),
+             mate="hand ribbon's breakout bay, Qwiic socket 2", park="service loop over the breakout bay (soldered to the pad board)", trunk=f"{S} hand ribbon",
+             step=11, sub=3, test="I²C scan 0x0C / 0x0D"),
+        dict(route=f"{S}-CAM", module=f"{nm.capitalize()} wrist camera (OV9281 USB UVC board, W25b)", label=f"{S}-CAM-U", circ="USB 2.0 (UVC)", conn="USB4",
+             mate="camera board's USB header (the lead is the hand ribbon's USB tail)", park="over the camera's back", trunk=f"{S} hand ribbon",
+             step=11, sub=3, test="camera enumerates as UVC; 60 fps stream"),
     )],
 ]
 
@@ -565,7 +577,10 @@ def plug_at(pt):
     if key in own:
         st, w = own[key]
         return dict(step=st, title=GUIDE[st], when=f"step {st}, {w}")
-    if r in ("B-LIFT", "B-LDR"):
+    if r == "B-LIFT":                  # W33b: its deck-top drop is up through the deck since the base hook-up; plugged as the lead is laid
+        return dict(step=4, title=GUIDE[4], when="step 4, at once (the deck-top drop is already up through its hole; the lift cover's "
+                                                 "plug pocket closes over the pair at the covers step)")
+    if r == "B-LDR":
         return dict(step=13, title=GUIDE[13], when="hook-up 13 (lift, lidar, coupling, umbilical)")
     if r.startswith("B-"):
         return dict(step=2, title=GUIDE[2], when="base hook-up, before the deck (step 2, before sub-step 3)")
@@ -632,6 +647,9 @@ def guide_export(R, routes, hc):
         seen_conn.add((cid, end))
         C, lab, radii = rt.centreline(R.F)
         p, q = (C[-1], C[-4]) if end == "b" else (C[0], C[3])
+        if ctype in POCKETED:                  # W33b: a plug half in its pocket is coaxial with it (the route's end segment), not with the
+            P = rt.polyline(R.F)               # filleted bend before it (the torso half sat 11° off the hub bore, into the tie nuts)
+            q = P[-2] if end == "b" else P[1]
         ax = (p - q) / (np.linalg.norm(p - q) + 1e-9)
         dims = list(CONNECTORS[ctype][1])
         # v5 (guide harness check): a connector body ends AT its route's end (its front face there, the lead entering its rear),
@@ -735,7 +753,7 @@ HOOKUP = [
             "CAN A: H–L = 120 Ω at the plug end (node terminator on, the far end not yet connected)",
             "Mate the XT90 last; the e-stop pressed; check the BMS on CAN A with the bench adapter"]),
     dict(step=13, title=GUIDE[13], name="Hook-up: lift, lidar, coupling, umbilical", actions=[
-        "Lift pigtail (B-LFT, XT30(2+2)) onto its deck-top drop under the lift cover; lidar (B-LDR, SM4) onto its drop",
+        "Lidar (B-LDR, SM4) onto its drop (the lift pigtail B-LFT went onto its deck-top drop at step 4, as it was laid)",
         "Seat the umbilical's upper plug half in the coupling (3 × XT60 + 14-pin pogo, blind-mate under the cam lever)",
         "Dress the umbilical on the belt duct's +Y face (feed + fold former at z 660 + fixed run), its U below the spine pod"],
      tests=["Lift the torso through its full stroke by hand (pawl held): the U rolls without touching the lift cover or the pod",
