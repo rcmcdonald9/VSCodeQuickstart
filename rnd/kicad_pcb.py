@@ -917,7 +917,7 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False):
         moves = [(1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0), (1, 1, 1.414), (1, -1, 1.414), (-1, 1, 1.414), (-1, -1, 1.414)]
         n = 0
         found = None
-        while openq and n < 150000:
+        while openq and n < 400000:
             f, g, cur = heapq.heappop(openq)
             n += 1
             if cur == goal:
@@ -997,8 +997,9 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False):
                         for (pb, lb, gb) in anchors(gl[j], ai0):
                             pairs.append((math.dist(pa, pb), pa, la, pb, lb))
             pairs.sort()
-            for d, pa, la, pb, lb in pairs[:6]:
-                r = try_path(net, pa, la, pb, lb)
+            tries = [(x, 12.0) for x in pairs[:6]] + [(x, 30.0) for x in pairs[:2]]   # then a wider search box
+            for (d, pa, la, pb, lb), box_pad in tries:
+                r = try_path(net, pa, la, pb, lb, pad=box_pad)
                 if r:
                     segs, vias, w, vd, vdr = r
                     ni = board.FindNet(net)

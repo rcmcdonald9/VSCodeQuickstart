@@ -18,8 +18,15 @@ Base commit: cce2ea6
 - sw: bringup.yaml `pi_gpio` (GPIO26 caster, GPIO5 BT_OK, …), `pi_gpio()` / `estop_spec()`; can_map B2 `[adapter, wpitch]`, torso node (USB),
   termination check; test_s1 `test_pin_map`.
 - Main merged (W25b gripper, 6902a3e).
+- U21 VIN Kelvin: VIN_SNS via NT3 on R79 pad 1 (U21-2, its decoupling, R85).
+- Routing: clamp / stop-path nets pre-routed + locked by the generator's own maze router (`patch_open`), Freerouting 1.9.0
+  pass r1 (-mp 4, 50 min): 108 unconnected items after import + 22 generator routes; r2 = `--continue` (-mp 6) running;
+  GND pads joined to the pour after the fill (fill-aware pass); close vias merged; NT pour margin 1.1 mm.
+- sw.test_s1 ✅ (14. pin map), sw.test_s2 ✅.
 
-## Next
+## Next (as of 09:10)
+0. Import r2: `/usr/bin/python3 -m rnd.kicad_pcb --ses hardware/safety_board/out/route/r2.ses`; if open items remain, `--continue` + another
+   Freerouting run (< 100 min) + `--ses`; then `python -m rnd.kicad_erc_gui`, fill the numbers / hash in safety_board_kicad.md.
 1. D32 board timer pair (electrical.py `BOARD_TIMER`, `PIP_BASE_TIMER=board` default, `omron`/`g9sa` = the G9SA U20); netlist, schematic, sim (power-up mismatch + failure), ERC, cross-check.
 2. Routing to 0 unrouted / 0 DRC errors (Freerouting passes < 100 min, resume from the last .ses; clamp/stop nets first; Kelvin taps).
 3. Harness electrical follow-ups (W24c) + wrist USB camera (W25b) in electrical.py/md.
