@@ -332,7 +332,8 @@ button { font: inherit; color: inherit; }
       bolt:   { roughness: 0.3,  metalness: 0.65 },
       conn:   { roughness: 0.55, metalness: 0.0 },
       cable_power: { roughness: 0.6, metalness: 0.0 }, cable_signal: { roughness: 0.6, metalness: 0.0 }, cable_usb: { roughness: 0.6, metalness: 0.0 },
-      cable_chain: { roughness: 0.7, metalness: 0.0 }, cable_ribbon: { roughness: 0.5, metalness: 0.0 }
+      cable_chain: { roughness: 0.7, metalness: 0.0 }, cable_ribbon: { roughness: 0.5, metalness: 0.0 }, cable_trunk: { roughness: 0.6, metalness: 0.0 },
+      tie: { roughness: 0.7, metalness: 0.0 }, label: { roughness: 0.6, metalness: 0.0 }, mate: { roughness: 0.5, metalness: 0.1 }
     };
     const lime = new THREE.Color(LIME);
     for (const k of Object.keys(colours)) {
@@ -396,6 +397,7 @@ button { font: inherit; color: inherit; }
       m.visible = false;
       m.userData.c = MAT[p.c] ? p.c : "dark";
       m.userData.ni = p.ni;
+      if (p.pk) m.userData.pk = p.pk;          // parked connector: offset by pk.v until its plug sub-step (pk.s, pk.j)
       if (p.pv) {                              // fasteners turn about their own axis through the head
         g.translate(-p.pv[0], -p.pv[1], -p.pv[2]);
         g.computeBoundingSphere();
@@ -485,6 +487,13 @@ button { font: inherit; color: inherit; }
   const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const clamp01 = (x) => Math.max(0, Math.min(1, x));
 
+  // a parked connector's share of its park offset: 1 before its plug sub-step, easing to 0 during it, 0 after
+  function parkK(pk, u) {
+    if (cur < pk.s || (cur === pk.s && sub < pk.j)) return 1;
+    if (cur === pk.s && sub === pk.j) return 1 - ease(clamp01((u - pk.t[0]) / Math.max(1e-6, pk.t[1] - pk.t[0])));
+    return 0;
+  }
+
   function poseAll() {
     const sd = D.steps[cur].subs[sub];
     const u = clamp01(animT / sd.dur);
@@ -495,20 +504,25 @@ button { font: inherit; color: inherit; }
         if (!m) continue;
         const M = MAT[m.userData.c];
         const pv = m.userData.pv;
+        const pk = m.userData.pk;
+        const pkk = pk ? parkK(pk, u) : 0;
+        const plugging = pk && pk.s === cur && pk.j === sub;
         if (s < cur) {
-          const gh = ghost.has(e.i);
+          const gh = ghost.has(e.i) && !plugging;
           m.visible = true;
           if (pv) { m.position.copy(pv); m.quaternion.identity(); } else m.position.set(0, 0, 0);
+          if (pk) m.position.set(pk.v[0] * pkk, pk.v[1] * pkk, pk.v[2] * pkk);
           m.geometry.setDrawRange(0, Infinity);
-          m.material = gh ? M.ghost : M.base;
+          m.material = plugging ? M.hl : (gh ? M.ghost : M.base);
           m.castShadow = !gh;
         } else if (s > cur) {
           m.visible = false;
         } else {
           m.visible = e.firstS < sub || (e.firstS === sub && u >= e.firstT);
-          m.material = e.subs.has(sub) ? M.hl : M.placed;
+          m.material = e.subs.has(sub) || plugging ? M.hl : M.placed;
           m.castShadow = true;
           let x = 0, y = 0, z = 0, spin = 0, grow = -1;
+          if (pk) { x = pk.v[0] * pkk; y = pk.v[1] * pkk; z = pk.v[2] * pkk; }
           for (const mv of e.moves) {
             let k;
             if (mv.s > sub) k = 1;
@@ -647,12 +661,12 @@ button { font: inherit; color: inherit; }
     }
     $("subNeed").hidden = !(sd.fasteners && sd.fasteners.length);
     fillList($("subNeedList"), sd.fasteners);
-    $("legend").hidden = st.parts.length === 0;
+    $("legend").hidden = st.parts.length === 0 && !(st.plugs && st.plugs.length);
     fillList($("body"), st.body);
     $("need").hidden = !(st.fasteners && st.fasteners.length);
     fillList($("needList"), st.fasteners);
     flag("caution", st.caution, "Safety: ");
-    flag("note", st.note, "Open design check: ");
+    flag("note", st.note, st.note_lead || "Open design check: ");
     $("src").textContent = "From " + st.src.join(" · ");
     $("prev").disabled = k === 0 && j === 0;
     $("next").disabled = k === n - 1 && j === ns - 1;

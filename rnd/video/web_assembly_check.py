@@ -15,8 +15,10 @@ Contact is found with FCL (mesh BVHs, after a bounding-box prefilter); its depth
 surface point (vertices + 600 even surface samples) of either part inside the other (trimesh signed distance).
 **Allowance:** the overlap the same pair already has in the finished CAD (designed mates: press fits, threads in
 undersized tapped holes, the mates rnd/spacing.py lists as MATE, nominal-zero clearances), measured the same way. A
-sample fails when its depth exceeds that seated overlap by more than tol (0.2 mm). Cables are not checked: their routes
-are simplified and they are drawn growing in place, not moved.
+sample fails when its depth exceeds that seated overlap by more than tol (0.2 mm). The harness (cable tubes, ties,
+connectors and their sockets, from docs/rnd/harness_guide.json) is not swept: its routes and clearances are checked by
+rnd/parts/harness_cad.py (W24c: 0 through solids once the part owners cut the listed mounting features), and it is drawn
+growing in place, with each connector sliding a few mm along its own axis into its socket.
 
 Contacts that no motion can avoid because of the CAD as drawn are listed in web_steps.json under "findings" (with the
 depth they may reach and why); they are reported in their own section as design findings, not counted as passes and
@@ -217,7 +219,7 @@ def run(o):
     parts = wa.load_all(Path(o["--src"]), "parts.txt", sd)
     step_of, steps = wa.resolve(sd["steps"], parts, sd["poses"], wa.load_frames(o["--src"]))
     names = [p["name"] for p in parts]
-    cable = {i for i, p in enumerate(parts) if p.get("cable") or "_conn" in p["name"]}
+    cable = {i for i, p in enumerate(parts) if p.get("cable") or p.get("harness") or "_conn" in p["name"]}
     G.update(sd=sd, parts=parts, step_of=step_of, steps=steps, names=names, cable=cable, bodies={}, base={},
              lo=[p["mesh"].bounds[0] for p in parts], hi=[p["mesh"].bounds[1] for p in parts],
              tol=float(o["--tol"]), step_mm=float(o["--step-mm"]), stream=o["--stream"])
@@ -272,7 +274,8 @@ def report(fails, checked, n_parts, n_cable, o, found=()):
          f"(sampled at ≤ {o['--step-mm']} mm of travel and at every move's start and end) against every part already in place "
          "and every part moving with it. A sample fails when the two overlap by more than "
          f"{o['--tol']} mm beyond the overlap the same pair has in the finished CAD (designed mates and seated fits).",
-         "", f"Parts: {n_parts} ({n_cable} cable pieces not checked: simplified routes, drawn growing in place).", "",
+         "", f"Parts: {n_parts} ({n_cable} harness pieces not swept: routes and clearances are rnd/parts/harness_cad.py's check (W24c); "
+         "drawn growing in place, connectors sliding a few mm along their own axis into their sockets).", "",
          f"**Result: {len(fails)} interference{'s' if len(fails) != 1 else ''} in the guide's motion"
          + (f"; {len(found)} contact{'s' if len(found) != 1 else ''} that no motion can avoid, listed below as design findings" if found else "") + ".**", ""]
     if found:

@@ -82,10 +82,10 @@
         },
         {
           "hx": 0,
-          "caption": "Stand the four wheel pods on the belly in a plus shape, one pointing forward, and screw each to the belly from below with {each:base_pod_belly} countersunk screws into the inserts in its plate feet.",
+          "caption": "Stand the four wheel pods on the belly in a plus shape, one pointing forward, and screw each to the belly from below with {eachn:base_pod_belly} countersunk screws into the inserts in its plate feet.",
           "fasteners": [
             "Pods to the belly: {fx:base_pod_belly} countersunk",
-            "Inserts already set in each pod: {each:base_pod_deck_ins} × M5 (deck), {each:base_pod_belly_ins} × M3 (belly), {each:base_liner_ins} × M3 (liner)"
+            "Inserts already set in each pod: {eachn:base_pod_deck_ins} × M5 (deck), {eachn:base_pod_belly_ins} × M3 (belly), {eachn:base_liner_ins} × M3 (liner)"
           ],
           "moves": [
             {"parts": ["w*_pod", "fx_base_pod_deck_ins_*", "fx_base_pod_belly_ins_*", "fx_base_liner_ins_*"], "from": [0, 0, 1], "dist": 200, "t": [0, 0.6], "per": "^(?:.*_)?(w\\d+)_", "stagger": 0.05},
@@ -94,7 +94,7 @@
           "dur": 3.0
         },
         {
-          "caption": "Slide each 40 mm wheel shaft into its pod's two bearings from outboard. Its flange carries the {each:base_wheel_ins} M5 inserts for the wheel.",
+          "caption": "Slide each 40 mm wheel shaft into its pod's two bearings from outboard. Its flange carries the {eachn:base_wheel_ins} M5 inserts for the wheel.",
           "moves": [
             {"parts": ["w*_shaft", "fx_base_wheel_ins_*"], "from": "radial", "dist": 160, "t": [0, 0.82], "per": "^(?:.*_)?(w\\d+)_", "stagger": 0.06, "exact": true}
           ],
@@ -167,10 +167,10 @@
       "subs": [
         {
           "hx": 0,
-          "caption": "On the bench, slide each motor into its printed can and fix it with {each:base_motor_can} M3 × 8 low-head screws, then bolt the wheel hub to the motor's output with {each:base_hub_motor} M3 × 12 screws and threadlocker.",
+          "caption": "On the bench, slide each motor into its printed can and fix it with {eachn:base_motor_can} M3 × 8 low-head screws, then bolt the wheel hub to the motor's output with {eachn:base_hub_motor} M3 × 12 screws and threadlocker.",
           "fasteners": [
             "Motor into its can: {fx:base_motor_can} low-head (DIN 7984)",
-            "Hub onto the output: {fx:base_hub_motor}, threadlocker; the hub carries the {each:base_tie_ins} M4 inserts for the shaft ties"
+            "Hub onto the output: {fx:base_hub_motor}, threadlocker; the hub carries the {eachn:base_tie_ins} M4 inserts for the shaft ties"
           ],
           "moves": [
             {"parts": ["w*_can"], "from": [0, 0, 1], "dist": 0, "t": [0, 0.01]},
@@ -183,7 +183,7 @@
         },
         {
           "hx": 1,
-          "caption": "Fit the torque pin and hanger and lower each cartridge onto its pod, can pointing inward, so the hub meets the shaft. Then tie the shaft to the hub with {each:base_tie} M4 × 55 screws from the wheel side.",
+          "caption": "Fit the torque pin and hanger and lower each cartridge onto its pod, can pointing inward, so the hub meets the shaft. Then tie the shaft to the hub with {eachn:base_tie} M4 × 55 screws from the wheel side.",
           "fasteners": ["Shaft to hub: {fx:base_tie}, threadlocker, from the wheel side"],
           "moves": [
             {"parts": ["w0_can", "w0_motor", "w0_hub", "w0_torque_hanger", "fx_base_motor_can_w0_*", "fx_base_hub_motor_w0_*", "fx_base_tie_ins_w0_*", "fx_base_hanger_ins_w0_*", "h_B-W000*"], "from": [0, 0, 1], "dist": 240, "t": [0.0, 0.6], "exact": true},
@@ -196,7 +196,7 @@
         },
         {
           "hx": 2,
-          "caption": "On the bench, screw each caster's foot to its top plate with {each:base_caster_foot} M4 × 12 and its two guide rods with {each:base_caster_rod} M4 × 10, and the lock solenoid to its guide with {each:base_solenoid} M3 × 6; push the square nuts into the guide's side slots.",
+          "caption": "On the bench, screw each caster's foot to its top plate with {eachn:base_caster_foot} M4 × 12 and its two guide rods with {eachn:base_caster_rod} M4 × 10, and the lock solenoid to its guide with {eachn:base_solenoid} M3 × 6; push the square nuts into the guide's side slots.",
           "fasteners": [
             "Caster foot: {fx:base_caster_foot}",
             "Guide rods: {fx:base_caster_rod}",
@@ -282,7 +282,7 @@
       "subs": [
         {
           "hx": 0,
-          "caption": "Fit a liner into each wheel well from outside, over the wheel shaft, and screw it to the pod's outer plate with {each:base_liner} M3 button-head screws.",
+          "caption": "Fit a liner into each wheel well from outside, over the wheel shaft, and screw it to the pod's outer plate with {eachn:base_liner} M3 button-head screws.",
           "fasteners": ["Liners: {fx:base_liner} button head (ISO 7380)"],
           "moves": [
             {"parts": ["liner_*"], "from": "radial", "dist": 200, "t": [0, 0.62], "per": "^(liner_w\\d+)", "stagger": 0.04},
@@ -292,7 +292,7 @@
         },
         {
           "hx": 1,
-          "caption": "Fit each 6-inch omni wheel on its shaft flange, inside its liner, with {each:base_wheel} M5 × 55 screws; turn the wheel to reach each bolt.",
+          "caption": "Fit each 6-inch omni wheel on its shaft flange, inside its liner, with {eachn:base_wheel} M5 × 55 screws; turn the wheel to reach each bolt.",
           "fasteners": ["Wheels: {fx:base_wheel} into the flange inserts"],
           "moves": [
             {"parts": ["w*_wheel"], "from": "radial", "dist": 200, "t": [0, 0.6], "per": "^(w\\d+)_", "stagger": 0.05},
@@ -302,7 +302,7 @@
         },
         {
           "hx": 2,
-          "caption": "Fit the four skirt quarters round the sides and screw their bottom tabs to the belly from below, {each:base_skirt_bot} countersunk M3 each.",
+          "caption": "Fit the four skirt quarters round the sides and screw their bottom tabs to the belly from below, {eachn:base_skirt_bot} countersunk M3 each.",
           "fasteners": [
             "Skirt bottom tabs: {fx:base_skirt_bot} countersunk",
             "Inserts already set in each quarter: top and bottom tabs, light-ring clips"
@@ -337,7 +337,7 @@
           "dur": 2.6
         },
         {
-          "caption": "From the deck top, screw down the pods ({each:base_pod_deck} M5 each), three torque hangers (2 M5 each; the rear one waits for the mast coupling), the caster guides ({each:base_caster_deck} M4 each, into the square nuts), the ballast cradles and the skirt top tabs.",
+          "caption": "From the deck top, screw down the pods ({eachn:base_pod_deck} M5 each), three torque hangers (2 M5 each; the rear one waits for the mast coupling), the caster guides ({eachn:base_caster_deck} M4 each, into the square nuts), the ballast cradles and the skirt top tabs.",
           "fasteners": [
             "Pods: {fx:base_pod_deck} + washers",
             "Hangers: {n:base_hanger/w0+base_hanger/w90+base_hanger/w270} × M5 × 20 + washers",

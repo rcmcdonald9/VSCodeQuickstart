@@ -192,9 +192,11 @@ def _smooth(P, it=3):
     return P
 
 
-def tube(P, r, sec=8):
+def tube(P, r, sec=8, smooth=3, caps=False):
     """A tube swept ring by ring along the route: faces run in order along it (the page grows it with drawRange)."""
-    P = _smooth(np.asarray(P, float))
+    P = np.asarray(P, float)
+    keep = np.r_[True, np.linalg.norm(np.diff(P, axis=0), axis=1) > 1e-6]
+    P = _smooth(P[keep], smooth)
     T = np.gradient(P, axis=0)
     T /= np.linalg.norm(T, axis=1)[:, None]
     ref = np.array([0, 0, 1.0]) if abs(T[0][2]) < 0.9 else np.array([1.0, 0, 0])
@@ -210,10 +212,17 @@ def tube(P, r, sec=8):
             a = 2 * math.pi * k / sec
             verts.append(P[i] + r * (math.cos(a) * N + math.sin(a) * B))
     faces = []
+    n = len(P) * sec
+    if caps:                                              # end discs (the start one first, the far one last: growth order)
+        verts += [P[0], P[-1]]
+        faces += [[n, (k + 1) % sec, k] for k in range(sec)]
     for i in range(len(P) - 1):
         for k in range(sec):
             a, b = i * sec + k, i * sec + (k + 1) % sec
             faces += [[a, b, b + sec], [a, b + sec, a + sec]]
+    if caps:
+        o = (len(P) - 1) * sec
+        faces += [[n + 1, o + k, o + (k + 1) % sec] for k in range(sec)]
     return trimesh.Trimesh(np.array(verts), np.array(faces), process=False)
 
 
@@ -241,7 +250,7 @@ def build_cables(spec, by_name):
 # caster, skirt quarter, cradle), {h:pigtails|trunks|connectors|ties} harness counts. SPEC = terms joined by "+", each a
 # fnmatch pattern on the fastener key, optionally "/<unit>" (only that unit, e.g. base_hanger/w180) or "/<n>" (divided by n).
 UNIT_RE = re.compile(r"_(w\d+|caster\d+|skirt\d|cradle_[lr])_\d{3}$")
-TPL_RE = re.compile(r"\{(n|fx|each|h):([^{}]+)\}")
+TPL_RE = re.compile(r"\{(n|fx|eachn|each|h):([^{}]+)\}")
 
 
 def _num(x):
@@ -274,7 +283,9 @@ def fill_text(s, fxs, H):
             return str(sum(len(sel) // div for sel, div in terms))
         sizes = {}
         for sel, div in terms:
-            units = {UNIT_RE.search(e["name"]).group(1) for e in sel if UNIT_RE.search(e["name"])} if kind == "each" else set()
+            units = {UNIT_RE.search(e["name"]).group(1) for e in sel if UNIT_RE.search(e["name"])} if kind.startswith("each") else set()
+            if kind == "eachn":
+                return str(round(len(sel) / (max(1, len(units)) * div)))
             k = max(1, len(units)) * div
             for e in sel:
                 sizes[(e["d"], e["L"])] = sizes.get((e["d"], e["L"]), 0) + 1 / k
@@ -381,7 +392,7 @@ def insert_harness(sd, H):
     hook_subs = {}
     for n, h in hooks.items():
         subs = [dict(caption=a.rstrip(".") + ".", moves=[], dur=2.6) for a in h["actions"]]
-        subs.append(dict(caption="Test before going on: " + "; ".join(t[0].lower() + t[1:] for t in h["tests"]) + ".",
+        subs.append(dict(caption="Test before going on: " + "; ".join(_lc(t) for t in h["tests"]) + ".",
                          fasteners=list(h["tests"]), moves=[], dur=2.2))
         hook_subs[n] = subs
 
@@ -421,7 +432,7 @@ def insert_harness(sd, H):
                     raise SystemExit(f"harness: can't read where {pt['id']} is plugged: {w!r}")
                 where = ("before" if m.group(1) == "before" else "at", sub_of(pt["plug"]["title"], int(m.group(2)), pt["id"]))
             plugs.append(dict(item=it, conn=nm + "_conn", mate=None if cb["type"] in NO_MATE else nm + "_mate", c=cb, where=where,
-                              label=pt["label"], mates=pt["mates"], stem=_stem(pt["module"]), reason=_when_reason(w), pid=pt["id"]))
+                              label=pt["label"], mates=pt["mates"], stem=_stem(pt["module"]), reason=_when_reason(w), when=w, pid=pt["id"]))
         items.append(it)
     # ---------- trunks: one tube per segment, laid where the trunk is fitted (or at route_at)
     seg_item = {}
@@ -453,7 +464,7 @@ def insert_harness(sd, H):
         it["rest"].append(nm)
         if park:
             plugs.append(dict(item=it, conn=nm, mate=None if c["type"] in NO_MATE else _hname(c["id"]) + "_mate", c=c,
-                              where=("sub", anchor(end_plug[c["id"]])), label=c["label"], mates="its socket", stem=c["label"], reason="", pid=c["id"]))
+                              where=("sub", anchor(end_plug[c["id"]])), label=c["label"], mates="its socket", stem=c["label"], reason="", when="", pid=c["id"]))
     # plugs in a hook-up: the action that names the lead (label or id), else the first action that plugs anything
     for p in plugs:
         if p["where"][0] == "hookup":
@@ -506,7 +517,8 @@ def insert_harness(sd, H):
     for p in plugs:
         sub, how = p["where"][1], (p["where"][2] if len(p["where"]) > 2 else "")
         if pos[id(sub)] < pos[id(p["item"]["in"])]:
-            warnings.append(f"{p['pid']}: harness_build.md plugs it before it is pre-wired; plugged at its pre-wire sub-step instead")
+            if sub is not p["item"].get("after"):                 # "at sub-step K" with the pre-wire right after K is fine
+                warnings.append(f"{p['pid']}: harness_build.md plugs it ({p['when']}) before it is pre-wired; plugged at its pre-wire sub-step instead")
             sub, how = p["item"]["in"], "once"
         t = {"once": (0.68, 0.96), "at": (0.0, 0.3)}.get(how, (0.2, 0.85))
         sub["moves"].append({"plug": [p["conn"]], "t": list(t)})
@@ -514,10 +526,12 @@ def insert_harness(sd, H):
             specs.append(dict(name=p["mate"], kind="mate", c=p["c"], colour="mate"))
             sub["moves"].append({"parts": [p["mate"]], "from": [0, 0, 1], "dist": 0, "t": [t[0], round(t[0] + 0.01, 3)]})
             part_step[p["mate"]] = pos[id(sub)][0]
-        if how in ("at", "once"):
-            sub.setdefault("fasteners", []).append(f"Plug {p['label']} into {p['mates']}")
-            if how == "once" and "Plug" not in sub["caption"]:
-                sub["caption"] = sub["caption"].rstrip(".") + ", then plug it in at once."
+        chip = f"{p['label']}: into {p['mates']}"
+        if chip not in sub.get("fasteners", []):
+            sub.setdefault("fasteners", []).append(("Plug " if how in ("at", "once") else "") + chip)
+        if how == "once" and "lug" not in sub["caption"]:
+            many = " both " in sub["caption"] or "each lead" in sub["caption"]
+            sub["caption"] = sub["caption"].rstrip(".") + (", then plug them in at once." if many else ", then plug it in at once.")
     for si, st in enumerate(steps):
         st["parts"] = [n for n, s in part_step.items() if s == si] + st["parts"]
     sd["_harness"] = specs
@@ -542,9 +556,11 @@ def _match_action(p, acts):
 def _plug_caption(ps):
     stems = _join([p["stem"] for p in ps])
     labs = _join([p["label"] for p in ps])
-    why = ps[0]["reason"]
+    why = _lc(ps[0]["reason"])
+    if why and len(why.split()) <= 3:
+        why = f"{why} goes on next"
     return f"Plug the {stems} lead{'s' if len(ps) > 1 else ''} ({labs}) into {'their drops' if len(ps) > 1 else ps[0]['mates']} now" + \
-           (f": {why[0].lower() + why[1:]}." if why else ".")
+           (f": {why}." if why else ".")
 
 
 def _prewire_caption(its):
@@ -553,19 +569,36 @@ def _prewire_caption(its):
     out = []
     if pig:
         stems = list(dict.fromkeys(_stem(it["pt"]["module"]) for it in pig))
+        stems = [x for x in stems if not any(x != y and x.lower() in y.lower() for y in stems)]
         labs = _join([it["pt"]["label"] for it in pig])
-        if len(stems) == 1:
+        lr = len(pig) == 2 and {it["pt"]["label"][0] for it in pig} == {"L", "R"}
+        if len(stems) == 1 and (len(pig) == 1 or lr):
             pt = pig[0]["pt"]
-            both = "both " if len(pig) == 2 else ("the " if len(pig) == 1 else f"the {len(pig)} ")
+            two = lr
+            both = "both " if two else ("the " if len(pig) == 1 else f"the {len(pig)} ")
             conn = pt["connector"]
-            park = f"park its {conn} ({pt['park']})" if conn != "solder" else "solder it in"
+            park = f"park {'each' if two else 'its'} {conn} ({pt['park']})" if conn != "solder" else "solder it into the ribbon's spare core"
             out.append(f"Pre-wire {both}{stems[0]}{'s' if len(pig) > 1 and not stems[0].endswith('s') else ''}: fit the lead, route it along its path, "
-                       f"tie it down, {park} and label it {labs}.")
+                       f"tie it down, {park} and label {'them' if two else 'it'} {labs}.")
         else:
             out.append(f"Pre-wire the {_join(stems)}: each lead is fitted, routed along its path and tied down, its connector parked and labelled ({labs}).")
-    for name in trk:
-        out.append(f"Lay the {name[0].lower() + name[1:]} and tie it down.")
+    groups = {}
+    for it in its:
+        if it["kind"] == "trunk":
+            nm = re.sub(r" \(.*\)$", "", it["tr"]["name"])
+            key = re.sub(r"^[LR] ", "", nm)
+            g = groups.setdefault(key, [it["seg"] is it["tr"]["segments"][0], set()])
+            g[1].add(nm)
+    for key, (is_first, names) in groups.items():
+        two = len(names) == 2
+        what = f"both {_lc(key)}s" if two else f"the {_lc(key)}"
+        out.append(f"Lay {'' if is_first else 'the next run of '}{what} and tie {'them' if two else 'it'} down.")
     return " ".join(out)
+
+
+def _lc(s):
+    """Lower-case the first letter unless it starts an acronym (CAN, VBUS_B, L pitch ribbon)."""
+    return s[0].lower() + s[1:] if s and not (len(s) > 1 and (s[1].isupper() or s[1] in "²_ -")) else s
 
 
 def _prewire_chips(its):
@@ -591,7 +624,7 @@ def build_harness(specs):
     out = []
     for s in specs:
         if s["kind"] == "tube":
-            m = tube(s["P"], max(0.8, s["r"]), sec=10 if s["r"] > 2.0 else 8)
+            m = tube(s["P"], max(0.8, s["r"]), sec=10 if s["r"] > 2.0 else (8 if s["r"] > 1.2 else 6), smooth=1, caps=True)
             out.append(dict(name=s["name"], colour=s["colour"], mesh=m, cable=True))
         elif s["kind"] == "ties":
             parts = []
@@ -636,6 +669,11 @@ def build_harness(specs):
             out.append(e)
     return out
 
+
+
+def unit(v):
+    v = np.asarray(v, float)
+    return v / np.linalg.norm(v)
 
 
 def rot_y(deg):
@@ -684,17 +722,29 @@ def resolve(steps_def, parts, poses, frames=None, plugs_out=None):
     if missing:
         raise SystemExit(f"parts in no step: {missing}")
     steps = []
+    plugs = {} if plugs_out is None else plugs_out
     for si, st in enumerate(steps_def):
         mine = [n for n in names if step_of[n] == si]
         moved = set()
         moves = []
         subs = []
+        st_plugs = []
         for ki, sub in enumerate(st["subs"]):
             focus = []                                            # the parts this sub-step moves (camera framing)
             for mv in sub["moves"]:
-                sides = ("l", "r") if any("{s}" in p for p in mv["parts"]) else (None,)
+                if "plug" in mv:                                  # a parked connector (any earlier sub-step) eases into its mate
+                    for n in mv["plug"]:
+                        if n not in by_name or "park" not in by_name[n]:
+                            raise SystemExit(f"step {si + 1}.{ki + 1}: plug {n}: no such parked connector")
+                        if (step_of[n], 0) > (si, ki) or n in plugs:
+                            raise SystemExit(f"step {si + 1}.{ki + 1}: plug {n} comes before its connector is placed, or twice")
+                        plugs[n] = dict(v=by_name[n]["park"], s=si, j=ki, t=[round(x, 3) for x in mv["t"]])
+                        st_plugs.append(names.index(n))
+                        focus.append(("plug", n))
+                    continue
+                sides = ("l", "r") if any("{s}" in p or "{S}" in p for p in mv["parts"]) else (None,)
                 for side in sides:
-                    pats = [p.replace("{s}", side) if side else p for p in mv["parts"]]
+                    pats = [_side_pat(p, side) for p in mv["parts"]]
                     sel = [n for n in mine if any(fnmatch.fnmatchcase(n, p) for p in pats)]
                     if not sel:
                         raise SystemExit(f"step {si + 1}.{ki + 1}: move {mv['parts']} ({side}) matches nothing in the step")
@@ -751,10 +801,15 @@ def resolve(steps_def, parts, poses, frames=None, plugs_out=None):
         # framing box per sub-step: the moving parts (left arm only when both arms move) at their start and end poses
         for ki, sub in enumerate(subs):
             foc = sub.pop("focus")
-            if any(n.startswith("l_") for n in foc):
-                foc = [n for n in foc if not n.startswith("r_")]
+            if any(isinstance(n, str) and n.startswith("l_") or isinstance(n, tuple) and n[1].startswith("h_L-") for n in foc):
+                foc = [n for n in foc if not (isinstance(n, str) and n.startswith("r_") or isinstance(n, tuple) and n[1].startswith("h_R-"))]
             boxes = []
             for n in foc:
+                if isinstance(n, tuple):                          # a plug: its parked and its home pose
+                    lo, hi = by_name[n[1]]["mesh"].bounds
+                    v = np.asarray(by_name[n[1]]["park"])
+                    boxes += [lo, hi, lo + v, hi + v]
+                    continue
                 i = names.index(n)
                 lo, hi = by_name[n]["mesh"].bounds
                 for first in (ki, ki + 1):                        # offset at the start (moves from this sub on) and the end
@@ -763,13 +818,16 @@ def resolve(steps_def, parts, poses, frames=None, plugs_out=None):
                         if i in m["p"] and m["s"] >= first:
                             off += m["v"]
                     boxes += [lo + off, hi + off]
+            if not boxes and ki > 0:                              # nothing moves (a test): keep the last view
+                sub["box"] = subs[ki - 1]["box"]
+                continue
             if not boxes:                                         # the finished robot: the whole thing
                 boxes = [b for p in parts for b in p["mesh"].bounds]
             bx = np.array(boxes)
             sub["box"] = [[round(float(x), 1) for x in bx.min(axis=0)], [round(float(x), 1) for x in bx.max(axis=0)]]
-        gp = [g.replace("{s}", x) for g in st.get("ghost", []) for x in (("l", "r") if "{s}" in g else ("",))]
+        gp = [_side_pat(g, x) for g in st.get("ghost", []) for x in (("l", "r") if ("{s}" in g or "{S}" in g) else ("",))]
         ghost = [names.index(n) for n in names if step_of[n] < si and any(fnmatch.fnmatchcase(n, p) for p in gp)]
-        steps.append(dict(parts=[names.index(n) for n in mine], moves=moves, ghost=ghost, subs=subs))
+        steps.append(dict(parts=[names.index(n) for n in mine], moves=moves, ghost=ghost, subs=subs, plugs=st_plugs))
     return step_of, steps
 
 
@@ -820,17 +878,22 @@ def load_frames(src):
 
 
 def load_all(src, lst, sd):
-    """CAD parts (torso split), then the fasteners (fasteners.json) and the cables (web_steps.json "cables")."""
+    """CAD parts (torso split), then the fasteners (fasteners.json), the harness (harness_guide.json: tubes, ties,
+    connectors and their mates) and any simplified cables (web_steps.json "cables"). Expands sd first (prepare)."""
+    prepare(sd, src)
     parts = split_parts(load_parts(src, lst), sd.get("split", []))
     by_name = {p["name"]: p for p in parts}
-    return parts + load_fasteners(src) + build_cables(sd.get("cables", []), by_name)
+    return parts + load_fasteners(src) + build_harness(sd.get("_harness", [])) + build_cables(sd.get("cables", []), by_name)
 
 
 def main(argv):
     out, src, lst, steps_path = _args(argv)
     sd = json.loads(steps_path.read_text())
     parts = load_all(src, lst, sd)
-    step_of, steps = resolve(sd["steps"], parts, sd["poses"], load_frames(src))
+    pk = {}
+    step_of, steps = resolve(sd["steps"], parts, sd["poses"], load_frames(src), pk)
+    for w in sd.get("_warnings", []):
+        print("  warning:", w)
     (out / "models").mkdir(parents=True, exist_ok=True)
     for old in list((out / "models").glob("s*.bin")) + list((out / "models").glob("s*.txt")):
         old.unlink()
@@ -848,6 +911,8 @@ def main(argv):
                  lo=[round(float(x), 3) for x in lo], hi=[round(float(x), 3) for x in hi])
         if "pv" in p:                                     # fasteners: pivot (head top) and axis for the drive-in turn
             e.update(pv=[round(float(x), 3) for x in p["pv"]], ax=[round(float(x), 5) for x in p["ax"]])
+        if p["name"] in pk:                               # parked connector: offset until its plug sub-step
+            e["pk"] = pk[p["name"]]
         manifest.append(e)
     files = []
     for si, b in blobs.items():
@@ -860,8 +925,13 @@ def main(argv):
         files.append(dict(path=fn, bytes=len(txt)))
     lo = np.min([p["mesh"].bounds[0] for p in parts], axis=0)
     hi = np.max([p["mesh"].bounds[1] for p in parts], axis=0)
+    nfx = [p["fx"] for p in parts if "fx" in p]
+    counts = dict(fasteners=sum(1 for e in nfx if e["kind"] not in ("insert", "nut")), inserts=sum(1 for e in nfx if e["kind"] in ("insert", "nut")),
+                  base_screws=sum(1 for e in nfx if e["key"].startswith("base_") and e["kind"] not in ("insert", "nut")),
+                  base_inserts=sum(1 for e in nfx if e["key"].startswith("base_") and e["kind"] in ("insert", "nut")),
+                  harness_parts=sum(1 for p in parts if p["name"].startswith("h_")), plugs=len(pk))
     doc = dict(
-        meta=dict(sd.get("meta", {}), source=lst, parts=len(parts), triangles=int(tris),
+        meta=dict({k: v for k, v in sd.get("meta", {}).items()}, source=lst, parts=len(parts), triangles=int(tris), counts=counts,
                   bounds=[[round(float(x), 1) for x in lo], [round(float(x), 1) for x in hi]]),
         colours=sd["colours"], files=files, parts=manifest,
         steps=[dict({k: v for k, v in st.items() if k not in ("parts", "subs")}, **r) for st, r in zip(sd["steps"], steps)])

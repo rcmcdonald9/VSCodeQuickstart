@@ -14,7 +14,7 @@ v4 = v3 plus
   step / sub-step names the v3 step title / sub-step index it stands for, which is how harness_guide.json counts), so a
   regenerated harness file lands in the guide without editing this script.
 
-Fastener counts in captions are templates ({fx:key}, {each:key}, {n:key}, ...) that web_assembly.py fills from
+Fastener counts in captions are templates ({fx:key}, {each:key}, {eachn:key}, {n:key}, ...) that web_assembly.py fills from
 fasteners.json, so a re-export picks up a changed base fastener count."""
 import copy
 import json
@@ -112,12 +112,12 @@ s1 = {
    "moves": [mv(["belly_*", "fx_base_battery_ins_*"], [0, 0, 1], 140, (0, 0.6), per="^(belly_\\d|fx)", stagger=0.04),
              fx(["fx_base_battery_[0-9]*"], (0.62, 0.92), 0.04)], "dur": 2.8},
   {"hx": 0, "caption": "Stand the four wheel pods on the belly in a plus shape, one pointing forward, and screw each to the belly from "
-                       "below with {each:base_pod_belly} countersunk screws into the inserts in its plate feet.",
-   "fasteners": ["Pods to the belly: {fx:base_pod_belly} countersunk", "Inserts already set in each pod: {each:base_pod_deck_ins} × M5 (deck), {each:base_pod_belly_ins} × M3 (belly), {each:base_liner_ins} × M3 (liner)"],
+                       "below with {eachn:base_pod_belly} countersunk screws into the inserts in its plate feet.",
+   "fasteners": ["Pods to the belly: {fx:base_pod_belly} countersunk", "Inserts already set in each pod: {eachn:base_pod_deck_ins} × M5 (deck), {eachn:base_pod_belly_ins} × M3 (belly), {eachn:base_liner_ins} × M3 (liner)"],
    "moves": [mv(["w*_pod", "fx_base_pod_deck_ins_*", "fx_base_pod_belly_ins_*", "fx_base_liner_ins_*"], [0, 0, 1], 200, (0, 0.6),
                 per="^(?:.*_)?(w\\d+)_", stagger=0.05),
              fx(["fx_base_pod_belly_w*"], (0.6, 0.86), 0.006)], "dur": 3.0},
-  {"caption": "Slide each 40 mm wheel shaft into its pod's two bearings from outboard. Its flange carries the {each:base_wheel_ins} M5 inserts for the wheel.",
+  {"caption": "Slide each 40 mm wheel shaft into its pod's two bearings from outboard. Its flange carries the {eachn:base_wheel_ins} M5 inserts for the wheel.",
    "moves": [mv(["w*_shaft", "fx_base_wheel_ins_*"], "radial", 160, (0, 0.82), per="^(?:.*_)?(w\\d+)_", stagger=0.06, exact=True)], "dur": 2.4},
   {"hx": 2, "caption": "Fit the base electronics in their diagonal bay on {n:base_electronics_standoff} standoffs, screwed from below and from "
                        "the top, and the power board on the belly, screwed from below into its aluminium clamp plate.",
@@ -146,20 +146,20 @@ s2 = {
            "ballast_cradle_*", "fx_base_cradle_ins_*"],
  "view": {"az": 35, "el": 34},
  "subs": [
-  {"hx": 0, "caption": "On the bench, slide each motor into its printed can and fix it with {each:base_motor_can} M3 × 8 low-head screws, then "
-                       "bolt the wheel hub to the motor's output with {each:base_hub_motor} M3 × 12 screws and threadlocker.",
-   "fasteners": ["Motor into its can: {fx:base_motor_can} low-head (DIN 7984)", "Hub onto the output: {fx:base_hub_motor}, threadlocker; the hub carries the {each:base_tie_ins} M4 inserts for the shaft ties"],
+  {"hx": 0, "caption": "On the bench, slide each motor into its printed can and fix it with {eachn:base_motor_can} M3 × 8 low-head screws, then "
+                       "bolt the wheel hub to the motor's output with {eachn:base_hub_motor} M3 × 12 screws and threadlocker.",
+   "fasteners": ["Motor into its can: {fx:base_motor_can} low-head (DIN 7984)", "Hub onto the output: {fx:base_hub_motor}, threadlocker; the hub carries the {eachn:base_tie_ins} M4 inserts for the shaft ties"],
    "moves": [appear(["w*_can"]), mv(["w*_motor"], "radial", 70, (0, 0.35), per="^(w\\d+)_", stagger=0.04),
              fx(["fx_base_motor_can_*"], (0.35, 0.55), 0.01),
              mv(["w*_hub", "fx_base_tie_ins_*"], "radial", 90, (0.5, 0.75), per="^(?:.*_)?(w\\d+)_", stagger=0.03),
              fx(["fx_base_hub_motor_*"], (0.75, 0.95), 0.008)], "dur": 3.4},
   {"hx": 1, "caption": "Fit the torque pin and hanger and lower each cartridge onto its pod, can pointing inward, so the hub meets the shaft. "
-                       "Then tie the shaft to the hub with {each:base_tie} M4 × 55 screws from the wheel side.",
+                       "Then tie the shaft to the hub with {eachn:base_tie} M4 × 55 screws from the wheel side.",
    "fasteners": ["Shaft to hub: {fx:base_tie}, threadlocker, from the wheel side"],
    "moves": [mv(CART(a), [0, 0, 1], 240, (0.05 * i, 0.6 + 0.05 * i), exact=True) for i, a in enumerate(W)] +
             [fx(["fx_base_tie_w*"], (0.8, 0.96), 0.006)], "dur": 3.4},
-  {"hx": 2, "caption": "On the bench, screw each caster's foot to its top plate with {each:base_caster_foot} M4 × 12 and its two guide rods "
-                       "with {each:base_caster_rod} M4 × 10, and the lock solenoid to its guide with {each:base_solenoid} M3 × 6; push the square nuts into the guide's side slots.",
+  {"hx": 2, "caption": "On the bench, screw each caster's foot to its top plate with {eachn:base_caster_foot} M4 × 12 and its two guide rods "
+                       "with {eachn:base_caster_rod} M4 × 10, and the lock solenoid to its guide with {eachn:base_solenoid} M3 × 6; push the square nuts into the guide's side slots.",
    "fasteners": ["Caster foot: {fx:base_caster_foot}", "Guide rods: {fx:base_caster_rod}", "Lock solenoids: {fx:base_solenoid}", "Square nuts: {n:base_caster_deck_nut} × M4 (DIN 562)"],
    "moves": [appear(["caster*_unit", "fx_base_caster_foot_ins_*", "caster*_guide"]),
              fx(["fx_base_caster_foot_caster*"], (0.05, 0.4), 0.01), fx(["fx_base_caster_rod_*"], (0.3, 0.6), 0.02),
@@ -187,13 +187,13 @@ s3 = {
            "fx_base_seam_*", "fx_base_coupling_ins_*", "fx_base_rim_*", "fx_base_lidar_ins_*", "fx_base_pod_deck_w*", "fx_base_hanger_w0_*",
            "fx_base_hanger_w90_*", "fx_base_hanger_w270_*", "fx_base_caster_deck_caster*", "fx_base_cradle_cradle_*", "rim"],
  "subs": [
-  {"hx": 0, "caption": "Fit a liner into each wheel well from outside, over the wheel shaft, and screw it to the pod's outer plate with {each:base_liner} M3 button-head screws.",
+  {"hx": 0, "caption": "Fit a liner into each wheel well from outside, over the wheel shaft, and screw it to the pod's outer plate with {eachn:base_liner} M3 button-head screws.",
    "fasteners": ["Liners: {fx:base_liner} button head (ISO 7380)"],
    "moves": [mv(["liner_*"], "radial", 200, (0, 0.62), per="^(liner_w\\d+)", stagger=0.04), fx(["fx_base_liner_w*"], (0.64, 0.92), 0.01)], "dur": 2.8},
-  {"hx": 1, "caption": "Fit each 6-inch omni wheel on its shaft flange, inside its liner, with {each:base_wheel} M5 × 55 screws; turn the wheel to reach each bolt.",
+  {"hx": 1, "caption": "Fit each 6-inch omni wheel on its shaft flange, inside its liner, with {eachn:base_wheel} M5 × 55 screws; turn the wheel to reach each bolt.",
    "fasteners": ["Wheels: {fx:base_wheel} into the flange inserts"],
    "moves": [mv(["w*_wheel"], "radial", 200, (0, 0.6), per="^(w\\d+)_", stagger=0.05), fx(["fx_base_wheel_w*"], (0.62, 0.95), 0.004)], "dur": 3.0},
-  {"hx": 2, "caption": "Fit the four skirt quarters round the sides and screw their bottom tabs to the belly from below, {each:base_skirt_bot} countersunk M3 each.",
+  {"hx": 2, "caption": "Fit the four skirt quarters round the sides and screw their bottom tabs to the belly from below, {eachn:base_skirt_bot} countersunk M3 each.",
    "fasteners": ["Skirt bottom tabs: {fx:base_skirt_bot} countersunk", "Inserts already set in each quarter: top and bottom tabs, light-ring clips"],
    "moves": [mv(["skirt*", "fx_base_skirt_top_ins_*", "fx_base_skirt_bot_ins_*", "fx_base_clip_ins_*"], [0, 0, 1], 260, (0, 0.62), per="^(?:.*_)?(skirt\\d)", stagger=0.04),
              fx(["fx_base_skirt_bot_skirt*"], (0.65, 0.95), 0.02)], "dur": 2.8},
@@ -207,8 +207,8 @@ s3 = {
   {"caption": "Lower the joined deck onto the base as one piece, over the pods, hangers, caster guides, cradles and skirt tabs.",
    "moves": [mv(["deck*", "fx_base_coupling_ins_*", "fx_base_rim_ins_*", "fx_base_lidar_ins_*", "fx_base_seam_*"], [0, 0, 1], 420, (0, 0.9), exact=True)],
    "dur": 2.6},
-  {"caption": "From the deck top, screw down the pods ({each:base_pod_deck} M5 each), three torque hangers (2 M5 each; the rear one waits for the "
-              "mast coupling), the caster guides ({each:base_caster_deck} M4 each, into the square nuts), the ballast cradles and the skirt top tabs.",
+  {"caption": "From the deck top, screw down the pods ({eachn:base_pod_deck} M5 each), three torque hangers (2 M5 each; the rear one waits for the "
+              "mast coupling), the caster guides ({eachn:base_caster_deck} M4 each, into the square nuts), the ballast cradles and the skirt top tabs.",
    "fasteners": ["Pods: {fx:base_pod_deck} + washers", "Hangers: {n:base_hanger/w0+base_hanger/w90+base_hanger/w270} × M5 × 20 + washers",
                  "Caster guides: {fx:base_caster_deck} + washers", "Ballast cradles: {fx:base_cradle}", "Skirt top tabs: {fx:base_skirt_top} countersunk"],
    "moves": [fx(["fx_base_pod_deck_w*"], (0, 0.35), 0.004), fx(["fx_base_hanger_w0_*", "fx_base_hanger_w90_*", "fx_base_hanger_w270_*"], (0.2, 0.5), 0.01),
