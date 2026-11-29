@@ -76,14 +76,8 @@ def load_meshes(log=print):
     """{name: trimesh} of the robot CAD (rnd/out/web, built if missing) and the names in robot.build order."""
     import os
     import trimesh
-    src = [ROOT / "rnd" / "params.py", *(ROOT / "rnd" / "parts").glob("*.py")]
-    stale = (WEB / "parts.txt").exists() and max(f.stat().st_mtime for f in src) > (WEB / "parts.txt").stat().st_mtime
-    if not (WEB / "parts.txt").exists() or (stale and os.environ.get("PIP_AUDIT_NO_EXPORT") != "1"):
-        log(f"rnd/out/web {'is older than the CAD' if stale else 'missing'}: exporting the robot CAD (python -m rnd.video.web_export_cad --parts, ≈ 5–10 min)")
-        from .video import web_export_cad
-        web_export_cad.export_parts()
-    elif stale:
-        log("WARNING: rnd/out/web is older than the CAD (PIP_AUDIT_NO_EXPORT=1: not re-exported)")
+    from .parts.harness_cad import ensure_web_meshes                                   # re-export when older than the CAD
+    ensure_web_meshes(log, env="PIP_AUDIT_NO_EXPORT")
     names = [l.split()[0] for l in (WEB / "parts.txt").read_text().split("\n") if l.strip()]
     M = {}
     for n in names:

@@ -174,6 +174,28 @@ def part_frame(name):
 
 
 # ------------------------------------------------------------------------------------------------------------ the robot
+
+def ensure_web_meshes(log=print, env="PIP_NO_EXPORT"):
+    """Export the robot CAD to rnd/out/web when it is missing or older than the CAD sources (rnd/params.py, rnd/parts/*.py),
+    so a check never reads stale geometry (W26a: on main, harness_cad reported rows a fresh export no longer had).
+    parts.txt is written last by every export, so its mtime dates the meshes. `env`=1 (or PIP_AUDIT_NO_EXPORT=1) skips the
+    re-export and only warns. Returns True when the meshes were (re)built."""
+    import os
+    src = [ROOT / "rnd" / "params.py", *(f for f in (ROOT / "rnd" / "parts").glob("*.py") if f.name != "harness_cad.py")]   # (this file draws no part)
+    pt = WEB / "parts.txt"
+    stale = pt.exists() and max(f.stat().st_mtime for f in src) > pt.stat().st_mtime
+    skip = os.environ.get(env) == "1" or os.environ.get("PIP_AUDIT_NO_EXPORT") == "1"
+    if not pt.exists() or (stale and not skip):
+        log(f"rnd/out/web {'is older than the CAD' if pt.exists() else 'missing'}: exporting the robot CAD "
+            "(python -m rnd.video.web_export_cad --parts, ≈ 5–10 min)")
+        from ..video import web_export_cad
+        web_export_cad.export_parts()
+        return True
+    if stale:
+        log(f"WARNING: rnd/out/web is older than the CAD ({env}=1: not re-exported)")
+    return False
+
+
 class Robot:
     """Meshes of robot.build(LIFT, POSES, covers=True) by part, each with its frame and its frame-local vertices."""
 
@@ -181,10 +203,7 @@ class Robot:
         import trimesh
         self.log = log
         self.kin = Kin()
-        if not (WEB / "parts.txt").exists():
-            log("rnd/out/web/parts.txt missing: exporting the robot CAD (python -m rnd.video.web_export_cad --parts, ≈ 4 min)")
-            from ..video import web_export_cad
-            web_export_cad.export_parts()
+        ensure_web_meshes(log)
         self.names = [l.split()[0] for l in (WEB / "parts.txt").read_text().split("\n") if l.strip()]
         F0 = self.kin.frames()
         self.mesh, self.frame, self.local = {}, {}, {}
