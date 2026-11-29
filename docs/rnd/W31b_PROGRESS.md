@@ -50,10 +50,27 @@ integration / spacing / assembly_check / swept, harness_cad, tip + threshold (sc
 - assembly_seq.py: W31b paragraph + printed row in base_fasteners.md, guide changes (step 1 ribs, step 2 solenoid in the cavity,
   step 3 plate on 3 pods).
 
+- **FEA, both variants, both models, every case** (fea_deck[_posts][_w30a].md; P2, h 20, calibration 1.00 / 0.96; the full
+  plate's posts bump w90 was OOM-killed on the shared box and re-run alone, merged into the json):
+
+  | Case | full: PETG / plate / sag | w30a: PETG / plate / sag |
+  |---|---|---|
+  | deck-only mast | 9.95 MPa 1.21× / 129 MPa 1.25× / 1.49 mm (1.43 cal) ✅ | 10.49 1.14× / 134 1.20× / 2.03 (1.95 cal) ✅ |
+  | deck-only snag 135 / 45 | 0.65 / 0.71 MPa, rings 499 / 502 N ✅ | 0.63 / 0.68, rings 499 / 502 ✅ |
+  | deck-only bump w0 / w90 (W25d's unphysical form) | 54 / 47 MPa, plate 300 / 293 ❌ | 69 / 47, 137 / 314 ❌ |
+  | posts mast | 11.29 1.06× / 128 1.25× / 2.06 (1.98 cal) ✅ | 11.62 1.03× / 128 / 2.80 (2.69 cal) ❌ sag |
+  | **posts bump w0** | **10.93 MPa 1.10× ✅** / 113 1.42× | **14.70 0.82× ❌** / 106 |
+  | posts bump w90 | 10.47 1.15× ✅ / 97 1.66× | 10.81 1.11× ✅ / 109 |
+  | posts pod feet (radial) | 470 N (w0) / 461 N (w90) | 441 / 466 N |
+- **Checks**: tool access 153/153 (assembly_seq; caps / shell left out of the probe: they come off first); tip (override struct
+  4.193 full / 4.150 w30a, before the caps; +12 g changes nothing at this resolution): A10 16/16 worst 42 mm both, real-state
+  10/16 worst −41 mm (as W30a, unchanged); threshold ok15 ✅ ok20 ✅ 15 mm peak 5.4 N·m (2.0×) both (docs restored: params
+  is the lead's); harness_cad: 0 routes through a solid, 1 sweep hard (L-GRP × rim at l.pitch 40°, identical at the base commit:
+  arm / gripper route, not base); guide checker (w30a/guide_run.py, fresh export, before the caps): 20 fails, all W30a's
+  stale-web_steps artefacts (3.13 rim × fx_base_rim_skirt* 16, 1.6 the wrapper's stand-in move 4), none with a W31b part.
+
 ## Next
-- FEA chain (scratch w31b/chain.sh, sequential): full deck-only (5 cases) → full posts (3) → w30a deck-only → w30a posts.
-- Then: READING text in fea_deck.py + `--report` for the 4 md files; masses (+ rib); tip / threshold (override); guide
-  checker (w30a/guide_run.py); `python -m rnd.check --since 955a8d2`.
+- rnd.check --since 955a8d2 (running); guide checker again with the caps; final report.
 
 ## Resume
 ```
