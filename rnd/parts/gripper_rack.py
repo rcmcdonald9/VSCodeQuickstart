@@ -16,9 +16,10 @@ Also, a single rack needs a pitch circle of S/π ≥ 35 mm to stay inside one tu
   STS3215 rides on the carriage with a 36T module-1 pinion (Ø36: 113 mm per turn, 110 mm = 350°) that rolls on a
   FIXED printed rack under the base plate, so the rack sweeps nothing and the housing is S + carriage long. The servo
   lies on its side (shaft along Y) on the outboard side of the moving finger, so nothing sits over the grasp zone:
-  the fingers hang 52 mm clear below the rods. Costs: a wider hand (≈ 188 mm along X when open; 104 today) and the
-  servo lead flexes ±55 mm in a rolling loop in a guarded channel (the tactile pad, its lead, the hook and the camera
-  stay static, as hand_study.md §5 wanted).
+  the fingers hang 48 mm clear below the rods, and nothing static hangs beside the jaw (the pinion guard is a shroud on the
+  carriage; the servo lead's rolling loop lies flat in a 6 mm layer under the plate). Costs: a longer hand (≈ 194 mm
+  along X; 111 today) and the servo lead flexes ±55 mm (the tactile pad, its lead, the hook and the camera stay static,
+  as hand_study.md §5 wanted).
 - rack2 (a): Robonine-style. The STS3215 is fixed, lying on its side over the grasp zone; an 18T pinion (Ø18) drives
   two racks (one above, one below the pinion), each on a finger carriage riding two Ø6 rods beside the servo; the
   finger carriages close under the servo. Narrower (≈ 160 mm) but the fingers hang only 28 mm below the carriages.
@@ -179,8 +180,13 @@ HOOK_SCREW_Z2 = (-151.0,)                                        # rack2: finger
 
 
 # ------------------------------------------------------------------------------------------------ rack1 (a′)
-R1 = dict(F=30.0, plate_t=6.0, rod_y=(-12.0, 6.0), rack_back=4.0, n=36, gap_top=2.0, stop_gap=2.0, wall=4.0,
+R1 = dict(F=30.0, plate_t=6.0, rod_y=(-12.0, 6.0), loop=6.0, n=36, stop_gap=2.0, wall=4.0,
           garage=34.0, y_pin=(17.0, 17.0 + FACE_B))           # the pinion stands 2 mm off the horn on its hub (moving rack ≥ 2 mm from the horn)
+# v2 (W25b, after the pole-hold check): nothing static hangs beside the jaw. The servo lead's rolling loop lies flat in a
+# 6 mm layer between the plate and the carriage top (fixed run under the plate at y −26, moving run on the carriage at
+# y 0, the bend toward −X), and the pinion guard is a shroud on the carriage. v1 had a static guard (+Y) and a flex
+# channel (−Y) down to z −153 / −147 beside the jaw: a pole or handle across the jaw rested on them.
+LOOP = dict(y_fix=-26.0, y_mov=0.0, x_fix=-30.0, R=13.0, mov_in=14.0)
 
 
 def r1_geom():
@@ -188,20 +194,21 @@ def r1_geom():
     zb = _zb()
     g["zb"] = zb
     g["zp"] = zb - g["plate_t"]                                   # plate bottom (−106.4)
+    g["rack_back"] = 4.0 + g["loop"]                              # the rack reaches down through the loop layer
     g["z_pitch"] = g["zp"] - g["rack_back"] - DED                 # rack pitch line (teeth down)
     g["r_p"] = g["n"] * MOD / 2                                   # 18
     g["z_s"] = g["z_pitch"] - g["r_p"]                            # servo shaft height
-    g["z_rod"] = g["zp"] - 6.5
-    g["c_top"] = g["zp"] - g["gap_top"]                           # carriage top
+    g["c_top"] = g["zp"] - g["loop"]                              # carriage top (the loop layer above it)
+    g["z_rod"] = g["c_top"] - 5.0
     g["y_servo"] = (g["y_pin"][0] - 2.0 - HORN_T - SERVO["h"], g["y_pin"][0] - 2.0 - HORN_T)   # (−22.6, 13.4): shaft face at +Y
     g["c_y"] = (g["y_servo"][0] - 1.6, g["y_servo"][1])
     g["c_bot"] = g["z_s"] - SERVO["w"] / 2 - 1.6
     g["c_len"] = SERVO["l"] + 2 * 1.6 + 0.0                       # carriage outboard of the moving finger (48.6)
     g["x0"] = g["F"] - STROKE - FINGER["t"] - g["c_len"] - g["stop_gap"] - g["wall"]
     g["x1"] = g["F"] + FINGER["t"] + 4.0                          # end block over the fixed finger (+ the hook plate below)
-    g["y_guard"] = (g["y_pin"][1] + 2.0, g["y_pin"][1] + 4.0)
-    g["y_chan"] = (g["c_y"][0] - 6.3, g["c_y"][0] - 4.3)          # flex channel outer wall
-    g["z_lip"] = g["z_s"] - g["r_p"] - ADD - 2.0                  # pinion guard lip top
+    g["y_sh"] = (g["y_pin"][1] + 1.5, g["y_pin"][1] + 3.0)        # carriage shroud's +Y wall
+    g["z_sh"] = (g["z_s"] - g["r_p"] - ADD - 2.5, g["z_pitch"] - ADD - 2.0)   # shroud lip bottom … top of its walls (2 mm under the rack tips)
+    g["y_plate"] = (-30.5, g["y_sh"][1] + 4.0)
     g["rod_x1"] = g["F"] + 8.0                                    # rods end 8 mm into the end block (the carriage never passes x F − 10)
     g["shaft_in"] = FINGER["t"] + 1.6 + SHAFT_OFF                 # shaft x = M − shaft_in
     g["rack_x"] = (g["F"] - STROKE - g["shaft_in"] - 6.0 * math.pi / 2, g["F"] - g["shaft_in"] + 6.0 * math.pi / 2)
@@ -213,21 +220,21 @@ def r1_parts(opening=STROKE, cam=True):
     F, zb, zp = g["F"], g["zb"], g["zp"]
     M = F - opening                                               # moving pad face
     y0c, y1c = g["c_y"]
-    gy0, gy1 = g["y_guard"]
-    ch0, ch1 = g["y_chan"]
+    py0, py1 = g["y_plate"]
     x0, x1 = g["x0"], g["x1"]
     zr = g["z_rod"]
     out = []
-    # ---- grip_base: plate + −X end wall + garage floor + flex channel + pinion guard + end block + the fixed finger
-    base = B(x0, x1, ch0, gy1, zp, zb)
+    # ---- grip_base: plate + −X end wall + garage + end block + the fixed finger
+    base = B(x0, x1, py0, py1, zp, zb)
     base += Pos(0, 0, zb) * (Cylinder(11.5, 2.3, align=MIN) - Cylinder(10.2, 10, align=MIN))     # spacer boss (lower inner race)
-    base += B(x0, x0 + g["wall"], ch0, gy1, g["c_bot"] - 4.0, zp)                                   # −X end wall (rod ends)
-    base += B(x0, x0 + g["garage"], ch0, g["y_pin"][0] - 2.0, g["c_bot"] - 4.0, g["c_bot"] - 2.0)     # garage floor (R17: encloses the open stop; the guard lip closes the pinion side)
-    base += B(x0, F - 20.0, ch0, ch1, g["c_bot"] - 4.0, zp)                                         # flex-loop channel wall (−Y)
-    base += B(x0, F - 20.0, ch0, y0c - 0.4, g["c_bot"] - 4.0, g["c_bot"] - 2.0)                     # its floor lip
-    base += B(x0, x1, gy0, gy1, g["z_lip"] - 2.0, zp)                                               # pinion guard (+Y)
-    base += B(x0, x1, g["y_pin"][0] - 2.6, gy1, g["z_lip"] - 2.0, g["z_lip"])                       # guard lip under the pinion
-    base += B(F, x1, y0c, gy0, -118.0, zp)                                                          # end block over the fixed finger
+    base += B(x0, x0 + g["wall"], py0, py1, g["c_bot"] - 4.0, zp)                                   # −X end wall (rod ends)
+    gx1 = x0 + g["garage"]                                                                          # garage (R17: encloses the open stop)
+    base += B(x0, gx1, y0c - 4.5, y1c - 0.5, g["c_bot"] - 4.0, g["c_bot"] - 2.0)                    # … floor under the carriage
+    base += B(x0, gx1, y1c - 0.5, py1, g["z_sh"][0] - 4.0, g["z_sh"][0] - 2.0)                      # … and stepped down under its shroud
+    base += B(x0, gx1, y1c - 2.5, y1c - 0.5, g["z_sh"][0] - 4.0, g["c_bot"] - 2.0)                  # … the step
+    base += B(x0, gx1, y0c - 4.5, y0c - 2.5, g["c_bot"] - 4.0, zp)                                  # … −Y wall
+    base += B(x0, gx1, g["y_sh"][1] + 2.0, py1, g["z_sh"][0] - 4.0, zp)                             # … +Y wall (outside the carriage shroud)
+    base += B(F, x1, y0c, g["y_pin"][0] - 2.0, -118.0, zp)                                          # end block over the fixed finger
     fb, fpad, (pz0, pz1) = finger(F, +1, -118.0)
     base += fb
     base -= B(F + FINGER["t"] - 1.5, F + FINGER["t"] + 0.1, -2.0, 2.0, pz0 - 2.0, -118.5)           # tactile lead channel up the back
@@ -239,8 +246,8 @@ def r1_parts(opening=STROKE, cam=True):
     for y in g["rod_y"]:
         base -= cyl_x(y, zr, BORE_D / 2 - 0.2, x0 - 1, g["rod_x1"] + 0.5)                           # rod seats (press fit), blind in the end block
     base -= cyl_z(0, 0, 4.0, zp - 1, zb + 3)                                                        # Ø8 wire pass (spindle bore)
-    for px0, px1 in ((-135.0, -100.0), (-90.0, -75.0), (-55.0, -32.0)):                             # lightening pockets from the top (2 mm floor)
-        base -= B(px0, px1, -20.0, 12.0, zp + 2.0, zb + 0.01)
+    for px0, px1 in ((-135.0, -100.0), (-90.0, -75.0), (-55.0, -36.0)):                             # lightening pockets from the top (2 mm floor)
+        base -= B(px0, px1, -12.0, 12.0, zp + 2.0, zb + 0.01)
     for k in range(4):                                                                              # 4 × DIN 7984 M3 × 8 into the 6061 spindle
         a = math.pi / 2 * k + math.pi / 4
         base -= cyl_z(7.0 * math.cos(a), 7.0 * math.sin(a), 1.7, zp - 1, zb + 1)
@@ -250,37 +257,40 @@ def r1_parts(opening=STROKE, cam=True):
         base -= cyl_z(xr, (g["y_pin"][0] + g["y_pin"][1]) / 2, 2.9, zb - 2.0, zb + 1)
     for y in g["rod_y"]:                                                                            # rod retaining set screws in the end wall (−X)
         base -= cyl_z(x0 + g["wall"] / 2, y, 1.25, zr, zb + 0.01)
-    base -= B(x0 + g["wall"] + 0.1, -132.0, ch1 + 0.01, y0c, zp - 0.01, zb + 0.01)                  # flex lead slot through the plate (the rolling loop's fixed end)
+    lp = LOOP
+    base -= B(lp["x_fix"] - 4.0, lp["x_fix"] + 18.0, lp["y_fix"] - 3.0, lp["y_fix"] + 3.0, zp - 0.01, zb + 0.01)   # servo lead slot down into the loop layer
     for pts in LEAD_GROOVES:                                                                        # plate-top lead grooves (static, under the palm cap)
         for q0, q1 in zip(pts[:-1], pts[1:]):
             base -= groove(q0, q1, zb)
-    out.append(("grip_base", base, "white"))
     base -= B(F + 2.0, F + 13.0, -22.0, -16.0, -118.5, -116.4)                                      # ToF board pocket in the end block (flush)
     base -= B(F + 6.0, F + 8.0, -16.0, 1.0, -118.5, -116.5)                                         # ToF lead groove to the tactile channel
-    out[-1] = ("grip_base", base, "white")
-    # ---- fixed rack (printed on its side, 4 × M3 from the plate top into heat-set inserts)
+    out.append(("grip_base", base, "white"))
+    # ---- fixed rack (printed on its side, 3 × M3 from the plate top into heat-set inserts)
     rk = rack(g["rack_x"][0], g["rack_x"][1], g["z_pitch"], True, g["y_pin"][0], g["y_pin"][1], back=g["rack_back"], phase=0.0)
     for xr in RACK_SCREW_X:
         rk -= cyl_z(xr, (g["y_pin"][0] + g["y_pin"][1]) / 2, 2.0, zp - 4.0, zp + 0.1)
     out.append(("grip_rack", rk, "dark"))
     out += [(f"grip_rod_{k}", cyl_x(y, zr, ROD_D / 2, x0 + 0.5, g["rod_x1"]), "steel") for k, y in enumerate(g["rod_y"])]
-    # ---- moving: carriage + finger (one print), STS3215, 36T pinion
+    # ---- moving: carriage + finger + pinion shroud (one print), STS3215, 36T pinion
     cx0, cx1 = M - FINGER["t"] - g["c_len"], M - FINGER["t"]
     car = B(cx0, cx1, y0c, y1c, g["c_bot"], g["c_top"])
     sx0, sx1 = cx1 - 1.6 - SERVO["l"], cx1 - 1.6
     ys0, ys1 = g["y_servo"]
     car -= B(sx0 - 0.3, sx1 + 0.3, ys0 - 0.3, ys1 + 1.0, g["z_s"] - SERVO["w"] / 2 - 0.3, g["z_s"] + SERVO["w"] / 2 + 0.3)  # servo pocket (open +Y)
-    for y in g["rod_y"]:
-        car -= cyl_x(y, zr, BORE_D / 2, cx0 - 1, cx1 + 1)
-    car -= B(cx0 + 4.0, cx0 + 12.0, y0c - 0.1, ys0, -125.0, -110.5)                                # servo lead exit (−Y wall, connector end; the loop's moving run leaves at z −112)
+    xs = M - g["shaft_in"]
+    zs0, zs1 = g["z_sh"]
+    ysa, ysb = g["y_sh"]
+    sh = B(M - 44.0, M, ysa, ysb, zs0, zs1)                                                         # shroud +Y wall
+    sh += B(M - 44.0, M, y1c - 0.01, ysb, zs0, zs0 + 1.5)                                           # … lip under the pinion
+    sh += B(M - 44.0, M - 42.5, y1c - 0.01, ysb, zs0, zs1) + B(M - 1.5, M, y1c - 0.01, ysb, zs0, zs1)   # … end walls
     fm, mpad, _ = finger(M, -1, g["c_top"], toe=FINGER["toe_deg"], pull_lip=True, z_v=-118.0 - FINGER["v_top"])
     root = B(M - FINGER["t"], M, y0c, y1c, -118.0, g["c_top"])                  # full-width root block: the jaw's root closes flush on the end block
     root = Pos(M, 0, Z_TIP) * Rot(0, -FINGER["toe_deg"], 0) * Pos(-M, 0, -Z_TIP) * root
-    jaw = car + fm + root
-    for y in g["rod_y"]:                                                         # the rods run through the root block too
+    jaw = car + fm + root + sh
+    for y in g["rod_y"]:                                                         # the rods run through the carriage and the root block
         jaw -= cyl_x(y, zr, BORE_D / 2, cx0 - 1, M + 1)
+    jaw -= cyl_z(M - lp["mov_in"], lp["y_mov"], 2.5, g["z_s"], g["c_top"] + 0.01)  # servo lead hole: the loop's moving end into the servo pocket
     out.append(("jaw_moving", jaw, "white"))
-    xs = M - g["shaft_in"]
     out.append(("grip_servo", B(sx0, sx1, ys0, ys1, g["z_s"] - SERVO["w"] / 2, g["z_s"] + SERVO["w"] / 2)
                 + cyl_y(xs, g["z_s"], 10.0, ys1, ys1 + HORN_T), "dark"))
     theta = -(opening / g["r_p"])                                  # rolls on the fixed rack (phase from the closed pose)
@@ -295,10 +305,18 @@ def r1_parts(opening=STROKE, cam=True):
     return out
 
 
+def loop_bend_x(opening):
+    """x of the rolling loop's bend apex (toward −X) at a given opening: it moves half the carriage's travel."""
+    g, lp = r1_geom(), LOOP
+    xm = R1["F"] - opening - lp["mov_in"]
+    c = (lp["x_fix"] - (R1["F"] - STROKE - lp["mov_in"])) / 2 + lp["R"]
+    return (lp["x_fix"] + xm) / 2 - c - lp["R"]
+
+
 RACK_SCREW_X = (-95.0, -45.0, 5.0)
 # plate-top lead grooves (x, y) in rack1, 5 wide × 2.4 deep: the servo lead to the flex slot, the tactile + ToF lead to the
 # fixed finger's Ø4 channel, the camera USB lead to the camera cheeks (harness_cad.py rack1 routes follow them)
-LEAD_GROOVES = [[(0.0, 0.0), (-14.0, -14.0), (-40.0, -25.5), (-128.0, -26.6)],
+LEAD_GROOVES = [[(0.0, 0.0), (-14.0, -16.0), (-26.0, -26.0)],
                 [(0.0, 0.0), (40.0, 0.0)],
                 [(0.0, 0.0), (18.0, -18.0), (25.0, -32.0)]]
 
@@ -552,10 +570,10 @@ def pivot_gripper_mass(density=1.27):
 HARNESS_FEATURES = {
     "rack1": [
         ("grip_base", "Ø8 wire pass (spindle bore) through the plate", (0, 0, -103), "L/R-TRK-W"),
-        ("grip_base", "plate-top groove 5 × 2.4 from the wire pass to the flex slot (static under the palm cap)", (-80, -26, -101.6), "L/R-GRP"),
-        ("grip_base", "flex-lead slot through the plate at x −139.5…−132 (the rolling loop's fixed end, by the −X end wall)", (-136, -26.6, -103), "L/R-GRP"),
-        ("grip_base", "flex-loop channel y −30.5…−24.6 under the plate + floor lip: guarded rolling loop, fixed run on the floor, moving run at z −112, R ≥ 12, ±55 mm", (-90, -26.6, -126), "L/R-GRP"),
-        ("jaw_moving", "servo lead exit window in the carriage's −Y wall at the connector end (z −125 … −110.5)", (-131, -23.4, -117), "L/R-GRP"),
+        ("grip_base", "plate-top groove 5 × 2.4 from the wire pass to the lead slot (static under the palm cap)", (-14, -16, -101.6), "L/R-GRP"),
+        ("grip_base", "lead slot through the plate at x −34 … −12, y −29 … −23: down into the loop layer", (-23, -26, -103), "L/R-GRP"),
+        ("grip_base", "6 mm loop layer under the plate (enclosed by the plate, the carriage top, the end wall): the servo lead's rolling loop lies flat, fixed run at y −26 under the plate, moving run at y 0 on the carriage, bend toward −X, R 13, ±55 mm", (-80, -13, -109.4), "L/R-GRP"),
+        ("jaw_moving", "Ø5 lead hole through the carriage top into the servo pocket (the loop's moving end, 14 mm behind the pad face)", (-94, 0, -116), "L/R-GRP"),
         ("grip_base", "tactile lead channel 1.5 × 4 up the fixed finger's back + Ø4 up through the end block and the plate", (39, 0, -135), "L/R-TAC"),
         ("grip_base", "MLX90393 pocket behind the fixed pad + lead slot to the back channel", (33, 0, -157), "L/R-TAC"),
         ("finger_hook", "matching 4 × 1.6 groove in the hook plate over the finger's back channel", (40.8, 0, -140), "L/R-TAC"),
@@ -702,7 +720,7 @@ def hand_calcs():
     b, t = f["w"], f["t"]
     I = b * t ** 3 / 12
     rows = []
-    for L, what in ((52.0, "rack1 finger (52 mm free, root at the rod layer)"), (31.0, "rack2 finger (31 mm free, root at the bridge)")):
+    for L, what in ((47.6, "rack1 finger (48 mm free, root at the rod layer)"), (31.0, "rack2 finger (31 mm free, root at the bridge)")):
         F = 30.0
         a = L - 3.0                                # load 3 mm above the tip (pad contact)
         M = F * a
@@ -1146,9 +1164,15 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
     w("- Static routing for the tactile pad (a′): the pad and its MLX90393 sit in the fixed finger; the lead runs up a 1.5 × 4 channel on the "
       "finger's back (under the hook plate, which has the matching groove), through a Ø4 hole in the end block and the plate, and along a "
       "plate-top groove to the Ø8 wire pass. The ToF joins it from its pocket under the end block. Nothing on the moving side but the servo lead.")
-    w("- The servo lead (rack1's only flexing lead): plate-top groove → slot at x −65 → a rolling loop (R ≥ 12, ±55 mm) in the guarded "
-      "channel under the plate on −Y (fixed run on the channel floor from the slot by the −X end wall, moving run at z −112 to the "
-      "carriage's exit window; the bend travels half the stroke) → the carriage. harness_cad.py has rack1's four hand routes (GRP, TOF, TAC, CAM).")
+    w("- The servo lead (rack1's only flexing lead): plate-top groove → a slot down into a 6 mm layer between the plate and the carriage "
+      "top → a rolling loop lying flat in that layer (fixed run under the plate at y −26, moving run on the carriage top at y 0, R 13, "
+      "the bend toward −X travels x −120 … −65 over the stroke) → a hole in the carriage top into the servo pocket. The layer is closed by "
+      "the plate, the carriage and the end wall, so the loop needs no channel beside the jaw. harness_cad.py has rack1's four hand routes "
+      "(GRP, TOF, TAC, CAM).")
+    w("- **v2 (this CAD) vs v1:** v1 had a static pinion guard (+Y) and a flex-loop channel (−Y) hanging beside the jaw to z −153 / −147; "
+      "a pole or handle lying across the jaw (the vacuum wand in hand_sim) rested on them and on the rods, and the drawn rack1 lost the "
+      "vacuum (0 %) with ≈ 10 N·m median roll moments. v2 moves the loop into the layer above the carriage and the guard onto the carriage "
+      "(a shroud that travels with the pinion), so nothing static hangs beside the jaw below the rods (z −120.4).")
     w("")
     if sim_cad:
         w("## 4. Simulation matrix with the drawn geometry (rnd/hand_sim CAD models `cad_rack1`, `cad_rack2`)")
@@ -1156,7 +1180,7 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
         w(f"Same script, objects and noise as hand_study §4 (± 8 mm / ± 4 mm / ± 8°): {sim_cad.get('trials')} noisy trials per rigid cell + the nominal, "
           f"{sim_cad.get('trials_cloth')} per cloth cell, {sim_cad.get('trials_vacuum')} per vacuum case, the arched fork included. The models carry "
           "the drawn fingers (10 mm, 2 mm tips, V-groove where drawn), the rods, guard, channel, carriage, pinion, hook lip and camera as hard "
-          "geometry, so the drawn obstructions (rack1's rods at z −115.9, rack2's bridges at z −141.7) are in the trials. Against the study's "
+          "geometry, so the drawn obstructions (rack1's rods at z −120.4, rack2's bridges at z −141.7) are in the trials. Against the study's "
           "idealised (a′) and (a) (70 mm fingers, nothing above z −112):")
         w("")
         w("| Object | study (a′) | **rack1 as drawn** | study (a) | **rack2 as drawn** |")
@@ -1197,7 +1221,7 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
     w("## 7. Open, for the lead")
     w("")
     w("- **Choose between rack1 and rack2 on width vs depth**: rack1 is 190 mm along the jaw (open or closed; the carriage needs the room) "
-      "with 52 mm of clear finger depth and no flexing sensor lead; rack2 is 160 mm with 26 mm of depth, two moving fingers and a moving "
+      f"with {e1['clear_depth_mm']:.0f} mm of clear finger depth and no flexing sensor lead; rack2 is 160 mm with 26 mm of depth, two moving fingers and a moving "
       f"pad lead. The wider rack1 sweeps a Ø{2 * e1['roll_swept_r_mm']:.0f} circle on the wrist roll (today Ø123): dishwasher racks and shelves (W23b) need a re-run "
       "of rnd/tasks_sim with the drawn hand (another track's file).")
     w("- **The 2.4× mass** (+151 g) is mostly steel rods: CF rods (−64 g) are the first thing to try at B8.")
@@ -1210,7 +1234,7 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
 def open_stops():
     g1, g2 = r1_geom(), r2_geom()
     return [["rack1", f"{g1['stop_gap']:.0f} mm (x {g1['x0'] + g1['wall']:.1f})",
-             "garage: floor 1 mm under the carriage, flex-channel wall (−Y, ≤ 4.3 mm off), pinion guard + lip (+Y), plate above; openings ≤ 4.3 mm", "✅ enclosed"],
+             "garage (34 mm deep): floor 2 mm under the carriage and its shroud, −Y and +Y walls 2 mm off, plate above; openings ≤ 2 mm", "✅ enclosed"],
             ["rack2", f"{g2['stop_gap']:.0f} mm at both ends (x ±{g2['x1'] - g2['wall']:.0f})", "none drawn (the carriages' ends and ±Y faces are open)",
              "❌ crush point: needs rack1's garage (or the ≤ 15 N rule on opening too)"]]
 

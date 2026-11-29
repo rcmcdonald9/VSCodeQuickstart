@@ -257,27 +257,26 @@ class Gripper:
         the moving body carries the carriage, the STS3215 and the Ø38 pinion."""
         F = 30.0
         X = lambda a, b: (F - b, F - a)                    # CAD x range → sim x range
-        st = "".join([
+        st = "".join([                                   # v2: no static guard or flex channel beside the jaw (gripper_rack.R1 / LOOP)
             _box(f"{p}palm", (-5, -23, -98), (55, 23, -40), "hard"),
-            _box(f"{p}plate", (*X(-143.6, 44.0)[:1], -30.5, -106.4), (X(-143.6, 44.0)[1], 29.0, -100.4), "hard"),
-            _box(f"{p}rod0", (X(-143.1, 38.0)[0], -15, -115.9), (X(-143.1, 38.0)[1], -9, -109.9), "hard"),
-            _box(f"{p}rod1", (X(-143.1, 38.0)[0], 3, -115.9), (X(-143.1, 38.0)[1], 9, -109.9), "hard"),
-            _box(f"{p}guard", (X(-143.6, 44.0)[0], 27, -152.65), (X(-143.6, 44.0)[1], 29, -106.4), "hard"),
-            _box(f"{p}guard_lip", (X(-143.6, 44.0)[0], 14.4, -152.65), (X(-143.6, 44.0)[1], 29, -150.65), "hard"),
-            _box(f"{p}chan", (X(-143.6, 10.0)[0], -30.5, -146.65), (X(-143.6, 10.0)[1], -28.5, -106.4), "hard"),
-            _box(f"{p}chan_lip", (X(-143.6, 10.0)[0], -30.5, -146.65), (X(-143.6, 10.0)[1], -24.6, -144.65), "hard"),
-            _box(f"{p}garage", (X(-143.6, -109.6)[0], -30.5, -146.65), (X(-143.6, -109.6)[1], 15, -144.65), "hard"),
-            _box(f"{p}end_block", (-14, -24.2, -118), (0, 27, -106.4), "hard"),
+            _box(f"{p}plate", (*X(-144.6, 44.0)[:1], -30.5, -106.4), (X(-144.6, 44.0)[1], 32.0, -100.4), "hard"),
+            _box(f"{p}rack", (X(-114.0, 14.0)[0], 17, -118.65), (X(-114.0, 14.0)[1], 25, -106.4), "hard"),
+            _box(f"{p}rod0", (X(-144.1, 38.0)[0], -15, -120.4), (X(-144.1, 38.0)[1], -9, -114.4), "hard"),
+            _box(f"{p}rod1", (X(-144.1, 38.0)[0], 3, -120.4), (X(-144.1, 38.0)[1], 9, -114.4), "hard"),
+            _box(f"{p}garage", (X(-144.6, -110.6)[0], -28.7, -161.2), (X(-144.6, -110.6)[1], 32.0, -151.65), "hard"),
+            _box(f"{p}end_block", (-14, -24.2, -118), (0, 15, -106.4), "hard"),
             _box(f"{p}hook_plate", (-14, -11, -166), (-10, 11, -122), "hard"),
             _box(f"{p}hook_lip", (-19, -11, -166), (-10, 11, -158), "hard"),
-            _box(f"{p}wrist_cam", (-14, -66, -103), (14, -34, -71), "hard"),   # gripper_rack.CAMS (static side; the W25b matrix ran with it at (-15, -57, -142)…(11, -31, -106))
+            _box(f"{p}wrist_cam", (-14, -66, -103), (14, -34, -71), "hard"),   # gripper_rack.CAMS (static side, above the plate)
         ])
         ab, gb = self._cad_finger(p, "b", -1, -118.0, -122.0, 28.0, pos="-0.0005 0 0")
-        aa, ga = self._cad_finger(p, "a", +1, -108.4, -122.0, 28.0)
+        aa, ga = self._cad_finger(p, "a", +1, -112.4, -122.0, 28.0)
         mv = "".join([
-            _box(f"{p}carriage", (10, -24.2, -143.65), (58.6, 13.4, -108.4), "hard"),
+            _box(f"{p}carriage", (10, -24.2, -149.65), (58.6, 13.4, -112.4), "hard"),
             _box(f"{p}pull_lip", (10, -11, -162), (13, 11, -158), "hard"),
-            f'<geom name="{p}pinion" type="cylinder" fromto="{_f(21.8 * MM, 17 * MM, -129.65 * MM)} {_f(21.8 * MM, 25 * MM, -129.65 * MM)}" size="{19 * MM}" class="hard"/>'])
+            _box(f"{p}shroud", (0, 26.5, -157.15), (44, 28, -120.65), "hard"),
+            _box(f"{p}shroud_lip", (0, 13.4, -157.15), (44, 28, -155.65), "hard"),
+            f'<geom name="{p}pinion" type="cylinder" fromto="{_f(21.8 * MM, 17 * MM, -135.65 * MM)} {_f(21.8 * MM, 25 * MM, -135.65 * MM)}" size="{19 * MM}" class="hard"/>'])
         body = st + gb + (f'<body name="{p}finger_a" pos="0.0005 0 0" gravcomp="1">'
                           f'<joint name="{p}slide_a" type="slide" axis="1 0 0" range="0 {self.stroke_mm * MM}" damping="3" armature="0.05"/>'
                           f'<inertial pos="0.03 0 -0.13" mass="0.09" diaginertia="4e-5 4e-5 4e-5"/>{ga}{mv}</body>')
@@ -376,7 +375,7 @@ CAD_GRIPPERS = {
     "cad_rack2": Gripper("cad_rack2", "(a) rack2 as drawn (fixed servo, two racks)", "parallel", mass_kg=0.365 + 0.12, cost_usd=8.0,
                          lowest_mm=-168, v_groove=True, stroke_mm=110.0, notes="gripper_rack.r2_parts: 18T pinion, two racks"),
 }
-CAD_GRIPPERS["cad_rack1"].V = dict(top=-122.0, mid=-136.0, bot=-150.0, depth=4.0)
+CAD_GRIPPERS["cad_rack1"].V = dict(top=-122.0, mid=-136.0, bot=-150.0, depth=4.0)   # rack1 v2 (loop layer, carriage shroud)
 CAD_GRIPPERS["cad_rack2"].V = dict(top=-142.65, mid=-146.3, bot=-150.0, depth=4.0)
 ALL = {**GRIPPERS, **CAD_GRIPPERS}
 
