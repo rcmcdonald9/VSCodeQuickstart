@@ -2,18 +2,18 @@
 
 Machine: the step1 lever rig (sw/config/rig_step1.yaml, docs/M1_RIG.md), session load {'yaw': 0.87, 'wpitch': 0.435} kg of discs per lever. Definition: 2.0 h at ≈ 50% rated (0.25 Hz sine, soak weight hung for the motion 0.0 kg, RMS torque band 45%–65% of rated), sysid at the start and the end; limits {'coulomb_pct': 20.0, 'viscous_pct': 25.0, 'kt_pct': 5.0, 'backlash_deg': 0.1, 'latency_mean_ms': 0.5, 'latency_p95_ms': 2.0}. Coulomb ±20 % / viscous ±25 %: grease warm-up alone moves friction ≈ 10–20 %; K ±5 %: NdFeB magnets lose ≈ 0.1 %/K, a 40 K winding rise ≈ 4–5 %; backlash +0.1°: wear or a loosening stage, not warm-up; latency mean +0.5 ms, p95 +2 ms: the bus and the host must not get slower as the CPU heats (the Asimov throttling finding).
 
-Motion: 45.0 s, RMS torque {'yaw': 0.521, 'wpitch': 0.512} of rated, supervisor stops 0, implausible frames 0; drive temperatures at the end {'yaw': 40, 'wpitch': 36} °C.
+Motion: 45.0 s, RMS torque {'yaw': 0.521, 'wpitch': 0.511} of rated, supervisor stops 0, implausible frames 0; drive temperatures at the end {'yaw': 40, 'wpitch': 36} °C.
 
 | Joint | F_c start → end | B | K | backlash ° | latency mean / p95 ms | drift | verdict |
 |---|---|---|---|---|---|---|---|
-| yaw | 0.1628 → 0.3561 | 0.149 → 0.132 | 0.97517 → 0.97565 | 0.219 → 0.262 | 2.2/2.9 → 2.0/2.0 | {'coulomb_pct': 118.714, 'viscous_pct': -11.582, 'kt_pct': 0.049, 'backlash_deg': 0.044, 'latency_mean_ms': -0.167, 'latency_p95_ms': -0.9} | ❌ |
-| wpitch | 0.0541 → 0.0698 | 0.396 → 0.394 | 1.0187 → 1.01863 | 0.240 → 0.219 | 2.0/2.0 → 2.0/2.0 | {'coulomb_pct': 29.113, 'viscous_pct': -0.734, 'kt_pct': -0.007, 'backlash_deg': -0.022, 'latency_mean_ms': 0.0, 'latency_p95_ms': 0.0} | ❌ |
+| yaw | 0.1628 → 0.3570 | 0.083 → 0.059 | 0.97496 → 0.97498 | 0.219 → 0.262 | 2.0/2.0 → 2.0/2.0 | {'coulomb_pct': 119.318, 'viscous_pct': -29.11, 'kt_pct': 0.002, 'backlash_deg': 0.044, 'latency_mean_ms': 0.0, 'latency_p95_ms': 0.0} | ❌ |
+| wpitch | 0.0542 → 0.0698 | 0.371 → 0.369 | 1.01876 → 1.01869 | 0.240 → 0.219 | 2.2/2.9 → 2.0/2.0 | {'coulomb_pct': 28.595, 'viscous_pct': -0.491, 'kt_pct': -0.007, 'backlash_deg': -0.022, 'latency_mean_ms': -0.167, 'latency_p95_ms': -0.9} | ❌ |
 
 - ℹ️ kernel real-time (PREEMPT_RT): 6.18.44-fc-v880 (PREEMPT_DYNAMIC (not RT)); policy SCHED_OTHER prio 0; isolated CPUs —; governor None — not the Pi: informational
 - ℹ️ CPU throttling / under-voltage (vcgencmd get_throttled): not available on this machine (skipped)
 - ℹ️ CPU temperature: no sensor readable (skipped)
-- ℹ️ loop period (SW1: p99 |period − 2 ms| < 1 ms): p50 0.53, p99.9 8.68, max 113.19 ms; jitter p99 1.66 ms; > 8 ms: 77 — virtual run: compute time per cycle, not a real-time measurement
+- ℹ️ loop period (SW1: p99 |period − 2 ms| < 1 ms): p50 0.57, p99.9 8.56, max 153.04 ms; jitter p99 3.06 ms; > 8 ms: 72 — virtual run: compute time per cycle, not a real-time measurement
 - ⚠️ CAN B2 controller health: state ERROR-ACTIVE, TEC/REC 0/0, during the run: bus-off +0, restarts +0, bus errors +3, RX dropped +2
 - ⚠️ CAN B1 controller health: state ERROR-ACTIVE, TEC/REC 0/0, during the run: bus-off +0, restarts +0, bus errors +3, RX dropped +0
 
-**Fails:** yaw coulomb_pct +118.71 (limit 20.0); wpitch coulomb_pct +29.11 (limit 20.0)
+**Fails:** yaw coulomb_pct +119.32 (limit 20.0); yaw viscous_pct -29.11 (limit 25.0); wpitch coulomb_pct +28.59 (limit 20.0)

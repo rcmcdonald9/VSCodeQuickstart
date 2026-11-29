@@ -4,11 +4,11 @@ Arm straight out horizontally with 1.0 kg (the worst static case), loads ×1.5 f
 
 | Wall | Peak stress per segment (MPa) | Hand deflection, static |
 |---|---|---|
-| 2.4 mm printed | roll link (pitch → yaw): 1.1; upper-arm neck Ø72 printed: 2.2; elbow housing 98×108: 0.5; forearm side link 22×56 printed: 2.4 ✅ | 3.60 mm ⚠️ |
-| 1.6 mm printed | roll link (pitch → yaw): 1.3; upper-arm neck Ø72 printed: 3.2; elbow housing 98×108: 0.7; forearm side link 22×56 printed: 3.4 ✅ | 5.03 mm ⚠️ |
-| 1.2 mm printed | roll link (pitch → yaw): 1.3; upper-arm neck Ø72 printed: 4.1; elbow housing 98×108: 0.9; forearm side link 22×56 printed: 4.4 ✅ | 6.36 mm ⚠️ |
-| 1.6 mm printed + **CF tubes** | roll link (pitch → yaw): 1.3; upper-arm neck CF Ø40×1: 16.5; elbow housing 98×108: 0.7; forearm CF Ø30×1: 17.2 ✅ | 1.87 mm ✅ |
-| 1.2 mm printed + **CF tubes** | roll link (pitch → yaw): 1.3; upper-arm neck CF Ø40×1: 16.5; elbow housing 98×108: 0.9; forearm CF Ø30×1: 17.2 ✅ | 1.94 mm ✅ |
+| 2.4 mm printed | roll link (pitch → yaw): 1.1; upper-arm neck Ø72 printed: 2.1; elbow housing 98×108: 0.5; forearm side link 22×56 printed: 2.3 ✅ | 3.54 mm ⚠️ |
+| 1.6 mm printed | roll link (pitch → yaw): 1.3; upper-arm neck Ø72 printed: 3.1; elbow housing 98×108: 0.7; forearm side link 22×56 printed: 3.3 ✅ | 4.95 mm ⚠️ |
+| 1.2 mm printed | roll link (pitch → yaw): 1.3; upper-arm neck Ø72 printed: 4.1; elbow housing 98×108: 0.9; forearm side link 22×56 printed: 4.3 ✅ | 6.26 mm ⚠️ |
+| 1.6 mm printed + **CF tubes** | roll link (pitch → yaw): 1.3; upper-arm neck CF Ø40×1: 16.2; elbow housing 98×108: 0.7; forearm CF Ø30×1: 16.9 ✅ | 1.84 mm ✅ |
+| 1.2 mm printed + **CF tubes** | roll link (pitch → yaw): 1.3; upper-arm neck CF Ø40×1: 16.2; elbow housing 98×108: 0.9; forearm CF Ø30×1: 16.9 ✅ | 1.91 mm ✅ |
 
 **Reading:** printed shells are strong enough at any practical wall thickness, but **stiffness** limits them: even 2.4 mm walls let the hand sag ~3 mm. Thinner walls save mass but make it worse. Carbon tubes for the two slender sections (precedent: Hello Robot Stretch's carbon-tube arm, Kinova's carbon links) are ~40× stiffer per section than printed PETG, and they're lighter.
 Belt stretch and bearing play add further compliance; that goes in twin v1 (dynamic).

@@ -24,14 +24,14 @@ Report: docs/rnd/fastener_audit.md + .json. Exit 1 if a pair in a track-owned fi
 non-base) has no joint; base and hand gaps are listed for their owners (OWNER_GAPS_OK) and do not fail the check until
 their owners declare them.
 
-**312 touching / stacked part pairs** among 220 parts (left arm + everything else; the right arm is its mirror). **291 have a declared joint, 21 have none: 0 in this track's files, 21 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 17.
+**312 touching / stacked part pairs** among 220 parts (left arm + everything else; the right arm is its mirror). **292 have a declared joint, 20 have none: 0 in this track's files, 20 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 17.
 
 | Kind | Pairs |
 |---|---|
-| screw | 149 |
+| screw | 150 |
 | clear | 44 |
 | captured | 36 |
-| **none (gap)** | 21 |
+| **none (gap)** | 20 |
 | bond | 19 |
 | clip | 13 |
 | press | 13 |
@@ -82,7 +82,6 @@ From the JOINTS tables (screws, bolts, studs and set screws; inserts and nuts ar
 
 | Owner | Part | Part | Gap (mm) |
 |---|---|---|---|
-| rnd/parts/base.py | coupling | plug | 0.0 |
 | rnd/parts/hand.py | arm_hand_finray_fixed | arm_hand_pad_fixed | 0.1 |
 | rnd/parts/hand.py | arm_hand_grip_base | arm_hand_grip_rack | 0.0 |
 | rnd/parts/hand.py | arm_hand_grip_base | arm_hand_grip_rod_0 | 0.09 |
@@ -156,6 +155,7 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | arm_upper_bone | arm_cover_collar_door | 0.0 | clip | 2 snap lugs at its ends (drawn) | rnd/parts/arm.py |
 | ballast_l | ballast_cradle_l | 0.0 | captured | the steel bar drops into its cradle, the lid closes over it | rnd/parts/base.py (audit's reading) |
 | ballast_r | ballast_cradle_r | 0.0 | captured | the steel bar drops into its cradle, the lid closes over it | rnd/parts/base.py (audit's reading) |
+| base_electronics | belly_0 | 0.0 | screw | 8 × M3 on standoffs ('electronics bay → belly pan') | rnd/parts/base.py (audit's reading) |
 | battery | belly_4 | 0.0 | captured | pack in its tray | rnd/parts/base.py (audit's reading) |
 | belly_0 | belly_1 | 0.3 | captured | the belly quarters meet on seams; each is bridged by two pods' feet | rnd/parts/base.py (audit's reading) |
 | belly_0 | belly_3 | 0.3 | captured | the belly quarters meet on seams; each is bridged by two pods' feet | rnd/parts/base.py (audit's reading) |
@@ -169,7 +169,6 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | caster225_guide | belly_2 | 0.0 | captured | the guides stand on the belly (W24b), screwed to the deck | rnd/parts/base.py (audit's reading) |
 | caster315_guide | belly_3 | 0.0 | captured | the guides stand on the belly (W24b), screwed to the deck | rnd/parts/base.py (audit's reading) |
 | caster45_guide | belly_0 | 0.0 | captured | the guides stand on the belly (W24b), screwed to the deck | rnd/parts/base.py (audit's reading) |
-| coupling | plug | 0.0 | ❌ | — | — |
 | coupling | mast | 0.3 | clip | cam-lever clamp in the coupling (R3: the upper core lifts off without tools; base.py) | rnd/parts/upper.py |
 | deck0 | skirt0 | 0.0 | screw | 8 × M3 countersunk ('skirt top tab → deck') | rnd/parts/base.py (audit's reading) |
 | deck0 | deck1 | 0.0 | screw | 6 × M4 × 20 + nuts across the quarter seams (bench) | rnd/parts/base.py (audit's reading) |

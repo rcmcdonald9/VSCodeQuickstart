@@ -33,10 +33,10 @@ the loop for grasping in any case. Target R2b: uncompensated ≤ 6 mm, after the
 
 | Part | Elements | Seat rotation P1 → P2 (mrad, static) | P2/P1 | Seat translation (mm) | Lever to hand (mm) | Hand (mm) | Von Mises P2 max / 99.5 % (P1 99.5 %) |
 |---|---|---|---|---|---|---|---|
-| Upper bone / elbow housing | 47,183 | 0.95 → 4.08 | 4.28 | 0.19 | 436 | 1.96 | 6.9 / 1.3 (0.4) MPa |
-| Shoulder pitch bracket | 49,728 | 0.89 → 1.97 | 2.22 | 0.14 | 736 | 1.59 | 35.0 / 2.7 (1.6) MPa |
-| Roll link | 20,858 | 0.54 → 0.82 | 1.51 | 0.03 | 736 | 0.63 | 4.9 / 1.1 (0.6) MPa |
-| Clevis + yaw block | 43,856 | 0.29 → 0.45 | 1.54 | 0.03 | 736 | 0.36 | 8.7 / 1.0 (0.5) MPa |
+| Upper bone / elbow housing | 47,711 | 0.96 → 4.08 | 4.26 | 0.19 | 436 | 1.97 | 7.1 / 1.3 (0.5) MPa |
+| Shoulder pitch bracket | 46,171 | 0.90 → 1.98 | 2.20 | 0.14 | 736 | 1.60 | 35.3 / 2.9 (1.6) MPa |
+| Roll link | 20,858 | 0.55 → 0.84 | 1.51 | 0.03 | 736 | 0.64 | 5.0 / 1.1 (0.6) MPa |
+| Clevis + yaw block | 43,856 | 0.30 → 0.46 | 1.54 | 0.03 | 736 | 0.37 | 8.9 / 1.1 (0.5) MPa |
 
 ## 2. Bearing play (shimmed pairs, 30 % of 10 µm C0 clearance)
 
@@ -47,8 +47,8 @@ the loop for grasping in any case. Target R2b: uncompensated ≤ 6 mm, after the
 | yaw (61808 pair) | 36 | 0.12 |
 | elbow (61808 + 6708) | 108 | 0.02 |
 
-## 3. Carbon tubes (rnd/bones.py, CF segments only): 1.00 mm (bones.py's whole beam, incl. the printed boxes the FEA already solves: 1.91 mm)
+## 3. Carbon tubes (rnd/bones.py, CF segments only): 1.02 mm (bones.py's whole beam, incl. the printed boxes the FEA already solves: 1.94 mm)
 
-Static arm moments, 1 kg straight out (point masses): 16.8 N·m at the roll link, 13.5 N·m at the yaw seats. Cases solved: Upper bone / elbow housing; Shoulder pitch bracket; Roll link (D24 inline); Clevis + yaw block (D24 inline, + rear arm).
+Static arm moments, 1 kg straight out (point masses): 17.1 N·m at the roll link, 13.8 N·m at the yaw seats. Cases solved: Upper bone / elbow housing; Shoulder pitch bracket; Roll link (D24 inline); Clevis + yaw block (D24 inline, + rear arm).
 
 **Reading:** P2 elements roughly double the P1 bending rotations here, as the review said; P1 FEA alone under-states the deflection. The stress margins in fea.md (P1, 99.5th percentile) are re-checked by the P2 column: compare with the 12 MPa across-layer allowable.

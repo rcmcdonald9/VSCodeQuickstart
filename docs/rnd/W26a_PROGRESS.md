@@ -17,14 +17,18 @@ for the W25b palm). Base commit: 54932aa. Main merged in four times (guide v4 W2
 - rnd.check --since 54932aa (100 min): all ✅ except harness_cad (owners' static rows), pinch (crash on the W25b palm →
   fixed in pinch._sample; re-run), stiffness (OOM in the shared run → re-run alone: 5.89 mm ✅).
 
-- Coordinator round 5: W26A_DM CAD masses in params (R2 1.505 → 1.482 after the trim: wrist drum 1.0 mm, flanges 1.2,
-  elbow cassette walls 1.2, wrist inner wall = the housing tube); pinch RIGID_GROUPS (V-band clamp + ferrule_m one body);
-  stop-pin row traced to a bone rib end reached through the TRK-Y Ø16 bore → 13 × 6 slot; umbilical fold: duct hole +14
-  on +y with a walled fold well (top collar, pod floor).
+- Coordinator round 5: W26A_DM CAD masses in params (also applied on every arm-motor / roll-drive switch: test_params
+  36/36); R2 whole workspace 1.505 → 1.482 ❌ (W26a parts alone cannot close it, docs §6); R4 1.499 → 1.502 ✅ after the
+  shoulder tie's side-plate windows; pinch RIGID_GROUPS (7 → 5 rows, 0 exposed); stop-pin row traced to pinch's cell
+  aggregation (proposal to the pinch owner, docs §6); umbilical fold: duct hole +14 on +y + walled fold well, U-UMB clear;
+  wrist drum stops at the face (module clashes 0); harness_cad / fastener_audit re-export stale meshes (ensure_web_meshes,
+  dated by the oldest STL).
+- rnd.check --since 54932aa (63 min, full): all ✅ except pinch (5 joint-nip rows: 4 roll rows + the stop-pin row),
+  harness_cad (stale base meshes in that run; fresh: L/R-TOF × grip_rod_0, hand W25b) and test_params (fixed after, 36/36).
+  Non-track regenerated reports restored to 8b51d77.
 
 ## Next
-1. Re-export (partial: upper, arms, lift) → harness_cad → run_all --quick, basket, tip, stow, stiffness → pinch.
-2. rnd.check --since 54932aa once in full; restore non-track regenerated reports; report.
+1. Report.
 
 ## Resume
 ```bash

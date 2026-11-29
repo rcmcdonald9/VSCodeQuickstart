@@ -121,9 +121,9 @@
    "false_collision_trips": 0,
    "compliant_at_end": true,
    "host_ms": {
-    "p50": 0.399,
-    "p999": 14.518,
-    "max": 44.742
+    "p50": 0.337,
+    "p999": 5.038,
+    "max": 5.192
    }
   },
   "usb": {
@@ -134,9 +134,9 @@
    "false_collision_trips": 0,
    "compliant_at_end": true,
    "host_ms": {
-    "p50": 0.384,
-    "p999": 8.454,
-    "max": 12.095
+    "p50": 0.352,
+    "p999": 5.011,
+    "max": 5.284
    }
   },
   "pil9": {
@@ -147,9 +147,9 @@
    "false_collision_trips": 0,
    "compliant_at_end": true,
    "host_ms": {
-    "p50": 0.453,
-    "p999": 21.717,
-    "max": 33.056
+    "p50": 0.332,
+    "p999": 4.639,
+    "max": 6.108
    }
   },
   "lossy": {
@@ -160,9 +160,9 @@
    "false_collision_trips": 0,
    "compliant_at_end": true,
    "host_ms": {
-    "p50": 0.491,
-    "p999": 5.429,
-    "max": 10.376
+    "p50": 0.497,
+    "p999": 5.128,
+    "max": 5.948
    }
   },
   "corrupt": {
@@ -173,9 +173,9 @@
    "false_collision_trips": 0,
    "compliant_at_end": true,
    "host_ms": {
-    "p50": 0.605,
-    "p999": 6.209,
-    "max": 7.91
+    "p50": 0.426,
+    "p999": 4.934,
+    "max": 12.556
    }
   }
  },

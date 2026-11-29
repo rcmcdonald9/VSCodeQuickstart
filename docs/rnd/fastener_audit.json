@@ -1,9 +1,9 @@
 {
  "summary": {
   "pairs": 312,
-  "gaps": 21,
+  "gaps": 20,
   "track_gaps": 0,
-  "owner_gaps": 21,
+  "owner_gaps": 20,
   "loose": [
    "arm_hand_finger_hook",
    "arm_hand_finray_fixed",
@@ -1171,17 +1171,6 @@
   },
   {
    "a": "coupling",
-   "b": "plug",
-   "gap": 0.0,
-   "module_a": "base",
-   "module_b": "base",
-   "owner": "rnd/parts/base.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
-  },
-  {
-   "a": "coupling",
    "b": "mast",
    "gap": 0.3,
    "module_a": "base",
@@ -1201,6 +1190,17 @@
    "kind": "clear",
    "how": "the blind-mate plug's upper half rides the mast foot (base.py)",
    "declared_in": "rnd/parts/upper.py"
+  },
+  {
+   "a": "base_electronics",
+   "b": "belly_0",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "8 \u00d7 M3 on standoffs ('electronics bay \u2192 belly pan')",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
   },
   {
    "a": "caster45_guide",

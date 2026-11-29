@@ -5,9 +5,9 @@
 | base | 9.85 | ≤ 10 | ✅ |
 | battery | 1.10 | ≤ 3 | ✅ |
 | ballast (2 removable blocks) | 4.90 | ≤ 10 | ✅ |
-| upper | 9.26 | ≤ 10 | ✅ |
-| arm (each, detachable) | 5.13 | ≤ 10 | ✅ |
-| **total robot** | **35.36** | | |
+| upper | 8.92 | ≤ 10 | ✅ |
+| arm (each, detachable) | 5.06 | ≤ 10 | ✅ |
+| **total robot** | **34.88** | | |
 
 **base detail**
 
@@ -34,11 +34,11 @@
 
 | Item | kg |
 |---|---|
-| 2× shoulder pitch module (CAD: stage, balancer, V-band) | 2.362 |
+| 2× shoulder pitch module (CAD: stage, balancer, V-band) | 2.154 |
 | lift motor | 1.480 |
 | spine extrusion | 1.325 |
-| head | 0.994 |
-| torso | 0.914 |
+| head | 0.940 |
+| torso | 0.842 |
 | 2× arm shoulder_pitch | 0.776 |
 | carriage | 0.580 |
 | compute | 0.450 |
@@ -50,13 +50,13 @@
 
 | Item | kg |
 |---|---|
-| arm bones+shells | 1.341 |
+| arm bones+shells | 1.289 |
 | arm shoulder_roll | 1.000 |
-| upper-arm yaw belt stage | 0.738 |
-| roll stage | 0.451 |
+| upper-arm yaw belt stage | 0.740 |
+| roll stage | 0.450 |
 | arm upper_yaw | 0.388 |
 | arm elbow | 0.388 |
-| gripper mechanism | 0.363 |
+| gripper mechanism | 0.342 |
 | arm wrist_pitch | 0.300 |
 | arm wrist_roll | 0.055 |
 | arm gripper | 0.055 |
