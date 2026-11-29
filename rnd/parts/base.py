@@ -845,9 +845,9 @@ DECK_COVER = os.environ.get("PIP_DECK_COVER", "shell")
 assert DECK_COVER in ("caps", "shell", "none"), "PIP_DECK_COVER must be caps | shell | none"
 SCREW_CAP = dict(wall=1.2, clear=0.2, lift=1.0)
 COVER = dict(t=1.2, z_top=Z1 + 8.0, r=235.3, lip=1.2, ribs=(30.0, 75.0, 120.0, 165.0, 210.0, 255.0, 300.0, 345.0), rib_r=(70.0, 225.0),
-             groove=(236.0, 237.0, Z1 + 2.0, Z1 + 3.6), bump=(236.6, Z1 + 2.2, Z1 + 3.4, 12.0), bumps=(22.0, 45.0, 68.0))
+             groove=(236.0, 237.0, Z1 + 2.0, Z1 + 3.6), bump=(236.6, Z1 + 2.2, Z1 + 3.4, 12.0), bumps=(12.0, 30.0, 60.0, 82.0))
 #                                             groove: the rim's inner-face snap groove (r0, r1, z0, z1); bump: the lip's snap bumps (outer r, z0,
-#                                             z1, arc °), at these azimuths off each segment's start (45° + 90q): 3 per segment
+#                                             z1, arc °), at these azimuths off each segment's start (45° + 90q), clear of the rim's wheel gaps (90k ± 8°)
 
 
 def cap_sites():
@@ -876,9 +876,10 @@ def screw_cap(d):
 def deck_cover_quarter(q):
     """W31b (default, PIP_DECK_COVER=shell): quarter q of the snap-on cosmetic deck cover (a 90° sector at 45° + 90q, as the deck
     quarters; 235 × 235 mm, prints top face down). A 1.2 mm PETG top inside the rim, flush with it (z 161.8 … 163: 1 mm over the
-    M5 heads + washers, the tallest), a 1.2 mm lip round its edge down to the deck with 3 snap bumps that click into a groove in
+    M5 heads + washers, the tallest), a 1.2 mm lip round its edge down to the deck with snap bumps (4 a segment) that click into a groove in
     the rim's inner face, and radial ribs down to the deck (cut clear of every head); open round the coupling, the lidar (its ears
-    and lead hole), the e-stop and lift-pigtail lead holes and the ballast hatches (the ballast still lifts out with the cover on).
+    and lead hole), the e-stop and lift-pigtail lead holes, the upper's lift unit and the lift pigtail's run, plug and finger room (guide v5),
+    and the ballast hatches (the ballast still lifts out with the cover on).
     No screw: pressed down by hand, it clicks in; lifted by a finger under its inner edge at the coupling, it clicks out."""
     c = COVER
     z0 = c["z_top"] - c["t"]
@@ -896,6 +897,8 @@ def deck_cover_quarter(q):
             Pos(-166.65, -17.9, Z1) * Box(122.3, 113.4, 20, align=MIN)]                   # the upper's lift unit behind the coupling (its
     #                                             lift_cover x −225.8 … −107.5, y −72.6 … 36.8, from z 158; + 2 mm): it comes off with the upper core
     cuts.append(Pos(-79.0, -56.5, Z1) * Box(60.0, 13.0, 20))                              # the 9 mm sliver left between the coupling and the right hatch
+    cuts.append(Pos(-195.0, -86.0, Z1) * Box(90.0, 92.0, 20, align=MIN))                  # the lift pigtail (harness_cad B-LIFT): its run round the
+    #                                             lift can, its XT30 at the drop hole and that plug's finger room (guide v5), x −240 … −150, y −132 … −40
     cx, cy = LIDAR["c"]
     cuts.append(Pos(cx, cy, Z1) * Cylinder(LIDAR["ear_r"] + 3.0, 20, align=MIN))          # the lidar, its ears and its lead hole
     for (x, y), d, _ in HARNESS["deck_holes"]:
