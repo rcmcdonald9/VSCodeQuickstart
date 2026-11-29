@@ -14,11 +14,11 @@
     49.0
    ],
    "y": [
-    -30.5,
+    -61.7,
     29.0
    ],
    "length_mm": 192.6,
-   "roll_swept_r_mm": 146.8
+   "roll_swept_r_mm": 156.3
   },
   "mesh": {
    "n": 36,
@@ -37,13 +37,12 @@
    "sigma_stall_MPa": 54.2
   },
   "masses": {
-   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.1466496769666683,
+   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.14776225532513237,
    "\u00d86 steel rods": 0.08039156529755025,
    "hook (PETG-CF 80 %) + \u00d83 pin": 0.005619880741597593,
    "silicone pads": 0.001152,
    "screws, inserts, set screws (ESTIMATE)": 0.014,
-   "tactile board + ToF board (ESTIMATE, as today)": 0.006,
-   "palm camera bracket (PETG, 70 %)": 0.006955535999999999
+   "tactile board + ToF board (ESTIMATE, as today)": 0.006
   },
   "printability": [
    {
@@ -51,7 +50,7 @@
     "dims": [
      187.6,
      69.9,
-     59.5
+     69.0
     ],
     "fits": true,
     "orientation": "on its \u2212Y face: the fixed finger's 2 mm tip, chamfer and V-groove and the guard lie in the layer plane"
@@ -97,7 +96,7 @@
     "orientation": "on its side (lip and pin bore in-layer), PETG-CF"
    }
   ],
-  "mass_kg": 0.2608,
+  "mass_kg": 0.2549,
   "sweep": [
    {
     "opening": 110.0,
@@ -240,6 +239,20 @@
     "verdict": "shielded (a part sits in the gap)"
    },
    {
+    "moving": "jaw_moving",
+    "static": "wrist_cam",
+    "gaps": [
+     98.6,
+     69.0,
+     39.9,
+     17.6,
+     6.2,
+     5.2,
+     4.6
+    ],
+    "verdict": "FAIL: closes 8->25"
+   },
+   {
     "moving": "grip_servo",
     "static": "grip_base",
     "gaps": [
@@ -348,6 +361,20 @@
      24.1,
      17.1,
      14.1
+    ],
+    "verdict": "shielded (a part sits in the gap)"
+   },
+   {
+    "moving": "grip_servo",
+    "static": "wrist_cam",
+    "gaps": [
+     109.9,
+     80.3,
+     51.1,
+     28.1,
+     15.2,
+     9.3,
+     6.8
     ],
     "verdict": "shielded (a part sits in the gap)"
    },
@@ -464,6 +491,20 @@
     "verdict": "ok (always <= 8 or >= 25)"
    },
    {
+    "moving": "grip_pinion",
+    "static": "wrist_cam",
+    "gaps": [
+     114.7,
+     88.5,
+     64.1,
+     48.8,
+     44.0,
+     43.3,
+     42.5
+    ],
+    "verdict": "ok (always <= 8 or >= 25)"
+   },
+   {
     "moving": "pad_moving",
     "static": "grip_rack",
     "gaps": [
@@ -516,6 +557,20 @@
      35.9,
      34.1,
      33.7
+    ],
+    "verdict": "ok (always <= 8 or >= 25)"
+   },
+   {
+    "moving": "pad_moving",
+    "static": "wrist_cam",
+    "gaps": [
+     107.4,
+     80.3,
+     53.9,
+     36.3,
+     31.0,
+     30.8,
+     31.1
     ],
     "verdict": "ok (always <= 8 or >= 25)"
    }
@@ -612,11 +667,9 @@
    },
    {
     "label": "rod set screw y -12",
-    "ok": false,
-    "how": "",
-    "blocked_by": [
-     "hand_grip_base"
-    ],
+    "ok": true,
+    "how": "straight",
+    "blocked_by": [],
     "removed": [
      "hand_wr_",
      "hand_palm"
@@ -625,11 +678,9 @@
    },
    {
     "label": "rod set screw y +6",
-    "ok": false,
-    "how": "",
-    "blocked_by": [
-     "hand_grip_base"
-    ],
+    "ok": true,
+    "how": "straight",
+    "blocked_by": [],
     "removed": [
      "hand_wr_",
      "hand_palm"
@@ -727,23 +778,23 @@
     "at": 110.0
    },
    {
-    "label": "camera bracket M2 z -57",
-    "ok": false,
-    "how": "",
-    "blocked_by": [
-     "hand_palm"
+    "label": "camera M2 x +26",
+    "ok": true,
+    "how": "straight",
+    "blocked_by": [],
+    "removed": [
+     "wrist_cam"
     ],
-    "removed": [],
     "at": 110.0
    },
    {
-    "label": "camera bracket M2 z -64",
-    "ok": false,
-    "how": "",
-    "blocked_by": [
-     "hand_palm"
+    "label": "camera M2 x +38",
+    "ok": true,
+    "how": "straight",
+    "blocked_by": [],
+    "removed": [
+     "wrist_cam"
     ],
-    "removed": [],
     "at": 110.0
    }
   ],
@@ -922,7 +973,7 @@
     "head": [
      -141.6,
      -12.0,
-     -101.4
+     -100.4
     ],
     "axis": [
      0,
@@ -944,7 +995,7 @@
     "head": [
      -141.6,
      6.0,
-     -101.4
+     -100.4
     ],
     "axis": [
      0,
@@ -1148,41 +1199,45 @@
     "at": 110.0
    },
    {
-    "label": "camera bracket M2 z -57",
+    "label": "camera M2 x +26",
     "kind": "shcs",
     "d": 2.0,
-    "L": 6.0,
+    "L": 8.0,
     "head": [
-     40.0,
-     -36.0,
-     -57.0
+     26.0,
+     -57.0,
+     -120.0
     ],
     "axis": [
      0,
      -1,
      0
     ],
-    "src": "M2 \u00d7 6 through the camera board's lugs into the palm bracket (ESTIMATE)",
-    "removed": [],
+    "src": "M2 \u00d7 8 through the camera board into the bracket (ESTIMATE)",
+    "removed": [
+     "wrist_cam"
+    ],
     "at": 110.0
    },
    {
-    "label": "camera bracket M2 z -64",
+    "label": "camera M2 x +38",
     "kind": "shcs",
     "d": 2.0,
-    "L": 6.0,
+    "L": 8.0,
     "head": [
-     40.0,
-     -36.0,
-     -64.0
+     38.0,
+     -57.0,
+     -120.0
     ],
     "axis": [
      0,
      -1,
      0
     ],
-    "src": "M2 \u00d7 6 through the camera board's lugs into the palm bracket (ESTIMATE)",
-    "removed": [],
+    "src": "M2 \u00d7 8 through the camera board into the bracket (ESTIMATE)",
+    "removed": [
+     "wrist_cam"
+    ],
     "at": 110.0
    }
   ],
@@ -1277,6 +1332,53 @@
     ],
     "L/R-TOF"
    ]
+  ],
+  "camera": [
+   {
+    "opening": 110.0,
+    "target": [
+     27.0,
+     0.0,
+     -162.0
+    ],
+    "blocked_by": []
+   },
+   {
+    "opening": 110.0,
+    "target": [
+     15.0,
+     0.0,
+     -162.0
+    ],
+    "blocked_by": []
+   },
+   {
+    "opening": 110.0,
+    "target": [
+     -10.0,
+     0.0,
+     -162.0
+    ],
+    "blocked_by": []
+   },
+   {
+    "opening": 30.0,
+    "target": [
+     27.0,
+     0.0,
+     -162.0
+    ],
+    "blocked_by": []
+   },
+   {
+    "opening": 30.0,
+    "target": [
+     15.0,
+     0.0,
+     -162.0
+    ],
+    "blocked_by": []
+   }
   ]
  },
  "rack2": {
@@ -1294,11 +1396,11 @@
     80.0
    ],
    "y": [
-    -36.5,
+    -77.5,
     35.5
    ],
    "length_mm": 160.0,
-   "roll_swept_r_mm": 87.9
+   "roll_swept_r_mm": 111.4
   },
   "mesh": {
    "n": 18,
@@ -1317,20 +1419,19 @@
    "sigma_stall_MPa": 66.1
   },
   "masses": {
-   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.13221267099130313,
+   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.13468122365762325,
    "\u00d86 steel rods": 0.0705812196704058,
-   "hook (PETG-CF 80 %) + \u00d83 pin": 0.0041220311415975965,
+   "hook (PETG-CF 80 %) + \u00d83 pin": 0.004144692831708707,
    "silicone pads": 0.001152,
-   "screws, inserts, set screws (ESTIMATE)": 0.013600000000000001,
-   "tactile board + ToF board (ESTIMATE, as today)": 0.006,
-   "palm camera bracket (PETG, 70 %)": 0.006955535999999999
+   "screws, inserts, set screws (ESTIMATE)": 0.0132,
+   "tactile board + ToF board (ESTIMATE, as today)": 0.006
   },
   "printability": [
    {
     "part": "grip_base",
     "dims": [
      160.0,
-     72.0,
+     95.5,
      46.5
     ],
     "fits": true,
@@ -1407,7 +1508,7 @@
     "orientation": "on its side (lip and pin bore in-layer), PETG-CF"
    }
   ],
-  "mass_kg": 0.2346,
+  "mass_kg": 0.2298,
   "sweep": [
    {
     "opening": 110.0,
@@ -1444,13 +1545,7 @@
    },
    {
     "opening": 50,
-    "clash": [
-     [
-      "A side",
-      "B side",
-      0.44
-     ]
-    ],
+    "clash": [],
     "min_static": [
      2.0,
      "grip_rack_a",
@@ -1461,13 +1556,7 @@
    },
    {
     "opening": 30,
-    "clash": [
-     [
-      "A side",
-      "B side",
-      0.8
-     ]
-    ],
+    "clash": [],
     "min_static": [
      2.0,
      "grip_rack_a",
@@ -1478,13 +1567,7 @@
    },
    {
     "opening": 15,
-    "clash": [
-     [
-      "A side",
-      "B side",
-      0.8
-     ]
-    ],
+    "clash": [],
     "min_static": [
      2.0,
      "grip_rack_a",
@@ -1495,13 +1578,7 @@
    },
    {
     "opening": 6,
-    "clash": [
-     [
-      "A side",
-      "B side",
-      0.8
-     ]
-    ],
+    "clash": [],
     "min_static": [
      2.0,
      "grip_rack_a",
@@ -1512,13 +1589,7 @@
    },
    {
     "opening": 2,
-    "clash": [
-     [
-      "A side",
-      "B side",
-      0.8
-     ]
-    ],
+    "clash": [],
     "min_static": [
      2.0,
      "grip_rack_a",
@@ -1529,13 +1600,7 @@
    },
    {
     "opening": 0.5,
-    "clash": [
-     [
-      "A side",
-      "B side",
-      0.8
-     ]
-    ],
+    "clash": [],
     "min_static": [
      2.0,
      "grip_rack_a",
@@ -1612,6 +1677,20 @@
      2.1
     ],
     "verdict": "shear (gap across the motion)"
+   },
+   {
+    "moving": "jaw_moving",
+    "static": "wrist_cam",
+    "gaps": [
+     89.7,
+     75.0,
+     60.4,
+     48.5,
+     41.5,
+     38.3,
+     37.0
+    ],
+    "verdict": "ok (always <= 8 or >= 25)"
    },
    {
     "moving": "grip_rack_a",
@@ -1712,6 +1791,20 @@
     "verdict": "ok (always <= 8 or >= 25)"
    },
    {
+    "moving": "grip_rack_a",
+    "static": "wrist_cam",
+    "gaps": [
+     68.1,
+     61.5,
+     58.0,
+     57.6,
+     57.6,
+     57.6,
+     57.6
+    ],
+    "verdict": "ok (always <= 8 or >= 25)"
+   },
+   {
     "moving": "pad_moving",
     "static": "grip_servo_sleeve",
     "gaps": [
@@ -1796,18 +1889,32 @@
     "verdict": "shielded (a part sits in the gap)"
    },
    {
+    "moving": "pad_moving",
+    "static": "wrist_cam",
+    "gaps": [
+     105.9,
+     93.4,
+     80.9,
+     70.9,
+     65.3,
+     62.8,
+     61.8
+    ],
+    "verdict": "ok (always <= 8 or >= 25)"
+   },
+   {
     "moving": "jaw_b",
     "static": "grip_base",
     "gaps": [
      1.0,
-     9.6,
-     9.6,
+     8.9,
+     8.9,
      9.6,
      9.6,
      9.6,
      9.6
     ],
-    "verdict": "FAIL: closes 8->25"
+    "verdict": "shielded (a part sits in the gap)"
    },
    {
     "moving": "jaw_b",
@@ -1864,6 +1971,20 @@
      14.1
     ],
     "verdict": "shielded (a part sits in the gap)"
+   },
+   {
+    "moving": "jaw_b",
+    "static": "wrist_cam",
+    "gaps": [
+     10.2,
+     4.5,
+     4.5,
+     10.2,
+     16.1,
+     18.9,
+     20.2
+    ],
+    "verdict": "shear (gap across the motion)"
    },
    {
     "moving": "grip_rack_b",
@@ -1960,6 +2081,20 @@
      33.0,
      33.0,
      33.0
+    ],
+    "verdict": "ok (always <= 8 or >= 25)"
+   },
+   {
+    "moving": "grip_rack_b",
+    "static": "wrist_cam",
+    "gaps": [
+     59.1,
+     59.1,
+     59.1,
+     60.0,
+     61.7,
+     62.8,
+     63.3
     ],
     "verdict": "ok (always <= 8 or >= 25)"
    },
@@ -2062,6 +2197,20 @@
     "verdict": "shielded (a part sits in the gap)"
    },
    {
+    "moving": "finray_fixed",
+    "static": "wrist_cam",
+    "gaps": [
+     46.9,
+     45.1,
+     47.7,
+     53.1,
+     57.4,
+     59.6,
+     60.6
+    ],
+    "verdict": "ok (always <= 8 or >= 25)"
+   },
+   {
     "moving": "finger_hook",
     "static": "grip_base",
     "gaps": [
@@ -2160,6 +2309,20 @@
     "verdict": "shielded (a part sits in the gap)"
    },
    {
+    "moving": "finger_hook",
+    "static": "wrist_cam",
+    "gaps": [
+     43.6,
+     37.9,
+     37.2,
+     40.2,
+     43.6,
+     45.6,
+     46.4
+    ],
+    "verdict": "ok (always <= 8 or >= 25)"
+   },
+   {
     "moving": "pad_fixed",
     "static": "grip_base",
     "gaps": [
@@ -2256,6 +2419,20 @@
      23.5
     ],
     "verdict": "shielded (a part sits in the gap)"
+   },
+   {
+    "moving": "pad_fixed",
+    "static": "wrist_cam",
+    "gaps": [
+     50.3,
+     48.1,
+     49.8,
+     54.3,
+     58.2,
+     60.2,
+     61.1
+    ],
+    "verdict": "ok (always <= 8 or >= 25)"
    }
   ],
   "tools": [
@@ -2462,21 +2639,10 @@
     "at": 110.0
    },
    {
-    "label": "hook M3 z -150",
+    "label": "hook M3 z -151",
     "ok": true,
     "how": "straight",
     "blocked_by": [],
-    "removed": [],
-    "at": 0.0
-   },
-   {
-    "label": "hook M3 z -156",
-    "ok": false,
-    "how": "",
-    "blocked_by": [
-     "hand_grip_base",
-     "hand_finger_hook"
-    ],
     "removed": [],
     "at": 0.0
    },
@@ -2489,23 +2655,23 @@
     "at": 110.0
    },
    {
-    "label": "camera bracket M2 z -57",
-    "ok": false,
-    "how": "",
-    "blocked_by": [
-     "hand_palm"
+    "label": "camera M2 x +42",
+    "ok": true,
+    "how": "straight",
+    "blocked_by": [],
+    "removed": [
+     "wrist_cam"
     ],
-    "removed": [],
     "at": 110.0
    },
    {
-    "label": "camera bracket M2 z -64",
-    "ok": false,
-    "how": "",
-    "blocked_by": [
-     "hand_palm"
+    "label": "camera M2 x +54",
+    "ok": true,
+    "how": "straight",
+    "blocked_by": [],
+    "removed": [
+     "wrist_cam"
     ],
-    "removed": [],
     "at": 110.0
    }
   ],
@@ -2867,33 +3033,14 @@
     "at": 110.0
    },
    {
-    "label": "hook M3 z -150",
+    "label": "hook M3 z -151",
     "kind": "shcs",
     "d": 3.0,
     "L": 10.0,
     "head": [
      14.0,
      0.0,
-     -150.0
-    ],
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "src": "ISO 4762 M3 \u00d7 10 into heat-set inserts in the finger back (jaw closed)",
-    "removed": [],
-    "at": 0.0
-   },
-   {
-    "label": "hook M3 z -156",
-    "kind": "shcs",
-    "d": 3.0,
-    "L": 10.0,
-    "head": [
-     14.0,
-     0.0,
-     -156.0
+     -151.0
     ],
     "axis": [
      1,
@@ -2924,41 +3071,45 @@
     "at": 110.0
    },
    {
-    "label": "camera bracket M2 z -57",
+    "label": "camera M2 x +42",
     "kind": "shcs",
     "d": 2.0,
-    "L": 6.0,
+    "L": 8.0,
     "head": [
-     40.0,
-     -36.0,
-     -57.0
+     42.0,
+     -72.0,
+     -114.0
     ],
     "axis": [
      0,
      -1,
      0
     ],
-    "src": "M2 \u00d7 6 through the camera board's lugs into the palm bracket (ESTIMATE)",
-    "removed": [],
+    "src": "M2 \u00d7 8 through the camera board into the bracket (ESTIMATE)",
+    "removed": [
+     "wrist_cam"
+    ],
     "at": 110.0
    },
    {
-    "label": "camera bracket M2 z -64",
+    "label": "camera M2 x +54",
     "kind": "shcs",
     "d": 2.0,
-    "L": 6.0,
+    "L": 8.0,
     "head": [
-     40.0,
-     -36.0,
-     -64.0
+     54.0,
+     -72.0,
+     -114.0
     ],
     "axis": [
      0,
      -1,
      0
     ],
-    "src": "M2 \u00d7 6 through the camera board's lugs into the palm bracket (ESTIMATE)",
-    "removed": [],
+    "src": "M2 \u00d7 8 through the camera board into the bracket (ESTIMATE)",
+    "removed": [
+     "wrist_cam"
+    ],
     "at": 110.0
    }
   ],
@@ -2983,6 +3134,110 @@
     ],
     "L/R-TAC"
    ]
+  ],
+  "camera": [
+   {
+    "opening": 110.0,
+    "target": [
+     52.0,
+     0.0,
+     -162.0
+    ],
+    "blocked_by": []
+   },
+   {
+    "opening": 110.0,
+    "target": [
+     40.0,
+     0.0,
+     -162.0
+    ],
+    "blocked_by": []
+   },
+   {
+    "opening": 110.0,
+    "target": [
+     15.0,
+     0.0,
+     -162.0
+    ],
+    "blocked_by": []
+   },
+   {
+    "opening": 30.0,
+    "target": [
+     12.0,
+     0.0,
+     -162.0
+    ],
+    "blocked_by": [
+     "jaw_b",
+     "finray_fixed"
+    ]
+   },
+   {
+    "opening": 30.0,
+    "target": [
+     0.0,
+     0.0,
+     -162.0
+    ],
+    "blocked_by": [
+     "jaw_b"
+    ]
+   },
+   {
+    "opening": 30.0,
+    "target": [
+     -25.0,
+     0.0,
+     -162.0
+    ],
+    "blocked_by": [
+     "jaw_moving",
+     "pad_moving",
+     "jaw_b"
+    ]
+   },
+   {
+    "opening": 0.0,
+    "target": [
+     -3.0,
+     0.0,
+     -162.0
+    ],
+    "blocked_by": [
+     "jaw_moving",
+     "pad_moving",
+     "jaw_b",
+     "finray_fixed",
+     "pad_fixed"
+    ]
+   },
+   {
+    "opening": 0.0,
+    "target": [
+     -15.0,
+     0.0,
+     -162.0
+    ],
+    "blocked_by": [
+     "jaw_moving",
+     "jaw_b"
+    ]
+   },
+   {
+    "opening": 0.0,
+    "target": [
+     -40.0,
+     0.0,
+     -162.0
+    ],
+    "blocked_by": [
+     "jaw_moving",
+     "jaw_b"
+    ]
+   }
   ]
  },
  "pivot": {
