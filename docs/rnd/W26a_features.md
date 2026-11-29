@@ -68,3 +68,14 @@ Base and hand gaps (owners): see fastener_audit.md "Gaps" and "Parts not held".
 ## 3. Fewest fasteners (D33)
 
 Table "Fastener count" in fastener_audit.md (before / after per module, per joint with margin and tool access).
+
+## 4. Guide v4 items (coordinator, after W26b)
+
+- **Pitch spring ring × torso front corner** (47.8 mm³ a side, x 103.8 … 106.5, |y| 174.5 … 177): the ring (static, on the
+  bracket's outer wall, r 46.5) ran into the shell's rounded front corner just inboard of the shoulder port, which started at
+  |y| 177. The port's Ø100 now starts at |y| 172 (upper.PORT_Y_IN): ring ↔ shell 2.6 mm (static ≥ 1). Ring, shroud and
+  detach plate unchanged, so the port gap at the shroud (4.9 mm) and the clamp's fit (W22a) stay.
+- **V-band clamp** is its own CAD part: roll.module_inline "vband_clamp" → robot name **`<side>_roll_vband_clamp`** (the name
+  web_export_cad's split used), listed right after `ferrule_m`; `ferrule_m` is now the ferrule alone (with its plug pocket).
+  web_export_cad._split_detach_clamp can go (it prints "not ferrule + clamp any more" and passes the parts through).
+  rnd/parts/collision.py keeps the clamp in the ferrule hull; rnd/spacing.py MATE ("ferrule_m", "vband_clamp").
