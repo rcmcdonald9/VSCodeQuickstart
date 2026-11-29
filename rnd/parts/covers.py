@@ -869,10 +869,10 @@ def _duct_hole(z):
 
 
 POD = dict(y_wall=63.0, slot_x=-135.0, slot_l=32.0, slot_y=(55.0, 61.0), clip_x=(-152.0, -118.0), clip=(3.0, 3.0, 6.0), clip_z=8.0)
-DUCT_HOLE_DY = (4.0, 15.0)       # W26a (−y, +y): the head lead's fixed run on the duct's −y face (y −12.1) and the umbilical's fixed leg
-                                 # (y 20.1, hanging from its fold at z 666 to the U) pass the collars and the pod floor; the +y edge
-                                 # (y 24) stands 18 mm off the duct's face at every lift height (a constant gap: rnd/pinch.py shear),
-                                 # the −y edge 7 mm (closed)
+DUCT_HOLE_DY = (4.0, 4.0)        # W26a (−y, +y): 7 mm off the duct's faces (closed to the probe) for the lift ribbons' fixed runs.
+                                 # NOT enough for the umbilical's fold (z 666, y 8 … 21.5) and fixed leg (y 20.1), which the bottom
+                                 # collar and the pod floor pass at low lift: a 15 mm opening let the Ø12 probe into the torso
+                                 # (rnd/pinch.py: pitch cans, pulleys exposed). Harness owner: fold / fixed end below z ≈ 270
 
 
 def _torso_box():
