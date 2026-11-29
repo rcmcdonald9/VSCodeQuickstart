@@ -833,6 +833,15 @@ def _links_collide(R, frame, part):
         inb = ((W >= a - 1) & (W <= b + 1)).all(1)
         if inb.any() and R.sdist(part, W[inb]).max() > 0.5:
             return True
+        # W25b: the other way round too (the moving part's vertices inside a part on the lead's link): the 194 mm rack1
+        # hand meets the base deck / skirt at l.yaw −150° and l.pitch +40° (others at the guide pose) — robot poses that
+        # the twin's convex-hull model (rnd/parts/collision.py hand hulls) also forbids, as W24c's yaw −125° hand × mast.
+        Vp = R.local[part].vertices
+        Vp = Vp[:: max(1, len(Vp) // 1500)]
+        Wp = (R.F[R.frame[part]] @ np.c_[Vp, np.ones(len(Vp))].T).T[:, :3]
+        inp = ((Wp >= lo - 1) & (Wp <= hi + 1)).all(1)
+        if inp.any() and R.sdist(m, Wp[inp]).max() > 0.5:
+            return True
     return False
 
 
