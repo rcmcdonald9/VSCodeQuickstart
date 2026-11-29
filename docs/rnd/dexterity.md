@@ -28,11 +28,11 @@ the body: 78 / 78 / 71 against 78 / 77 / 68 %). The history columns are from the
 
 | Grasp | Reachable (now) | Target | Loop 32 (yaw ±150°, old version) | Loop 33–39 (yaw ±70°, old version) | |
 |---|---|---|---|---|---|
-| top-down | 35% | ≥ 30% | 36% | 34% | ✅ |
+| top-down | 36% | ≥ 30% | 36% | 34% | ✅ |
 | 45° angled | 78% | ≥ 63% | 69% | 57% | ✅ |
-| side (horizontal) | 76% | ≥ 62% | 68% | 40% | ✅ |
-| side, across the body | 66% | ≥ 54% | 60% | 2% | ✅ |
-| top-down, people near (roll 5…100°; D25) | 17% (-18 points) | (not a target) | | | ℹ️ |
-| 45° angled, people near (roll 5…100°; D25) | 58% (-20 points) | (not a target) | | | ℹ️ |
-| side (horizontal), people near (roll 5…100°; D25) | 66% (-10 points) | (not a target) | | | ℹ️ |
-| side, across the body, people near (roll 5…100°; D25) | 49% (-18 points) | (not a target) | | | ℹ️ |
+| side (horizontal) | 78% | ≥ 62% | 68% | 40% | ✅ |
+| side, across the body | 69% | ≥ 54% | 60% | 2% | ✅ |
+| top-down, people near (roll 5…100°; D25) | 19% (-17 points) | (not a target) | | | ℹ️ |
+| 45° angled, people near (roll 5…100°; D25) | 60% (-19 points) | (not a target) | | | ℹ️ |
+| side (horizontal), people near (roll 5…100°; D25) | 67% (-10 points) | (not a target) | | | ℹ️ |
+| side, across the body, people near (roll 5…100°; D25) | 51% (-18 points) | (not a target) | | | ℹ️ |

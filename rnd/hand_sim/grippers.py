@@ -234,6 +234,93 @@ class Gripper:
                f'forcerange="{-self.f_cap} {self.f_cap}" ctrlrange="-0.004 {self.stroke_mm * MM}"/>')
         return body, act, "", assets
 
+    # ---------------------------------------------------------------- W25b: the drawn (a′) and (a) (rnd/parts/gripper_rack.py)
+    def _cad_finger(self, p, side, s, z_top, zv, v_len, pos="0 0 0"):
+        """Convex x-z pieces of a CAD finger (gripper_rack.finger): face at x 0, back toward s·x, 10 mm thick, V-groove
+        4 mm deep from zv over v_len, the last 10 mm chamfered on the outer face to a 2 mm tip at z −168, 22 mm wide."""
+        t, tip, zt = 10.0, 2.0, -168.0
+        v0, v1 = zv, zv - v_len
+        vm = (v0 + v1) / 2
+        pcs = [[(0, z_top), (s * t, z_top), (s * t, v0), (0, v0)]]
+        if v_len > 0.5:
+            pcs += [[(0, v0), (s * t, v0), (s * t, vm), (s * 4.0, vm)], [(s * 4.0, vm), (s * t, vm), (s * t, v1), (0, v1)]]
+        pcs += [[(0, v1), (s * t, v1), (s * t, zt + 10.0), (s * tip, zt), (0, zt)]]
+        assets, geoms = "", ""
+        for k, pc in enumerate(pcs):
+            assets += _prism(f"{p}m_f{side}{k}", pc, -11, 11)
+            geoms += f'<geom name="{p}finger_{side}{"" if k == 0 else k}" type="mesh" mesh="{p}m_f{side}{k}" pos="{pos}" class="pad"/>'
+        return assets, geoms
+
+    def _mjcf_cad_rack1(self, p, mu):
+        """rack1 (a′) as drawn, mirrored so the fixed face is at x = 0 and the moving finger comes from +x (sim x = 30 − CAD
+        x): rods (the grasp roof at z −115.9), guard + lip, flex channel, garage floor, end block, hook lip, palm camera;
+        the moving body carries the carriage, the STS3215 and the Ø38 pinion."""
+        F = 30.0
+        X = lambda a, b: (F - b, F - a)                    # CAD x range → sim x range
+        st = "".join([                                   # v2: no static guard or flex channel beside the jaw (gripper_rack.R1 / LOOP)
+            _box(f"{p}palm", (-5, -23, -98), (55, 23, -40), "hard"),
+            _box(f"{p}plate", (*X(-144.6, 44.0)[:1], -30.5, -106.4), (X(-144.6, 44.0)[1], 32.0, -100.4), "hard"),
+            _box(f"{p}rack", (X(-114.0, 14.0)[0], 17, -118.65), (X(-114.0, 14.0)[1], 25, -106.4), "hard"),
+            _box(f"{p}rod0", (X(-144.1, 38.0)[0], -15, -120.4), (X(-144.1, 38.0)[1], -9, -114.4), "hard"),
+            _box(f"{p}rod1", (X(-144.1, 38.0)[0], 3, -120.4), (X(-144.1, 38.0)[1], 9, -114.4), "hard"),
+            _box(f"{p}garage", (X(-144.6, -110.6)[0], -28.7, -161.2), (X(-144.6, -110.6)[1], 32.0, -151.65), "hard"),
+            _box(f"{p}end_block", (-14, -24.2, -118), (0, 15, -106.4), "hard"),
+            _box(f"{p}hook_plate", (-14, -11, -166), (-10, 11, -122), "hard"),
+            _box(f"{p}hook_lip", (-19, -11, -166), (-10, 11, -158), "hard"),
+            _box(f"{p}wrist_cam", (-14, -66, -103), (14, -34, -71), "hard"),   # gripper_rack.CAMS (static side, above the plate)
+        ])
+        ab, gb = self._cad_finger(p, "b", -1, -118.0, -122.0, 28.0, pos="-0.0005 0 0")
+        aa, ga = self._cad_finger(p, "a", +1, -112.4, -122.0, 28.0)
+        mv = "".join([
+            _box(f"{p}carriage", (10, -24.2, -149.65), (58.6, 13.4, -112.4), "hard"),
+            _box(f"{p}pull_lip", (10, -11, -162), (13, 11, -158), "hard"),
+            _box(f"{p}shroud", (0, 26.5, -157.15), (44, 28, -120.65), "hard"),
+            _box(f"{p}shroud_lip", (0, 13.4, -157.15), (44, 28, -155.65), "hard"),
+            f'<geom name="{p}pinion" type="cylinder" fromto="{_f(21.8 * MM, 17 * MM, -135.65 * MM)} {_f(21.8 * MM, 25 * MM, -135.65 * MM)}" size="{19 * MM}" class="hard"/>'])
+        body = st + gb + (f'<body name="{p}finger_a" pos="0.0005 0 0" gravcomp="1">'
+                          f'<joint name="{p}slide_a" type="slide" axis="1 0 0" range="0 {self.stroke_mm * MM}" damping="3" armature="0.05"/>'
+                          f'<inertial pos="0.03 0 -0.13" mass="0.09" diaginertia="4e-5 4e-5 4e-5"/>{ga}{mv}</body>')
+        act = (f'<position name="{p}grip" joint="{p}slide_a" kp="{self.f_cap / 0.002:.0f}" kv="40" '
+               f'forcerange="{-self.f_cap} {self.f_cap}" ctrlrange="-0.004 {self.stroke_mm * MM}"/>')
+        return body, act, "", ab + aa
+
+    def _mjcf_cad_rack2(self, p, mu):
+        """rack2 (a) as drawn (CAD frame, symmetric about x 0): fixed servo sleeve over the grasp zone, rods beside it, the
+        finger carriages' bridges under it (grasp roof z −141.65); finger a (+x) carries the hook lip, b (−x) the pull lip."""
+        st = "".join([
+            _box(f"{p}palm", (-25, -23, -98), (35, 23, -40), "hard"),
+            _box(f"{p}plate", (-80, -36.5, -106.4), (80, 35.5, -100.4), "hard"),
+            _box(f"{p}wall_n", (-80, -36.5, -144.65), (-76, 35.5, -106.4), "hard"),
+            _box(f"{p}wall_p", (76, -36.5, -144.65), (80, 35.5, -106.4), "hard"),
+            _box(f"{p}sleeve", (-36.8, -24.2, -136.65), (11.8, 13.4, -106.4), "hard"),
+            f'<geom name="{p}pinion" type="cylinder" fromto="{_f(0, 17 * MM, -122.65 * MM)} {_f(0, 25 * MM, -122.65 * MM)}" size="{10 * MM}" class="hard"/>',
+            _box(f"{p}rod0", (-79.5, -34.5, -125.65), (79.5, -28.5, -119.65), "hard"),
+            _box(f"{p}rod1", (-79.5, 27.5, -125.65), (79.5, 33.5, -119.65), "hard"),
+            _box(f"{p}wrist_cam", (35, -69, -136), (61, -43, -100), "hard"),
+        ])
+        body = st
+        assets = ""
+        for side, s in (("a", 1), ("b", -1)):
+            a_, g_ = self._cad_finger(p, side, s, -138.65, -142.65, 7.35)
+            assets += a_
+            lo = lambda x0, x1: (min(s * x0, s * x1), max(s * x0, s * x1))
+            bx = lo(0, 20)
+            ytop = -116.0 if side == "a" else -108.4
+            g2 = "".join([
+                _box(f"{p}blkm_{side}", (bx[0], -36, -138.65), (bx[1], -26.5, -116), "hard"),
+                _box(f"{p}blkp_{side}", (bx[0], 27.0, -138.65), (bx[1], 35, ytop), "hard"),
+                _box(f"{p}bridge_{side}", (bx[0], -36, -141.65), (bx[1], 35, -138.65), "hard"),
+                _box(f"{p}rack_{side}", (lo(-61, 20)[0], 17, -136.0 if side == "a" else -113.65), (lo(-61, 20)[1], 25, -129.6 if side == "a" else -108.4), "hard"),
+                _box(f"{p}hook_lip_{side}", (lo(10, 19)[0], -11, -166), (lo(10, 19)[1], 11, -158), "hard") if side == "a" else
+                _box(f"{p}pull_lip_{side}", (lo(10, 13)[0], -11, -162), (lo(10, 13)[1], 11, -158), "hard")])
+            body += (f'<body name="{p}finger_{side}" pos="{_f(s * 0.0005, 0, 0)}" gravcomp="1">'
+                     f'<joint name="{p}slide_{side}" type="slide" axis="{s} 0 0" range="0 {self.stroke_mm / 2 * MM}" damping="3" armature="0.05"/>'
+                     f'<inertial pos="{_f(s * 0.01, 0, -0.14)}" mass="0.04" diaginertia="1e-5 1e-5 1e-5"/>{g_}{g2}</body>')
+        eq = f'<joint joint1="{p}slide_b" joint2="{p}slide_a" polycoef="0 1 0 0 0" solref="0.004 1"/>'
+        act = (f'<position name="{p}grip" joint="{p}slide_a" kp="{self.f_cap / 0.002:.0f}" kv="40" '
+               f'forcerange="{-self.f_cap} {self.f_cap}" ctrlrange="-0.004 {self.stroke_mm / 2 * MM}"/>')
+        return body, act, eq, assets
+
     # ---------------------------------------------------------------- commands
     def cmd_close(self):
         if self.kind.startswith("parallel"):
@@ -277,6 +364,20 @@ GRIPPERS = {
     "parallel_fixed1": Gripper("parallel_fixed1", "(a′) one fixed + one rack finger", "parallel1", mass_kg=0.39, cost_usd=20.0,
                                lowest_mm=-182, v_groove=True, notes="one rack, Ø36 pinion, one rod set; touch-then-close grasps (ESTIMATE +$20)"),
 }
+
+
+# W25b: the drawn grippers (rnd/parts/gripper_rack.py), kept apart from the study's five so hand_study.py's tables stay as
+# they were; trials.py looks grippers up in ALL. Masses FROM CAD (gripper_rack.masses + the STS3215, + palm/roll as the
+# study's mass_kg convention: today's 0.365 + the CAD delta); stroke 110; V-groove mid heights from the CAD.
+CAD_GRIPPERS = {
+    "cad_rack1": Gripper("cad_rack1", "(a′) rack1 as drawn (servo on the carriage)", "parallel1", mass_kg=0.365 + 0.15, cost_usd=8.0,
+                         lowest_mm=-168, v_groove=True, stroke_mm=110.0, notes="gripper_rack.r1_parts: 36T pinion on a fixed rack"),
+    "cad_rack2": Gripper("cad_rack2", "(a) rack2 as drawn (fixed servo, two racks)", "parallel", mass_kg=0.365 + 0.12, cost_usd=8.0,
+                         lowest_mm=-168, v_groove=True, stroke_mm=110.0, notes="gripper_rack.r2_parts: 18T pinion, two racks"),
+}
+CAD_GRIPPERS["cad_rack1"].V = dict(top=-122.0, mid=-136.0, bot=-150.0, depth=4.0)   # rack1 v2 (loop layer, carriage shroud)
+CAD_GRIPPERS["cad_rack2"].V = dict(top=-142.65, mid=-146.3, bot=-150.0, depth=4.0)
+ALL = {**GRIPPERS, **CAD_GRIPPERS}
 
 
 def hand_mount(p, g: Gripper, pos=(0, 0, 0.5), mu=0.7, dofs=("x", "y", "z", "yaw", "pitch", "roll"),
