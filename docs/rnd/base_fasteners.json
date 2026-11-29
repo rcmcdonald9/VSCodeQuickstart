@@ -1,0 +1,203 @@
+{
+ "screws": 237,
+ "items": 423,
+ "cost": 32.88,
+ "mass_kg": 0.836,
+ "tool_ok": 237,
+ "tool_n": 237,
+ "min_margin": 2.1,
+ "rows": [
+  {
+   "group": "pod_deck",
+   "n": 16,
+   "fastener": "M5 \u00d7 20 into M5 inserts (4 per pod)",
+   "load": 772,
+   "cap": 1600,
+   "margin": 2.1
+  },
+  {
+   "group": "pod_deck",
+   "n": 16,
+   "fastener": "(same, tangential)",
+   "load": 158,
+   "cap": 1600,
+   "margin": 10.1
+  },
+  {
+   "group": "pod_belly",
+   "n": 16,
+   "fastener": "M3 \u00d7 8 countersunk into M3 inserts",
+   "load": 26,
+   "cap": 270,
+   "margin": 10.6
+  },
+  {
+   "group": "liner",
+   "n": 8,
+   "fastener": "M3 \u00d7 8 button into M3 inserts",
+   "load": 25,
+   "cap": 800,
+   "margin": 32.0
+  },
+  {
+   "group": "motor_can",
+   "n": 12,
+   "fastener": "DIN 7984 M3 \u00d7 8 into the GIM housing",
+   "load": 129,
+   "cap": 360,
+   "margin": 2.8
+  },
+  {
+   "group": "hub_motor",
+   "n": 16,
+   "fastener": "M3 \u00d7 12 into the GIM output (PCD 34 ESTIMATE)",
+   "load": 162,
+   "cap": 720,
+   "margin": 4.5
+  },
+  {
+   "group": "tie",
+   "n": 16,
+   "fastener": "M4 \u00d7 55 into M4 inserts (0.4 N\u00b7m)",
+   "load": 536,
+   "cap": 1200,
+   "margin": 2.2
+  },
+  {
+   "group": "wheel",
+   "n": 24,
+   "fastener": "M5 \u00d7 55 into M5 inserts (0.6 N\u00b7m)",
+   "load": 754,
+   "cap": 1600,
+   "margin": 2.1
+  },
+  {
+   "group": "hanger",
+   "n": 8,
+   "fastener": "M5 into M5 inserts (2 per hanger)",
+   "load": 490,
+   "cap": 1600,
+   "margin": 3.3
+  },
+  {
+   "group": "coupling",
+   "n": 6,
+   "fastener": "M5 \u00d7 60 into M5 inserts (4) + the w180 hanger pair",
+   "load": 652,
+   "cap": 1600,
+   "margin": 2.5
+  },
+  {
+   "group": "caster_deck",
+   "n": 16,
+   "fastener": "M4 \u00d7 20 into DIN 562 square nuts",
+   "load": 665,
+   "cap": 2250,
+   "margin": 3.4
+  },
+  {
+   "group": "caster_foot",
+   "n": 16,
+   "fastener": "M4 \u00d7 12 into M4 inserts (4 per foot)",
+   "load": 345,
+   "cap": 1200,
+   "margin": 3.5
+  },
+  {
+   "group": "caster_rod",
+   "n": 8,
+   "fastener": "M4 \u00d7 10 into tapped rod ends (3 N\u00b7m)",
+   "load": 7,
+   "cap": 15,
+   "margin": 2.3
+  },
+  {
+   "group": "solenoid",
+   "n": 8,
+   "fastener": "M3 \u00d7 6 into the solenoid frame",
+   "load": 12,
+   "cap": 870,
+   "margin": 72.5
+  },
+  {
+   "group": "cradle",
+   "n": 4,
+   "fastener": "M3 \u00d7 10 into M3 inserts",
+   "load": 237,
+   "cap": 800,
+   "margin": 3.4
+  },
+  {
+   "group": "skirt_top",
+   "n": 8,
+   "fastener": "M3 \u00d7 12 countersunk into M3 inserts",
+   "load": 50,
+   "cap": 800,
+   "margin": 16.0
+  },
+  {
+   "group": "skirt_bot",
+   "n": 8,
+   "fastener": "M3 \u00d7 10 countersunk into M3 inserts",
+   "load": 50,
+   "cap": 800,
+   "margin": 16.0
+  },
+  {
+   "group": "rim",
+   "n": 16,
+   "fastener": "M3 \u00d7 12 countersunk into M3 inserts",
+   "load": 50,
+   "cap": 800,
+   "margin": 16.0
+  },
+  {
+   "group": "lidar",
+   "n": 3,
+   "fastener": "M3 \u00d7 8 button into M3 inserts",
+   "load": 27,
+   "cap": 800,
+   "margin": 29.2
+  },
+  {
+   "group": "clip",
+   "n": 8,
+   "fastener": "M3 \u00d7 6 button into M3 inserts",
+   "load": 100,
+   "cap": 480,
+   "margin": 4.8
+  },
+  {
+   "group": "seam",
+   "n": 6,
+   "fastener": "M4 \u00d7 20 + nuts (3 per front seam)",
+   "load": 382,
+   "cap": 1192,
+   "margin": 3.1
+  },
+  {
+   "group": "battery",
+   "n": 4,
+   "fastener": "M3 \u00d7 8 countersunk into M3 inserts",
+   "load": 9,
+   "cap": 800,
+   "margin": 90.6
+  },
+  {
+   "group": "electronics",
+   "n": 4,
+   "fastener": "M3 standoffs",
+   "load": 3,
+   "cap": 800,
+   "margin": 310.7
+  },
+  {
+   "group": "power_board",
+   "n": 4,
+   "fastener": "M3 \u00d7 8 countersunk into the tapped Al plate",
+   "load": 6,
+   "cap": 270,
+   "margin": 48.9
+  }
+ ]
+}

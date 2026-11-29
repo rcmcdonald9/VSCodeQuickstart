@@ -1557,3 +1557,20 @@ One long push instead of half-hour runs. In order:
 - Whole-robot MuJoCo runs of 8 use cases (rnd/tasks_sim/, docs/rnd/task_sim.md): 2/8 work end to end as designed (fetch ≤ 45 mm, floor pickup); 5/8 with a $0 load-box rule, the D21 hook foot removed, or lift +0.10 m (basket → bed). Kitchen rack, towel and T-shirt still fail. Monte Carlo 2–62 %.
 - Root causes are geometric: shoulder max 1.05 m, the permanent hook foot, the gripper opening, LOAD_WS. Torque, thermal and tip are not the limit (ZMP ≥ 57 mm). twin.py's reach study and basket.md missed the furniture/elbow and basket-overlap cases.
 - §4 item 12 added (order: $0 planner/load-box, hook off the fingertip, lift +0.10 m only if still needed, cloth closed-loop open, owner product question on the people-near pauses). Cost +$0.
+
+## 2026-11-29 W24c CAD harness merged
+- rnd/parts/harness_cad.py: 74 routes as swept tubes on the robot CAD with 65 connector bodies, 245 ties and 12 clock-spring spirals; 0 through solids, 0 under bend radius, 0 moving gaps < 2 mm over every joint range and the lift stroke, given 40 mounting features handed to the part owners (harness.md). rnd.check 6/6 at the agent; harness_cad added to rnd/check.py's CAD set.
+- 55 module leads + 12 trunks, each pre-wired at its module's guide sub-step and plugged at its own step; base hook-up before the deck, hook-ups at steps 13–14, with continuity / 120 Ω / 60 Ω tests (docs/rnd/harness_build.md, harness_guide.json). Drag chain → two rolling ribbon loops.
+- Cost: harness $227 from CAD lengths vs $132 carried (+$95, BOM line pending W22b's electrical merge). R15: 10 × OD on flexing runs only (lead decision, §4 item 13).
+
+## 2026-11-29 W23a hand study merged
+- The CAD jaw cannot close (stops at +45.4°, 10.1 mm gap; pinch ≥ 23 mm above a table); the D21 hook foot blocks flat grasps. MuJoCo (5 grippers × 14 cases, ± 8 mm noise): current ≥ 80 % on 3/14, $3 pivot fix 4/14, parallel rack 11/14. Benchmark: every published cloth/dish result uses parallel jaws with tips that meet.
+- Lead decision: draw (a′), one fixed + one rack finger on the same STS3215 (≈ +$20, +25 g; symmetric (a) behind a switch), hook as a lip on the fixed finger; buy nothing until bench B1–B3 and the $3 (c) print. Vacuum push and the R2d elbow-on-rim posture are open.
+- Two owner-approved Fable answers recorded with adopted/rejected tables (hand_study.md §7). Cost +$0 until the bench.
+
+## 2026-11-29 W24b base fasteners merged
+- 237 screws + 181 inserts/nuts in the base CAD and assembly_seq.base_fasteners(), every joint hand-calced (min margin 2.1 on estimated insert pull-out), tool access 237/237. Pods stand on a 3 mm belly (build plate), the deck is joined on the bench, hub/shaft/wheel are bolted. The battery drops out on a new belly_4 tray.
+- Base guide findings 5 → 0, steps 1–4 at 0 interferences. rnd.check at the agent: 5/6 (pinch unchanged at 5 nips / 0 exposed, +3 tier-2 warnings); tip 16/16 (worst 33 mm), threshold ok, stow 554.
+- Cost since D29: +$33 (base fasteners, rule 7a). Base +1.1 kg → params Base.struct_mass 2.0 → 3.09 (lead); params checks + tip re-run in progress. Build time +1.0 h.
+- Params re-run with Base.struct_mass 3.09: rnd.check (basket, test_params, run_all --quick) ✅; tip A10 16/16, worst 37 mm (was 36); R12 102 mm; R4 1.6×; **R3 base module 8.8 kg ❌ vs the 8 kg target** (piece limit 10, battery and ballast lift out separately) → §4 item 15 ($0 trims first).
+- D33 (owner): base target 10 kg (8.8 ✅) and a standing fewest-fasteners rule; W25d re-aimed from mass to fastener count. Reports regenerated: A10 16/16 worst 37 mm, R4 1.66× (35.2 kg). **Snag at the locked cap: 22/23 at sw/safety.py's SW-T8 caps.** With the heavier base, tip.py derives ≤ 2 kg 0.20 / 2–10 kg 0.15 m/s against SW-T8's ≤ 6 kg 0.20, so SW-T8's 6 kg band must drop to 2 kg. Handed to W25a (owns sw/safety.py).

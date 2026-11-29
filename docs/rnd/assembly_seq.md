@@ -29,7 +29,7 @@ things for every drive shaft:
 | elbow shaft (D19: 40T one piece; 2 × 61808 in capped U-seats + 2 × 6708; the cassette goes in from below) | z 3.7…9.7 (Ø40.0): ✅ −Z end; z 37.7…42.9 (Ø40.0): ✅ +Z end; z -57.5…-50.5 (Ø40.0): ✅ −Z end; z 50.5…57.5 (Ø40.0): ✅ +Z end | ✅ | ✅ |
 | D26 direct stage, stub v5 (Astra #3 m7: C45+QT integral pinion shaft = Ø42 flange on the motor output + neck + hobbed 20T + Ø12 seat, one piece; the 6001 slides on from its free end) at pitch, yaw, elbow | z -42.0…-34.0 (Ø12.0): ✅ −Z end | ✅ | ✅ |
 | D16 wrist-roll spindle (loop 43: from above, shoulder on the upper bearing; bearings from below, end cap) | z -91.1…-84.1 (Ø20.0): ✅ −Z end; z -98.1…-91.1 (Ø20.0): ✅ −Z end | ✅ | ✅ |
-| wheel shaft + flange (×4) | z -44…-37 (Ø40.0): ✅ +Z end; z -39…-32 (Ø40.0): ✅ +Z end | ✅ | ✅ |
+| wheel shaft + flange (×4; W24b: plates 4 mm inboard, tied to the hub by 4 × M4) | z -17.5…-10.5 (Ø40.0): ✅ +Z end; z -35.5…-28.5 (Ø40.0): ✅ +Z end | ✅ | ✅ |
 
 ## R14 (c) tool access
 
@@ -152,3 +152,33 @@ Flange screws out (rows above), then the cartridge moves along its axis in 2.5 m
 | yaw | ✅ | straight out 113 mm along its axis [belt loop on, stub leaves it after 33.5 mm along its axis] |
 | lift | ✅ | 8.5 mm along its axis, then 150 mm sideways through wall A's exit slot (0°) |
 | wrist (hand off) | ✅ | straight out 69 mm along its axis |
+
+## W24b base fasteners: tool access
+
+Every base screw (rnd/parts/base.py fasteners(); loads, sizes and BOM in [base_fasteners.md](base_fasteners.md)) with the same Ø12 × 50 straight probe, on the whole robot with covers and both arms in the service pose; screws driven from below with the base lifted; bench steps on their sub-assembly; the wheel bolts after turning the wheel if needed. Inserts and nuts are set on the bench and not probed.
+
+| Group | Joint | Screws | Pass | Blocked (by) |
+|---|---|---|---|---|
+| pod_deck | wheel pod → deck | 16 | 16/16 ✅ | — |
+| pod_belly | wheel pod → belly pan | 16 | 16/16 ✅ | — |
+| liner | wheel-well liner → pod | 8 | 8/8 ✅ | — |
+| motor_can | wheel motor → can | 12 | 12/12 ✅ | — |
+| hub_motor | wheel hub → GIM output | 16 | 16/16 ✅ | — |
+| tie | wheel shaft → hub | 16 | 16/16 ✅ | — |
+| wheel | omni wheel → shaft flange | 24 | 24/24 ✅ | — |
+| hanger | torque hanger → deck | 8 | 8/8 ✅ | — |
+| coupling | mast coupling → deck | 4 | 4/4 ✅ | — |
+| caster_deck | caster guide → deck | 16 | 16/16 ✅ | — |
+| caster_foot | caster foot → top plate (bench) | 16 | 16/16 ✅ | — |
+| caster_rod | caster guide rod → top plate (bench) | 8 | 8/8 ✅ | — |
+| solenoid | lock solenoid → caster guide (bench) | 8 | 8/8 ✅ | — |
+| cradle | ballast cradle → deck | 4 | 4/4 ✅ | — |
+| skirt_top | skirt top tab → deck | 8 | 8/8 ✅ | — |
+| skirt_bot | skirt bottom tab → belly pan | 8 | 8/8 ✅ | — |
+| rim | rim arcs → deck | 16 | 16/16 ✅ | — |
+| lidar | lidar adapter → deck | 3 | 3/3 ✅ | — |
+| clip | bumper light ring clips → skirt | 8 | 8/8 ✅ | — |
+| seam | deck quarter seams (bench, deck upside down) | 6 | 6/6 ✅ | — |
+| battery | battery tray (belly_4) → belly pan | 4 | 4/4 ✅ | — |
+| electronics | electronics bay → belly pan (standoffs) | 8 | 8/8 ✅ | — |
+| power_board | power board (Al clamp plate) → belly pan | 4 | 4/4 ✅ | — |

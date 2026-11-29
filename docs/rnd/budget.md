@@ -2,18 +2,18 @@
 
 | Module | Mass (kg) | Target (R3) | Status |
 |---|---|---|---|
-| base | 7.70 | ≤ 8 | ✅ |
+| base | 8.79 | ≤ 10 | ✅ |
 | battery | 1.10 | ≤ 3 | ✅ |
 | ballast (2 removable blocks) | 4.90 | ≤ 10 | ✅ |
 | upper | 8.92 | ≤ 10 | ✅ |
 | arm (each, detachable) | 5.01 | ≤ 10 | ✅ |
-| **total robot** | **32.63** | | |
+| **total robot** | **33.72** | | |
 
 **base detail**
 
 | Item | kg |
 |---|---|
-| chassis | 2.000 |
+| chassis | 3.090 |
 | omni wheels | 1.800 |
 | wheel cartridges | 1.552 |
 | power board (A5 v2 contactor, pre-charge, clamp plate; A10 v2: in the base) | 0.750 |

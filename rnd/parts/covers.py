@@ -871,22 +871,40 @@ def lift_covers(lift_mm):
 
 
 # ---------------------------------------------------------------------------------------------- base
+def _csk_from_below(x, y, z0, t, d=3):
+    """Countersunk M3 hole through a plate whose underside is at z0 (head flush with the underside)."""
+    from build123d import Cone
+    from . import base
+    dk, k = base.CSK[d]
+    return [Pos(x, y, z0) * Cylinder(base.CLR[d] / 2, t, align=MIN), Pos(x, y, z0) * Cone(dk / 2, base.CLR[d] / 2, k, align=MIN)]
+
+
 def base_frame():
     """Static: belly pan under the deck (closes the wheel cartridges to a finger through the 25 mm floor gap) and a
     liner round each wheel well (wheel + 6 mm), its inner wall with a hole for the wheel shaft (+3 mm). Sized from
-    the wheel and pod CAD. The pan prints as 4 quarters (each ≤ 256 mm), M3 into the deck's pod bosses."""
+    the wheel and pod CAD.
+
+    W24b (base fasteners): the pan is 3 mm (base.BELLY_T) and is the base's build plate: the wheel pods stand on it (it is
+    no longer cut round them, so the ≈ 1 mm lip that stopped it passing the pod plates is gone) on 4 × M3 countersunk
+    each; its 4 quarters split on the wheel axes (each pod splices two), the skirt's bottom tabs, the electronics
+    standoffs and the power board's clamp plate screw to it from below (all flush countersunk). The centre is a 5th
+    piece, belly_4: the battery tray, which drops out downward on 4 × M3 countersunk (the battery service path; the rear
+    wheel module blocks the old slide-out-the-back path). The liners stand 0.5 mm clear of the pan (they sat 0.8 mm into
+    it) and hang on 2 × M3 each from the pod's outer plate."""
     from . import base
     parts = {n: p for n, p, _ in base.module()}
     zf = base.D.base.clearance * 1000
-    pan = Cylinder(base.R_SHELL - 4, WALL, align=MIN)
+    bt = base.BELLY_T
+    zl0 = zf + bt + 0.5                                                                # liner bottom: 0.5 mm over the pan
+    pan = Cylinder(base.R_SHELL - 4, bt, align=MIN)
     out = []
-    wells, keep = [], []
+    wells = []
+    zd = base.Z1 - base.DECK_T                                                         # deck underside (W24b: its seam lugs hang lower)
     for n, p in parts.items():
         if n.endswith("_wheel"):
             x0, x1, y0, y1, z0, z1 = _bb(p)
-            zd = min(_bb(q)[4] for m, q in parts.items() if m.startswith("deck"))          # deck underside
             well = Pos((x0 + x1) / 2, (y0 + y1) / 2, zf + (zd - zf) / 2) * Box(x1 - x0 + 12, y1 - y0 + 12, zd - zf + 0.02)
-            liner = Pos((x0 + x1) / 2, (y0 + y1) / 2, zf + (zd - zf) / 2) * Box(x1 - x0 + 12 + 2 * WALL, y1 - y0 + 12 + 2 * WALL, zd - zf) - well
+            liner = Pos((x0 + x1) / 2, (y0 + y1) / 2, zl0 + (zd - zl0) / 2) * Box(x1 - x0 + 12 + 2 * WALL, y1 - y0 + 12 + 2 * WALL, zd - zl0) - well
             cx, cy = (x0 + x1) / 2, (y0 + y1) / 2                                         # side walls run on out to the skirt
             rr = math.hypot(cx, cy)
             ux, uy = cx / rr, cy / rr
@@ -895,7 +913,7 @@ def base_frame():
                 o = (y1 - y0 if abs(ux) > 0.5 else x1 - x0) / 2 + 6 + WALL / 2
                 px, py = cx + ux * ((x1 - x0 if abs(ux) > 0.5 else y1 - y0) / 2 + 6 + ext / 2) - uy * sgn * o, cy + uy * ((x1 - x0 if abs(ux) > 0.5 else y1 - y0) / 2 + 6 + ext / 2) + ux * sgn * o
                 sx_, sy_ = (ext, WALL) if abs(ux) > 0.5 else (WALL, ext)
-                liner += Pos(px, py, zf + (zd - zf) / 2) * Box(sx_, sy_, zd - zf)
+                liner += Pos(px, py, zl0 + (zd - zl0) / 2) * Box(sx_, sy_, zd - zl0)
             sh = parts[n.replace("_wheel", "_shaft")]
             sx0, sx1, sy0, sy1, sz0, sz1 = _bb(sh)
             ax = "x" if abs(ux) > 0.5 else "y"                                          # the shaft is radial (its flange makes the box wider than long)
@@ -905,24 +923,70 @@ def base_frame():
             ang = math.degrees(math.atan2((y0 + y1) / 2, (x0 + x1) / 2))
             wy = (y1 - y0) if ax == "x" else (x1 - x0)                                  # wheel diameter (tangential)
             liner -= Rot(0, 0, ang) * Pos(base.R_SHELL, 0, zf + (z1 - zf) / 2) * Box(40, wy + 12, z1 - zf)   # window where the wheel leaves the skirt
+            a = int(n[1:-6])
+            for sx, sy in base.LINER_SCREWS:                                            # W24b: 2 × M3 to the pod's liner bosses
+                pt = base._stage_pt(a, sx, sy, base.HUB_R - (base.LINER_X + WALL))
+                liner -= base._bore(pt, base._stage_ax(a, (0, 0, -1)), base.CLR[3] / 2, WALL + 0.4, start=-0.2)
             for m, q in parts.items():
                 if m.startswith(("skirt", "bumper", n[:-6] + "_pod")):
                     liner -= q
             wells.append(well)
             out.append((f"liner_{n[:-6]}", _main(liner), "white"))
-        if n.endswith("_pod"):
-            keep.append(p)
     pan = Pos(0, 0, zf) * pan
-    for w in wells:
-        pan -= w
-    for p in keep:
-        pan -= p                                                                       # round the pod solid (its frame is open below)
-    for w in getattr(base, "caster_wells", lambda: [])():                             # A10 v2 D18b casters: the cup passes the pan, 2 mm a side
-        pan -= w
-    for q in range(4):
-        quarter = pan & (Rot(0, 0, 90 * q + 45) * Pos(base.R_SHELL / 2 + 0.15, base.R_SHELL / 2 + 0.15, zf) * Box(base.R_SHELL, base.R_SHELL, 20))
+    bt_ = base.BATTERY_TRAY
+    ox, oy = bt_["opening"]
+    lx, ly = bt_["lip"]
+    rx, ry, rh = bt_["ring"]
+    adds, cuts = [], list(wells) + list(base.caster_wells())                        # A10 v2 D18b casters: the cup passes the pan, 2 mm a side
+    for s in (1, -1):                                                                  # battery tray: frame ring + screw pads round the opening
+        adds.append(Pos(0, s * (oy + ry) / 2, zf + bt) * Box(2 * rx, ry - oy, rh, align=MIN))
+    for x, y in bt_["screws"]:
+        adds.append(Pos(x, y, zf + bt) * Cylinder(bt_["pad_r"], bt_["pad_z"] - zf - bt, align=MIN))
+        cuts.append(Pos(x, y, bt_["pad_z"] - base.INS[3][1]) * Cylinder(base.INS[3][0] / 2, base.INS[3][1], align=MIN))
+        cuts.append(Pos(x, y, zf) * Cylinder(base.CLR[3] / 2, bt_["pad_z"] - zf, align=MIN))
+    for x, y in base.PB_SCREWS:                                                         # power board pads (its plate sits 2 mm up)
+        adds.append(Pos(x, y, zf + bt) * Cylinder(4.0, base.PB_Z[0] - zf - bt, align=MIN))
+    pan = pan + adds
+    cuts.append(Pos(0, 0, zf) * Box(2 * ox, 2 * oy, 20, align=MIN))                    # the battery opening
+    for s in (1, -1):                                                                  # rebate for the tray's lips (from below)
+        cuts.append(Pos(0, s * (oy + ly + 0.3) / 2, zf) * Box(2 * lx + 0.6, ly + 0.3 - oy, bt, align=MIN))
+    fx = base.fasteners()
+    for e in fx:                                                                       # every countersunk screw driven up through the pan
+        if e["kind"] == "csk" and e["axis"][2] < -0.9 and abs(e["head"][2] - zf) < 0.01 and e["group"] != "battery":
+            cuts += _csk_from_below(e["head"][0], e["head"][1], zf, 12.0)
+    pan = pan - cuts
+    for q in range(4):                                                                 # W24b: quarters split on the wheel axes (each pod splices two)
+        quarter = pan & (Rot(0, 0, 90 * q) * Pos(base.R_SHELL / 2 + 0.15, base.R_SHELL / 2 + 0.15, zf) * Box(base.R_SHELL, base.R_SHELL, 40))
         out.append((f"belly_{q}", _main(quarter), "white"))
+    out.append(("belly_4", battery_tray(), "white"))
     return out
+
+
+def battery_tray():
+    """W24b belly_4: the battery tray, the belly's centre panel. Its floor sits flush in the pan's opening, two lips run under
+    the quarters' frame ring (rebated from below), 3 ribs carry the pack 5 mm up (z 33, as before) and 35 mm walls with
+    0.5 mm play locate it; 4 × M3 × 8 countersunk from below into inserts in the quarters' pads. Service: lift the upper
+    core off (cam lever), lift the two ballast blocks out, tip the base on its side, undo the 4 screws (2.5 mm key): the
+    tray and the battery come out downward; unplug the XT90. A 25 mm hook-and-loop strap through two floor slots holds the
+    pack down (slots not drawn)."""
+    from build123d import Cone
+    from . import base
+    zf, bt = base.D.base.clearance * 1000, base.BELLY_T
+    t = base.BATTERY_TRAY
+    ox, oy = t["opening"]
+    lx, ly = t["lip"]
+    wx, wy, ww, wh = t["wall"]
+    p = Pos(0, 0, zf) * Box(2 * ox - 0.6, 2 * oy - 0.6, bt, align=MIN)
+    for s in (1, -1):
+        p += Pos(0, s * (oy - 0.3 + ly) / 2, zf) * Box(2 * lx, ly - oy + 0.3, bt, align=MIN)
+    zb = base.battery().bounding_box().min.Z
+    for y in t["ribs"]:
+        p += Pos(0, y, zf + bt) * Box(2 * wx - 4, 6, zb - zf - bt, align=MIN)
+    p += Pos(0, 0, zf + bt) * (Box(2 * (wx + ww), 2 * (wy + ww), wh, align=MIN) - Box(2 * wx, 2 * wy, wh, align=MIN))
+    cuts = []
+    for x, y in t["screws"]:
+        cuts += _csk_from_below(x, y, zf, bt)
+    return p - cuts
 
 
 # ---------------------------------------------------------------------------------------------- compliant (TPU) covers
