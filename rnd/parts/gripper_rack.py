@@ -254,6 +254,7 @@ def r1_parts(opening=STROKE, cam=True):
     base -= B(-70.0, 0.0, -27.0, -22.0, zb - 2.0, zb + 0.01)                                        # … plate-top groove to the wire pass (static under the cap)
     base -= B(-6.0, 0.0, -24.0, -2.0, zb - 2.0, zb + 0.01)
     base -= B(0.0, F + 8.0, -1.5, 1.5, zb - 2.0, zb + 0.01)                                         # tactile + ToF lead groove on the plate top
+    base -= B(0.0, 24.0, -27.0, -22.0, zb - 2.0, zb + 0.01)                                         # camera USB lead groove on the plate top to the camera cheeks
     base -= B(F + 2.0, F + 13.0, -22.0, -16.0, -118.5, -116.4)                                      # ToF board pocket in the end block (flush)
     base -= B(F + 6.0, F + 8.0, -16.0, 1.0, -118.5, -116.5)                                         # ToF lead groove to the tactile channel
     out.append(("grip_base", base, "white"))
@@ -544,6 +545,7 @@ HARNESS_FEATURES = {
         ("grip_base", "MLX90393 pocket behind the fixed pad + lead slot to the back channel", (33, 0, -157), "L/R-TAC"),
         ("finger_hook", "matching 4 × 1.6 groove in the hook plate over the finger's back channel", (40.8, 0, -140), "L/R-TAC"),
         ("grip_base", "ToF seat under the end block + lead groove to the tactile channel; plate-top groove to the wire pass", (37, -19, -118), "L/R-TOF"),
+        ("grip_base", "camera USB lead: plate-top groove from the wire pass to the camera cheeks on the −Y edge", (12, -24.5, -101.4), "L/R-CAM"),
     ],
     "rack2": [
         ("grip_base", "Ø8 wire pass (spindle bore) through the plate", (0, 0, -103), "L/R-TRK-W"),

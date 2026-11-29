@@ -650,8 +650,8 @@ def arm_routes(s):
           (f("hand"), (20.0, 8.0, -77.0)),
           (f("grip"), (8.0, 0.0, -80.0)), (f("grip"), (0.0, 0.0, -88.0)), (f("grip"), (0.0, 0.0, -106.0))]
     from ..params import GRIPPER
-    rackg = GRIPPER != "pivot"                    # W25b: with a rack gripper the camera is on the palm, so the CSI FFC leaves the trunk there
-    R.append(_mk(f"{S}-TRK-W", {"sts3": 1, "sh4": 1} if rackg else {"sts3": 1, "sh4": 1, "csi": 1}, wr, ribbon=True, group="arm trunk", cross={0: "spring:wrist", 4: "spring:wroll"},
+    rackg = GRIPPER != "pivot"                    # W25b: with a rack gripper the camera is a USB board on the gripper (gripper_rack.CAMS): its lead replaces the CSI FFC in the roll trunk
+    R.append(_mk(f"{S}-TRK-W", {"sts3": 1, "sh4": 1, "usb2": 1} if rackg else {"sts3": 1, "sh4": 1, "csi": 1}, wr, ribbon=True, group="arm trunk", cross={0: "spring:wrist", 4: "spring:wroll"},
                  skip=(0.0, 1.0), via={"palm": "palm: wrist-roll cassette r 12–24 × 13 mm under the servo (not in the CAD)",
                                        "wr_spindle": "wrist-roll spindle: Ø8 wire bore (exists) + side window at its top",
                                        "wr_dog": "wrist-roll dog: Ø8 bore", "grip_base": "gripper base: Ø8 wire pass (exists)",
@@ -703,7 +703,7 @@ def arm_routes(s):
 def _hand_routes_rack(S, f):
     """W25b (rnd/parts/gripper_rack.py, rack1 drawn fully open as in arm.assembly): the gripper servo's lead runs in a
     plate-top groove to a slot and a guarded rolling loop under the plate (the servo rides the carriage); the ToF and the
-    tactile pad are static on the fixed finger's end block; the camera FFC stays on the palm (it never crosses the roll)."""
+    tactile pad are static on the fixed finger's end block; the USB camera sits on the plate's −Y edge (static side)."""
     from .gripper_rack import r1_geom
     g = r1_geom()
     F = g["F"]
@@ -724,10 +724,10 @@ def _hand_routes_rack(S, f):
                    via={"grip_base": "fixed finger: lead channel up its back + Ø4 through the end block", "finger_hook": "finger hook: matching groove",
                         "pad_fixed": "tactile pad", "finray_fixed": "tactile pad"},
                    note="static: the pad is on the fixed finger (a′)"))
-    out.append(_mk(f"{S}-CAM", {"csi": 1}, [(f("hand"), p) for p in [(6.0, 22.0, -40.0), (30.0, 22.0, -40.0), (46.5, 4.0, -44.0), (46.5, -18.0, -52.0),
-                   (42.0, -28.0, -60.0), (44.0, -36.0, -70.0)]],
-                   group="pigtail", skip=(0.0, 3.0), via={"palm": "palm: FFC run on the +X face and the camera bracket", "wrist_cam": "camera FFC socket"},
-                   note="camera on the palm (hand frame): the FFC leaves the hand ribbon at the wrist-pitch cassette exit"))
+    out.append(_mk(f"{S}-CAM", {"usb2": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -104.0), (0.0, -3.0, zt), (-3.0, -24.5, zt), (22.0, -24.5, zt),
+                   (24.0, -31.5, -101.0), (26.0, -38.0, -97.0)]],
+                   group="pigtail", skip=(0.0, 3.0), via={"grip_base": "gripper base: plate-top groove to the camera shelf", "wrist_cam": "camera USB socket"},
+                   note="USB UVC camera on the gripper's static side (gripper_rack.CAMS): its 4-core lead crosses the roll in the 10 mm cassette"))
     return out
 
 
