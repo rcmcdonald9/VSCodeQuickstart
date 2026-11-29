@@ -83,7 +83,7 @@ def cases():
     C.append(("yaw shaft (D19, loop 44: 40T + spring hub one piece; up into the top plate, bottom plate bolted on, flange last)", ys,
               [(roll.P1[0], roll.P1[1], 40.0), (roll.YAW_BRG_B[0], roll.YAW_BRG_B[1], 40.0)], None))
     eh = Rot(90, 0, 0) * arm.elbow_pulley_hub()           # z = y (loop 40 used Rot(-90): z = −y, which mirrored the journals)
-    C.append(("elbow shaft (D19: 40T one piece; 2 × 61808 in capped U-seats + 2 × 6708; the cassette goes in from below)", eh,
+    C.append((f"elbow shaft (D19: {arm.E_TEETH}T one piece; 2 × 61808 in capped U-seats + 2 × 6708; the cassette goes in from below)", eh,
               [(arm.CAS_A[0], arm.CAS_A[1], 40.0), (arm.CAS_B[0], arm.CAS_B[1], 40.0), (-54 - 3.5, -54 + 3.5, 40.0), (54 - 3.5, 54 + 3.5, 40.0)], None))
     st = dict((n, p) for n, p, _ in bs.small_stage_v4(20))
     C.append(("D26 direct stage, stub v5 (Astra #3 m7: C45+QT integral pinion shaft = Ø42 flange on the motor output + neck + hobbed 20T + Ø12 seat, one piece; the 6001 slides on from its free end) at pitch, yaw, elbow",

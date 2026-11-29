@@ -340,7 +340,7 @@ def main():
     (DOCS / "budget.md").write_text(budget.report())
     (DOCS / "arm_sizing.md").write_text(arm_sizing.report())
     (DOCS / "drivetrain.md").write_text(drive.report())
-    (DOCS / "belts.md").write_text(belts.report() + "\n\n![elbow belt stage: cartridge M on its pulley hub, 20T→40T HTD 5M](img/elbow_belt_stage.png)\n")
+    (DOCS / "belts.md").write_text(belts.report() + f"\n\n![elbow belt stage: cartridge M on its pulley hub, 20T→{arm.E_TEETH}T HTD 5M](img/elbow_belt_stage.png)\n")
     (DOCS / "spring.md").write_text(spring.report())
     (DOCS / "lift.md").write_text(lift.report())
     (DOCS / "mast.md").write_text(mast.report())
