@@ -27,7 +27,10 @@ Base commit: 92b20fd (W27a merged + logged; review revision then abac6de, 240 ×
     2-layer DSN; run 2: 53 open; run 3: 31 (LM5069 pocket had no B.Cu); run 4: 33 (+ continuation 30); run 5 (B.Cu corridors in
     leg B, bottom spacing 2.6): 13; run 6 (U21 by R79, TP1 on VBUS, band-first packing): 3 → continuation: 2 (CASTER_REL from
     the strip's corner, a GND island); run 7 (strip ↔ pocket B.Cu corridor, caster block right half): 12 → continuation 10;
-    run 8 (bottom parts kept out from under top power pours, regulators band-first) routing 20:25. All imports 0 DRC errors
+    run 8 (bottom parts kept out from under top power pours, regulators band-first) → continuation 8: 3 open, 0 errors (committed
+    0df6d61: CASTER_REL R105 strip → J30, OV_B at R93, U1 VIN boxed in by Q6 / F1_OUT; the leftover router finds no path);
+    run 9: layout fix — base output (F4, J20, J21) + R8 moved to the strip (VBUS_B plane), caster block (Q11, Q17–Q19, D8,
+    D27–D29, J24–J27) fixed in leg B next to J30, U1 fixed right beside Q6 (VIN pin toward the drain finger). All imports 0 DRC errors
     except where noted. Freerouting 2.1.0 tried once: 273 unrouted after 6 passes, not used. A continuation got OOM-killed once
     (shared machine): -Xmx900m–1200m now.
   - Import lessons: Freerouting's SES carries only part of the locked ("fix") wiring → `import_dsn_fixed` adds the routed DSN's
@@ -39,7 +42,8 @@ Base commit: 92b20fd (W27a merged + logged; review revision then abac6de, 240 ×
 - electrical.md regenerated (merged tree: caster four rows; electrical.py unchanged). Logic placement reproduces (0 diffs).
 
 ## Next
-1. Power run 4: import (`--ses .../safety_power_run4.ses`), `--patch` if needed; if still open: another layout tweak + fresh run.
+1. Power run 9: import (`--ses out/route/power/safety_power_run9.ses`), continuation / `--patch` if needed. If it does worse than
+   0df6d61 (3 open), `git checkout 0df6d61 -- rnd/kicad_layouts.py hardware/safety_board/safety_power*` restores that state.
 2. Fab outputs (`--fab-index`), delete the superseded safety_board.kicad_pcb / W27a route files, fill the «…» markers.
 3. Final checks: python -m rnd.electrical, python -m rnd.safety_board_sim, python -m rnd.check --since 92b20fd; review hash commit.
 

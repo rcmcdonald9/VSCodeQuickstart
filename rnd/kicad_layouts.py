@@ -75,14 +75,22 @@ def power():
         "C2": (140.5, 33.3, 0, "tl"), "R6": (145.0, 46.0, 0, "tl"), "D3": (145.0, 54.0, 0, "tl"), "C1": (178.5, 33.3, 0, "tl"),
         "J10": (215.8, 40.0, 0), "NT2": (213.5, 58.0, 0), "NT1": (166.0, 59.0, 0),   # NT1: VBUS_SNS Kelvin tie at the VBUS plane
         # leg B left: base clamp C4, bleeder R8, base fuse F4 → J20 (base +), J21 (base -)
-        "C4": (101.0, 65.0, 90, "tl"), "R8": (114.0, 65.0, 90, "tl"), "F4": (101.0, 98.0, 0, "tl"), "J20": (106.0, 110.5, 0), "J21": (117.0, 110.5, 0),
+        "C4": (101.0, 65.0, 90, "tl"),
+        # strip: the base output (F4 → BASE_OUT → J20 base +, J21 base -) and the VBUS_B bleeder R8, all on the VBUS_B plane
+        "F4": (30.0, 8.0, 0, "tl"), "J20": (50.0, 22.0, 0), "J21": (31.2, 24.0, 0), "R8": (0.8, 26.0, 0, "tl"),
         # leg B right: J5 (VBUS from K1), U19 → F3 → J11 (arm +), J12 (arm -), J3 (battery -)
         "J5": (132.0, 71.0, 0), "U19": (144.0, 68.0, 90), "F3": (148.5, 78.0, 270), "J11": (156.5, 96.0, 0), "J12": (156.5, 107.0, 0),
         "J3": (139.0, 104.0, 0),
         # K1 coil driver Q4 with its Z1 / D1 suppression beside J30's COIL± pins (leg B right, standing up)
         "Z1": (126.6, 80.0, 90, "tl"), "D1": (133.0, 80.0, 90, "tl"), "Q4": (137.0, 80.0, 90, "tl"),
         # R7's VBUS_B stud (its DRN_B stud J22 is in the base leg's island) over the VBUS_B plane in the strip
-        "J23": (55.0, 26.0, 0),
+        "J23": (14.0, 20.5, 0),
+        # the ideal-diode controller with its cathode (VIN) pin toward Q6's drain finger, its gate pin toward Q6's gate escape
+        "U1": (80.6, 10.85, 0),
+        # the four caster-solenoid connectors in one column in leg B (pin 1 VBUS_B on the In2 plane), their drivers just above
+        "J24": (114.0, 76.0, 0, "tl"), "J25": (114.0, 86.0, 0, "tl"), "J26": (114.0, 96.0, 0, "tl"), "J27": (114.0, 106.0, 0, "tl"),
+        # their flyback diodes beside them (cathode VBUS_B left, anode toward the connector)
+        "D8": (100.6, 98.1, 0, "tl"), "D27": (100.6, 102.6, 0, "tl"), "D28": (100.6, 107.1, 0, "tl"), "D29": (100.6, 111.6, 0, "tl"),
         # power ↔ logic header along the leg's bottom edge (the logic board's J31 sits right above it)
         "J30": (110.0, 116.6, 90, "tl"),
         # mounting: the four shared stacks + one in the strip
@@ -119,8 +127,7 @@ def power():
         add("VBUS", "F.Cu", rect(139.6, 54.0, 148.6, 60.9), 6, 0.5)          # D3 pad 1 to J6 pin 2 (VBUS, on the plane)
         add("PGND", "F.Cu", rect(151.4, 54.0, 161.0, 60.9), 6, 0.5)          # D3 pad 2 + vias into In1
         # ---- leg B: BASE_OUT (F4 → J20), the arm branch: VBUS (J5 → U19 IP+), ARM_F (U19 IP- → F3), ARM_LEAD (F3 → J11)
-        add("BASE_OUT", "F.Cu", [(112.8, 97.6), (121.0, 97.6), (121.0, 104.6), (111.3, 104.6), (111.3, 116.0), (101.0, 116.0), (101.0, 104.0),
-                                 (112.8, 104.0)], 5)
+        add("BASE_OUT", "F.Cu", rect(41.5, 7.6, 56.8, 32.4), 5)
         add("VBUS", "F.Cu", [(126.6, 64.6), (141.0, 64.6), (141.0, 69.9), (143.75, 69.9), (143.75, 74.0), (141.0, 74.0), (141.0, 79.0), (126.6, 79.0)], 5)
         add("ARM_F", "F.Cu", rect(144.25, 69.4, 152.6, 80.6), 5, 0.5)
         add("ARM_LEAD", "F.Cu", rect(144.0, 82.0, 161.5, 101.4), 5)
@@ -131,7 +138,7 @@ def power():
     blocked = [  # power copper / keep-outs the packer leaves alone (top side)
         (61.5, 7.0, 100.0, 33.0), (100.0, 0.0, 228.0, 12.0), (100.0, 12.0, 108.0, 31.0), (115.0, 7.0, 139.0, 31.0), (142.5, 7.0, 221.5, 31.5),
         (100.0, 30.6, 114.0, 38.6), (114.0, 49.0, 137.5, 58.6), (126.0, 64.0, 144.2, 79.5), (143.8, 69.0, 153.0, 81.0), (143.5, 81.5, 162.0, 113.5),
-        (100.0, 97.0, 122.0, 116.5),
+        (41.0, 7.0, 57.3, 33.0),
         (139.0, 53.5, 161.5, 61.4)] + [(x - 4.2, y - 4.2, x + 4.2, y + 4.2) for x, y in S]
     blocked_b = [  # bottom side: B.Cu power copper
         (61.5, 7.0, 100.0, 33.0), (100.0, 0.0, 228.0, 12.0), (100.0, 17.5, 108.2, 31.0), (100.0, 30.0, 114.8, 38.8), (115.0, 7.0, 139.0, 14.5),
@@ -139,20 +146,20 @@ def power():
         (132.0, 101.0, 162.0, 113.5),
         # and under the top side's power pours (they are router keep-outs on F.Cu: a part under them could route on B.Cu only)
         (114.0, 49.0, 137.6, 58.7), (139.2, 53.6, 161.4, 61.3), (126.2, 64.2, 144.2, 79.4), (143.8, 69.0, 153.0, 81.0),
-        (143.6, 81.6, 161.9, 101.8), (100.6, 97.2, 121.4, 116.4)] + [(x - 4.2, y - 4.2, x + 4.2, y + 4.2) for x, y in S]
+        (143.6, 81.6, 161.9, 101.8), (41.0, 7.0, 57.3, 33.0)] + [(x - 4.2, y - 4.2, x + 4.2, y + 4.2) for x, y in S]
     pocket = ["R80", "R81", "C55", "C56", "R82", "R83", "R84", "R85", "R86", "C133", "R88", "R89", "TP17", "TP16"]
     channel = ["U9", "C18", "C102", "R11", "R12", "R13", "R40", "R41", "R42", "U31", "C138", "R14", "R90", "R129"]
-    caster = ["R105", "R106", "Q11", "Q17", "Q18", "Q19", "D8", "D27", "D28", "D29", "J24", "J25", "J26", "J27"]
+    caster = ["R105", "R106", "Q11", "Q17", "Q18", "Q19"]
     k2drv = ["D9", "Q5", "R17", "R18"]
     q4blk = ["R15", "R16", "TP6", "TP7", "TP29"]
-    supply = ["U1", "C10"]
+    supply = ["C10"]
     regs = ["F2", "F5", "R50", "U2", "C12", "C13", "U3", "C14", "C15", "U32", "C16", "C17", "TP14", "TP15", "TP26"]
     passes = [
         (pocket, [POCKET_P], 0.4, False),
         (supply, [(74.2, 7.6, 81.0, 18.4)], 0.4, False),
         (k2drv, [(118.5, 31.6, 139.3, 48.8)], 0.6, True),
         (q4blk, [(126.2, 91.0, 143.6, 101.0), (122.0, 98.0, 132.6, 116.0), (100.5, 116.6, 109.5, 127.5)], 0.6, True),
-        (caster, [(24.0, 7.6, 61.0, 32.4), (0.6, 7.6, 61.0, 32.4), (100.6, 64.4, 125.6, 116.0)], 0.8, True),
+        (caster, [(113.0, 64.4, 125.6, 116.0), (100.6, 97.6, 125.6, 116.0), (0.6, 7.6, 61.0, 32.4)], 0.8, True),
         (regs, [(118.5, 31.6, 139.3, 48.8), (100.6, 31.6, 227.4, 63.4), (126.2, 91.0, 143.6, 116.0), (0.6, 7.6, 61.0, 32.4)], 0.8, True),
         (channel, [(139.6, 31.6, 227.4, 63.4)], 1.6, True, "B"),
         (["R91", "R99", "U23", "U26"], [(115.5, 31.6, 139.3, 48.8), (100.6, 64.4, 125.6, 116.0)], 0.8, True, "B"),   # VBUS_B taps over its plane
