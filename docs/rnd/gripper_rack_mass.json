@@ -1,0 +1,60 @@
+{
+ "rows": [
+  {
+   "option": "rack1 v2 as handed back (steel rods)",
+   "mass_g": 252,
+   "dm_g": 144,
+   "length_mm": 193.6,
+   "r2": 1.44
+  },
+  {
+   "option": "(c) CF rods only",
+   "mass_g": 188,
+   "dm_g": 79,
+   "length_mm": 193.6,
+   "r2": 1.484
+  },
+  {
+   "option": "(a) printed lightening only (steel rods)",
+   "mass_g": 224,
+   "dm_g": 116,
+   "length_mm": 193.6,
+   "r2": 1.459
+  },
+  {
+   "option": "(a) + (b) 100 mm stroke (steel rods)",
+   "mass_g": 216,
+   "dm_g": 108,
+   "length_mm": 183.6,
+   "r2": 1.464
+  },
+  {
+   "option": "(a) + (c) CF rods, 110 mm  \u2190 adopted",
+   "mass_g": 159,
+   "dm_g": 51,
+   "length_mm": 193.6,
+   "r2": 1.505
+  },
+  {
+   "option": "(a) + (b) + (c)",
+   "mass_g": 155,
+   "dm_g": 47,
+   "length_mm": 183.6,
+   "r2": 1.508
+  }
+ ],
+ "swept_r": {
+  "110.0": {
+   "total_cf": 0.1588,
+   "total_steel": 0.2237,
+   "length": 193.6,
+   "r": 159.0
+  },
+  "100.0": {
+   "total_cf": 0.1552,
+   "total_steel": 0.2165,
+   "length": 183.6,
+   "r": 150.0
+  }
+ }
+}

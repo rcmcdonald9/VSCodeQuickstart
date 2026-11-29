@@ -224,6 +224,18 @@ Priced so the owner's decision costs nothing to make; bought with Step 2 only if
 |---|---|---|---|---|---|---|
 | Option (R17, D25 / Astra #3 F1) | **Roll latch** (PIP_ROLL_GUARD=latch, default off; power_off.md option O2): spring-applied Ø10 hardened pin in a 42CrMo4 guide sleeve at roll +5°, 24 V pull solenoid (JF-0730B class) on a cable, pin-retracted hall switch + magnet, supervisor-gated FET | 1 | 14.00 | 14 | a safe unpowered roll state (the arm cannot be pushed into the inboard wedge); ≈ 45 g per arm; the print behind the sleeve carries ≈ 0.4 kN until a metal path to the motor face is drawn (power_off.md) | ESTIMATE (docs/rnd/power_off.md O2): 24 V pull solenoid $6–9, Ø10 pin + 42CrMo4 guide sleeve $3, spring $0.5, hall switch + magnet $2, FET + wiring $1; ≈ 45 g per arm (rnd/parts/roll.py LATCH) |
 
+## Gripper bench B1–B3 (PROPOSED, not yet in a step; W25b, docs/rnd/hand_study.md §6, docs/rnd/gripper_rack.md)
+
+**Proposed.** One STS3215 (a Step 2 line, or any SO-100 servo on hand), the USB-TTL adapter, a printed lever (≈ $1 of PETG) and the Step 1a kitchen scale: **$0–3**. They come before anything for the parallel jaw is bought (RND_PLAN §1 cost rule): they fix the hold force, the grip-then-relax strategy and the e-stop behaviour. Then the $3 (c) pivot print (B4–B5) decides whether the parallel jaw is needed at all.
+
+| # | Test | Rig | Pass |
+|---|---|---|---|
+| B1 | Holding heat: hold 0.25 / 0.40 / 0.54 / 0.80 N·m on the lever for 10 min each at ≈ 25 °C (lever arm 50 mm, so 5.0 / 8.0 / 10.8 / 16.0 N on the scale); log Present_Temperature and Present_Current every 5 s | lever on the horn (4 × M3 on the 9.9 mm square), scale under its tip, servo clamped | **≤ 60 °C steady at 0.54 N·m** (30 N on either drawn pinion: rack1's 36T Ø36 on one rack, rack2's 18T Ø18 on two); the slope gives the real K/W (replaces hand_study §3.2's 20 K/W ESTIMATE). Fail → hold at the force B1 allows (≥ 22 N bottle neck) and rely on B2 |
+| B2 | Grip, then relax: squeeze to 10.8 N on the scale (0.54 N·m), then drop Torque_Limit to 35 % and wait 60 s | same | **≥ 70 % of the force left after 60 s** (gear friction holds; the hold current drops ≈ 3×) |
+| B3 | Power off: unpowered back-drive torque at the horn (pull the lever with the scale); hang 1.1 kg at 18 mm from the horn axis (a full bottle on either jaw); power-cycle after 1.5 turns and read Present_Position; read back Max_Torque_Limit after a power cycle | same + 1.1 kg | **back-drive ≤ 0.36 N·m** (≤ 20 N to pry either drawn jaw open by hand after an e-stop); record whether the 1.1 kg holds; **confirm the absolute position is single-turn only** (both drawn jaws use 350° of one turn) and that the ≈ 1 N·m cap survives the power cycle |
+
+Decision: B1–B3 in → print the $3 (c) jaw (B4–B5). Rods, pads and screws for the parallel jaw (≈ $10, docs/rnd/gripper_rack.md §5) only after B5 shows the need. Nothing in this section is in a step total.
+
 ## Questions for the seller (Step 0: send as one message now; 5 and 6 can change 1a, the rest gate 1b and Step 2)
 
 1. **GIM8108-8, 24 V:** we run a 24 V bus (6S Li-ion, 25.2 V full; our regen clamp switches on at 26.0 V ± 1 % and off at 25.7 V, and the drive end stays ≤ 27.5 V at our regen limit; please confirm the drive's absolute maximum input voltage). Which driver version of the GIM8108-8 (SDC104, GDZ468, GDS68?) do you ship, and is it specified for 24 V? Please give rated torque, rated speed, no-load speed and continuous current at 24 V (listings quote 48 V). Price and lead time for 2 now (4 later).

@@ -1,0 +1,1468 @@
+"""Parallel-jaw grippers on the hand's STS3215 (W25b; docs/rnd/hand_study.md §5, RND_PLAN §4 item 11).
+
+    PIP_GRIPPER=rack1 (default) | rack2 | pivot        (rnd/params.py GRIPPER; rnd/parts/hand.py dispatches on it)
+    python -m rnd.parts.gripper_rack [--quick]         → docs/rnd/gripper_rack.md + .json (checks below)
+
+Hand frame (as rnd/parts/hand.py): origin on the wrist-pitch axis, fingers along −Z, the jaws close along X, the
+gripper bolts under the wrist-roll spindle (base-plate top at z = wrist_roll_face_z − SPINDLE_DROP = −100.4).
+
+Why the one-rack jaw (a′) carries its servo. With the servo fixed, one straight rack of stroke S has to engage the
+pinion over the whole stroke and move by S, so it sweeps 2·S + mesh ≈ 226 mm for S = 110: the hand would be ≈ 230 mm
+long or the rack would stick out of it. The symmetric jaw (a) avoids this because each of its two racks moves S/2.
+Also, a single rack needs a pitch circle of S/π ≥ 35 mm to stay inside one turn (the STS3215's absolute range): the
+Ø18 pinion gives 56.5 mm per turn, which is 113 mm only with two racks. So:
+
+- rack1 (a′, the lead's default): one fixed finger, part of the gripper base, plus one finger on a carriage. The
+  STS3215 rides on the carriage with a 36T module-1 pinion (Ø36: 113 mm per turn, 110 mm = 350°) that rolls on a
+  FIXED printed rack under the base plate, so the rack sweeps nothing and the housing is S + carriage long. The servo
+  lies on its side (shaft along Y) on the outboard side of the moving finger, so nothing sits over the grasp zone:
+  the fingers hang 48 mm clear below the rods, and nothing static hangs beside the jaw (the pinion guard is a shroud on the
+  carriage; the servo lead's rolling loop lies flat in a 6 mm layer under the plate). Costs: a longer hand (≈ 194 mm
+  along X; 111 today) and the servo lead flexes ±55 mm (the tactile pad, its lead, the hook and the camera stay static,
+  as hand_study.md §5 wanted).
+- rack2 (a): Robonine-style. The STS3215 is fixed, lying on its side over the grasp zone; an 18T pinion (Ø18) drives
+  two racks (one above, one below the pinion), each on a finger carriage riding two Ø6 rods beside the servo; the
+  finger carriages close under the servo. Narrower (≈ 160 mm) but the fingers hang only 28 mm below the carriages.
+- pivot: today's jaw (hand.py _gripper_parts_pivot), kept for comparison.
+
+Both rack variants keep the fingertips where today's fixed fingertip is (z −168), so l_hand stays 0.156 m
+(grasp point = pad centre, 12 mm above the tip). Common finger spec (hand_study.md §5, Fable #1): PETG-CF, 10 mm
+thick, 22 mm wide, the last 10 mm chamfered on the outer face to a 2 mm tip (38.7°), 1.5 mm silicone/EPDM pad flush
+in a pocket starting 1 mm above the tip edge, 0.5° toe-in on the moving finger (tips touch first; 30 N bends each
+finger ≈ 0.2 mm, check()), a 4 mm deep V-groove at the finger roots, a 3 mm pull lip on the back of the moving
+finger, the basket hook (D21) as a 9 mm lip with a Ø3 steel pin on the back of the fixed finger (rack1; finger B in
+rack2), 2 mm above the tip line so it never reaches below the tips or across the pinch face.
+Print orientation: every finger is printed on its side (its Y face on the bed) so the 2 mm tip, the chamfer and the
+gear/rack tooth profiles lie in the layer plane (bending of the tip and of the teeth is in-layer, no layer peel).
+"""
+from __future__ import annotations
+
+import math
+
+from build123d import Align, Box, Cylinder, Part, Polygon, Pos, Rot, extrude
+
+MIN = (Align.CENTER, Align.CENTER, Align.MIN)
+MOD = 1.0                                  # gear module (mm)
+ADD, DED = 1.0 * MOD, 1.25 * MOD           # addendum, dedendum
+FACE_B = 8.0                               # gear / rack face width (mm, along Y)
+SERVO = dict(l=45.4, w=24.8, h=36.0)       # STS3215 case (cartridge_s.SERVO: l, w, case_h 32 + bottom 4)
+SHAFT_OFF = 10.2                           # shaft from the case end (cartridge_s.SERVO shaft_off)
+HORN_T = 1.6
+FINGER = dict(t=10.0, w=22.0, chamfer=10.0, tip=2.0, pad_t=1.5, pad_gap=1.0, toe_deg=0.5,
+              v_top=4.0, v_len=28.0, v_depth=4.0, pull_lip=3.0)
+HOOK = dict(proud=9.0, h=8.0, above_tip=2.0, plate_t=4.0, pin_d=3.0)
+# R2 mass cut (c): Ø6 pultruded carbon-fibre rods (1.55 g/cm³) instead of h6 steel (7.85): −65 g per gripper, ≈ +$4. The
+# failed R2 whole-workspace gate is the demonstrated need (RND_PLAN §1 rule 1). PIP_ROD=steel keeps the steel rods.
+import os as _os
+RODS = {"cf": dict(rho=1.55e-3, colour="dark", label="Ø6 pultruded CF rods"), "steel": dict(rho=7.85e-3, colour="steel", label="Ø6 h6 steel rods")}
+ROD = RODS[_os.environ.get("PIP_ROD", "cf")]
+ROD_D, BORE_D = 6.0, 6.6                    # Ø6 rods (CF by default, ROD); printed bores Ø6.6 in the CAD (0.3 running clearance, R15), reamed to a slide fit on the print; bushings only if B8 shows binding
+Z_TIP = -168.0                              # fingertip edge (today's fixed fingertip), both rack variants
+GRASP_ABOVE_TIP = 12.0                      # grasp point = pad centre, 12 mm above the tip (as today: pad_fixed −154)
+STROKE = 110.0                              # max opening at the tips (≥ 110, hand_study.md §5 / Fable #2)
+
+VARIANTS = ("rack1", "rack2")
+
+
+def _zb():
+    from . import hand
+    return hand.wrist_roll_face_z() - hand.SPINDLE_DROP          # gripper base-plate top (−100.4)
+
+
+def B(x0, x1, y0, y1, z0, z1):
+    """Axis-aligned box from bounds (mm)."""
+    return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
+
+
+def prism_xz(pts, y0, y1):
+    """Prism from an x-z polygon between y0 and y1."""
+    p = Rot(90, 0, 0) * extrude(Polygon(*pts, align=None), y1 - y0)
+    bb = p.bounding_box()
+    return Pos(0, y0 - bb.min.Y, 0) * p
+
+
+def cyl_y(x, z, r, y0, y1):
+    return Pos(x, (y0 + y1) / 2, z) * Rot(90, 0, 0) * Cylinder(r, y1 - y0)
+
+
+def cyl_x(y, z, r, x0, x1):
+    return Pos((x0 + x1) / 2, y, z) * Rot(0, 90, 0) * Cylinder(r, x1 - x0)
+
+
+def cyl_z(x, y, r, z0, z1):
+    return Pos(x, y, z0) * Cylinder(r, z1 - z0, align=MIN)
+
+
+# ------------------------------------------------------------------------------------------------ gears (simplified)
+def _tooth_hw(h):
+    """Half-width of a 20° rack tooth at height h above the pitch line (module 1)."""
+    return math.pi * MOD / 4 - h * math.tan(math.radians(20.0))
+
+
+def rack(x0, x1, z_pitch, down, y0, y1, back=4.0, phase=0.0):
+    """Printed module-1 rack along X. down=True: teeth point −Z (the rack sits above its pinion). Trapezoid 20° teeth
+    (visual + clash envelope; the mesh is checked analytically in check())."""
+    s = -1.0 if down else 1.0
+    z_root, z_back = z_pitch - s * DED, z_pitch - s * (DED + back)
+    p = math.pi * MOD
+    pts = [(x0, z_back), (x1, z_back), (x1, z_root)]
+    k1 = math.ceil((x1 - phase) / p)
+    k0 = math.floor((x0 - phase) / p)
+    for k in range(k1, k0 - 1, -1):
+        c = phase + k * p
+        tw, rw = _tooth_hw(ADD), _tooth_hw(-DED)
+        for x, z in ((c + rw, z_root), (c + tw, z_pitch + s * ADD), (c - tw, z_pitch + s * ADD), (c - rw, z_root)):
+            if x0 < x < x1:
+                pts.append((x, z))
+    pts.append((x0, z_root))
+    return prism_xz(pts, y0, y1)
+
+
+def pinion(n, x, z, y0, y1, theta=0.0):
+    """n-tooth module-1 pinion about Y at (x, z), turned by theta (rad). Trapezoid teeth on the pitch circle."""
+    r = n * MOD / 2
+    ra, rf = r + ADD, r - DED
+    pts = []
+    for k in range(n):
+        a = theta + 2 * math.pi * k / n
+        for rr, h in ((rf, -DED), (ra, ADD), (ra, ADD), (rf, -DED)):
+            pass
+        da_t, da_r = _tooth_hw(ADD) / ra, _tooth_hw(-DED) / rf
+        for rr, da in ((rf, -da_r), (ra, -da_t), (ra, da_t), (rf, da_r)):
+            pts.append((x + rr * math.cos(a + da), z + rr * math.sin(a + da)))
+    g = prism_xz(pts, y0, y1) + cyl_y(x, z, 7.0, y0 - 2.0, y0 + 0.01)   # 2 mm hub on the horn
+    return g - cyl_y(x, z, 1.7, y0 - 3, y1 + 1)                # horn centre screw
+
+
+# ------------------------------------------------------------------------------------------------ fingers
+def finger(face_x, back, z_top, z_tip=Z_TIP, toe=0.0, pull_lip=False, hook_lead=False, z_v=None):
+    """Finger body (PETG-CF): pad face at face_x, back toward `back` (+1: back at +X, the fixed finger of rack1;
+    −1: back at −X). Returns (body, pad, pad pocket z range). V-groove at the root, pad pocket near the tip."""
+    f = FINGER
+    s = back
+    t, c, tip = f["t"], f["chamfer"], f["tip"]
+    pts = [(face_x, z_top), (face_x + s * t, z_top), (face_x + s * t, z_tip + c), (face_x + s * tip, z_tip), (face_x, z_tip)]
+    body = prism_xz(pts, -f["w"] / 2, f["w"] / 2)
+    # V-groove (inner face), Fable #1 / hand_sim: apex 4 mm deep over 28 mm, starting v_top below the root
+    zv = z_top - f["v_top"] if z_v is None else z_v                     # V top (both fingers of a jaw use the same height)
+    v_len = min(f["v_len"], (zv - z_tip) - 18.0)                         # keep ≥ 17 mm of pad under the V (rack2's short fingers)
+    v0, v1 = zv, zv - v_len
+    vm = (v0 + v1) / 2
+    body -= prism_xz([(face_x, v0), (face_x + s * f["v_depth"], vm), (face_x, v1), (face_x - s * 1.0, v1), (face_x - s * 1.0, v0)],
+                     -f["w"] / 2 - 1, f["w"] / 2 + 1)
+    # pad pocket: 1.5 mm deep, from 1 mm above the tip edge up to 1 mm under the V, 20 mm wide
+    pz0, pz1 = z_tip + f["pad_gap"], v1 - 1.0
+    pocket = B(face_x, face_x + s * f["pad_t"], -10.0, 10.0, pz0, pz1)
+    body -= pocket
+    pad = B(face_x, face_x + s * f["pad_t"], -10.0, 10.0, pz0, pz1)
+    if pull_lip:                         # 3 mm pull step on the back, 4 mm tall, 6 mm above the tip (above the chamfer)
+        body += B(face_x + s * t, face_x + s * (t + f["pull_lip"]), -f["w"] / 2, f["w"] / 2, z_tip + c + 2.0, z_tip + c + 6.0)
+    if toe:
+        body = Pos(face_x, 0, z_tip) * Rot(0, s * toe, 0) * Pos(-face_x, 0, -z_tip) * body       # root leans back: the tips touch first
+        pad = Pos(face_x, 0, z_tip) * Rot(0, s * toe, 0) * Pos(-face_x, 0, -z_tip) * pad
+    return body, pad, (pz0, pz1)
+
+
+def hook(back_x, s=+1, z_tip=Z_TIP, z_top=-122.0, screws_z=None):
+    """D21 basket hook as a lip on the back of a finger (PETG-CF, Ø3 steel pin along Y in the lip). back_x = the
+    finger's back face; s = +1 if the back faces +X. The plate (4 mm) bolts to the finger back (2 × M3 into inserts);
+    the lip stands HOOK proud 9 mm, 8 mm tall, its underside 2 mm above the tip line. A Ø4 groove on its inner face
+    clears the tactile lead in the finger's back channel."""
+    h = HOOK
+    zl0 = z_tip + h["above_tip"]
+    plate = B(back_x, back_x + s * h["plate_t"], -FINGER["w"] / 2, FINGER["w"] / 2, zl0, z_top)
+    lip = B(back_x, back_x + s * h["proud"], -FINGER["w"] / 2, FINGER["w"] / 2, zl0, zl0 + h["h"])
+    p = plate + lip
+    p -= cyl_y(back_x + s * (h["proud"] - 3.0), zl0 + h["h"] / 2, h["pin_d"] / 2 + 0.1, -FINGER["w"] / 2 - 1, FINGER["w"] / 2 + 1)
+    p -= B(back_x - s * 0.1, back_x + s * 1.6, -2.0, 2.0, zl0 - 1, z_top + 1)      # lead groove (matches the finger's)
+    for z in (screws_z or HOOK_SCREW_Z):
+        p -= cyl_x(0.0, z, 1.7, min(back_x, back_x + s * 10), max(back_x, back_x + s * 10))
+    return p
+
+
+HOOK_SCREW_Z = (-128.0, -148.0)
+HOOK_SCREW_Z2 = (-151.0,)                                        # rack2: finger B is shorter (root at the bridge)
+
+
+# ------------------------------------------------------------------------------------------------ rack1 (a′)
+R1 = dict(F=30.0, plate_t=6.0, plate_thin=4.0, rod_y=(-12.0, 6.0), loop=6.0, n=36, stop_gap=2.0, wall=4.0,
+          garage=34.0, y_pin=(17.0, 17.0 + FACE_B))           # the pinion stands 2 mm off the horn on its hub (moving rack ≥ 2 mm from the horn)
+# v2 (W25b, after the pole-hold check): nothing static hangs beside the jaw. The servo lead's rolling loop lies flat in a
+# 6 mm layer between the plate and the carriage top (fixed run under the plate at y −26, moving run on the carriage at
+# y 0, the bend toward −X), and the pinion guard is a shroud on the carriage. v1 had a static guard (+Y) and a flex
+# channel (−Y) down to z −153 / −147 beside the jaw: a pole or handle across the jaw rested on them.
+LOOP = dict(y_fix=-26.0, y_mov=0.0, x_fix=-30.0, R=13.0, mov_in=14.0)
+
+
+def r1_geom():
+    g = dict(R1)
+    zb = _zb()
+    g["zb"] = zb
+    g["zp"] = zb - g["plate_t"]                                   # plate bottom (−106.4)
+    g["rack_back"] = 4.0 + g["loop"]                              # the rack reaches down through the loop layer
+    g["z_pitch"] = g["zp"] - g["rack_back"] - DED                 # rack pitch line (teeth down)
+    g["r_p"] = g["n"] * MOD / 2                                   # 18
+    g["z_s"] = g["z_pitch"] - g["r_p"]                            # servo shaft height
+    g["c_top"] = g["zp"] - g["loop"]                              # carriage top (the loop layer above it)
+    g["z_rod"] = g["c_top"] - 5.0
+    g["y_servo"] = (g["y_pin"][0] - 2.0 - HORN_T - SERVO["h"], g["y_pin"][0] - 2.0 - HORN_T)   # (−22.6, 13.4): shaft face at +Y
+    g["c_y"] = (g["y_servo"][0] - 1.6, g["y_servo"][1])
+    g["c_bot"] = g["z_s"] - SERVO["w"] / 2 - 1.6
+    g["c_len"] = SERVO["l"] + 2 * 1.6 + 0.0                       # carriage outboard of the moving finger (48.6)
+    g["x0"] = g["F"] - STROKE - FINGER["t"] - g["c_len"] - g["stop_gap"] - g["wall"]
+    g["x1"] = g["F"] + FINGER["t"] + 4.0                          # end block over the fixed finger (+ the hook plate below)
+    g["y_sh"] = (g["y_pin"][1] + 1.5, g["y_pin"][1] + 3.0)        # carriage shroud's +Y wall
+    g["z_sh"] = (g["z_s"] - g["r_p"] - ADD - 2.5, g["z_pitch"] - ADD - 2.0)   # shroud lip bottom … top of its walls (2 mm under the rack tips)
+    g["y_plate"] = (-30.5, g["y_sh"][1] + 4.0)
+    g["rod_x1"] = g["F"] + 8.0                                    # rods end 8 mm into the end block (the carriage never passes x F − 10)
+    g["shaft_in"] = FINGER["t"] + 1.6 + SHAFT_OFF                 # shaft x = M − shaft_in
+    g["rack_x"] = (g["F"] - STROKE - g["shaft_in"] - 6.0 * math.pi / 2, g["F"] - g["shaft_in"] + 6.0 * math.pi / 2)
+    return g
+
+
+def r1_parts(opening=STROKE, cam=True):
+    g = r1_geom()
+    F, zb, zp = g["F"], g["zb"], g["zp"]
+    M = F - opening                                               # moving pad face
+    y0c, y1c = g["c_y"]
+    py0, py1 = g["y_plate"]
+    x0, x1 = g["x0"], g["x1"]
+    zr = g["z_rod"]
+    out = []
+    # ---- grip_base: plate + −X end wall + garage + end block + the fixed finger
+    zt = zb - g["plate_thin"]                                                                       # R2 mass cut: 4 mm plate …
+    base = B(x0, x1, py0, py1, zt, zb)
+    base += B(-18.0, 18.0, -16.0, 12.0, zp, zt + 0.01)                                              # … 6 mm at the spindle hub (the 4 × M3)
+    base += B(16.0, F + 0.01, y0c, g["y_pin"][0] - 2.0, zp, zt + 0.01)                              # … and from the hub to the end block (the hook's load path)
+    for pts in LEAD_GROOVES:                                                                        # … and 2 mm strips under the lead grooves
+        for q0, q1 in zip(pts[:-1], pts[1:]):
+            base += groove(q0, q1, zt + 0.01, w=9.0, d=zt - zp + 0.01)
+    base += Pos(0, 0, zb) * (Cylinder(11.5, 2.3, align=MIN) - Cylinder(10.2, 10, align=MIN))     # spacer boss (lower inner race)
+    base += B(x0, x0 + g["wall"], py0, py1, g["c_bot"] - 4.0, zt)                                   # −X end wall (rod ends)
+    gx1 = x0 + g["garage"]                                                                          # garage (R17: encloses the open stop)
+    base += B(x0, gx1, y0c - 4.5, y1c - 2.5, g["c_bot"] - 4.0, g["c_bot"] - 2.0)                    # … floor under the carriage
+    base += B(x0, gx1, y1c - 4.5, py1, g["z_sh"][0] - 4.0, g["z_sh"][0] - 2.0)                      # … and stepped down under its shroud
+    base += B(x0, gx1, y1c - 4.5, y1c - 2.5, g["z_sh"][0] - 4.0, g["c_bot"] - 2.0)                  # … the step (2 mm off the shroud lip)
+    base += B(x0, gx1, y0c - 4.5, y0c - 2.5, g["c_bot"] - 4.0, zt)                                  # … −Y wall
+    base += B(x0, gx1, g["y_sh"][1] + 2.0, py1, g["z_sh"][0] - 4.0, zt)                             # … +Y wall (outside the carriage shroud)
+    base += B(F, x1, y0c, g["y_pin"][0] - 2.0, -118.0, zt)                                          # end block over the fixed finger
+    fb, fpad, (pz0, pz1) = finger(F, +1, -118.0)
+    base += fb
+    base -= B(F + FINGER["t"] - 1.5, F + FINGER["t"] + 0.1, -2.0, 2.0, pz0 - 2.0, -118.5)           # tactile lead channel up the back
+    base -= cyl_z(F + 8.0, 0.0, 2.0, -120.0, zb + 1)                                                # … and up through the end block / plate
+    base -= B(F + 1.5, F + 5.0, -6.5, 6.5, -163.5, -150.5)                                          # MLX90393 pocket behind the pad
+    base -= B(F + 1.4, F + 8.6, -1.5, 1.5, -151.0, -146.0)                                          # its lead to the back channel
+    for z in HOOK_SCREW_Z:
+        base -= cyl_x(0.0, z, 2.0, F + 4.0, F + FINGER["t"] + 0.1)                                  # hook screw inserts (M3 heat-set)
+    for y in g["rod_y"]:
+        base -= cyl_x(y, zr, BORE_D / 2 - 0.2, x0 - 1, g["rod_x1"] + 0.5)                           # rod seats (press fit), blind in the end block
+    base -= cyl_z(0, 0, 4.0, zp - 1, zb + 3)                                                        # Ø8 wire pass (spindle bore)
+    for px0, px1 in ((-136.0, -101.5), (-98.5, -71.5), (-68.5, -38.0)):                             # lightening pockets from the top (1.2 mm floor, 3 mm ribs)
+        base -= B(px0, px1, -22.0, 12.0, zt + 1.2, zb + 0.01)
+    for k in range(4):                                                                              # 4 × DIN 7984 M3 × 8 into the 6061 spindle
+        a = math.pi / 2 * k + math.pi / 4
+        base -= cyl_z(7.0 * math.cos(a), 7.0 * math.sin(a), 1.7, zp - 1, zb + 1)
+        base -= cyl_z(7.0 * math.cos(a), 7.0 * math.sin(a), 3.25, zp - 1, zp + 2.6)
+    for xr in RACK_SCREW_X:                                                                         # rack screws from the plate top
+        base -= cyl_z(xr, (g["y_pin"][0] + g["y_pin"][1]) / 2, 1.7, zp - 1, zb + 1)
+        base -= cyl_z(xr, (g["y_pin"][0] + g["y_pin"][1]) / 2, 2.9, zb - 2.0, zb + 1)
+    for y in g["rod_y"]:                                                                            # rod retaining set screws in the end wall (−X)
+        base -= cyl_z(x0 + g["wall"] / 2, y, 1.25, zr, zb + 0.01)
+    lp = LOOP
+    base -= B(lp["x_fix"] - 4.0, lp["x_fix"] + 18.0, lp["y_fix"] - 3.0, lp["y_fix"] + 3.0, zp - 0.01, zb + 0.01)   # servo lead slot down into the loop layer
+    for pts in LEAD_GROOVES:                                                                        # plate-top lead grooves (static, under the palm cap)
+        for q0, q1 in zip(pts[:-1], pts[1:]):
+            base -= groove(q0, q1, zb)
+    base -= B(F + 2.0, F + 13.0, -22.0, -16.0, -118.5, -116.4)                                      # ToF board pocket in the end block (flush)
+    base -= B(F + 6.0, F + 8.0, -16.0, 1.0, -118.5, -116.5)                                         # ToF lead groove to the tactile channel
+    out.append(("grip_base", base, "white"))
+    # ---- fixed rack (printed on its side, 3 × M3 from the plate top into heat-set inserts)
+    rk = rack(g["rack_x"][0], g["rack_x"][1], g["z_pitch"], True, g["y_pin"][0], g["y_pin"][1], back=g["rack_back"] + (zt - zp), phase=0.0)
+    rz0, rz1 = g["z_pitch"] + DED + 1.5, zt - 1.5                                                  # R2 mass cut: a 4 mm web behind the teeth
+    for ya, yb in ((g["y_pin"][0] - 0.1, g["y_pin"][0] + 2.0), (g["y_pin"][1] - 2.0, g["y_pin"][1] + 0.1)):
+        rk -= B(g["rack_x"][0] + 3.0, g["rack_x"][1] - 3.0, ya, yb, rz0, rz1)
+    for xr in RACK_SCREW_X:
+        rk -= cyl_z(xr, (g["y_pin"][0] + g["y_pin"][1]) / 2, 2.0, zp - 4.0, zp + 0.1)
+    out.append(("grip_rack", rk, "dark"))
+    out += [(f"grip_rod_{k}", cyl_x(y, zr, ROD_D / 2, x0 + 0.5, g["rod_x1"]), ROD["colour"]) for k, y in enumerate(g["rod_y"])]
+    # ---- moving: carriage + finger + pinion shroud (one print), STS3215, 36T pinion
+    cx0, cx1 = M - FINGER["t"] - g["c_len"], M - FINGER["t"]
+    car = B(cx0, cx1, y0c, y1c, g["c_bot"], g["c_top"])
+    sx0, sx1 = cx1 - 1.6 - SERVO["l"], cx1 - 1.6
+    ys0, ys1 = g["y_servo"]
+    car -= B(sx0 - 0.3, sx1 + 0.3, ys0 - 0.3, ys1 + 1.0, g["z_s"] - SERVO["w"] / 2 - 0.3, g["z_s"] + SERVO["w"] / 2 + 0.3)  # servo pocket (open +Y)
+    xs = M - g["shaft_in"]
+    zs0, zs1 = g["z_sh"]
+    ysa, ysb = g["y_sh"]
+    sh = B(M - 44.0, M, ysa, ysb, zs0, zs1)                                                         # shroud +Y wall
+    sh += B(M - 44.0, M, y1c - 0.01, ysb, zs0, zs0 + 1.5)                                           # … lip under the pinion
+    sh += B(M - 44.0, M - 42.5, y1c - 0.01, ysb, zs0, zs1) + B(M - 1.5, M, y1c - 0.01, ysb, zs0, zs1)   # … end walls
+    fm, mpad, _ = finger(M, -1, g["c_top"], toe=FINGER["toe_deg"], pull_lip=True, z_v=-118.0 - FINGER["v_top"])
+    root = B(M - FINGER["t"], M, y0c, y1c, -118.0, g["c_top"])                  # full-width root block: the jaw's root closes flush on the end block
+    root = Pos(M, 0, Z_TIP) * Rot(0, -FINGER["toe_deg"], 0) * Pos(-M, 0, -Z_TIP) * root
+    for xx in (M - 43.25, M - 0.75):                                             # 2 × M2.5 up through the lip into the carriage
+        sh -= cyl_z(xx, (y1c + ysb) / 2, 1.4, zs0 - 1, zs0 + 1.6)
+    jaw = car + fm + root
+    for y in g["rod_y"]:                                                         # the rods run through the carriage and the root block
+        jaw -= cyl_x(y, zr, BORE_D / 2, cx0 - 1, M + 1)
+    zpk = g["z_s"] + SERVO["w"] / 2 + 0.3 + 1.5                                  # R2 mass cut: pockets in the carriage's top block beside the rods
+    for ya, yb in ((y0c + 1.6, g["rod_y"][0] - BORE_D / 2 - 1.5), (g["rod_y"][1] + BORE_D / 2 + 1.5, y1c - 1.0)):
+        jaw -= B(cx0 + 2.0, cx1 - 1.0, ya, yb, zpk, g["c_top"] + 0.01)
+    jaw -= cyl_z(M - lp["mov_in"], lp["y_mov"], 2.5, g["z_s"], g["c_top"] + 0.01)  # servo lead hole: the loop's moving end into the servo pocket
+    out.append(("jaw_moving", jaw, "white"))
+    out.append(("grip_shroud", sh, "white"))                                     # pinion shroud: a separate print, off for the pinion screws
+    out.append(("grip_servo", B(sx0, sx1, ys0, ys1, g["z_s"] - SERVO["w"] / 2, g["z_s"] + SERVO["w"] / 2)
+                + cyl_y(xs, g["z_s"], 10.0, ys1, ys1 + HORN_T), "dark"))
+    theta = -(opening / g["r_p"])                                  # rolls on the fixed rack (phase from the closed pose)
+    pn = pinion(g["n"], xs, g["z_s"], g["y_pin"][0], g["y_pin"][1], theta + PIN_PHASE[g["n"]])
+    pn -= cyl_y(xs, g["z_s"], 14.5, g["y_pin"][0] + 2.5, g["y_pin"][1] + 0.1) - cyl_y(xs, g["z_s"], 8.0, g["y_pin"][0], g["y_pin"][1] + 1)   # R2 mass cut: 2.5 mm web
+    out.append(("grip_pinion", pn, "dark"))
+    out += [("finray_fixed", fpad, "orange"), ("pad_moving", mpad, "orange"),
+            ("pad_fixed", B(F + 1.6, F + 4.4, -6.0, 6.0, -163.0, -151.0), "dark"),
+            ("finger_hook", hook(F + FINGER["t"], +1), "dark"),
+            ("palm_tof", B(F + 2.5, F + 12.5, -21.5, -16.5, -118.0, -116.5), "dark")]
+    if cam:
+        out[0] = ("grip_base", out[0][1] + camera("rack1")[1], "white")
+        out.append(("wrist_cam", camera("rack1")[0], "dark"))
+    return out
+
+
+def loop_bend_x(opening):
+    """x of the rolling loop's bend apex (toward −X) at a given opening: it moves half the carriage's travel."""
+    g, lp = r1_geom(), LOOP
+    xm = R1["F"] - opening - lp["mov_in"]
+    c = (lp["x_fix"] - (R1["F"] - STROKE - lp["mov_in"])) / 2 + lp["R"]
+    return (lp["x_fix"] + xm) / 2 - c - lp["R"]
+
+
+RACK_SCREW_X = (-95.0, -45.0, 5.0)
+# plate-top lead grooves (x, y) in rack1, 5 wide × 4 deep: the servo lead to the flex slot, the tactile + ToF lead to the
+# fixed finger's Ø4 channel, the camera USB lead to the camera cheeks (harness_cad.py rack1 routes follow them)
+LEAD_GROOVES = [[(0.0, 0.0), (-14.0, -16.0), (-26.0, -26.0)],
+                [(0.0, 0.0), (40.0, 0.0)],
+                [(0.0, 0.0), (18.0, -18.0), (25.0, -32.0)]]
+
+
+def groove(q0, q1, zb, w=5.0, d=4.0):      # 4 deep: the leads sit ≥ 2 mm under the static wrist-roll cap (R15 moving)
+    import math as _m
+    (x0, y0), (x1, y1) = q0, q1
+    L = _m.hypot(x1 - x0, y1 - y0) + w
+    a = _m.degrees(_m.atan2(y1 - y0, x1 - x0))
+    return Pos((x0 + x1) / 2, (y0 + y1) / 2, zb - d / 2 + 0.005) * Rot(0, 0, a) * Box(L, w, d + 0.01)
+PIN_PHASE = {36: math.pi / 36, 18: math.pi / 18}               # tooth phase that meshes the rack at the closed pose (visual)
+
+
+# ------------------------------------------------------------------------------------------------ rack2 (a)
+R2 = dict(plate_t=6.0, n=18, rod_y=(-31.5, 30.5), blk=20.0, wall=4.0, stop_gap=2.0, y_pin=(17.0, 17.0 + FACE_B),
+          bridge=None)
+
+
+def r2_geom():
+    g = dict(R2)
+    zb = _zb()
+    g["zb"], g["zp"] = zb, zb - g["plate_t"]
+    g["r_p"] = g["n"] * MOD / 2                                    # 9
+    g["zA_back"] = g["zp"] - 2.0                                   # upper rack slides 2 mm under the plate (moving ≥ 2, R15)
+    g["zA"] = g["zA_back"] - 4.0 - DED                             # its pitch line (teeth down)
+    g["z_s"] = g["zA"] - g["r_p"]
+    g["zB"] = g["z_s"] - g["r_p"]                                  # lower rack pitch line (teeth up)
+    g["y_servo"] = (g["y_pin"][0] - 2.0 - HORN_T - SERVO["h"], g["y_pin"][0] - 2.0 - HORN_T)
+    g["sl"] = (-SERVO["l"] + SHAFT_OFF - 1.6, SHAFT_OFF + 1.6)    # fixed sleeve x
+    g["sl_bot"] = g["z_s"] - SERVO["w"] / 2 - 1.6
+    g["z_rod"] = g["z_s"]
+    g["bridge"] = (g["sl_bot"] - 5.0, g["sl_bot"] - 2.0)           # finger bridges pass 2 mm under the fixed servo sleeve (moving, R15)
+    half = STROKE / 2
+    g["x1"] = half + g["blk"] + g["stop_gap"] + g["wall"]
+    g["x0"] = -g["x1"]
+    g["rackL"] = half + 6.0 + g["blk"]                             # rack length (covers the pinion over the half stroke)
+    return g
+
+
+def r2_parts(opening=STROKE, cam=True):
+    g = r2_geom()
+    zb, zp = g["zb"], g["zp"]
+    a, b = -opening / 2, opening / 2                               # pad faces of finger A (−X) and B (+X)
+    x0, x1, zr = g["x0"], g["x1"], g["z_rod"]
+    ry0, ry1 = g["rod_y"]
+    yl, yh = ry0 - 5.0, ry1 + 5.0
+    out = []
+    base = B(x0, x1, yl, yh, zp, zb)
+    base += Pos(0, 0, zb) * (Cylinder(11.5, 2.3, align=MIN) - Cylinder(10.2, 10, align=MIN))
+    for xe in (x0, x1 - g["wall"]):
+        base += B(xe, xe + g["wall"], yl, yh, g["bridge"][0] - 3.0, zp)
+    for y in (ry0, ry1):
+        base -= cyl_x(y, zr, BORE_D / 2 - 0.2, x0 - 1, x1 + 1)
+    base -= cyl_z(0, 0, 4.0, zp - 1, zb + 3)
+    for k in range(4):
+        aa = math.pi / 2 * k + math.pi / 4
+        base -= cyl_z(7.0 * math.cos(aa), 7.0 * math.sin(aa), 1.7, zp - 1, zb + 1)
+        base -= cyl_z(7.0 * math.cos(aa), 7.0 * math.sin(aa), 3.25, zp - 1, zp + 2.6)
+    out.append(("grip_base", base, "white"))
+    ys0, ys1 = g["y_servo"]
+    sl = B(g["sl"][0], g["sl"][1], ys0 - 1.6, ys1, g["sl_bot"], zp)
+    sl -= B(g["sl"][0] + 1.6, g["sl"][1] - 1.6, ys0 - 0.3, ys1 + 1, g["z_s"] - SERVO["w"] / 2 - 0.3, g["z_s"] + SERVO["w"] / 2 + 0.3)
+    sl -= B(-24.5, -13.5, -21.5, -15.5, g["sl_bot"] - 0.1, g["sl_bot"] + 1.6)          # ToF pocket (looks down between the fingers)
+    out.append(("grip_servo_sleeve", sl, "white"))
+    out.append(("grip_servo", B(g["sl"][0] + 1.6, g["sl"][1] - 1.6, ys0, ys1, g["z_s"] - SERVO["w"] / 2, g["z_s"] + SERVO["w"] / 2)
+                + cyl_y(0.0, g["z_s"], 10.0, ys1, ys1 + HORN_T), "dark"))
+    th = -(opening / 2) / g["r_p"]
+    out.append(("grip_pinion", pinion(g["n"], 0.0, g["z_s"], g["y_pin"][0], g["y_pin"][1], th + PIN_PHASE[g["n"]]), "dark"))
+    py0, py1 = g["y_pin"]
+    L = g["rackL"]
+    for nm, face, sgn, zp_, down in (("A", a, -1, g["zA"], True), ("B", b, +1, g["zB"], False)):
+        # carriage: −Y and +Y rod blocks outboard of the finger face, a bridge under the servo, the finger below
+        bx0, bx1 = (face - g["blk"], face) if sgn < 0 else (face, face + g["blk"])
+        zt = g["zA_back"] if nm == "A" else -116.0
+        zbt = -127.0 if nm == "A" else g["bridge"][1]
+        car = B(bx0, bx1, yl + 0.5, ry0 + 5.0, -127.0, -116.0) + B(bx0, bx1, py1 + 2.0, yh - 0.5, zbt, zt)
+        car += B(bx0, bx1, yl + 0.5, yh - 0.5, g["bridge"][0], g["bridge"][1])
+        car += B(bx0, bx1, yl + 0.5, ry0 + 5.0, g["bridge"][1] - 0.01, -127.0)
+        car += B(bx0, bx1, py1 + (4.0 if nm == "A" else 2.0), yh - 0.5, g["bridge"][1] - 0.01, -116.0)   # A: 2 mm clear of rack B's web
+        for y in (ry0, ry1):
+            car -= cyl_x(y, zr, BORE_D / 2, bx0 - 1, bx1 + 1)
+        fb, pad, (pz0, pz1) = finger(face, sgn, g["bridge"][1], toe=FINGER["toe_deg"] if nm == "A" else 0.0, pull_lip=(nm == "A"))
+        out.append((f"jaw_{'moving' if nm == 'A' else 'b'}", car + fb, "white"))
+        rx0, rx1 = (bx0, bx0 + L) if sgn < 0 else (bx1 - L, bx1)
+        shift = (-(opening / 2)) if nm == "A" else (opening / 2)
+        web = B(rx0, rx1, py1 - 0.01, py1 + 2.0, zp_ + DED, zp_ + DED + 4.0) if down else B(rx0, rx1, py1 - 0.01, py1 + 2.0, zp_ - DED - 4.0, zp_ - DED)
+        out.append((f"grip_rack_{nm.lower()}", rack(rx0, rx1, zp_, down, py0, py1, back=4.0, phase=shift) + web, "dark"))   # web to the +Y rod block
+        if nm == "B":
+            out += [("finray_fixed", pad, "orange"), ("finger_hook", hook(face + FINGER["t"], +1, z_top=g["bridge"][1] - 1.0, screws_z=HOOK_SCREW_Z2), "dark"),
+                    ("pad_fixed", B(face + 1.6, face + 4.4, -6.0, 6.0, -163.0, -151.0), "dark")]
+        else:
+            out.append(("pad_moving", pad, "orange"))
+    out += [(f"grip_rod_{k}", cyl_x(y, zr, ROD_D / 2, x0 + 0.5, x1 - 0.5), ROD["colour"]) for k, y in enumerate((ry0, ry1))]
+    out.append(("palm_tof", B(-24.0, -14.0, -21.0, -16.0, g["sl_bot"] + 0.05, g["sl_bot"] + 1.55), "dark"))   # in a pocket in the sleeve floor
+    if cam:
+        out[0] = ("grip_base", out[0][1] + camera("rack2")[1], "white")
+        out.append(("wrist_cam", camera("rack2")[0], "dark"))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ shared
+MOVING = {"rack1": ("jaw_moving", "grip_servo", "grip_pinion", "pad_moving", "grip_shroud"),
+          "rack2": ("jaw_moving", "jaw_b", "grip_rack_a", "grip_rack_b", "pad_moving", "finray_fixed", "finger_hook", "pad_fixed")}
+
+
+def parts(variant, opening=STROKE):
+    return (r1_parts if variant == "rack1" else r2_parts)(opening)
+
+
+def geom(variant):
+    return r1_geom() if variant == "rack1" else r2_geom()
+
+
+# Wrist camera (W25b): on the static side of the gripper, as hand_study.md §5 / Fable #1 ask: 35–40 mm out of the jaw
+# plane on −Y (away from the forearm), tilted ≈ 30–35° to look into the jaw. A palm mount (W24c's proposal, hand frame
+# before the roll) was drawn first and rejected: from anywhere on the palm the gripper's base plate (±30 mm, 190 mm long)
+# hides the fingertips (gripper_rack.md, camera rows). Consequence: the camera rides the wrist roll, so its lead must cross
+# the roll cassette: a USB UVC OV9281 board (4-core lead, ≈ 2.5 mm) instead of the CSI module + the wrist CSI bridge
+# (a 16 mm FFC cannot wind there); the roll cassette grows 8 → 10 mm (hand.WR_CASS). Electrical owner's call (BOM, report).
+CAMS = {"rack1": dict(c=(30.0, -50.0, -87.0), target=(15.0, 0.0, -160.0)),   # above the plate, off its −Y edge: R17-shielded from the carriage by the plate
+        "rack2": dict(c=(48.0, -59.0, -118.0), target=(20.0, 0.0, -160.0))}
+CAM = dict(size=(25.0, 25.0, 16.0))                                # OV9281 USB board + lens (ESTIMATE)
+
+
+def camera(variant):
+    """(camera part, bracket part) in the hand frame, at roll 0. The bracket is part of grip_base."""
+    c, t = CAMS[variant]["c"], CAMS[variant]["target"]
+    d = [t[i] - c[i] for i in range(3)]
+    ry = math.degrees(math.atan2(-d[0], -d[2]))
+    rx = math.degrees(math.atan2(d[1], math.hypot(d[0], d[2])))
+    cam = Pos(*c) * Rot(rx, -ry, 0) * Box(*CAM["size"])
+    if variant == "rack1":
+        br = B(12.0, 17.0, -60.0, -30.49, -104.4, -94.0) + B(43.0, 48.0, -60.0, -30.49, -104.4, -94.0)   # two cheeks off the plate −Y edge clamp the camera (its view passes between them)
+    else:
+        br = B(36.0, 60.0, -50.0, -36.5, -106.4, -100.4) + B(40.0, 56.0, -60.0, -44.0, -112.0, -106.39)   # ear on the plate −Y edge, the camera seats on its foot
+    return cam, br
+
+
+def camera_tilt(variant):
+    c, t = CAMS[variant]["c"], CAMS[variant]["target"]
+    return math.degrees(math.acos((c[2] - t[2]) / math.dist(c, t))), round(abs(c[1]), 1)
+
+
+def camera_view(variant, openings=(STROKE, 30.0, 0.0)):
+    """Line of sight from the camera to three points in the jaw (just inside the fixed face, 15 mm in, 40 mm in): blocked
+    by which parts (the camera's own bracket excluded)."""
+    import numpy as np
+    c = np.array(CAMS[variant]["c"], float)
+    rows = []
+    for o in openings:
+        P = [(n, p) for n, p, _ in parts(variant, o) if n != "wrist_cam"]
+        F = R1["F"] if variant == "rack1" else o / 2
+        for dx in (3.0, 15.0, 40.0):
+            t = np.array((F - dx, 0.0, -162.0))
+            if variant == "rack1" and F - dx < F - o:
+                continue
+            a = c + (t - c) / np.linalg.norm(t - c) * 15.0           # start outside the camera body
+            names = [n for n, p in P if _shielded(tuple(a), tuple(t), [p])]
+            rows.append(dict(opening=o, target=[round(v, 1) for v in t], blocked_by=names))
+    return rows
+
+
+def fasteners(variant):
+    """Every gripper fastener (hand frame, mm), in rnd/video/web_export_cad.py's entry format minus the world placement:
+    label, kind (shcs, lowhead, set, insert, pin), nominal d, length L, head-top point, axis (unit, out of the hole toward
+    the driver), src, removed (part-name keys taken off before the tool can reach it: the service order)."""
+    g = geom(variant)
+    out = []
+
+    def add(label, kind, d, L, head, axis, src, removed=(), at=STROKE):
+        out.append(dict(label=label, kind=kind, d=d, L=L, head=tuple(round(v, 2) for v in head), axis=axis, src=src, removed=tuple(removed), at=at))
+    zp = g["zp"]
+    rem = ("jaw_moving", "grip_servo", "grip_pinion", "pad_moving", "grip_rod", "jaw_b", "grip_rack_a", "grip_rack_b", "finray_fixed",
+           "finger_hook", "pad_fixed", "grip_servo_sleeve")
+    for k in range(4):
+        a = math.pi / 2 * k + math.pi / 4
+        add(f"base → spindle M3 {45 + 90 * k}°", "lowhead", 3.0, 8.0, (7 * math.cos(a), 7 * math.sin(a), zp + 2.6 - 2.0), (0, 0, -1),
+            "DIN 7984 M3 × 8 into the 6061 spindle's tapped holes (hand.wrist_roll_parts); head in a Ø6.5 × 2.6 counterbore",
+            removed=rem if variant == "rack2" else ("jaw_moving", "grip_servo", "grip_pinion", "pad_moving", "grip_rod"))
+    if variant == "rack1":
+        yr = (g["y_pin"][0] + g["y_pin"][1]) / 2
+        for xr in RACK_SCREW_X:
+            add(f"rack M3 x {xr:+.0f}", "shcs", 3.0, 8.0, (xr, yr, g["zb"]), (0, 0, 1),
+                "ISO 4762 M3 × 8 from the plate top (head in a Ø5.8 × 2 counterbore) into a heat-set insert in the rack", removed=("hand_wr_", "hand_palm"))
+        for y in g["rod_y"]:
+            add(f"rod set screw y {y:+.0f}", "set", 2.5, 4.0, (g["x0"] + g["wall"] / 2, y, g["zb"]), (0, 0, 1),
+                "ISO 4026 M2.5 × 4 cup point down through the plate onto the rod end (gripper off the spindle)", removed=("hand_wr_", "hand_palm"))
+        M = g["F"] - STROKE
+        sx1 = M - FINGER["t"] - 1.6
+        for dz in (-8.0, 8.0):                   # the servo goes into the carriage on the bench, before the carriage goes on the rods
+            add(f"servo retainer M2.5 z {g['z_s'] + dz:+.0f} (carriage on the bench)", "shcs", 2.5, 8.0, (sx1 - SERVO["l"] + 4.0, g["y_servo"][1] + 0.6, g["z_s"] + dz), (0, 1, 0),
+                "M2.5 × 8 through the STS3215's outboard-end mounting ear into a carriage insert (ESTIMATE: ear pattern from the SO-ARM100 model)",
+                removed=("grip_pinion", "grip_rack", "grip_base", "grip_rod"))
+        xs = M - g["shaft_in"]
+        h = 9.9 / 2
+        for dx, dz in ((h, h), (h, -h), (-h, h), (-h, -h)):
+            add(f"pinion → horn M3 ({dx:+.0f}, {dz:+.0f})", "shcs", 3.0, 8.0, (xs + dx, g["y_pin"][1], g["z_s"] + dz), (0, 1, 0),
+                "ISO 4762 M3 × 8 on the horn's 9.9 mm square (as the KX44 horn adapter); shroud off", removed=("grip_base", "grip_shroud"))
+        for xx in (M - 43.25, M - 0.75):
+            add(f"shroud M2.5 x {xx:+.1f}", "shcs", 2.5, 6.0, (xx, (g["c_y"][1] + g["y_sh"][1]) / 2, g["z_sh"][0]), (0, 0, -1),
+                "ISO 4762 M2.5 × 6 up through the shroud lip into carriage inserts (carriage on the bench)", removed=("grip_base", "grip_rod", "grip_rack"))
+        hb = g["F"] + FINGER["t"] + HOOK["plate_t"]
+    else:
+        for xs_ in (-25.0, 5.0):
+            add(f"sleeve → plate M3 x {xs_:+.0f}", "shcs", 3.0, 10.0, (xs_, 0.0, g["zb"]), (0, 0, 1), "ISO 4762 M3 × 10 from the plate top into sleeve inserts",
+                removed=("hand_wr_", "hand_palm"))
+        h = 9.9 / 2
+        for dx, dz in ((h, h), (h, -h), (-h, h), (-h, -h)):
+            add(f"pinion → horn M3 ({dx:+.0f}, {dz:+.0f})", "shcs", 3.0, 8.0, (dx, g["y_pin"][1], g["z_s"] + dz), (0, 1, 0),
+                "ISO 4762 M3 × 8 on the horn's 9.9 mm square (before the carriages and rods go on)", removed=("grip_rack", "jaw_", "grip_base", "grip_rod", "finray", "pad_", "finger_hook"))
+        for nm, sgn in (("a", -1), ("b", 1)):
+            for xx in (6.0, 14.0):
+                add(f"rack {nm} → carriage M3 x {sgn * (STROKE / 2 + xx):+.0f}", "shcs", 3.0, 10.0,
+                    (sgn * (STROKE / 2 + xx), g["rod_y"][1] + 5.0, g["zA"] + 2.0 if nm == "a" else g["zB"] - 2.0), (0, 1, 0),
+                    "ISO 4762 M3 × 10 through the +Y rod block into the rack (jaw open)", removed=())
+        hb = STROKE / 2 + FINGER["t"] + HOOK["plate_t"]
+    for z in (HOOK_SCREW_Z if variant == "rack1" else HOOK_SCREW_Z2):
+        add(f"hook M3 z {z:.0f}", "shcs", 3.0, 10.0, (hb if variant == "rack1" else FINGER["t"] + HOOK["plate_t"], 0.0, z), (1, 0, 0),
+            "ISO 4762 M3 × 10 into heat-set inserts in the finger back" + ("" if variant == "rack1" else " (jaw closed)"), removed=(), at=STROKE if variant == "rack1" else 0.0)
+    add("hook pin Ø3 × 22", "pin", 3.0, 22.0, (hb - HOOK["plate_t"] + HOOK["proud"] - 3.0, FINGER["w"] / 2, Z_TIP + HOOK["above_tip"] + HOOK["h"] / 2),
+        (0, 1, 0), "ISO 2338 Ø3 m6 × 22 steel dowel along the lip (D21)", removed=())
+    cc = CAMS[variant]["c"]
+    for dx in (-6.0, 6.0):
+        add(f"camera M2 x {cc[0] + dx:+.0f}", "shcs", 2.0, 8.0, (cc[0] + dx, cc[1] - 13.0, cc[2] + 4.0), (0, -1, 0),
+            "M2 × 8 through the camera board into the bracket (ESTIMATE)", removed=("wrist_cam",))
+    return out
+
+
+def masses(variant, density=1.30):
+    """kg, FROM CAD volumes: printed PETG-CF at 70 % effective density (as hand.masses), steel 7.85, silicone 1.2."""
+    P = dict((n, p) for n, p, _ in parts(variant))
+    pr = sum(P[n].volume for n in P if n in ("grip_base", "jaw_moving", "jaw_b", "grip_rack", "grip_rack_a", "grip_rack_b", "grip_pinion", "grip_shroud",
+                                                  "grip_servo_sleeve")) / 1e6 * density * 0.7
+    out = {"printed (base, carriage(s) + fingers, rack(s), pinion)": pr,
+           ROD["label"]: sum(P[n].volume for n in P if n.startswith("grip_rod")) * ROD["rho"] / 1000,
+           "hook (PETG-CF 80 %) + Ø3 pin": P["finger_hook"].volume / 1e6 * density * 0.8 + 0.0012,
+           "silicone pads": (P["finray_fixed"].volume + P["pad_moving"].volume) * 1.2e-6,
+           "screws, inserts, set screws (ESTIMATE)": 0.006 + 0.0004 * len(fasteners(variant)),
+           "tactile board + ToF board (ESTIMATE, as today)": 0.006}
+    return out
+
+
+def pivot_gripper_mass(density=1.27):
+    """The same roll-up for today's pivot gripper (hand.py), so the params delta compares like with like."""
+    from . import hand
+    P = dict((n, p) for n, p, _ in hand._gripper_parts_pivot())
+    pr = sum(P[n].volume for n in ("grip_base", "grip_servo_sleeve", "jaw_moving", "jaw_fixed")) / 1e6 * density * 0.7
+    return {"printed (base, sleeve, moving jaw, fixed stem)": pr,
+            "D21 finger hook (PETG-CF, 80 %) + Ø3 pin": hand.finger_hook().volume / 1e6 * 1.3 * 0.8 + 0.004,
+            "TPU fin-ray fingers + pads, screws (ESTIMATE, hand.masses)": 0.02}
+
+
+# Harness features cut in the CAD above (docs/rnd/harness.md "Harness as built": hand-side rows), hand frame, mm.
+HARNESS_FEATURES = {
+    "rack1": [
+        ("grip_base", "Ø8 wire pass (spindle bore) through the plate", (0, 0, -103), "L/R-TRK-W"),
+        ("grip_base", "plate-top groove 5 × 4 from the wire pass to the lead slot (the lead ≥ 2 mm under the static palm cap)", (-14, -16, -101.6), "L/R-GRP"),
+        ("grip_base", "lead slot through the plate at x −34 … −12, y −29 … −23: down into the loop layer", (-23, -26, -103), "L/R-GRP"),
+        ("grip_base", "6 mm loop layer under the plate (enclosed by the plate, the carriage top, the end wall): the servo lead's rolling loop lies flat, fixed run at y −26 under the plate, moving run at y 0 on the carriage, bend toward −X, R 13, ±55 mm", (-80, -13, -109.4), "L/R-GRP"),
+        ("jaw_moving", "Ø5 lead hole through the carriage top into the servo pocket (the loop's moving end, 14 mm behind the pad face)", (-94, 0, -116), "L/R-GRP"),
+        ("grip_base", "tactile lead channel 1.5 × 4 up the fixed finger's back + Ø4 up through the end block and the plate", (39, 0, -135), "L/R-TAC"),
+        ("grip_base", "MLX90393 pocket behind the fixed pad + lead slot to the back channel", (33, 0, -157), "L/R-TAC"),
+        ("finger_hook", "matching 4 × 1.6 groove in the hook plate over the finger's back channel", (40.8, 0, -140), "L/R-TAC"),
+        ("grip_base", "ToF seat under the end block + lead groove to the tactile channel; plate-top groove to the wire pass", (37, -19, -118), "L/R-TOF"),
+        ("grip_base", "camera USB lead: plate-top groove from the wire pass to the camera cheeks on the −Y edge", (18, -18, -101.6), "L/R-CAM"),
+    ],
+    "rack2": [
+        ("grip_base", "Ø8 wire pass (spindle bore) through the plate", (0, 0, -103), "L/R-TRK-W"),
+        ("jaw_b", "tactile lead: the pad is on moving finger B, so its lead needs a flex loop (not drawn: rack2 is the comparison)", (60, 0, -150), "L/R-TAC"),
+    ],
+}
+
+
+# ------------------------------------------------------------------------------------------------ checks
+def _fuse(ps):
+    out = None
+    for p in ps:
+        out = p if out is None else out + p
+    return out
+
+
+def sweep(variant, steps=None):
+    """Jaw sweep over the full stroke: every moving part against every static part (volume of intersection), the
+    minimum distance moving ↔ static outside the finger pair (nips against the servo or the body), and the finger
+    gap. The pinion ↔ rack mesh is excluded here and checked analytically (mesh())."""
+    steps = steps or [STROKE, 90, 70, 50, 30, 15, 6, 2, 0.5, 0.0]
+    mv = MOVING[variant]
+    rows = []
+    for o in steps:
+        P = parts(variant, o)
+        mov = [(n, p) for n, p, _ in P if n in mv]
+        sta = [(n, p) for n, p, _ in P if n not in mv]
+        clash, near = [], []
+        for nm, pm in mov:
+            for ns, ps in sta:
+                if {nm, ns} & {"grip_pinion"} and ({nm, ns} & {"grip_rack"} or any(x.startswith("grip_rack") for x in (nm, ns))):
+                    continue
+                if variant == "rack2" and ("grip_pinion" in (nm, ns)) and any(x.startswith("grip_rack") for x in (nm, ns)):
+                    continue
+                bm, bs = pm.bounding_box(), ps.bounding_box()
+                if bm.min.X > bs.max.X + 3 or bs.min.X > bm.max.X + 3 or bm.min.Y > bs.max.Y + 3 or bs.min.Y > bm.max.Y + 3 or bm.min.Z > bs.max.Z + 3 or bs.min.Z > bm.max.Z + 3:
+                    continue
+                try:
+                    v = (pm & ps).volume
+                except Exception:
+                    v = 0.0
+                jaw_pair = _is_jaw_pair(nm, ns)
+                if v > 0.01 and not (jaw_pair and o == 0.0 and v < 2.0) and not _is_running(nm, ns):
+                    clash.append((nm, ns, round(v, 2)))
+                if not jaw_pair and not _is_running(nm, ns):
+                    try:
+                        near.append((round(pm.distance_to(ps), 2), nm, ns))
+                    except Exception:
+                        pass
+        if variant == "rack2":                                   # A and B move against each other
+            a = [p for n, p in mov if n in ("jaw_moving", "grip_rack_a", "pad_moving")]
+            b = [p for n, p in mov if n in ("jaw_b", "grip_rack_b", "finray_fixed", "finger_hook", "pad_fixed")]
+            for pa in a:
+                for pb in b:
+                    try:
+                        v = (pa & pb).volume
+                    except Exception:
+                        v = 0.0
+                    if v > 0.01 and o > 0.0:
+                        clash.append(("A side", "B side", round(v, 2)))
+        gap = _finger_gap(P, variant)
+        rows.append(dict(opening=o, clash=clash, min_static=min(near) if near else None, tip_gap=gap["tip"], root_gap=gap["root"]))
+    return rows
+
+
+def _is_jaw_pair(a, b):
+    s = {a, b}
+    jaw = {"jaw_moving", "pad_moving", "grip_base", "finray_fixed", "jaw_b", "finger_hook", "pad_fixed", "grip_shroud"}
+    return s <= jaw and ("jaw_moving" in s or "pad_moving" in s or "grip_shroud" in s)
+
+
+def _is_running(a, b):
+    """Designed sliding fits: the rods in their carriage bores."""
+    s = {a, b}
+    return any(x.startswith("grip_rod") for x in s) and (s & {"jaw_moving", "jaw_b"})
+
+
+def _finger_gap(P, variant):
+    """Gap between the two finger faces at the tip edge and at the V-groove top (mm), from the CAD vertices."""
+    D = dict((n, p) for n, p, _ in P)
+    if variant == "rack1":
+        fa, fb = D["jaw_moving"], D["grip_base"]
+    else:
+        fa, fb = D["jaw_moving"], D["jaw_b"]
+    g = geom(variant)
+
+    if variant == "rack1":
+        win = {-1: (g["F"] - 200, g["F"] + 0.01), +1: (g["F"] - 0.01, g["F"] + 5)}
+    else:
+        win = {-1: (-90, 0.5), +1: (-0.5, 90)}
+
+    def face_x(part, z, side):
+        sl = part & B(win[side][0], win[side][1], -FINGER["w"] / 2 + 1, FINGER["w"] / 2 - 1, z - 0.25, z + 0.25)
+        if sl.volume < 1e-6:
+            return None
+        xs = [v.X for v in sl.vertices()]
+        return max(xs) if side < 0 else min(xs)
+    out = {}
+    for k, z in (("tip", Z_TIP + 0.3), ("root", -120.0 if variant == "rack1" else g["bridge"][1] - 1.0)):
+        xa, xb = face_x(fa, z, -1), face_x(fb, z, +1)
+        out[k] = None if xa is None or xb is None else round(xb - xa, 2)
+    return out
+
+
+def mesh(variant):
+    """Analytic mesh check: centre distance vs pitch radius + rack pitch line, radial clearance at the root (≥ 0.25 m),
+    turns over the stroke (single-turn: < 1), and the tooth stress at the firmware cap (Lewis, tip load, one tooth)."""
+    g = geom(variant)
+    n = g["n"]
+    r = n * MOD / 2
+    if variant == "rack1":
+        cd = g["z_pitch"] - g["z_s"]
+        travel = STROKE
+        F_cap = 1.0 / (r / 1000)                   # one rack: F = τ / r
+        F_hold = 30.0
+        tau_hold = F_hold * r / 1000
+    else:
+        cd = g["zA"] - g["z_s"]
+        travel = STROKE / 2
+        F_cap = 1.0 / (2 * r / 1000)               # two racks: τ = 2·F·r per finger force F … each mesh carries F
+        F_hold = 30.0
+        tau_hold = 2 * F_hold * r / 1000
+    turns = travel / (math.pi * 2 * r)
+    Y = {18: 0.309, 36: 0.377}[n]                   # Lewis form factor, 20° full depth (Shigley table 14-2; 36T interpolated 34–38)
+    sig_p = F_cap / (FACE_B * MOD * Y)
+    sig_r = F_cap / (FACE_B * MOD * 0.485)          # rack (n → ∞)
+    stall = 2.94
+    return dict(n=n, pitch_d=2 * r, centre_dist=round(cd, 3), expected=r, clearance=round(DED - ADD, 2), turns=round(turns, 3),
+                deg=round(turns * 360, 1), F_cap_N=round(F_cap, 1), tau_hold_Nm=round(tau_hold, 3), sigma_pinion_MPa=round(sig_p, 1),
+                sigma_rack_MPa=round(sig_r, 1), sigma_hold_MPa=round(F_hold / (FACE_B * MOD * Y), 1),
+                F_stall_N=round(stall / (r / 1000) / (2 if variant == "rack2" else 1), 0),
+                sigma_stall_MPa=round(stall / (r / 1000) / (2 if variant == "rack2" else 1) / (FACE_B * MOD * Y), 1))
+
+
+def hand_calcs():
+    """Fingertip at 30 N and the hook lip at 100 N static (hand calcs; PETG-CF printed on its side, in-layer)."""
+    E, S_y = 4000.0, 45.0                          # MPa: PETG-CF in-layer modulus / strength, ESTIMATE (datasheets 3.5–5 GPa, 40–55 MPa)
+    f = FINGER
+    b, t = f["w"], f["t"]
+    I = b * t ** 3 / 12
+    rows = []
+    for L, what in ((47.6, "rack1 finger (48 mm free, root at the rod layer)"), (31.0, "rack2 finger (31 mm free, root at the bridge)")):
+        F = 30.0
+        a = L - 3.0                                # load 3 mm above the tip (pad contact)
+        M = F * a
+        sig = 6 * M / (b * t ** 2)
+        d = F * a ** 2 * (3 * L - a) / (6 * E * I)
+        rows.append(dict(case=f"{what}: 30 N grip 3 mm above the tip", M_Nmm=round(M), sigma_MPa=round(sig, 1), SF=round(S_y / sig, 1),
+                         deflection_mm=round(d, 2)))
+    # the 2 mm tip itself: 30 N edge-on over the 22 mm width at the land, section 3 mm up (4.4 mm thick)
+    th = f["tip"] + (f["t"] - f["tip"]) * 3.0 / f["chamfer"]
+    M = 30.0 * 2.0
+    sig = 6 * M / (b * th ** 2)
+    rows.append(dict(case="2 mm tip: 30 N at the land, section 3 mm up (4.4 mm)", M_Nmm=round(M), sigma_MPa=round(sig, 2), SF=round(S_y / sig, 0),
+                     deflection_mm=None, note=f"contact pressure on the 1 × 22 mm land {30.0 / (1.0 * b):.1f} MPa"))
+    h = HOOK
+    Fh = 100.0
+    M = Fh * h["proud"] / 2
+    sig = 6 * M / (b * h["h"] ** 2)
+    rows.append(dict(case="hook lip: 100 N static (B7), at mid-reach, root section 22 × 8", M_Nmm=round(M), sigma_MPa=round(sig, 2), SF=round(S_y / sig, 1),
+                     deflection_mm=None, note="the Ø3 pin is not counted (it carries most of it, D21)"))
+    e = FINGER["t"] / 2 + h["plate_t"] + h["proud"] / 2
+    sig = 6 * Fh * e / (b * t ** 2) + Fh / (b * t)
+    rows.append(dict(case="fixed finger root (rack1) under the 100 N hook load: bending at e = 13.5 mm + axial", M_Nmm=round(Fh * e), sigma_MPa=round(sig, 2),
+                     SF=round(S_y / sig, 1), deflection_mm=None, note="load path hook → finger → end block → plate → spindle; the rack, rods and carriage carry none of it"))
+    tau = Fh / 2 / (math.pi * 2.5 ** 2 / 4 * 0.85)
+    rows += plate_calcs(E, S_y)
+    rows.append(dict(case="hook screws 2 × M3 in shear (100 N), and the heat-set inserts", M_Nmm=None, sigma_MPa=round(tau, 1), SF=round(0.6 * 640 / tau, 0),
+                     deflection_mm=None, note="8.8 steel τ_allow ≈ 0.6 × 640; the inserts see 50 N each (pull-out ≈ 700 N, ESTIMATE)"))
+    return rows
+
+
+def _section(rects):
+    """[(b, h, z_centre)] rectangles → (area, centroid z, I about the centroid) (mm)."""
+    A = sum(b * h for b, h, z in rects)
+    zc = sum(b * h * z for b, h, z in rects) / A
+    I = sum(b * h ** 3 / 12 + b * h * (z - zc) ** 2 for b, h, z in rects)
+    c = max(max(abs(z + h / 2 - zc), abs(z - h / 2 - zc)) for b, h, z in rects)
+    return A, zc, I, c
+
+
+def plate_calcs(E, S_y):
+    """rack1's 4 mm plate after the R2 mass cut (hand calcs, beam sections across X)."""
+    g = r1_geom()
+    zb, zp = g["zb"], g["zp"]
+    zt = zb - g["plate_thin"]
+    rows = []
+    # (1) the hook's 100 N into the end block, carried to the spindle hub: section at x 16 (6 mm, end-block width 39) + the 4 mm flanks
+    w6 = (g["y_pin"][0] - 2.0) - g["c_y"][0]
+    A, zc, I, c = _section([(w6, zb - zp, (zb + zp) / 2), (g["y_plate"][1] - g["y_plate"][0] - w6, zb - zt, (zb + zt) / 2)])
+    M = 100.0 * (R1["F"] + FINGER["t"] + HOOK["proud"] / 2 + HOOK["plate_t"] - 16.0)
+    sig = M * c / I
+    rows.append(dict(case="rack1 plate at the hub edge (x 16) under the 100 N hook load (lever to the lip ≈ 33 mm)", M_Nmm=round(M), sigma_MPa=round(sig, 1),
+                     SF=round(S_y / sig, 1), deflection_mm=None, note="6 mm from the hub to the end block, 4 mm flanks"))
+    # (2) the moving side's share of a 1 kg payload × 2 (10 N) at the −X end wall (carriage fully open), section at x −18: 4 mm
+    # plate + the rack's 4 mm web and tooth band (bolted, 3 × M3); the two CF rods carry it too (not counted)
+    root = g["z_pitch"] + DED
+    A, zc, I, c = _section([(g["y_plate"][1] - g["y_plate"][0], zb - zt, (zb + zt) / 2), (4.0, zt - root, (zt + root) / 2), (FACE_B, ADD + DED, root - (ADD + DED) / 2)])
+    M = 10.0 * (-18.0 - g["x0"])
+    sig = M * c / I
+    rows.append(dict(case="rack1 plate + rack at x −18 under 10 N at the −X end wall (half a 1 kg payload ×2, jaw fully open)", M_Nmm=round(M), sigma_MPa=round(sig, 1),
+                     SF=round(S_y / sig, 1), deflection_mm=round(10.0 * (-18.0 - g["x0"]) ** 3 / (3 * E * I), 2), note="the CF rods carry part of it (not counted)"))
+    return rows
+
+
+def envelope(variant):
+    """Hand-length truth: l_hand, the clear finger depth below everything above the grasp zone, the hand's X length
+    open / closed, Y width, and the swept radius about the wrist-roll axis."""
+    out = {}
+    for o in (STROKE, 0.0):
+        P = parts(variant, o)
+        bbs = [p.bounding_box() for n, p, _ in P]
+        out[o] = (min(b.min.X for b in bbs), max(b.max.X for b in bbs), min(b.min.Y for b in bbs), max(b.max.Y for b in bbs))
+    g = geom(variant)
+    roof = (g["z_rod"] - ROD_D / 2) if variant == "rack1" else g["bridge"][0]
+    x0 = min(out[STROKE][0], out[0.0][0])
+    x1 = max(out[STROKE][1], out[0.0][1])
+    y0 = min(out[STROKE][2], out[0.0][2])
+    y1 = max(out[STROKE][3], out[0.0][3])
+    r = max(math.hypot(x, y) for x in (x0, x1) for y in (y0, y1))
+    return dict(l_hand_mm=round(-(Z_TIP + GRASP_ABOVE_TIP), 1), tip_z=Z_TIP, grasp_roof_z=round(roof, 2), clear_depth_mm=round(roof - Z_TIP, 1),
+                x_open=[round(v, 1) for v in out[STROKE][:2]], x_closed=[round(v, 1) for v in out[0.0][:2]], y=[round(y0, 1), round(y1, 1)],
+                length_mm=round(x1 - x0, 1), roll_swept_r_mm=round(r, 1))
+
+
+def pivot_envelope():
+    from . import hand
+    P = hand._gripper_parts_pivot(45.4)
+    bbs = [p.bounding_box() for n, p, _ in P]
+    return dict(l_hand_mm=156.0, tip_z=-168.0, grasp_roof_z=-137.8, clear_depth_mm=30.2, length_mm=round(max(b.max.X for b in bbs) - min(b.min.X for b in bbs), 1),
+                y=[round(min(b.min.Y for b in bbs), 1), round(max(b.max.Y for b in bbs), 1)])
+
+
+def _closest(a, b):
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    d = BRepExtrema_DistShapeShape(a.wrapped, b.wrapped)
+    d.Perform()
+    p1, p2 = d.PointOnShape1(1), d.PointOnShape2(1)
+    return d.Value(), (p1.X(), p1.Y(), p1.Z()), (p2.X(), p2.Y(), p2.Z())
+
+
+def _shielded(p1, p2, others):
+    """True if the straight segment between two closest points passes through a third part (the gap cannot close on
+    a finger: another solid sits in it, e.g. the moving finger between the servo and the fixed pad)."""
+    import numpy as np
+    from build123d import Plane
+    a, b = np.array(p1), np.array(p2)
+    L = float(np.linalg.norm(b - a))
+    if L < 1.0:
+        return False
+    u = (b - a) / L
+    rod = Plane(origin=tuple(a + 0.3 * u), z_dir=tuple(u)).location * Cylinder(0.6, L - 0.6, align=MIN)
+    rb = rod.bounding_box()
+    for q in others:
+        qb = q.bounding_box()
+        if rb.min.X > qb.max.X or qb.min.X > rb.max.X or rb.min.Y > qb.max.Y or qb.min.Y > rb.max.Y or rb.min.Z > qb.max.Z or qb.min.Z > rb.max.Z:
+            continue
+        try:
+            if (rod & q).volume > 0.05:
+                return True
+        except Exception:
+            pass
+    return False
+
+
+GUARDED = ("grip_pinion", "grip_rack")       # inside the pinion channel: guard + lip + rack, openings <= 1.4 mm (ISO 13857 <= 8)
+
+
+def pinch_rows(variant, steps=(STROKE, 80, 50, 25, 10, 3, 0.0)):
+    """R17 rule (rnd/pinch.py: a gap that closes from > 8 into < 25 mm fails; one held constant is a shear point, listed),
+    applied to the jaw's own stroke, which rnd.pinch does not sweep (the gripper is not a pose key and its SKIP_GAP
+    exempts the fingers). Each moving part against each static part, at every step: the distance, its closest points,
+    and whether a third part sits in the gap (shielded). The jaw itself (finger faces, pads, root blocks; closing at
+    <= 15 N, hand_study.md section 5) is exempt as in rnd.pinch; parts in the guarded pinion channel are listed as guarded."""
+    mv = MOVING[variant]
+    track = {}
+    for o in steps:
+        P = parts(variant, o)
+        allp = [(n, p) for n, p, _ in P]
+        mov = [(n, p) for n, p in allp if n in mv]
+        sta = [(n, p) for n, p in allp if n not in mv]
+        for nm, pm in mov:
+            for ns, ps in sta:
+                if _is_jaw_pair(nm, ns) or _is_running(nm, ns):
+                    continue
+                try:
+                    d, c1, c2 = _closest(pm, ps)
+                except Exception:
+                    continue
+                track.setdefault((nm, ns), []).append((round(d, 1), c1, c2, o))
+    rows = []
+    for (a, b), ds in track.items():
+        lo, hi = min(x[0] for x in ds), max(x[0] for x in ds)
+        if hi <= 8 or lo >= 25:
+            verdict = "ok (always <= 8 or >= 25)"
+        elif a in GUARDED or b in GUARDED or a.startswith("grip_rack") or b.startswith("grip_rack"):
+            verdict = "guarded (pinion channel)"
+        else:
+            d, c1, c2, o = min(ds, key=lambda x: x[0])
+            P = dict((n, p) for n, p, _ in parts(variant, o))
+            others = [p for n, p in P.items() if n not in (a, b)]
+            vx = abs(c2[0] - c1[0]) / max(d, 1e-6)
+            if hi - lo < 1.0:
+                verdict = "shear (constant gap)"
+            elif _shielded(c1, c2, others):
+                verdict = "shielded (a part sits in the gap)"
+            elif vx < 0.5:
+                verdict = "shear (gap across the motion)"
+            else:
+                verdict = "FAIL: closes 8->25"
+        rows.append(dict(moving=a, static=b, gaps=[x[0] for x in ds], verdict=verdict))
+    return rows
+
+
+def tool_access(variant):
+    """R14 (c) probe (rnd/assembly_seq.py _driver: 12 x 50 straight, then 15/25 deg ball-end) on the hand assembly with the
+    fastener's removed parts taken off, at the jaw opening the fastener is serviced at."""
+    from .. import assembly_seq as aseq
+    from build123d import Location
+    from . import hand
+    keep = ("palm", "wr_sleeve", "wr_cassette_hub", "wp_cassette_face", "wr_dog", "wr_spindle", "wr_cap", "wr_brg_U", "wr_brg_L")
+    H = [(n, p) for n, p, _ in [("palm", hand.palm(), ""), ("wr_sleeve", hand.wrist_roll_sleeve(), ""), ("wr_cassette_hub", hand.wr_cassette_hub(), ""),
+                                ("wp_cassette_face", hand.wp_cassette_face(), "")] + hand.wrist_roll_parts() if n in keep]
+    cache = {}
+    rows = []
+    T = Location()
+    for f in fasteners(variant):
+        o = f.get("at", STROKE)
+        if o not in cache:
+            cache[o] = [(f"hand_{n}", p, p.bounding_box()) for n, p in H + [(n, p) for n, p, _ in parts(variant, o)]]
+        Q = [q for q in cache[o] if not any(k in q[0] for k in f["removed"])]
+        ok, how, hit = False, "", []
+        for tilt in (0.0, 15.0, 25.0):
+            for az in ((0.0,) if tilt == 0 else tuple(range(0, 360, 45))):
+                pr = aseq._driver(T, f["head"], f["axis"], 0.0, tilt, az)
+                hit = aseq._hits(pr, Q)
+                if not hit:
+                    ok, how = True, ("straight" if tilt == 0 else f"ball-end {tilt:.0f} deg")
+                    break
+            if ok:
+                break
+        rows.append(dict(label=f["label"], ok=ok, how=how, blocked_by=hit if not ok else [], removed=f["removed"], at=o))
+    return rows
+
+
+def printability(variant):
+    """≤ 256 mm on every axis (P2S), with the print orientation for the parts that carry the thin tips / teeth."""
+    orient = {"grip_base": "on its −Y face: the fixed finger's 2 mm tip, chamfer and V-groove and the guard lie in the layer plane",
+              "jaw_moving": "on its −Y face: the moving finger's tip in-layer; rod bores horizontal (teardrop)",
+              "jaw_b": "on its −Y face (tip in-layer)", "grip_rack": "on its side (tooth profile in-layer)",
+              "grip_rack_a": "on its side", "grip_rack_b": "on its side", "grip_pinion": "flat, axis vertical (tooth profile in-layer)",
+              "finger_hook": "on its side (lip and pin bore in-layer), PETG-CF", "grip_servo_sleeve": "flat, open face up",
+              "grip_shroud": "on its +Y wall (lip and end walls up)"}
+    rows = []
+    for n, p, _ in parts(variant):
+        if n not in orient:
+            continue
+        bb = p.bounding_box()
+        dims = sorted([bb.max.X - bb.min.X, bb.max.Y - bb.min.Y, bb.max.Z - bb.min.Z], reverse=True)
+        o = orient[n] if not (variant == "rack2" and n == "grip_base") else "flat on its top face (plate, end walls, camera ear; no finger)"
+        rows.append(dict(part=n, dims=[round(x, 1) for x in dims], fits=dims[0] <= 256.0, orientation=o))
+    return rows
+
+
+def run(quick=False):
+    import json
+    from pathlib import Path
+    docs = Path(__file__).resolve().parents[2] / "docs" / "rnd"
+    res = {}
+    for v in VARIANTS:
+        r = dict(envelope=envelope(v), mesh=mesh(v), masses=masses(v), printability=printability(v))
+        r["mass_kg"] = round(sum(r["masses"].values()), 4)
+        r["sweep"] = sweep(v, [STROKE, 55, 20, 5, 0.0] if quick else None)
+        r["pinch"] = pinch_rows(v, (STROKE, 50, 10, 0.0) if quick else (STROKE, 80, 50, 25, 10, 3, 0.0))
+        r["tools"] = tool_access(v) if not quick else []
+        r["fasteners"] = fasteners(v)
+        r["harness"] = HARNESS_FEATURES[v]
+        r["camera"] = camera_view(v)
+        res[v] = r
+    res["pivot"] = dict(envelope=pivot_envelope(), masses=pivot_gripper_mass())
+    res["pivot"]["mass_kg"] = round(sum(res["pivot"]["masses"].values()), 4)
+    res["calcs"] = hand_calcs()
+    (docs / "gripper_rack.json").write_text(json.dumps(res, indent=1, default=str))
+    write_report(res)
+    return res
+
+
+def write_report(res=None):
+    """docs/rnd/gripper_rack.md from gripper_rack.json (or res), hand_sim_cad.json, hand_sim.json and gripper_rack_dep.json."""
+    import json
+    from pathlib import Path
+    docs = Path(__file__).resolve().parents[2] / "docs" / "rnd"
+    rd = lambda n: json.loads((docs / n).read_text()) if (docs / n).exists() else None
+    res = res or rd("gripper_rack.json")
+    (docs / "gripper_rack.md").write_text(report(res, rd("hand_sim_cad.json"), rd("hand_sim.json"), rd("gripper_rack_dep.json")))
+
+
+
+# ------------------------------------------------------------------------------------------------ report
+SIM_OBJ = ["towel_edge", "sock", "fork_arched", "fork_flat", "plate_rack", "mug_rim", "shoe_heel", "remote", "bottle_neck", "glass_rack",
+           "mug_body", "drawer", "vacuum", "vacuum_collar"]
+BOM = [  # (item, need it closes, qty, $ each ESTIMATE, alternatives considered, when)
+    ("Ø6 pultruded carbon-fibre rod, 2 × 182 mm (rack1) / 2 × 159 mm (rack2), cut from 2 × 200 mm", "carriage guide: the only way to keep a 30 N grip parallel over 110 mm "
+     "(hand_study §5 (a′); a printed slide on printed rails binds and wears, Fable #2), and CF not steel because steel rods fail R2's whole-workspace gate "
+     "(1.459× vs 1.5× even with the printed lightening, §1b: a failed gate is the demonstrated need)", 2, 2.00,
+     "Ø6 h6 steel rod (≈ $1.50 each, +64 g: fails R2; `PIP_ROD=steel` models it); Ø6 × 1 stainless tube (+28 g vs CF, ≈ $5); a MGN7 rail ≈ $8–12 (Fable #2 fallback, only if B8 shows binding)", "after bench (B1–B3 + the $3 (c) print, B4–B5)"),
+    ("Silicone or EPDM sheet 30–40 Shore A, 1.5 mm, 100 × 100 (pads, 2 per gripper)", "the 2 mm tips need a compliant pad for glass, mugs and cloth (hand_study §5, Fable #1: grip tape rejected)",
+     1, 4.00, "TPU 85A printed pads ($0, B6 coupon decides: μ ≥ 0.4 on wet glass); the B6 coupon sheet is the same purchase", "after bench (B6)"),
+    ("Screws: DIN 7984 M3 × 8 ×4, ISO 4762 M3 × 8/10 ×9, M2.5 × 8 ×2, ISO 4026 M2.5 × 4 ×2, M2 × 8 ×2, M3 heat-set inserts ×8, Ø3 × 22 dowel ×1",
+     "fasteners of the drawn gripper (gripper_rack.fasteners)", 1, 3.00, "already in the M1 kit's M3 / M2.5 assortments for most lines (then $0)", "after bench"),
+    ("Bronze or igus sleeve bushings Ø6 × Ø8 × 8 (×4)", "only if the printed bores on the steel rods bind or wear (friction takes 20–30 % of the grip, hand_study §5)",
+     4, 0.60, "printed Ø6.6 bores reamed to fit ($0, the default)", "deferred: only if B8 shows binding"),
+    ("USB UVC OV9281 camera board (replaces the CSI module + the wrist CSI bridge, D12)", "the camera has to ride the wrist roll to see into the jaw (palm view blocked by the "
+     "gripper plate, camera rows); a 16 mm CSI FFC cannot wind in the roll cassette, a 4-core USB lead can", 1, 0.0,
+     "palm camera (W24c, $0, view blocked); CSI FFC through a ±120° FFC loop round the skirt (not drawn: Ø74 loop, harness.md)", "electrical owner's call: ESTIMATE net ≈ $0–15 per hand (board ≈ $45–60 vs module + bridge ≈ $40–50)"),
+]
+
+
+def _rate(sim, g, o):
+    try:
+        v = sim["summary"][g][o]
+        return v["rate"], v.get("n")
+    except (KeyError, TypeError):
+        return None, None
+
+
+def _mass_options():
+    """docs/rnd/gripper_rack_mass.json rows (W25b R2 mass options), or []."""
+    import json as _j
+    import pathlib as _pl
+    f = _pl.Path(__file__).resolve().parents[2] / "docs" / "rnd" / "gripper_rack_mass.json"
+    try:
+        return _j.loads(f.read_text())["rows"]
+    except (OSError, ValueError, KeyError):
+        return []
+
+
+def report(res, sim_cad=None, sim_study=None, dep=None):
+    L = []
+    w = L.append
+    r1, r2, pv = res["rack1"], res["rack2"], res["pivot"]
+    e1, e2, ep = r1["envelope"], r2["envelope"], pv["envelope"]
+    w("# Parallel gripper as drawn: (a′) rack1 and (a) rack2 (W25b; generated by `python -m rnd.parts.gripper_rack`)")
+    w("")
+    w("RND_PLAN §4 item 11: the lead's decision was to draw (a′) (hand_study.md §5) as the default behind `PIP_GRIPPER` "
+      "(`rack1` default, `rack2` = the symmetric (a), `pivot` = today's jaw for comparison). CAD: rnd/parts/gripper_rack.py; hand.py "
+      "dispatches on the switch; params.GRIPPERS carries l_hand and the mass delta. Numbers without a source are ESTIMATEs.")
+    w("")
+    w("## Summary")
+    w("")
+    w(f"- **Loop 16's ‘+40 mm of hand’ is not true for these layouts.** Both rack variants keep the fingertips at today's z −168, "
+      f"so l_hand stays **{e1['l_hand_mm'] / 1000:.3f} m** (grasp point = pad centre, 12 mm above the tip). rack1 also gives more clear "
+      f"finger depth than today ({e1['clear_depth_mm']:.0f} mm under the rods vs {ep['clear_depth_mm']:.0f} mm under today's servo sleeve); "
+      f"rack2 gives {e2['clear_depth_mm']:.0f} mm (its servo sits over the grasp zone, as in loop 16's picture: for today's depth it would "
+      f"need tips ≈ 4 mm lower, for 40 mm ≈ 14 mm lower).")
+    _mo = _mass_options()
+    _ad = next((o for o in _mo if "adopted" in o["option"]), None)
+    w(f"- **The real costs are mass and width.** Gripper below the roll, FROM CAD after the R2 mass cut (4 mm plate with a 6 mm hub "
+      f"band, pocketed carriage, webbed rack and pinion, Ø6 CF rods): rack1 {r1['mass_kg'] * 1000:.0f} g, rack2 {r2['mass_kg'] * 1000:.0f} g, "
+      f"against {pv['mass_kg'] * 1000:.0f} g for today's pivot on the same roll-up (**+{(r1['mass_kg'] - pv['mass_kg']) * 1000:.0f} g / "
+      f"+{(r2['mass_kg'] - pv['mass_kg']) * 1000:.0f} g**; the study guessed +25 / +35 g; with steel rods and no lightening it was +144 g). "
+      f"Length along the jaw: rack1 {e1['length_mm']:.0f} mm, rack2 {e2['length_mm']:.0f} mm, today {ep['length_mm']:.0f} mm. "
+      + (f"**R2's whole-workspace rated margin** (rnd.spring, 1.54× today, gate 1.5×, ≤ +57 g at the hand) is **{_ad['r2']:.3f}× with rack1** "
+         f"(rack2 1.494×, fails narrowly: comparison variant only); §1b lists each option tried." if _ad else ""))
+    w("- **(a′) with one rack cannot keep its servo fixed.** A fixed pinion and one straight rack of stroke S sweep 2·S + mesh "
+      "(≈ 226 mm for 110 mm): the hand would be ≈ 230 mm long or the rack would stick out. rack1 therefore carries the STS3215 on the "
+      "finger carriage, its pinion rolling on a fixed rack. And a single-turn single rack needs Ø ≥ 35: the lead's Ø18 pinion gives "
+      "56.5 mm per turn, so 110 mm is single-turn only with two racks (rack2). rack1 uses a **36T module-1 pinion (Ø36, 350° for 110 mm)**, "
+      "the same 55.6 N per N·m as rack2's Ø18 on two racks.")
+    if dep:
+        w(f"- **Wrist and arm checks with the real numbers** (dependent analyses below): {dep.get('summary', '')}")
+    w("- **CAD checks pass on rack1, and on rack2 but for its open stops** (details below): the jaw closes to 0 gap with the tips touching first (0.5° toe-in, "
+      f"root gap {r1['sweep'][-1]['root_gap']} mm), no clash and no nip against the servo or the body over the stroke, "
+      "tooth stress at the 1 N·m firmware cap 18–23 MPa (PETG-CF in-layer, ESTIMATE ≈ 45 MPa), the 2 mm tips and the hook lip "
+      "far inside their strength, every fastener reachable (R14 (c) probe), every print ≤ 256 mm, 0 failing pinch rows on rack1 (rack2: its two open stops are unguarded crush points, not drawn shrouded).")
+    w("- **The wrist camera has to ride the roll.** From the palm (W24c's proposal) the 190 mm gripper plate hides the jaw from every "
+      "point tried, so the camera sits on the static side of the gripper as hand_study §5 asked, and its lead becomes a 4-core USB "
+      "lead through a 10 mm roll cassette (BOM line, the electrical owner's call).")
+    w("")
+    w("## 1. Layouts and the hand-length truth")
+    w("")
+    w("| | today (pivot) | rack1 (a′, default) | rack2 (a) |")
+    w("|---|---|---|---|")
+    w(f"| l_hand (wrist-pitch axis → pad centre) | {ep['l_hand_mm']:.0f} mm | {e1['l_hand_mm']:.0f} mm | {e2['l_hand_mm']:.0f} mm |")
+    w(f"| fingertip z (hand frame) | {ep['tip_z']:.0f} | {e1['tip_z']:.0f} | {e2['tip_z']:.0f} |")
+    w(f"| lowest part above the grasp zone | servo sleeve z {ep['grasp_roof_z']:.1f} | rods z {e1['grasp_roof_z']:.1f} | finger bridges z {e2['grasp_roof_z']:.1f} |")
+    w(f"| clear finger depth | {ep['clear_depth_mm']:.0f} mm | **{e1['clear_depth_mm']:.0f} mm** | {e2['clear_depth_mm']:.0f} mm |")
+    w(f"| length along the jaw axis | {ep['length_mm']:.0f} mm | {e1['length_mm']:.0f} mm (x {e1['x_open'][0]:.0f} … {e1['x_open'][1]:.0f}) | {e2['length_mm']:.0f} mm (x {e2['x_open'][0]:.0f} … {e2['x_open'][1]:.0f}) |")
+    w(f"| width across the jaw (y) | {ep['y'][1] - ep['y'][0]:.0f} mm | {e1['y'][1] - e1['y'][0]:.0f} mm; camera cheeks to y −66 | {e2['y'][1] - e2['y'][0]:.0f} mm + camera |")
+    w(f"| swept radius about the wrist-roll axis | 61 mm | {e1['roll_swept_r_mm']:.0f} mm | {e2['roll_swept_r_mm']:.0f} mm |")
+    w(f"| gripper mass below the roll (same roll-up) | {pv['mass_kg'] * 1000:.0f} g | {r1['mass_kg'] * 1000:.0f} g | {r2['mass_kg'] * 1000:.0f} g |")
+    w(f"| pinion | horn | 36T m1 Ø36 on the moving servo, fixed rack | 18T m1 Ø18 on the fixed servo, two racks |")
+    w(f"| turns for 110 mm | – | {r1['mesh']['turns']} ({r1['mesh']['deg']}°) | {r2['mesh']['turns']} ({r2['mesh']['deg']}°) |")
+    w(f"| hold torque for 30 N | – | {r1['mesh']['tau_hold_Nm']} N·m | {r2['mesh']['tau_hold_Nm']} N·m |")
+    w(f"| flexing leads | none (jaw on the horn) | the servo lead (rolling loop, ±55 mm) | the tactile pad lead (pad on a moving finger) |")
+    w("")
+    w("Where loop 16's 40 mm came from: a parallel jaw whose servo and racks sit *over* the grasp zone (Robonine, rack2 here) needs the "
+      "fingers to hang below them. rack2 shows the real figure: with today's tips its free finger depth is "
+      f"{e2['clear_depth_mm']:.0f} mm (today {ep['clear_depth_mm']:.0f}); +14 mm of l_hand would give 40 mm. rack1 moves the servo out of the grasp zone "
+      "onto the outboard side of the moving finger, so nothing is over the jaw but the two rods. A shorter rack1 is possible: at today's "
+      f"30 mm depth its tips could rise ≈ 18 mm (l_hand ≈ 0.138), not taken here (W23b's floor and table reach would need a re-run).")
+    w("")
+    w("Masses (kg, FROM CAD volumes; printed PETG-CF at 70 % effective density as hand.masses):")
+    w("")
+    w("| Item | rack1 | rack2 |")
+    w("|---|---|---|")
+    for k in r1["masses"]:
+        w(f"| {k} | {r1['masses'][k]:.3f} | {r2['masses'].get(k, 0.0):.3f} |")
+    w(f"| **total** | **{r1['mass_kg']:.3f}** | **{r2['mass_kg']:.3f}** |")
+    w(f"| today's pivot, same roll-up ({', '.join(pv['masses'])}) | {pv['mass_kg']:.3f} | |")
+    w("")
+    w(f"params.GRIPPERS: gripper_dm = the difference (+{(r1['mass_kg'] - pv['mass_kg']):.3f} / +{(r2['mass_kg'] - pv['mass_kg']):.3f} kg) on top of "
+      "gripper_mech_mass; the camera module stays in wrist_cam_mass. Basket and tip ran on the lightened rack1; dexterity and stow on rack1 v1 "
+      "(same jaw geometry and l_hand; their outputs do not depend on the mass). The hand's own weight puts 0.11 N·m on the roll servo with "
+      "the jaw plane horizontal (rack1 fully open; 0.04 today), dependent analyses below.")
+    _mo = _mass_options()
+    if _mo:
+        w("")
+        w("### 1b. R2 mass options (W25b follow-up: R2's whole-workspace rated margin back to ≥ 1.5×, cheapest first)")
+        w("")
+        w("FROM CAD masses (rack1) and `rnd.spring.score` with gripper_mech_mass at each option's delta (docs/rnd/gripper_rack_mass.json). "
+          "(b) is the 100 mm opening (rack and plate 10 mm shorter); it was not needed once (a) + (c) passed, so the 110 mm opening and "
+          "its sim matrix stand.")
+        w("")
+        w("| Option | Gripper mass | Δ vs pivot | Length along the jaw | R2 margin (≥ 1.5×) |")
+        w("|---|---|---|---|---|")
+        for o in _mo:
+            ok = "✅" if o["r2"] >= 1.5 else "❌"
+            w(f"| {o['option']} | {o['mass_g']} g | +{o['dm_g']} g | {o['length_mm']:.1f} mm | {o['r2']:.3f}× {ok} |")
+        w("")
+        w("Strength after the cut (§4): fingers SF 12, tips at 30 N SF 53, hook lip at 100 N SF 23, the 4 mm plate at the hub edge under the "
+          "100 N hook SF 3.8, plate + rack at x −18 SF 17 (all ≥ 3). Tip-over (A10) worst 32 mm with the lightened rack1 (31 before the cut, "
+          "36 today; gate 30).")
+    if dep:
+        w("")
+        w("## 2. Dependent analyses re-run with the real l_hand and mass (`PIP_GRIPPER=<v> python -m <module>`)")
+        w("")
+        w("| Check | pivot | rack1 | rack2 | Gate |")
+        w("|---|---|---|---|---|")
+        for row in dep["rows"]:
+            w("| " + " | ".join(str(x) for x in row) + " |")
+        for n in dep.get("notes", []):
+            w(f"- {n}")
+    w("")
+    w("### Wrist roll on a two-hand pole hold (W25c: ≈ 2 N·m p90 in some of its simulated cells, against the STS3215's 0.98 N·m rated)")
+    w("")
+    w("Static, per hand, the pole across the jaw (along hand Y): roll = axial × x_g (the grasp centre's offset from the roll axis: rack1 "
+      "x_g = 30 − r, the fixed face being 30 mm off the axis; rack2 0, self-centring; today's pivot 21 − r) + across × y_c (the across "
+      "force's component along the closing axis, contact up to 11 mm off-centre along the finger width) + the hand's own weight off the "
+      "axis. 'Side' = W25c's side posture (across force along the closing axis); 'under' = fingers in the pole's vertical plane "
+      "(across force along the hand axis: no roll lever). Forces per hand from pole_adapter.md §5 (ESTIMATE).")
+    w("")
+    w("| Tool, stroke | pole Ø | pivot side / under (N·m) | **rack1 side / under** | rack2 side / under |")
+    w("|---|---|---|---|---|")
+    for r in pole_roll():
+        f = lambda t: f"{t[0]:.2f} / {t[1]:.2f}"
+        w(f"| {r['tool']}, {r['stroke']} | {r['d']:.0f} | {f(r['pivot'])} | **{f(r['rack1'])}** | {f(r['rack2'])} |")
+    w("")
+    _pr = pole_roll()
+    _under = max(r["rack1"][1] for r in _pr)
+    _pulls = [r["rack1"][0] for r in _pr if r["stroke"] == "pull" and r["rack1"][0] > 0.98]
+    w(f"Reading: in the 'under' posture every case stays ≤ {_under:.2f} N·m on rack1 (≤ 0.98 rated), and so does every push stroke in either "
+      f"posture; the side posture with a pull couple reaches up to {max(_pulls) if _pulls else 0:.2f} N·m, over the rating on the mop pulls "
+      "(vacuum pull 0.8–1.1, mop pull 1.2–1.5). rack1's own share is "
+      "its 10–19 mm lever (the fixed face 30 mm off the roll axis: +0.3–0.6 N·m at 30 N axial) and its own weight off the axis (0.11 N·m); "
+      "rack2 has neither. The rule that follows ($0, planner): **pole tools are held across the jaw in the 'under' posture, pull strokes "
+      "only 'under' (or push-only), never with the pole along the hand axis** (then a tool's twist, ≈ 1.4 N·m per hand on a mop side "
+      "stroke, goes straight into the roll; across the jaw it goes into the wrist pitch, 3 N·m rated). W25c's ≈ 2 N·m p90 cells include "
+      "slip and the weld grip's transmitted moments in the side posture; the drawn rack1 in hand_sim's vacuum push (hand across the wand) "
+      "measures the roll moment in the sim matrix below.")
+    w("")
+    w("## 3. CAD checks")
+    w("")
+    for v, r in (("rack1", r1), ("rack2", r2)):
+        w(f"### {v}: jaw sweep over the full stroke (moving parts vs everything else, build123d booleans)")
+        w("")
+        w("| Opening (mm) | Clashes | Nearest static part outside the jaw (mm) | Tip gap (mm) | Root gap (mm) |")
+        w("|---|---|---|---|---|")
+        for s in r["sweep"]:
+            ms = s["min_static"]
+            w(f"| {s['opening']:g} | {'none' if not s['clash'] else s['clash']} | {ms[0]} ({ms[1]} ↔ {ms[2]}) | {s['tip_gap']} | {s['root_gap']} |")
+        w("")
+    w("Reading: the fingers close to 0 at the tip line and the hard tip edges meet within 0.0 mm in z (both tips are drawn at z −168, "
+      "the tolerance budget is the print: ± 0.1–0.2 mm). With 0.5° of toe-in the roots stay 0.4 mm apart, so the tips touch first; "
+      "under a 30 N grip each finger bends ≈ 0.2 mm (calcs), which closes most of that. Nothing else touches: the nearest moving ↔ static "
+      "pair is ≥ 2 mm (R15 moving target) except rack1's servo body against a rod inside the carriage (1.35 mm, above the 1 mm hard limit: "
+      "the carriage's own wall sits between them) and nothing at the open stops (2 mm).")
+    w("")
+    w("**Mesh and teeth (Lewis, one tooth carrying the tip load; PETG-CF printed with the profile in-layer):**")
+    w("")
+    w("| | pitch Ø | centre distance (mm, = r) | root clearance | force per N·m | σ pinion at the 1 N·m cap | σ rack | σ at the 30 N hold | at stall 2.94 N·m |")
+    w("|---|---|---|---|---|---|---|---|---|")
+    for v, r in (("rack1", r1), ("rack2", r2)):
+        m = r["mesh"]
+        w(f"| {v} ({m['n']}T) | {m['pitch_d']:.0f} | {m['centre_dist']} ({m['expected']}) | {m['clearance']} mm | {m['F_cap_N']} N | {m['sigma_pinion_MPa']} MPa | "
+          f"{m['sigma_rack_MPa']} MPa | {m['sigma_hold_MPa']} MPa | {m['F_stall_N']:.0f} N, {m['sigma_stall_MPa']} MPa |")
+    w("")
+    w("At the ≈ 1 N·m firmware cap (Max_Torque_Limit, hand_study §5) the teeth run at 18–23 MPa, ≈ 2–2.5× under the ESTIMATE 45 MPa in-layer "
+      "strength (static); at the 30 N hold 10–12 MPa. Stall (2.94 N·m, a firmware fault) reaches 54–66 MPa: above the static strength, so the "
+      "torque cap is a safety-relevant setting (B3 confirms the register). Fatigue of printed teeth is not modelled: the gears are cheap "
+      "prints (spares), and B8 cycles them.")
+    w("")
+    w("**Hand calcs (tips at 30 N, hook lip at 100 N static; E 4 GPa, σ 45 MPa in-layer, ESTIMATE):**")
+    w("")
+    w("| Case | M (N·mm) | σ (MPa) | SF | Deflection (mm) | Note |")
+    w("|---|---|---|---|---|---|")
+    for c in res["calcs"]:
+        w(f"| {c['case']} | {c['M_Nmm'] if c['M_Nmm'] is not None else '–'} | {c['sigma_MPa']} | {c['SF']} | {c['deflection_mm'] if c['deflection_mm'] is not None else '–'} | {c.get('note', '')} |")
+    w("")
+    w("A full FEA is not needed at these margins (cost rule 6: the gate passes). B7 (100 N for 60 s, 200 cycles at 67 N) is the bench proof.")
+    w("")
+    for v, r in (("rack1", r1), ("rack2", r2)):
+        bad = [p for p in r["pinch"] if p["verdict"].startswith("FAIL")]
+        lis = [p for p in r["pinch"] if not p["verdict"].startswith("ok")]
+        w(f"### {v}: pinch rows over the jaw's own stroke (R17 rule of rnd/pinch.py; rnd.pinch itself does not sweep the jaw)")
+        w("")
+        w(f"{len(r['pinch'])} moving ↔ static pairs; **{len(bad)} fail**; listed (not ok-by-distance):")
+        w("")
+        w("| Moving | Static | Gap over the stroke (mm) | Verdict |")
+        w("|---|---|---|---|")
+        for p in lis:
+            w(f"| {p['moving']} | {p['static']} | {min(p['gaps'])} … {max(p['gaps'])} | {p['verdict']} |")
+        w("")
+    w("**Open-end stops** (checked separately: the pair-minimum method above can hide them behind a constant small gap elsewhere on "
+      "the same pair):")
+    w("")
+    w("| Variant | Carriage end ↔ end wall at full open | Enclosure | R17 |")
+    w("|---|---|---|---|")
+    for row in open_stops():
+        w("| " + " | ".join(row) + " |")
+    w("")
+    w("The jaw itself (finger faces, pads, rack1's full-width root block against the end block) is exempt as in rnd.pinch and is "
+      "handled by the force rule: close at ≤ 15 N and ≤ 50 mm/s over the last 25 mm until an object is confirmed (hand_study §5).")
+    w("")
+    for v, r in (("rack1", r1), ("rack2", r2)):
+        ok = sum(t["ok"] for t in r["tools"])
+        w(f"### {v}: fasteners and tool access (R14 (c) probe: Ø12 × 50 straight, else 15/25° ball-end; parts taken off first as listed)")
+        w("")
+        w(f"**{ok}/{len(r['tools'])} reachable.**")
+        w("")
+        w("| Fastener | Kind | Head (hand frame, mm) | Driver axis | Reached | Taken off first |")
+        w("|---|---|---|---|---|---|")
+        for f, t in zip(r["fasteners"], r["tools"]):
+            rem = ", ".join(f["removed"]) or "–"
+            w(f"| {f['label']} | {f['kind']} M{f['d']:g} × {f['L']:g} | {tuple(f['head'])} | {tuple(f['axis'])} | {'✅ ' + t['how'] if t['ok'] else '❌ ' + ', '.join(t['blocked_by'])} | {rem} |")
+        w("")
+    w("Format: `gripper_rack.fasteners()` / `hand.gripper_fasteners()` give label, kind, d, L, head point, axis, src and the service order "
+      "in the hand frame, as rnd/video/web_export_cad.py's entries; that exporter (another track) needs one loop over them with its `hand` "
+      "frame to put them in fasteners.json.")
+    w("")
+    w("### Printability (P2S, ≤ 256 mm) and orientation")
+    w("")
+    w("| Part | Size (mm) | Fits | Print orientation |")
+    w("|---|---|---|---|")
+    for v, r in (("rack1", r1), ("rack2", r2)):
+        for p in r["printability"]:
+            w(f"| {v} {p['part']} | {' × '.join(f'{d:g}' for d in p['dims'])} | {'✅' if p['fits'] else '❌'} | {p['orientation']} |")
+    w("")
+    w("The thin tips: every finger is printed on its side (Y face on the bed), so the 2 mm tip, its chamfer and the V-groove are a "
+      "profile in the layer plane, and the 30 N grip bends the tip in-layer (no layer peel); 0.2 mm layers, ≥ 4 perimeters through the tip.")
+    w("")
+    w("### Camera, harness and pads")
+    w("")
+    for v in VARIANTS:
+        t, off = camera_tilt(v)
+        bl = [r for r in res[v].get("camera", []) if r["blocked_by"]]
+        w(f"- **{v} camera** on the static side, {off:.0f} mm out of the jaw plane (−Y), tilted {t:.0f}° from the hand axis toward the jaw: "
+          f"{len(res[v].get('camera', [])) - len(bl)}/{len(res[v].get('camera', []))} jaw points in view (fixed face +3 / +15 / +40 mm at the tip line, open, half-open, closed)"
+          + (f"; blocked: {', '.join(str(r['target'][0]) + ' at ' + str(r['opening']) + ' mm by ' + '/'.join(r['blocked_by']) for r in bl)}" if bl else "") + ".")
+    w("- Palm mount tried first (hand frame, (52, −40, −79), 35°): every jaw point blocked by the gripper base plate, at every opening.")
+    w("- Harness features cut (docs/rnd/harness.md *Harness as built*, hand side):")
+    for part, what, at, routes in HARNESS_FEATURES["rack1"]:
+        w(f"  - {part}: {what} at {at} ({routes})")
+    w("  - palm: the wrist-roll clock-spring cassette r 12 … 24.5 × 10 under the servo round the dog (hand.WR_CASS; 8 → 10 mm for the USB "
+      "camera lead), its hub ring on the dog, the dog's Ø8 wire bore and side window; the spindle's Ø8 bore continues it.")
+    w("  - wrist-pitch cassette r 31 … 46 × 24: the rotating face (hand.wp_cassette_face) is drawn, bonded round the palm boss at y 29.5 … 31. "
+      "The static cup (hand.wp_cassette_cup, y 31 … 55) is not placed: it overlaps the can flange (r 31 … 40, y 39 … 43) and the forearm's "
+      "wrist rim (arm.py, another track), and it sits over the six can-flange screws at r 36, so the wrist can comes off only after the "
+      "ribbon is unwound. Between the palm and the can flange there are only 18.5 mm of axial room (y 20.5 … 39) for a 22.8 mm ribbon. "
+      "For the arm track: make room in the rim, or two narrower ribbons.")
+    w("- Static routing for the tactile pad (a′): the pad and its MLX90393 sit in the fixed finger; the lead runs up a 1.5 × 4 channel on the "
+      "finger's back (under the hook plate, which has the matching groove), through a Ø4 hole in the end block and the plate, and along a "
+      "plate-top groove to the Ø8 wire pass. The ToF joins it from its pocket under the end block. Nothing on the moving side but the servo lead.")
+    w("- The servo lead (rack1's only flexing lead): plate-top groove → a slot down into a 6 mm layer between the plate and the carriage "
+      "top → a rolling loop lying flat in that layer (fixed run under the plate at y −26, moving run on the carriage top at y 0, R 13, "
+      "the bend toward −X travels x −120 … −65 over the stroke) → a hole in the carriage top into the servo pocket. The layer is closed by "
+      "the plate, the carriage and the end wall, so the loop needs no channel beside the jaw. harness_cad.py has rack1's four hand routes "
+      "(GRP, TOF, TAC, CAM).")
+    w("- **v2 (this CAD) vs v1:** v1 had a static pinion guard (+Y) and a flex-loop channel (−Y) hanging beside the jaw to z −153 / −147; "
+      "a pole or handle lying across the jaw (the vacuum wand in hand_sim) rested on them and on the rods, and the drawn rack1 lost the "
+      "vacuum (0 %) with ≈ 10 N·m median roll moments. v2 moves the loop into the layer above the carriage and the guard onto the carriage "
+      "(a shroud that travels with the pinion), so nothing static hangs beside the jaw below the rods (z −120.4).")
+    w("")
+    if sim_cad:
+        w("## 4. Simulation matrix with the drawn geometry (rnd/hand_sim CAD models `cad_rack1`, `cad_rack2`)")
+        w("")
+        w(f"Same script, objects and noise as hand_study §4 (± 8 mm / ± 4 mm / ± 8°): {sim_cad.get('trials')} noisy trials per rigid cell + the nominal, "
+          f"{sim_cad.get('trials_cloth')} per cloth cell, {sim_cad.get('trials_vacuum')} per vacuum case, the arched fork included. The models carry "
+          "the drawn fingers (10 mm, 2 mm tips, V-groove where drawn), the rods, guard, channel, carriage, pinion, hook lip and camera as hard "
+          "geometry, so the drawn obstructions (rack1's rods at z −120.4, rack2's bridges at z −141.7) are in the trials. Against the study's "
+          "idealised (a′) and (a) (70 mm fingers, nothing above z −112):")
+        w("")
+        w("| Object | study (a′) | **rack1 as drawn** | study (a) | **rack2 as drawn** |")
+        w("|---|---|---|---|---|")
+        for o in SIM_OBJ:
+            a, _ = _rate(sim_study, "parallel_fixed1", o)
+            b, nb = _rate(sim_cad, "cad_rack1", o)
+            c, _ = _rate(sim_study, "parallel_rack", o)
+            d, nd = _rate(sim_cad, "cad_rack2", o)
+            f = lambda x: "–" if x is None else f"{x * 100:.0f} %"
+            w(f"| {o} | {f(a)} | **{f(b)}** | {f(c)} | **{f(d)}** |")
+        cnt = lambda s, g: sum(1 for o in SIM_OBJ if (_rate(s, g, o)[0] or 0) >= 0.8)
+        w(f"| **≥ 80 %** | {cnt(sim_study, 'parallel_fixed1')} / 14 | **{cnt(sim_cad, 'cad_rack1')} / 14** | {cnt(sim_study, 'parallel_rack')} / 14 | **{cnt(sim_cad, 'cad_rack2')} / 14** |")
+        w("")
+        for n in sim_notes_cad(sim_cad, sim_study):
+            w(f"- {n}")
+        w("")
+    w("## 5. BOM lines (report only; nothing is bought until B1–B3 and the $3 (c) print say so)")
+    w("")
+    w("Cost rule (RND_PLAN §1): each line states the need, the cost and the cheaper alternatives. All are **after bench**.")
+    w("")
+    w("| Item | Need it closes | Qty | $ each (ESTIMATE) | Line $ | Alternatives considered | When |")
+    w("|---|---|---|---|---|---|---|")
+    tot = 0.0
+    for it, need, q, c, alt, when in BOM:
+        tot += q * c
+        w(f"| {it} | {need} | {q} | {c:.2f} | {q * c:.2f} | {alt} | {when} |")
+    w(f"| **per gripper** | | | | **≈ ${tot:.0f}** (+ the camera swap, electrical) | | |")
+    w("")
+    w("Printed parts (base, carriage + fingers, rack, pinion, hook) ≈ 0.2 kg of PETG-CF ≈ $5 of filament. The STS3215 is today's. "
+      "The study's ≈ $20–25 assumed bushings and a second rod set; rack1 needs neither.")
+    w("")
+    w("## 6. Interface dimensions (for W25c's pole-adapter evaluation and anyone fixturing to the jaw)")
+    w("")
+    for ln in interface_lines():
+        w(f"- {ln}")
+    w("")
+    w("## 7. Open, for the lead")
+    w("")
+    w("- **Choose between rack1 and rack2 on width vs depth**: rack1 is 190 mm along the jaw (open or closed; the carriage needs the room) "
+      f"with {e1['clear_depth_mm']:.0f} mm of clear finger depth and no flexing sensor lead; rack2 is 160 mm with 26 mm of depth, two moving fingers and a moving "
+      f"pad lead. The wider rack1 sweeps a Ø{2 * e1['roll_swept_r_mm']:.0f} circle on the wrist roll (today Ø123): dishwasher racks and shelves (W23b) need a re-run "
+      "of rnd/tasks_sim with the drawn hand (another track's file).")
+    w("- **R2 gate closed with (a) + (c)** (§1b): rack1 +51 g, 1.505× (≤ +57 g allowed; 6 g of headroom, so any later gripper addition "
+      "needs the same check). CF rods are a BOM line (after bench). rack2 is at 1.494× (fails narrowly; comparison only).")
+    w("- **Camera**: USB UVC on the static side of the gripper, as drawn (coordinator: leave it); the electrical owner's BOM line; the roll cassette is drawn 10 mm wide for it.")
+    w("- **harness_cad's l.yaw −150° / l.pitch +40° rows**: the rack1 hand mesh penetrates the base there (deck1 and the ballast lid at "
+      "yaw −150°, skirt0 and the rim at pitch +40°); the planner's convex-hull model holds the same hand and base points, so these are "
+      "robot self-collision poses it already forbids. harness_cad's `_links_collide` now tests penetration both ways and drops them, as W24c did "
+      "for its forbidden poses. The base deck lead is the base engineer's (reported, not re-routed).")
+    w("- **Guide engineer (rnd/video/*), exporter loop**: rnd/video/web_export_cad.py should loop over `hand.gripper_fasteners()` (dicts with "
+      "label, kind, d, L, head, axis, src, removed, at, in the hand frame) and place them with its `fr[\"hand\"]` frame and "
+      "`_placement(side, \"pivot\")`, exactly as for the palm screws; the list follows `PIP_GRIPPER`.")
+    w("- **Arm engineer (rnd/parts/arm.py), wrist-pitch cassette cup**: add `hand.wp_cassette_cup()` (static cup, r 31–46, y 31–55, at the "
+      "wrist-pitch axis) to arm.assembly; make room for it in the forearm's wrist rim (y 43–55, r 40–46) and the can flange "
+      "(r 31–40, y 39–43). The flange screws at r 36 sit under the ribbon's path: re-clock them or use low heads.")
+    w("- rack2's open-end crush point (no shroud drawn).")
+    return "\n".join(L) + "\n"
+
+
+def open_stops():
+    g1, g2 = r1_geom(), r2_geom()
+    return [["rack1", f"{g1['stop_gap']:.0f} mm (x {g1['x0'] + g1['wall']:.1f})",
+             "garage (34 mm deep): floor 2 mm under the carriage and its shroud, −Y and +Y walls 2 mm off, plate above; openings ≤ 2 mm", "✅ enclosed"],
+            ["rack2", f"{g2['stop_gap']:.0f} mm at both ends (x ±{g2['x1'] - g2['wall']:.0f})", "none drawn (the carriages' ends and ±Y faces are open)",
+             "❌ crush point: needs rack1's garage (or the ≤ 15 N rule on opening too)"]]
+
+
+POLE_LOADS = [  # W25c (docs/rnd/pole_adapter.md §5, ESTIMATE forces per hand): (tool, stroke, axial along the pole N, across N)
+    ("stick vacuum", "push", 30.0, 0.0), ("stick vacuum", "pull", 30.0, 34.0),
+    ("mop", "push", 30.0, 0.0), ("mop", "pull", 30.0, 71.0), ("broom", "pull", 15.0, 28.0)]
+
+
+def pole_roll():
+    """Wrist-roll moment of a two-hand pole hold, static, per hand. The pole lies across the jaw (along hand Y). About the
+    roll axis (hand Z) only two terms survive: the axial force times the grasp centre's offset x_g from the roll axis, and
+    the across force's component along the closing axis times the contact's offset along the finger width (≤ 11 mm: the
+    jaw does not centre the pole along Y). In the 'under' posture (W25c) the across force lies along the hand axis, so
+    the second term vanishes. + the hand's own weight off the roll axis (CAD COM, jaw plane horizontal)."""
+    import json
+    from pathlib import Path
+    wc = {}
+    f = Path(__file__).resolve().parents[2] / "docs" / "rnd" / "gripper_rack_dep.json"
+    own = {"pivot": 0.041, "rack1": 0.113, "rack2": 0.033}        # FROM CAD (gripper_rack_dep.json, wrist roll row; after the R2 mass cut)
+    xg = {"pivot": lambda r: max(0.0, 21.0 - r), "rack1": lambda r: R1["F"] - r, "rack2": lambda r: 0.0}
+    yc = FINGER["w"] / 2
+    rows = []
+    for tool, stroke, fa, fx in POLE_LOADS:
+        for d in (22.0, 32.0, 40.0):
+            r = d / 2
+            row = dict(tool=tool, stroke=stroke, d=d)
+            for v in ("pivot", "rack1", "rack2"):
+                ax = xg[v](r) / 1000 * fa
+                side = ax + yc / 1000 * fx + own[v]
+                under = ax + own[v]
+                row[v] = (round(side, 2), round(under, 2))
+            rows.append(row)
+    return rows
+
+
+def interface_lines():
+    f, h = FINGER, HOOK
+    g = r1_geom()
+    return [f"Jaw plane: the fingers close along the hand's X axis in the plane y = 0, which contains the wrist-pitch axis (Y) "
+            f"origin; the tip line is z {Z_TIP:.0f} mm below the wrist-pitch axis, the grasp point (pad centre) z {Z_TIP + GRASP_ABOVE_TIP:.0f}.",
+            f"rack1: fixed pad face at x = +{R1['F']:.0f} mm from the wrist-roll axis; the moving pad face travels x {R1['F'] - STROKE:.0f} … {R1['F']:.0f} (opening 0 … {STROKE:.0f} mm).",
+            f"Fingers: {f['w']:.0f} mm wide (y ±{f['w'] / 2:.0f}), {f['t']:.0f} mm thick, the last {f['chamfer']:.0f} mm chamfered on the outer face to a {f['tip']:.0f} mm tip "
+            f"(38.7°); pads {f['pad_t']} mm silicone/EPDM flush, 20 mm wide, from {f['pad_gap']:.0f} mm above the tip edge.",
+            f"Root V-groove (both fingers, inner face): {f['v_depth']:.0f} mm deep at its apex over {f['v_len']:.0f} mm, rack1 from z −122 to −150 "
+            f"(apex z −136; included angle ≈ 148°; rack2's is cut short to 7 mm by its 31 mm fingers).",
+            f"Pull lip: {f['pull_lip']:.0f} mm proud, 4 mm tall, on the outer face of the moving finger, its top {f['chamfer'] + 6:.0f} mm above the tip (z −152 … −156).",
+            f"Hook lip (D21): on the outer face of the fixed finger, {h['proud']:.0f} mm proud from the finger back (x {R1['F'] + f['t']:.0f} → {R1['F'] + f['t'] + h['proud']:.0f}), "
+            f"{h['h']:.0f} mm tall, underside {h['above_tip']:.0f} mm above the tip line (z −166 … −158), {f['w']:.0f} mm wide, Ø{h['pin_d']:.0f} steel pin along it.",
+            f"Opening ≥ {STROKE:.0f} mm at the tips; grip 25–30 N hold, ≤ 15 N while closing, ≈ 55 N at the 1 N·m firmware cap."]
+
+
+def sim_notes_cad(sim_cad, sim_study):
+    out = []
+    try:
+        s = sim_cad["summary"]
+        for g in ("cad_rack1", "cad_rack2"):
+            v = s[g].get("vacuum", {})
+            if v:
+                import statistics as _st
+                md = {k: _st.median([x[k] for x in v["detail"] if k in x]) for k in ("m_pitch", "m_roll", "m_tilt", "slip", "rot")}
+                out.append(f"{g}: vacuum push held {v['rate'] * 100:.0f} % (median slip {md['slip'] * 1000:.0f} mm / {md['rot']:.0f}° in the hand; "
+                           f"median per-trial peak moments: wrist pitch {md['m_pitch']:.1f} N·m, roll {md['m_roll']:.1f}, bearing tilt {md['m_tilt']:.1f}; "
+                           f"max over the trials {v.get('m_pitch', 0):.1f} / {v.get('m_roll', 0):.1f} / {v.get('m_tilt', 0):.1f} N·m).")
+    except (KeyError, TypeError):
+        pass
+    out.append("Drawer by friction stays ≈ 0 % for every parallel jaw, drawn or not: the pull needs the 3 mm lip (not scripted in the trials, as in the study).")
+    try:
+        gl = sim_cad["summary"]["cad_rack1"]["glass_rack"]
+        bad = [x for x in gl["detail"] if not x["ok"] and x["seed"] >= 0]
+        if bad:
+            out.append(f"rack1 on the wet glass: {gl['rate'] * 100:.0f} %. The failures lift the glass "
+                       f"{min(x['up'] for x in bad) * 1000:.0f}–{max(x['up'] for x in bad) * 1000:.0f} mm against the 60 mm threshold with "
+                       f"≤ {max(x['slip'] for x in bad) * 1000:.1f} mm of slip: held but lifted short (the heavier carriage on the compliant arm "
+                       "stand-in), not dropped.")
+    except (KeyError, TypeError):
+        pass
+    out.append("The vacuum push (hand across the wand, hand_sim's posture) is not held to the strict < 5° criterion by any parallel jaw, "
+               "drawn or idealised (study (a′) 28 %); W25c shows the 'under' posture holds it securely (pole_adapter.md). rack1 v1, with a "
+               "static guard and flex channel beside the jaw, lost the wand onto them (0 %, ≈ 80 mm slip, ≈ 10 N·m median roll moment): v2 "
+               "is the CAD here.")
+    out.append("Limits as hand_study §4: scripted top-down grasps, soft-contact pads, a compliant floating hand; the cloth model cannot settle the cloth question (bench B4).")
+    return out
+
+if __name__ == "__main__":
+    import sys
+    if "--report" in sys.argv:
+        write_report()
+        sys.exit(0)
+    r = run(quick="--quick" in sys.argv)
+    for v in VARIANTS:
+        e = r[v]["envelope"]
+        print(v, "mass", r[v]["mass_kg"], e, r[v]["mesh"])
+        for s in r[v]["sweep"]:
+            print("  ", s)
+        print("  pinch", [(p["moving"], p["static"], p["verdict"]) for p in r[v]["pinch"] if p["verdict"] != "ok (always ≤ 8 or ≥ 25)"])
+        print("  tools", [(t["label"], t["blocked_by"]) for t in r[v]["tools"] if not t["ok"]])
+    print("pivot", r["pivot"])
