@@ -7,11 +7,11 @@
  "footprints": 369,
  "drc": [
   [
-   "262",
+   "260",
    "DRC violations"
   ],
   [
-   "47",
+   "35",
    "unconnected pads"
   ],
   [
@@ -23,14 +23,13 @@
   "silk_overlap": 52,
   "silk_over_copper": 6,
   "lib_footprint_issues": 199,
-  "hole_near_hole": 2,
   "silk_edge_clearance": 1,
   "track_dangling": 2,
-  "unconnected_items": 47
+  "unconnected_items": 35
  },
- "tracks": 3874,
- "track_m": 15.692852807329347,
- "vias": 399,
+ "tracks": 4241,
+ "track_m": 16.125111141931356,
+ "vias": 420,
  "ipc2221_width_mm_20K_one_layer": {
   "arm branch 20 A": 6.144414576058237,
   "clamp leg 9.4 A rms": 2.1687110590439205,
