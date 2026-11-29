@@ -60,6 +60,13 @@ bracket 1.06, insert 0.20.
 - Scratch steps with the path changes: scratchpad `patch_steps.py rnd/video/web_steps.json steps_w24a.json` (findings
   emptied so every contact shows).
 
+## Checker after the fixes (export of b9deb55, 311 parts; steps_w24a.json, findings list empty)
+
+5.5, 8.2, 8.3, 9.1–9.7, 10.1–10.4, 13.1, 16.1–16.3: **0 failing pairs** (no finding, nothing moved). 8.1: ferrule_m ×
+pitch_hub 3.0–3.1 mm, pre-existing since W22a merged the drawn V-band clamp into ferrule_m (after the guide's last full
+run on 83b4cf6); not from W24a (neither part changed): a guide item (bring the band on open / after the ferrules mate).
+Soft guard: ok, crushed 0, stack margin 0.007 → 0.151 mm, live 2203 → 2184. rnd.joints: report unchanged.
+
 ## Next
 
 - Export, run the checker with `--steps steps_w24a.json` on 5.5, 8, 9, 10, 13.1, 16; then pinch, joints, stiffness,
