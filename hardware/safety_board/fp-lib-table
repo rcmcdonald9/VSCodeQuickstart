@@ -1,6 +1,7 @@
 (fp_lib_table
   (lib (name "Capacitor_SMD")(type "KiCad")(uri "${KICAD7_FOOTPRINT_DIR}/Capacitor_SMD.pretty")(options "")(descr ""))
   (lib (name "Capacitor_THT")(type "KiCad")(uri "${KICAD7_FOOTPRINT_DIR}/Capacitor_THT.pretty")(options "")(descr ""))
+  (lib (name "Connector_IDC")(type "KiCad")(uri "${KICAD7_FOOTPRINT_DIR}/Connector_IDC.pretty")(options "")(descr ""))
   (lib (name "Connector_JST")(type "KiCad")(uri "${KICAD7_FOOTPRINT_DIR}/Connector_JST.pretty")(options "")(descr ""))
   (lib (name "Connector_Molex")(type "KiCad")(uri "${KICAD7_FOOTPRINT_DIR}/Connector_Molex.pretty")(options "")(descr ""))
   (lib (name "Converter_DCDC")(type "KiCad")(uri "${KICAD7_FOOTPRINT_DIR}/Converter_DCDC.pretty")(options "")(descr ""))

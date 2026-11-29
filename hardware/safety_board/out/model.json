@@ -13,6 +13,7 @@
    "origin": "added: the supply / pack cable (PSU+ to F1, PSU- to stud J3)",
    "nl": "J1",
    "loc": "chassis",
+   "pcb": "",
    "variant": "all",
    "basis": "bench SE-1000-24 or the pack via XT90",
    "group": "Supply input, F1, ideal diode U1/Q6 (blocks regen into the PSU)"
@@ -30,6 +31,7 @@
    "origin": "netlist v5",
    "nl": "F1",
    "loc": "chassis",
+   "pcb": "",
    "variant": "all",
    "basis": "electrical.py MAIN_FUSE",
    "group": "Supply input, F1, ideal diode U1/Q6 (blocks regen into the PSU)"
@@ -46,6 +48,7 @@
    "origin": "added: board terminal for an off-board part",
    "nl": "J2",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Supply input, F1, ideal diode U1/Q6 (blocks regen into the PSU)"
@@ -62,6 +65,7 @@
    "origin": "added: board terminal for an off-board part",
    "nl": "J3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Supply input, F1, ideal diode U1/Q6 (blocks regen into the PSU)"
@@ -83,6 +87,7 @@
    "origin": "netlist v5",
    "nl": "U1, Q6",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "EN tied to ANODE (always on)",
    "group": "Supply input, F1, ideal diode U1/Q6 (blocks regen into the PSU)"
@@ -100,6 +105,7 @@
    "origin": "added: LM74700 VCAP charge-pump capacitor (datasheet 0.1 µF)",
    "nl": "U1, Q6",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Supply input, F1, ideal diode U1/Q6 (blocks regen into the PSU)"
@@ -118,6 +124,7 @@
    "origin": "netlist v5",
    "nl": "U1, Q6",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "source at the supply side: body diode F1_OUT → VIN",
    "group": "Supply input, F1, ideal diode U1/Q6 (blocks regen into the PSU)"
@@ -134,6 +141,7 @@
    "origin": "added: board terminal for an off-board part",
    "nl": "J4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Supply input, F1, ideal diode U1/Q6 (blocks regen into the PSU)"
@@ -155,6 +163,7 @@
    "origin": "netlist v5",
    "nl": "K1",
    "loc": "chassis",
+   "pcb": "",
    "variant": "all",
    "basis": "electrical.py CONTACTOR",
    "group": "K1 main contactor (chassis) and coil driver Q4 (12 V gate drive from U9 channel B)"
@@ -171,6 +180,7 @@
    "origin": "added: board terminal for an off-board part",
    "nl": "J5",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "K1 main contactor (chassis) and coil driver Q4 (12 V gate drive from U9 channel B)"
@@ -188,6 +198,7 @@
    "origin": "added: Kelvin sense point for the comparator dividers (checklist: divider sense at the VBUS terminal)",
    "nl": "NT1",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "K1 main contactor (chassis) and coil driver Q4 (12 V gate drive from U9 channel B)"
@@ -205,6 +216,7 @@
    "origin": "netlist v5",
    "nl": "D1, Z1",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "K1 main contactor (chassis) and coil driver Q4 (12 V gate drive from U9 channel B)"
@@ -222,6 +234,7 @@
    "origin": "netlist v5",
    "nl": "D1, Z1",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "drain clamps at 24 V + Vz + Vf ≈ 50 V (safety_board_sim.md: 52 V)",
    "group": "K1 main contactor (chassis) and coil driver Q4 (12 V gate drive from U9 channel B)"
@@ -240,6 +253,7 @@
    "origin": "netlist v5",
    "nl": "Q4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "netlist v5 (N10): driven from U9 OUTB at 12 V",
    "group": "K1 main contactor (chassis) and coil driver Q4 (12 V gate drive from U9 channel B)"
@@ -257,6 +271,7 @@
    "origin": "netlist v5",
    "nl": "Q4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "netlist v5: Q4 gate resistor",
    "group": "K1 main contactor (chassis) and coil driver Q4 (12 V gate drive from U9 channel B)"
@@ -274,6 +289,7 @@
    "origin": "netlist v5",
    "nl": "Q4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "netlist v5: Q4 gate pull-down (dead driver = off)",
    "group": "K1 main contactor (chassis) and coil driver Q4 (12 V gate drive from U9 channel B)"
@@ -290,6 +306,7 @@
    "origin": "netlist v5",
    "nl": "TP6",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "safety_board_tests.md scope point",
    "group": "K1 main contactor (chassis) and coil driver Q4 (12 V gate drive from U9 channel B)"
@@ -306,6 +323,7 @@
    "origin": "netlist v5",
    "nl": "TP7",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "safety_board_tests.md scope point",
    "group": "K1 main contactor (chassis) and coil driver Q4 (12 V gate drive from U9 channel B)"
@@ -322,6 +340,7 @@
    "origin": "added: scope ground next to TP6/TP7",
    "nl": "TP29",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "K1 main contactor (chassis) and coil driver Q4 (12 V gate drive from U9 channel B)"
@@ -342,6 +361,7 @@
    "origin": "netlist v5",
    "nl": "K2, Q5, D9",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "coil from the coil chain node COIL+ (block diagram: '+24V_L ─ S1a/S2a (same chain) ─ K2 coil'); NO = pin 4",
    "group": "K2 pre-charge relay + R3 (RH-50, chassis); +24V_L feed"
@@ -359,6 +379,7 @@
    "origin": "netlist v5",
    "nl": "K2, Q5, D9",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "netlist v5 (N5): K2 coil flyback, cathode at COIL+",
    "group": "K2 pre-charge relay + R3 (RH-50, chassis); +24V_L feed"
@@ -377,6 +398,7 @@
    "origin": "netlist v5",
    "nl": "K2, Q5, D9",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "netlist v5 (N5): 80 V NPN; SOT-23 1 B, 2 E, 3 C",
    "group": "K2 pre-charge relay + R3 (RH-50, chassis); +24V_L feed"
@@ -394,6 +416,7 @@
    "origin": "netlist v5",
    "nl": "K2, Q5, D9",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "I_B ≈ (3.3 − 0.8) / 1.5k = 1.7 mA: forced β ≈ 10 at the ≈ 17 mA G5LE coil",
    "group": "K2 pre-charge relay + R3 (RH-50, chassis); +24V_L feed"
@@ -411,6 +434,7 @@
    "origin": "netlist v5",
    "nl": "K2, Q5, D9",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "base pull-down (dead driver = off)",
    "group": "K2 pre-charge relay + R3 (RH-50, chassis); +24V_L feed"
@@ -428,6 +452,7 @@
    "origin": "added: board terminal for the off-board RH-50",
    "nl": "J6",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "K2 pre-charge relay + R3 (RH-50, chassis); +24V_L feed"
@@ -445,6 +470,7 @@
    "origin": "netlist v5",
    "nl": "R5",
    "loc": "chassis",
+   "pcb": "",
    "variant": "all",
    "basis": "electrical.py R_PRE",
    "group": "K2 pre-charge relay + R3 (RH-50, chassis); +24V_L feed"
@@ -462,6 +488,7 @@
    "origin": "netlist v5",
    "nl": "F5",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "netlist v5 (N2): K1 coil + K2 coil + U20 + aux opto ≈ 0.4 A ESTIMATE; apart from F2",
    "group": "K2 pre-charge relay + R3 (RH-50, chassis); +24V_L feed"
@@ -479,6 +506,7 @@
    "origin": "netlist v5",
    "nl": "C1, C2, D3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "electrical.py C_BULK",
    "group": "Bulk capacitor C1 (star point PGND/GND), arm branch: U19 current sensor, F3"
@@ -496,6 +524,7 @@
    "origin": "added: the only joint between power return and logic ground (checklist: star point at C1)",
    "nl": "NT2",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Bulk capacitor C1 (star point PGND/GND), arm branch: U19 current sensor, F3"
@@ -519,6 +548,7 @@
    "origin": "netlist v5",
    "nl": "U19, U53",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "66 mV/A at 5 V (ESTIMATE until the datasheet is checked)",
    "group": "Bulk capacitor C1 (star point PGND/GND), arm branch: U19 current sensor, F3"
@@ -536,6 +566,7 @@
    "origin": "added: U19 pin 6 (FILTER per the KiCad symbol; reviewer: link to GND if the variant has BW_SEL there)",
    "nl": "U19, U53",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Bulk capacitor C1 (star point PGND/GND), arm branch: U19 current sensor, F3"
@@ -553,6 +584,7 @@
    "origin": "added: decoupling for U19",
    "nl": "U19, U53",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "Bulk capacitor C1 (star point PGND/GND), arm branch: U19 current sensor, F3"
@@ -570,6 +602,7 @@
    "origin": "netlist v5",
    "nl": "F3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "electrical.py BENCH_FUSE",
    "group": "Bulk capacitor C1 (star point PGND/GND), arm branch: U19 current sensor, F3"
@@ -586,6 +619,7 @@
    "origin": "added: board terminal for an off-board part",
    "nl": "J11",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Bulk capacitor C1 (star point PGND/GND), arm branch: U19 current sensor, F3"
@@ -602,6 +636,7 @@
    "origin": "added: board terminal for an off-board part",
    "nl": "J12",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Bulk capacitor C1 (star point PGND/GND), arm branch: U19 current sensor, F3"
@@ -618,6 +653,7 @@
    "origin": "netlist v5",
    "nl": "TP1",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "safety_board_tests.md scope point",
    "group": "Bulk capacitor C1 (star point PGND/GND), arm branch: U19 current sensor, F3"
@@ -634,6 +670,7 @@
    "origin": "netlist v5",
    "nl": "TP2",
    "loc": "chassis",
+   "pcb": "",
    "variant": "all",
    "basis": "safety_board_tests.md: at the end of the arm lead (off-board probe point)",
    "group": "Bulk capacitor C1 (star point PGND/GND), arm branch: U19 current sensor, F3"
@@ -651,6 +688,7 @@
    "origin": "netlist v5",
    "nl": "U2, U3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Logic supply: F2 → U2 24→12 V → U3 3.3 V (watchdog/logic only), U32 5 V for U19"
@@ -669,6 +707,7 @@
    "origin": "netlist v5",
    "nl": "U2, U3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "netlist '24 → 12 V 1 A buck'; R-78B: 32 V max input (R-78E is 28 V, too close to the 27.5 V drive limit)",
    "group": "Logic supply: F2 → U2 24→12 V → U3 3.3 V (watchdog/logic only), U32 5 V for U19"
@@ -686,6 +725,7 @@
    "origin": "added: U2 input capacitor",
    "nl": "U2, U3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Logic supply: F2 → U2 24→12 V → U3 3.3 V (watchdog/logic only), U32 5 V for U19"
@@ -703,6 +743,7 @@
    "origin": "added: U2 output capacitor",
    "nl": "U2, U3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Logic supply: F2 → U2 24→12 V → U3 3.3 V (watchdog/logic only), U32 5 V for U19"
@@ -721,6 +762,7 @@
    "origin": "netlist v5",
    "nl": "U2, U3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Logic supply: F2 → U2 24→12 V → U3 3.3 V (watchdog/logic only), U32 5 V for U19"
@@ -738,6 +780,7 @@
    "origin": "added: MCP1703 input 1 µF (datasheet)",
    "nl": "U2, U3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Logic supply: F2 → U2 24→12 V → U3 3.3 V (watchdog/logic only), U32 5 V for U19"
@@ -755,6 +798,7 @@
    "origin": "added: MCP1703 output 1 µF (datasheet)",
    "nl": "U2, U3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Logic supply: F2 → U2 24→12 V → U3 3.3 V (watchdog/logic only), U32 5 V for U19"
@@ -773,6 +817,7 @@
    "origin": "netlist v5",
    "nl": "U32",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "netlist v5 (N3): 5 V for the ACS724",
    "group": "Logic supply: F2 → U2 24→12 V → U3 3.3 V (watchdog/logic only), U32 5 V for U19"
@@ -790,6 +835,7 @@
    "origin": "added: MCP1703 input 1 µF (datasheet)",
    "nl": "U32",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Logic supply: F2 → U2 24→12 V → U3 3.3 V (watchdog/logic only), U32 5 V for U19"
@@ -807,6 +853,7 @@
    "origin": "added: MCP1703 output 1 µF (datasheet)",
    "nl": "U32",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Logic supply: F2 → U2 24→12 V → U3 3.3 V (watchdog/logic only), U32 5 V for U19"
@@ -823,6 +870,7 @@
    "origin": "added: test point",
    "nl": "TP14",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Logic supply: F2 → U2 24→12 V → U3 3.3 V (watchdog/logic only), U32 5 V for U19"
@@ -839,6 +887,7 @@
    "origin": "added: test point",
    "nl": "TP15",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Logic supply: F2 → U2 24→12 V → U3 3.3 V (watchdog/logic only), U32 5 V for U19"
@@ -855,6 +904,7 @@
    "origin": "added: test point",
    "nl": "TP26",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Logic supply: F2 → U2 24→12 V → U3 3.3 V (watchdog/logic only), U32 5 V for U19"
@@ -871,6 +921,7 @@
    "origin": "added: board terminal for an off-board part",
    "nl": "J10",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -887,6 +938,7 @@
    "origin": "added: board terminal for an off-board part",
    "nl": "J7",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -904,6 +956,7 @@
    "origin": "netlist v5",
    "nl": "Q1–Q3 / R1–R3",
    "loc": "chassis",
+   "pcb": "",
    "variant": "all",
    "basis": "electrical.py CLAMP r_each; Vishay NH-50 on the Al plate, 10 AWG leads",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -922,6 +975,7 @@
    "origin": "netlist v5",
    "nl": "D4–D6",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -940,6 +994,7 @@
    "origin": "netlist v5",
    "nl": "Q1–Q3 / R1–R3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -957,6 +1012,7 @@
    "origin": "netlist v5",
    "nl": "R11–R13, R14",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "≈ 10–22 ohm, set on the scope for ≈ 0.3 µs edges",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -974,6 +1030,7 @@
    "origin": "added: gate pull-down (checklist)",
    "nl": "Q1–Q3 / R1–R3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -990,6 +1047,7 @@
    "origin": "added: board terminal for an off-board part",
    "nl": "J8",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1007,6 +1065,7 @@
    "origin": "netlist v5",
    "nl": "Q1–Q3 / R1–R3",
    "loc": "chassis",
+   "pcb": "",
    "variant": "all",
    "basis": "electrical.py CLAMP r_each; Vishay NH-50 on the Al plate, 10 AWG leads",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1025,6 +1084,7 @@
    "origin": "netlist v5",
    "nl": "D4–D6",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1043,6 +1103,7 @@
    "origin": "netlist v5",
    "nl": "Q1–Q3 / R1–R3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1060,6 +1121,7 @@
    "origin": "netlist v5",
    "nl": "R11–R13, R14",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "≈ 10–22 ohm, set on the scope for ≈ 0.3 µs edges",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1077,6 +1139,7 @@
    "origin": "added: gate pull-down (checklist)",
    "nl": "Q1–Q3 / R1–R3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1093,6 +1156,7 @@
    "origin": "added: board terminal for an off-board part",
    "nl": "J9",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1110,6 +1174,7 @@
    "origin": "netlist v5",
    "nl": "Q1–Q3 / R1–R3",
    "loc": "chassis",
+   "pcb": "",
    "variant": "all",
    "basis": "electrical.py CLAMP r_each; Vishay NH-50 on the Al plate, 10 AWG leads",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1128,6 +1193,7 @@
    "origin": "netlist v5",
    "nl": "D4–D6",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1146,6 +1212,7 @@
    "origin": "netlist v5",
    "nl": "Q1–Q3 / R1–R3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1163,6 +1230,7 @@
    "origin": "netlist v5",
    "nl": "R11–R13, R14",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "≈ 10–22 ohm, set on the scope for ≈ 0.3 µs edges",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1180,6 +1248,7 @@
    "origin": "added: gate pull-down (checklist)",
    "nl": "Q1–Q3 / R1–R3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1197,6 +1266,7 @@
    "origin": "netlist v5",
    "nl": "C1, C2, D3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "at Q1-Q3: closes the 30 nH MOSFET-diode loop",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1214,6 +1284,7 @@
    "origin": "netlist v5",
    "nl": "C1, C2, D3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "edge snubber only (unidirectional, cathode at VBUS)",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1231,6 +1302,7 @@
    "origin": "netlist v5",
    "nl": "R6",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "electrical.py R_BLEED",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1247,6 +1319,7 @@
    "origin": "netlist v5",
    "nl": "TP3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "safety_board_tests.md scope point",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1263,6 +1336,7 @@
    "origin": "netlist v5",
    "nl": "TP4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "safety_board_tests.md scope point",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1279,6 +1353,7 @@
    "origin": "added: scope ground spring for TP3/TP4",
    "nl": "TP27",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Clamp legs: R1-R3 NH-50 0.56 ohm (chassis plate) ∥ D4-D6, Q1-Q3 IRFB7530"
@@ -1300,6 +1375,7 @@
    "origin": "netlist v5",
    "nl": "U7, U9",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "netlist v5 (N4): OV ∨ U16 ∨ FORCE",
    "group": "Gate drive: U7 OR3 (OV | U16 | FORCE) → U9 UCC27524 (A: clamp, B: K1 coil Q4)"
@@ -1317,6 +1393,7 @@
    "origin": "added: decoupling for U7",
    "nl": "C101",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "Gate drive: U7 OR3 (OV | U16 | FORCE) → U9 UCC27524 (A: clamp, B: K1 coil Q4)"
@@ -1340,6 +1417,7 @@
    "origin": "netlist v5",
    "nl": "U7, U9",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "ENA/ENB tied to VDD; channel B drives Q4 (netlist v5, N10)",
    "group": "Gate drive: U7 OR3 (OV | U16 | FORCE) → U9 UCC27524 (A: clamp, B: K1 coil Q4)"
@@ -1357,6 +1435,7 @@
    "origin": "added: UCC27524 VDD bulk",
    "nl": "U7, U9",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Gate drive: U7 OR3 (OV | U16 | FORCE) → U9 UCC27524 (A: clamp, B: K1 coil Q4)"
@@ -1374,6 +1453,7 @@
    "origin": "added: decoupling for U9",
    "nl": "C102",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "Gate drive: U7 OR3 (OV | U16 | FORCE) → U9 UCC27524 (A: clamp, B: K1 coil Q4)"
@@ -1397,6 +1477,7 @@
    "origin": "netlist v5",
    "nl": "U16",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "t = R·C = 50.3 µs (electrical.py T_ON_MIN 50 µs)",
    "group": "Gate drive: U7 OR3 (OV | U16 | FORCE) → U9 UCC27524 (A: clamp, B: K1 coil Q4)"
@@ -1414,6 +1495,7 @@
    "origin": "netlist v5",
    "nl": "U16",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "t = R·C = 50.3 µs (electrical.py T_ON_MIN 50 µs)",
    "group": "Gate drive: U7 OR3 (OV | U16 | FORCE) → U9 UCC27524 (A: clamp, B: K1 coil Q4)"
@@ -1431,6 +1513,7 @@
    "origin": "netlist v5",
    "nl": "U16",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "t = R·C = 50.3 µs (electrical.py T_ON_MIN 50 µs) (C0G / film)",
    "group": "Gate drive: U7 OR3 (OV | U16 | FORCE) → U9 UCC27524 (A: clamp, B: K1 coil Q4)"
@@ -1448,6 +1531,7 @@
    "origin": "added: decoupling for U16",
    "nl": "C103",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "Gate drive: U7 OR3 (OV | U16 | FORCE) → U9 UCC27524 (A: clamp, B: K1 coil Q4)"
@@ -1471,6 +1555,7 @@
    "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
@@ -1488,6 +1573,7 @@
    "origin": "added: decoupling for U4",
    "nl": "C104",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
@@ -1506,6 +1592,7 @@
    "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "TL431B as a 2.495 V shunt (K = REF); also the reference of U23",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
@@ -1523,6 +1610,7 @@
    "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "TL431 bias: (3.2 − 2.507) / 560 = 1.24 mA ≥ 1 mA at the rail's − 3 %",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
@@ -1540,6 +1628,7 @@
    "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "TL431 decoupling < 1 nF: the unconditionally stable region (electrical.py TL431_DEC)",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
@@ -1557,6 +1646,7 @@
    "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "OV divider: on 25.98 V / off 25.68 V (electrical.py CLAMP v_on ± hyst = 26.00 / 25.70 V)",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
@@ -1574,6 +1664,7 @@
    "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "OV divider bottom",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
@@ -1591,6 +1682,7 @@
    "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "positive feedback: 0.30 V hysteresis",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
@@ -1608,6 +1700,7 @@
    "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "2 µs filter (design change 0): Rth 11.91k × 180p = 2.14 µs",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
@@ -1625,6 +1718,7 @@
    "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "PRE_OK + node: 0.0991·VBUS + offset",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
@@ -1642,6 +1736,7 @@
    "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "offset from VREF: PRE_OK at VBUS ≥ VIN − 3.03 V",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
@@ -1659,6 +1754,7 @@
    "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "PRE_OK + node to GND",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
@@ -1676,6 +1772,7 @@
    "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "PRE_OK − node: 0.0991·VIN",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
@@ -1693,6 +1790,7 @@
    "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "PRE_OK − node to GND",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
@@ -1709,6 +1807,7 @@
    "origin": "added: test point",
    "nl": "TP22",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
@@ -1725,6 +1824,7 @@
    "origin": "added: test point",
    "nl": "TP23",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
@@ -1742,6 +1842,7 @@
    "origin": "added: series resistor on the Pi line",
    "nl": "U5, U30",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "Arm watchdog: GPIO17 → U5a (U30) Schmitt → U5 '123, 25 ms → WD_OK"
@@ -1759,6 +1860,7 @@
    "origin": "added: pull-down (Pi unplugged = no edges)",
    "nl": "U5, U30",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "Arm watchdog: GPIO17 → U5a (U30) Schmitt → U5 '123, 25 ms → WD_OK"
@@ -1779,6 +1881,7 @@
    "origin": "netlist v5",
    "nl": "U5, U30",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "Arm watchdog: GPIO17 → U5a (U30) Schmitt → U5 '123, 25 ms → WD_OK"
@@ -1796,6 +1899,7 @@
    "origin": "added: decoupling for U30",
    "nl": "C105",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "Arm watchdog: GPIO17 → U5a (U30) Schmitt → U5 '123, 25 ms → WD_OK"
@@ -1819,6 +1923,7 @@
    "origin": "netlist v5",
    "nl": "U5, U30",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "t = R4·C3 = 25 ms (bringup.yaml watchdog_s)",
    "group": "Arm watchdog: GPIO17 → U5a (U30) Schmitt → U5 '123, 25 ms → WD_OK"
@@ -1836,6 +1941,7 @@
    "origin": "netlist v5",
    "nl": "U5, U30",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "t = R4·C3 = 25 ms (bringup.yaml watchdog_s)",
    "group": "Arm watchdog: GPIO17 → U5a (U30) Schmitt → U5 '123, 25 ms → WD_OK"
@@ -1853,6 +1959,7 @@
    "origin": "netlist v5",
    "nl": "U5, U30",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "t = R4·C3 = 25 ms (bringup.yaml watchdog_s) (C0G / film)",
    "group": "Arm watchdog: GPIO17 → U5a (U30) Schmitt → U5 '123, 25 ms → WD_OK"
@@ -1870,6 +1977,7 @@
    "origin": "added: decoupling for U5",
    "nl": "C106",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "Arm watchdog: GPIO17 → U5a (U30) Schmitt → U5 '123, 25 ms → WD_OK"
@@ -1886,6 +1994,7 @@
    "origin": "netlist v5",
    "nl": "TP5",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "safety_board_tests.md scope point",
    "group": "Arm watchdog: GPIO17 → U5a (U30) Schmitt → U5 '123, 25 ms → WD_OK"
@@ -1903,6 +2012,7 @@
    "origin": "added: pull-down (open loop = stop)",
    "nl": "S1, S2",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "E-stop channel b (S1b-S2b in series = S1b ∧ S2b) and U13 → GPIO22 ESTOP_SENSE"
@@ -1920,6 +2030,7 @@
    "origin": "added: cable noise filter",
    "nl": "S1, S2",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "E-stop channel b (S1b-S2b in series = S1b ∧ S2b) and U13 → GPIO22 ESTOP_SENSE"
@@ -1937,6 +2048,7 @@
    "origin": "added: U13 LED resistor (≈ 4 mA)",
    "nl": "U12, U13, U58",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "E-stop channel b (S1b-S2b in series = S1b ∧ S2b) and U13 → GPIO22 ESTOP_SENSE"
@@ -1956,6 +2068,7 @@
    "origin": "netlist v5",
    "nl": "U12, U13, U58",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "open collector to GPIO22 (Pi pull-up)",
    "group": "E-stop channel b (S1b-S2b in series = S1b ∧ S2b) and U13 → GPIO22 ESTOP_SENSE"
@@ -1973,6 +2086,7 @@
    "origin": "netlist v5",
    "nl": "U12, U13, U58",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "netlist v5 (N12): U12 collector pull-up",
    "group": "E-stop channel b (S1b-S2b in series = S1b ∧ S2b) and U13 → GPIO22 ESTOP_SENSE"
@@ -1990,6 +2104,7 @@
    "origin": "netlist v5",
    "nl": "U12, U13, U58",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "netlist v5: aux loop current ≈ 5 mA (+24V_L → aux → U12 LED)",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
@@ -2009,6 +2124,7 @@
    "origin": "netlist v5",
    "nl": "U12, U13, U58",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
@@ -2029,6 +2145,7 @@
    "origin": "netlist v5",
    "nl": "U12, U13, U58",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "netlist v5 (N12): push-pull AUX_RAW; inverts the PC817 collector back",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
@@ -2046,6 +2163,7 @@
    "origin": "added: decoupling for U58",
    "nl": "C107",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
@@ -2063,6 +2181,7 @@
    "origin": "added: series resistor to the Pi (AUX_OK)",
    "nl": "U12, U13, U58",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
@@ -2079,6 +2198,7 @@
    "origin": "netlist v5",
    "nl": "TP8",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "safety_board_tests.md scope point",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
@@ -2096,6 +2216,7 @@
    "origin": "netlist v5",
    "nl": "U29, R20, R21, D20, C20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "electrical.py AUX_DEBOUNCE r_c (R_c)",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
@@ -2114,6 +2235,7 @@
    "origin": "netlist v5",
    "nl": "U29, R20, R21, D20, C20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "anode at C_db: discharges it when AUX_RAW falls (D_db)",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
@@ -2131,6 +2253,7 @@
    "origin": "netlist v5",
    "nl": "U29, R20, R21, D20, C20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "electrical.py AUX_DEBOUNCE r_d (R_d)",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
@@ -2148,6 +2271,7 @@
    "origin": "netlist v5",
    "nl": "U29, R20, R21, D20, C20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "electrical.py AUX_DEBOUNCE c (C_db)",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
@@ -2168,6 +2292,7 @@
    "origin": "netlist v5",
    "nl": "U29, R20, R21, D20, C20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
@@ -2185,6 +2310,7 @@
    "origin": "added: decoupling for U29",
    "nl": "C108",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
@@ -2201,6 +2327,7 @@
    "origin": "netlist v5",
    "nl": "TP12",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "safety_board_tests.md scope point",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
@@ -2220,6 +2347,7 @@
    "origin": "netlist v5 (glue gate, N11)",
    "nl": "U40, U41, U60, U61",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
@@ -2237,6 +2365,7 @@
    "origin": "added: decoupling for U60",
    "nl": "C109",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
@@ -2258,6 +2387,7 @@
    "origin": "netlist v5 (glue gate, N11)",
    "nl": "U40, U41, U60, U61",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "STOP / ARM terms: RUN_OK = ¬STOP = S1b∧S2b∧WD_OK∧TH1∧WD_B; ARM_OK (U10 D) = RUN_OK ∧ ¬AUX_DB"
@@ -2275,6 +2405,7 @@
    "origin": "added: decoupling for U40",
    "nl": "C110",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "STOP / ARM terms: RUN_OK = ¬STOP = S1b∧S2b∧WD_OK∧TH1∧WD_B; ARM_OK (U10 D) = RUN_OK ∧ ¬AUX_DB"
@@ -2295,6 +2426,7 @@
    "origin": "netlist v5 (glue gate, N11)",
    "nl": "U40, U41, U60, U61",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "STOP / ARM terms: RUN_OK = ¬STOP = S1b∧S2b∧WD_OK∧TH1∧WD_B; ARM_OK (U10 D) = RUN_OK ∧ ¬AUX_DB"
@@ -2312,6 +2444,7 @@
    "origin": "added: decoupling for U41",
    "nl": "C111",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "STOP / ARM terms: RUN_OK = ¬STOP = S1b∧S2b∧WD_OK∧TH1∧WD_B; ARM_OK (U10 D) = RUN_OK ∧ ¬AUX_DB"
@@ -2332,6 +2465,7 @@
    "origin": "netlist v5 (glue gate, N11)",
    "nl": "U40, U41, U60, U61",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "STOP / ARM terms: RUN_OK = ¬STOP = S1b∧S2b∧WD_OK∧TH1∧WD_B; ARM_OK (U10 D) = RUN_OK ∧ ¬AUX_DB"
@@ -2349,6 +2483,7 @@
    "origin": "added: decoupling for U61",
    "nl": "C112",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "STOP / ARM terms: RUN_OK = ¬STOP = S1b∧S2b∧WD_OK∧TH1∧WD_B; ARM_OK (U10 D) = RUN_OK ∧ ¬AUX_DB"
@@ -2366,6 +2501,7 @@
    "origin": "added: on the M1 bench (no base channel, U22 not fitted) WD_B is tied high; open on the robot",
    "nl": "U22",
    "loc": "board",
+   "pcb": "logic",
    "variant": "M1",
    "basis": "",
    "group": "STOP / ARM terms: RUN_OK = ¬STOP = S1b∧S2b∧WD_OK∧TH1∧WD_B; ARM_OK (U10 D) = RUN_OK ∧ ¬AUX_DB"
@@ -2387,6 +2523,7 @@
    "origin": "netlist v5 (glue gate, N11)",
    "nl": "U43, U44, U62, U63, D21",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)"
@@ -2404,6 +2541,7 @@
    "origin": "added: decoupling for U43",
    "nl": "C113",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)"
@@ -2425,6 +2563,7 @@
    "origin": "netlist v5 (glue gate, N11)",
    "nl": "U43, U44, U62, U63, D21",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)"
@@ -2442,6 +2581,7 @@
    "origin": "added: decoupling for U44",
    "nl": "C114",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)"
@@ -2461,6 +2601,7 @@
    "origin": "netlist v5 (glue gate, N11)",
    "nl": "U43, U44, U62, U63, D21",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)"
@@ -2478,6 +2619,7 @@
    "origin": "added: decoupling for U62",
    "nl": "C115",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)"
@@ -2498,6 +2640,7 @@
    "origin": "netlist v5 (glue gate, N11)",
    "nl": "U43, U44, U62, U63, D21",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)"
@@ -2515,6 +2658,7 @@
    "origin": "added: decoupling for U63",
    "nl": "C116",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)"
@@ -2533,6 +2677,7 @@
    "origin": "netlist v5 (glue gate, N11)",
    "nl": "U43, U44, U62, U63, D21",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "wired-AND of the clear command with the R9·C9 POR node",
    "group": "LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)"
@@ -2550,6 +2695,7 @@
    "origin": "netlist v5",
    "nl": "R9, C9",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "POR τ = 0.1 s (electrical.md)",
    "group": "LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)"
@@ -2567,6 +2713,7 @@
    "origin": "netlist v5",
    "nl": "R9, C9",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "POR τ = 0.1 s",
    "group": "LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)"
@@ -2585,6 +2732,7 @@
    "origin": "netlist v5",
    "nl": "U34",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "brown-out: open-drain RESET̄ below ≈ 3.0 V (Microchip MCP120 family (thresholds by suffix; datasheet not reachable here: ESTIMATE, reviewer confirms))",
    "group": "LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)"
@@ -2602,6 +2750,7 @@
    "origin": "added: decoupling for U34",
    "nl": "C117",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)"
@@ -2619,6 +2768,7 @@
    "origin": "netlist v5",
    "nl": "R62, R63, C49, U59",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "SB1 pull-down",
    "group": "ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)"
@@ -2636,6 +2786,7 @@
    "origin": "netlist v5",
    "nl": "R62, R63, C49, U59",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "netlist v5 (N9): SB1 debounce, τ = R62·C49 = 1 ms",
    "group": "ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)"
@@ -2653,6 +2804,7 @@
    "origin": "netlist v5",
    "nl": "R62, R63, C49, U59",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "SB1 debounce τ 1 ms",
    "group": "ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)"
@@ -2673,6 +2825,7 @@
    "origin": "netlist v5",
    "nl": "R62, R63, C49, U59",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "SB1 debounce Schmitt",
    "group": "ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)"
@@ -2690,6 +2843,7 @@
    "origin": "added: decoupling for U59",
    "nl": "C118",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)"
@@ -2713,6 +2867,7 @@
    "origin": "netlist v5",
    "nl": "U10",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)"
@@ -2730,6 +2885,7 @@
    "origin": "added: decoupling for U10",
    "nl": "C119",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)"
@@ -2746,6 +2902,7 @@
    "origin": "netlist v5",
    "nl": "TP10",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "safety_board_tests.md scope point",
    "group": "ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)"
@@ -2769,6 +2926,7 @@
    "origin": "netlist v5",
    "nl": "U28",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)"
@@ -2786,6 +2944,7 @@
    "origin": "added: decoupling for U28",
    "nl": "C120",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)"
@@ -2802,6 +2961,7 @@
    "origin": "netlist v5",
    "nl": "TP13",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "safety_board_tests.md scope point",
    "group": "ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)"
@@ -2822,6 +2982,7 @@
    "origin": "netlist v5 (glue gate, N11)",
    "nl": "U46, U47",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "LATCH ∧ ¬RUN (also starts U11)",
    "group": "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)"
@@ -2839,6 +3000,7 @@
    "origin": "added: decoupling for U47",
    "nl": "C121",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)"
@@ -2859,6 +3021,7 @@
    "origin": "netlist v5 (glue gate, N11)",
    "nl": "U46, U47",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)"
@@ -2876,6 +3039,7 @@
    "origin": "added: decoupling for U46",
    "nl": "C122",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)"
@@ -2892,6 +3056,7 @@
    "origin": "netlist v5",
    "nl": "TP11",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "safety_board_tests.md scope point",
    "group": "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)"
@@ -2909,6 +3074,7 @@
    "origin": "netlist v5",
    "nl": "U11",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "τ = 1.00 s to 0.635·3.3 V (electrical.py T_PRE_TIMEOUT 1.0 s)",
    "group": "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)"
@@ -2927,6 +3093,7 @@
    "origin": "netlist v5",
    "nl": "U11",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "fast reset of the timer RC",
    "group": "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)"
@@ -2944,6 +3111,7 @@
    "origin": "netlist v5",
    "nl": "U11",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)"
@@ -2961,6 +3129,7 @@
    "origin": "netlist v5",
    "nl": "U11",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)"
@@ -2978,6 +3147,7 @@
    "origin": "netlist v5",
    "nl": "U11",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)"
@@ -3001,6 +3171,7 @@
    "origin": "netlist v5",
    "nl": "U11",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "RC + comparator; B is the complement (K2_DRIVE term)",
    "group": "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)"
@@ -3018,6 +3189,7 @@
    "origin": "added: decoupling for U11",
    "nl": "C123",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)"
@@ -3034,6 +3206,7 @@
    "origin": "added: test point",
    "nl": "TP24",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)"
@@ -3053,6 +3226,7 @@
    "origin": "netlist v5",
    "nl": "U15",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "FORCE one-shot U6: Ā = AUX_DB ∧ ¬DISC (falling = K1 opened or DISC), B = 3V3, CLR̄ = ¬K2_DRIVE (U15) (TP9)"
@@ -3070,6 +3244,7 @@
    "origin": "added: decoupling for U15",
    "nl": "C124",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "FORCE one-shot U6: Ā = AUX_DB ∧ ¬DISC (falling = K1 opened or DISC), B = 3V3, CLR̄ = ¬K2_DRIVE (U15) (TP9)"
@@ -3090,6 +3265,7 @@
    "origin": "netlist v5 (glue gate, N11)",
    "nl": "U52",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "DISC → U6 trigger",
    "group": "FORCE one-shot U6: Ā = AUX_DB ∧ ¬DISC (falling = K1 opened or DISC), B = 3V3, CLR̄ = ¬K2_DRIVE (U15) (TP9)"
@@ -3107,6 +3283,7 @@
    "origin": "added: decoupling for U52",
    "nl": "C125",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "FORCE one-shot U6: Ā = AUX_DB ∧ ¬DISC (falling = K1 opened or DISC), B = 3V3, CLR̄ = ¬K2_DRIVE (U15) (TP9)"
@@ -3130,6 +3307,7 @@
    "origin": "netlist v5",
    "nl": "U6",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "t = R·C = 100 ms (electrical.py T_FORCE)",
    "group": "FORCE one-shot U6: Ā = AUX_DB ∧ ¬DISC (falling = K1 opened or DISC), B = 3V3, CLR̄ = ¬K2_DRIVE (U15) (TP9)"
@@ -3147,6 +3325,7 @@
    "origin": "netlist v5",
    "nl": "U6",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "t = R·C = 100 ms (electrical.py T_FORCE)",
    "group": "FORCE one-shot U6: Ā = AUX_DB ∧ ¬DISC (falling = K1 opened or DISC), B = 3V3, CLR̄ = ¬K2_DRIVE (U15) (TP9)"
@@ -3164,6 +3343,7 @@
    "origin": "netlist v5",
    "nl": "U6",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "t = R·C = 100 ms (electrical.py T_FORCE) (C0G / film)",
    "group": "FORCE one-shot U6: Ā = AUX_DB ∧ ¬DISC (falling = K1 opened or DISC), B = 3V3, CLR̄ = ¬K2_DRIVE (U15) (TP9)"
@@ -3181,6 +3361,7 @@
    "origin": "added: decoupling for U6",
    "nl": "C126",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "FORCE one-shot U6: Ā = AUX_DB ∧ ¬DISC (falling = K1 opened or DISC), B = 3V3, CLR̄ = ¬K2_DRIVE (U15) (TP9)"
@@ -3197,6 +3378,7 @@
    "origin": "netlist v5",
    "nl": "TP9",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "safety_board_tests.md scope point",
    "group": "FORCE one-shot U6: Ā = AUX_DB ∧ ¬DISC (falling = K1 opened or DISC), B = 3V3, CLR̄ = ¬K2_DRIVE (U15) (TP9)"
@@ -3217,6 +3399,7 @@
    "origin": "netlist v5",
    "nl": "U8, U57",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
@@ -3234,6 +3417,7 @@
    "origin": "added: decoupling for U57",
    "nl": "C127",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
@@ -3255,6 +3439,7 @@
    "origin": "netlist v5",
    "nl": "U8, U57",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
@@ -3272,6 +3457,7 @@
    "origin": "added: decoupling for U8",
    "nl": "C128",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
@@ -3292,6 +3478,7 @@
    "origin": "netlist v5",
    "nl": "U17, U51, D23",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "netlist v5 (N10): XOR(U8_OUT = the logic-level Q4 gate command, AUX_DB)",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
@@ -3309,6 +3496,7 @@
    "origin": "added: decoupling for U17",
    "nl": "C129",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
@@ -3326,6 +3514,7 @@
    "origin": "netlist v5",
    "nl": "U17, U51, D23",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "window 39.5 ms (electrical.py DISC_WINDOW 40 ms)",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
@@ -3344,6 +3533,7 @@
    "origin": "netlist v5",
    "nl": "U17, U51, D23",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "reset diode, so the window measures one continuous mismatch",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
@@ -3361,6 +3551,7 @@
    "origin": "netlist v5",
    "nl": "U17, U51, D23",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
@@ -3378,6 +3569,7 @@
    "origin": "netlist v5",
    "nl": "U17, U51, D23",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
@@ -3395,6 +3587,7 @@
    "origin": "netlist v5",
    "nl": "U17, U51, D23",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
@@ -3418,6 +3611,7 @@
    "origin": "netlist v5",
    "nl": "U17, U51, D23",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
@@ -3435,6 +3629,7 @@
    "origin": "added: decoupling for U51",
    "nl": "C130",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
@@ -3451,6 +3646,7 @@
    "origin": "added: test point",
    "nl": "TP25",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
@@ -3468,6 +3664,7 @@
    "origin": "netlist v5",
    "nl": "U18",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "trip 10.56 V (TLV3012 REF 1.242 V)",
    "group": "Supervision: U18 12 V UVLO (10.5 V) → UV12; U19 branch overload (16 A, 5 s) → OC"
@@ -3485,6 +3682,7 @@
    "origin": "netlist v5",
    "nl": "U18",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "Supervision: U18 12 V UVLO (10.5 V) → UV12; U19 branch overload (16 A, 5 s) → OC"
@@ -3506,6 +3704,7 @@
    "origin": "netlist v5",
    "nl": "U18",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "IN+ = REF, IN− = 12 V divider: UV12 high below 10.5 V",
    "group": "Supervision: U18 12 V UVLO (10.5 V) → UV12; U19 branch overload (16 A, 5 s) → OC"
@@ -3523,6 +3722,7 @@
    "origin": "added: open-drain pull-up",
    "nl": "U18",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "Supervision: U18 12 V UVLO (10.5 V) → UV12; U19 branch overload (16 A, 5 s) → OC"
@@ -3540,6 +3740,7 @@
    "origin": "added: decoupling for U18",
    "nl": "C131",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "Supervision: U18 12 V UVLO (10.5 V) → UV12; U19 branch overload (16 A, 5 s) → OC"
@@ -3557,6 +3758,7 @@
    "origin": "netlist v5",
    "nl": "U19, U53",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "÷2 + 5 s RC: (1M ∥ 1M) × 10 µF",
    "group": "Supervision: U18 12 V UVLO (10.5 V) → UV12; U19 branch overload (16 A, 5 s) → OC"
@@ -3574,6 +3776,7 @@
    "origin": "netlist v5",
    "nl": "U19, U53",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "Supervision: U18 12 V UVLO (10.5 V) → UV12; U19 branch overload (16 A, 5 s) → OC"
@@ -3591,6 +3794,7 @@
    "origin": "netlist v5",
    "nl": "U19, U53",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "Supervision: U18 12 V UVLO (10.5 V) → UV12; U19 branch overload (16 A, 5 s) → OC"
@@ -3608,6 +3812,7 @@
    "origin": "netlist v5",
    "nl": "U19, U53",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "Supervision: U18 12 V UVLO (10.5 V) → UV12; U19 branch overload (16 A, 5 s) → OC"
@@ -3625,6 +3830,7 @@
    "origin": "netlist v5",
    "nl": "U19, U53",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "16 A threshold: 16.2 A (66 mV/A ESTIMATE)",
    "group": "Supervision: U18 12 V UVLO (10.5 V) → UV12; U19 branch overload (16 A, 5 s) → OC"
@@ -3648,6 +3854,7 @@
    "origin": "netlist v5",
    "nl": "U19, U53",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "Supervision: U18 12 V UVLO (10.5 V) → UV12; U19 branch overload (16 A, 5 s) → OC"
@@ -3665,6 +3872,7 @@
    "origin": "added: decoupling for U53",
    "nl": "C132",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
    "group": "Supervision: U18 12 V UVLO (10.5 V) → UV12; U19 branch overload (16 A, 5 s) → OC"
@@ -3690,6 +3898,7 @@
    "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3707,6 +3916,7 @@
    "origin": "added: Kelvin tap of U21's VIN (current-limit sense) on R79's own pad, so no supply current shares the sense trace (W27a)",
    "nl": "NT3",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3724,6 +3934,7 @@
    "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "electrical.py BASE_SW r_s: limit 36.7 A (32.3-41.0), breaker 70 A",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3742,6 +3953,7 @@
    "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3759,6 +3971,7 @@
    "origin": "added: gate resistor",
    "nl": "Q9, U21",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3776,6 +3989,7 @@
    "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "dv/dt leg series resistor",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3793,6 +4007,7 @@
    "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "dv/dt: 16 µA / 33n = 485 V/s, 25.2 V in 52 ms, inrush 0.92 A",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3810,6 +4025,7 @@
    "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "fault timer 4.7 ms (3.3-7.8); insertion 73 ms",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3827,6 +4043,7 @@
    "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "power limit 100 W (76-124)",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3844,6 +4061,7 @@
    "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "UVLO: on above 12.1 V of U21_EN, 0.80 V hysteresis",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3861,6 +4079,7 @@
    "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "UVLO divider",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3878,6 +4097,7 @@
    "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "OVLO: off above 28.0 V (26.9-29.1)",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3895,6 +4115,7 @@
    "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "OVLO divider",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3912,6 +4133,7 @@
    "origin": "added: decoupling for U21",
    "nl": "C133",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3929,6 +4151,7 @@
    "origin": "added: 24 V enable → 3.3 V logic (U25, U26)",
    "nl": "U25",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3946,6 +4169,7 @@
    "origin": "added: enable divider",
    "nl": "U25",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3963,6 +4187,7 @@
    "origin": "netlist v5",
    "nl": "F4",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3979,6 +4204,7 @@
    "origin": "added: board terminal for an off-board part",
    "nl": "J20",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -3995,6 +4221,7 @@
    "origin": "added: board terminal for an off-board part",
    "nl": "J21",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -4012,6 +4239,7 @@
    "origin": "netlist v5",
    "nl": "R8",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -4028,6 +4256,7 @@
    "origin": "added: test point",
    "nl": "TP16",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -4044,6 +4273,7 @@
    "origin": "added: test point",
    "nl": "TP17",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
@@ -4060,6 +4290,7 @@
    "origin": "added: board terminal for an off-board part",
    "nl": "J23",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4076,6 +4307,7 @@
    "origin": "added: board terminal for an off-board part",
    "nl": "J22",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4093,6 +4325,7 @@
    "origin": "netlist v5",
    "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "chassis",
+   "pcb": "",
    "variant": "robot",
    "basis": "",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4111,6 +4344,7 @@
    "origin": "netlist v5",
    "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4129,6 +4363,7 @@
    "origin": "netlist v5",
    "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4146,6 +4381,7 @@
    "origin": "netlist v5",
    "nl": "R11–R13, R14",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4163,6 +4399,7 @@
    "origin": "added: gate pull-down",
    "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4180,6 +4417,7 @@
    "origin": "netlist v5",
    "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "netlist v5 (N7): the base leg's MOSFET-diode loop (as C2)",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4203,6 +4441,7 @@
    "origin": "netlist v5",
    "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4220,6 +4459,7 @@
    "origin": "added: decoupling for U23",
    "nl": "C134",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4237,6 +4477,7 @@
    "origin": "netlist v5",
    "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "as R44-R46",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4254,6 +4495,7 @@
    "origin": "netlist v5",
    "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4271,6 +4513,7 @@
    "origin": "netlist v5",
    "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4288,6 +4531,7 @@
    "origin": "netlist v5",
    "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "2 µs filter",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4311,6 +4555,7 @@
    "origin": "netlist v5",
    "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "50 µs",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4328,6 +4573,7 @@
    "origin": "netlist v5",
    "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "50 µs",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4345,6 +4591,7 @@
    "origin": "netlist v5",
    "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "50 µs (C0G / film)",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4362,6 +4609,7 @@
    "origin": "added: decoupling for U24",
    "nl": "C135",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4385,6 +4633,7 @@
    "origin": "netlist v5",
    "nl": "U25",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "100 ms",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4402,6 +4651,7 @@
    "origin": "netlist v5",
    "nl": "U25",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "100 ms",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4419,6 +4669,7 @@
    "origin": "netlist v5",
    "nl": "U25",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "100 ms (C0G / film)",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4436,6 +4687,7 @@
    "origin": "added: decoupling for U25",
    "nl": "C136",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4457,6 +4709,7 @@
    "origin": "netlist v5 (glue gate, N11)",
    "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "OV_B ∨ U24 ∨ FORCE_B",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4474,6 +4727,7 @@
    "origin": "added: decoupling for U56",
    "nl": "C137",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4494,6 +4748,7 @@
    "origin": "netlist v5",
    "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4511,6 +4766,7 @@
    "origin": "added: decoupling for U31",
    "nl": "C138",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4527,6 +4783,7 @@
    "origin": "added: test point",
    "nl": "TP18",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4543,6 +4800,7 @@
    "origin": "added: test point",
    "nl": "TP19",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
@@ -4560,6 +4818,7 @@
    "origin": "added: series resistor on the Pi line",
    "nl": "U22",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4577,6 +4836,7 @@
    "origin": "added: pull-down",
    "nl": "U22",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4600,6 +4860,7 @@
    "origin": "netlist v5",
    "nl": "U22",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "25 ms as U5",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4617,6 +4878,7 @@
    "origin": "netlist v5",
    "nl": "U22",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "25 ms as U5",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4634,6 +4896,7 @@
    "origin": "netlist v5",
    "nl": "U22",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "25 ms as U5 (C0G / film)",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4651,6 +4914,7 @@
    "origin": "added: decoupling for U22",
    "nl": "C139",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4667,6 +4931,7 @@
    "origin": "added: test point",
    "nl": "TP21",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4690,6 +4955,7 @@
    "origin": "netlist v5",
    "nl": "U26, U54, U55",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4707,6 +4973,7 @@
    "origin": "added: decoupling for U26",
    "nl": "C140",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4724,6 +4991,7 @@
    "origin": "netlist v5",
    "nl": "U26, U54, U55",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "'VBUS_B up' above 12.1 V (ESTIMATE threshold)",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4741,6 +5009,7 @@
    "origin": "netlist v5",
    "nl": "U26, U54, U55",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4760,6 +5029,7 @@
    "origin": "netlist v5 (glue gate, N11)",
    "nl": "U26, U54, U55",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4777,6 +5047,7 @@
    "origin": "added: decoupling for U54",
    "nl": "C141",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4797,6 +5068,7 @@
    "origin": "netlist v5 (glue gate, N11)",
    "nl": "U26, U54, U55",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4814,6 +5086,7 @@
    "origin": "added: decoupling for U55",
    "nl": "C142",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4831,6 +5104,7 @@
    "origin": "netlist v5",
    "nl": "U26, U54, U55",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "50 ms RC",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4849,6 +5123,7 @@
    "origin": "netlist v5",
    "nl": "U26, U54, U55",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "reset diode",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4866,6 +5141,7 @@
    "origin": "netlist v5",
    "nl": "U26, U54, U55",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4883,6 +5159,7 @@
    "origin": "netlist v5",
    "nl": "U26, U54, U55",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4900,6 +5177,7 @@
    "origin": "netlist v5",
    "nl": "U26, U54, U55",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4917,6 +5195,7 @@
    "origin": "added: series resistor to the Pi",
    "nl": "U26, U54, U55",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
@@ -4933,9 +5212,46 @@
    "origin": "added: test point",
    "nl": "TP20",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
+  },
+  {
+   "ref": "R105",
+   "lib": "Device:R",
+   "value": "100",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "CASTER_REL",
+    "2": "Q11_G"
+   },
+   "origin": "netlist v5",
+   "nl": "Q11–Q14, D8",
+   "loc": "board",
+   "pcb": "power",
+   "variant": "robot",
+   "basis": "gate series resistor",
+   "group": "Caster-release solenoid drivers Q11, Q17–Q19 on VBUS_B (gates from the Pi, 100k pull-down)"
+  },
+  {
+   "ref": "R106",
+   "lib": "Device:R",
+   "value": "100k",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "Q11_G",
+    "2": "PGND"
+   },
+   "origin": "netlist v5",
+   "nl": "Q11–Q14, D8",
+   "loc": "board",
+   "pcb": "power",
+   "variant": "robot",
+   "basis": "netlist '100 kΩ pull-down'",
+   "group": "Caster-release solenoid drivers Q11, Q17–Q19 on VBUS_B (gates from the Pi, 100k pull-down)"
   },
   {
    "ref": "Q11",
@@ -4949,45 +5265,12 @@
     "3": "SOL_N"
    },
    "origin": "netlist v5",
-   "nl": "Q11, D8",
+   "nl": "Q11–Q14, D8",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "60 V for the 26.3 V clamp + flyback; reviewer: R_DS(on) at the Pi's 3.3 V gate drive",
-   "group": "Caster-release solenoid driver Q11 on VBUS_B (gate from the Pi, 100k pull-down)"
-  },
-  {
-   "ref": "R105",
-   "lib": "Device:R",
-   "value": "100",
-   "fp": "Resistor_SMD:R_0603_1608Metric",
-   "sheet": "base",
-   "pins": {
-    "1": "CASTER_REL",
-    "2": "Q11_G"
-   },
-   "origin": "netlist v5",
-   "nl": "Q11, D8",
-   "loc": "board",
-   "variant": "robot",
-   "basis": "gate series resistor",
-   "group": "Caster-release solenoid driver Q11 on VBUS_B (gate from the Pi, 100k pull-down)"
-  },
-  {
-   "ref": "R106",
-   "lib": "Device:R",
-   "value": "100k",
-   "fp": "Resistor_SMD:R_0603_1608Metric",
-   "sheet": "base",
-   "pins": {
-    "1": "Q11_G",
-    "2": "PGND"
-   },
-   "origin": "netlist v5",
-   "nl": "Q11, D8",
-   "loc": "board",
-   "variant": "robot",
-   "basis": "netlist '100 kΩ pull-down'",
-   "group": "Caster-release solenoid driver Q11 on VBUS_B (gate from the Pi, 100k pull-down)"
+   "group": "Caster-release solenoid drivers Q11, Q17–Q19 on VBUS_B (gates from the Pi, 100k pull-down)"
   },
   {
    "ref": "D8",
@@ -5000,16 +5283,17 @@
     "2": "SOL_N"
    },
    "origin": "netlist v5",
-   "nl": "Q11, D8",
+   "nl": "Q11–Q14, D8",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
-   "group": "Caster-release solenoid driver Q11 on VBUS_B (gate from the Pi, 100k pull-down)"
+   "group": "Caster-release solenoid drivers Q11, Q17–Q19 on VBUS_B (gates from the Pi, 100k pull-down)"
   },
   {
    "ref": "J24",
    "lib": "Connector_Generic:Conn_01x02",
-   "value": "Caster solenoid",
+   "value": "Caster solenoid 1",
    "fp": "Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical",
    "sheet": "base",
    "pins": {
@@ -5019,9 +5303,175 @@
    "origin": "added: solenoid connector",
    "nl": "J24",
    "loc": "board",
+   "pcb": "power",
    "variant": "robot",
    "basis": "",
-   "group": "Caster-release solenoid driver Q11 on VBUS_B (gate from the Pi, 100k pull-down)"
+   "group": "Caster-release solenoid drivers Q11, Q17–Q19 on VBUS_B (gates from the Pi, 100k pull-down)"
+  },
+  {
+   "ref": "Q17",
+   "lib": "Transistor_FET:IRLML2060",
+   "value": "IRLML2060 60V",
+   "fp": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "base",
+   "pins": {
+    "1": "Q11_G",
+    "2": "PGND",
+    "3": "SOL2_N"
+   },
+   "origin": "netlist v5",
+   "nl": "Q11–Q14, D8",
+   "loc": "board",
+   "pcb": "power",
+   "variant": "robot",
+   "basis": "60 V for the 26.3 V clamp + flyback; reviewer: R_DS(on) at the Pi's 3.3 V gate drive",
+   "group": "Caster-release solenoid drivers Q11, Q17–Q19 on VBUS_B (gates from the Pi, 100k pull-down)"
+  },
+  {
+   "ref": "D27",
+   "lib": "Device:D",
+   "value": "1N4007",
+   "fp": "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal",
+   "sheet": "base",
+   "pins": {
+    "1": "VBUS_B",
+    "2": "SOL2_N"
+   },
+   "origin": "added: flyback of solenoid 2 (one diode per drain node)",
+   "nl": "Q11–Q14, D8",
+   "loc": "board",
+   "pcb": "power",
+   "variant": "robot",
+   "basis": "",
+   "group": "Caster-release solenoid drivers Q11, Q17–Q19 on VBUS_B (gates from the Pi, 100k pull-down)"
+  },
+  {
+   "ref": "J25",
+   "lib": "Connector_Generic:Conn_01x02",
+   "value": "Caster solenoid 2",
+   "fp": "Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical",
+   "sheet": "base",
+   "pins": {
+    "1": "VBUS_B",
+    "2": "SOL2_N"
+   },
+   "origin": "added: solenoid connector",
+   "nl": "J25",
+   "loc": "board",
+   "pcb": "power",
+   "variant": "robot",
+   "basis": "",
+   "group": "Caster-release solenoid drivers Q11, Q17–Q19 on VBUS_B (gates from the Pi, 100k pull-down)"
+  },
+  {
+   "ref": "Q18",
+   "lib": "Transistor_FET:IRLML2060",
+   "value": "IRLML2060 60V",
+   "fp": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "base",
+   "pins": {
+    "1": "Q11_G",
+    "2": "PGND",
+    "3": "SOL3_N"
+   },
+   "origin": "netlist v5",
+   "nl": "Q11–Q14, D8",
+   "loc": "board",
+   "pcb": "power",
+   "variant": "robot",
+   "basis": "60 V for the 26.3 V clamp + flyback; reviewer: R_DS(on) at the Pi's 3.3 V gate drive",
+   "group": "Caster-release solenoid drivers Q11, Q17–Q19 on VBUS_B (gates from the Pi, 100k pull-down)"
+  },
+  {
+   "ref": "D28",
+   "lib": "Device:D",
+   "value": "1N4007",
+   "fp": "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal",
+   "sheet": "base",
+   "pins": {
+    "1": "VBUS_B",
+    "2": "SOL3_N"
+   },
+   "origin": "added: flyback of solenoid 3 (one diode per drain node)",
+   "nl": "Q11–Q14, D8",
+   "loc": "board",
+   "pcb": "power",
+   "variant": "robot",
+   "basis": "",
+   "group": "Caster-release solenoid drivers Q11, Q17–Q19 on VBUS_B (gates from the Pi, 100k pull-down)"
+  },
+  {
+   "ref": "J26",
+   "lib": "Connector_Generic:Conn_01x02",
+   "value": "Caster solenoid 3",
+   "fp": "Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical",
+   "sheet": "base",
+   "pins": {
+    "1": "VBUS_B",
+    "2": "SOL3_N"
+   },
+   "origin": "added: solenoid connector",
+   "nl": "J26",
+   "loc": "board",
+   "pcb": "power",
+   "variant": "robot",
+   "basis": "",
+   "group": "Caster-release solenoid drivers Q11, Q17–Q19 on VBUS_B (gates from the Pi, 100k pull-down)"
+  },
+  {
+   "ref": "Q19",
+   "lib": "Transistor_FET:IRLML2060",
+   "value": "IRLML2060 60V",
+   "fp": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "base",
+   "pins": {
+    "1": "Q11_G",
+    "2": "PGND",
+    "3": "SOL4_N"
+   },
+   "origin": "netlist v5",
+   "nl": "Q11–Q14, D8",
+   "loc": "board",
+   "pcb": "power",
+   "variant": "robot",
+   "basis": "60 V for the 26.3 V clamp + flyback; reviewer: R_DS(on) at the Pi's 3.3 V gate drive",
+   "group": "Caster-release solenoid drivers Q11, Q17–Q19 on VBUS_B (gates from the Pi, 100k pull-down)"
+  },
+  {
+   "ref": "D29",
+   "lib": "Device:D",
+   "value": "1N4007",
+   "fp": "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal",
+   "sheet": "base",
+   "pins": {
+    "1": "VBUS_B",
+    "2": "SOL4_N"
+   },
+   "origin": "added: flyback of solenoid 4 (one diode per drain node)",
+   "nl": "Q11–Q14, D8",
+   "loc": "board",
+   "pcb": "power",
+   "variant": "robot",
+   "basis": "",
+   "group": "Caster-release solenoid drivers Q11, Q17–Q19 on VBUS_B (gates from the Pi, 100k pull-down)"
+  },
+  {
+   "ref": "J27",
+   "lib": "Connector_Generic:Conn_01x02",
+   "value": "Caster solenoid 4",
+   "fp": "Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical",
+   "sheet": "base",
+   "pins": {
+    "1": "VBUS_B",
+    "2": "SOL4_N"
+   },
+   "origin": "added: solenoid connector",
+   "nl": "J27",
+   "loc": "board",
+   "pcb": "power",
+   "variant": "robot",
+   "basis": "",
+   "group": "Caster-release solenoid drivers Q11, Q17–Q19 on VBUS_B (gates from the Pi, 100k pull-down)"
   },
   {
    "ref": "U35",
@@ -5037,6 +5487,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "timer rail of its own: the timers keep timing when the logic rail (U2/U3) dies",
    "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
@@ -5054,6 +5505,7 @@
    "origin": "added: L78L33 input capacitor (datasheet 0.33 µF)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "",
    "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
@@ -5071,6 +5523,7 @@
    "origin": "added: L78L33 output capacitor",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "",
    "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
@@ -5088,6 +5541,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "series resistor: a harness short to GND loads the timer rail by 3.3 mA only",
    "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
@@ -5105,6 +5559,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "as R109",
    "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
@@ -5122,6 +5577,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "pull-down: an open contact (any mushroom pressed) reads 0",
    "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
@@ -5139,6 +5595,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "as R107",
    "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
@@ -5156,6 +5613,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "cable noise filter (τ ≈ 1 ms opening)",
    "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
@@ -5173,6 +5631,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "as C64",
    "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
@@ -5194,6 +5653,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "timer A input: S1c·S2c ∧ S1d·S2d ∧ LATCH (LVC inputs tolerate the logic rail while +3V3_T is off)",
    "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
@@ -5211,6 +5671,7 @@
    "origin": "added: decoupling for U64",
    "nl": "C143",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
@@ -5231,6 +5692,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "timer A held reset while OK or during the POR window",
    "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
@@ -5248,6 +5710,7 @@
    "origin": "added: decoupling for U65",
    "nl": "C144",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
@@ -5269,6 +5732,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "timer B's own input gate (independent of U64)",
    "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
@@ -5286,6 +5750,7 @@
    "origin": "added: decoupling for U67",
    "nl": "C145",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
@@ -5306,6 +5771,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "timer B reset",
    "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
@@ -5323,6 +5789,7 @@
    "origin": "added: decoupling for U68",
    "nl": "C146",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
@@ -5341,6 +5808,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "holds C66 at 0 V while OK (low leakage at 3 V: ESTIMATE ≤ 10 nA)",
    "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
@@ -5358,6 +5826,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "limits the C66 discharge current",
    "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
@@ -5375,6 +5844,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "timer A: 1.00 MΩ × 2.2 µF to 0.640·VDD = 2.249 s",
    "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
@@ -5392,6 +5862,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "PET film ± 5 % (MKS2 class)",
    "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
@@ -5409,6 +5880,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "BT_REF divider (ratiometric with the RC)",
    "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
@@ -5426,6 +5898,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "k = 0.6403",
    "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
@@ -5443,6 +5916,7 @@
    "origin": "added: reference filter",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "",
    "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
@@ -5466,6 +5940,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "half a: EN_A = TA_C < BT_REF (high while timing); half b: the cross-check window",
    "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
@@ -5483,6 +5958,7 @@
    "origin": "added: decoupling for U66",
    "nl": "C147",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
@@ -5499,6 +5975,7 @@
    "origin": "added: test point",
    "nl": "TP33",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "",
    "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
@@ -5515,6 +5992,7 @@
    "origin": "added: test point",
    "nl": "TP30",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "",
    "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
@@ -5546,6 +6024,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "Pierce oscillator (RS = pin 11, RTC = pin 10), Q10 = 32768 / 1024 = 32 Hz; MR tied low (free-running)",
    "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
@@ -5563,6 +6042,7 @@
    "origin": "added: decoupling for U69",
    "nl": "C148",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
@@ -5580,6 +6060,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "tuning fork ± 20 ppm (+ temperature, ageing: ± 150 ppm budget)",
    "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
@@ -5597,6 +6078,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "oscillator bias",
    "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
@@ -5614,6 +6096,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "drive limit for the tuning-fork crystal",
    "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
@@ -5631,6 +6114,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "load capacitor (12.5 pF crystal)",
    "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
@@ -5648,6 +6132,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "load capacitor",
    "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
@@ -5668,6 +6153,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "clock gate: the count stops (EN_B stays low) once it reaches 72",
    "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
@@ -5685,6 +6171,7 @@
    "origin": "added: decoupling for U72",
    "nl": "C149",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
@@ -5716,6 +6203,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "12-bit ripple counter (falling edge), reset while OK; Q6 = 64, Q3 = 8 (symbol Q0 = LSB)",
    "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
@@ -5733,6 +6221,7 @@
    "origin": "added: decoupling for U70",
    "nl": "C150",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
@@ -5753,6 +6242,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "EN_B = ¬(count ≥ 72): low from the 72th 32 Hz edge",
    "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
@@ -5770,6 +6260,7 @@
    "origin": "added: decoupling for U71",
    "nl": "C151",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
@@ -5786,6 +6277,7 @@
    "origin": "added: test point",
    "nl": "TP31",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "",
    "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
@@ -5806,6 +6298,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U73–U81",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "the two timers disagree",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -5823,6 +6316,7 @@
    "origin": "added: decoupling for U73",
    "nl": "C152",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -5840,6 +6334,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U73–U81",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "window 0.348 s (340k × 1 µF to BT_REF)",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -5857,6 +6352,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U73–U81",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "± 5 %",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -5875,6 +6371,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U73–U81",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "window reset (as D23)",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -5895,6 +6392,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U73–U81",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "both timers expired",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -5912,6 +6410,7 @@
    "origin": "added: decoupling for U74",
    "nl": "C153",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -5935,6 +6434,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U73–U81",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "set once both have expired after the POR window; cleared only by POR",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -5952,6 +6452,7 @@
    "origin": "added: decoupling for U75",
    "nl": "C154",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -5975,6 +6476,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U73–U81",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "mismatch > W: latched until the next power-up",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -5992,6 +6494,7 @@
    "origin": "added: decoupling for U76",
    "nl": "C155",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -6013,6 +6516,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U73–U81",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "switch A closes only while timer A runs / is reset, after the proof, no fault",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -6030,6 +6534,7 @@
    "origin": "added: decoupling for U77",
    "nl": "C156",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -6051,6 +6556,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U73–U81",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "switch B, from timer B (its own gate)",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -6068,6 +6574,7 @@
    "origin": "added: decoupling for U78",
    "nl": "C157",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -6088,6 +6595,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U73–U81",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "to the Pi: cross-check passed, no mismatch since",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -6105,6 +6613,7 @@
    "origin": "added: decoupling for U79",
    "nl": "C158",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -6122,6 +6631,7 @@
    "origin": "added: series resistor to the Pi",
    "nl": "U73–U81",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -6138,6 +6648,7 @@
    "origin": "added: test point",
    "nl": "TP32",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -6154,6 +6665,7 @@
    "origin": "added: test point",
    "nl": "TP34",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -6171,6 +6683,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U73–U81",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "POR window 1.5–4.0 s > the crystal start-up (≤ 1 s ESTIMATE)",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -6188,6 +6701,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U73–U81",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "± 10 %",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -6206,6 +6720,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U73–U81",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "empties C70 when the rail falls (a short power cycle re-runs the check)",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -6226,6 +6741,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U73–U81",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "BT_PORn low during the POR window (clears U75, U76)",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -6243,6 +6759,7 @@
    "origin": "added: decoupling for U80",
    "nl": "C159",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -6263,6 +6780,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U73–U81",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "POR_T high during the POR window (resets both timers)",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -6280,6 +6798,7 @@
    "origin": "added: decoupling for U81",
    "nl": "C160",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
    "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
@@ -6298,6 +6817,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "timer A high-side switch (≈ 1 mA: U21's UVLO and the BEN_L divider)",
    "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
@@ -6315,6 +6835,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "gate pull-up: off unless driven",
    "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
@@ -6332,6 +6853,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "V_GS ≈ −15 V at 24.6 V, −16.7 V at 28 V (BSS84 ± 20 V)",
    "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
@@ -6350,6 +6872,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "level shift (80 V NPN, as Q5)",
    "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
@@ -6367,6 +6890,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "I_B ≈ 0.25 mA",
    "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
@@ -6384,6 +6908,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "base pull-down (a dead gate = off)",
    "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
@@ -6402,6 +6927,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "timer B high-side switch (≈ 1 mA: U21's UVLO and the BEN_L divider)",
    "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
@@ -6419,6 +6945,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "gate pull-up: off unless driven",
    "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
@@ -6436,6 +6963,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "V_GS ≈ −15 V at 24.6 V, −16.7 V at 28 V (BSS84 ± 20 V)",
    "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
@@ -6454,6 +6982,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "level shift (80 V NPN, as Q5)",
    "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
@@ -6471,6 +7000,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "I_B ≈ 0.25 mA",
    "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
@@ -6488,6 +7018,7 @@
    "origin": "netlist v5 (W27a: D32 board timer pair)",
    "nl": "U20",
    "loc": "board",
+   "pcb": "logic",
    "variant": "robot",
    "basis": "base pull-down (a dead gate = off)",
    "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
@@ -6507,6 +7038,7 @@
    "origin": "added: K1 coil + aux harness",
    "nl": "J13",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "K1 coil + aux connector; mushrooms S1, S2 (chassis, 4 NC each) on J14 / J15"
@@ -6530,6 +7062,7 @@
    "origin": "added: mushroom S1 harness (keyed Micro-Fit; swapping J14/J15 still makes a series chain)",
    "nl": "J14",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "K1 coil + aux connector; mushrooms S1, S2 (chassis, 4 NC each) on J14 / J15"
@@ -6553,6 +7086,7 @@
    "origin": "added: mushroom S2 harness",
    "nl": "J15",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "K1 coil + aux connector; mushrooms S1, S2 (chassis, 4 NC each) on J14 / J15"
@@ -6576,6 +7110,7 @@
    "origin": "netlist v5",
    "nl": "S1, S2",
    "loc": "chassis",
+   "pcb": "",
    "variant": "all",
    "basis": "",
    "group": "K1 coil + aux connector; mushrooms S1, S2 (chassis, 4 NC each) on J14 / J15"
@@ -6599,6 +7134,7 @@
    "origin": "netlist v5",
    "nl": "S1, S2",
    "loc": "chassis",
+   "pcb": "",
    "variant": "all",
    "basis": "",
    "group": "K1 coil + aux connector; mushrooms S1, S2 (chassis, 4 NC each) on J14 / J15"
@@ -6616,6 +7152,7 @@
    "origin": "added: ARM button harness",
    "nl": "J16",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "ARM button SB1 (1 NO: U10 clock; the board timers need no reset contact), TH1 thermal switch"
@@ -6633,6 +7170,7 @@
    "origin": "netlist v5",
    "nl": "SB1",
    "loc": "chassis",
+   "pcb": "",
    "variant": "all",
    "basis": "",
    "group": "ARM button SB1 (1 NO: U10 clock; the board timers need no reset contact), TH1 thermal switch"
@@ -6650,6 +7188,7 @@
    "origin": "added: TH1 harness",
    "nl": "J17",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "ARM button SB1 (1 NO: U10 clock; the board timers need no reset contact), TH1 thermal switch"
@@ -6667,6 +7206,7 @@
    "origin": "netlist v5",
    "nl": "TH1",
    "loc": "chassis",
+   "pcb": "",
    "variant": "all",
    "basis": "",
    "group": "ARM button SB1 (1 NO: U10 clock; the board timers need no reset contact), TH1 thermal switch"
@@ -6684,6 +7224,7 @@
    "origin": "added: pull-down (open = over-temperature = STOP)",
    "nl": "TH1",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "ARM button SB1 (1 NO: U10 clock; the board timers need no reset contact), TH1 thermal switch"
@@ -6701,6 +7242,7 @@
    "origin": "added: cable noise filter",
    "nl": "TH1",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "ARM button SB1 (1 NO: U10 clock; the board timers need no reset contact), TH1 thermal switch"
@@ -6725,6 +7267,7 @@
    "origin": "added: Pi harness (pin 6 CASTER_REL = GPIO26, netlist v5 N8; pin 9 BT_OK = GPIO5, W27a)",
    "nl": "J18",
    "loc": "board",
+   "pcb": "logic",
    "variant": "all",
    "basis": "",
    "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26, base-timer BT_OK on GPIO5)"
@@ -6736,9 +7279,10 @@
    "fp": "MountingHole:MountingHole_3.2mm_M3",
    "sheet": "conn",
    "pins": {},
-   "origin": "added: board mounting hole",
+   "origin": "added: board mounting hole (power board)",
    "nl": "H1",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26, base-timer BT_OK on GPIO5)"
@@ -6750,9 +7294,10 @@
    "fp": "MountingHole:MountingHole_3.2mm_M3",
    "sheet": "conn",
    "pins": {},
-   "origin": "added: board mounting hole",
+   "origin": "added: board mounting hole (power board)",
    "nl": "H2",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26, base-timer BT_OK on GPIO5)"
@@ -6764,9 +7309,10 @@
    "fp": "MountingHole:MountingHole_3.2mm_M3",
    "sheet": "conn",
    "pins": {},
-   "origin": "added: board mounting hole",
+   "origin": "added: board mounting hole (power board)",
    "nl": "H3",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26, base-timer BT_OK on GPIO5)"
@@ -6778,12 +7324,226 @@
    "fp": "MountingHole:MountingHole_3.2mm_M3",
    "sheet": "conn",
    "pins": {},
-   "origin": "added: board mounting hole",
+   "origin": "added: board mounting hole (power board)",
    "nl": "H4",
    "loc": "board",
+   "pcb": "power",
    "variant": "all",
    "basis": "",
    "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26, base-timer BT_OK on GPIO5)"
+  },
+  {
+   "ref": "H5",
+   "lib": "Mechanical:MountingHole",
+   "value": "M3",
+   "fp": "MountingHole:MountingHole_3.2mm_M3",
+   "sheet": "conn",
+   "pins": {},
+   "origin": "added: board mounting hole (power board)",
+   "nl": "H5",
+   "loc": "board",
+   "pcb": "power",
+   "variant": "all",
+   "basis": "",
+   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26, base-timer BT_OK on GPIO5)"
+  },
+  {
+   "ref": "H6",
+   "lib": "Mechanical:MountingHole",
+   "value": "M3",
+   "fp": "MountingHole:MountingHole_3.2mm_M3",
+   "sheet": "conn",
+   "pins": {},
+   "origin": "added: board mounting hole (logic board, on the stand-offs above the power board)",
+   "nl": "H6",
+   "loc": "board",
+   "pcb": "logic",
+   "variant": "all",
+   "basis": "",
+   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26, base-timer BT_OK on GPIO5)"
+  },
+  {
+   "ref": "H7",
+   "lib": "Mechanical:MountingHole",
+   "value": "M3",
+   "fp": "MountingHole:MountingHole_3.2mm_M3",
+   "sheet": "conn",
+   "pins": {},
+   "origin": "added: board mounting hole (logic board, on the stand-offs above the power board)",
+   "nl": "H7",
+   "loc": "board",
+   "pcb": "logic",
+   "variant": "all",
+   "basis": "",
+   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26, base-timer BT_OK on GPIO5)"
+  },
+  {
+   "ref": "H8",
+   "lib": "Mechanical:MountingHole",
+   "value": "M3",
+   "fp": "MountingHole:MountingHole_3.2mm_M3",
+   "sheet": "conn",
+   "pins": {},
+   "origin": "added: board mounting hole (logic board, on the stand-offs above the power board)",
+   "nl": "H8",
+   "loc": "board",
+   "pcb": "logic",
+   "variant": "all",
+   "basis": "",
+   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26, base-timer BT_OK on GPIO5)"
+  },
+  {
+   "ref": "H9",
+   "lib": "Mechanical:MountingHole",
+   "value": "M3",
+   "fp": "MountingHole:MountingHole_3.2mm_M3",
+   "sheet": "conn",
+   "pins": {},
+   "origin": "added: board mounting hole (logic board, on the stand-offs above the power board)",
+   "nl": "H9",
+   "loc": "board",
+   "pcb": "logic",
+   "variant": "all",
+   "basis": "",
+   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26, base-timer BT_OK on GPIO5)"
+  },
+  {
+   "ref": "J30",
+   "lib": "Connector_Generic:Conn_02x13_Odd_Even",
+   "value": "power board ↔ logic board",
+   "fp": "Connector_IDC:IDC-Header_2x13_P2.54mm_Vertical",
+   "sheet": "conn",
+   "pins": {
+    "1": "+24V_L",
+    "2": "+24V_L",
+    "3": "COIL+",
+    "4": "COIL+",
+    "5": "COIL-",
+    "6": "COIL-",
+    "7": "GND",
+    "8": "+12V",
+    "9": "GND",
+    "10": "+3V3",
+    "11": "+3V3",
+    "12": "GND",
+    "13": "U8_OUT",
+    "14": "GND",
+    "15": "FORCE",
+    "16": "GND",
+    "17": "K2_DRIVE",
+    "18": "U21_EN",
+    "19": "GND",
+    "20": "PRE_OK",
+    "21": "OC_V",
+    "22": "GND",
+    "23": "DISC_B",
+    "24": "CASTER_REL",
+    "25": "GND",
+    "26": "GND"
+   },
+   "origin": "added: board-to-board header (W31a split; keyed 2 × 13 IDC, 26-way ribbon)",
+   "nl": "(board split)",
+   "loc": "board",
+   "pcb": "power",
+   "variant": "all",
+   "basis": "pin map: rnd/kicad_board.py HEADER; ≥ 1 A per contact, COIL± / +24V_L / +3V3 on two pins each",
+   "group": "Power ↔ logic board header (W31a: the board is two boards in the base, J30 on the power board, J31 on the logic board)"
+  },
+  {
+   "ref": "J31",
+   "lib": "Connector_Generic:Conn_02x13_Odd_Even",
+   "value": "logic board ↔ power board",
+   "fp": "Connector_IDC:IDC-Header_2x13_P2.54mm_Vertical",
+   "sheet": "conn",
+   "pins": {
+    "1": "+24V_L",
+    "2": "+24V_L",
+    "3": "COIL+",
+    "4": "COIL+",
+    "5": "COIL-",
+    "6": "COIL-",
+    "7": "GND",
+    "8": "+12V",
+    "9": "GND",
+    "10": "+3V3",
+    "11": "+3V3",
+    "12": "GND",
+    "13": "U8_OUT",
+    "14": "GND",
+    "15": "FORCE",
+    "16": "GND",
+    "17": "K2_DRIVE",
+    "18": "U21_EN",
+    "19": "GND",
+    "20": "PRE_OK",
+    "21": "OC_V",
+    "22": "GND",
+    "23": "DISC_B",
+    "24": "CASTER_REL",
+    "25": "GND",
+    "26": "GND"
+   },
+   "origin": "added: board-to-board header (W31a split; keyed 2 × 13 IDC, 26-way ribbon)",
+   "nl": "(board split)",
+   "loc": "board",
+   "pcb": "logic",
+   "variant": "all",
+   "basis": "pin map: rnd/kicad_board.py HEADER; ≥ 1 A per contact, COIL± / +24V_L / +3V3 on two pins each",
+   "group": "Power ↔ logic board header (W31a: the board is two boards in the base, J30 on the power board, J31 on the logic board)"
+  },
+  {
+   "ref": "R128",
+   "lib": "Device:R",
+   "value": "100k",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "conn",
+   "pins": {
+    "1": "FORCE",
+    "2": "GND"
+   },
+   "origin": "added: pull-down at U7 (header unplugged = no FORCE; the clamp keeps OV and U16)",
+   "nl": "U7",
+   "loc": "board",
+   "pcb": "power",
+   "variant": "all",
+   "basis": "",
+   "group": "Power ↔ logic board header (W31a: the board is two boards in the base, J30 on the power board, J31 on the logic board)"
+  },
+  {
+   "ref": "R129",
+   "lib": "Device:R",
+   "value": "100k",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "conn",
+   "pins": {
+    "1": "U8_OUT",
+    "2": "GND"
+   },
+   "origin": "added: pull-down at U9 INB (header unplugged = K1 coil drive off)",
+   "nl": "U8",
+   "loc": "board",
+   "pcb": "power",
+   "variant": "all",
+   "basis": "",
+   "group": "Power ↔ logic board header (W31a: the board is two boards in the base, J30 on the power board, J31 on the logic board)"
+  },
+  {
+   "ref": "R130",
+   "lib": "Device:R",
+   "value": "100k",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "conn",
+   "pins": {
+    "1": "PRE_OK",
+    "2": "GND"
+   },
+   "origin": "added: pull-down at U57 (header unplugged = PRE_OK false: K1 cannot close)",
+   "nl": "U8",
+   "loc": "board",
+   "pcb": "logic",
+   "variant": "all",
+   "basis": "",
+   "group": "Power ↔ logic board header (W31a: the board is two boards in the base, J30 on the power board, J31 on the logic board)"
   }
  ],
  "power_nets": [
