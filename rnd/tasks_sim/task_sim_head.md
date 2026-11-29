@@ -59,7 +59,9 @@ planned opening. W25a's pivot model stays behind `robot.set_gripper("pivot")`.
   (`sw/safety.py` LOAD_MODES, declared with the payload by the task that needs it, `set_payload(kg, mode=…)`; expire at
   the next declaration without it; refused over their max_kg): **"floor_tool"** x ≤ 0.65 m, ≤ 2.5 kg declared (the stick
   vacuum) and **"basket"** z ≤ 0.85 m, ≤ 10 kg (the R2d bed set-down). Both passed the tip re-check below; the people
-  boxes still intersect them unchanged;
+  boxes still intersect them unchanged. **W28b (6c.): "basket_setdown"** x ≤ 0.50 m, z ≤ 0.85 m, ≤ 10 kg, valid only with
+  the base stopped (refused while it moves, the "basket" box then applies; the base cap is 0 while it is in force): tip
+  re-check base-stopped worst 39 mm (gate 30); with braking it would be 20 mm, which is why the base may not move in it;
 - total torque |kp·e| + |kd·ė| + |τ_ff| ≤ rated unless `allow_peak` (logged as "> rated" seconds);
 - people near / approaching (SW-T1/T6, D25): see *People in the room* below.
 
