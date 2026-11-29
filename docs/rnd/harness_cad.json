@@ -14,8 +14,8 @@
   "features": 20,
   "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 316,
-  "corners_under_10xOD_everywhere": 71
+  "corners": 312,
+  "corners_under_10xOD_everywhere": 69
  },
  "routes": {
   "B-RING": {
@@ -148,7 +148,7 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 235.8,
+   "length_mm": 120.5,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
@@ -187,7 +187,7 @@
     "26tp": 1,
     "26c": 2
    },
-   "length_mm": 41.6,
+   "length_mm": 70.7,
    "r_env": 1.27,
    "bend_static": 5.4,
    "bend_flex": 18.0,
@@ -556,7 +556,7 @@
     "26c": 1,
     "usb3f": 1
    },
-   "length_mm": 370.1,
+   "length_mm": 367.1,
    "r_env": 1.4,
    "bend_static": 5.4,
    "bend_flex": 18.0,
@@ -600,7 +600,7 @@
    "wires": {
     "sts3": 1
    },
-   "length_mm": 40.1,
+   "length_mm": 37.0,
    "r_env": 0.69,
    "bend_static": 6.0,
    "bend_flex": 12.0,
@@ -2094,8 +2094,8 @@
    "at": null
   },
   "H-NECK": {
-   "L_min": 355.8179200691289,
-   "L_max": 419.24789524415047,
+   "L_min": 352.8005634157201,
+   "L_max": 416.23053859074173,
    "bend_ratio_min": 1.0333333333333334,
    "at": "pan -90.00"
   }

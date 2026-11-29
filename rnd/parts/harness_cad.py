@@ -496,13 +496,12 @@ def base_routes():
         pts = [_rz((83.0, 0.0, 80.0), ang), _rz((80.0, 4.0, 84.0), ang), _rz((79.0, 32.0, 96.0), ang), _rz((70.0, 40.0, 122.0), ang), end]
         R.append(_mk(f"B-W{ang:03d}", {"16s": 2, "26tp": 1}, pts, group="pigtail", skip=(3.0, 0.0)))
     R.append(_mk("B-LIFT", {"16s": 2, "26tp": 1}, [(-217.0, -18.0, 199.5), (-231.0, -18.0, 199.5), (-232.0, -45.0, 162.0),
-                 (-205.0, -58.0, 159.0), (-170.0, -60.0, 160.0), (-170.0, -60.0, 136.0), (-120.0, -50.0, 137.0),
-                 (-92.0, -36.0, 138.0), (-70.0, -36.0, 138.0)], group="pigtail", skip=(2.0, 0.0),
+                 (-200.0, -60.0, 159.0), (-168.0, -62.0, 160.0)], group="pigtail", skip=(2.0, 0.0),   # v5: its XT30 lies on the deck top at the ring drop's hole (hook-up 13)
                  via={"lift_cover": "lift cover: rear pocket for the lift pigtail's bend", "deck": "deck quarter: Ø12 grommet hole for the lift pigtail"}))
     R.append(_mk("B-SOL", {"18s": 2}, [(0.0, 52.0, 118.0), (30.0, 20.0, 116.0), (45.0, -35.0, 114.0), (75.0, -50.0, 108.0), (106.0, -58.0, 100.0),
                  (106.0, -58.0, 75.5)],
                  group="pigtail", note="caster-release solenoid (one JF-1264B, D29 #9): its position is not in the CAD; drawn at the base centre"))
-    R.append(_mk("B-BMS", {"26tp": 1, "26c": 2}, [(55.0, 20.0, 99.5), (57.0, 5.0, 118.0), (55.2, 0.0, RING_Z - 5)], group="pigtail"))   # v5: its drop at θ 0° (was on the w0 drop's 25°)
+    R.append(_mk("B-BMS", {"26tp": 1, "26c": 2}, [(55.0, 20.0, 99.5), (60.0, -10.0, 118.0), (42.3, -35.5, RING_Z - 5)], group="pigtail"))   # v5: its drop at θ −40° (was on the w0 drop's 25°; clear of the lidar lead and its finger room)
     R.append(_mk("B-BAT", {"10s": 2}, [(62.0, -36.0, 90.0), (66.0, -46.0, 92.0), (84.0, -80.0, 84.0), (99.0, -88.0, 81.5), (138.0, -88.0, 81.5)],
                  group="pigtail", skip=(6.0, 0.0),
                  note="pack lead leaves the battery's −y face near its front (7 mm to the w0 can at the front face)"))
@@ -629,14 +628,14 @@ def head_routes():
     pts = [("world", (-110.0, -34.0, 1244.0)), ("pan~0.25", (-100.0, -44.0, 1262.0)), ("pan~0.5", (-84.0, -44.0, 1277.0)),
            ("pan~0.75", (-68.0, -34.0, 1289.0)), ("pan", (-58.0, -21.0, 1298.0)), ("pan", (-40.0, 0.0, 1312.0)),
            ("pan", (25.0, 0.0, 1353.0)), ("pan", (47.5, -20.0, 1367.4)), ("pan", (47.5, -62.0, 1367.4)),
-           ("tilt", (47.5, -104.0, 1367.4)), ("tilt", (47.5, -112.0, 1385.0)), ("tilt", (60.0, -100.0, 1398.0)), ("tilt", (67.2, -72.9, 1399.8))]   # v5: the SM4 ends at the screen board's header
+           ("tilt", (47.5, -104.0, 1367.4)), ("tilt", (47.5, -112.0, 1385.0)), ("tilt", (60.0, -100.0, 1398.0)), ("tilt", (66.4, -75.8, 1399.6))]   # v5: the SM4 ends at the screen board's header
     R.append(_mk("H-NECK", {"18e": 2, "22e": 2, "26tp": 1, "26c": 1, "usb3f": 1}, pts, ribbon=True, group="head lead",
                  cross={0: "loop:pan", 1: "loop:pan", 2: "loop:pan", 3: "loop:pan", 8: "loop:tilt"}, flex=range(0, 9), skip=(2.0, 2.0),
                  via={"yoke": "yoke: Ø10 cable bore along the neck bar + its entry at the riser hub", "head_pivot_stub": "−Y pivot stub: Ø17 bore (exists) + Ø8 side exit 12 mm inboard of its flange"},
                  note="pan ±90°: free loop ≈ 120 mm; tilt −10…+15°: torsion on the −Y pivot axis"))
     R.append(_mk("H-CAM", {"usb3f": 1}, [("tilt", (60.0, -100.0, 1398.0)), ("tilt", (64.0, -80.0, 1350.0)), ("tilt", (62.0, -48.0, 1318.0))],
                  group="pigtail", skip=(1.0, 4.0), note="Gemini 2 USB 3.0 on the flat FPC (USB-C at the camera)"))
-    R.append(_mk("H-TLT", {"sts3": 1}, [("pan", (47.5, 30.0, 1367.4)), ("pan", (47.5, 55.0, 1367.4)), ("pan", (39.6, 67.5, 1371.2))],   # v5: plug at the servo's socket
+    R.append(_mk("H-TLT", {"sts3": 1}, [("pan", (47.5, 30.0, 1367.4)), ("pan", (47.5, 55.0, 1367.4)), ("pan", (41.2, 65.0, 1370.4))],   # v5: plug at the servo's socket
                  group="pigtail", skip=(1.0, 5.0), via={"yoke": "yoke: Ø8 hole from the cross-tube bore into the +Y boss for the tilt servo lead"}))
     R.append(_mk("H-PAN", {"sts3": 1}, [("world", (-60.0, -14.0, 1262.0)), ("world", (-80.0, -30.0, 1250.0)), ("world", (-104.0, -34.0, 1246.0))],
                  group="pigtail", skip=(1.0, 2.0)))
@@ -979,7 +978,7 @@ def sweep(R, routes, log=print, quick=False):
 
 SPRINGS = {  # joint: (static frame, axis origin, axis, r_in, r_out, cavity centre along the axis) — the cassettes as drawn here
     "pitch": ("sh", (0.0, 0.0, 0.0), (0, 1, 0), 25.5, 45.0, -28.0),     # v5: cavity y −34.3 … −21.5 in the drawn ring (was −22, on its floor)
-    "roll": ("pitch", (0.0, 70.0, 0.0), (1, 0, 0), 22.0, 38.0, 70.7),
+    "roll": ("pitch", (0.0, 70.0, 0.0), (1, 0, 0), 23.0, 38.0, 70.7),     # v5: r_in 22 → 23 (the drawn spiral touched the spring hub)
     "yaw": ("rollout", (0.0, 70.0, 0.0), (0, 0, 1), 22.5, 42.5, -82.5),
     "elbow": ("arm", (0.0, 0.0, -200.7), (0, 1, 0), 35.0, 52.0, 66.5),   # v5: W26a cassette cavity y 58.1 … 74.9 (arm.ESPRING)
     "wrist": ("fore", (0.0, 0.0, -280.0), (0, 1, 0), 32.7, 50.0, 61.5),  # v5: W26a cassette behind the rim, r 32.7 … 50, y 49.5 … 73.5 (arm.WRIST_CASS)

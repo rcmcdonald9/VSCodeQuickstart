@@ -1226,7 +1226,7 @@
         {
           "caption": "Fit the fixed finger's pad and tactile pad, the basket hook on the finger's back with {n:grip_hook/2} M3 screws and its Ø3 pin, the palm distance sensor and the wrist camera with {n:grip_cam/2} M2 screws.",
           "moves": [
-            {"parts": ["{s}_arm_hand_finray_fixed", "{s}_arm_hand_pad_fixed"], "from": [1, 0, 0], "dist": 60, "t": [0, 0.25], "frame": "wrist", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_arm_hand_finray_fixed", "{s}_arm_hand_pad_fixed"], "from": [-1, 0, 0], "dist": 60, "t": [0, 0.25], "frame": "wrist", "exact": true, "rdelay": 0.03},
             {"parts": ["{s}_arm_hand_finger_hook"], "from": [1, 0, 0], "dist": 80, "t": [0.25, 0.5], "frame": "wrist", "exact": true, "rdelay": 0.03},
             {"parts": ["{s}_fx_grip_hook_*"], "from": "axis", "dist": 14, "t": [0.5, 0.65], "stagger": 0.04, "spin": 720},
             {"parts": ["{s}_fx_grip_pin_*"], "from": "axis", "dist": 14, "t": [0.62, 0.72], "stagger": 0.0, "spin": 0},
@@ -1447,7 +1447,8 @@
       "{S}-TRK-F": "sub:Forearm, wrist and hand#0",
       "{S}-TRK-P": "sub:Shoulder pitch modules#3",
       "{S}-TRK-T": "sub:Torso#0",
-      "U-UMB": "sub:Torso#0"
+      "U-UMB": "sub:Torso#0",
+      "H-NECK": "sub:Head#3"
     },
     "end_plug": {
       "B-RING:a": "hookup:2:0",
@@ -1468,7 +1469,7 @@
       "roll": "{s}_roll_roll_spring_ring",
       "yaw": "{s}_roll_yaw_spring_ring",
       "elbow": "{s}_arm_e_spring_ring",
-      "wrist": "{s}_arm_hand_palm",
+      "wrist": "{s}_arm_forearm",
       "wroll": "{s}_arm_hand_wr_cassette_hub"
     },
     "mated": [

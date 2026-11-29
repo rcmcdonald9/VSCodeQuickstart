@@ -332,14 +332,15 @@ d["harness"] = {
                "{S}-TRK-F": "sub:Forearm, wrist and hand#0",
                # v5 (harness swept): the pitch ribbon's hub run after the hub is on; the torso run and the umbilical after the
                # electronics deck (their ends are on the hub board, which stands on it)
-               "{S}-TRK-P": "sub:Shoulder pitch modules#3", "{S}-TRK-T": "sub:Torso#0", "U-UMB": "sub:Torso#0"},
+               "{S}-TRK-P": "sub:Shoulder pitch modules#3", "{S}-TRK-T": "sub:Torso#0", "U-UMB": "sub:Torso#0",
+               "H-NECK": "sub:Head#3"},   # the neck run through the −Y pivot stub, once the head halves (and their stubs) are on
   # trunk-end connectors that are parked when laid and plugged later (the others are fixed in their housings)
   "end_plug": {"B-RING:a": "hookup:2:0", "B-PLUG:b": "sub:Mast, lift drive and carriage#0", "U-UMB:a": "hookup:13:1",
                "U-UMB:b": "hookup:14:0", "H-LIFT:a": "hookup:14:1", "{S}-TRK-T:a": "hookup:14:2", "H-NECK:b": "sub:Head#4"},
   "hookup_titles": {"2": "Base hook-up, before the deck", "13": "Hook-up: lift, lidar and umbilical", "14": "Hook-up: torso, head and arms"},
   # v5: each clock-spring spiral rides the cassette part that carries it (wound into it on the bench)
   "spiral_with": {"pitch": "{s}_sh_bracket_wall_spring_ring", "roll": "{s}_roll_roll_spring_ring", "yaw": "{s}_roll_yaw_spring_ring",
-                  "elbow": "{s}_arm_e_spring_ring", "wrist": "{s}_arm_hand_palm", "wroll": "{s}_arm_hand_wr_cassette_hub"},
+                  "elbow": "{s}_arm_e_spring_ring", "wrist": "{s}_arm_forearm", "wroll": "{s}_arm_hand_wr_cassette_hub"},   # the wrist ribbon is wound into the forearm's open cassette before the hand (its drum) goes on
   # v5: designed connector pairs the checker does not test against each other (a plug in its fixed counterpart)
   "mated": [
     ["h_B-PLUG_b_*", "plug", "the plug bundle's base half is the coupling plug's housing (the CAD 'plug' part)"],
@@ -479,7 +480,7 @@ g3 = {"caption": "Lift the carriage into the gripper's garage, its pinion on the
 gr["caption"] = ("Fit the fixed finger's pad and tactile pad, the basket hook on the finger's back with {n:grip_hook/2} M3 screws and its Ø3 pin, "
                  "the palm distance sensor and the wrist camera with {n:grip_cam/2} M2 screws.")
 gr["fasteners"] = ["Hook: {fx:grip_hook/2} into heat-set inserts in the finger; Ø3 × 22 steel pin", "Camera: {fx:grip_cam/2}"]
-gr["moves"] = [mv([H_ + "finray_fixed", H_ + "pad_fixed"], [1, 0, 0], 60, (0, 0.25), frame="wrist", exact=True, rdelay=0.03),
+gr["moves"] = [mv([H_ + "finray_fixed", H_ + "pad_fixed"], [-1, 0, 0], 60, (0, 0.25), frame="wrist", exact=True, rdelay=0.03),
                mv([H_ + "finger_hook"], [1, 0, 0], 80, (0.25, 0.5), frame="wrist", exact=True, rdelay=0.03), fx(["{s}_fx_grip_hook_*"], (0.5, 0.65), 0.04),
                fx(["{s}_fx_grip_pin_*"], (0.62, 0.72), 0.0, spin=0),
                mv([H_ + "palm_tof"], [0, 0, -1], 60, (0.6, 0.78), frame="wrist", exact=True, rdelay=0.03),
