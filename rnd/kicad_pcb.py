@@ -1424,7 +1424,7 @@ def tie_ends(board, ties=None):
                     continue
                 for end in ("Start", "End"):
                     p = getattr(t, "Get" + end)()
-                    if abs(pcbnew.ToMM(p.x) - px) < 0.05 and abs(pcbnew.ToMM(p.y) - py) < 0.05:
+                    if abs(pcbnew.ToMM(p.x) - px) < pcbnew.ToMM(pd.GetSize().x) / 2 and abs(pcbnew.ToMM(p.y) - py) < pcbnew.ToMM(pd.GetSize().y) / 2:  # W31a: anywhere on the pad
                         s, e = t.GetStart(), t.GetEnd()
                         seg = LineString([(pcbnew.ToMM(s.x), pcbnew.ToMM(s.y)), (pcbnew.ToMM(e.x), pcbnew.ToMM(e.y))]).buffer(pcbnew.ToMM(t.GetWidth()) / 2)
                         if seg.distance(bar) < 0.21:

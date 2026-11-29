@@ -65,7 +65,8 @@ def power():
         # VIN (Q6 drain) right to J4 on F.Cu (the two 37 A paths cross only at Q6's pins)
         "Q6": (84.0, ROW_S, 0), "J2": (73.0, 26.0, 0), "J4": (94.4, 26.0, 0),
         # base switch: R79 under Q9's drain, NT3 on its pad 1 (Kelvin), as W27a
-        "R79": (105.84, 18.0, 90), "NT3": (106.6, 19.9, 0),
+        "R79": (105.84, 18.0, 90), "NT3": (106.6, 19.9, 0), "U21": (113.0, 17.0, 0),   # U21 right beside R79 and NT3 (SENSE, VIN taps)
+        "TP1": (174.5, 50.5, 0),
         # clamp-leg studs (10 AWG lugs) in their drain islands
         "J22": (131.4, 22.0, 0), "J7": (154.3, 24.0, 0), "TP3": (161.0, 27.6, 0), "J8": (181.9, 24.0, 0), "J9": (209.5, 24.0, 0),
         # pre-charge: K2 under the base leg (pin 1 = VIN at the top), J6 (K2_C, VBUS) over the VBUS plane
@@ -135,7 +136,7 @@ def power():
         (61.5, 7.0, 100.0, 33.0), (100.0, 0.0, 228.0, 12.0), (100.0, 11.0, 108.2, 31.0), (100.0, 30.0, 114.8, 38.8), (115.0, 7.0, 139.0, 14.5),
         (125.6, 7.0, 139.0, 28.2), (142.5, 7.0, 221.5, 31.5),
         (132.0, 101.0, 162.0, 113.5)] + [(x - 4.2, y - 4.2, x + 4.2, y + 4.2) for x, y in S]
-    pocket = ["U21", "R80", "R81", "C55", "C56", "R82", "R83", "R84", "R85", "R86", "C133", "R88", "R89", "TP17", "TP16"]
+    pocket = ["R80", "R81", "C55", "C56", "R82", "R83", "R84", "R85", "R86", "C133", "R88", "R89", "TP17", "TP16"]
     channel = ["U9", "C18", "C102", "R11", "R12", "R13", "R40", "R41", "R42", "U31", "C138", "R14", "R90", "R129"]
     caster = ["R105", "R106", "Q11", "Q17", "Q18", "Q19", "D8", "D27", "D28", "D29", "J24", "J25", "J26", "J27"]
     k2drv = ["D9", "Q5", "R17", "R18"]
@@ -155,7 +156,7 @@ def power():
     ]
     return dict(
         name="power", file="safety_power", outline=P_OUT, layers=4, cu_oz=2.0, fixed=fixed, blocked=blocked, blocked_b=blocked_b, bottom_side=True,
-        passes=passes, rest_regions=[(0.6, 7.6, 61.0, 32.4), (100.6, 31.6, 227.4, 63.4), (100.6, 64.4, 161.4, 116.0)], rest_gap=0.8,
+        passes=passes, rest_regions=[(100.6, 31.6, 227.4, 63.4), (100.6, 64.4, 161.4, 116.0), (0.6, 7.6, 61.0, 32.4)], rest_gap=0.8,
         no_swap=set(pocket + channel + caster + k2drv + q4blk + supply),
         zones=zones, planes={"PGND": "In1.Cu", "VBUS": "In2.Cu", "VBUS_B": "In2.Cu"},
         anchors=[], stitch=[("PGND", 157.6, 55.0, 160.1, 60.0, 2.5),
