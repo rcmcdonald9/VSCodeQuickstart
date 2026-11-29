@@ -535,6 +535,17 @@ def run_case(ctx, key, fixkey, name, fixed, loads, J):
     if pm.any():
         kp = np.argmax(np.where(pm, r["vm"], -1))
         row.update(al99=float(np.quantile(r["vm"][pm], 0.995)), almax=float(r["vm"][pm].max()), al_peak=[round(float(v), 1) for v in r["cen"][:, kp]])
+        cx, cy = np.round(r["cen"][0, pm] / 10).astype(int), np.round(r["cen"][1, pm] / 10).astype(int)   # plate map: 10 mm cells, max vm
+        cell = {}
+        for a, b, v in zip(cx, cy, r["vm"][pm]):
+            cell[(a, b)] = max(cell.get((a, b), 0.0), float(v))
+        row["al_map"] = [[10 * a, 10 * b, round(v, 1)] for (a, b), v in sorted(cell.items())]
+    # deck PETG map (10 mm cells, max vm), for the trims
+    cx, cy = np.round(r["cen"][0, dm] / 10).astype(int), np.round(r["cen"][1, dm] / 10).astype(int)
+    cell = {}
+    for a, b, v in zip(cx, cy, r["vm"][dm]):
+        cell[(a, b)] = max(cell.get((a, b), 0.0), float(v))
+    row["pet_map"] = [[10 * a, 10 * b, round(v, 1)] for (a, b), v in sorted(cell.items())]
     js = sorted(r["joints"], key=lambda j: -abs(j["N"]) if j["N"] == j["N"] else 0)
     print(f"{name}\n  PETG vm99 {row['vm99']:.2f} MPa (max {row['vmax']:.2f} at {row['peak']}, deck{quarter}), "
           + (f"plate vm99 {row['al99']:.1f} MPa (max {row['almax']:.1f} at {row['al_peak']}), " if pm.any() else "")
