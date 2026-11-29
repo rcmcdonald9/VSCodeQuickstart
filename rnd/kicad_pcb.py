@@ -277,7 +277,7 @@ def place(model, comps, pads):
     missing = [r for r in FIXED if r not in mine]
     if missing:
         raise SystemExit(f"{LAY['name']} board: fixed parts not on this board: {missing}")
-    occupied, occ_b = [], []          # W31a: top side (and through-hole), bottom side
+    occupied, occ_b, occ_bs = [], [], []   # W31a: top side (and through-hole); bottom side (all); bottom-side SMD parts only
     for ref, spec in FIXED.items():
         x, y, rot = spec[:3]
         fp = fps[ref]
@@ -325,8 +325,10 @@ def place(model, comps, pads):
                                 and all(b[2] + gap <= o[0] or b[0] >= o[2] + gap or b[3] + gap <= o[1] or b[1] >= o[3] + gap for o in occ
                                         if use_blocked or not any(o is q for q in blocked_abs))
                                 and (not tht or all(b[2] + gap <= o[0] or b[0] >= o[2] + gap or b[3] + gap <= o[1] or b[1] >= o[3] + gap
-                                                    for o in occ_b))):
+                                                    for o in occ_bs))):
                             occ.append(b)
+                            if bottom:
+                                occ_bs.append(b)
                             if tht:
                                 occ_b.extend(tht_pads_mm(fp))
                             ok = True
