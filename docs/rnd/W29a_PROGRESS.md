@@ -32,7 +32,7 @@ docs/rnd/gripper_rack.md/json. tasks_sim / hand_sim were run read-only with a ru
 - Generated files the checks / an auto-snapshot committed (SCORECARD, assembly.md, harness_cad.json, basket.md,
   hand_sim/xml) restored to 7a80e39: not this track's files.
 
-## W29b follow-ups (coordinator, after W29a merged; main head merged: 133a8e0) — DONE but the final check
+## W29b follow-ups (coordinator, after W29a merged; main head merged: 133a8e0) — DONE
 1. ToF groove vs rod 0 (commit WIP ToF + f0c9ad4): the groove moved to x 39.6 … 42 under the end block (off rod 0's end at
    x 38; the rods keep their 8 mm seat, so stroke and carriage support are untouched); the hook plate top −124 → −118.6
    closes it from below (+0.4 g: gripper 159.3 g, dm still 0.051, R2 1.505× (1.5045 exact)); harness_cad L/R-TOF
@@ -45,7 +45,9 @@ docs/rnd/gripper_rack.md/json. tasks_sim / hand_sim were run read-only with a ru
    updated (head, findings R2b, rows).
 3. hand_sim (e7a4d91): cad_rack1 hook boxes; n 50 / cloth 10: 11/14 ≥ 80 %, every rate unchanged; merged into
    docs/rnd/hand_sim_cad.json (cad_rack2 kept, its hand_sim lip still W25b's); gripper_rack.md regenerated.
-4. NEXT: `python -m rnd.check --since 133a8e0` (log <scratchpad>/check2.log).
+4. `python -m rnd.check --since 133a8e0`: 5/6 ✅ (assembly_seq, spacing, integration, assembly_check, swept);
+   harness_cad ❌ only on its exit code for the one pre-existing sweep row (l.pitch L-GRP vs the base rim −3.45 mm,
+   on main before W29; base owner): static 0 through solids, 0 under bend radius.
 
 ## Next (other tracks)
 - base owner: harness_cad l.pitch L-GRP vs the rim (−3.45 mm, pre-existing).
