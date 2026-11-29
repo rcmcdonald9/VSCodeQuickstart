@@ -1436,7 +1436,8 @@ def test_base_stop():
 
 def test_load_modes():
     """6b. task load-box modes (W25a): floor_tool (x ≤ 0.65) and basket (z ≤ 0.85) widen LOAD_WS only while declared, only
-    up to their max_kg; the people-near / approach boxes and base caps are unchanged."""
+    up to their max_kg; the people-near / approach boxes and base caps are unchanged. 6c. (W28b): basket_setdown (x ≤ 0.50)
+    only with the base stopped, and no base travel while it is in force."""
     from sw.safety import LOAD_MODES, LOAD_WS, PERSON_WS, A_LOAD, PERSON_V, Supervisor
     J = json.loads(Path(__file__).resolve().parent.joinpath("description", "joints.json").read_text())
     t = [0.0]
@@ -1486,11 +1487,34 @@ def test_load_modes():
     sup.set_payload(9.07)
     assert sup.load_mode == "carry" and np.allclose(sup.ws_hi, LOAD_WS[1])
     out.append(f"basket 9.07 kg: handles to {b1[2]:.2f} m (asked 0.90), x stops at {b2[0]:.3f}; base cap 0.15 m/s, {A_LOAD} m/s² unchanged")
+    # 6c. (W28b) the base-stopped set-down box: x ≤ 0.50 only with the base stopped, and no base travel while it is in force
+    n_ref = sup.counts.get("load mode refused", 0)
+    sup.set_payload(9.07, mode="basket")
+    for _ in range(200):                                        # the base moving at 0.1 m/s
+        t[0] += dt; sup.limit_base((0.10, 0.0, 0.0), dt)
+    sup.set_payload(9.07, mode="basket_setdown")
+    assert sup.load_mode == "basket" and sup.counts.get("load mode refused") == n_ref + 1, sup.load_mode     # refused while moving
+    assert np.allclose(sup.ws_hi, LOAD_MODES["basket"]["box"][1])
+    for _ in range(400):                                        # stop (A_LOAD ramp), then declare it
+        t[0] += dt; sup.limit_base((0.0, 0.0, 0.0), dt)
+    sup.set_payload(9.07, mode="basket_setdown")
+    assert sup.load_mode == "basket_setdown" and np.allclose(sup.ws_hi, LOAD_MODES["basket_setdown"]["box"][1])
+    assert sup.base_speed_limit() == 0.0
+    for _ in range(100):
+        t[0] += dt; v = sup.limit_base((0.10, 0.0, 0.0), dt)
+    assert np.hypot(*v[:2]) == 0.0, v                            # no base travel in the set-down mode
+    s1 = reach((0.40, 0.0, 0.80), (0.60, 0.0, 0.80))
+    assert 0.49 < s1[0] <= 0.50 + 1e-6, s1
+    sup.set_payload(0.0)                                         # released on the bed: travel allowed again
+    assert sup.load_mode == "carry" and sup.base_speed_limit() > 0
+    out.append(f"basket_setdown 9.07 kg: refused while the base moves (basket box applies), entered stopped: hands to {s1[0]:.3f} m out, base cap 0")
     # people rules unchanged: a person approaching intersects PERSON_WS with the mode's box; > 2.5 kg stops the base
     sup.set_payload(1.75, mode="floor_tool")
     sup.set_person_approach(True)
     assert np.allclose(sup.ws_hi, PERSON_WS[1]) and sup.base_speed_limit() == PERSON_V
     sup.set_payload(9.07, mode="basket")
+    assert np.allclose(sup.ws_hi, PERSON_WS[1]) and sup.base_speed_limit() == 0.0
+    sup.set_payload(9.07, mode="basket_setdown")
     assert np.allclose(sup.ws_hi, PERSON_WS[1]) and sup.base_speed_limit() == 0.0
     sup.set_person_approach(False)
     # at or under LOAD_KG no mode and no box; an unknown mode is an error
@@ -1502,8 +1526,8 @@ def test_load_modes():
     except ValueError:
         pass
     sup.set_payload(0.0)
-    return ("Task load-box modes (6b., W25a): " + "; ".join(out) + "; floor_tool at 3.0 kg refused (counted, LOAD_WS applies); "
-            "a person approaching gives PERSON_WS in either mode and stops the base with the basket; ≤ 1 kg: no mode; unknown mode → ValueError ✅")
+    return ("Task load-box modes (6b., W25a; 6c., W28b): " + "; ".join(out) + "; floor_tool at 3.0 kg refused (counted, LOAD_WS applies); "
+            "a person approaching gives PERSON_WS in every mode and stops the base with the basket; ≤ 1 kg: no mode; unknown mode → ValueError ✅")
 
 
 def test_twin_ik_determinism():
