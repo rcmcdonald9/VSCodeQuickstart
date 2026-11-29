@@ -655,9 +655,8 @@ def harness_cuts(part: str):
     from .shoulder import wire_channel as ch
     if part == "upper_bone":
         k = ESPRING
-        # TRK-Y through the bone flange: a 13 × 6 slot for the 12 × 4.4 ribbon (it does not turn against the bone here), not a
-        # Ø16 bore: a Ø16 hole let the Ø12 probe down the yaw flange's bore into the bone's ribbed interior (rnd/pinch.py yaw row
-        # arm_upper_bone × roll_yaw_stop_pin: a rib end 14.9 mm under the bottom plate, the pin passing it at 14.3).
+        # TRK-Y through the bone flange: a 13 × 6 slot for the 12 × 4.4 ribbon (it does not turn against the bone here; ≤ 8 mm
+        # one way, so no Ø12 probe path down the yaw flange's Ø16 bore), not a Ø16 bore.
         c = Pos(0, 0, -3.0) * Box(13.0, 6.0, 22.0)
         c += ch(HX["bone_ribbon"], 12.0, 4.4, wdir=(1, 0, 0))
         w, h = k["win_ring"]

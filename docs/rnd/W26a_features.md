@@ -26,7 +26,7 @@ use square sections; every channel's volume is checked against section × length
 | shoulder.py | pitch_hub | pocket for the plug's torso half (Ø24 bore) + ribbon from the side window | the Ø24 bore and 7 × 12 window existed; + 2 keyways at ±Z (90° from the hub-tie sleeves, ≥ 1.2 mm between) | rnd.joints hub-tie rows unchanged |
 | shoulder.py | spring_ring | ribbon window at the top (z 46, 11 × 4) | 11 (y, over the cavity) × 4 (x) at the crown | no load |
 | shoulder.py | sh_bracket | Ø8 hole for the pitch-encoder lead | **not cut**: L-PEN runs inboard of the inner wall (no crossing); cost rule 1 | — |
-| arm.py | upper_bone | ribbon channel on the +Y wall, neck tube → elbow cassette | TRK-Y through the bone flange: a 13 × 6 slot (not Ø16: a Ø16 hole let the Ø12 probe down the yaw flange's bore into the bone's ribbed interior, the pinch yaw stop-pin row); 12 × 4.4 slot through the housing top and down the +Y slab's inner face (z −95 … −146, 4.4 of its 6.2 mm) to a 12 × 6 window into the cassette; ELB 9 × 4 / EEN 2.6 grooves under the top. The cassette pin's slot block (and plate B's tab) moved to x 17 (SLOT_X) to keep its seat whole | rnd.stiffness elbow-housing case (≤ 6 mm total) |
+| arm.py | upper_bone | ribbon channel on the +Y wall, neck tube → elbow cassette | TRK-Y through the bone flange: a 13 × 6 slot for the 12 × 4.4 ribbon (≤ 8 mm one way; was Ø16); 12 × 4.4 slot through the housing top and down the +Y slab's inner face (z −95 … −146, 4.4 of its 6.2 mm) to a 12 × 6 window into the cassette; ELB 9 × 4 / EEN 2.6 grooves under the top. The cassette pin's slot block (and plate B's tab) moved to x 17 (SLOT_X) to keep its seat whole | rnd.stiffness elbow-housing case (≤ 6 mm total) |
 | arm.py | cf_neck | slot at its bottom end | 12 × 4.4 notch at +Y | bonded length unchanged above z −76 |
 | arm.py | forearm | ribbon channel into / out of the CF tube | 12 × 4.4 at both ends; 5.4 hole for the DM-J4310 lead through the wrist housing's rear wall; 2 dog pockets for the cassette hub; 2 Ø2 locating pins for the CSI bridge (VHB) | hub disc 22 thick, pockets 4 deep at ±X (pinch slot at +Z) |
 | arm.py | **elbow clock-spring cassette** (new) | annulus r 35 … 52 × 17.5 | e_spring_ring (static, VHB on the housing's +Y face, located on the elbow sleeve) + e_spring_hub (tube + lid, dogs into the forearm, captured; drawn in the forearm entry). Cavity 18.3 mm | 5.9 mm constant static ↔ forearm gap (planes normal to the elbow axis) |
@@ -125,14 +125,17 @@ roll / yaw stages +1 / −2 g. The arm covers are otherwise in no mass term (fla
 **Pinch grouping.** `rnd/pinch.py RIGID_GROUPS = {"roll_vband_clamp": "roll_ferrule_m"}`: a gap row names the clamped
 pair once (the clamp is its own CAD entry for the guide, W22a drew it with the ferrule as one solid). No tolerance changed.
 
-**Stop-pin row.** The cell pinch measured is l_arm_upper_bone (120 … 140, 280 … 300, 640 … 660 at the reference pose;
-cells are floor-indexed): the end of one of the six ribs inside the bone's hollow top, arm frame (10.9, 26.5, −10.9),
-r 28.6, under the bone's top disc. Its nearest static surface is the bottom yaw plate at 14.9 mm (constant over yaw; pinch's
-0.35 /mm² samples read 16.3), and the stop pin's lower end (3.9 mm below the plate, in the yaw flange's slot) passes it at
-14.3 mm at yaw ≈ 115° (pinch: 14.6): 0.6 mm true variation, 1.7 mm as sampled, over SHEAR_TOL. Both lie behind the bone's
-top disc and the yaw flange (moving with the bone). The probe reached the rib because W26a's TRK-Y Ø16 bore through the
-bone's top let it down the yaw flange's Ø16 bore. Fix: a 13 × 6 slot for the 12 × 4.4 ribbon instead of the bore (≤ 8 mm
-one way); the ribbon does not turn against the bone there.
+**Stop-pin row (still 1 of the 5; traced, not fixed).** The cell pinch measures is l_arm_upper_bone (120 … 140, 280 … 300,
+640 … 660 at the reference pose; cells are floor-indexed). Dense samples of it, in the arm frame: r 20 … 36, z −36 … −12:
+the CF-neck sleeve (r 20 … 23) and the bone-tie columns (r 24 … 31). Below the neck cup's floor (z < −16) they are outside
+surfaces a probe can reach, ≥ 17.7 mm from the bottom yaw plate. Above it (z −12, inside the closed neck cup under the bone's
+flange) the column tops are 14.9 mm from the plate, through the flange and the yaw flange (constant over yaw; pinch's
+0.35 /mm² samples read 16.3), and the stop pin's lower end passes them at 14.3 mm at yaw ≈ 115° (pinch 14.6). pinch takes a
+cell's gap as the minimum over all its samples but its reach flag as "any sample reachable", so the unreachable inside
+surface's 0.6 mm (sampled 1.7 mm) variation is counted with the outside surfaces' flag. Geometry cannot fix this cheaply:
+the pin's end needs +2 mm of distance (it engages the flange slot 3.2 mm), and filling the cup is +52 g on the arms, which
+R4 has no room for. Proposal for the pinch owner: take the gap over the cell's reachable samples only. W26a's TRK-Y bore
+through the bone flange is now a 13 × 6 slot (≤ 8 one way) anyway; it was not the probe's path.
 
 **Umbilical fold.** The fold (z 660 … 672, y 8.1 … 20.1) and the fixed leg (y 20.1) are passed by the top collar (lift
 < 0.555 m) and the pod floor (lift < 0.722 m); the bottom collar does not reach the duct (x ≥ −115). The duct hole is +14 mm
