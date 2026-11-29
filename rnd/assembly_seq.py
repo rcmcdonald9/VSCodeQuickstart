@@ -475,6 +475,8 @@ BASE_GUIDE_CHANGES = [
 W24B_COUNTS = dict(pod_deck=(16, 16), pod_belly=(16, 16), liner=(8, 8), motor_can=(12, 0), hub_motor=(16, 0), tie=(16, 16), wheel=(24, 24),
                    hanger=(8, 8), coupling=(4, 4), caster_deck=(16, 16), caster_foot=(16, 16), caster_rod=(8, 0), solenoid=(8, 0), cradle=(4, 4),
                    rim=(24, 24), skirt_bot=(8, 8), lidar=(3, 3), clip=(8, 8), seam=(6, 6), battery=(4, 4), electronics=(8, 0), power_board=(4, 0))
+PRINTED_ROWS = dict(skirt_peg=("skirt bottom tab → belly pan", "— (pegs drop in with the skirt)"),
+                    coupling_wall=("mast coupling socket, front wall (W24c plug pocket)", "—"))
 W24B_NOTE = dict(rim="rim 16 + skirt top tabs 8", electronics="+ 4 brass standoffs", skirt_bot="bottom tabs on Ø5 printed pegs",
                  liner="captured by the pod bosses, skirt, belly, deck")
 
@@ -549,9 +551,9 @@ def write_base_report(ba=None):
     for r in loads:
         g = r["group"]
         e = first.get(g)
-        if e is None and g == "skirt_peg":                      # W25d: a printed peg, no fastener
-            L.append(f"| skirt bottom tab → belly pan | {r['fastener']} | printed | {r['case']} | {r['load']} / {r['cap']} ({r['basis']}) | "
-                     f"{r['margin']}× {'✅' if r['margin'] >= 2.0 else '⚠️'} | — (pegs drop in with the skirt) |")
+        if e is None and g in PRINTED_ROWS:                     # W25d: printed features, no fastener
+            L.append(f"| {PRINTED_ROWS[g][0]} | {r['fastener']} | printed | {r['case']} | {r['load']} / {r['cap']} ({r['basis']}) | "
+                     f"{r['margin']}× {'✅' if r['margin'] >= 2.0 else '⚠️'} | {PRINTED_ROWS[g][1]} |")
             continue
         if e is None:
             continue

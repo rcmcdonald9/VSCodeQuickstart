@@ -917,6 +917,12 @@ def fastener_loads():
     Tc = Mc / 0.090 / 4
     row("coupling", 6, "M5 × 60 into M5 inserts (4) + the w180 hanger pair", f"basket at the load-box face + a {L['a_mast']} m/s² stop: M {Mc:.0f} N·m, 4 rear bolts, 90 mm lever",
         Tc + Fp * lever / 0.032, C["ins"][5], "insert pull-out (ESTIMATE); worst bolt = w180 hanger pair (hanger + coupling share)")
+    pk = HARNESS["plug_pocket"]                                  # W25d: the W24c plug pocket leaves the socket's front wall as 2 stubs
+    stub = (60.6 / 2 - pk["y"]) * 2
+    Fw = Mc / (2 / 3 * 0.040)                                    # mast moment as a bearing couple over the 40 mm socket depth
+    row("coupling_wall", 0, f"printed socket front wall: 2 stubs {stub / 2:.1f} mm wide either side of the plug pocket (|y| ≤ {pk['y']:.0f})",
+        f"mast moment {Mc:.0f} N·m as a {Fw:.0f} N couple over the socket depth, on the stubs' top third ({stub:.1f} × 13.3 mm)",
+        Fw, C["bear"] * stub * 40.0 / 3, "printed bearing 30 MPa (ESTIMATE; the cam lever's clamp not counted)")
     Ms = L["snag"] * ((Z1 - DECK_T) - 10.0) / 1000
     row("caster_deck", 16, "M4 × 20 into DIN 562 square nuts", f"snag limit {L['snag']:.0f} N at the foot (real peak {L['snag_real']:.0f} N): M {Ms:.0f} N·m, pair 46 mm from the far edge",
         Ms / 0.046 / 2, C["comp"] * 50.0, "deck under the Ø9 washer (45 MPa × 50 mm²); square-nut shear-out ≈ 6.7 kN; M4 proof 5 kN")
@@ -942,7 +948,7 @@ def fastener_loads():
     row("lidar", 3, "M3 × 8 button into M3 inserts", "lidar 0.15 kg × 5 g + 20 N cable pull", 0.15 * G * 5 + 20.0, C["ins"][3], "insert pull-out")
     row("clip", 8, "M3 × 6 button into M3 inserts", "100 N scrape on one clip (impacts press the ring onto the skirt)", 100.0, 3.0 * 2.0 * C["bear"] + 300.0, "bearing in the skirt + boss")
     Fseam = 2 * (Mc / (2 * 0.1475)) * 0.105 / 2 / 0.018 / len(SEAM["r"])
-    row("seam", 6, "M4 × 20 + nuts (3 per front seam)", f"mast moment {Mc:.0f} N·m as a couple on the w0 / w180 pods, half per front seam × 2 (indeterminate deck), 18 mm lever",
+    row("seam", 2 * len(SEAM["r"]), f"M4 × 20 + nuts ({len(SEAM["r"])} per front seam)", f"mast moment {Mc:.0f} N·m as a couple on the w0 / w180 pods, half per front seam × 2 (indeterminate deck), 18 mm lever",
         Fseam, C["comp"] * 26.5, "printed lug under the nut (45 MPa × 26.5 mm²); lug bending 30 × 8 mm ≈ same margin (ESTIMATE)")
     nbt = len(BATTERY_TRAY["screws"])
     row("battery", nbt, "M3 × 8 countersunk into M3 inserts (2 diagonal; the lips sit in the rebates all round)", f"battery 1.1 kg + tray 0.1 kg × 3 g, {nbt} screws",
