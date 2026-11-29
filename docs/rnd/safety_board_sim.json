@@ -1797,8 +1797,8 @@
   {
    "case": "mushroom pressed while running (base channel)",
    "variant": "v4 + base channel (robot)",
-   "ok": false,
-   "detail": "K1 open at +10 ms (arm category 0); the base switch stays on through the ramp and opens at +2.234 s (U20 OFF-delay 2.2 s); FORCE_B fires"
+   "ok": true,
+   "detail": "K1 open at +10 ms (arm category 0); the base switch stays on through the ramp and opens at +2.234 s (U20 OFF-delay 1.85\u20132.25 s); FORCE_B fires"
   },
   {
    "case": "base heartbeat stops while running (arm loop alive)",

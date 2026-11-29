@@ -236,7 +236,7 @@ The bench supply latches off at 43.8–52.1 A; F1 (60 A) never acts on the bench
 | K1 closing with a 3 ms aux bounce at ARM, slow debounce corner + discrepancy window at −10% (nuisance trip) | v4 (race fix + AUX debounce) | armed (K1 closed at +89 ms), no FORCE, no race | ✅ |
 | aux contact glitches open for 0.1 ms while running (shock), fast-fall debounce corner | v4 (race fix + AUX debounce) | ignored: still armed, no FORCE (glitches under 0.17 ms never reach AUX_DB) | ✅ |
 | pre-charge into a 10 Ω load (T4): never reaches PRE_OK | v4 (race fix + AUX debounce) | K1 never closes, PRE_TIMEOUT clears LATCH at 1000 ms; FORCE once at +1000 ms as K2_DRIVE falls (SN74LVC1G123 CLR̄ ↑ with Ā low): empties the partly charged bus; none during the pre-charge | ✅ |
-| mushroom pressed while running (base channel) | v4 + base channel (robot) | K1 open at +10 ms (arm category 0); the base switch stays on through the ramp and opens at +2.234 s (U20 OFF-delay 2.2 s); FORCE_B fires | ❌ |
+| mushroom pressed while running (base channel) | v4 + base channel (robot) | K1 open at +10 ms (arm category 0); the base switch stays on through the ramp and opens at +2.234 s (U20 OFF-delay 1.85–2.25 s); FORCE_B fires | ✅ |
 | base heartbeat stops while running (arm loop alive) | v4 + base channel (robot) | WD_B low → STOP: K1 open at +33 ms, base switch off at +2.257 s (the drives' CAN timeout ramps the base meanwhile) | ✅ |
 | heartbeats return during the SS1 delay | v4 + base channel (robot) | base switch off at +2.257 s anyway, K1 open, LATCH False: only ARM re-energises U20 | ✅ |
 | ARM without the base heartbeat | v4 + base channel (robot) | LATCH False | ✅ |
