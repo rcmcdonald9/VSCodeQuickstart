@@ -20,7 +20,7 @@ rnd/arm_sizing.py, rnd/spring.py, rnd/pinch.py, docs. Base commit: 97db9bb.
   tip 35.1 mm 16/16: base owner); sag 2.02 mm (bones, ≤ 2: CF Ø30 × 1.5 forearm tube → 1.84); R5 1.59; R2c 0.669 → 0.721.
 
 ## Next
-1. pinch quick yaw test (scratchpad/pinch_yaw) → rnd.check --since 97db9bb (full pinch, stiffness, CAD set, run_all quick, basket).
+1. rnd.check --since 97db9bb (full pinch, stiffness, CAD set, run_all quick, basket).
 2. Report (R4, sag, the pitch's thin margin escalate).
 
 ## Resume
