@@ -27,17 +27,25 @@ Base commit: a899638 (branch worktree-agent-a20b3487900bbf58e). No CAD, params, 
   abduction: no IK, wrist pitch at its 107° limit; wrist tilt ±10°: capture fails or rim 2 mm), lift +0.10 ✗ narrowly (rack1's
   lip rides 10 mm higher on the hand than the D21 foot: 2–5 mm vs the planner's 10 mm load clearance).
 
+- Final as designed (W25a → W28b): basket ✗ → ✗ (raise to bed height, elbows at the rim), fetch 17 → 45/50, can Ø66 ✗ → 45/50,
+  floor 30 → 31/50, kitchen ✗ → 14/50, shelf 16 → 20/50, vacuum 32 → 10/50 (push-only under the W25b rule, closed head loop,
+  116 s), towel ✗, T-shirt ✗ → 5/8 as designed (W25a 4/8). Basket (b) floor-by-bed + (a): 30/50. Lift +0.10: ✗ narrowly (was 8/50).
+- Wrists: vacuum pitch 4.7 / roll 1.5 N·m peaks (over 3 / 0.98); basket landing transients 4–5 N·m; others p90 ≤ 1.6 / 0.14.
+- People (typical home): rigid tasks +2–11 s per run (7–14 %); basket +3–4 min (SW-T7 9.5 m).
+- sw.test_s1 / test_s2 pass.
+
 ## Next
-1. Running: basket + vacuum MC (task_sim_batch_bv.json), cloth (task_sim_batch_cloth.json), people nominal runs
-   (task_sim_people.json) → `python -m rnd.tasks_sim.people`.
-2. report.py (W25a → W28b table, basket options, wrist torque, people cost), head/findings/tail text; tests; rnd.check.
+1. vacuum push + pull MC (docs/rnd/task_sim_batch_zvac.json, running) → report; `python -m rnd.check --since a899638`.
+2. Lead: RND_LOG + scorecard; gripper CAD owner: deeper hook lip (R2/R3 in task_sim.md); owner: basket task definition
+   (b) and the people-near question.
 
 ## Resume
 ```
 python -m rnd.tasks_sim --only fetch --var as --trials 0        # one nominal run
 python -m rnd.tasks_sim --only basket,fetch,floor,kitchen,shelf,vacuum --jobs 2
 python -m rnd.tasks_sim --only fetch,floor,kitchen,shelf --var as,can66 --jobs 2 --json task_sim_batch_rigid.json
-python -m rnd.tasks_sim --only basket,vacuum --jobs 2 --json task_sim_batch_bv.json
+python -m rnd.tasks_sim --only basket --json task_sim_batch_zbasket.json
+python -m rnd.tasks_sim --only vacuum --jobs 2 --json task_sim_batch_bv.json
 python -m rnd.tasks_sim --only towel,tshirt --json task_sim_batch_cloth.json
 python -m rnd.tasks_sim --var as,d20,b_floor --trials 0 --no-dexmap --json task_sim_people.json && python -m rnd.tasks_sim.people
 python -m rnd.tasks_sim.tipcheck
