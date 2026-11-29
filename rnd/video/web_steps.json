@@ -694,7 +694,7 @@
             {"parts": ["collar_bot"], "from": [0, 0, -1], "dist": 400, "t": [0, 0.35], "exact": true},
             {"parts": ["torso_shell_l"], "from": [0, 1, 0], "dist": 300, "t": [0.35, 0.9]},
             {"parts": ["torso_shell_r"], "from": [0, -1, 0], "dist": 300, "t": [0.35, 0.9]},
-            {"parts": ["torso_shell_l", "torso_shell_r"], "from": [1, 0, 0], "dist": 1.8, "t": [0.9, 1.0], "exact": true}
+            {"parts": ["torso_shell_l", "torso_shell_r"], "from": [1, 0, 0], "dist": 1.3, "t": [0.9, 1.0], "exact": true}
           ],
           "dur": 3.0,
           "hx": 1
