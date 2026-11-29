@@ -311,36 +311,36 @@ The base used to hang after K1, so every e-stop cut it at once (and a drive that
 
 | E-stop sequence (safety_board_sim.md §6) | Arm torque off | Base stopped | Base power off | Speed left |
 |---|---|---|---|---|
-| mushroom, Pi alive: transit 0.8 m/s, casters released | 14 ms | 1.60 s | 2.00 s | 0.00 m/s |
-| supervisor fault (e.g. over-temperature), Pi alive: transit | 42 ms | 1.60 s | 2.03 s | 0.00 m/s |
-| mushroom, U20 at −10 % | 14 ms | 1.60 s | 1.80 s | 0.00 m/s |
-| mushroom, U20 at +10 % | 14 ms | 1.60 s | 2.20 s | 0.00 m/s |
-| Pi hung (both heartbeats stop), drive quick-stop written to 0.5 m/s² | 42 ms | 1.63 s | 2.03 s | 0.00 m/s |
-| Pi hung, drive quick-stop at its default 0.3 m/s² | 42 ms | 3.39 s | 2.03 s | 0.20 m/s |
-| Pi hung, default quick-stop, U20 at −10 % | 42 ms | 3.60 s | 1.83 s | 0.26 m/s |
-| mushroom, R2d basket carry 9.07 kg at 0.15 m/s (caster_locked_v_for(9.07)) | 14 ms | 0.50 s | 2.00 s | 0.00 m/s |
+| mushroom, Pi alive: transit 0.8 m/s, casters released | 14 ms | 1.60 s | 2.23 s | 0.00 m/s |
+| supervisor fault (e.g. over-temperature), Pi alive: transit | 42 ms | 1.60 s | 2.26 s | 0.00 m/s |
+| mushroom, U20 low corner (1.85 s) | 14 ms | 1.60 s | 1.85 s | 0.00 m/s |
+| mushroom, U20 high corner (2.25 s) | 14 ms | 1.60 s | 2.25 s | 0.00 m/s |
+| Pi hung (both heartbeats stop), drive quick-stop written to 0.5 m/s² | 42 ms | 1.63 s | 2.26 s | 0.00 m/s |
+| Pi hung, drive quick-stop at its default 0.3 m/s² | 42 ms | 3.15 s | 2.26 s | 0.13 m/s |
+| Pi hung, default quick-stop, U20 low corner (1.85 s) | 42 ms | 3.55 s | 1.87 s | 0.25 m/s |
+| mushroom, R2d basket carry 9.07 kg at 0.15 m/s (caster_locked_v_for(9.07)) | 14 ms | 0.50 s | 2.23 s | 0.00 m/s |
 
-**Caster lock (W14a open point):** engaging the D18b lock is harmless at any speed, but travelling locked at 0.8 m/s turns any floor step into a floor-level snag: 117% of the tip energy with the lift up (it tips), ≈ 3.6 kN on a foot (rods ≈ 880 N). SW-T2 (implemented in W16a, sw/safety.py): a forced lock is deferred until the base is ≤ 0.25 m/s (model limit 0.28 m/s) and locked travel is capped by payload (SW-T8 `caster_locked_v_for`: 0.20 m/s unloaded, the basket 0.15 m/s); the hardware locks at U20's opening and at power loss anyway (safety_board_sim.md §6).
+**Caster lock (W14a open point):** engaging the D18b lock is harmless at any speed, but travelling locked at 0.8 m/s turns any floor step into a floor-level snag: 114% of the tip energy with the lift up (it tips), ≈ 3.8 kN on a foot (rods ≈ 880 N). SW-T2 (implemented in W16a, sw/safety.py): a forced lock is deferred until the base is ≤ 0.25 m/s (model limit 0.27 m/s) and locked travel is capped by payload (SW-T8 `caster_locked_v_for`: 0.20 m/s unloaded, the basket 0.15 m/s); the hardware locks at U20's opening and at power loss anyway (safety_board_sim.md §6).
 
 ### Safety board simulation (Astra review #3, critical 3)
 `python -m rnd.safety_board_sim` (ngspice; [safety_board_sim.md](safety_board_sim.md)): the clamp with the harness to every drive, pre-charge, the coil drop and the forced discharge as circuits; the logic as an event model of this netlist; fuses against the wires' heating. A model of an unbuilt board: it changed the netlist above and sets the bench numbers, it does not show that the built board works.
 
 | Check | Netlist v3 as drawn | With the changes | |
 |---|---|---|---|
-| Clamp chopper (M1, 1.3 kW regen) | rings at 32 MHz (simulation aborts): turn-on step ≈ 2 V > 1.2 V window | 3.4 kHz with the 2 µs filter + 50 µs on-time | ✅ |
-| Highest drive voltage, rated-limit stop (×0.45) M1 / robot | 27.0 V window (v3, with the filter): 29.89 V already at full regen | 27.47 / 27.15 V (≤ 27.5) | ✅ |
-| Highest drive voltage, every joint at peak torque at once M1 / robot | – | 29.07 / 28.42 V (elbow, behind ≈ 0.1 Ω of harness) | ❌ → regen ≤ 611 W (M1) / 1669 W (robot) |
-| Resistor energy, full worst-case dump | – | 49 J (M1) / 112 J (robot, 323 J) per NH-50 ≤ 312 J | ✅ |
-| MOSFET drain peak | – | 30.6 V ≤ 48 V | ✅ |
+| Clamp chopper (M1, 1.3 kW regen) | rings at 34 MHz (simulation aborts): turn-on step ≈ 2 V > 1.2 V window | 3.4 kHz with the 2 µs filter + 50 µs on-time | ✅ |
+| Highest drive voltage, rated-limit stop (×0.45) M1 / robot | 27.0 V window (v3, with the filter): 29.87 V already at full regen | 27.46 / 27.15 V (≤ 27.5) | ✅ |
+| Highest drive voltage, every joint at peak torque at once M1 / robot | – | 29.06 / 28.41 V (elbow, behind ≈ 0.1 Ω of harness) | ❌ → regen ≤ 612 W (M1) / 1666 W (robot) |
+| Resistor energy, full worst-case dump | – | 50 J (M1) / 113 J (robot, 323 J) per NH-50 ≤ 312 J | ✅ |
+| MOSFET drain peak | – | 30.7 V ≤ 48 V | ✅ |
 | K1 coil driver drain at turn-off (D1 + Z1) | 33 V on a 30 V part (avalanche every stop) | 52 V on a 100 V part | ✅ |
 | Pre-charge: PRE_OK / K1 making current M1, robot | 59 ms, 60 A / 128 ms, 136 A | robot idle draw must stay < ≈ 0.8 A (×1.5 of the ESTIMATE → PRE_TIMEOUT); robot making current vs the ALEV100 make rating | ⚠️ |
 | K1 open → far drive < UVLO M1 / robot | 2.0 / 2.8 ms | – | ✅ |
 | Heartbeat lost → no torque, worst tolerances (M1) | 45.5 ms with the datasheet release (41.1 coil model) | ≤ 50 | ✅ |
-| Logic single faults | 8 fail: AUX wire breaks while running; AUX stuck closed, then ARM; K1 main contacts welded, heartbeat stops; 12 V gate-driver supply lost (U2 / F2) while running; K1 coil unplugged while running (T7, T9 b), replugged after 0.25 s; K1 coil supply dips for 20 ms (coil wire intermittent, shock); K1 closing with a 3 ms aux bounce (ESTIMATE burst) at ARM; aux contact glitches open for 0.1 ms while running (shock) | W13b fixes: 4 still fail (K1 coil unplugged while running (T7, T9 b), replugged after 0.25 s; K1 coil supply dips for 20 ms (coil wire intermittent, shock); K1 closing with a 3 ms aux bounce (ESTIMATE burst) at ARM; aux contact glitches open for 0.1 ms while running (shock)); **v4: 19 / 19 pass** | ✅ |
+| Logic single faults | 8 fail: AUX wire breaks while running; AUX stuck closed, then ARM; K1 main contacts welded, heartbeat stops; 12 V gate-driver supply lost (U2 / F2) while running; K1 coil unplugged while running (T7, T9 b), replugged after 0.25 s; K1 coil supply dips for 20 ms (coil wire intermittent, shock); K1 closing with a 3 ms aux bounce (ESTIMATE burst) at ARM; aux contact glitches open for 0.1 ms while running (shock) | W13b fixes: 4 still fail (K1 coil unplugged while running (T7, T9 b), replugged after 0.25 s; K1 coil supply dips for 20 ms (coil wire intermittent, shock); K1 closing with a 3 ms aux bounce (ESTIMATE burst) at ARM; aux contact glitches open for 0.1 ms while running (shock)); **v4: 27 / 27 pass** | ✅ |
 | Uncommanded K1 drop (coil unplugged, T7: far end < 10 V ≤ 4 ms after AUX) | v3 as drawn: no FORCE, K2 re-closes / W13b fixes: 31.5 ms, K2 re-closes | v4: 2.0 ms, no re-close | ✅ |
 | Wire protection | bench Step 2 / robot unprotected at 22–30 A | branch current monitor (U19) | ✅ |
 
-**Regen requirement (sw / planner):** the board clamps its own node; each drive sits above it by its regen current × harness resistance. A controlled stop may return at most ≈ 611 W on the M1 bench arm (1669 W on the robot, both arms + lift): drive limits at rated (bring-up's default) meet it; a peak-limit strength test runs one joint at a time (already the bench rule); the planner's deceleration limit must keep the sum of τ·ω of the braking joints under it. Board test T12 scopes the bus **at the drive**.
+**Regen requirement (sw / planner):** the board clamps its own node; each drive sits above it by its regen current × harness resistance. A controlled stop may return at most ≈ 612 W on the M1 bench arm (1666 W on the robot, both arms + lift): drive limits at rated (bring-up's default) meet it; a peak-limit strength test runs one joint at a time (already the bench rule); the planner's deceleration limit must keep the sum of τ·ω of the braking joints under it. Board test T12 scopes the bus **at the drive**.
 
 **Integrated stop on the virtual bench** (sw/test_s2.py `test_integrated_stop`, docs/sw/integrated_stop.json; board model at monostable +20 % and a 10 ms release): a contact latches the collision fault only and the compliant hold keeps the heartbeat and K1; every hard fault then overrides it (ms to heartbeat drop / contactor open / no torque: e-stop 12 / 10 / 10; process hang 0 / 38 / 32; NaN feedback 2 / 38 / 2; bus silent 22 / 58 / 32; bus-off 22 / 58 / 32; over-temperature 10 / 46 / 10; supply trip 2 / 0 / 2). **A silent bus or bus-off is the slow case:** the supervisor needs fb_max_age (20 ms) to call it, then the watchdog runs, so the contactor opens at 58 ms and the hardware path alone ends at ≈ 61 ms, over the 50 ms budget; torque is gone at 32 ms only because the drive's own CAN timeout (30 ms) fires. That timeout is unverified on the GIM (Step 1, sw.gim_discover): without it the hardware path must lose ≈ 11 ms: fb_max_age ≤ 9 ms on the real adapter (it is 20 ms for the 0–9 ms pil9 bus), or watchdog_s ≤ 15 ms (sized at 25 ms on loop jitter).
 
