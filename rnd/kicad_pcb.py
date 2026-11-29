@@ -6,6 +6,7 @@ interpreter:
     /usr/bin/python3 -m rnd.kicad_pcb --no-route # placement and copper only (no Freerouting)
     /usr/bin/python3 -m rnd.kicad_pcb --dsn-only # write out/route/safety_board.dsn and print the Freerouting command
     /usr/bin/python3 -m rnd.kicad_pcb --ses hardware/safety_board/out/route/safety_board.ses   # import a finished route
+    /usr/bin/python3 -m rnd.kicad_pcb --continue # DSN of the routed board (tracks kept as wiring) for a second router run
 
 Layout (W22b; docs/rnd/safety_board_kicad.md *PCB*):
 - One heatsink row along the top edge (pins at y = 9, tabs to the edge): Q6 (ideal diode), Q9 (base switch), D7 + Q10
@@ -370,6 +371,8 @@ def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
     WORK.mkdir(parents=True, exist_ok=True)
     b = pcbnew.LoadBoard(str(board_path))
     netclasses(b, margin=0.02)
+    for z in list(b.Zones()):            # a routed board (--continue): the router sees keepouts, not the filled copper
+        b.Delete(z)
     netmap = {n: b.FindNet(n) for n in nets_all}
     specs = zone_specs()
     full = []
@@ -481,6 +484,11 @@ def restore_pro():
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     pro = json.loads(PRO.read_text())
+    if "--continue" in argv:             # DSN of the current routed board (its tracks as wiring): a second router run finishes it
+        _NETSET["v"] = pro["net_settings"]
+        comps, pads = board_nets()
+        route(PCB, sorted(set(pads.values())), passes=int(os.environ.get("PIP_FR_PASSES", "30")), dsn_only=True)
+        return
     if len(pro.get("net_settings", {}).get("classes", [])) > 1:
         _NETSET["v"] = pro["net_settings"]
     else:
