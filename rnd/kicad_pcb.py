@@ -1156,7 +1156,7 @@ def tie_ends(board, ties=("NT1", "NT2", "NT3")):
             L = math.hypot(dx, dy) or 1.0
             r = pcbnew.ToMM(pd.GetSize().x) / 2
             ox, oy = px + dx / L * 0.75 * r, py + dy / L * 0.75 * r
-            for t in board.GetTracks():
+            for t in list(board.GetTracks()):
                 if t.GetClass() != "PCB_TRACK" or t.GetLayer() != pcbnew.F_Cu or t.GetNetCode() != pd.GetNetCode():
                     continue
                 for end in ("Start", "End"):
@@ -1167,6 +1167,20 @@ def tie_ends(board, ties=("NT1", "NT2", "NT3")):
                         if seg.distance(bar) < 0.21:
                             getattr(t, "Set" + end)(pcbnew.VECTOR2I(pcbnew.FromMM(ox), pcbnew.FromMM(oy)))
                             n += 1
+                            far = t.GetEnd() if end == "Start" else t.GetStart()
+                            fx, fy = pcbnew.ToMM(far.x), pcbnew.ToMM(far.y)
+                            w2 = pcbnew.ToMM(t.GetWidth()) / 2
+                            if LineString([(fx, fy), (ox, oy)]).buffer(w2).distance(bar) < 0.21:
+                                # still across the bar: an elbow, first along the far end's line, then onto the pad's outer edge
+                                ex, ey = (ox, fy) if abs(dx) >= abs(dy) else (fx, oy)
+                                getattr(t, "Set" + end)(pcbnew.VECTOR2I(pcbnew.FromMM(ex), pcbnew.FromMM(ey)))
+                                t2 = pcbnew.PCB_TRACK(board)
+                                t2.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(ex), pcbnew.FromMM(ey)))
+                                t2.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(ox), pcbnew.FromMM(oy)))
+                                t2.SetWidth(t.GetWidth())
+                                t2.SetLayer(t.GetLayer())
+                                t2.SetNet(t.GetNet())
+                                board.Add(t2)
     return n
 
 
@@ -1248,6 +1262,7 @@ def prune_anchors(board):
 
 def drc(board):
     rpt = OUT / "safety_board_drc.rpt"
+    netclasses(board)              # W27a: Save drops the class assignment; without this the DRC ran every net as Default
     pcbnew.WriteDRCReport(board, str(rpt), pcbnew.EDA_UNITS_MILLIMETRES, True)
     t = rpt.read_text()
     t = re.sub(r"\*\* Created on .*", "** Created by rnd/kicad_pcb.py (pcbnew.WriteDRCReport, KiCad 7.0.11) **", t)

@@ -13,7 +13,7 @@ Safety board KiCad cross-check (python -m rnd.kicad_check; generated, do not edi
   D1, Z1                       drawn as D1, Z1
                                nets: COIL+=direct; COIL−=direct
   Q4                           drawn as Q4, R15, R16
-                               nets: COIL−=direct; PGND=direct; U8_OUT=via R15+U9
+                               nets: COIL−=direct; PGND=direct; U8_OUT=via U9
   U8, U57                      drawn as U8, U57
                                nets: LATCH=direct; WD_OK=direct; PRE_OK=direct; AUX_DB=direct; U8_OUT=direct
   S1, S2                       drawn as C48, R57, S1, S2
@@ -37,7 +37,7 @@ Safety board KiCad cross-check (python -m rnd.kicad_check; generated, do not edi
   U34                          drawn as U34
                                nets: LATCH_CLRn=direct
   K2, Q5, D9                   drawn as D9, K2, Q5, R17, R18
-                               nets: VIN=direct; K2_C=direct; VBUS=via R5; K2_DRIVE=direct; PGND=direct
+                               nets: VIN=direct; K2_C=direct; VBUS=via J6; K2_DRIVE=direct; PGND=direct
   R5                           drawn as R5
                                nets: K2_C=direct; VBUS=direct
   U11                          drawn as C50, D22, R64, R65, R66, U11
@@ -45,7 +45,7 @@ Safety board KiCad cross-check (python -m rnd.kicad_check; generated, do not edi
   U46, U47                     drawn as U46, U47
                                nets: LATCH=direct; RUN_N=direct; K2X=direct; PRE_TO_N=direct; K2_DRIVE=direct
   U4                           drawn as C44, C45, R43, R44, R45, R46, R47, R48, R49, R50, R51, U4, U33
-                               nets: VBUS=via R44+NT1; OV=direct; PRE_OK=direct; VIN=direct
+                               nets: VBUS=via R47+NT1; OV=direct; PRE_OK=direct; VIN=direct
   U16                          drawn as C46, R52, U16
                                nets: OV=direct
   U17, U51, D23                drawn as C52, D23, R68, R69, R70, U17, U51
@@ -57,7 +57,7 @@ Safety board KiCad cross-check (python -m rnd.kicad_check; generated, do not edi
   U19, U53                     drawn as C53, C54, C100, R74, R75, R76, R77, U19, U53
                                nets: VBUS=direct; OC=direct
   U6                           drawn as C51, R67, U6
-                               nets: AUX_DB=via U43+U44+U62+U63+U61; DISC=via U43; U6_TRIG=direct; K2_DRIVE=via U15
+                               nets: AUX_DB=via U52; DISC=via U52; U6_TRIG=direct; K2_DRIVE=via U15
   U15                          drawn as U15
                                nets: K2_DRIVE=direct
   U7, U9                       drawn as C18, U7, U9
@@ -85,7 +85,7 @@ Safety board KiCad cross-check (python -m rnd.kicad_check; generated, do not edi
   F3                           drawn as F3
                                nets: VBUS=via U19
   U20                          drawn as C64, C65, C66, C67, C68, C71, C72, C73, Q12, Q13, Q14, Q15, Q16, R107, R108, R109, R110, R111, R112, R113, R114, R115, R116, R119, R120, R121, R122, R123, R124, R125, R126, U35, U64, U65, U66, U67, U68, U69, U70, U71, U72, Y1
-                               nets: BT_IN1=direct; S1c=via J15; S2c=direct; BT_IN2=direct; S1d=via J15; S2d=direct; LATCH=direct; RST_A=direct; TA_C=direct; RST_B=direct; EN_A=direct; EN_B=direct; BT_MID=direct; EN=direct
+                               nets: BT_IN1=direct; S1c=via R119+J14; S2c=direct; BT_IN2=direct; S1d=via R119+J14; S2d=direct; LATCH=direct; RST_A=direct; TA_C=direct; RST_B=direct; EN_A=direct; EN_B=direct; BT_MID=direct; EN=direct
   U73–U81                      drawn as C69, C70, D25, D26, R117, R118, R127, U73, U74, U75, U76, U77, U78, U79, U80, U81
                                nets: EN_A=direct; EN_B=direct; BT_MIS=direct; BT_FAULT=direct; BT_FAULT_N=direct; BT_PROVEN=direct; BT_PORn=direct; POR_T=direct; SW_A=direct; SW_B=direct; BT_OK=direct; GPIO5=direct
   Q9, U21                      drawn as C55, C56, Q9, R79, R80, R81, R82, R83, R84, R85, R86, U21

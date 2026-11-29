@@ -1213,6 +1213,10 @@ def Qs(s):
 
 
 def write_project():
+    # W27a: track clearance 0.2 mm for every class (IPC-2221B B2, external uncoated: 0.1 mm up to 30 V; the bus is ≤ 28 V, gates 12 V).
+    # The 1.0 mm creepage of the power copper (checklist: ≥ 1 mm VBUS ↔ logic) is the zones' own clearance (rnd/kicad_pcb.py zone_specs),
+    # not the class: W22b's POWER 0.5 / GATE 0.25 class values were never applied by its DRC (the classes were lost at Save) nor by Freerouting
+    # across classes, so its routed taps sat at ≈ 0.22 mm anyway.
     pro = {
         "meta": {"filename": f"{PROJECT}.kicad_pro", "version": 1},
         "boards": [], "libraries": {"pinned_footprint_libs": [], "pinned_symbol_libs": []},
@@ -1222,11 +1226,11 @@ def write_project():
                  "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25, "diff_pair_width": 0.2, "microvia_diameter": 0.3,
                  "microvia_drill": 0.1, "wire_width": 6, "bus_width": 12, "line_style": 0, "pcb_color": "rgba(0, 0, 0, 0.000)",
                  "schematic_color": "rgba(0, 0, 0, 0.000)"},
-                {"name": "POWER", "clearance": 0.5, "track_width": 0.6, "via_diameter": 1.0, "via_drill": 0.5,
+                {"name": "POWER", "clearance": 0.2, "track_width": 0.6, "via_diameter": 1.0, "via_drill": 0.5,
                  "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25, "diff_pair_width": 0.2, "microvia_diameter": 0.3,
                  "microvia_drill": 0.1, "wire_width": 6, "bus_width": 12, "line_style": 0, "pcb_color": "rgba(0, 0, 0, 0.000)",
                  "schematic_color": "rgba(0, 0, 0, 0.000)"},
-                {"name": "GATE", "clearance": 0.25, "track_width": 0.4, "via_diameter": 0.8, "via_drill": 0.4,
+                {"name": "GATE", "clearance": 0.2, "track_width": 0.4, "via_diameter": 0.8, "via_drill": 0.4,
                  "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25, "diff_pair_width": 0.2, "microvia_diameter": 0.3,
                  "microvia_drill": 0.1, "wire_width": 6, "bus_width": 12, "line_style": 0, "pcb_color": "rgba(0, 0, 0, 0.000)",
                  "schematic_color": "rgba(0, 0, 0, 0.000)"}],
