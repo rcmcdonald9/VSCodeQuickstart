@@ -21,3 +21,4 @@ Caused by: java.lang.NullPointerException: Cannot invoke "com.google.gson.JsonEl
 	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718)
 	... 9 more
 2026-11-29 03:06:25.809 [Thread-22] INFO  Starting auto-routing...
+2026-11-29 03:24:01.680 [Thread-22] WARN  CalcFromSide: start corner was not found
