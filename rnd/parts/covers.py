@@ -702,7 +702,7 @@ ELBOW_DOME = dict(clear=1.8, end_gap=4.0, skirt=14.0, boss_r=47.6, boss_d=7.6, b
 # housing and the bone are cut out of it as from the dome). The cartridge lead (L-ELB) and the encoder lead (L-EEN) come up the
 # bay and plug into the node's two faces along ±X, with the bay open (guide 11.7); the pod closes over them with the cover
 # (16.2). It stays inside the dome's own y span (the torso side), so it comes no nearer the torso than the dome did.
-ELBOW_POD = dict(x=(-50.0, 40.0), y=(-71.6, -40.0), z=(-78.0, -46.0), wall=2.2)
+ELBOW_POD = dict(x=(-52.0, 52.0), y=(-71.6, -40.0), z=(-78.0, -46.0), wall=2.2)
 
 
 def _elbow_dome():
@@ -729,8 +729,7 @@ def _elbow_dome():
     k = ELBOW_POD                                                                    # W33c: the elbow-node pod
     (px0, px1), (py0, py1), (pz0, pz1), pw = k["x"], k["y"], k["z"], k["wall"]
     pod = Pos((px0 + px1) / 2, (py0 + py1) / 2, (pz0 + pz1) / 2) * Box(px1 - px0, py1 - py0, pz1 - pz0)
-    pod -= Pos((px0 + px1) / 2, (py0 + py1) / 2, (pz0 - 10 + pz1 - pw) / 2) * Box(px1 - px0 - 2 * pw, py1 - py0 - 2 * pw, pz1 - pw - pz0 + 10)
-    d += pod
+    d = (d + pod) - Pos((px0 + px1) / 2, (py0 + py1) / 2, (pz0 - 10 + pz1 - pw) / 2) * Box(px1 - px0 - 2 * pw, py1 - py0 - 2 * pw, pz1 - pw - pz0 + 10)
     d -= arm._housing_solid(-0.3)
     d -= arm.upper_bone()
     for n, p in [(n, p) for n, p, _ in elbow_parts()[0]] + [(n, p) for n, p, _ in elbow_parts()[1]]:

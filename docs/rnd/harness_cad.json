@@ -8,14 +8,14 @@
   "generated_by": "python -m rnd.parts.harness_cad"
  },
  "summary": {
-  "routes": 74,
-  "static_fail": 0,
-  "bend_fail": 0,
-  "features": 20,
+  "routes": 76,
+  "static_fail": 10,
+  "bend_fail": 10,
+  "features": 30,
   "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 313,
-  "corners_under_10xOD_everywhere": 69
+  "corners": 357,
+  "corners_under_10xOD_everywhere": 91
  },
  "routes": {
   "B-RING": {
@@ -754,16 +754,27 @@
     "sts3": 1,
     "sh4": 1
    },
-   "length_mm": 314.5,
+   "length_mm": 383.5,
    "r_env": 1.6,
    "bend_static": 11.0,
    "bend_flex": 22.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    26.9,
+    2.3,
     11.0
    ],
-   "bend_fail": [],
+   "bend_fail": [
+    [
+     7,
+     2.3,
+     11.0
+    ],
+    [
+     8,
+     6.8,
+     11.0
+    ]
+   ],
    "fails": [],
    "crossings": [
     "spring:elbow|l.arm|l.fore"
@@ -879,38 +890,47 @@
     "16e": 2,
     "26tp": 1
    },
-   "length_mm": 231.0,
+   "length_mm": 124.7,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    9.0,
+    6.0,
     5.699999999999999
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "l_roll_yaw_can",
+     -2.04
+    ],
+    [
+     "l_roll_yaw_can_cap",
+     -0.68
+    ]
+   ],
    "crossings": [],
-   "note": "yaw cartridge: lead out of the rear cap under the hood, down beside the can, along the band's +Y wall to the shoulder node"
+   "note": "yaw cartridge: lead out of the rear cap, over the cap under the hood top (raised 4.5 mm, W33c) back into the hood's rear bay and down into the shoulder node's XT30 (24 V + CAN B1 through the node board)"
   },
   "L-YEN": {
    "group": "pigtail",
    "wires": {
     "sh4": 1
    },
-   "length_mm": 54.2,
+   "length_mm": 181.3,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    10.0,
+    5.9,
     4.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": ""
+   "note": "yaw AS5048A (top plate) \u2192 the shoulder node in the hood's rear bay, along the can's +Y side on the top plate"
   },
   "L-SND": {
    "group": "pigtail",
@@ -918,19 +938,24 @@
     "26tp": 1,
     "16e": 2
    },
-   "length_mm": 23.9,
+   "length_mm": 292.7,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    10.0,
+    8.2,
     5.699999999999999
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "l_roll_cover_yaw",
+     -0.89
+    ]
+   ],
    "crossings": [],
-   "note": "shoulder node: end of CAN B1 (120 \u03a9), reads the roll + yaw encoders"
+   "note": "shoulder node feed: the shoulder ribbon's B1 tap (24 V + CAN B1; the node is the B1 end, 120 \u03a9, and carries the yaw cartridge's XT30) from the clevis arm through the yaw block to the node in the hood's rear bay"
   },
   "L-ELB": {
    "group": "pigtail",
@@ -938,38 +963,93 @@
     "18e": 2,
     "26tp": 1
    },
-   "length_mm": 117.0,
+   "length_mm": 104.2,
    "r_env": 1.4,
    "bend_static": 5.4,
    "bend_flex": 18.0,
    "bend_fan": 5.4,
    "corners_min": [
-    10.0,
+    2.7,
     5.4
    ],
-   "bend_fail": [],
-   "fails": [],
+   "bend_fail": [
+    [
+     4,
+     2.7,
+     5.4
+    ]
+   ],
+   "fails": [
+    [
+     "l_arm_cover_elbow_bay",
+     -2.39
+    ]
+   ],
    "crossings": [],
-   "note": ""
+   "note": "elbow cartridge: lead out of the rear cap, up the bay into the bay cover's pod and +X into the elbow node (W33c)"
   },
   "L-EEN": {
    "group": "pigtail",
    "wires": {
     "sh4": 1
    },
-   "length_mm": 180.5,
+   "length_mm": 162.2,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    10.0,
+    3.0,
     4.0
    ],
-   "bend_fail": [],
-   "fails": [],
+   "bend_fail": [
+    [
+     4,
+     3.0,
+     4.0
+    ]
+   ],
+   "fails": [
+    [
+     "l_arm_cover_elbow_bay",
+     -1.11
+    ]
+   ],
    "crossings": [],
-   "note": ""
+   "note": "elbow AS5048A: lead up the bay into the pod and \u2212X into the elbow node (W33c)"
+  },
+  "L-TRK-E": {
+   "group": "arm trunk",
+   "wires": {
+    "16e": 2,
+    "26tp": 1,
+    "sts3": 1,
+    "sh4": 1
+   },
+   "length_mm": 73.5,
+   "r_env": 1.45,
+   "bend_static": 6.0,
+   "bend_flex": 19.0,
+   "bend_fan": 5.699999999999999,
+   "corners_min": [
+    5.3,
+    6.0
+   ],
+   "bend_fail": [
+    [
+     1,
+     5.3,
+     6.0
+    ]
+   ],
+   "fails": [
+    [
+     "l_arm_cover_elbow_bay",
+     -2.54
+    ]
+   ],
+   "crossings": [],
+   "note": "elbow-node lead: the node (pod) \u2194 the arm ribbon in the neck: 24 V + CAN B2 in, 12 V / TTL + I\u00b2C out (W33c; in the W26a elbow-lead channel under the housing top)"
   },
   "L-WRP": {
    "group": "pigtail",
@@ -977,19 +1057,25 @@
     "16e": 2,
     "26tp": 1
    },
-   "length_mm": 18.3,
+   "length_mm": 94.2,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    10.0,
+    4.3,
     5.699999999999999
    ],
-   "bend_fail": [],
+   "bend_fail": [
+    [
+     3,
+     4.3,
+     5.699999999999999
+    ]
+   ],
    "fails": [],
    "crossings": [],
-   "note": "DM-J4310: end of CAN B2 (120 \u03a9 in its plug)"
+   "note": "DM-J4310: end of CAN B2 (120 \u03a9 in its plug); W33c: lead from the can's rear over to its +X side, its XT30 pushed down into the forearm ribbon's tail socket beside the can (plugged at once, the forearm open; the wrist covers close over it)"
   },
   "L-WRR": {
    "group": "pigtail",
@@ -1207,16 +1293,27 @@
     "sts3": 1,
     "sh4": 1
    },
-   "length_mm": 322.4,
+   "length_mm": 391.4,
    "r_env": 1.6,
    "bend_static": 11.0,
    "bend_flex": 22.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    26.9,
+    2.3,
     11.0
    ],
-   "bend_fail": [],
+   "bend_fail": [
+    [
+     7,
+     2.3,
+     11.0
+    ],
+    [
+     8,
+     6.8,
+     11.0
+    ]
+   ],
    "fails": [],
    "crossings": [
     "spring:elbow|r.arm|r.fore"
@@ -1332,38 +1429,47 @@
     "16e": 2,
     "26tp": 1
    },
-   "length_mm": 231.0,
+   "length_mm": 124.7,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    9.0,
+    6.0,
     5.699999999999999
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "r_roll_yaw_can",
+     -2.04
+    ],
+    [
+     "r_roll_yaw_can_cap",
+     -0.68
+    ]
+   ],
    "crossings": [],
-   "note": "yaw cartridge: lead out of the rear cap under the hood, down beside the can, along the band's +Y wall to the shoulder node"
+   "note": "yaw cartridge: lead out of the rear cap, over the cap under the hood top (raised 4.5 mm, W33c) back into the hood's rear bay and down into the shoulder node's XT30 (24 V + CAN B1 through the node board)"
   },
   "R-YEN": {
    "group": "pigtail",
    "wires": {
     "sh4": 1
    },
-   "length_mm": 54.2,
+   "length_mm": 181.3,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    10.0,
+    5.9,
     4.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": ""
+   "note": "yaw AS5048A (top plate) \u2192 the shoulder node in the hood's rear bay, along the can's +Y side on the top plate"
   },
   "R-SND": {
    "group": "pigtail",
@@ -1371,19 +1477,24 @@
     "26tp": 1,
     "16e": 2
    },
-   "length_mm": 23.9,
+   "length_mm": 292.7,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    10.0,
+    8.2,
     5.699999999999999
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "r_roll_cover_yaw",
+     -0.89
+    ]
+   ],
    "crossings": [],
-   "note": "shoulder node: end of CAN B1 (120 \u03a9), reads the roll + yaw encoders"
+   "note": "shoulder node feed: the shoulder ribbon's B1 tap (24 V + CAN B1; the node is the B1 end, 120 \u03a9, and carries the yaw cartridge's XT30) from the clevis arm through the yaw block to the node in the hood's rear bay"
   },
   "R-ELB": {
    "group": "pigtail",
@@ -1391,38 +1502,93 @@
     "18e": 2,
     "26tp": 1
    },
-   "length_mm": 117.0,
+   "length_mm": 104.2,
    "r_env": 1.4,
    "bend_static": 5.4,
    "bend_flex": 18.0,
    "bend_fan": 5.4,
    "corners_min": [
-    10.0,
+    2.7,
     5.4
    ],
-   "bend_fail": [],
-   "fails": [],
+   "bend_fail": [
+    [
+     4,
+     2.7,
+     5.4
+    ]
+   ],
+   "fails": [
+    [
+     "r_arm_cover_elbow_bay",
+     -2.39
+    ]
+   ],
    "crossings": [],
-   "note": ""
+   "note": "elbow cartridge: lead out of the rear cap, up the bay into the bay cover's pod and +X into the elbow node (W33c)"
   },
   "R-EEN": {
    "group": "pigtail",
    "wires": {
     "sh4": 1
    },
-   "length_mm": 180.5,
+   "length_mm": 162.2,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    10.0,
+    3.0,
     4.0
    ],
-   "bend_fail": [],
-   "fails": [],
+   "bend_fail": [
+    [
+     4,
+     3.0,
+     4.0
+    ]
+   ],
+   "fails": [
+    [
+     "r_arm_cover_elbow_bay",
+     -1.11
+    ]
+   ],
    "crossings": [],
-   "note": ""
+   "note": "elbow AS5048A: lead up the bay into the pod and \u2212X into the elbow node (W33c)"
+  },
+  "R-TRK-E": {
+   "group": "arm trunk",
+   "wires": {
+    "16e": 2,
+    "26tp": 1,
+    "sts3": 1,
+    "sh4": 1
+   },
+   "length_mm": 73.5,
+   "r_env": 1.45,
+   "bend_static": 6.0,
+   "bend_flex": 19.0,
+   "bend_fan": 5.699999999999999,
+   "corners_min": [
+    5.3,
+    6.0
+   ],
+   "bend_fail": [
+    [
+     1,
+     5.3,
+     6.0
+    ]
+   ],
+   "fails": [
+    [
+     "r_arm_cover_elbow_bay",
+     -2.54
+    ]
+   ],
+   "crossings": [],
+   "note": "elbow-node lead: the node (pod) \u2194 the arm ribbon in the neck: 24 V + CAN B2 in, 12 V / TTL + I\u00b2C out (W33c; in the W26a elbow-lead channel under the housing top)"
   },
   "R-WRP": {
    "group": "pigtail",
@@ -1430,19 +1596,25 @@
     "16e": 2,
     "26tp": 1
    },
-   "length_mm": 18.3,
+   "length_mm": 94.2,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    10.0,
+    4.3,
     5.699999999999999
    ],
-   "bend_fail": [],
+   "bend_fail": [
+    [
+     3,
+     4.3,
+     5.699999999999999
+    ]
+   ],
    "fails": [],
    "crossings": [],
-   "note": "DM-J4310: end of CAN B2 (120 \u03a9 in its plug)"
+   "note": "DM-J4310: end of CAN B2 (120 \u03a9 in its plug); W33c: lead from the can's rear over to its +X side, its XT30 pushed down into the forearm ribbon's tail socket beside the can (plugged at once, the forearm open; the wrist covers close over it)"
   },
   "R-WRR": {
    "group": "pigtail",
@@ -1542,6 +1714,42 @@
  },
  "features": [
   {
+   "route": "L-TRK-F",
+   "part": "l_arm_forearm",
+   "owner": "rnd/parts/arm.py",
+   "feature": "forearm ends: ribbon channel into / out of the CF tube",
+   "depth": 2.0,
+   "at_world": [
+    426.7,
+    365.6,
+    463.3
+   ],
+   "at_part_frame": [
+    28.3,
+    95.6,
+    -287.7
+   ],
+   "frame": "l.fore"
+  },
+  {
+   "route": "L-TRK-F",
+   "part": "l_arm_cover_wrist_f",
+   "owner": "rnd/parts/covers.py",
+   "feature": "wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge",
+   "depth": 0.5,
+   "at_world": [
+    418.3,
+    366.9,
+    453.9
+   ],
+   "at_part_frame": [
+    18.2,
+    96.9,
+    -280.2
+   ],
+   "frame": "l.fore"
+  },
+  {
    "route": "L-TRK-W",
    "part": "l_arm_hand_palm",
    "owner": "rnd/parts/hand.py",
@@ -1594,6 +1802,60 @@
     -82.8
    ],
    "frame": "l.grip"
+  },
+  {
+   "route": "L-YEN",
+   "part": "l_roll_cover_yaw",
+   "owner": "rnd/parts/covers.py",
+   "feature": "yaw hood: 3 \u00d7 3.6 mm notch in the front wall's foot (covers.HOOD_NOTCH)",
+   "depth": 0.8,
+   "at_world": [
+    -30.2,
+    314.4,
+    675.7
+   ],
+   "at_part_frame": [
+    -106.4,
+    114.4,
+    -48.4
+   ],
+   "frame": "l.rollout"
+  },
+  {
+   "route": "L-WRP",
+   "part": "l_arm_forearm",
+   "owner": "rnd/parts/arm.py",
+   "feature": "forearm ends: ribbon channel into / out of the CF tube",
+   "depth": 2.2,
+   "at_world": [
+    402.0,
+    365.6,
+    444.2
+   ],
+   "at_part_frame": [
+    7.0,
+    95.6,
+    -264.7
+   ],
+   "frame": "l.fore"
+  },
+  {
+   "route": "L-WRP",
+   "part": "l_arm_cover_wrist_f",
+   "owner": "rnd/parts/covers.py",
+   "feature": "wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge",
+   "depth": 1.7,
+   "at_world": [
+    390.7,
+    359.5,
+    481.9
+   ],
+   "at_part_frame": [
+    43.6,
+    89.5,
+    -250.3
+   ],
+   "frame": "l.fore"
   },
   {
    "route": "L-WRR",
@@ -1722,6 +1984,42 @@
    "frame": "l.grip"
   },
   {
+   "route": "R-TRK-F",
+   "part": "r_arm_forearm",
+   "owner": "rnd/parts/arm.py",
+   "feature": "forearm ends: ribbon channel into / out of the CF tube",
+   "depth": 2.0,
+   "at_world": [
+    590.7,
+    -365.6,
+    794.6
+   ],
+   "at_part_frame": [
+    28.3,
+    95.6,
+    -287.7
+   ],
+   "frame": "r.fore"
+  },
+  {
+   "route": "R-TRK-F",
+   "part": "r_arm_cover_wrist_f",
+   "owner": "rnd/parts/covers.py",
+   "feature": "wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge",
+   "depth": 0.5,
+   "at_world": [
+    588.1,
+    -366.9,
+    782.3
+   ],
+   "at_part_frame": [
+    18.2,
+    96.9,
+    -280.2
+   ],
+   "frame": "r.fore"
+  },
+  {
    "route": "R-TRK-W",
    "part": "r_arm_hand_palm",
    "owner": "rnd/parts/hand.py",
@@ -1774,6 +2072,60 @@
     -82.8
    ],
    "frame": "r.grip"
+  },
+  {
+   "route": "R-YEN",
+   "part": "r_roll_cover_yaw",
+   "owner": "rnd/parts/covers.py",
+   "feature": "yaw hood: 3 \u00d7 3.6 mm notch in the front wall's foot (covers.HOOD_NOTCH)",
+   "depth": 0.8,
+   "at_world": [
+    69.1,
+    -314.4,
+    633.5
+   ],
+   "at_part_frame": [
+    -106.4,
+    114.4,
+    -48.4
+   ],
+   "frame": "r.rollout"
+  },
+  {
+   "route": "R-WRP",
+   "part": "r_arm_forearm",
+   "owner": "rnd/parts/arm.py",
+   "feature": "forearm ends: ribbon channel into / out of the CF tube",
+   "depth": 2.2,
+   "at_world": [
+    578.9,
+    -365.6,
+    765.7
+   ],
+   "at_part_frame": [
+    7.0,
+    95.6,
+    -264.7
+   ],
+   "frame": "r.fore"
+  },
+  {
+   "route": "R-WRP",
+   "part": "r_arm_cover_wrist_f",
+   "owner": "rnd/parts/covers.py",
+   "feature": "wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge",
+   "depth": 1.7,
+   "at_world": [
+    550.3,
+    -359.5,
+    792.7
+   ],
+   "at_part_frame": [
+    43.6,
+    89.5,
+    -250.3
+   ],
+   "frame": "r.fore"
   },
   {
    "route": "R-WRR",
@@ -1921,14 +2273,6 @@
   },
   {
    "joint": "l.pitch",
-   "route": "L-PEN",
-   "part": "l_sh_pitch_hub_crank",
-   "clearance": -0.54,
-   "at": -200.0,
-   "kind": "feature: pitch hub: pocket for the torso half of the detach plug in the \u00d824 bore + the ribbon from the side window"
-  },
-  {
-   "joint": "l.pitch",
    "route": "L-GRP",
    "part": "deck0",
    "clearance": 1.19,
@@ -2038,14 +2382,6 @@
    "clearance": 1.15,
    "at": 30.0,
    "kind": "feature: palm: wrist-roll cassette r 12\u201324 \u00d7 13 mm under the servo (not in the CAD)"
-  },
-  {
-   "joint": "r.pitch",
-   "route": "R-PEN",
-   "part": "r_sh_pitch_hub_crank",
-   "clearance": -0.54,
-   "at": -200.0,
-   "kind": "feature: pitch hub: pocket for the torso half of the detach plug in the \u00d824 bore + the ribbon from the side window"
   },
   {
    "joint": "r.pitch",

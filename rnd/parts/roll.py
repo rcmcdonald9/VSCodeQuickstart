@@ -1432,7 +1432,7 @@ LEAD_D = dict(rol=5.4, yaw=5.4, yen=2.4, snd=5.4, ren=2.4)
 # under the plate to x −104 and up inside the hood (SND_WAY, harness_cad L-SND uses the same points).
 NODE_SHELF = dict(x=(-162.0, -131.5), y=(21.5, 120.0), z=(-58.0, -52.4))
 SND_WAY = [(56.0, 74.0, -56.0), (56.0, 84.0, -62.0), (54.0, 96.0, -64.0), (45.0, 106.0, -62.5), (37.0, 112.0, -61.8),
-           (-100.0, 112.0, -61.8), (-110.0, 112.0, -46.0)]
+           (-100.0, 112.0, -61.8), (-110.0, 108.0, -46.0)]
 
 
 def _snd_path():

@@ -533,6 +533,10 @@ TRUNKS = [
     *[dict(routes=[f"{S}-TRK-F"], name=f"{S} forearm ribbon (elbow node → elbow clock spring → CF tube → wrist)", label=f"{S}-RBF",
            ends="elbow node → drops: DM-J4310 XT30(2+2) (B2 end), CSI bridge (USB) → hand ribbon", step=9, sub=1, when="spiral wound into the elbow cassette; the tube run is threaded through the CF tube at step 11")
       for s, (S, nm, c) in SIDES.items()],
+    *[dict(routes=[f"{S}-TRK-D"], name=f"{S} forearm ribbon, DM-J4310 drop (bridge tap → the wrist-pitch plug's socket)", label=f"{S}-RBF-D",
+           ends="forearm ribbon tap at the CSI bridge → XT30(2+2) socket beside the wrist can's +X side", step=11, sub=1,
+           when="dressed round the can once it is in (W33c), the wrist-pitch pigtail plugs into it at once")
+      for s, (S, nm, c) in SIDES.items()],
     *[dict(routes=[f"{S}-TRK-W"], name=f"{S} hand ribbon (bridge → wrist clock springs → gripper)", label=f"{S}-RBH",
            ends="CSI bridge + elbow node's 12 V/TTL and I²C → wrist-roll servo, gripper servo, Qwiic chain (ToF, 2 tactile), camera FFC", step=11, sub=2,
            when="with the hand (step 11)") for s, (S, nm, c) in SIDES.items()],
