@@ -90,6 +90,10 @@ EXPOSE = [(re.compile(r"belt|pulley|idler"), "belt / pulley (draw-in)", True),
 SKIP_GAP = re.compile(r"jaw|finray|pad_fixed|finger")        # gripper fingers vs each other: gripping, not pinching
 COVER = re.compile(r"duct|cover|liner|belly|shield|mast_cap|collar_(top|bot)|spine_pod|back_plate")   # our own covers
 SOFT = re.compile(r"bellows|boot|gaiter|tpu_skirt")      # TPU / fabric: blocks the probe, gives under a finger (not a pinch surface)
+# Parts drawn as separate CAD entries that form one rigid body (clamped / bonded): a gap row names the body once, so a
+# nip is not counted twice because its static side is two entries. W26a: the V-band clamp is its own part (the guide
+# shows it closing) but is clamped on the arm-side ferrule (W22a drew them as one solid).
+RIGID_GROUPS = {"roll_vband_clamp": "roll_ferrule_m"}
 GUARD = re.compile(r"tpu_skirt")  # soft guards (item 7): taken out for the gate, their closures reported as soft-guarded
 F_PINCH = 140.0                   # N: R17 contact-force limit (ISO/TS 15066-style), the soft guards' second barrier
 TPU_WALL_MIN = 1.2                # mm: thinnest TPU 95A wall that counts as a cover (≈ 3 perimeters of a 0.4 nozzle)
@@ -715,7 +719,7 @@ def evaluate(rb, tr, window=None, joints=None, soft=False):
                 tier = 1 if (b in parent[k] or b in tr.deform) and (joint != "lift" or a in child[k]) else 2
             else:
                 tier = 2
-            loc = (joint, _strip(a), _strip(b), tier)
+            loc = (joint, _strip(a), RIGID_GROUPS.get(_strip(b), _strip(b)), tier)
             side = a[:1] if a[:2] in ("l_", "r_") else "-"
             cur = rows.get(loc)
             if cur is None or (not ok and cur["ok"]) or (ok == cur["ok"] and mn < cur["min"]):
