@@ -1,0 +1,1 @@
+Freerouting 1.9.0, run 1: 5 passes from the DSN (48 min wall on a shared machine), then route optimisation.
