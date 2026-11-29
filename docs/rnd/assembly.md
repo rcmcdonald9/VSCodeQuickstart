@@ -4,12 +4,12 @@
 
 | Piece | Best-fit size (mm) | Volume (cm³) | Fits |
 |---|---|---|---|
-| skirt quarter | 124 × 250 × 250 | 100 | ✅ |
+| skirt quarter | 124 × 250 × 250 | 101 | ✅ |
 | deck quarter | 26 × 246 × 246 | 274 | ✅ |
 | upper bone | 98 × 136 × 233 | 298 | ✅ |
 | cover belly_1 | 10 × 232 × 232 | 93 | ✅ |
-| cover belly_3 | 10 × 232 × 232 | 94 | ✅ |
 | cover belly_2 | 10 × 232 × 232 | 93 | ✅ |
+| cover belly_3 | 10 × 232 × 232 | 94 | ✅ |
 | cover belly_0 | 10 × 232 × 232 | 93 | ✅ |
 | torso_shell [1] | 180 × 195 × 230 | 304 | ✅ |
 | torso_shell [2] | 180 × 195 × 230 | 304 | ✅ |
