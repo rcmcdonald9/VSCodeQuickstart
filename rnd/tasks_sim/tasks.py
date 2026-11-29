@@ -584,7 +584,7 @@ class Fold(Task):
         for s in sides:
             t, z = self.pinch_target(tgts[s], top, tilt=60.0)                 # laying down: 60° reaches deeper (task_sim.md)
             rel[s] = t
-        over = {s: dict(t, p=t["p"] + np.array([0, 0, lift * 0.7])) for s, t in rel.items()}
+        over = {s: dict(t, p=t["p"] + np.array([0, 0, lift * 0.6])) for s, t in rel.items()}
         if base_release is not None:
             old = R.base.copy()
             R.base = np.asarray(base_release, float)            # IK at the release base pose
@@ -636,7 +636,7 @@ class Towel(Fold):
         edge = self.TABLE["cx"] - self.TABLE["lx"] / 2
         br = (min(far_r[0] - 0.52, edge - 0.27), 0.0, 0.0)                # the base stays out from under the table (elbow over the top)
         self.fold(R, "towel", {"r": meas(near_r + inset)[:2], "l": meas(near_l + inset)[:2]},
-                  {"r": far_r[:2] - inset[:2], "l": far_l[:2] - inset[:2]}, ("r", "l"), base_grasp=bg, base_release=br, label="fold 1")
+                  {"r": far_r[:2] - inset[:2], "l": far_l[:2] - inset[:2]}, ("r", "l"), base_grasp=bg, base_release=br, lift=0.26, label="fold 1")
         R.wait("cloth settles", 1.0)
         V = self.verts(R, "towel")
         # fold 2: the right end onto the left end (49 cm across), one hand at the middle of the right end; the base slides

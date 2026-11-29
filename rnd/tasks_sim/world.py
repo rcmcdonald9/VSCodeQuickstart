@@ -164,7 +164,7 @@ def towel(name, pos, nx=15, ny=11, spacing=0.035, mass=0.12, rgba=".25 .55 .9 1"
     return (f'<flexcomp name="{name}" type="grid" count="{nx} {ny} 1" spacing="{spacing} {spacing} {spacing}" pos="{pos[0]} {pos[1]} {pos[2]}" '
             f'radius="0.003" dim="2" mass="{mass}" rgba="{rgba}">'
             f'<contact condim="3" solref="0.01 1" selfcollide="auto" friction="0.9" contype="3" conaffinity="3"/>'
-            f'<edge damping="0.002"/><elasticity young="5e3" poisson="0.2" thickness="0.003" damping="0.001"/></flexcomp>')
+            f'<edge equality="true" damping="0.002"/></flexcomp>')   # inextensible edges (fabric barely stretches)
 
 
 def tshirt_points(spacing=0.04):
@@ -199,4 +199,4 @@ def tshirt(name, pos, mass=0.30, spacing=0.04, rgba=".9 .3 .3 1"):
     e = " ".join(f"{a} {b} {c}" for a, b, c in tris)
     return (f'<flexcomp name="{name}" type="direct" point="{p}" element="{e}" radius="0.003" dim="2" mass="{mass}" rgba="{rgba}">'
             f'<contact condim="3" solref="0.01 1" selfcollide="auto" friction="0.9" contype="3" conaffinity="3"/>'
-            f'<edge damping="0.002"/><elasticity young="4e3" poisson="0.2" thickness="0.003" damping="0.001"/></flexcomp>'), pts
+            f'<edge equality="true" damping="0.002"/></flexcomp>'), pts
