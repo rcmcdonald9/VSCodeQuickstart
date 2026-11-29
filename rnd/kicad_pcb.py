@@ -685,6 +685,7 @@ def main(argv=None):
         zn = sorted({z[0] for z in zone_specs()} | {"GND"})
         n_g, l_g = patch_open(board, only=zn, use_fill=True)
         print(f"zone-net pads / islands joined after the fill (GND and the power copper): {n_g} (left: {l_g})")
+        tie_ends(board)
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     board.Save(str(PCB))
     restore_pro()
@@ -1133,6 +1134,21 @@ def kelvin_link(board):
     tr.SetLayer(pcbnew.F_Cu)
     tr.SetNet(p1.GetNet())
     board.Add(tr)
+    # the sense side: NT3 pad 2 straight up to U21 pin 2's row, then along it into the pin (VIN_SNS)
+    p2 = next(pd for pd in nt.Pads() if pd.GetNumber() == "2")
+    u = board.FindFootprintByReference("U21")
+    u2 = next(pd for pd in u.Pads() if pd.GetNumber() == "2") if u else None
+    if u2 is not None and u2.GetNetCode() == p2.GetNetCode():
+        a2, b2 = p2.GetPosition(), u2.GetPosition()
+        mid = pcbnew.VECTOR2I(a2.x, b2.y)
+        for s, e in ((a2, mid), (mid, b2)):
+            t2 = pcbnew.PCB_TRACK(board)
+            t2.SetStart(s)
+            t2.SetEnd(e)
+            t2.SetWidth(MM(0.25))
+            t2.SetLayer(pcbnew.F_Cu)
+            t2.SetNet(p2.GetNet())
+            board.Add(t2)
     return 1
 
 

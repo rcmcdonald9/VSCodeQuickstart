@@ -11,7 +11,7 @@
    "DRC violations"
   ],
   [
-   "35",
+   "30",
    "unconnected pads"
   ],
   [
@@ -25,11 +25,11 @@
   "lib_footprint_issues": 199,
   "silk_edge_clearance": 1,
   "track_dangling": 2,
-  "unconnected_items": 35
+  "unconnected_items": 30
  },
- "tracks": 4241,
- "track_m": 16.125111141931356,
- "vias": 420,
+ "tracks": 4272,
+ "track_m": 16.272396331011926,
+ "vias": 426,
  "ipc2221_width_mm_20K_one_layer": {
   "arm branch 20 A": 6.144414576058237,
   "clamp leg 9.4 A rms": 2.1687110590439205,
