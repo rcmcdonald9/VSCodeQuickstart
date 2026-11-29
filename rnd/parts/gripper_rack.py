@@ -519,8 +519,6 @@ def masses(variant, density=1.30):
            "silicone pads": (P["finray_fixed"].volume + P["pad_moving"].volume) * 1.2e-6,
            "screws, inserts, set screws (ESTIMATE)": 0.006 + 0.0004 * len(fasteners(variant)),
            "tactile board + ToF board (ESTIMATE, as today)": 0.006}
-    cam, br = camera(variant)
-    out["camera bracket (PETG-CF, 70 %)"] = br.volume / 1e6 * density * 0.7
     return out
 
 
