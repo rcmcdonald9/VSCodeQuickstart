@@ -3550,11 +3550,11 @@
    "cut_length_m": 0.189,
    "connector": "SM3",
    "mates": "base-node header (SM3 lead)",
-   "park": "inside the skirt at 60\u00b0",
+   "park": "W25d: fed lead-first through the skirt's \u00d85 hole at 60\u00b0 as the skirt goes on, SM3 plugged at the base hook-up; the ring taped to the skirt until it is clipped on (step 3)",
    "trunk": "base node",
    "prewire": {
-    "step": 3,
-    "title": "Ballast, lidar and light ring",
+    "step": 2,
+    "title": "Wheels, skirt and deck",
     "after_sub": 2
    },
    "plug": {
