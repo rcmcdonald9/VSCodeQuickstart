@@ -385,6 +385,9 @@ CONNECTORS = {
     "GH6": ("JST-GH 6-pin (board side)", (9.5, 9.5, 4.3), "1 A", 0.40, "joint encoders (SPI)"),
     "XH6": ("JST-XH 6-pin (board side)", (12.0, 16.0, 7.5), "3 A", 0.12, "e-stop channels at the safety board"),
     "XT30": ("Amass XT30", (20.0, 10.2, 5.2), "15 A cont.", 0.50, "torso 12 V-converter and logic feeds"),
+    "DETACH": ("arm detach plug half: XT60 + 10-pin pogo (2 × 5) stacked, floating in its printed mount", (14.0, 15.7, 15.2), "30 A + 2 A/pin", 0.00,
+               "counted under XT60 / pogo"),
+    "PLUGUP": ("mast-foot plug, upper half: 3 × XT60 + 14-pin pogo in one printed housing", (20.0, 40.0, 20.0), "–", 0.00, "counted under XT60 / pogo"),
 }
 SIDES = {"l": ("L", "left", "B"), "r": ("R", "right", "C")}      # label prefix, name, CAN letter (B1/B2 left, C1/C2 right)
 
@@ -526,6 +529,13 @@ TRUNKS = [
 ]
 
 
+TRUNK_CONN = [("{S}-TRK-P", "b", "DETACH", "{S}-DET torso half (XT60 + 10-pin pogo)"), ("{S}-TRK-R", "a", "DETACH", "{S}-DET arm half"),
+              ("U-UMB", "a", "PLUGUP", "U-PLG upper half"), ("U-UMB", "b", "XT60", "U-UMB tray end (2 × XT60, 2 × XT30, SM4, SM6, SM4)"),
+              ("H-LIFT", "a", "SM4", "H-LED tray end (SM4, SM3, USB)"), ("H-NECK", "b", "SM4", "H-LED screen end (CAN A end, 120 Ω)"),
+              ("{S}-TRK-T", "a", "XT60", "{S}-RBP tray end (XT60, 2 × GH4, USB-A)"), ("B-RING", "a", "VH2", "B-RNG power-board end"),
+              ("B-PLUG", "b", "PLUGUP", "B-PLG plug housing (base half)")]
+
+
 def plug_at(pt):
     """When a pigtail is mated with its trunk: in the zone's hook-up, or at its own step where the next sub-step encloses
     the joint (the arm ribbon is already in place there)."""
@@ -607,6 +617,10 @@ def guide_export(R, routes, hc):
             P = rt.polyline(R.F)
             a = P[i + 1] - P[i - 1]
             out["ties"].append(dict(route=rt.id, pos=[round(float(v), 1) for v in P[i]], axis=[round(float(v), 4) for v in a / (np.linalg.norm(a) + 1e-9)], r=round(rt.r + 0.3, 2)))
+    for rid, end, ctype, lab in TRUNK_CONN:                        # trunk-end connector bodies
+        for r_ in _expand(rid):
+            if r_ in byid:
+                conn(f"{r_}:{end}", byid[r_], ctype, end, lab.replace("{S}", r_[0]))
     for tr in TRUNKS:
         segs, Ltot = [], 0.0
         for rid in tr["routes"]:

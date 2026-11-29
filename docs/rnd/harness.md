@@ -222,7 +222,7 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 
 ### CAD checks (`python -m rnd.parts.harness_cad`)
 
-- **74 routes** (base, torso, umbilical, head, both arms) as swept tubes; 53 connector bodies; 245 tie points; 12 clock-spring spirals.
+- **74 routes** (base, torso, umbilical, head, both arms) as swept tubes; 65 connector bodies; 245 tie points; 12 clock-spring spirals.
 - **Through a solid part: 0** (every crossing that remains is a declared feature the part's owner cuts: 85 crossings, listed below).
 - **Bend radius: 0 below the minimum** (fixed runs 5 × OD shielded / multi-core, 3 × OD single wires; 10 × OD on every flexing run (R15); 3 × the thickest core inside a connector's fan-out).
 - **Moving joints over their range** (twin JR, head limits, lift 0.35–1.05 m): **0 pairs under 1 mm, 0 between 1 and 2 mm** (R15 moving ≥ 2 mm); U-UMB: bend ≥ 1.02 × the minimum, length 1.28–1.28 m, H-LIFT: bend ≥ 1.30 × the minimum, length 1.25–1.25 m, H-NECK: bend ≥ 1.03 × the minimum, length 0.36–0.42 m.
