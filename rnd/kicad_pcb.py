@@ -69,7 +69,7 @@ FIXED = {
     # top strip: the ideal-diode controller next to Q6
     "U1": (13.5, 3.4, 0), "C10": (17.6, 3.4, 0),
     # base switch: sense resistor under Q9's drain, LM5069 in the Kelvin pocket beside it
-    "R79": (20.54, 18.0, 90), "U21": (27.0, 18.5, 0),
+    "R79": (20.54, 18.0, 90), "U21": (27.0, 18.5, 0), "NT3": (21.3, 19.9, 0),
     # studs (10 AWG lugs) under their devices
     "J2": (8, 30, 0), "J4": (10, 52, 0), "J22": (44, 22, 0), "J23": (44, 54, 0),
     "J7": (96, 28, 0), "J8": (134, 28, 0), "J9": (172, 28, 0), "J10": (156, 48, 0), "J5": (196, 20, 0), "J3": (231, 20, 0),
@@ -94,7 +94,8 @@ POCKET_REFS = ["R80", "C55", "R81"]
 # BCLAMP_CMD (U56 → U31) are short direct runs; then the rest of the logic
 NEAR_CH = (61.0, 63.0, 100.0, 76.5)
 NEAR_CH_REFS = ["U7", "U8", "U56", "U57"]
-KEEP_PINS = {"Q6-2", "Q6-3", "R79-1", "R79-2"}   # zone-joined pins the router must still reach: U1's and U21's sense (Kelvin) taps
+KEEP_PINS = {"Q6-2", "Q6-3", "R79-2"}   # zone-joined pins the router must still reach: U1's and U21's SENSE (Kelvin) taps
+DROP_PINS = {"NT3-1"}                  # W27a: NT3's VIN pad sits on R79's pad 1 (joined by copper); U21 VIN sense = VIN_SNS from NT3 pad 2
 
 
 def zone_specs():
@@ -485,7 +486,7 @@ def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
             pos = pad.GetPosition()
             layers = [ly for ly, lid in (("F.Cu", pcbnew.F_Cu), ("B.Cu", pcbnew.B_Cu)) if pad.IsOnLayer(lid)]
             pin = f"{fp.GetReference()}-{pad.GetNumber()}"
-            if any(k[0] == net and k[1] in layers and k[2].Contains(pos) for k in full) and pin not in KEEP_PINS:
+            if (any(k[0] == net and k[1] in layers and k[2].Contains(pos) for k in full) and pin not in KEEP_PINS) or pin in DROP_PINS:
                 drop.add(pin)            # the zone joins it: the router leaves it alone
             elif abs(pcbnew.ToMM(pos.y) - OY - ROW) < 0.5:
                 x = pcbnew.ToMM(pos.x) - OX
@@ -498,7 +499,7 @@ def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
             sp.BooleanSubtract(esc, pcbnew.SHAPE_POLY_SET.PM_FAST)
         if sp.OutlineCount():
             add_keepout(b, layer, sp)
-    for ref in ("NT1", "NT2"):            # no foreign track across the net-tie copper between the two pads
+    for ref in ("NT1", "NT2", "NT3"):     # no foreign track across the net-tie copper between the two pads
         fp = b.FindFootprintByReference(ref)
         pa = [pd.GetPosition() for pd in fp.Pads()]
         cx, cy = (pa[0].x + pa[1].x) // 2, (pa[0].y + pa[1].y) // 2
@@ -634,7 +635,7 @@ def main(argv=None):
     zones(board, nets)
     for layer in ("B.Cu", "F.Cu"):
         add_zone(board, nets, "GND", layer, [(1, 61.5 if layer == "B.Cu" else 62.5), (239, 61.5 if layer == "B.Cu" else 62.5), (239, BH - 1), (1, BH - 1)], 0, 0.5)
-    for ref in ("NT1", "NT2"):          # net-tie copper: no pour of any other net over it
+    for ref in ("NT1", "NT2", "NT3"):   # net-tie copper: no pour of any other net over it
         fp = board.FindFootprintByReference(ref)
         if fp:
             bb = fp.GetBoundingBox(False, False)

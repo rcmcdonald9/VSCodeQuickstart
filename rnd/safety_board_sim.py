@@ -1344,10 +1344,10 @@ def base_logic_scenarios():
     b.s_pressed = True
     _run_hb(b, t_ss1 + 0.3, hb=False, hb_b=True)
     ev = evs(b, t0)
-    ok = "K1 open" in ev and "base switch off" in ev and abs(ev["base switch off"] - t_ss1) < 0.01 and "FORCE_B" in ev
+    ok = "K1 open" in ev and "base switch off" in ev and el.BASE_SS1["t_lo"] - 0.01 <= ev["base switch off"] <= el.BASE_SS1["t_hi"] + 0.01 and "FORCE_B" in ev
     res.append(dict(case="mushroom pressed while running (base channel)", variant=tag, ok=ok,
                     detail=f"K1 open at +{1e3 * ev.get('K1 open', math.nan):.0f} ms (arm category 0); the base switch stays on through the ramp and "
-                           f"opens at +{ev.get('base switch off', math.nan):.3f} s (U20 OFF-delay {t_ss1:.1f} s); FORCE_B fires"))
+                           f"opens at +{ev.get('base switch off', math.nan):.3f} s (U20 OFF-delay {el.BASE_SS1['t_lo']:.2f}–{el.BASE_SS1['t_hi']:.2f} s); FORCE_B fires"))
     # B2 base heartbeat lost alone (base loop dead, arm loop alive)
     b = armed()
     t0 = b.t

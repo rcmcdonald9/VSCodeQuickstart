@@ -717,7 +717,9 @@ def design():
 
     group("Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20")
     P("U21", f"{PLIB}:LM5069-1", "LM5069-1", "Package_SO:MSOP-10_3x3mm_P0.5mm",
-      {1: "Q9_D", 2: "VIN", 3: "U21_UV", 4: "U21_OV", 5: "GND", 6: "U21_TMR", 7: "U21_PWR", 8: None, 9: "VBUS_B", 10: "U21_GATE"}, nl="Q9, U21", **rv)
+      {1: "Q9_D", 2: "VIN_SNS", 3: "U21_UV", 4: "U21_OV", 5: "GND", 6: "U21_TMR", 7: "U21_PWR", 8: None, 9: "VBUS_B", 10: "U21_GATE"}, nl="Q9, U21", **rv)
+    P("NT3", "Device:NetTie_2", "U21 VIN Kelvin tie", "NetTie:NetTie-2_SMD_Pad0.5mm", {1: "VIN", 2: "VIN_SNS"},
+      origin="added: Kelvin tap of U21's VIN (current-limit sense) on R79's own pad, so no supply current shares the sense trace (W27a)", **rv)
     bv = el.base_switch_values()
     R("R79", f"{bsw['r_s'] * 1e3:.1f}m 3W 1%", "VIN", "Q9_D", fp=R2512, nl="Q9, U21",
       basis=f"electrical.py BASE_SW r_s: limit {bv['i_lim'][1]:.1f} A ({bv['i_lim'][0]:.1f}-{bv['i_lim'][2]:.1f}), breaker {bv['i_cb'][1]:.0f} A", **rv)
@@ -731,9 +733,9 @@ def design():
     R("R82", fr(bsw["r_pwr"]), "U21_PWR", "GND", nl="Q9, U21", basis=f"power limit {bv['p_fet'][1]:.0f} W ({bv['p_fet'][0]:.0f}-{bv['p_fet'][2]:.0f})", **rv)
     R("R83", fr(bsw["r_uv"][0]), "U21_EN", "U21_UV", nl="Q9, U21", basis=f"UVLO: on above {bv['uv_on']:.1f} V of U21_EN, {bv['uv_hys']:.2f} V hysteresis", **rv)
     R("R84", fr(bsw["r_uv"][1]), "U21_UV", "GND", nl="Q9, U21", basis="UVLO divider", **rv)
-    R("R85", fr(bsw["r_ov"][0]), "VIN", "U21_OV", nl="Q9, U21", basis=f"OVLO: off above {bv['ov_off'][1]:.1f} V ({bv['ov_off'][0]:.1f}-{bv['ov_off'][2]:.1f})", **rv)
+    R("R85", fr(bsw["r_ov"][0]), "VIN_SNS", "U21_OV", nl="Q9, U21", basis=f"OVLO: off above {bv['ov_off'][1]:.1f} V ({bv['ov_off'][0]:.1f}-{bv['ov_off'][2]:.1f})", **rv)
     R("R86", fr(bsw["r_ov"][1]), "U21_OV", "GND", nl="Q9, U21", basis="OVLO divider", **rv)
-    DEC("U21", "VIN", "GND", "100n 50V", **rv)
+    DEC("U21", "VIN_SNS", "GND", "100n 50V", **rv)
     R("R88", "68k", "U21_EN", "BEN_L", origin="added: 24 V enable → 3.3 V logic (U25, U26)", nl="U25", **rv)
     R("R89", "10k", "BEN_L", "GND", origin="added: enable divider", nl="U25", **rv)
     P("F4", "Device:Fuse", "20A ATO", ATO, {1: "VBUS_B", 2: "BASE_OUT"}, nl="F4", **rv)
