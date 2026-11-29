@@ -509,9 +509,9 @@ BASE_GUIDE_CHANGES = [
     "(appear above, move −z 60): guide v5's web_steps has no pattern for it (the checker stops on \"parts in no step\"): add "
     "`top_cover_deck_*` to step 4 (Ballast, lidar and light ring) and a move from +z in its last sub-step. "
     "(`PIP_DECK_COVER=caps`: 37 `screw_cap_*` pushed onto the heads at the same point instead.)",
-    "W31b harness (guide v5 finger probes, rnd/parts/harness_cad.py base routes): B-BMS rises straight off the pack and runs −y into its "
-    "drop (θ −40°); B-W180's drop moves θ 205° → 200° and is met from below, heading up and +y (rnd/harness.py's mate text still says "
-    "205°: for its owner); the B-PLUG housing (base half) sits 4 mm higher (z 144 … 164); B-LDR's SM4 4 mm lower (z 134); B-LIFT's "
+    "W31b harness (guide v5 finger probes, rnd/parts/harness_cad.py base routes): B-BMS runs over the pack to its +y side and rises straight into a "
+    "drop moved θ −40° → 70° (z 133); B-W180's drop moves θ 205° → 200° and is met from below, heading up and +y (rnd/harness.py's mate texts still say "
+    "−40° and 205°: for its owner); the B-PLUG housing (base half) sits 4 mm higher (z 144 … 164); B-LDR's SM4 4 mm lower (z 134); B-LIFT's "
     "XT30 meets the drop's 11 mm over the deck top heading +y (the deck cover is open over its run, plug and finger room).",
     "W25d caption text: step 2b \"Slide a liner into each wheel well\" (no screw); \"Fit the four skirt quarters around the sides\" → \"… their bottom pegs "
     "drop into the belly\"; \"Lay the four ribbed deck quarters on top and fit the rim around them\" → \"… the rim's 16 screws also hold the skirt\".",
