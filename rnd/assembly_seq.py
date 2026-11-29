@@ -243,6 +243,21 @@ def fasteners(fr=None):
                     0.0, ("l_roll_", "l_arm_"), "service"))
     for z in shoulder.WEB_INSERTS_Z:
         out.append(("pitch", f"outer wall M4 z {z:.0f}", fr["shoulder"], (shoulder.WEB_X, shoulder.W_OUT + shoulder.WALL_T / 2 + 4.0, z), (0, 1, 0), 0.0, (), "service"))
+    # W26a: the shoulder tie's 2 × M5 into the carriage's top end (module frame; heads on the 6 mm flange), torso top collar off
+    tie = getattr(shoulder, "SHOULDER_TIE", None)
+    if tie:
+        zt = tie["z"][1] + tie["flange"][0] + 4.0
+        for mx, my in tie["m5"]:
+            out.append(("pitch", f"shoulder tie M5 x {mx:.0f} (torso shell + top collar off)", fr["shoulder"], (mx, my, zt), (0, 0, 1), 0.0, ("collar_top",), "service"))
+    # W26a: the head bracket's M5 into the mast's rivet nut (−Y side, mast cap off) and the electronics deck's 2 × M3 (from the
+    # front); robot-frame rows go under "lift" (the joint web_export_cad places in the robot frame)
+    if hasattr(upper, "HEAD_SOCKET"):
+        out.append(("lift", "head bracket → mast M5 (mast cap off)", fr["world"], (upper.MAST_X, -upper.W / 2 - 8.0 - 4.0, upper.Z_TOP - upper.HEAD_SOCKET["depth"] / 2), (0, -1, 0),
+                    0.0, ("mast_cap",), "service"))
+    if hasattr(upper, "HUB_TRAY"):
+        k = upper.HUB_TRAY
+        for xx, yy in k["screws"]:
+            out.append(("lift", f"electronics deck M3 y {yy:+.0f} (boards off)", fr["world"], (k["flange"][1] + 3.0, yy, 750.0 + k["screw_z"]), (1, 0, 0), 0.0, (), "service"))
     # elbow: bolted seat caps from below (bone cap off), forearm pinch clamp (2 × M5, head on either side)
     for side, sc in arm.SEAT_SCREW.items():
         head_h = 4.0 if side == "-" else 3.0

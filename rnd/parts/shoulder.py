@@ -581,7 +581,7 @@ JOINTS = [
     ("sh_pitch_hub", "roll_ferrule_m", "clip", "V-band quick-release clamp (lever, drawn in ferrule_m) + 3 dowels at the detach plane"),
     ("sh_bracket", "carriage", "screw", "2 × M5 × 16 down through the shoulder tie's top flange into heat-set inserts in the carriage's top end; "
      "the tie's lip hooks under the carriage's foot (W26a, SHOULDER_TIE: the arm's wrench into the carriage)"),
-    ("torso_shell", "sh_bracket", "screw", "2 × M4 × 12 per half-shell, down through the torso top into the shoulder tie's bosses (W26a)"),
+    ("torso_shell", "sh_bracket", "screw", "4 × M4 × 12, 2 per half-shell, down through the torso top into the shoulder ties' bosses (W26a; counted once: torso)"),
     ("sh_bracket_wall_spring_ring", "torso_shell", "clear", "the R17 port shroud runs inside the shoulder port; the shell's front corner touches "
      "its ring (0.5 mm³, pre-existing, W22a note); no load"),
 ]

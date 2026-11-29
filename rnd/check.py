@@ -19,8 +19,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LOGS = ROOT / "rnd" / "out" / "check_logs"
 JOBS = 3
-HEAVY = {"rnd.stiffness", "rnd.kx_mc", "rnd.mc", "rnd.threshold_mc", "rnd.run_all"}
-CAD = ["rnd.assembly_seq", "rnd.spacing", "rnd.integration", "rnd.assembly_check", "rnd.swept", "rnd.parts.harness_cad"]
+HEAVY = {"rnd.stiffness", "rnd.kx_mc", "rnd.mc", "rnd.threshold_mc", "rnd.run_all", "rnd.fastener_audit"}   # the audit re-exports the CAD meshes when stale (W26a)
+CAD = ["rnd.assembly_seq", "rnd.spacing", "rnd.integration", "rnd.assembly_check", "rnd.swept", "rnd.parts.harness_cad", "rnd.fastener_audit"]
 MAP = [  # (glob, checks)
     ("rnd/parts/roll.py", CAD + ["rnd.dexterity", "rnd.harness", "rnd.joints"]),
     ("rnd/parts/arm.py", CAD + ["rnd.stiffness"]),
@@ -34,6 +34,7 @@ MAP = [  # (glob, checks)
     ("rnd/test_params.py", ["rnd.test_params"]),
     ("rnd/electrical.py", ["rnd.electrical"]),
     ("rnd/harness.py", ["rnd.harness", "rnd.parts.harness_cad"]),
+    ("rnd/fastener_audit.py", ["rnd.fastener_audit"]),
     ("rnd/balancer.py", ["rnd.balancer"]),
     ("rnd/bom.py", ["rnd.bom"]),
     ("rnd/basket.py", ["rnd.basket"]),

@@ -741,7 +741,7 @@ def _joints():
         ("arm_e_cassette", "arm_upper_bone", "captured", "the cassette hangs on the elbow shaft; plate B's pin tab in the bone's slot block (SLOT_X)"),
         ("arm_e_cassette", "arm_e_cassette", "screw", "2 × M5 through-bolts on the spacer posts (plates A + B; inside the entry)"),
         ("arm_cf_fore", "arm_forearm", "bond", "Ø30 CF tube bonded 30 mm into both sockets"),
-        ("arm_wrist_can", "arm_forearm", "screw", "6 × M3 × 12 from the hand side through the can flange and the rim into hex-pocket nuts (WRIST_NUT)"),
+        ("arm_forearm", "arm_wrist_can", "screw", "6 × M3 × 12 from the hand side through the can flange and the rim into hex-pocket nuts (WRIST_NUT)"),
         ("arm_e_spring_ring", "arm_upper_bone", "bond", "W26a: VHB ring on the housing's +Y face, located on the elbow sleeve's OD (0.3 mm)"),
         ("arm_e_spring_ring", "arm_forearm", "clear", "the cassette's rotating hub (drawn with the forearm: dogs in its pockets, trapped between the ring's "
          "back face and the forearm) runs 0.3 mm off the ring"),

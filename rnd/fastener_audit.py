@@ -74,11 +74,16 @@ def module_of(n):
 # ---------------------------------------------------------------------------------------------------------- contacts
 def load_meshes(log=print):
     """{name: trimesh} of the robot CAD (rnd/out/web, built if missing) and the names in robot.build order."""
+    import os
     import trimesh
-    if not (WEB / "parts.txt").exists():
-        log("rnd/out/web/parts.txt missing: exporting the robot CAD (python -m rnd.video.web_export_cad --parts)")
+    src = [ROOT / "rnd" / "params.py", *(ROOT / "rnd" / "parts").glob("*.py")]
+    stale = (WEB / "parts.txt").exists() and max(f.stat().st_mtime for f in src) > (WEB / "parts.txt").stat().st_mtime
+    if not (WEB / "parts.txt").exists() or (stale and os.environ.get("PIP_AUDIT_NO_EXPORT") != "1"):
+        log(f"rnd/out/web {'is older than the CAD' if stale else 'missing'}: exporting the robot CAD (python -m rnd.video.web_export_cad --parts, ≈ 5–10 min)")
         from .video import web_export_cad
         web_export_cad.export_parts()
+    elif stale:
+        log("WARNING: rnd/out/web is older than the CAD (PIP_AUDIT_NO_EXPORT=1: not re-exported)")
     names = [l.split()[0] for l in (WEB / "parts.txt").read_text().split("\n") if l.strip()]
     M = {}
     for n in names:
@@ -276,10 +281,37 @@ def census():
         import re
         m = re.match(r"\s*(\d+)\s*×", how)
         n = int(m.group(1)) if m else 0
-        mod = module_of(("l_" if pa.startswith(("sh_", "roll_", "arm_")) else "") + pa.replace("*", "x"))[0]
+        mod = module_of(("l_" if pa.startswith(("sh_", "roll_", "arm_")) else "") + pa.replace("*", "x").replace("?", "x"))[0]
         out.setdefault(f, {}).setdefault(mod, 0)
         out[f][mod] += n
     return out
+
+
+# D33 (owner 2026-11-29: "the fewer things I have to screw in, the easier it will be to assemble"): the W26a changes to the
+# track's modules, (module, joint, screws before, after, why the margin allows it, tool access). Per arm for the arm modules.
+# "Before" counts marked ESTIMATE were described in the code but never drawn.
+D33 = [
+    ("shoulder pitch", "pitch spring ring → outer wall", 3, 0, "bayonet lugs + detent; the ring carries only the spiral's ≈ 0.05 N·m (ESTIMATE before)", "none needed"),
+    ("shoulder pitch", "shoulder tie → carriage (new: the module had no fixing)", 0, 2, "2 × M5 in shear ≈ 60 N each at the 19 N·m ×1.5 case; lip takes the vertical", "from above, torso shell off (build order: before the shell)"),
+    ("roll + yaw", "male ferrule → roll link", 4, 0, "one print: the joint is gone (ESTIMATE before)", "—"),
+    ("roll + yaw", "roll spring hub → clevis arm", 2, 0, "2 dogs + axial capture; the hub drives only the spiral (ESTIMATE before)", "—"),
+    ("roll + yaw", "yaw spring ring → bottom plate", 2, 0, "pocket + CA dab against ≈ 0.05 N·m (ESTIMATE before)", "—"),
+    ("roll + yaw", "yaw hood → top plate", 4, 2, "2 M3 + 2 hooks for a 60 g cover (docstring's 4, not drawn)", "M3 from below the plate's edge, hood on"),
+    ("arm", "bone cap → upper bone", 4, 0, "2 snap latches; the cap closes the cassette opening only (the seat caps carry the bearings)", "—"),
+    ("arm", "elbow bay dome → housing", 4, 2, "2 M3 + 2 hooks for a 30 g dome", "along −Y, as before"),
+    ("arm", "wrist boot halves", 4, 2, "2 M3 on a diagonal + 2 snap hooks; the boot rides the forearm, no load", "along ±X, as before"),
+    ("arm", "forearm fairing halves", 2, 0, "the snap lugs at both ends were already drawn", "—"),
+    ("torso / mast / head", "torso half-shells → shoulder ties (new: the shell had no fixing)", 0, 4, "2 × M4 per half; the shell carries only its own weight", "from above"),
+    ("torso / mast / head", "electronics deck → carriage (new: the e-tray floated)", 0, 2, "≈ 17 N per M3 insert at 1 g, ≥ 10× at 3 g", "from the front, AI bay above clear"),
+    ("torso / mast / head", "head bracket → mast (new: it stood on the tube end)", 0, 1, "1 M5 + rivet nut ≈ 2 kN vs ≈ 200 N (lift by the handle)", "from −Y, mast cap off"),
+    ("torso / mast / head", "handle → head bracket", 2, 0, "printed with the bracket (ESTIMATE before)", "—"),
+    ("torso / mast / head", "steel rack → mast", 9, 5, "2–3 M4 per length in shear vs the pawl's ≤ 0.6 kN", "from behind, before the carriage"),
+    ("torso / mast / head", "lift cover → deck", 4, 2, "2 M3 + 2 tabs into the lift bracket; the cover carries no load", "from above, as before"),
+    ("covers (lift / torso / head)", "collars → torso shell", 8, 4, "2 M3 per collar + 2 locating pins; collars carry no load", "from above / below, as before"),
+    ("covers (lift / torso / head)", "spine pod → back wall", 4, 2, "2 M3 + 2 hooks under the top collar (and the back plate printed with it)", "from behind, as before"),
+    ("covers (lift / torso / head)", "mast cap halves", 2, 1, "1 M3 + 1 snap hook (2 M3 into the bracket stay)", "rear boss, as before"),
+    ("covers (lift / torso / head)", "belt duct → mast", 5, 0, "clamped in the mast cap halves, foot in the lift cover's chimney (the drawn M3 path was impossible; ESTIMATE before)", "—"),
+]
 
 
 def write(res):
@@ -292,6 +324,21 @@ def write(res):
          f"Parts not held to the ground ({GROUND}) through declared joints: {len(res['loose'])}.", ""]
     from collections import Counter
     L += ["| Kind | Pairs |", "|---|---|"] + [f"| {k} | {n} |" for k, n in Counter(r["kind"] or "**none (gap)**" for r in rows).most_common()]
+    cen = census()
+    L += ["", "## Fastener count (D33, the track's modules; per arm for the arm modules)", "",
+          "From the JOINTS tables (screws, bolts, studs and set screws; inserts and nuts are not counted). Before = after minus the W26a "
+          "changes below (D33).", "", "| Module | Before | After | Δ |", "|---|---|---|---|"]
+    tot = [0, 0]
+    for mod in ("shoulder pitch", "roll + yaw", "arm", "covers (arm)", "torso / mast / head", "covers (lift / torso / head)"):
+        after = sum(v.get(mod, 0) for f, v in cen.items() if f in TRACK_FILES)
+        d = sum(b - a for m, _, a, b, _, _ in D33 if m == mod)
+        L.append(f"| {mod} | {after - d} | {after} | {d:+d} |")
+        n = 2 if mod in ("shoulder pitch", "roll + yaw", "arm", "covers (arm)") else 1
+        tot[0] += n * (after - d)
+        tot[1] += n * after
+    L.append(f"| **robot (both arms)** | **{tot[0]}** | **{tot[1]}** | **{tot[1] - tot[0]:+d}** |")
+    L += ["", "| Module | Joint | Before | After | Margin | Tool access |", "|---|---|---|---|---|---|"]
+    L += [f"| {m} | {j} | {a} | {b} | {w} | {t} |" for m, j, a, b, w, t in D33]
     L += ["", "## Gaps (no fastener, clip, press fit, adhesive or capture)", "", "| Owner | Part | Part | Gap (mm) |", "|---|---|---|---|"]
     L += [f"| {r['owner']} | {r['a']} | {r['b']} | {r['gap']} |" for r in sorted(gaps, key=lambda r: (r["owner"], r["a"]))] or ["| — | — | — | — |"]
     L += ["", "## Parts not held (no declared joint path to the ground)", "", ", ".join(res["loose"]) or "none", ""]

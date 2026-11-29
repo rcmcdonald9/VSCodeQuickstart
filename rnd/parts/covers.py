@@ -923,7 +923,7 @@ def torso_frame(lift_mm):
 # (whole in the −Y half, entering through the split face) and the handle's feet (on the top plate, y ± 12). Two M3 across
 # the split (bosses Ø9 × 8 a side, MAST_CAP_SPLIT, heat-set inserts in the −Y half: behind and in front of the idler, clear
 # of it and the belt) besides the 2 × M3 into the bracket (not drawn). + 2 × M3 × 16 and 2 inserts (≈ $0.30).
-MAST_CAP_SPLIT = dict(pts=((-150.0, 10.0), (-112.0, 17.5)))     # (x, z − Z_TOP) of the split bosses: one on the rear wall, one under the top plate
+MAST_CAP_SPLIT = dict(pts=((-150.0, 10.0),))     # (x, z − Z_TOP) of the split bosses: the rear wall's (W26a, D33: the one under the top plate is a snap hook now)
 # W26a (harness.md "mast cap: floor opening beside the duct (−y) + 6 × 24 ribbon slot in its top beside the head bracket"): the
 # head lead's fixed run leaves the duct's −y face at z 1160, rises inside the cap's −Y half along its side wall and goes out
 # through the top behind the head bracket to the pan loop (rnd/parts/harness_cad.py H-LIFT; world frame).

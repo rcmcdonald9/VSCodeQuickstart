@@ -503,8 +503,8 @@ NECK_LEAD = dict(w=13.0, h=4.4,
                  stub=[(47.5, -102.0, 1367.4), (47.5, -104.7, 1371.6), (47.5, -108.0, 1376.2), (48.2, -109.4, 1381.5), (49.4, -109.3, 1385.0)])
 
 # W26a (rnd/fastener_audit.py): the head bracket stood on the mast's top end with nothing holding it (0.2 mm). It now sleeves
-# 20 mm down over the mast (0.2 mm a side; the square section takes the head's torque) and 1 × M5 × 16 from the rear goes
-# through its back wall into an M5 rivet nut in the mast's rear wall (pull-off: the head and handle loads, ≈ 30 N; a lift
+# 20 mm down over the mast (0.2 mm a side; the square section takes the head's torque) and 1 × M5 × 16 from the −Y side goes
+# through its side wall into an M5 rivet nut in the mast's −Y wall (the rear has the belt idler in the driver's way) (pull-off: the head and handle loads, ≈ 30 N; a lift
 # by the handle puts the whole upper core's ≈ 20 kg on it: ≈ 200 N, a rivet nut in 2 mm 6063 holds ≈ 2 kN, ESTIMATE).
 HEAD_SOCKET = dict(depth=20.0)
 
@@ -561,7 +561,7 @@ def _yoke(px, pz, g=0.0):
 def head(pan_deg: float = 0.0, tilt_deg: float = 0.0):
     top = Pos(MAST_X, 0, Z_TOP - HEAD_SOCKET["depth"]) * Box(W + 16, W + 16, 24 + HEAD_SOCKET["depth"], align=MIN)   # top bracket on the mast
     top -= Pos(MAST_X, 0, Z_TOP - HEAD_SOCKET["depth"]) * Box(W + 0.4, W + 0.4, 10 + HEAD_SOCKET["depth"], align=MIN)  # W26a: a sleeve over the mast's top end
-    top -= Pos(MAST_X - W / 2 - 8.0 - 1.0, 0, Z_TOP - HEAD_SOCKET["depth"] / 2) * Rot(0, 90, 0) * Cylinder(2.65, 8.0 + 2.0, align=MIN)   # M5 from the rear
+    top -= Pos(MAST_X, -W / 2 - 8.0 - 1.0, Z_TOP - HEAD_SOCKET["depth"] / 2) * Rot(-90, 0, 0) * Cylinder(2.65, 8.0 + 2.0, align=MIN)   # M5 from the −Y side
     handle = Pos(MAST_X - 50.5, 0, Z_TOP + 24) * Rot(90, 0, 0) * (Cylinder(34, 24) - Cylinder(24, 25) - Pos(0, -40, 0) * Box(80, 80, 30))   # R15: x −50 → −50.5 (0.9 → 1.4 mm to the pan sleeve)
     xb, yb, wx, ty = lift_belt_xy()                                                   # lift v2: belt in the YZ plane, idler axis along X
     idler = Pos(xb, yb - 14 - ty / 2, Z_TOP + 2) * Rot(0, 90, 0) * Cylinder(14, wx + 3)        # top 8 mm under the mast cap's top (R17)
@@ -671,7 +671,7 @@ def _joints():
         ("ai_bay", "e_tray", "clip", "the deck's 4 Ø6 posts push into sockets under the bay (W26a)"),
         ("estop", "torso_shell", "screw", "1 × panel nut on the mushroom's M22 bushing through the torso top"),
         ("chest_light", "torso_shell", "bond", "LED strip in its front groove (adhesive backing)"),
-        ("head_bracket", "mast", "screw", "1 × M5 × 16 from the rear through the bracket's sleeve into a rivet nut in the mast (W26a, HEAD_SOCKET)"),
+        ("head_bracket", "mast", "screw", "1 × M5 × 16 from the −Y side through the bracket's sleeve into a rivet nut in the mast (W26a, HEAD_SOCKET)"),
         ("handle", "head_bracket", "fused", "W26a (D33): printed with the head bracket (was a separate part, fixing not drawn)"),
         ("pan_sleeve", "head_bracket", "screw", "4 × M3 × 8: STS3215 cartridge sleeve → the bracket top; torque pin in the slotted pad (loop 25)"),
         ("belt_idler", "head_bracket", "screw", "1 × M5 axle through the idler's bracket (not drawn)"),
