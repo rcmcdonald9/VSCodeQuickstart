@@ -1341,7 +1341,7 @@ def pole_roll():
     from pathlib import Path
     wc = {}
     f = Path(__file__).resolve().parents[2] / "docs" / "rnd" / "gripper_rack_dep.json"
-    own = {"pivot": 0.042, "rack1": 0.163, "rack2": 0.034}        # FROM CAD (gripper_rack_dep.json, wrist roll row)
+    own = {"pivot": 0.041, "rack1": 0.113, "rack2": 0.033}        # FROM CAD (gripper_rack_dep.json, wrist roll row; after the R2 mass cut)
     xg = {"pivot": lambda r: max(0.0, 21.0 - r), "rack1": lambda r: R1["F"] - r, "rack2": lambda r: 0.0}
     yc = FINGER["w"] / 2
     rows = []
