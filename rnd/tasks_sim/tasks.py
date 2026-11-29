@@ -814,7 +814,7 @@ class Vacuum(Task):
         t0 = R.t
         fx, nx = self.OVERSHOOT
         ys = [-k * self.SHIFT + self.EDGE_OUT * (1 - 2 * k / max(self.LANES - 1, 1)) for k in range(self.LANES)]
-        h_y0 = float(R.measure(R.body_pos("vac"), HEAD_SIGMA)[1])     # the head on the head camera (lane 1 is aimed from it)
+        h_x0, h_y0 = (float(v) for v in R.measure(R.body_pos("vac"), HEAD_SIGMA)[:2])   # the head on the head camera (the lanes are aimed from it)
         up = [False]
 
         def head_lift(lift, label):
@@ -830,7 +830,7 @@ class Vacuum(Task):
             within 15 mm of lane k's centre (≤ 2 corrections): the swivel neck lets the dragged head lag a sideways shift (at
             the rack1 grasp the head trailed the lanes by 5–8 cm, coverage 70–78 %)."""
             for it in range(2):
-                err = (h_y0 + ys[k] - ys[0]) - float(R.measure(R.body_pos("vac"), HEAD_SIGMA)[1])
+                err = (h_y0 + ys[k]) - float(R.measure(R.body_pos("vac"), HEAD_SIGMA)[1])
                 if abs(err) < 0.015:
                     return
                 R.drive(f"lane {k + 1}: re-aim on the head ({it + 1})", np.asarray(R.base, float) + np.array([0, err, 0]))
@@ -843,7 +843,22 @@ class Vacuum(Task):
         for k in range(self.LANES):
             b = np.asarray(R.base, float).copy()
             sc["cleaning"] = True
-            R.drive(f"lane {k + 1}: push", b + np.array([self.STROKE + fx, 0, 0]))
+            if self.HEAD_LOOP:
+                # the pushed head also drifts sideways on its swivel (3–10 cm over a 0.66 m push at the rack1 grasp): the
+                # stroke runs in thirds, the base steered by the head camera's lateral error at each third (σ 10 mm)
+                dy, n_ = 0.0, 4
+                for j in range(1, n_ + 1):
+                    if j > 1:
+                        e_ = (h_y0 + ys[k]) - float(R.measure(R.body_pos("vac"), HEAD_SIGMA)[1])
+                        dy += float(np.clip(1.5 * e_, -0.06, 0.06))
+                    R.drive(f"lane {k + 1}: push ({j}/{n_})", b + np.array([(self.STROKE + fx) * j / n_, dy, 0]))
+                # and on to the patch's far end: the head lags the base on the push (the wand flexes in the grip)
+                ex_ = (h_x0 + self.STROKE + hs["head"][0] / 2 + 0.01) - float(R.measure(R.body_pos("vac"), HEAD_SIGMA)[0])
+                if ex_ > 0.01:
+                    R.drive(f"lane {k + 1}: push to the far end", np.asarray(R.base, float) + np.array([min(ex_, 0.12), 0, 0]))
+                b = b + np.array([0, dy, 0])
+            else:
+                R.drive(f"lane {k + 1}: push", b + np.array([self.STROKE + fx, 0, 0]))
             if self.PUSH_ONLY:
                 # W25c planner rule: push-only strokes; the return runs with the head lifted 3 cm on the lift (no drag, no
                 # pull couple on the lower hand), and only the pushes clean
@@ -859,7 +874,7 @@ class Vacuum(Task):
                 R.drive(f"shift to lane {k + 2}", np.asarray(R.base, float) + np.array([0, ys[k + 1] - ys[k], 0]))
                 if self.HEAD_LOOP:
                     aim(k + 1)
-            head_lift(False, f"lane {k + 1}: head down")
+            head_lift(False, f"lane {min(k + 2, self.LANES)}: head down")
         sc["stroking"] = False
         sc["stroke_time"] = R.t - t0
         sc["cells"] = cells
