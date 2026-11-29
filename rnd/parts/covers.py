@@ -956,7 +956,8 @@ def torso_frame(lift_mm):
     rack = Pos(upper.MAST_X - upper.W / 2 - 5, upper.RACK["y"], (zb + zt) / 2) * Box(20, upper.RACK["w"] + 10, zt - zb + 40)   # rack + 5 mm
     out.append(("spine_pod", _main(pod - car - rack), "white"))
     # the mast passage also cuts the torso's back wall: close that slot below the pod
-    bp = Pos(xt - WALL / 2, 0, (zb + zp + WALL) / 2) * Box(WALL, pas + 4, zp + WALL - zb)
+    ztop = zp - POD_TONGUE["gap"]                                                        # W33b: up to under the pod floor (it ran 2.2 mm into it: "fused")
+    bp = Pos(xt - WALL / 2, 0, (zb + ztop) / 2) * Box(WALL, pas + 4, ztop - zb)
     # W33b: a tongue off the plate's top closes the pod floor's mouth from below once the pod is on (the plate goes on after it,
     # along +y, under the pod floor): with the mouth open the Ø12 probe reached the pitch cans through the back wall's ribbon slots
     tx0, ty0, ty1 = hx1 - 1.0, -(pas + 4) / 2, m[1] + POD_TONGUE["lap"]          # on −y it runs out to the plate's side strip (the carriage
