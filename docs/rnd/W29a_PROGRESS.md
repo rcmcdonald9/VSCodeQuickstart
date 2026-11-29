@@ -7,11 +7,21 @@ from the scratchpad (results not written to the repo).
 
 ## Done
 - (start) read gripper_rack.md, W25b_PROGRESS, task_sim.md W28b, basket.md, RND_PLAN §1 / §4 item 12.
+- Lip CAD (commit 9d888a8): HOOK seat 13.5 mm past the 4 mm plate (12 mm bar + 1.5), up-stand 2.5 × 2 at the end
+  (proud 20 from the finger back, x 40 → 60), seat z −159 (3 under the grasp point), underside −166 rising to −162, pin
+  at x 46.5; plate top −124 + two windows → hook 5.7 g (5.6), gripper 158.9 g (158.8): dm stays 0.051.
+- Hand calcs: lip root SF 11, pin section 12, up-stand (20 N) 52, finger root 9, plate at the hub edge 3.5 (was 3.8),
+  screws in tension 56. lip_capture() (MuJoCo, 67 N, 13.4 N side): new lip captured in every case but the μ 0.15
+  slide along the bar (stays seated); W25b lip loses the bar outward at μ 0.15 and a round bar at any μ.
+- Lip height sweep in tasks_sim (seat z −154 … −164, runtime patch, scratchpad): the raise clearance at the bed does
+  not change (upper arm vs the basket's near face, side-on). b_floor MC old lip 30/50 (reproduces W28b), new 32/50
+  (grasp 12 → 10: the other 10 are one hand stopping ≈ 40 mm high, same seeds with the old lip).
+- Scratch drivers: <scratchpad>/lipsim.py (tasks_sim + lip patch), hsim.py (hand_sim + lip patch), dbg2.py.
 
 ## Next
-1. HOOK params + new lip (seat + up-stand) in gripper_rack.hook(); hand calcs (lip, finger root, plate) and a capture check.
-2. Basket sim with the lip patched in at runtime (b floor-by-bed, bed set-down, lift +0.10), lip height variants.
-3. gripper_rack full run (sweep, pinch, tools, prints, camera), rnd.spring R2, rnd.tip, rnd.basket, hand_sim n 50.
+1. (running) tasks_sim final lip: d20, a_setdown, lift, lift_a, kitchen MC, floor MC → <scratchpad>/new_final.json.
+2. (running) python -m rnd.parts.gripper_rack (full) → docs/rnd/gripper_rack.md/json.
+3. rnd.spring R2, rnd.tip, rnd.basket, hand_sim n 50 (hsim.py).
 4. D9 tactile pad count (grep docs).
 5. rnd.check --since 7a80e39.
 
