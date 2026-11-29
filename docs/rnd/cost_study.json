@@ -1,0 +1,432 @@
+{
+ "base": 6856.18,
+ "live": 6859.78,
+ "lines": 5964.78,
+ "packages": {
+  "p1": 6805.718000000001,
+  "p2": 6685.094500000001,
+  "p2t": 6572.417500000001,
+  "p3": 6366.1995000000015,
+  "p3b": 4747.566285714287
+ },
+ "savings_landed": {
+  "1": 50.46199999999999,
+  "2": 120.62349999999999,
+  "2t": 112.67699999999998,
+  "3": 206.218,
+  "3b": 1618.633214285714
+ },
+ "ideas": [
+  {
+   "id": "S1",
+   "kind": "sourcing",
+   "t": "USB-CAN adapters (5) at the street price of the same FYSETC UCAN / STM32F072 candleLight board",
+   "s": 35.0,
+   "basis": "reach.dog UCAN V1.0 $9.95 (sale, list $14.95), MatterHackers $19, Newegg $19.03 (web search 2026-11-29); $12 ESTIMATE",
+   "gates": "none",
+   "recheck": "same board + firmware (gs_usb); arrival check",
+   "result": "\u2014",
+   "status": "counted",
+   "pkg": 1
+  },
+  {
+   "id": "S2",
+   "kind": "sourcing",
+   "t": "M4 heat-set inserts: generic brass 100-packs instead of the Newark Heat-Sert listing (2 packs)",
+   "s": 8.879999999999999,
+   "basis": "Walmart 100 \u00d7 M4 \u00d7 4 OD 6 knurled $11.49 vs Newark $15.93 (web search 2026-11-29)",
+   "gates": "none (pull-out rows assume a generic brass insert)",
+   "recheck": "insert OD / length match the CAD bores (M4 \u00d7 4, OD 6: to confirm)",
+   "result": "\u2014",
+   "status": "counted",
+   "pkg": 1
+  },
+  {
+   "id": "S3",
+   "kind": "sourcing",
+   "t": "One RFQ for all custom metal (pinions, C1 sleeves + rings + flange + crank, roll adapters + stop rings, tension rings, rear plate rings, spindles, chassis plate, straps) at robot qty + M1 spares",
+   "s": 130.04999999999998,
+   "basis": "\u221215 % of the $867 pool is an ESTIMATE (no quote); the $7 turned sleeves and $35 hobbed pinions are themselves unquoted",
+   "gates": "none",
+   "recheck": "first-article inspection (pinion profile vs a stock belt, material certificates)",
+   "result": "not counted (D29: count only once quoted); could also go UP (hobbed HTD teeth)",
+   "status": "note",
+   "pkg": null
+  },
+  {
+   "id": "P1",
+   "kind": "spec",
+   "t": "Head USB 3.0 FPC \u2192 bench reserve: the Gemini 2 runs first on the harness's slim USB 2.0 lead (W24c's own 'bench USB 2 first')",
+   "s": 34.5,
+   "basis": "harness.py usb3f $18 / m vs slim USB 2.0 $3 / m (2.3 m)",
+   "gates": "none until the bench",
+   "recheck": "bench: depth + colour streams on USB 2.0; buy the FPC only if they need USB 3",
+   "result": "moved to the bench reserve (listed, not in the expected total)",
+   "status": "counted",
+   "pkg": 2
+  },
+  {
+   "id": "P2",
+   "kind": "spec",
+   "t": "V-band disc-spring stacks \u2192 bench reserve with coupon C21 (keep only if C21 confirms the embedding loss)",
+   "s": 11.4,
+   "basis": "BOM line (ESTIMATE); its own 'could wait: partly' note",
+   "gates": "R3 detach clamp (service row 1.07\u00d7 with the stack)",
+   "recheck": "coupon C21 (bare clamp vs stack on printed ferrules)",
+   "result": "moved to the bench reserve; the row stands until C21 says otherwise",
+   "status": "counted",
+   "pkg": 2
+  },
+  {
+   "id": "P3",
+   "kind": "spec",
+   "t": "'Fasteners (other)' $60 lump \u2192 a priced list from the W26a fastener audit (torso / head / covers: 67 + 9 screws)",
+   "s": 30.0,
+   "basis": "fastener_audit.md: 76 torso / head / cover screws \u2248 $6 + inserts \u2248 $5 + threadlocker / grease \u2248 $15 + spare \u2248 $4 = $30 ESTIMATE; the epoxy is already its own line (structural epoxy $25)",
+   "gates": "none",
+   "recheck": "the \u00a74 10(c) list replaces the lump (W28a flag)",
+   "result": "ESTIMATE until the list is written",
+   "status": "counted",
+   "pkg": 2
+  },
+  {
+   "id": "P4",
+   "kind": "spec",
+   "t": "Inline-roll 61806 outer race bonded with the structural epoxy already bought; drop the Loctite 660 tube (cost_down #8)",
+   "s": 28.99,
+   "basis": "Loctite 660 50 ml $28.99 (BOM source, 2026-11-27); EA 9466 / DP420 cartridge already in the BOM ($25)",
+   "gates": "R2 roll-support row",
+   "recheck": "done here (hand calc): the race seat is printed PETG (roll_arm_rear), so the bond is steel-to-PETG; anaerobics are a metal-to-metal product (on a plastic seat they need a primer such as 7649 and can stress-crack it; maker guidance, to confirm on the 660 TDS), a gap-filling epoxy suits a 0.3 mm gap; bond pressure on the projected seat (\u00d842 \u00d7 7 = 294 mm\u00b2) 1.9 MPa service (548 N) / 6.8 MPa fault (1,986 N, joints.md) vs epoxy compressive strength \u226b 50 MPa; coupon still advised (COUPONS.md bonded race)",
+   "result": "facts changed since D29 (the skip was file ownership, and the seat is printed): recommend",
+   "status": "counted",
+   "pkg": 2
+  },
+  {
+   "id": "T1",
+   "kind": "spec",
+   "t": "Wrist cameras: the W25b / W27a USB UVC OV9281 board at the street price (the swap is already decided; the line still prices CSI + bridge)",
+   "s": 58.0,
+   "basis": "Waveshare OV9281 1MP USB Camera (A) $25.99 (web search 2026-11-29; page not reachable from the session: ESTIMATE); W25b guessed $45\u201360",
+   "gates": "R2 whole workspace (1.50\u00d7 at target; rack1 used \u2248 51 of the \u2248 57 g the gate allowed at the hand, params.py)",
+   "recheck": "board fits the gripper's static side; mass \u2264 wrist_cam_mass 50 g with the cable; harness re-run (W27a)",
+   "result": "pending W27a",
+   "status": "pending",
+   "pkg": 2
+  },
+  {
+   "id": "T2",
+   "kind": "spec",
+   "t": "PETG: a budget 10 kg bundle (Kingroon class) instead of Elegoo PETG Pro, after a layer-adhesion coupon",
+   "s": 39.97999999999999,
+   "basis": "Kingroon 10 kg $59.80\u201361 (AliExpress promos, Aug 2026), $89.99 (Amazon), $104 (eBay) (web search 2026-11-29); counted at $90 (\u2212$40), up to \u2212$100 at $60",
+   "gates": "FEA printed parts (min margin 1.5\u00d7 vs 12 MPa across layers: at the target)",
+   "recheck": "across-layer tensile coupon from the budget spool \u2265 12 MPa (COUPONS.md), or budget PETG for covers only",
+   "result": "pending coupon",
+   "status": "pending",
+   "pkg": 2
+  },
+  {
+   "id": "R1",
+   "kind": "spec",
+   "t": "Flat laser-cut 3 mm rear caps (no fins) on the 4 yaw + elbow cartridges, machined finned caps on pitch only",
+   "s": 36.0,
+   "basis": "SendCutSend-class \u00d890 \u00d7 3 disc \u2248 $6 ESTIMATE vs the $15 finned cap",
+   "gates": "thermal",
+   "recheck": "run here (scratch copy, rnd.thermal with a 'flat' cap: fin 1.0 \u00d7 disc, same 0.5 K/W pad): B0 worst 1 kg hold, band hi: yaw 94 \u2192 137 \u00b0C, elbow 85 \u2192 120 \u00b0C (limit 100)",
+   "result": "FAIL: not adopted",
+   "status": "rejected",
+   "pkg": null
+  },
+  {
+   "id": "R2",
+   "kind": "spec",
+   "t": "GIM6010-8 ($70) at wrist pitch instead of the DM-J4310 ($125)",
+   "s": 110.0,
+   "basis": "BOM prices",
+   "gates": "R2 whole workspace",
+   "recheck": "by arithmetic: +88 g a hand (388 vs 300 g) vs the 1.50\u00d7 gate, where rack1 already used \u2248 51 of the \u2248 57 g the gate allowed at the hand (params.py GRIPPERS note)",
+   "result": "FAIL: not adopted",
+   "status": "rejected",
+   "pkg": null
+  },
+  {
+   "id": "R3",
+   "kind": "spec",
+   "t": "E355 stock tube for the 12 yaw C1 sleeves",
+   "s": 74.0,
+   "basis": "joints.py SLEEVE_STOCK",
+   "gates": "R2 yaw stall row",
+   "recheck": "already in the tree: 4.5 \u00d7 0.6 E355+SR \u2248 1.07\u00d7 at the yaw stall",
+   "result": "fails the project's margin: not re-proposed",
+   "status": "rejected",
+   "pkg": null
+  },
+  {
+   "id": "Q1",
+   "kind": "owner",
+   "t": "First build with ONE full arm (the M1 arm); the second arm bought after the bench",
+   "s": 1542.3021428571428,
+   "basis": "\u00bd of the two arm subsystems ($1,329) + its sensors, nodes, CAN adapters, buck, branch trip ($214); harness / PETG shares not counted",
+   "gates": "R2 two-handed 4/4, R2c, R2d (both already fail on the default motors); A10 / R3 / twin with an asymmetric robot",
+   "recheck": "A10 tip, R3 masses and the twin for a one-arm robot (no params switch today; not run)",
+   "result": "owner",
+   "status": "owner",
+   "pkg": 3
+  },
+  {
+   "id": "Q3a",
+   "kind": "owner",
+   "t": "D9: MT6701 encoders on the 7 shaft-end joints (PIP_JOINT_ENCODER=mt6701)",
+   "s": 49.0,
+   "basis": "BOM $12 vs MT6701 boards $2.80\u20138 (eBay, Walmart; web search 2026-11-29); AS5048A boards really cost $14\u201322, so the true gap is larger",
+   "gates": "R2 positioning \u2264 2 mm",
+   "recheck": "run here (run_all --quick, PIP_JOINT_ENCODER=mt6701): 0.9 \u2192 1.1 mm (\u2264 2 mm \u2705); every other scorecard row unchanged",
+   "result": "passes every gate; not D9's 0.9 mm",
+   "status": "owner",
+   "pkg": 3
+  },
+  {
+   "id": "Q3b",
+   "kind": "owner",
+   "t": "D9: one tactile pad per gripper, as the CAD draws it (fixed finger)",
+   "s": 20.0,
+   "basis": "BOM 4 \u00d7 $10 vs CAD 1 per gripper (W28a flag)",
+   "gates": "none",
+   "recheck": "none (CAD and harness already have one)",
+   "result": "owner (D9 wording)",
+   "status": "owner",
+   "pkg": 3
+  },
+  {
+   "id": "Q3c",
+   "kind": "owner",
+   "t": "D9: drop the gripper ToF (VL53L4CD); pre-grasp alignment from the wrist camera",
+   "s": 16.0,
+   "basis": "BOM line",
+   "gates": "none",
+   "recheck": "software only (sw grasp approach)",
+   "result": "owner (D9 sensor set)",
+   "status": "owner",
+   "pkg": 3
+  },
+  {
+   "id": "Q4",
+   "kind": "owner",
+   "t": "Fault-only wrist-roll hardware: caged 61804 + printed spindle (accept brinelling after a shoulder-roll stall fault)",
+   "s": 56.32,
+   "basis": "W22a lines: the service rows pass with the caged pair (s0 6.9) and PETG; only the stall-fault rows fail",
+   "gates": "R2 fault rows (a project criterion, not an owner gate)",
+   "recheck": "none; replace the $1 bearings after a stall fault",
+   "result": "owner / lead",
+   "status": "owner",
+   "pkg": 3
+  },
+  {
+   "id": "Q5",
+   "kind": "owner",
+   "t": "Dock later: charge by plugging in at first (the charger stays)",
+   "s": 38.0,
+   "basis": "dock contacts, electronics, baseplate lines",
+   "gates": "none (R7 unaffected); self-docking waits",
+   "recheck": "none",
+   "result": "owner",
+   "status": "owner",
+   "pkg": 3
+  },
+  {
+   "id": "Q6",
+   "kind": "owner",
+   "t": "Head RGB-D bought in the AI phase, as D10 does for the Jetson",
+   "s": 234.0,
+   "basis": "store.orbbec.com $234 (web search 2026-11-29); RobotShop $269",
+   "gates": "none in the hardware phase; SW-T1/T6/T7 default to 'not clear' (safe) without perception",
+   "recheck": "none",
+   "result": "a phase split, not a saving: shown, not in the package totals",
+   "status": "owner-split",
+   "pkg": null
+  }
+ ],
+ "price_risk": {
+  "lo": 97.52999999999999,
+  "hi": 303.84999999999997,
+  "motors": 270.0
+ },
+ "reserve_lines": 45.9,
+ "pareto": [
+  {
+   "item": "GIM6010-8",
+   "qty": 11,
+   "unit": 70.0,
+   "landed": 885.4999999999999,
+   "need": "11 units: 6 arm belt joints (pitch, yaw, elbow \u00d7 2; D4, R2 whole-workspace 1.50\u00d7 at the 1.5 target), 4 base wheels (D2, R4 threshold 1.5\u00d7 at target, R6), the lift (D5, R1)"
+  },
+  {
+   "item": "GIM8108-36",
+   "qty": 2,
+   "unit": 240.0,
+   "landed": 552.0,
+   "need": "D24 inline shoulder roll (owner-approved 2026-11-27); D29: no belt roll"
+  },
+  {
+   "item": "DM-J4310-2EC_V1.1",
+   "qty": 2,
+   "unit": 125.0,
+   "landed": 287.5,
+   "need": "D4 wrist pitch (the STS wrist was under-rated); D21 basket wrist loads"
+  },
+  {
+   "item": "D26 integral pinion shaft (stub v5) \u00d77 (6 arm belt stages + the lift): turned + hobbed C45+QT, \u00d842 \u00d7 4 flange bolted to the GIM output (8 \u00d7 \u00d83.4 + c'bore), \u00d816/10 neck, 20T HTD 5M teeth on the shaft (motor-side flange), \u00d815 collar, \u00d812 k5 seat for the wall-B bearing (belt_stage.small_stage_v4; replaces the v4 stub + keyed aluminium 20T + key)",
+   "qty": 7,
+   "unit": 35.0,
+   "landed": 281.75,
+   "need": "D26 (couplings out) + Astra #3 m7: the keyed \u00d812 was 0.68\u20131.19\u00d7 in rotating-bending fatigue; 6 arm stages + lift"
+  },
+  {
+   "item": "Head RGB-D camera (Orbbec Gemini 2: 0.15\u201310 m, global-shutter IR, 98 g)",
+   "qty": 1,
+   "unit": 234.0,
+   "landed": 269.09999999999997,
+   "need": "D8 head vantage; perception for SW-T1/T6/T7 (people near, basket carry); the AI stack later"
+  },
+  {
+   "item": "PETG 14.8 kg (print_plan.md, the 2.0 kg of D23 / R17 covers included) + 0.07 kg W14b pinch parts (roll front collars +128 cm\u00b3, shoulder shrouds +20, roll links \u221238; print-plan basis, the plan predates them) + 20 % spare = 17.9 kg: 2 \u00d7 Elegoo PETG Pro 10 kg bundle",
+   "qty": 2,
+   "unit": 109.99,
+   "landed": 252.97699999999998,
+   "need": "R13 printed structure + D23 / R17 covers (print_plan 14.8 kg + 20 % spare)"
+  },
+  {
+   "item": "C1 joint, both arms (M1 kit line \u00d7 2): Steel crush sleeves, turned 42CrMo4+QT: pitch tie-rods 8 \u00d7 \u00d87 / 4.3 (4 \u00d7 49.75 + 4 \u00d7 19.75 mm) + yaw flange 6 \u00d7 \u00d84.6 / 3.2 \u00d7 29.65 mm (ends faced, length = the measured print \u2212 0.05)",
+   "qty": 28,
+   "unit": 7.0,
+   "landed": 225.39999999999998,
+   "need": "Neon #2 F3 (printed clamps keep \u2248 30 % preload); pitch / yaw stall rows need QT steel (E355 1.07\u00d7, 4130 1.08\u00d7: D29)"
+  },
+  {
+   "item": "Harness from the CAD routes (W24c; NEED: RND_PLAN \u00a71 rule 7a(a), a CAD harness pre-wired per module, every row with its route or need in harness.md *Harness BOM*): 12 wire kinds, 138 m (CAD length + 10 % + 30 mm an end), 74 connector pairs (XT90, 7 \u00d7 XT60, one XT30(2+2) per motor, JST-SM/VH/XH/GH, the 14-pin coupling block's 2 extra pins), 406 ties, solder sleeves, labels, sleeving, the two lift ribbons' carrier (the drag chain is gone: two rolling loops); replaces the connector ($62 less its pogo blocks), drag-chain umbilical ($30) and ribbon-stock ($40) lines. $0 first: printed tie bars / clips / fold former, T-splices, stock servo leads",
+   "qty": 1,
+   "unit": 177.93,
+   "landed": 204.6195,
+   "need": "RND_PLAN \u00a71 rule 7a(a): a CAD harness pre-wired per module (W24c)"
+  },
+  {
+   "item": "6S 10 Ah 21700 Li-ion pack (Lumenier NAV, no BMS): 35 A cont. with an 80 \u00b0C cut-off, 90 A burst, 975 g; re-terminated XT90",
+   "qty": 1,
+   "unit": 150.0,
+   "landed": 172.5,
+   "need": "R7 runtime (3.4 h est.), D7 24 V bus; 90 A burst vs the 74 A peak"
+  },
+  {
+   "item": "E-stop (A5 v2): 2 two-channel latching mushrooms + TE ALEV100 DC contactor (24 V coil, aux contact) + switched pre-charge (K_PRE relay + 3.3 \u03a9 RH-50) + SN74LVC1G123 watchdog on its own LDO",
+   "qty": 1,
+   "unit": 150.0,
+   "landed": 172.5,
+   "need": "R12 safety, A5 v2 (contactor with aux, pre-charge, watchdog); G-SB review (D30)"
+  },
+  {
+   "item": "6\" DuraOmni omni wheel",
+   "qty": 4,
+   "unit": 33.0,
+   "landed": 151.79999999999998,
+   "need": "D2 4 \u00d7 6\" omni base (A10 tip margin vs kiwi)"
+  },
+  {
+   "item": "STS3215-C018",
+   "qty": 6,
+   "unit": 19.5,
+   "landed": 134.54999999999998,
+   "need": "wrist roll + gripper \u00d7 2 arms (D4, D16, W25b rack1), head pan + tilt (D8)"
+  },
+  {
+   "item": "Wrist camera (D12): global-shutter OV9281-class MIPI-CSI module + FFC through the wrist + CSI\u2192USB (UVC) bridge on the forearm + slim 4-core high-flex USB (OD \u2264 2.2 mm). **Pending the electrical owner (W27a):** W25b's rack1 puts the camera on the gripper's static side as a USB UVC OV9281 board (the CSI FFC cannot wind in the roll cassette), net \u2248 $0\u201315 a hand (gripper_rack.md \u00a75); the FFC and slim USB are now also priced from CAD lengths in the harness line (overlap \u2248 $3\u20138 a hand, settled with the swap)",
+   "qty": 2,
+   "unit": 55.0,
+   "landed": 126.49999999999999,
+   "need": "D9 / D12 global-shutter wrist cameras (W27a USB UVC swap pending)"
+  },
+  {
+   "item": "Thermal (Fable M7; thermal.md \u00a73 'the mount the BOM pays for'): aluminium finned rear caps on the 6 arm belt-joint GIM6010 cartridges (the inline roll runs bare under its cover) + 10 k NTC per GIM; capless, the task-day winding is 102 \u00b0C (limit 100), with the cap 68 \u00b0C",
+   "qty": 1,
+   "unit": 96.0,
+   "landed": 110.39999999999999,
+   "need": "thermal: capless sleeve task day 102\u2013103 \u00b0C > 100 limit (Fable M7)"
+  },
+  {
+   "item": "6S smart BMS JK-B2A8S20P-HC: 200 A cont. / 350 A peak, 2 A active balance, CAN + RS485, 2 NTC (Neon #2 F11: the 40 A class BMS tripped on the 74 A peak) \u2014 A13: telemetry for the dock stop and the software pack-current budget",
+   "qty": 1,
+   "unit": 95.0,
+   "landed": 109.24999999999999,
+   "need": "Neon #2 F11 (a 40 A BMS tripped on the 74 A peak); A13 telemetry for the dock"
+  },
+  {
+   "item": "USB-CAN adapter, candleLight/gs_usb (FYSETC UCAN, STM32F072): A14's five channels (CAN A base + lift, two per arm); replaces the Waveshare 2-CH HAT + 3 \u00d7 $35 adapters",
+   "qty": 5,
+   "unit": 19.0,
+   "landed": 109.24999999999999,
+   "need": "A14 five CAN channels (base + lift, two per arm)"
+  },
+  {
+   "item": "Regen clamp / bus discharge (A5 v2, Neon #2 F1): 3 \u00d7 Vishay **NH-50** 0.56 \u03a9 (non-inductive) + 3 \u00d7 VS-40CPQ060-N3 freewheel Schottky + 3 \u00d7 IRFB7530 + TLV3202 / TL431B, gate driver + gate resistors, film caps, 85 \u00b0C thermal switch (robot peak regen 2.8 kW; electrical.md)",
+   "qty": 1,
+   "unit": 91.0,
+   "landed": 104.64999999999999,
+   "need": "A5 v2 / Neon #2 F1: the bus's only over-voltage protection at 2.8 kW peak regen"
+  },
+  {
+   "item": "Joint-side absolute encoders AS5048A + diametric magnets on the shaft ends (6 arm belt joints + lift) \u2192 hand error 4.3 \u2192 0.9 mm (accuracy.md)",
+   "qty": 7,
+   "unit": 12.0,
+   "landed": 96.6,
+   "need": "D9: hand error 4.3 \u2192 0.9 mm (R2 positioning \u2264 2 mm fails without them)"
+  },
+  {
+   "item": "Inline roll output adapter: 7075-T6 from a \u00d876 \u00d7 19.5 blank (W16c: was \u00d7 7; the two R17 stop dogs stand on its back face), \u00d830 pilot, 3 \u00d7 \u00d84 H7 reamed + 3 \u00d7 M4 csk, 8 \u00d7 M5 tapped on PCD 64 (CNC, qty 2)",
+   "qty": 2,
+   "unit": 38.0,
+   "landed": 87.39999999999999,
+   "need": "D24: a printed adapter holds \u2248 85 N\u00b7m < 103 N\u00b7m stall (roll.py); W16c stop dogs"
+  },
+  {
+   "item": "Inline roll front stop (W16c, both arms): R17 front stop ring, 7075-T6 (3 mm ring + 2 blocks) on the motor's front face",
+   "qty": 2,
+   "unit": 35.0,
+   "landed": 80.5,
+   "need": "R17 hard gate: the W16c roll hard stop (3.91\u00d7 at stall)"
+  },
+  {
+   "item": "Carbon tubes \u00d840\u00d738 (0.5 m) + \u00d830\u00d728 (1 m), roll-wrapped",
+   "qty": 1,
+   "unit": 70.0,
+   "landed": 80.5,
+   "need": "D4d bones: R2 hand sag (2.0 mm at the 2 mm target)"
+  },
+  {
+   "item": "2D lidar (RPLIDAR C1)",
+   "qty": 1,
+   "unit": 69.0,
+   "landed": 79.35,
+   "need": "D2b position estimate (R4 accurate position)"
+  },
+  {
+   "item": "C1 joint, both arms (M1 kit line \u00d7 2): Machined **7075-T6** yaw flange (hex spigot, 6 \u00d7 M3 tapped at the hex corners; was 6061-T6)",
+   "qty": 2,
+   "unit": 30.0,
+   "landed": 69.0,
+   "need": "Astra #3 m9: sleeve foot on the spigot 0.75 \u2192 1.43\u00d7 (7075 over 6061)"
+  },
+  {
+   "item": "Fasteners (other), heat-set inserts (torso, head, misc.; the base's are the W24b line since W28a), epoxy, grease (W28a flag: an unsourced lump that also covered the base; the \u00a74 10(c) whole-robot fastener audit should replace it)",
+   "qty": 1,
+   "unit": 60.0,
+   "landed": 69.0,
+   "need": "torso / head / misc. fasteners, epoxy, grease: an unsourced lump (W28a flag)"
+  },
+  {
+   "item": "IMU (BNO085) + optical-flow (PAA5100JE)",
+   "qty": 1,
+   "unit": 55.0,
+   "landed": 63.24999999999999,
+   "need": "D2b position estimate (IMU + optical flow)"
+  }
+ ]
+}
