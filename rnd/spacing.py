@@ -53,6 +53,7 @@ MATE = [("can", "motor"), ("tension_ring", "can"), ("tension_ring", "cassette"),
         ("kx_hub_v2", "shaft_12"), ("brg_B_bushing", "bracket_wall"), ("brg_B_bushing", "e_cassette"), ("brg_B_bushing", "yaw_plate_bot"),
         ("brg_B_bushing", "roll_link"), ("brg_B_bushing", "lift_bracket"), ("idler_axle", "idler_roller"), ("bracket", "bracket_slot"), ("brg_B_6001", "brg_B_bushing"), ("idler_axle", "bracket"), ("idler_roller", "belt")]   # M3: AS5048A boards on their posts / pads / bridge, the elbow bracket on its boss, magnets in their holders, the holder pressed in the elbow tube; the lidar stands on deck 3   # dog: 0.1 mm a side by design (lash); the base boss clamps the lower inner race   # bearing inner races, shims and the pulley rotate together on the shaft
 MATE += [(f"w{a}_hub", f"w{a}_motor") for a in (0, 90, 180, 270)] + [("skirt", "deck")]   # W24b base fasteners: the wheel hub is bolted to the GIM output, the skirt tabs screw to the deck
+MATE += [("ferrule_m", "vband_clamp"), ("e_tray", "carriage"), ("e_tray", "ai_bay"), ("e_spring_ring", "upper_bone"), ("e_spring_ring", "e_seat_cap")]   # W26a: the electronics deck screwed to the carriage, the AI bay on its posts; the elbow clock-spring ring bonded on the housing, located on the sleeve
 # W25b parallel gripper (rnd/parts/gripper_rack.py, PIP_GRIPPER): bolted / bonded / press-fit / meshing pairs
 MATE += [("grip_rack", "grip_base"), ("grip_rod", "grip_base"), ("grip_servo", "grip_pinion"), ("grip_pinion", "grip_rack"), ("grip_servo", "jaw_moving"),
          ("finray_fixed", "grip_base"), ("pad_fixed", "grip_base"), ("pad_moving", "jaw_moving"), ("finger_hook", "grip_base"), ("palm_tof", "grip_base"),
@@ -66,6 +67,7 @@ RUNNING = [("grip_rod", "jaw_moving"), ("grip_rod", "jaw_b"), ("wr_cassette_hub"
            ("roll_gim_housing", "roll_outflange"), ("roll_link", "roll_arm_rear"), ("roll_gim_housing", "roll_arm_rear"),   # Neon 6d: the hard-stop bushes are bolted to the housing (were printed lugs on the roll link): 1.5° of over-travel at the software limit
            ("roll_spring_ring", "roll_spring_hub"),
            ("enc_pcb", "pitch_hub_crank"), ("enc_pcb", "yaw_shaft"), ("enc_pcb", "roll_spring_hub"), ("enc_pcb", "enc_magnet")]   # M3: AS5048A air gaps (board ↔ magnet side, one bearing set)   # D24 inline roll: motor bearing, 61806 set
+RUNNING += [("e_spring_ring", "forearm")]   # W26a: the elbow cassette's rotating hub (drawn with the forearm) runs 1.0 mm off its static ring
 MOVING = [("shaft", "idler_roller"), ("al_pulley", "idler_roller"), ("yaw_plate_bot", "yaw_flange"), ("e_cassette", "e_bigpulley"), ("roll_shaft", "yaw_shaft"), ("yaw_block", "yaw_shaft"), ("upper_bone", "forearm")]
 MOVING += [("grip_base", "jaw_moving"), ("grip_base", "jaw_b"), ("grip_base", "grip_servo"), ("grip_base", "grip_pinion"), ("grip_base", "grip_shroud"), ("grip_rack", "grip_shroud"), ("grip_rack", "jaw_moving")]   # W25b: the jaw stroke
 

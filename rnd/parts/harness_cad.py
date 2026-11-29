@@ -174,6 +174,33 @@ def part_frame(name):
 
 
 # ------------------------------------------------------------------------------------------------------------ the robot
+
+def ensure_web_meshes(log=print, env="PIP_NO_EXPORT"):
+    """Export the robot CAD to rnd/out/web when it is missing or older than the CAD sources (rnd/params.py, rnd/parts/*.py),
+    so a check never reads stale geometry (W26a: on main, harness_cad reported rows a fresh export no longer had).
+    The oldest mesh listed in parts.txt dates the set (a partial re-export rewrites parts.txt but leaves other meshes old; a
+    missing mesh counts as stale). `env`=1 (or PIP_AUDIT_NO_EXPORT=1) skips the re-export and only warns. Returns True when
+    the meshes were (re)built."""
+    import os
+    src = [ROOT / "rnd" / "params.py", *(f for f in (ROOT / "rnd" / "parts").glob("*.py") if f.name != "harness_cad.py")]   # (this file draws no part)
+    pt = WEB / "parts.txt"
+    stale = False
+    if pt.exists():
+        stl = [WEB / f"{l.split()[0]}.stl" for l in pt.read_text().split("\n") if l.strip()]
+        oldest = min((f.stat().st_mtime if f.exists() else 0.0) for f in stl) if stl else 0.0
+        stale = max(f.stat().st_mtime for f in src) > oldest
+    skip = os.environ.get(env) == "1" or os.environ.get("PIP_AUDIT_NO_EXPORT") == "1"
+    if not pt.exists() or (stale and not skip):
+        log(f"rnd/out/web {'is older than the CAD' if pt.exists() else 'missing'}: exporting the robot CAD "
+            "(python -m rnd.video.web_export_cad --parts, ≈ 5–10 min)")
+        from ..video import web_export_cad
+        web_export_cad.export_parts()
+        return True
+    if stale:
+        log(f"WARNING: rnd/out/web is older than the CAD ({env}=1: not re-exported)")
+    return False
+
+
 class Robot:
     """Meshes of robot.build(LIFT, POSES, covers=True) by part, each with its frame and its frame-local vertices."""
 
@@ -181,10 +208,7 @@ class Robot:
         import trimesh
         self.log = log
         self.kin = Kin()
-        if not (WEB / "parts.txt").exists():
-            log("rnd/out/web/parts.txt missing: exporting the robot CAD (python -m rnd.video.web_export_cad --parts, ≈ 4 min)")
-            from ..video import web_export_cad
-            web_export_cad.export_parts()
+        ensure_web_meshes(log)
         self.names = [l.split()[0] for l in (WEB / "parts.txt").read_text().split("\n") if l.strip()]
         F0 = self.kin.frames()
         self.mesh, self.frame, self.local = {}, {}, {}
@@ -532,8 +556,8 @@ def torso_routes():
            ("lift", (-98.0, 50.0, zp + 28)), ("lift", (-30.0, 50.0, zp + 28)), ("lift", (-8.0, 50.0, zp + 29)), ("lift", (-4.0, 42.0, zp + 30))]
     R.append(_mk("U-UMB", {"16e": 4, "18e": 4, "26tp": 1, "26c": 12}, umb, ribbon=True, group="lift umbilical",
                  cross={8: "loop:lift", 10: "loop:lift"}, flex=range(8, 11), full=(8, 10), skip=(8.0, 2.0),
-                 via={"coupling": "coupling block: pocket for the upper plug half + ribbon exit", "spine_pod": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on ±y",
-                      "collar": "torso collars: duct hole +4 mm on ±y for the fixed runs",
+                 via={"coupling": "coupling block: pocket for the upper plug half + ribbon exit", "spine_pod": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on −y, +14 on +y (fold well)",
+                      "collar": "torso collars: duct hole +4 mm on −y, +14 on +y (the umbilical fold and fixed leg)",
                       "torso_shell": "torso back wall: ribbon slot", "back_plate": "back plate: ribbon slot"},
                  note="flat ribbon (PET carrier): 4 × 16 AWG (arm feeds), 4 × 18 AWG (12 V-input, logic), CAN A, 12 signal cores; rolling loop R "
                       f"{rU:.1f} beside the belt duct, fold former at z {UMB['fold']:.0f}"))
@@ -547,8 +571,8 @@ def torso_routes():
             ("world", (-110.0, -34.0, 1236.0)), ("world", (-110.0, -34.0, 1244.0))]
     R.append(_mk("H-LIFT", {"18e": 2, "22e": 2, "26tp": 1, "26c": 1, "usb3f": 1}, head, ribbon=True, group="head lead",
                  cross={6: "loop:lift", 8: "loop:lift"}, flex=range(6, 9), full=(6, 8), skip=(2.0, 2.0),
-                 via={"spine_pod": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on ±y",
-                      "collar": "torso collars: duct hole +4 mm on ±y for the fixed runs", "torso_shell": "torso back wall: ribbon slot",
+                 via={"spine_pod": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on −y, +14 on +y (fold well)",
+                      "collar": "torso collars: duct hole +4 mm on −y, +14 on +y (the umbilical fold and fixed leg)", "torso_shell": "torso back wall: ribbon slot",
                       "back_plate": "back plate: ribbon slot", "mast_cap": "mast cap: floor opening beside the duct (−y) + 6 × 24 ribbon slot in its top beside the head bracket"},
                  note=f"head lead across the lift: rolling loop R {rH:.1f} on the duct's −y face, fixed end at z {HEADL['top']:.0f}"))
     # torso pigtails (lift frame = robot coordinates at lift 0.75)
@@ -842,7 +866,36 @@ def _links_collide(R, frame, part):
         inp = ((Wp >= lo - 1) & (Wp <= hi + 1)).all(1)
         if inp.any() and R.sdist(m, Wp[inp]).max() > 0.5:
             return True
+    # W26a (merged rack1 + W24b base: L-GRP × rim / skirt0 at l.pitch +40°, × coupling at l.yaw −125°, where only the lead
+    # penetrates): judge the pose the way the planner does, with the twin's convex-hull model (rnd/parts/collision.py
+    # builds one hull per link from the CAD): the link is the convex hull of every part riding the lead's frame; if the part
+    # reaches more than 0.5 mm into that hull, the planner's collision model already forbids the pose (the lead lies inside
+    # the hull), so it is a robot pose, not a harness clash. The same rule for every route and joint.
+    if _hull_hits(R, frame, part):
+        return True
     return False
+
+
+_HULLS = {}
+
+
+def _hull_hits(R, frame, part, depth=0.5):
+    import trimesh
+    if frame not in _HULLS:
+        V = [R.local[m].vertices for m in R.names if R.frame[m] == frame]
+        _HULLS[frame] = trimesh.convex.convex_hull(np.vstack(V)) if V else None
+    H = _HULLS[frame]
+    if H is None:
+        return False
+    Fi = np.linalg.inv(R.F[frame])
+    Vp = R.local[part].vertices
+    Vp = Vp[:: max(1, len(Vp) // 3000)]
+    Q = (Fi @ R.F[R.frame[part]] @ np.c_[Vp, np.ones(len(Vp))].T).T[:, :3]
+    lo, hi = H.bounds
+    sel = ((Q >= lo - 1) & (Q <= hi + 1)).all(1)
+    if not sel.any():
+        return False
+    return float(trimesh.proximity.signed_distance(H, Q[sel]).max()) > depth
 
 
 def sweep(R, routes, log=print, quick=False):

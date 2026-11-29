@@ -112,7 +112,7 @@ HULLS = {
         "rolllink2": [("mod", "roll_link", dict(x=(5.0, None)))],         # front frame + spring bar
         "rollcart": [("mod", "roll_gim_housing", None), ("cov_pitch", "cover_roll_front", None)],
         "cap": [("mod", "roll_spring_ring", None), ("mod", "roll_enc_pcb", None)],
-        "ferrule": [("mod", "ferrule_m", None), ("shoulder_sh", "pitch_hub", dict(y=(-5.0, None)))],   # the hub between the shell (y 195) and the detach plane
+        "ferrule": [("mod", "ferrule_m", None), ("mod", "vband_clamp", None), ("shoulder_sh", "pitch_hub", dict(y=(-5.0, None)))],   # W26a: the clamp is its own part now   # the hub between the shell (y 195) and the detach plane
     },
     "roll": {
         "yawblock": [("mod", n, dict(z=(None, -50.0)) if n == "yaw_block" else None)
