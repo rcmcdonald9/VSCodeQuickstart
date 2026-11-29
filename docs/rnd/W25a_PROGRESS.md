@@ -27,9 +27,14 @@ Base commit: c712f6e (branch worktree-agent-a4e0c03da40e4150a); main merged at 7
 - vacuum W25c rules: 'under' not reachable (wand hand 90 mm / 39° short); push-only 20/50 (vs 32/50), grip losses 7 vs 8.
 - basket push-in rejected (≈ 300 N reaction: tip hazard); set-down box x ≤ 0.50 base-stopped is the next $0 candidate.
 
-## Next
-- `python -m rnd.check --since c712f6e` (running; covers the merged main files too), revert regenerated files outside
-  this track's scope, final commit, report to the lead.
+## Checks (end)
+- `python -m rnd.check --since c712f6e` (176 files: this track + the merged main): 11/13 pass (sw.test_s1, sw.test_s2,
+  rnd.basket, rnd.test_params, run_all --quick, the CAD checks). ❌ rnd.pinch (5 joint-nip gaps: the open R17 item, CAD on
+  main, not this track) and ❌ rnd.parts.harness_cad (W24c harness gate, main). Regenerated reports of other tracks reverted.
+
+## Next (lead)
+- log + scorecard row (task_sim.md); 12(b) hook foot off the fingertip; 12(c) lift +0.10 m decision; set-down box
+  x ≤ 0.50 with the base stopped (tip numbers in task_sim_tip.json) if the lift is adopted.
 
 ## Resume
 ```
