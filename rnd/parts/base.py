@@ -892,7 +892,10 @@ def deck_cover_quarter(q):
         p += Rot(0, 0, a) * Pos(sum(c["rib_r"]) / 2, 0, Z1) * Box(c["rib_r"][1] - c["rib_r"][0], c["t"], z0 - Z1, align=MIN)
     p &= Rot(0, 0, 90 * q + 45) * Pos(c["r"] / 2 + 1, c["r"] / 2 + 1, Z1) * Box(c["r"] + 2, c["r"] + 2, 20, align=MIN)
     cuts = [Pos(-60, 0, Z1) * Box(103.0, 103.0, 20, align=MIN),                          # the coupling (100 × 100) + 1.5
-            Pos(0, 0, Z1) * Cylinder(15.0, 20, align=MIN)]                                # the segments' sharp tips at the centre
+            Pos(0, 0, Z1) * Cylinder(15.0, 20, align=MIN),                                # the segments' sharp tips at the centre
+            Pos(-166.65, -17.9, Z1) * Box(122.3, 113.4, 20, align=MIN)]                   # the upper's lift unit behind the coupling (its
+    #                                             lift_cover x −225.8 … −107.5, y −72.6 … 36.8, from z 158; + 2 mm): it comes off with the upper core
+    cuts.append(Pos(-79.0, -56.5, Z1) * Box(60.0, 13.0, 20))                              # the 9 mm sliver left between the coupling and the right hatch
     cx, cy = LIDAR["c"]
     cuts.append(Pos(cx, cy, Z1) * Cylinder(LIDAR["ear_r"] + 3.0, 20, align=MIN))          # the lidar, its ears and its lead hole
     for (x, y), d, _ in HARNESS["deck_holes"]:
@@ -909,7 +912,11 @@ def deck_top_cover_parts():
     if DECK_COVER == "caps":
         return [(n, Pos(x, y, z) * screw_cap(d), "dark") for n, (x, y, z), d in cap_sites()]
     if DECK_COVER == "shell":
-        return [(f"top_cover_deck_q{q}", deck_cover_quarter(q), "white") for q in range(4)]   # (named *deck*: it rests on the deck and in the rim,
+        out = []                                                                       # (q1 is two pieces: the lift unit and a hatch split it)
+        for q in range(4):
+            for k, s in enumerate(sorted(deck_cover_quarter(q).solids(), key=lambda s: -s.volume)):
+                out.append((f"top_cover_deck_q{q}{'abc'[k - 1] if k else ''}", s, "white"))
+        return out                                                                     # (named *deck*: it rests on the deck and in the rim,
 #                                             spacing's deck mates; not deck*: the guide's step-3 deck pattern must not move it with the deck)
     return []
 
