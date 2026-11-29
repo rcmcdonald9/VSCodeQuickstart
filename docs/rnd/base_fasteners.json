@@ -120,6 +120,14 @@
    "margin": 3.4
   },
   {
+   "group": "caster_ring",
+   "n": 0,
+   "fastener": "printed ring on the belly round the guide's tube foot (r 34.3 \u2026 36.5, 4 high; W25d)",
+   "load": 505,
+   "cap": 2018,
+   "margin": 4.0
+  },
+  {
    "group": "caster_foot",
    "n": 8,
    "fastener": "M4 \u00d7 12 into M4 inserts (2 per foot, at x 0, y \u00b18)",
