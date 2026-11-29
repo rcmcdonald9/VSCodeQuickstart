@@ -466,7 +466,11 @@ BASE_GUIDE_CHANGES = [
     "stale): it drops into the cradle, no fastener; lid snaps. Lidar on its adapter (`fx_base_lidar_*`, 3 × M3 button); bumper ring clips "
     "(`fx_base_clip_*`, 8 × M3 button, radial).",
     "Step 5.1 coupling: from the coupling top, straight down: W30a: 4 × M5 × 50 into the chassis plate's tapped holes (`fx_base_coupling_*`, were "
-    "M5 × 60 into inserts: the 4 coupling `insert` entries are gone) + the two M5 × 60 `fx_base_hanger_*` at w180.",
+    "M5 × 60 into inserts: the 4 coupling `insert` entries are gone) + the two M5 × 60 `fx_base_hanger_*` at w180. In web_steps_v4.py step 3: "
+    "drop `fx_base_coupling_ins_*` from the parts and the two deck moves, and \"{n:base_coupling_ins} × M5 (coupling)\" from the bench sub-step's "
+    "inserts line (W30a). The same file still names W24b fasteners W25d removed (the guide checker stops on them before any sweep): "
+    "`base_electronics_standoff` (step 1.5 caption, fasteners line, move), `base_liner` / `base_liner_ins`, `base_skirt_bot`, `base_skirt_top` "
+    "(step 3), and step 1 never moves `fx_base_electronics_ins_*`.",
     "W30a captions: step 3 \"Lay the four ribbed deck quarters on top …\" → \"Lay the aluminium chassis plate on the pods, then lower the joined deck over it "
     "and fit the rim …\"; `deck_plate` already matches the step-3 `deck*` patterns (it moves with the deck in the animation; colour it as metal).",
     "Findings to drop from web_steps.json: belly × pod plates (fixed: the pods stand on the belly), liner × belly (0.5 mm clear now), and the battery "
