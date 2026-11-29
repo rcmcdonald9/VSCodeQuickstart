@@ -30,12 +30,23 @@ python rnd/video/web_assembly_check.py --only 1,2.3 --jobs 2                # so
 
 ## Done
 
-- Exporter: base fasteners appended (418 entries: 237 screws + 181 inserts/nuts at the W24b commit).
+- Exporter: base fasteners appended (418 entries: 237 screws + 181 inserts/nuts at the W24b commit), renamed with their
+  unit (w0, caster45, skirt0, cradle_l; caster square nuts _o/_i by slot side); the W22a V-band clamp, bundled in the
+  ferrule_m solid, is exported as its own part `<side>_roll_vband_clamp` (guide only; split in two halves by web_steps "split").
+- web_steps_v4.py: W24a patch; base steps restructured (W24b); findings = []; hook-up steps emptied for the harness.
+- web_assembly.py: `prepare()` inserts pre-wire / plug / hook-up sub-steps from harness_guide.json ("hx" anchors = v3
+  numbering), fills caption templates from fasteners.json; harness drawn as tubes + ties + label sleeves + connectors +
+  sockets; parked connectors (`pk`) ease home at their plug sub-step; one shared geometry per fastener size; no stored
+  normals (page computes them): 14.85 MB.
+- Page: pk offsets, plug highlight, note_lead, geoms. Renders in Chromium (gv4/tools/shoot.js), no console errors.
+- Base check findings fixed: battery tray lips (tray from below), electronics tray screws (set in the tray floor),
+  hub can't drop through the pod bridge (cartridge lowered inboard, then slid out along the axis; battery now goes in
+  after the cartridges, from below in its tray = the service path), caster bench order + square nuts into side slots,
+  clip inserts per skirt quarter, deck inserts.
 
 ## Next
 
-1. web_steps_v4.py: W24a patch; base steps 1–5 per docs/rnd/base_fasteners.md "Build guide changes"; findings → [].
-2. web_assembly.py: harness pre-wire / plug sub-steps from harness_guide.json; caption counts from fasteners.json.
-3. Page: parked connectors (offset until their plug sub-step), cable/connector colours.
-4. Fix 8.1 ferrule × pitch hub and 7.2 torso halves × pitch hub paths (or report as CAD).
-5. Full check at --jobs 2; page build; Playwright screenshots desktop + phone.
+1. Re-check 1, 2, 3.3, 3.10, 3.11, 4.4, 7.3, 8.1 (running); then the full check at --jobs 2.
+2. 7.3 torso halves × pitch hub: path or CAD?
+3. Re-export the parts (≈ 10 min) so the V-band split comes from web_export_cad (quick test used gv4/tools/quick_clamp.py).
+4. Page build in <scratchpad>/gv4/asm_page; screenshots desktop + phone.
