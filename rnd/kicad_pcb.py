@@ -647,6 +647,7 @@ def main(argv=None):
         prune_anchors(board)
         drop_edge(board)
         merge_close_vias(board)
+        kelvin_link(board)
         tie_ends(board)
         if os.environ.get("PIP_PCB_PATCH", "1") != "0":
             netclasses(board)
@@ -681,8 +682,9 @@ def main(argv=None):
     netclasses(board)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     if routed and os.environ.get("PIP_PCB_PATCH", "1") != "0":     # W27a: GND pads the pour could not reach, joined to it
-        n_g, l_g = patch_open(board, only=["GND"], use_fill=True)
-        print(f"GND pads joined to the pour after the fill: {n_g} (left: {l_g})")
+        zn = sorted({z[0] for z in zone_specs()} | {"GND"})
+        n_g, l_g = patch_open(board, only=zn, use_fill=True)
+        print(f"zone-net pads / islands joined after the fill (GND and the power copper): {n_g} (left: {l_g})")
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     board.Save(str(PCB))
     restore_pro()
@@ -864,6 +866,8 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
         return list(out.values())
 
     zone_ids = {id(z[2]): z[3] for z in zones}
+    holes = [(mm(t.GetPosition()), pcbnew.ToMM(t.GetDrillValue())) for t in board.GetTracks() if t.GetClass() == "PCB_VIA"]
+    holes += [(mm(pd.GetPosition()), pcbnew.ToMM(pd.GetDrillSize().x)) for fp in board.GetFootprints() for pd in fp.Pads() if pd.GetDrillSize().x > 0]
     tree = {}
 
     def index(L):
@@ -1004,6 +1008,8 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
         for vp in vias:
             if not (clear(net, "F", Point(vp), vd / 2, victims) and clear(net, "B", Point(vp), vd / 2, victims)):
                 return None
+            if any(math.dist(vp, hp) < (vdr + hd) / 2 + 0.3 for hp, hd in holes):     # hole-to-hole, any net (same net too)
+                return None
         return out, vias, w, vd, vdr, victims or set()
 
     def add_path(net, segs, vias, w, vd, vdr):
@@ -1028,6 +1034,7 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
             board.Add(v)
             for L in "FB":
                 items.append((net, L, Point(vp).buffer(vd / 2, 8), [vp], v))
+            holes.append((vp, vdr))
             objs.append(v)
         tree.clear()
         return objs
@@ -1108,6 +1115,25 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
         made += m
         left += l_
     return made, left
+
+
+def kelvin_link(board):
+    """NT3's VIN pad sits on R79's pad 1 (the Kelvin point); KiCad joins pads only through copper items, so a 0.3 mm stub
+    from NT3 pad 1 into R79 pad 1 makes the join explicit (W27a)"""
+    nt, r79 = board.FindFootprintByReference("NT3"), board.FindFootprintByReference("R79")
+    if not nt or not r79:
+        return 0
+    p1 = next(pd for pd in nt.Pads() if pd.GetNumber() == "1")
+    q1 = next(pd for pd in r79.Pads() if pd.GetNumber() == "1")
+    a, b = p1.GetPosition(), q1.GetPosition()
+    tr = pcbnew.PCB_TRACK(board)
+    tr.SetStart(a)
+    tr.SetEnd(pcbnew.VECTOR2I(b.x, a.y + MM(0.4)))
+    tr.SetWidth(MM(0.3))
+    tr.SetLayer(pcbnew.F_Cu)
+    tr.SetNet(p1.GetNet())
+    board.Add(tr)
+    return 1
 
 
 def tie_ends(board, ties=("NT1", "NT2", "NT3")):
