@@ -954,6 +954,11 @@ SPRINGS = {  # joint: (static frame, axis origin, axis, r_in, r_out, cavity cent
 
 def spiral_mesh(F, joint, side, t=2.3, turns=3.0):
     """Clock-spring ribbon drawn as a spiral at mid-fill in its cassette (visual; capacity: rnd/harness.py)."""
+    return tube_mesh(spiral_points(F, joint, side, turns), t / 2, sides=6)
+
+
+def spiral_points(F, joint, side, turns=3.0):
+    """The spiral's centreline in robot coordinates (mm): the build guide sweeps it as a harness piece (v5)."""
     fr, o, ax, ri, ro, c = SPRINGS[joint]
     ax = np.asarray(ax, float)
     u = np.array([1.0, 0, 0]) if abs(ax[0]) < 0.9 else np.array([0, 0, 1.0])
@@ -964,8 +969,7 @@ def spiral_mesh(F, joint, side, t=2.3, turns=3.0):
     th = np.linspace(0, 2 * math.pi * turns, int(120 * turns))
     r = ri + 1.5 + (ro - ri - 3.0) * th / th[-1]
     P = base + np.outer(r * np.cos(th), u) + np.outer(r * np.sin(th), v)
-    W = (F[f"{side}.{fr}"] @ np.c_[P, np.ones(len(P))].T).T[:, :3]
-    return tube_mesh(W, t / 2, sides=6)
+    return (F[f"{side}.{fr}"] @ np.c_[P, np.ones(len(P))].T).T[:, :3]
 
 
 def run(quick=False, log=print):

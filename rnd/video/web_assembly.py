@@ -156,8 +156,10 @@ def fastener_local(e):
         parts.append(_cyl(0.48 * d, -L, -hk + 0.3, 12))
     elif k == "nut":
         parts.append(_minus(_hex(NUT_AF.get(d, 1.7 * d), -L, 0.0), _cyl(d / 2, -L - 1, 1, 12)))
-    elif k == "dowel":
+    elif k in ("dowel", "pin"):
         parts.append(_cyl(d / 2, -L, 0.0, 14))
+    elif k == "set":                                       # W25b: grub screw (ISO 4026), hex socket in its top
+        parts.append(_minus(_cyl(0.48 * d, -L, 0.0, 12), _hex(SOCKET.get(d, 0.5 * d), -0.5 * L, 1.0)))
     elif k == "insert":
         parts.append(_minus(_cyl(0.7 * d, -L, 0.0, 10), _cyl(d / 2, -L - 1, 1, 10)))
     elif k == "vband":
@@ -553,6 +555,30 @@ def insert_harness(sd, H):
         if how == "once" and "lug" not in sub["caption"]:
             many = " both " in sub["caption"] or "each lead" in sub["caption"]
             sub["caption"] = sub["caption"].rstrip(".") + (", then plug them in at once." if many else ", then plug it in at once.")
+    # ---------- v5: clock-spring spirals, wound into their cassette on the bench: each rides every (non-"rest") move of the
+    # cassette part that carries it (harness "spiral_with": joint -> that part, "{s}" = the arm)
+    sw = hs.get("spiral_with", {})
+    for sp in H.get("spirals", []):
+        if not sp.get("points") or sp["joint"] not in sw:
+            continue
+        side = sp["side"]
+        nm = f"h_SP-{sp['joint']}-{side.upper()}"
+        host = sw[sp["joint"]].replace("{s}", side)
+        specs.append(dict(name=nm, kind="tube", P=sp["points"], r=sp.get("t", 2.3) / 2, colour="cable_ribbon", flat=True, spiral=True))
+        hit = None
+        for si, st in enumerate(steps):
+            for sub in st["subs"]:
+                for m in sub["moves"]:
+                    if "plug" in m or m.get("rest") or m.get("grow"):
+                        continue
+                    if any(fnmatch.fnmatchcase(host, q.replace("{s}", side).replace("{S}", side.upper())) for q in m["parts"]):
+                        pat = f"h_SP-{sp['joint']}-" + ("{S}" if any("{s}" in q for q in m["parts"]) else side.upper())
+                        if pat not in m["parts"]:
+                            m["parts"] = m["parts"] + [pat]
+                        hit = si if hit is None else hit
+        if hit is None:
+            raise SystemExit(f"harness: spiral {nm}: no move carries {host}")
+        part_step[nm] = hit
     for si, st in enumerate(steps):
         st["parts"] = [n for n, s in part_step.items() if s == si] + st["parts"]
     sd["_harness"] = specs

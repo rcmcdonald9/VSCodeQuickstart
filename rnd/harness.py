@@ -640,7 +640,9 @@ def guide_export(R, routes, hc):
     for j in hc.SPRINGS:
         for s in ("l", "r"):
             fr, o, ax, ri, ro, c = hc.SPRINGS[j]
-            out["spirals"].append(dict(joint=j, side=s, frame=f"{s}.{fr}", r_in=ri, r_out=ro, ribbon_m=SPIRAL_S[j], stl="rnd/out/web/harness/clock_springs.stl"))
+            sp = hc.spiral_points(R.F, j, s)[::4]
+            out["spirals"].append(dict(joint=j, side=s, frame=f"{s}.{fr}", r_in=ri, r_out=ro, ribbon_m=SPIRAL_S[j], stl="rnd/out/web/harness/clock_springs.stl",
+                                       t=2.3, points=[[round(float(v), 1) for v in p] for p in sp]))   # v5: the guide sweeps it
     out["hookup"] = HOOKUP
     return out
 

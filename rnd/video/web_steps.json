@@ -3,7 +3,7 @@
     "title": "Pip v4 build guide",
     "cad": "rnd/parts/robot.py build(covers=True), exported by rnd/video/web_export_cad.py to rnd/out/web/",
     "note": "Every line of step text traces to the doc named in its src list; fasteners are only listed where a doc states them.",
-    "version": "v4 (2026-11-29): W24a assembly fixes, W24b base fasteners, W24c harness pre-wiring"
+    "version": "v5 (2026-11-29): W25b rack1 gripper, W25d base fastener cut, W26a harness features and fixes (D33), W30a chassis plate; the harness swept like the CAD parts"
   },
   "poses": {"l": {"pitch": -15, "elbow": -70, "wrist": -20}, "r": {"pitch": -70, "elbow": -45, "wrist": -25}},
   "colours": {
@@ -42,14 +42,14 @@
       "body": [
         "The 3 mm belly pan is the build plate: four quarters split on the wheel axes, with an opening in the middle for the battery tray.",
         "The four wheel pods stand on the belly in a plus shape, one pointing forward, and are screwed to it from below. Each pod holds a 40 mm shaft in two bearings, so wheel loads never reach the motor's bearing.",
-        "Set every heat-set insert in its printed part on the bench first: the pods carry theirs for the deck, belly and liner screws.",
+        "Set every heat-set insert in its printed part on the bench first: the pods carry theirs for the deck and belly screws.",
         "Each module is pre-wired as it is built, from the CAD harness: power leads red, signal grey, USB blue, flat ribbons amber, base trunks violet, with a white label sleeve behind each connector. A parked connector waits just short of its grey socket and slides in when it is plugged."
       ],
       "fasteners": [
         "Pods to the belly: {fx:base_pod_belly} countersunk ({each:base_pod_belly} per pod)",
-        "Electronics: {fx:base_electronics_standoff} countersunk into {n:base_electronics_standoff} × M3 × 8 standoffs, then {fx:base_electronics}",
+        "Electronics tray: {fx:base_electronics} from the tray top into inserts in {n:base_electronics} printed belly posts",
         "Power board: {fx:base_power_board} countersunk into its aluminium clamp plate",
-        "Heat-set inserts set first: {n:base_pod_deck_ins+base_pod_belly_ins+base_liner_ins} in the pods, {n:base_battery_ins} in the belly"
+        "Heat-set inserts set first: {n:base_pod_deck_ins+base_pod_belly_ins} in the pods, {n:base_battery_ins+base_electronics_ins} in the belly"
       ],
       "src": [
         "docs/rnd/base_fasteners.md (W24b: every base joint, its fastener, load case and tool access)",
@@ -61,7 +61,6 @@
         "w[0-9]*_pod",
         "fx_base_pod_deck_ins_*",
         "fx_base_pod_belly_*",
-        "fx_base_liner_ins_*",
         "w[0-9]*_shaft",
         "fx_base_wheel_ins_*",
         "base_electronics",
@@ -73,9 +72,9 @@
       "subs": [
         {
           "hx": 1,
-          "caption": "Lay the four belly pan quarters on the bench as the build plate, their inserts for the battery tray already set.",
+          "caption": "Lay the four belly pan quarters on the bench as the build plate, their inserts for the battery tray and the electronics tray's posts already set.",
           "moves": [
-            {"parts": ["belly_[0-3]", "fx_base_battery_ins_*"], "from": [0, 0, 1], "dist": 140, "t": [0, 0.8], "per": "^(belly_\\d|fx)", "stagger": 0.04}
+            {"parts": ["belly_[0-3]", "fx_base_battery_ins_*", "fx_base_electronics_ins_*"], "from": [0, 0, 1], "dist": 140, "t": [0, 0.8], "per": "^(belly_\\d|fx)", "stagger": 0.04}
           ],
           "dur": 2.4
         },
@@ -84,10 +83,10 @@
           "caption": "Stand the four wheel pods on the belly in a plus shape, one pointing forward, and screw each to the belly from below with {eachn:base_pod_belly} countersunk screws into the inserts in its plate feet.",
           "fasteners": [
             "Pods to the belly: {fx:base_pod_belly} countersunk",
-            "Inserts already set in each pod: {eachn:base_pod_deck_ins} × M5 (deck), {eachn:base_pod_belly_ins} × M3 (belly), {eachn:base_liner_ins} × M3 (liner)"
+            "Inserts already set in each pod: {eachn:base_pod_deck_ins} × M5 (deck), {eachn:base_pod_belly_ins} × M3 (belly)"
           ],
           "moves": [
-            {"parts": ["w*_pod", "fx_base_pod_deck_ins_*", "fx_base_pod_belly_ins_*", "fx_base_liner_ins_*"], "from": [0, 0, 1], "dist": 200, "t": [0, 0.6], "per": "^(?:.*_)?(w\\d+)_", "stagger": 0.05},
+            {"parts": ["w*_pod", "fx_base_pod_deck_ins_*", "fx_base_pod_belly_ins_*"], "from": [0, 0, 1], "dist": 200, "t": [0, 0.6], "per": "^(?:.*_)?(w\\d+)_", "stagger": 0.05},
             {"parts": ["fx_base_pod_belly_w*"], "from": "axis", "dist": 14, "t": [0.6, 0.86], "stagger": 0.006, "spin": 720}
           ],
           "dur": 3.0
@@ -101,14 +100,14 @@
         },
         {
           "hx": 2,
-          "caption": "Screw {n:base_electronics_standoff} standoffs to the belly from below, then set the base electronics in their diagonal bay on them with the {n:base_electronics} tray screws, and the power board on the belly, screwed from below into its aluminium clamp plate.",
+          "caption": "Set the base electronics tray in its diagonal bay on its {n:base_electronics} printed belly posts and screw it down from the tray top with {n:base_electronics} M3 × 8 screws, then the power board on the belly, screwed from below into its aluminium clamp plate.",
           "fasteners": [
-            "Electronics: {fx:base_electronics_standoff} countersunk from below into the standoffs, {fx:base_electronics} through the tray floor",
+            "Electronics tray: {fx:base_electronics} from the tray top into the posts' inserts (no standoffs)",
             "Power board: {fx:base_power_board} countersunk from below"
           ],
           "moves": [
-            {"parts": ["fx_base_electronics_standoff_*"], "from": "axis", "dist": 14, "t": [0, 0.25], "stagger": 0.03, "spin": 720},
-            {"parts": ["base_electronics", "fx_base_electronics_[0-9]*"], "from": [0, 0, 1], "dist": 200, "t": [0.2, 0.6], "exact": true},
+            {"parts": ["base_electronics"], "from": [0, 0, 1], "dist": 200, "t": [0, 0.45], "exact": true},
+            {"parts": ["fx_base_electronics_[0-9]*"], "from": "axis", "dist": 14, "t": [0.45, 0.7], "stagger": 0.03, "spin": 720},
             {"parts": ["power_board"], "from": [0, 0, 1], "dist": 200, "t": [0.4, 0.75]},
             {"parts": ["fx_base_power_board_*"], "from": "axis", "dist": 14, "t": [0.75, 0.95], "stagger": 0.03, "spin": 720}
           ],
@@ -253,42 +252,43 @@
       ]
     },
     {
-      "title": "Wheels, skirt and deck",
+      "title": "Wheels, skirt, chassis plate and deck",
       "hx": "Wheels, skirt and deck",
       "body": [
-        "A liner lines each wheel well; it hangs on two screws from the pod's outer plate, so it goes on before the wheel.",
-        "The skirt quarters are screwed to the belly from below. The ribbed deck is printed in four quarters and joined on the bench, upside down, then lowered on as one piece.",
-        "Everything below the deck hangs on screws driven from the deck top into inserts set from below, so each screw pulls its insert into its own shoulder."
+        "A liner lines each wheel well. It needs no screws: the pod bosses, the skirt, the belly and the deck hold it.",
+        "The skirt quarters' bottom pegs drop into holes in the belly. A 3 mm aluminium chassis plate lies on the pods and hangers under the deck and carries the mast's load to the pods; the pod, hanger and coupling bolts clamp it.",
+        "The ribbed deck is printed in four quarters, joined on the bench upside down, and lowered over the plate as one piece. Everything below the deck hangs on screws driven from the deck top into inserts set from below. The rim's screws also hold the skirt's top tabs."
       ],
       "fasteners": [
-        "Liners: {fx:base_liner} button head",
+        "Liners: no screws",
         "Wheels: {fx:base_wheel} ({each:base_wheel} per wheel)",
-        "Skirt bottom tabs: {fx:base_skirt_bot} countersunk",
+        "Skirt bottom pegs: no screws",
+        "Chassis plate: no screws of its own (clamped by the pod, hanger and coupling bolts)",
         "Deck seams: {fx:base_seam} + {n:base_seam_nut} nuts",
         "Pods to the deck: {fx:base_pod_deck} + washers",
         "Torque hangers: {n:base_hanger/w0+base_hanger/w90+base_hanger/w270} × M5 × 20 + washers",
         "Caster guides: {fx:base_caster_deck} + washers",
         "Ballast cradles: {fx:base_cradle}",
-        "Skirt top tabs: {fx:base_skirt_top} countersunk",
-        "Rim: {fx:base_rim} countersunk"
+        "Rim (also holds the skirt top tabs): {fx:base_rim} countersunk"
       ],
       "src": [
         "docs/rnd/base_fasteners.md (W24b: every base joint, its fastener, load case and tool access)",
         "docs/BUILD_v4.md, steps 4c and 9",
-        "docs/rnd/assembly.md (print fit)"
+        "docs/rnd/assembly.md (print fit)",
+        "docs/rnd/fea_deck.md (W30a chassis plate)",
+        "docs/RND_LOG.md, W25d and W30a"
       ],
       "view": {"az": 35, "el": 30},
       "parts": [
         "liner_*",
-        "fx_base_liner_w*",
         "w[0-9]*_wheel",
         "fx_base_wheel_w*",
         "skirt*",
-        "fx_base_skirt_*",
         "fx_base_clip_ins_*",
+        "fx_base_rim_ins_*",
+        "deck_plate*",
         "deck*",
         "fx_base_seam_*",
-        "fx_base_coupling_ins_*",
         "fx_base_rim_*",
         "fx_base_lidar_ins_*",
         "fx_base_pod_deck_w*",
@@ -302,13 +302,11 @@
       "subs": [
         {
           "hx": 0,
-          "caption": "Fit a liner into each wheel well from outside, over the wheel shaft, and screw it to the pod's outer plate with {eachn:base_liner} M3 button-head screws.",
-          "fasteners": ["Liners: {fx:base_liner} button head (ISO 7380)"],
+          "caption": "Slide a liner into each wheel well from outside, over the wheel shaft. It needs no screws: the pod bosses, skirt, belly and deck capture it.",
           "moves": [
-            {"parts": ["liner_*"], "from": "radial", "dist": 200, "t": [0, 0.62], "per": "^(liner_w\\d+)", "stagger": 0.04},
-            {"parts": ["fx_base_liner_w*"], "from": "axis", "dist": 14, "t": [0.64, 0.92], "stagger": 0.01, "spin": 720}
+            {"parts": ["liner_*"], "from": "radial", "dist": 200, "t": [0, 0.9], "per": "^(liner_w\\d+)", "stagger": 0.04}
           ],
-          "dur": 2.8
+          "dur": 2.4
         },
         {
           "hx": 1,
@@ -322,27 +320,37 @@
         },
         {
           "hx": 2,
-          "caption": "Fit the four skirt quarters round the sides and screw their bottom tabs to the belly from below, {eachn:base_skirt_bot} countersunk M3 each.",
+          "caption": "Fit the four skirt quarters round the sides: their bottom pegs drop into the belly's holes, no screws. Their top tabs carry the rim's inserts.",
           "fasteners": [
-            "Skirt bottom tabs: {fx:base_skirt_bot} countersunk",
-            "Inserts already set in each quarter: top and bottom tabs, light-ring clips"
+            "Skirt: no screws (bottom pegs into the belly; the top tabs are held by the rim screws)",
+            "Inserts already set in each quarter: {eachn:base_rim_ins} × M3 (rim, top tabs), {eachn:base_clip_ins} × M3 (light-ring clips)"
           ],
           "moves": [
-            {"parts": ["skirt*", "fx_base_skirt_top_ins_*", "fx_base_skirt_bot_ins_*", "fx_base_clip_ins_*"], "from": [0, 0, 1], "dist": 260, "t": [0, 0.62], "per": "^(?:.*_)?(skirt\\d)", "stagger": 0.04},
-            {"parts": ["fx_base_skirt_bot_skirt*"], "from": "axis", "dist": 14, "t": [0.65, 0.95], "stagger": 0.02, "spin": 720}
+            {"parts": ["skirt*", "fx_base_rim_ins_*", "fx_base_clip_ins_*"], "from": [0, 0, 1], "dist": 260, "t": [0, 0.9], "per": "^(?:.*_)?(skirt\\d)", "stagger": 0.04}
           ],
-          "dur": 2.8
+          "dur": 2.6
         },
         {
           "hx": 3,
-          "caption": "Lay the four ribbed deck quarters upside down on the bench and join them along the two front seams with {fx:base_seam} screws and nuts in the lugs' hex pockets. The deck's inserts for the coupling, rim and lidar are set first.",
+          "caption": "Lay the aluminium chassis plate on the pods and the torque hangers' flanges, its holes over theirs. It has no screws of its own: the pod, hanger and coupling bolts clamp it, and the coupling's screws thread into it.",
           "fasteners": [
-            "Deck seams: {fx:base_seam} + {n:base_seam_nut} M4 nuts",
-            "Inserts already set in the deck: {n:base_coupling_ins} × M5 (coupling), {n:base_rim_ins} × M3 (rim), {n:base_lidar_ins} × M3 (lidar)"
+            "Chassis plate: 3 mm 6061, clamped by the pod, hanger and coupling bolts (the coupling's M5 thread into it)"
           ],
           "moves": [
-            {"parts": ["fx_base_coupling_ins_*", "fx_base_rim_ins_*", "fx_base_lidar_ins_*"], "from": [0, 0, 1], "dist": 0, "t": [0, 0.01]},
-            {"parts": ["deck*"], "from": [0, 0, 1], "dist": 0, "t": [0, 0.01]},
+            {"parts": ["deck_plate*"], "from": [0, 0, 1], "dist": 220, "t": [0, 0.9]}
+          ],
+          "dur": 2.4,
+          "view": {"az": 35, "el": 50}
+        },
+        {
+          "caption": "Lay the four ribbed deck quarters upside down on the bench and join them along the two front seams with {fx:base_seam} screws and nuts in the lugs' hex pockets. The deck's inserts for the lidar are set first.",
+          "fasteners": [
+            "Deck seams: {fx:base_seam} + {n:base_seam_nut} M4 nuts",
+            "Inserts already set in the deck: {n:base_lidar_ins} × M3 (lidar)"
+          ],
+          "moves": [
+            {"parts": ["fx_base_lidar_ins_*"], "from": [0, 0, 1], "dist": 0, "t": [0, 0.01]},
+            {"parts": ["deck[0-9]*"], "from": [0, 0, 1], "dist": 0, "t": [0, 0.01]},
             {"parts": ["fx_base_seam_nut_*"], "from": "axis", "dist": 10, "t": [0.4, 0.62], "stagger": 0.02, "spin": 0},
             {"parts": ["fx_base_seam_[0-9]*"], "from": "axis", "dist": 14, "t": [0.62, 0.92], "stagger": 0.02, "spin": 720}
           ],
@@ -350,37 +358,35 @@
           "view": {"az": 35, "el": 50}
         },
         {
-          "caption": "Lower the joined deck onto the base as one piece, over the pods, hangers, caster guides, cradles and skirt tabs.",
+          "caption": "Lower the joined deck over the chassis plate as one piece: its underside pocket locates it on the plate, over the pods, hangers, caster guides, cradles and skirt tabs.",
           "moves": [
-            {"parts": ["deck*", "fx_base_coupling_ins_*", "fx_base_rim_ins_*", "fx_base_lidar_ins_*", "fx_base_seam_*"], "from": [0, 0, 1], "dist": 420, "t": [0, 0.9], "exact": true}
+            {"parts": ["deck[0-9]*", "fx_base_lidar_ins_*", "fx_base_seam_*"], "from": [0, 0, 1], "dist": 420, "t": [0, 0.9], "exact": true}
           ],
           "dur": 2.6
         },
         {
-          "caption": "From the deck top, screw down the pods ({eachn:base_pod_deck} M5 each), three torque hangers (2 M5 each; the rear one waits for the mast coupling), the caster guides ({eachn:base_caster_deck} M4 each, into the square nuts), the ballast cradles and the skirt top tabs.",
+          "caption": "From the deck top, screw down the pods ({eachn:base_pod_deck} M5 each, through the chassis plate), three torque hangers (2 M5 each; the rear one waits for the mast coupling), the caster guides ({eachn:base_caster_deck} M4 each, into the square nuts) and the ballast cradles.",
           "fasteners": [
             "Pods: {fx:base_pod_deck} + washers",
             "Hangers: {n:base_hanger/w0+base_hanger/w90+base_hanger/w270} × M5 × 20 + washers",
             "Caster guides: {fx:base_caster_deck} + washers",
-            "Ballast cradles: {fx:base_cradle}",
-            "Skirt top tabs: {fx:base_skirt_top} countersunk"
+            "Ballast cradles: {fx:base_cradle}"
           ],
           "moves": [
             {"parts": ["fx_base_pod_deck_w*"], "from": "axis", "dist": 14, "t": [0, 0.35], "stagger": 0.004, "spin": 720},
             {"parts": ["fx_base_hanger_w0_*", "fx_base_hanger_w90_*", "fx_base_hanger_w270_*"], "from": "axis", "dist": 14, "t": [0.2, 0.5], "stagger": 0.01, "spin": 720},
             {"parts": ["fx_base_caster_deck_caster*"], "from": "axis", "dist": 14, "t": [0.35, 0.7], "stagger": 0.004, "spin": 720},
-            {"parts": ["fx_base_cradle_cradle_*"], "from": "axis", "dist": 14, "t": [0.6, 0.8], "stagger": 0.02, "spin": 720},
-            {"parts": ["fx_base_skirt_top_skirt*"], "from": "axis", "dist": 14, "t": [0.7, 0.95], "stagger": 0.008, "spin": 720}
+            {"parts": ["fx_base_cradle_cradle_*"], "from": "axis", "dist": 14, "t": [0.6, 0.9], "stagger": 0.02, "spin": 720}
           ],
           "dur": 3.6,
           "view": {"az": 35, "el": 55}
         },
         {
-          "caption": "Fit the rim round the deck edge (printed as 8 arcs) with {fx:base_rim} countersunk screws.",
-          "fasteners": ["Rim: {fx:base_rim} countersunk"],
+          "caption": "Fit the rim round the deck edge (printed as 8 arcs) with {fx:base_rim} countersunk screws. They go through the rim and the deck into the skirt's top tabs, so they hold the skirt too.",
+          "fasteners": ["Rim: {fx:base_rim} countersunk, into the inserts in the skirt's top tabs"],
           "moves": [
             {"parts": ["rim"], "from": [0, 0, 1], "dist": 160, "t": [0, 0.6]},
-            {"parts": ["fx_base_rim_[0-9]*"], "from": "axis", "dist": 14, "t": [0.6, 0.95], "stagger": 0.008, "spin": 720}
+            {"parts": ["fx_base_rim_skirt*"], "from": "axis", "dist": 14, "t": [0.6, 0.95], "stagger": 0.008, "spin": 720}
           ],
           "dur": 2.8,
           "view": {"az": 35, "el": 45}
@@ -447,21 +453,24 @@
     {
       "title": "Mast, lift drive and carriage",
       "body": [
-        "The mast coupling bolts to the deck. The upper body plugs into it blind (3 power plugs and a 14-pin pogo block) and a cam lever locks it.",
+        "The mast coupling bolts through the deck into the aluminium chassis plate under it. The upper body plugs into it blind (3 power plugs and a 14-pin pogo block) and a cam lever locks it.",
         "The lift motor cartridge slides into its bracket behind the mast and drives a belt pulley.",
         "The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face. The carriage rides it on 8 small bearings; its spring pawl drops into the ratchet whenever power is off.",
-        "The top bracket carries the belt idler and the carry handle."
+        "The top bracket sits on a 20 mm sleeve over the mast's end with one M5 into a rivet nut, and carries the belt idler and the carry handle."
       ],
       "fasteners": [
-        "Coupling: 6 × M5 × 60 + washers",
+        "Coupling: {fx:base_coupling} into the chassis plate + {fx:base_hanger/w180} through the rear hanger, with washers",
         "Lift cartridge ears: 4 × M4 × 12 with washers",
-        "Rear cap: 2 × M3 × 10 into heat-set inserts, 3 × M3 × 8 into the motor (fitted on the bench)"
+        "Rear cap: 2 × M3 × 10 into heat-set inserts, 3 × M3 × 8 into the motor (fitted on the bench)",
+        "Head bracket: {fx:head_bracket} into a rivet nut in the mast (from −Y)"
       ],
       "src": [
         "docs/BUILD_v4.md, steps 5 and 8",
         "docs/rnd/lift.md",
         "docs/rnd/electrical.md (connectors)",
-        "docs/RND_LOG.md, build-out step 3"
+        "docs/RND_LOG.md, build-out step 3",
+        "docs/rnd/W26a_features.md (W26a: harness features, structural fixes)",
+        "docs/rnd/fastener_audit.md (D33 fastener count)"
       ],
       "note": "The four lift ear screws can't yet be reached with a straight driver on the assembled robot.",
       "parts": [
@@ -489,13 +498,17 @@
         "belt_idler",
         "fx_lift_*",
         "fx_base_coupling_[0-9]*",
-        "fx_base_hanger_w180_*"
+        "fx_base_hanger_w180_*",
+        "fx_head_bracket_*"
       ],
       "subs": [
         {
           "hx": 0,
-          "caption": "Fit the mast coupling on the deck and bolt it down with {n:base_coupling+base_hanger/w180} M5 × 60 screws from its top; the rear pair also hold the rear torque hanger. Its blind-mate plug carries power (3 XT60 connectors) and signals (a 14-pin pogo block) up to the torso.",
-          "fasteners": ["Coupling: {n:base_coupling+base_hanger/w180} × M5 × 60 + washers, into deck and hanger inserts"],
+          "caption": "Fit the mast coupling on the deck and bolt it straight down from its top: {n:base_coupling} M5 × 50 screws into the chassis plate's tapped holes, and {n:base_hanger/w180} M5 × 60 that also hold the rear torque hanger. Its blind-mate plug carries power (3 XT60 connectors) and signals (a 14-pin pogo block) up to the torso.",
+          "fasteners": [
+            "Coupling: {fx:base_coupling} + washers, into the chassis plate's tapped holes",
+            "Rear hanger: {fx:base_hanger/w180} + washers, through the coupling into the hanger's inserts"
+          ],
           "moves": [
             {"parts": ["coupling", "plug"], "from": [0, 0, 1], "dist": 260, "t": [0, 0.65]},
             {"parts": ["fx_base_coupling_[0-9]*", "fx_base_hanger_w180_*"], "from": "axis", "dist": 14, "t": [0.65, 0.95], "stagger": 0.03, "spin": 720}
@@ -533,7 +546,7 @@
           "hx": 3
         },
         {
-          "caption": "Lower the mast into the coupling and lock it with the cam lever. The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face, and the lift belt runs up beside it. Clip the belt duct over the belt.",
+          "caption": "Lower the mast into the coupling and lock it with the cam lever. The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face, and the lift belt runs up beside it. Set the belt duct over the belt: its top is clamped later by the mast cap halves, its foot by the lift cover.",
           "moves": [
             {"parts": ["mast", "ratchet", "lift_belt"], "from": [0, 0, 1], "dist": 700, "t": [0, 0.5]},
             {"parts": ["cam_lever"], "from": [0, 1, 0], "dist": 90, "t": [0.45, 0.62]},
@@ -552,11 +565,13 @@
           "hx": 5
         },
         {
-          "caption": "Fit the top bracket, with the belt idler and the carry handle, on top of the mast.",
+          "caption": "Fit the top bracket, with the belt idler and the carry handle, on its sleeve over the mast's end and fix it with {n:head_bracket} M5 screw from the −Y side into the mast's rivet nut.",
           "moves": [
-            {"parts": ["head_bracket", "handle", "belt_idler"], "from": [0, 0, 1], "dist": 220, "t": [0, 1]}
+            {"parts": ["head_bracket", "handle", "belt_idler"], "from": [0, 0, 1], "dist": 220, "t": [0, 0.88]},
+            {"parts": ["fx_head_bracket_*"], "from": "axis", "dist": 14, "t": [0.9, 1.0], "stagger": 0.0, "spin": 720}
           ],
-          "hx": 6
+          "hx": 6,
+          "fasteners": ["Head bracket: {fx:head_bracket} into a rivet nut"]
         }
       ],
       "view": {"az": 145, "el": 12},
@@ -565,11 +580,12 @@
     {
       "title": "Shoulder pitch modules",
       "body": [
-        "Each shoulder is a printed bracket with a one-piece pitch shaft and its big pulley. The torso halves slide on over it afterwards.",
+        "Each shoulder is a printed bracket with a one-piece pitch shaft and its big pulley. A tie printed with the bracket reaches the carriage's side face and is bolted to its top end, so the carriage carries the shoulder. The torso halves slide on over it afterwards.",
         "Fit the outer wall, then the pitch hub and the spring balancer (die spring, cord and pulley) that offsets the arm's weight.",
         "The motor cartridge comes up through a slot in the bracket wall and slides into place along its axis; the belt goes on its small pulley and is tensioned with the idler."
       ],
       "fasteners": [
+        "Shoulder tie: {fx:sh_tie/2} into the carriage's top end (per shoulder)",
         "Outer wall: 3 × M4",
         "Tie rods: 4 × M4 nuts",
         "Rear cap: 2 × M3 × 10 into inserts, 3 × M3 × 8 into the motor (bench)",
@@ -582,18 +598,22 @@
         "docs/BUILD_v4.md, steps 5 and 7",
         "docs/rnd/assembly_seq.md (pitch cartridge route)",
         "rnd/parts/shoulder.py (torso halves slide on over the module)",
-        "docs/M1_BENCH_ARM.md (balancer)"
+        "docs/M1_BENCH_ARM.md (balancer)",
+        "docs/rnd/W26a_features.md (W26a: harness features, structural fixes)",
+        "docs/rnd/fastener_audit.md (D33 fastener count)"
       ],
       "note": "Four of the pitch screws can't yet be reached with a straight driver on the assembled robot.",
-      "parts": ["{s}_sh_*", "{s}_fx_pitch_*"],
+      "parts": ["{s}_sh_*", "{s}_fx_pitch_*", "{s}_fx_sh_tie_*"],
       "subs": [
         {
-          "caption": "Bring each shoulder bracket in from the side and set it in place beside the carriage. The torso halves slide on over it later.",
+          "caption": "Bring each shoulder bracket in from the side and set it beside the carriage, its tie's lip under the carriage's foot, then bolt the tie to the carriage's top end with {n:sh_tie/2} M5 screws from above. The torso halves slide on over it later.",
           "moves": [
-            {"parts": ["{s}_sh_bracket"], "from": [0, 1, 0], "dist": 330, "t": [0, 0.94], "rdelay": 0.06}
+            {"parts": ["{s}_sh_bracket"], "from": [0, 1, 0], "dist": 330, "t": [0, 0.86], "rdelay": 0.06},
+            {"parts": ["{s}_fx_sh_tie_*"], "from": "axis", "dist": 14, "t": [0.94, 1.0], "stagger": 0.02, "spin": 720, "rdelay": 0.0}
           ],
           "dur": 2.2,
-          "hx": 0
+          "hx": 0,
+          "fasteners": ["Shoulder tie: {fx:sh_tie/2} from above into the carriage (per shoulder)"]
         },
         {
           "caption": "Fit the one-piece pitch shaft, with its big pulley, into the bracket, then the pitch encoder board and the belt idler's roller.",
@@ -606,7 +626,7 @@
           "hx": 1
         },
         {
-          "caption": "Close the bracket with its outer wall, with the pitch clock spring on it, and 3 M4 screws.",
+          "caption": "Close the bracket with its outer wall and 3 M4 screws; the pitch clock spring's ring twists onto the wall's bayonet lugs until its detent clicks, with no screws.",
           "fasteners": ["Outer wall: 3 × M4 (length not stated in the docs; drawn 12 mm)"],
           "moves": [
             {"parts": ["{s}_sh_bracket_wall", "{s}_sh_bracket_wall_spring_ring"], "from": [0, 1, 0], "dist": 180, "t": [0, 0.55], "rdelay": 0.06},
@@ -667,29 +687,36 @@
     {
       "title": "Torso",
       "body": [
-        "The electronics tray (Raspberry Pi 5 and the DC-DC converter) and the AI bay sit inside the torso.",
+        "The electronics deck, the e-tray and the hub tray printed as one, holds the Raspberry Pi 5 and the DC-DC converter and screws to the carriage; the AI bay sits on its four posts.",
         "The two torso halves slide on from the sides, over the shoulder modules, and close around the carriage. The pitch hubs come out through the round ports in their sides.",
         "The e-stop button sits on top and the chest light on the front."
       ],
-      "fasteners": [],
+      "fasteners": [
+        "Electronics deck: {fx:edeck} into the carriage, from the front",
+        "Torso halves: 2 × M4 each into the shoulder ties' bosses (not drawn)"
+      ],
       "src": [
         "docs/BUILD_v4.md, step 8",
         "docs/RND_LOG.md, build-out step 3",
-        "rnd/parts/shoulder.py and upper.py (the half-shells slide on outboard over the pitch modules)"
+        "rnd/parts/shoulder.py and upper.py (the half-shells slide on outboard over the pitch modules)",
+        "docs/rnd/W26a_features.md (W26a: harness features, structural fixes)",
+        "docs/rnd/fastener_audit.md (D33 fastener count)"
       ],
-      "parts": ["e_tray", "e_pi5", "e_dcdc", "ai_bay", "torso_shell_*", "estop", "chest_light", "collar_bot"],
+      "parts": ["fx_edeck_*", "e_pi5", "e_dcdc", "ai_bay", "torso_shell_*", "estop", "chest_light", "collar_bot", "e_tray"],
       "subs": [
         {
-          "caption": "Fit the electronics tray, with the Raspberry Pi 5 and the DC-DC converter, and the AI bay above it.",
+          "caption": "Fit the electronics deck, with the Raspberry Pi 5 and the DC-DC converter, and screw it to the carriage with {n:edeck} M3 screws from the front; then set the AI bay on the deck's four posts.",
           "moves": [
-            {"parts": ["e_tray", "e_pi5", "e_dcdc"], "from": [1, 0, 0], "dist": 280, "t": [0, 0.75]},
-            {"parts": ["ai_bay"], "from": [1, 0, 0], "dist": 280, "t": [0.25, 1]}
+            {"parts": ["e_tray", "e_pi5", "e_dcdc"], "from": [1, 0, 0], "dist": 280, "t": [0, 0.55]},
+            {"parts": ["fx_edeck_*"], "from": "axis", "dist": 14, "t": [0.55, 0.75], "stagger": 0.04, "spin": 720},
+            {"parts": ["ai_bay"], "from": [1, 0, 0], "dist": 280, "t": [0.6, 1]}
           ],
           "dur": 2.2,
-          "hx": 0
+          "hx": 0,
+          "fasteners": ["Electronics deck: {fx:edeck} into the carriage"]
         },
         {
-          "caption": "Slide the lower torso collar up the mast to the carriage; it is a closed ring, so it went onto the mast before the carriage. Then slide the two torso halves on from the sides, over the shoulder modules. The pitch hubs come out through the round ports.",
+          "caption": "Slide the lower torso collar up the mast to the carriage; it is a closed ring, so it went onto the mast before the carriage. Then slide the two torso halves on from the sides, over the shoulder modules, and screw each to the shoulder ties' bosses with 2 M4 screws. The pitch hubs come out through the round ports.",
           "moves": [
             {"parts": ["collar_bot"], "from": [0, 0, -1], "dist": 400, "t": [0, 0.35], "exact": true},
             {"parts": ["torso_shell_l"], "from": [0, 1, 0], "dist": 300, "t": [0.35, 0.9]},
@@ -697,7 +724,8 @@
             {"parts": ["torso_shell_l", "torso_shell_r"], "from": [1, 0, 0], "dist": 1.3, "t": [0.9, 1.0], "exact": true}
           ],
           "dur": 3.0,
-          "hx": 1
+          "hx": 1,
+          "fasteners": ["Torso halves: 2 × M4 each into the shoulder ties' bosses (not drawn: no position in the CAD yet)"]
         },
         {
           "caption": "Fit the e-stop button on top of the torso and the chest light on the front.",
@@ -710,7 +738,7 @@
       ],
       "view": {"az": 40, "el": 18},
       "hx": "Torso",
-      "note": "In the CAD the rim of each shoulder's pitch clock-spring ring pokes up to 2.7 mm through the torso's flat front face at the shoulder port, so the halves can't seat without touching it (the check's one contact). Each half also comes in 1.3 mm forward of its seat to clear the pitch hub."
+      "note": "Each torso half comes in 1.3 mm forward of its seat, then settles back, to clear the pitch hub's flange."
     },
     {
       "title": "Shoulder roll",
@@ -727,7 +755,9 @@
       "src": [
         "docs/BUILD_v4.md, intro and step 7b",
         "docs/M1_BENCH_ARM.md (arm detach clamp)",
-        "docs/rnd/assembly_seq.md (roll stage)"
+        "docs/rnd/assembly_seq.md (roll stage)",
+        "docs/rnd/W26a_features.md (W26a: harness features, structural fixes)",
+        "docs/rnd/fastener_audit.md (D33 fastener count)"
       ],
       "parts": [
         "{s}_roll_ferrule_m",
@@ -742,7 +772,7 @@
       ],
       "subs": [
         {
-          "caption": "Slide the roll link's ferrule onto the pitch hub, then close the V-band clamp round the two ferrules' flanges and fold its lever down. This one clamp holds the whole arm on, so an arm comes off in one move.",
+          "caption": "Slide the roll link's ferrule onto the pitch hub: the detach plug's arm half, snapped into its carrier in the ferrule's pocket, mates with the torso half as it goes on. Then close the V-band clamp round the two ferrules' flanges and fold its lever down. This one clamp holds the whole arm on, so an arm comes off in one move.",
           "fasteners": ["Arm clamp: 3-inch quick-release V-band"],
           "moves": [
             {"parts": ["{s}_roll_ferrule_m", "{s}_roll_roll_link"], "from": [0, 1, 0], "dist": 260, "t": [0, 0.6], "rdelay": 0.04},
@@ -799,7 +829,9 @@
         "docs/BUILD_v4.md, steps 5, 6 and 7b",
         "docs/rnd/assembly_seq.md (yaw shaft order, yaw tie on the bench, tool access)",
         "docs/rnd/assembly.md (clevis + yaw block)",
-        "docs/M1_BENCH_ARM.md (yaw stops, belt, tie screws)"
+        "docs/M1_BENCH_ARM.md (yaw stops, belt, tie screws)",
+        "docs/rnd/W26a_features.md (W26a: harness features, structural fixes)",
+        "docs/rnd/fastener_audit.md (D33 fastener count)"
       ],
       "parts": [
         "{s}_roll_roll_arm_rear",
@@ -882,13 +914,14 @@
           "hx": 5
         },
         {
-          "caption": "Lower the yaw hood, with its soft TPU skirt, over the yaw stage just behind its seat so it clears the rear arm, then slide it 8 mm forward into place.",
+          "caption": "Lower the yaw hood, with its soft TPU skirt, over the yaw stage just behind its seat so it clears the rear arm, then slide it 8 mm forward onto its 2 hooks and fix it with 2 M3 screws from below the plate's edge.",
           "moves": [
             {"parts": ["{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt"], "from": [0, 0, 1], "dist": 140, "t": [0, 0.66], "frame": "pitch", "exact": true, "rdelay": 0.04},
             {"parts": ["{s}_roll_cover_yaw", "{s}_roll_cover_yaw_tpu_skirt"], "from": [-1, 0, 0], "dist": 8, "t": [0.66, 0.94], "frame": "pitch", "exact": true, "rdelay": 0.04}
           ],
           "dur": 2.6,
-          "hx": 6
+          "hx": 6,
+          "fasteners": ["Yaw hood: 2 × M3 + 2 hooks (not drawn)"]
         }
       ],
       "view": {"az": 60, "el": 14},
@@ -904,7 +937,9 @@
       "src": [
         "docs/BUILD_v4.md, steps 5b and 6",
         "docs/rnd/assembly_seq.md (elbow shaft, seat caps)",
-        "rnd/parts/roll.py (inline roll assembly order)"
+        "rnd/parts/roll.py (inline roll assembly order)",
+        "docs/rnd/W26a_features.md (W26a: harness features, structural fixes)",
+        "docs/rnd/fastener_audit.md (D33 fastener count)"
       ],
       "parts": [
         "{s}_roll_roll_spring_hub",
@@ -951,7 +986,7 @@
           "hx": 2
         },
         {
-          "caption": "Close the bottom of the upper arm with the bone cap, and fit the elbow's joint encoder on the inner side.",
+          "caption": "Snap the bone cap onto the bottom of the upper arm (2 latches, no screws), and fit the elbow's joint encoder on the inner side.",
           "moves": [
             {"parts": ["{s}_arm_bone_cap"], "from": [0, 0, -1], "dist": 140, "t": [0, 0.7], "frame": "pitch", "rdelay": 0.04},
             {"parts": ["{s}_arm_enc_*"], "from": [0, -1, 0], "dist": 90, "t": [0.35, 0.94], "frame": "pitch", "rdelay": 0.04}
@@ -1063,26 +1098,44 @@
     {
       "title": "Forearm, wrist and hand",
       "body": [
-        "The forearm (a carbon tube bonded between two printed ends) clamps onto the elbow shaft.",
-        "The wrist motor goes into its can, with bolted can and output flanges, and slides into the forearm end.",
-        "The hand goes on the wrist: palm, wrist-roll spindle and end cap, then the gripper with its servo, fin-ray finger, palm distance sensor and wrist camera."
+        "The elbow clock spring carries the arm ribbon across the elbow: its static ring sticks to the upper arm, its hub is printed with the forearm's entry.",
+        "The forearm (a carbon tube bonded between two printed ends) clamps onto the elbow shaft. The wrist motor goes into its can and slides into the forearm end; the wrist clock spring sits behind the forearm's rim, its drum on the hand.",
+        "The gripper is a rack and pinion: the servo rides the moving finger's carriage on two carbon rods, its pinion running on a rack under the gripper plate, for a 110 mm opening. The fixed finger carries the hook for the laundry basket."
       ],
-      "fasteners": ["Forearm clamp: 2 × M5", "Wrist can flange and output flange: 6 × M3 each", "Palm: 6 × M3 × 60"],
+      "fasteners": [
+        "Forearm clamp: 2 × M5",
+        "Wrist can flange: {fx:wrist_flange/2}",
+        "Palm: {fx:palm/2}",
+        "Gripper: {fx:grip_*/2} (per hand) and a Ø3 × 22 hook pin"
+      ],
       "src": [
         "docs/BUILD_v4.md, steps 4b and 6",
         "docs/rnd/assembly_seq.md (wrist and palm screws, wrist-roll spindle)",
-        "docs/M1_BENCH_ARM.md (gripper servo, fin-ray, sensors)"
+        "docs/M1_BENCH_ARM.md (gripper servo, fin-ray, sensors)",
+        "docs/rnd/W26a_features.md (W26a: harness features, structural fixes)",
+        "docs/rnd/fastener_audit.md (D33 fastener count)",
+        "docs/rnd/gripper_rack.md (W25b rack1 gripper, its fasteners and tool access)"
       ],
       "parts": [
+        "{s}_arm_e_spring_ring",
         "{s}_arm_forearm",
         "{s}_arm_cf_fore",
         "{s}_arm_wrist_*",
         "{s}_arm_hand_*",
         "{s}_fx_forearm_pinch_*",
         "{s}_fx_wrist_flange_*",
-        "{s}_fx_palm_*"
+        "{s}_fx_palm_*",
+        "{s}_fx_grip_*"
       ],
       "subs": [
+        {
+          "caption": "Stick the elbow clock spring's static ring on the upper arm's outer face with VHB tape, located on the elbow sleeve; its hub comes with the forearm.",
+          "fasteners": ["Elbow clock-spring ring: VHB tape, located on the elbow sleeve (no screws)"],
+          "moves": [
+            {"parts": ["{s}_arm_e_spring_ring"], "from": [0, 1, 0], "dist": 120, "t": [0, 0.9], "frame": "pitch", "rdelay": 0.04}
+          ],
+          "dur": 2.2
+        },
         {
           "caption": "Bond the carbon tube into the two printed forearm ends, then clamp the forearm onto the elbow shaft with 2 M5 screws.",
           "fasteners": ["Forearm clamp: 2 × M5 (length not stated; drawn 25 mm)"],
@@ -1094,8 +1147,11 @@
           "hx": 0
         },
         {
-          "caption": "Fit the wrist motor into its can with its bolted can and output flanges, and slide it into the end of the forearm from the hand side. 6 M3 × 12 screws hold the can flange.",
-          "fasteners": ["Can flange: 6 × M3 × 12 (nuts not drawn)", "Output flange: 6 × M3 (no position in the CAD yet, not drawn)"],
+          "caption": "Fit the wrist motor into its can and slide it into the end of the forearm from the hand side. {fx:wrist_flange/2} screws hold the can flange, their tips stopping short of the wrist clock spring behind the rim.",
+          "fasteners": [
+            "Can flange: {fx:wrist_flange/2} into nuts in the rim's pockets (nuts not drawn)",
+            "Output flange: 6 × M3 (no position in the CAD yet, not drawn)"
+          ],
           "moves": [
             {"parts": ["{s}_arm_wrist_*"], "from": [0, -1, 0], "dist": 100, "t": [0, 0.55], "frame": "pitch", "rdelay": 0.04},
             {"parts": ["{s}_fx_wrist_flange_*"], "from": "axis", "dist": 14, "t": [0.55, 0.85], "stagger": 0.03, "spin": 720, "rdelay": 0.04}
@@ -1104,21 +1160,67 @@
           "hx": 1
         },
         {
-          "caption": "Fit the hand to the wrist with 6 M3 × 60 screws from the palm side, with the wrist-roll spindle, its bearings and the end cap.",
-          "fasteners": ["Palm: 6 × M3 × 60 (nuts not drawn)"],
+          "caption": "Fit the hand to the wrist with {fx:palm/2} screws from the palm side, with the wrist-roll spindle, its bearings and the end cap; the wrist clock spring's drum, bonded to the hand's face, closes round the cassette behind the forearm's rim.",
+          "fasteners": ["Palm: {fx:palm/2} (nuts not drawn)"],
           "moves": [
-            {"parts": ["{s}_arm_hand_palm", "{s}_arm_hand_wr_*"], "from": [0, -1, 0], "dist": 170, "t": [0, 0.55], "frame": "pitch", "rdelay": 0.04},
+            {"parts": ["{s}_arm_hand_palm", "{s}_arm_hand_wr_*", "{s}_arm_hand_wp_*"], "from": [0, -1, 0], "dist": 170, "t": [0, 0.55], "frame": "pitch", "rdelay": 0.04},
             {"parts": ["{s}_fx_palm_*"], "from": "axis", "dist": 20, "t": [0.55, 0.88], "stagger": 0.03, "spin": 720, "rdelay": 0.04}
           ],
           "dur": 2.6,
           "hx": 2
         },
         {
-          "caption": "Fit the gripper with its servo and fin-ray finger, the palm distance sensor and the wrist camera.",
+          "caption": "On the bench, build the moving finger's carriage: the gripper servo into the carriage with {n:grip_servo/2} M2.5 screws, the pinion on its horn with {n:grip_horn/2} M3 screws, then the shroud over the pinion with {n:grip_shroud/2} M2.5 screws from below.",
+          "fasteners": ["Servo: {fx:grip_servo/2}", "Pinion to horn: {fx:grip_horn/2}", "Shroud: {fx:grip_shroud/2}"],
           "moves": [
-            {"parts": ["{s}_arm_hand_*"], "from": [0, 0, -1], "dist": 110, "t": [0, 0.94], "frame": "wrist", "rdelay": 0.04, "rest": true}
+            {"parts": ["{s}_arm_hand_jaw_moving", "{s}_arm_hand_pad_moving"], "from": [0, 0, 1], "dist": 0, "t": [0, 0.01]},
+            {"parts": ["{s}_arm_hand_grip_servo"], "from": [0, 1, 0], "dist": 60, "t": [0, 0.3], "frame": "wrist", "rdelay": 0.03},
+            {"parts": ["{s}_fx_grip_servo_*"], "from": "axis", "dist": 14, "t": [0.3, 0.45], "stagger": 0.05, "spin": 720},
+            {"parts": ["{s}_arm_hand_grip_pinion"], "from": [0, 1, 0], "dist": 40, "t": [0.45, 0.62], "frame": "wrist", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_fx_grip_horn_*"], "from": "axis", "dist": 14, "t": [0.62, 0.78], "stagger": 0.03, "spin": 720},
+            {"parts": ["{s}_arm_hand_grip_shroud"], "from": [0, 0, -1], "dist": 40, "t": [0.78, 0.9], "frame": "wrist", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_fx_grip_shroud_*"], "from": "axis", "dist": 14, "t": [0.9, 1.0], "stagger": 0.03, "spin": 720}
           ],
-          "hx": 3
+          "dur": 3.6
+        },
+        {
+          "caption": "Screw the rack under the gripper plate with {n:grip_rack/2} M3 screws from the plate top, then bolt the plate to the wrist-roll spindle with {n:grip_spindle/2} M3 low-head screws from below, before the carriage goes in.",
+          "fasteners": [
+            "Rack: {fx:grip_rack/2} into heat-set inserts in the rack",
+            "Plate to spindle: {fx:grip_spindle/2} low-head (DIN 7984) into the spindle's tapped holes"
+          ],
+          "moves": [
+            {"parts": ["{s}_arm_hand_grip_rack"], "from": [0, 0, -1], "dist": 40, "t": [0, 0.2], "frame": "wrist", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_fx_grip_rack_*"], "from": "axis", "dist": 14, "t": [0.2, 0.4], "stagger": 0.04, "spin": 720},
+            {"parts": ["{s}_arm_hand_grip_base", "{s}_arm_hand_grip_rack", "{s}_fx_grip_rack_*"], "from": [0, 0, -1], "dist": 140, "t": [0.42, 0.8], "frame": "wrist", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_fx_grip_spindle_*"], "from": "axis", "dist": 14, "t": [0.82, 0.98], "stagger": 0.03, "spin": 720}
+          ],
+          "dur": 3.4
+        },
+        {
+          "caption": "Lift the carriage into the gripper's garage, its pinion on the rack, and push the two carbon rods in from the open end through the carriage; lock each rod with an M2.5 set screw from the plate top.",
+          "fasteners": ["Rods: 2 × Ø6 carbon fibre", "Set screws: {fx:grip_set/2} cup point (ISO 4026)"],
+          "moves": [
+            {"parts": ["{s}_arm_hand_jaw_moving", "{s}_arm_hand_pad_moving", "{s}_arm_hand_grip_servo", "{s}_arm_hand_grip_pinion", "{s}_arm_hand_grip_shroud", "{s}_fx_grip_servo_*", "{s}_fx_grip_horn_*", "{s}_fx_grip_shroud_*"], "from": [0, 0, -1], "dist": 90, "t": [0, 0.45], "frame": "wrist", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_arm_hand_grip_rod_*"], "from": [-1, 0, 0], "dist": 200, "t": [0.45, 0.82], "frame": "wrist", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_fx_grip_set_*"], "from": "axis", "dist": 14, "t": [0.84, 0.98], "stagger": 0.05, "spin": 720}
+          ],
+          "dur": 3.4
+        },
+        {
+          "caption": "Fit the fixed finger's pad and tactile pad, the basket hook on the finger's back with {n:grip_hook/2} M3 screws and its Ø3 pin, the palm distance sensor and the wrist camera with {n:grip_cam/2} M2 screws.",
+          "moves": [
+            {"parts": ["{s}_arm_hand_finray_fixed", "{s}_arm_hand_pad_fixed"], "from": [1, 0, 0], "dist": 60, "t": [0, 0.25], "frame": "wrist", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_arm_hand_finger_hook"], "from": [1, 0, 0], "dist": 80, "t": [0.25, 0.5], "frame": "wrist", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_fx_grip_hook_*"], "from": "axis", "dist": 14, "t": [0.5, 0.65], "stagger": 0.04, "spin": 720},
+            {"parts": ["{s}_fx_grip_pin_*"], "from": "axis", "dist": 14, "t": [0.62, 0.72], "stagger": 0.0, "spin": 0},
+            {"parts": ["{s}_arm_hand_palm_tof"], "from": [0, 0, -1], "dist": 60, "t": [0.6, 0.78], "frame": "wrist", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_arm_hand_wrist_cam"], "from": [0, -1, 0], "dist": 80, "t": [0.7, 0.88], "frame": "wrist", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_fx_grip_cam_*"], "from": "axis", "dist": 14, "t": [0.88, 0.98], "stagger": 0.04, "spin": 720}
+          ],
+          "hx": 3,
+          "fasteners": ["Hook: {fx:grip_hook/2} into heat-set inserts in the finger; Ø3 × 22 steel pin", "Camera: {fx:grip_cam/2}"],
+          "dur": 3.6
         }
       ],
       "view": {"az": 50, "el": 18},
@@ -1131,18 +1233,23 @@
         "The head shell is two halves closed round the yoke: one half's stub goes into the bearing, the other's onto the tilt motor.",
         "The 7-inch touch screen face, the dark visor, the eye lights and the depth camera go on the front."
       ],
-      "fasteners": ["Mast cap halves: 2 × M3 × 16 into heat-set inserts"],
+      "fasteners": ["Mast cap halves: 1 × M3 × 16 + 1 snap hook"],
       "src": [
         "docs/BUILD_v4.md, step 8",
         "docs/RND_LOG.md, build-out step 3 (head)",
         "docs/RND_PLAN.md (7-inch face)",
-        "rnd/parts/upper.py (head halves)"
+        "rnd/parts/upper.py (head halves)",
+        "docs/rnd/W26a_features.md (W26a: harness features, structural fixes)",
+        "docs/rnd/fastener_audit.md (D33 fastener count)"
       ],
       "parts": ["mast_cap_*", "pan_sleeve", "yoke", "tilt_sleeve", "tilt_bearing", "head_*", "visor", "eye_*"],
       "subs": [
         {
-          "caption": "Close the two mast cap halves round the top bracket, the belt idler and the mast from the sides and join them with 2 M3 screws, then fit the pan motor sleeve on top.",
-          "fasteners": ["Mast cap halves: 2 × M3 × 16 into heat-set inserts", "Head screws (not drawn: no position in the CAD yet)"],
+          "caption": "Close the two mast cap halves round the top bracket, the belt idler, the belt duct's top and the mast from the sides; they join with 1 M3 screw and a snap hook and clamp the duct in their floor notches. Then fit the pan motor sleeve on top.",
+          "fasteners": [
+            "Mast cap halves: 1 × M3 × 16 + 1 snap hook (not drawn)",
+            "Head screws (not drawn: no position in the CAD yet)"
+          ],
           "moves": [
             {"parts": ["mast_cap_l"], "from": [0, 1, 0], "dist": 120, "t": [0, 0.4]},
             {"parts": ["mast_cap_r"], "from": [0, -1, 0], "dist": 120, "t": [0.05, 0.45]},
@@ -1241,11 +1348,21 @@
         "On each arm: the yaw hood and band, the elbow bay, the elbow cap and door, and the forearm and wrist covers.",
         "On the body: the lift drive cover, the belt duct up the mast, the spine pod, the torso collars and the mast cap."
       ],
-      "fasteners": [],
+      "fasteners": [
+        "Lift cover: 2 × M3 + 2 tabs",
+        "Spine pod: 2 × M3 + 2 hooks",
+        "Torso collars: 2 × M3 each + 2 locating pins",
+        "Elbow bay dome: 2 × M3 + 2 hooks",
+        "Wrist boot: 2 × M3 + 2 snap hooks",
+        "Forearm fairing halves: snap lugs, no screws",
+        "(cover screws not drawn: no positions in the CAD yet)"
+      ],
       "src": [
         "docs/RND_PLAN.md (enclosed body)",
         "docs/rnd/print_plan.md (cover list)",
-        "docs/rnd/assembly.md (cover pieces)"
+        "docs/rnd/assembly.md (cover pieces)",
+        "docs/rnd/W26a_features.md (W26a: harness features, structural fixes)",
+        "docs/rnd/fastener_audit.md (D33 fastener count)"
       ],
       "parts": ["lift_cover", "spine_pod", "back_plate", "{s}_arm_cover_*"],
       "subs": [
@@ -1326,6 +1443,15 @@
       "2": "Base hook-up, before the deck",
       "13": "Hook-up: lift, lidar and umbilical",
       "14": "Hook-up: torso, head and arms"
-    }
+    },
+    "spiral_with": {
+      "pitch": "{s}_sh_bracket_wall_spring_ring",
+      "roll": "{s}_roll_roll_spring_ring",
+      "yaw": "{s}_roll_yaw_spring_ring",
+      "elbow": "{s}_arm_e_spring_ring",
+      "wrist": "{s}_arm_hand_palm",
+      "wroll": "{s}_arm_hand_wr_cassette_hub"
+    },
+    "mated": []
   }
 }
