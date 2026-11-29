@@ -3927,21 +3927,21 @@
    "nominal": {
     "ok": true,
     "fail": null,
-    "check": "coverage 91%, head flat on the floor 98% of the time, still in both hands: True",
+    "check": "coverage 90%, head flat on the floor 97% of the time, still in both hands: True",
     "cycle": 115.7,
     "worst_joint": "wpitch_l",
-    "worst_peak_use": 0.67,
-    "worst_rated_use": 1.56,
+    "worst_peak_use": 0.66,
+    "worst_rated_use": 1.54,
     "over_rated_s": {
-     "yaw_r": 7.8,
-     "elbow_l": 5.3,
-     "wpitch_l": 15.0,
-     "wroll_r": 10.4,
-     "wroll_l": 3.3
+     "yaw_r": 9.2,
+     "elbow_l": 5.2,
+     "wpitch_l": 16.7,
+     "wroll_r": 13.2,
+     "wroll_l": 3.0
     },
-    "hottest_winding_C": 42.3,
+    "hottest_winding_C": 42.8,
     "lift_use": 0.32,
-    "track_max_deg": 10.6,
+    "track_max_deg": 10.5,
     "track_at": [
      "elbow_l",
      "lane 1: push (4/4)"
@@ -3953,12 +3953,12 @@
      "out_pws": [
       [
        3.27,
-       115.72
+       115.73
       ]
      ],
      "base_fast": [
       [
-       19.65,
+       19.63,
        20.43
       ],
       [
@@ -3971,11 +3971,11 @@
       ],
       [
        25.08,
-       25.96
+       25.94
       ],
       [
-       26.9,
-       27.46
+       26.92,
+       27.48
       ],
       [
        30.37,
@@ -3987,107 +3987,107 @@
       ],
       [
        38.46,
-       39.68
+       39.66
       ],
       [
-       42.09,
-       42.91
+       42.08,
+       42.9
       ],
       [
-       43.88,
-       44.72
+       43.86,
+       44.7
       ],
       [
-       45.66,
-       46.46
+       45.65,
+       46.45
       ],
       [
-       47.44,
-       48.28
+       47.43,
+       48.27
       ],
       [
-       50.88,
-       54.28
+       50.87,
+       54.27
       ],
       [
-       56.31,
-       57.09
+       56.3,
+       57.08
       ],
       [
-       58.66,
-       59.48
+       58.65,
+       59.45
       ],
       [
-       60.42,
-       61.24
+       60.41,
+       61.23
       ],
       [
-       62.21,
-       63.07
+       62.19,
+       63.05
       ],
       [
-       64.06,
-       64.92
+       64.02,
+       64.9
       ],
       [
-       65.88,
-       66.44
+       65.86,
+       66.42
       ],
       [
-       69.35,
-       73.31
+       69.33,
+       73.29
       ],
       [
-       75.6,
-       76.38
+       75.58,
+       76.36
       ],
       [
-       77.34,
-       78.16
+       77.32,
+       78.14
       ],
       [
-       80.26,
-       81.08
+       80.23,
+       81.05
       ],
       [
-       82.06,
-       82.86
+       82.03,
+       82.83
       ],
       [
-       83.8,
-       84.68
+       83.77,
+       84.65
       ],
       [
-       85.64,
-       86.44
+       85.62,
+       86.42
       ],
       [
-       87.43,
-       87.75
+       87.4,
+       87.72
       ],
       [
-       90.59,
-       94.41
+       90.57,
+       94.39
       ],
       [
-       96.64,
-       97.42
+       96.62,
+       97.4
       ],
       [
-       98.99,
-       99.83
+       98.97,
+       99.77
       ],
       [
-       100.77,
+       100.73,
        101.57
       ],
       [
-       102.54,
-       103.38
+       102.53,
+       103.37
       ],
       [
        104.33,
-       105.15
+       105.17
       ],
       [
        106.12,
@@ -4100,8 +4100,8 @@
      ],
      "heavy": []
     },
-    "zmp_dia_mm": 31.0,
-    "zmp_oct_mm": 52.0,
+    "zmp_dia_mm": 36.0,
+    "zmp_oct_mm": 59.0,
     "fcontacts": [],
     "ocontacts": [],
     "ws_walkin": 19,
@@ -4233,12 +4233,12 @@
      ],
      [
       "lane 2: re-aim on the head (1)",
-      2.32,
+      2.31,
       1.75
      ],
      [
       "lane 2: re-aim on the head (2)",
-      0.81,
+      0.8,
       1.75
      ],
      [
@@ -4293,7 +4293,7 @@
      ],
      [
       "lane 3: push (2/4)",
-      1.79,
+      1.78,
       1.75
      ],
      [
@@ -4328,7 +4328,7 @@
      ],
      [
       "lane 4: re-aim on the head (1)",
-      1.78,
+      1.77,
       1.75
      ],
      [
@@ -4373,7 +4373,7 @@
      ],
      [
       "lane 4: return (head up)",
-      7.31,
+      7.32,
       1.75
      ],
      [
@@ -4393,17 +4393,17 @@
      ],
      [
       "lane 5: push (2/4)",
-      1.79,
+      1.8,
       1.75
      ],
      [
       "lane 5: push (3/4)",
-      1.79,
+      1.78,
       1.75
      ],
      [
       "lane 5: push (4/4)",
-      1.79,
+      1.81,
       1.75
      ],
      [
@@ -4429,258 +4429,258 @@
     ],
     "joints": {
      "pitch_r": {
-      "peak": 8.05,
-      "p90": 5.3,
-      "peak_use": 0.26,
-      "rated_use": 0.57,
-      "rms": 3.93,
-      "rms_use": 0.28,
+      "peak": 7.9,
+      "p90": 5.29,
+      "peak_use": 0.25,
+      "rated_use": 0.55,
+      "rms": 3.89,
+      "rms_use": 0.27,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.74
+      "winding_C": 35.73
      },
      "roll_r": {
-      "peak": 5.66,
-      "p90": 2.86,
-      "peak_use": 0.05,
+      "peak": 5.79,
+      "p90": 2.83,
+      "peak_use": 0.06,
       "rated_use": 0.16,
-      "rms": 1.73,
+      "rms": 1.71,
       "rms_use": 0.05,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.06
      },
      "yaw_r": {
-      "peak": 7.24,
-      "p90": 6.44,
+      "peak": 7.23,
+      "p90": 6.42,
       "peak_use": 0.35,
       "rated_use": 0.76,
-      "rms": 4.7,
+      "rms": 4.65,
       "rms_use": 0.49,
       "sat": 0.0,
-      "over_rated_s": 7.8,
-      "winding_C": 37.4
+      "over_rated_s": 9.24,
+      "winding_C": 37.35
      },
      "elbow_r": {
-      "peak": 6.36,
+      "peak": 6.71,
       "p90": 2.74,
-      "peak_use": 0.3,
-      "rated_use": 0.67,
-      "rms": 2.16,
+      "peak_use": 0.32,
+      "rated_use": 0.71,
+      "rms": 2.18,
       "rms_use": 0.23,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.5
+      "winding_C": 35.52
      },
      "wpitch_r": {
       "peak": 1.45,
-      "p90": 0.87,
+      "p90": 0.86,
       "peak_use": 0.21,
       "rated_use": 0.48,
-      "rms": 0.65,
-      "rms_use": 0.22,
+      "rms": 0.64,
+      "rms_use": 0.21,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 36.24
+      "winding_C": 36.21
      },
      "pitch_l": {
-      "peak": 11.58,
-      "p90": 11.31,
+      "peak": 11.49,
+      "p90": 11.3,
       "peak_use": 0.37,
       "rated_use": 0.81,
-      "rms": 9.43,
+      "rms": 9.41,
       "rms_use": 0.66,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 39.3
+      "winding_C": 39.27
      },
      "roll_l": {
-      "peak": 5.36,
+      "peak": 5.35,
       "p90": 4.7,
       "peak_use": 0.05,
       "rated_use": 0.15,
-      "rms": 2.71,
+      "rms": 2.65,
       "rms_use": 0.08,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.15
      },
      "yaw_l": {
-      "peak": 3.86,
-      "p90": 3.09,
+      "peak": 3.85,
+      "p90": 3.08,
       "peak_use": 0.18,
       "rated_use": 0.41,
       "rms": 2.42,
       "rms_use": 0.25,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.64
+      "winding_C": 35.63
      },
      "elbow_l": {
-      "peak": 9.79,
-      "p90": 2.95,
-      "peak_use": 0.47,
-      "rated_use": 1.03,
-      "rms": 2.53,
-      "rms_use": 0.27,
+      "peak": 9.64,
+      "p90": 2.88,
+      "peak_use": 0.46,
+      "rated_use": 1.02,
+      "rms": 2.51,
+      "rms_use": 0.26,
       "sat": 0.0,
-      "over_rated_s": 5.3,
+      "over_rated_s": 5.22,
       "winding_C": 35.69
      },
      "wpitch_l": {
-      "peak": 4.68,
-      "p90": 2.12,
-      "peak_use": 0.67,
-      "rated_use": 1.56,
-      "rms": 1.43,
+      "peak": 4.63,
+      "p90": 2.3,
+      "peak_use": 0.66,
+      "rated_use": 1.54,
+      "rms": 1.44,
       "rms_use": 0.48,
       "sat": 0.0,
-      "over_rated_s": 14.98,
-      "winding_C": 40.97
+      "over_rated_s": 16.66,
+      "winding_C": 41.09
      },
      "wroll_r": {
-      "peak": 1.54,
-      "p90": 0.93,
+      "peak": 1.55,
+      "p90": 1.06,
       "peak_use": 0.53,
       "rated_use": 1.58,
-      "rms": 0.53,
-      "rms_use": 0.54,
+      "rms": 0.55,
+      "rms_use": 0.56,
       "sat": 0.0,
-      "over_rated_s": 10.44,
-      "winding_C": 42.26
+      "over_rated_s": 13.16,
+      "winding_C": 42.79
      },
      "wroll_l": {
-      "peak": 1.06,
-      "p90": 0.81,
-      "peak_use": 0.36,
-      "rated_use": 1.08,
+      "peak": 1.08,
+      "p90": 0.86,
+      "peak_use": 0.37,
+      "rated_use": 1.1,
       "rms": 0.51,
       "rms_use": 0.52,
       "sat": 0.0,
-      "over_rated_s": 3.28,
-      "winding_C": 41.69
+      "over_rated_s": 2.98,
+      "winding_C": 41.9
      }
     },
     "extra": {
-     "coverage": 0.9127906976744186,
-     "on_floor": 0.9767220902612826,
-     "s_per_m2": 166.69915966371425,
-     "stroke_time": 99.18599999990997
+     "coverage": 0.9037467700258398,
+     "on_floor": 0.9729344729344729,
+     "s_per_m2": 166.70588235278987,
+     "stroke_time": 99.18999999990996
     },
     "events": []
    },
    "png": "rnd/out/tasks_sim/vacuum__as.png",
    "mc": {
     "n": 50,
-    "ok": 10,
+    "ok": 12,
     "fails": {
-     "task outcome": 18,
+     "task outcome": 16,
      "supervisor fault": 18,
      "reach / joint limits": 4
     },
-    "cycle_med": 119.15,
-    "cycle_p90": 123.39999999999999,
+    "cycle_med": 120.30000000000001,
+    "cycle_p90": 123.17,
     "examples": [
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 93%, head flat on the floor 90% of the time, still in both hands: True",
-      "cycle": 122.1,
-      "zmp": 61.980528413018874,
-      "track": 8.1,
-      "peak": 0.621252362390223,
+      "why": "coverage 93%, head flat on the floor 94% of the time, still in both hands: True",
+      "cycle": 122.2,
+      "zmp": 66.57617747115692,
+      "track": 8.2,
+      "peak": 0.6238145618718741,
       "extra": {
-       "coverage": 0.9302325581395349,
-       "on_floor": 0.8989531178880291,
-       "s_per_m2": 177.6336134452019,
-       "stroke_time": 105.69199999989513
+       "coverage": 0.9289405684754521,
+       "on_floor": 0.9404545454545454,
+       "s_per_m2": 177.88907563007524,
+       "stroke_time": 105.84399999989478
       },
       "wrist": {
        "wpitch": {
-        "peak": 4.349,
-        "p90": 1.839
+        "peak": 4.367,
+        "p90": 1.9
        },
        "wroll": {
-        "peak": 1.423,
-        "p90": 1.022
+        "peak": 1.339,
+        "p90": 1.049
        }
       },
-      "out_pws_s": 119.6
+      "out_pws_s": 119.7
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 52\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_l in 'lane 2: return (head up)': a latched stop)",
-      "cycle": 123.4,
-      "zmp": -357.283950572983,
-      "track": 51.6,
+      "why": "tracking error 53\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_l in 'lane 2: return (head up)': a latched stop)",
+      "cycle": 126.0,
+      "zmp": -66.13567365124486,
+      "track": 53.1,
       "peak": 1.0,
       "extra": {
-       "coverage": 0.33462532299741604,
-       "on_floor": 0.6600896860986547,
-       "s_per_m2": 178.35294117628996,
-       "stroke_time": 106.11999999989254
+       "coverage": 0.37209302325581395,
+       "on_floor": 0.3013882669055083,
+       "s_per_m2": 182.7932773107334,
+       "stroke_time": 108.76199999988638
       },
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 7.0
+        "p90": 6.135
        },
        "wroll": {
         "peak": 2.94,
         "p90": 2.94
        }
       },
-      "out_pws_s": 119.9
+      "out_pws_s": 122.7
      },
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 76%, head flat on the floor 95% of the time, still in both hands: True",
-      "cycle": 122.0,
-      "zmp": 11.448110963618303,
-      "track": 18.9,
+      "why": "coverage 77%, head flat on the floor 97% of the time, still in both hands: True",
+      "cycle": 121.3,
+      "zmp": 29.61427735314216,
+      "track": 16.0,
       "peak": 1.0,
       "extra": {
-       "coverage": 0.7556818181818182,
-       "on_floor": 0.9528725314183124,
-       "s_per_m2": 179.64033613427787,
-       "stroke_time": 106.88599999989535
+       "coverage": 0.7670454545454546,
+       "on_floor": 0.9683830171635049,
+       "s_per_m2": 178.44033613428067,
+       "stroke_time": 106.17199999989701
       },
       "wrist": {
        "wpitch": {
-        "peak": 6.731,
-        "p90": 3.056
+        "peak": 6.934,
+        "p90": 3.31
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.371
+        "p90": 1.542
        }
       },
-      "out_pws_s": 119.3
+      "out_pws_s": 118.6
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 20\u00b0 > TRACK_FAULT 20\u00b0 (elbow_l in 'lane 5: lift the head': a latched stop)",
+      "why": "tracking error 21\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 5: push to the far end': a latched stop)",
       "cycle": 118.4,
-      "zmp": -11.821462318057542,
-      "track": 20.5,
+      "zmp": -3.048138468792903,
+      "track": 20.6,
       "peak": 1.0,
       "extra": {
-       "coverage": 0.7064393939393939,
-       "on_floor": 0.9061503416856492,
-       "s_per_m2": 173.92268907546847,
-       "stroke_time": 103.48399999990373
+       "coverage": 0.7045454545454546,
+       "on_floor": 0.9079726651480637,
+       "s_per_m2": 173.80840336118303,
+       "stroke_time": 103.41599999990389
       },
       "wrist": {
        "wpitch": {
-        "peak": 6.936,
-        "p90": 4.016
+        "peak": 6.947,
+        "p90": 3.959
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.817
+        "p90": 1.804
        }
       },
       "out_pws_s": 115.9
@@ -4690,89 +4690,89 @@
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 93%, head flat on the floor 90% of the time, still in both hands: True",
-      "track": 8.1,
-      "cycle": 122.1,
+      "why": "coverage 93%, head flat on the floor 94% of the time, still in both hands: True",
+      "track": 8.2,
+      "cycle": 122.2,
       "wrist": {
        "wpitch": {
-        "peak": 4.349,
-        "p90": 1.839
+        "peak": 4.367,
+        "p90": 1.9
        },
        "wroll": {
-        "peak": 1.423,
-        "p90": 1.022
+        "peak": 1.339,
+        "p90": 1.049
        }
       },
-      "out_pws_s": 119.6
+      "out_pws_s": 119.7
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 52\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_l in 'lane 2: return (head up)': a latched stop)",
-      "track": 51.6,
-      "cycle": 123.4,
+      "why": "tracking error 53\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_l in 'lane 2: return (head up)': a latched stop)",
+      "track": 53.1,
+      "cycle": 126.0,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 7.0
+        "p90": 6.135
        },
        "wroll": {
         "peak": 2.94,
         "p90": 2.94
        }
       },
-      "out_pws_s": 119.9
+      "out_pws_s": 122.7
      },
      {
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 11.1,
-      "cycle": 117.3,
+      "track": 10.5,
+      "cycle": 121.2,
       "wrist": {
        "wpitch": {
-        "peak": 5.002,
-        "p90": 1.869
+        "peak": 4.865,
+        "p90": 2.263
        },
        "wroll": {
-        "peak": 1.53,
-        "p90": 1.059
+        "peak": 1.505,
+        "p90": 1.145
        }
       },
-      "out_pws_s": 114.2
+      "out_pws_s": 118.2
      },
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 76%, head flat on the floor 95% of the time, still in both hands: True",
-      "track": 18.9,
-      "cycle": 122.0,
+      "why": "coverage 77%, head flat on the floor 97% of the time, still in both hands: True",
+      "track": 16.0,
+      "cycle": 121.3,
       "wrist": {
        "wpitch": {
-        "peak": 6.731,
-        "p90": 3.056
+        "peak": 6.934,
+        "p90": 3.31
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.371
+        "p90": 1.542
        }
       },
-      "out_pws_s": 119.3
+      "out_pws_s": 118.6
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 20\u00b0 > TRACK_FAULT 20\u00b0 (elbow_l in 'lane 5: lift the head': a latched stop)",
-      "track": 20.5,
+      "why": "tracking error 21\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 5: push to the far end': a latched stop)",
+      "track": 20.6,
       "cycle": 118.4,
       "wrist": {
        "wpitch": {
-        "peak": 6.936,
-        "p90": 4.016
+        "peak": 6.947,
+        "p90": 3.959
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.817
+        "p90": 1.804
        }
       },
       "out_pws_s": 115.9
@@ -4781,124 +4781,124 @@
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 7.3,
-      "cycle": 123.1,
+      "track": 6.4,
+      "cycle": 123.2,
       "wrist": {
        "wpitch": {
-        "peak": 4.054,
-        "p90": 1.993
+        "peak": 3.521,
+        "p90": 1.726
        },
        "wroll": {
-        "peak": 1.443,
-        "p90": 0.941
+        "peak": 1.272,
+        "p90": 0.898
        }
       },
-      "out_pws_s": 117.9
+      "out_pws_s": 118.1
      },
      {
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 9.6,
-      "cycle": 118.8,
+      "track": 9.5,
+      "cycle": 119.7,
       "wrist": {
        "wpitch": {
-        "peak": 4.591,
-        "p90": 2.277
+        "peak": 4.576,
+        "p90": 2.233
        },
        "wroll": {
-        "peak": 1.445,
-        "p90": 1.017
+        "peak": 1.398,
+        "p90": 1.087
        }
       },
-      "out_pws_s": 116.3
+      "out_pws_s": 117.2
      },
      {
       "ok": false,
       "fail": "supervisor fault",
       "why": "tracking error 31\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: lift the head': a latched stop)",
-      "track": 31.0,
-      "cycle": 119.8,
+      "track": 30.9,
+      "cycle": 119.1,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 2.727
+        "p90": 2.623
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.827
+        "p90": 1.723
        }
       },
-      "out_pws_s": 117.6
+      "out_pws_s": 116.8
      },
      {
       "ok": false,
       "fail": "supervisor fault",
       "why": "tracking error 26\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: lift the head': a latched stop)",
-      "track": 26.4,
-      "cycle": 121.2,
+      "track": 26.1,
+      "cycle": 121.0,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 2.211
+        "p90": 2.412
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.3
+        "p90": 1.314
        }
       },
-      "out_pws_s": 118.9
+      "out_pws_s": 118.6
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 32\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: lift the head': a latched stop)",
-      "track": 31.8,
-      "cycle": 127.5,
+      "why": "tracking error 33\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: lift the head': a latched stop)",
+      "track": 32.7,
+      "cycle": 121.7,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 2.783
+        "p90": 2.729
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 0.796
+        "p90": 1.595
        }
       },
-      "out_pws_s": 125.1
+      "out_pws_s": 119.1
      },
      {
       "ok": false,
       "fail": "task outcome",
       "why": "coverage 89%, head flat on the floor 93% of the time, still in both hands: True",
       "track": 16.2,
-      "cycle": 122.3,
+      "cycle": 122.1,
       "wrist": {
        "wpitch": {
         "peak": 6.123,
-        "p90": 1.86
+        "p90": 1.833
        },
        "wroll": {
-        "peak": 1.782,
-        "p90": 1.149
+        "peak": 1.787,
+        "p90": 1.156
        }
       },
-      "out_pws_s": 119.4
+      "out_pws_s": 119.1
      },
      {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "coverage 81%, head flat on the floor 99% of the time, still in both hands: True",
+      "ok": true,
+      "fail": null,
+      "why": "",
       "track": 7.9,
-      "cycle": 116.4,
+      "cycle": 116.5,
       "wrist": {
        "wpitch": {
-        "peak": 4.683,
-        "p90": 2.542
+        "peak": 4.668,
+        "p90": 2.315
        },
        "wroll": {
-        "peak": 1.503,
-        "p90": 1.067
+        "peak": 1.496,
+        "p90": 0.986
        }
       },
       "out_pws_s": 113.9
@@ -4907,19 +4907,19 @@
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 10.5,
-      "cycle": 119.5,
+      "track": 10.4,
+      "cycle": 121.5,
       "wrist": {
        "wpitch": {
-        "peak": 4.854,
-        "p90": 1.902
+        "peak": 4.931,
+        "p90": 2.308
        },
        "wroll": {
-        "peak": 1.441,
-        "p90": 0.866
+        "peak": 1.453,
+        "p90": 1.013
        }
       },
-      "out_pws_s": 116.9
+      "out_pws_s": 118.9
      },
      {
       "ok": false,
@@ -4944,108 +4944,108 @@
       "fail": null,
       "why": "",
       "track": 6.7,
-      "cycle": 115.5,
+      "cycle": 116.4,
       "wrist": {
        "wpitch": {
-        "peak": 3.996,
-        "p90": 1.912
+        "peak": 3.973,
+        "p90": 1.965
        },
        "wroll": {
-        "peak": 1.519,
-        "p90": 0.956
+        "peak": 1.502,
+        "p90": 0.982
        }
       },
-      "out_pws_s": 112.9
+      "out_pws_s": 113.8
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 26\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: lift the head': a latched stop)",
-      "track": 26.2,
-      "cycle": 118.0,
+      "why": "tracking error 25\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: lift the head': a latched stop)",
+      "track": 24.7,
+      "cycle": 118.1,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 3.607
+        "p90": 3.457
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.727
+        "p90": 1.622
        }
       },
-      "out_pws_s": 115.6
+      "out_pws_s": 115.7
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 46\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_l in 'lane 2: push to the far end': a latched stop)",
-      "track": 45.9,
-      "cycle": 126.2,
+      "why": "tracking error 48\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_l in 'lane 2: lift the head': a latched stop)",
+      "track": 48.2,
+      "cycle": 126.9,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 6.493
+        "p90": 6.26
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 2.908
+        "p90": 2.94
        }
       },
-      "out_pws_s": 123.5
+      "out_pws_s": 124.1
      },
      {
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 13.5,
-      "cycle": 126.1,
+      "track": 13.4,
+      "cycle": 124.8,
       "wrist": {
        "wpitch": {
-        "peak": 6.393,
-        "p90": 2.588
+        "peak": 6.366,
+        "p90": 2.654
        },
        "wroll": {
-        "peak": 1.766,
-        "p90": 1.162
+        "peak": 1.763,
+        "p90": 1.172
        }
       },
-      "out_pws_s": 119.2
+      "out_pws_s": 117.9
      },
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 88%, head flat on the floor 91% of the time, still in both hands: True",
-      "track": 10.9,
-      "cycle": 119.3,
+      "why": "coverage 89%, head flat on the floor 90% of the time, still in both hands: True",
+      "track": 10.8,
+      "cycle": 119.2,
       "wrist": {
        "wpitch": {
-        "peak": 5.518,
-        "p90": 1.932
+        "peak": 5.496,
+        "p90": 1.931
        },
        "wroll": {
-        "peak": 1.538,
-        "p90": 0.953
+        "peak": 1.527,
+        "p90": 0.938
        }
       },
-      "out_pws_s": 116.0
+      "out_pws_s": 115.9
      },
      {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 15.2,
-      "cycle": 114.3,
+      "ok": false,
+      "fail": "task outcome",
+      "why": "coverage 84%, head flat on the floor 99% of the time, still in both hands: True",
+      "track": 15.9,
+      "cycle": 115.0,
       "wrist": {
        "wpitch": {
-        "peak": 6.505,
-        "p90": 1.903
+        "peak": 7.0,
+        "p90": 2.424
        },
        "wroll": {
-        "peak": 1.71,
-        "p90": 1.142
+        "peak": 1.72,
+        "p90": 1.202
        }
       },
-      "out_pws_s": 111.8
+      "out_pws_s": 112.5
      },
      {
       "ok": false,
@@ -5066,130 +5066,130 @@
       "out_pws_s": 0.0
      },
      {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "coverage 81%, head flat on the floor 100% of the time, still in both hands: True",
-      "track": 7.7,
-      "cycle": 113.0,
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 7.8,
+      "cycle": 114.2,
       "wrist": {
        "wpitch": {
-        "peak": 3.717,
-        "p90": 2.294
+        "peak": 3.406,
+        "p90": 1.959
        },
        "wroll": {
-        "peak": 1.462,
-        "p90": 0.946
+        "peak": 1.33,
+        "p90": 0.839
        }
       },
-      "out_pws_s": 110.3
+      "out_pws_s": 111.5
      },
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 77%, head flat on the floor 88% of the time, still in both hands: True",
+      "why": "coverage 76%, head flat on the floor 88% of the time, still in both hands: True",
       "track": 17.3,
-      "cycle": 118.3,
+      "cycle": 118.1,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 3.604
+        "p90": 3.863
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.549
+        "p90": 1.662
        }
       },
-      "out_pws_s": 116.1
+      "out_pws_s": 115.9
      },
      {
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 9.5,
-      "cycle": 113.3,
+      "track": 9.4,
+      "cycle": 112.9,
       "wrist": {
        "wpitch": {
-        "peak": 4.65,
-        "p90": 1.939
+        "peak": 4.657,
+        "p90": 1.933
        },
        "wroll": {
-        "peak": 1.682,
-        "p90": 1.03
+        "peak": 1.629,
+        "p90": 1.032
        }
       },
-      "out_pws_s": 111.0
+      "out_pws_s": 110.6
      },
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 79%, head flat on the floor 95% of the time, still in both hands: True",
-      "track": 12.2,
-      "cycle": 120.1,
+      "why": "coverage 79%, head flat on the floor 92% of the time, still in both hands: True",
+      "track": 11.2,
+      "cycle": 120.0,
       "wrist": {
        "wpitch": {
-        "peak": 5.781,
-        "p90": 2.903
+        "peak": 5.935,
+        "p90": 2.845
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.258
+        "p90": 1.222
        }
       },
-      "out_pws_s": 117.5
+      "out_pws_s": 117.4
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 27\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 2: push (4/4)': a latched stop)",
-      "track": 27.2,
-      "cycle": 127.1,
+      "why": "tracking error 28\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 2: push (4/4)': a latched stop)",
+      "track": 27.7,
+      "cycle": 128.2,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 6.32
+        "p90": 6.288
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 2.229
+        "p90": 2.13
        }
       },
-      "out_pws_s": 124.4
+      "out_pws_s": 125.5
      },
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 78%, head flat on the floor 93% of the time, still in both hands: True",
-      "track": 18.4,
-      "cycle": 119.5,
+      "why": "coverage 73%, head flat on the floor 93% of the time, still in both hands: True",
+      "track": 18.5,
+      "cycle": 118.6,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 2.332
+        "p90": 2.495
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 0.997
+        "p90": 1.248
        }
       },
-      "out_pws_s": 116.4
+      "out_pws_s": 115.5
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 23\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: lift the head': a latched stop)",
-      "track": 23.2,
-      "cycle": 118.1,
+      "why": "tracking error 22\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: lift the head': a latched stop)",
+      "track": 21.8,
+      "cycle": 116.5,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 4.446
+        "p90": 4.159
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.599
+        "p90": 1.573
        }
       },
-      "out_pws_s": 115.1
+      "out_pws_s": 113.3
      },
      {
       "ok": false,
@@ -5214,54 +5214,54 @@
       "fail": "task outcome",
       "why": "coverage 89%, head flat on the floor 92% of the time, still in both hands: True",
       "track": 11.0,
-      "cycle": 116.8,
+      "cycle": 117.2,
       "wrist": {
        "wpitch": {
-        "peak": 4.582,
-        "p90": 2.315
+        "peak": 4.455,
+        "p90": 2.276
        },
        "wroll": {
-        "peak": 1.469,
-        "p90": 0.878
+        "peak": 1.446,
+        "p90": 0.88
        }
       },
-      "out_pws_s": 113.9
+      "out_pws_s": 114.3
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 31\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 3: lift the head': a latched stop)",
-      "track": 31.4,
-      "cycle": 120.9,
+      "why": "tracking error 29\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: lift the head': a latched stop)",
+      "track": 29.3,
+      "cycle": 121.6,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 7.0
+        "p90": 6.158
        },
        "wroll": {
         "peak": 2.94,
         "p90": 2.94
        }
       },
-      "out_pws_s": 117.7
+      "out_pws_s": 118.5
      },
      {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "coverage 79%, head flat on the floor 99% of the time, still in both hands: False",
-      "track": 15.6,
-      "cycle": 115.9,
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 12.1,
+      "cycle": 115.4,
       "wrist": {
        "wpitch": {
-        "peak": 7.0,
-        "p90": 2.931
+        "peak": 5.821,
+        "p90": 1.927
        },
        "wroll": {
-        "peak": 2.94,
-        "p90": 1.093
+        "peak": 1.559,
+        "p90": 0.812
        }
       },
-      "out_pws_s": 113.2
+      "out_pws_s": 112.7
      },
      {
       "ok": false,
@@ -5286,25 +5286,7 @@
       "fail": "supervisor fault",
       "why": "tracking error 60\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 3: push to the far end': a latched stop)",
       "track": 59.6,
-      "cycle": 124.8,
-      "wrist": {
-       "wpitch": {
-        "peak": 7.0,
-        "p90": 7.0
-       },
-       "wroll": {
-        "peak": 2.94,
-        "p90": 2.94
-       }
-      },
-      "out_pws_s": 121.9
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 58\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 3: push to the far end': a latched stop)",
-      "track": 58.1,
-      "cycle": 124.9,
+      "cycle": 124.6,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
@@ -5319,64 +5301,82 @@
      },
      {
       "ok": false,
-      "fail": "task outcome",
-      "why": "coverage 78%, head flat on the floor 92% of the time, still in both hands: True",
-      "track": 16.7,
-      "cycle": 117.9,
+      "fail": "supervisor fault",
+      "why": "tracking error 55\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 3: push to the far end': a latched stop)",
+      "track": 55.5,
+      "cycle": 122.6,
       "wrist": {
        "wpitch": {
-        "peak": 6.975,
-        "p90": 2.894
+        "peak": 7.0,
+        "p90": 7.0
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.109
+        "p90": 2.94
        }
       },
-      "out_pws_s": 115.5
+      "out_pws_s": 119.4
      },
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 81%, head flat on the floor 93% of the time, still in both hands: True",
-      "track": 9.9,
-      "cycle": 122.6,
+      "why": "coverage 82%, head flat on the floor 99% of the time, still in both hands: True",
+      "track": 10.2,
+      "cycle": 118.6,
       "wrist": {
        "wpitch": {
-        "peak": 4.95,
-        "p90": 2.338
+        "peak": 5.661,
+        "p90": 2.152
        },
        "wroll": {
-        "peak": 1.543,
-        "p90": 0.984
+        "peak": 1.792,
+        "p90": 0.854
+       }
+      },
+      "out_pws_s": 116.2
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "coverage 83%, head flat on the floor 94% of the time, still in both hands: True",
+      "track": 10.4,
+      "cycle": 122.7,
+      "wrist": {
+       "wpitch": {
+        "peak": 5.119,
+        "p90": 2.341
+       },
+       "wroll": {
+        "peak": 1.592,
+        "p90": 1.042
+       }
+      },
+      "out_pws_s": 120.2
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 10.8,
+      "cycle": 122.9,
+      "wrist": {
+       "wpitch": {
+        "peak": 5.026,
+        "p90": 2.091
+       },
+       "wroll": {
+        "peak": 1.585,
+        "p90": 1.22
        }
       },
       "out_pws_s": 120.0
      },
      {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 10.9,
-      "cycle": 122.6,
-      "wrist": {
-       "wpitch": {
-        "peak": 5.035,
-        "p90": 1.983
-       },
-       "wroll": {
-        "peak": 1.648,
-        "p90": 1.169
-       }
-      },
-      "out_pws_s": 119.7
-     },
-     {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 39\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_l in 'lane 5: return (head up)': a latched stop)",
-      "track": 39.2,
-      "cycle": 119.8,
+      "why": "tracking error 55\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_l in 'lane 5: lift the head': a latched stop)",
+      "track": 54.7,
+      "cycle": 124.0,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
@@ -5387,40 +5387,40 @@
         "p90": 2.94
        }
       },
-      "out_pws_s": 117.2
+      "out_pws_s": 121.5
      },
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 83%, head flat on the floor 97% of the time, still in both hands: True",
-      "track": 9.4,
-      "cycle": 115.4,
+      "why": "coverage 84%, head flat on the floor 98% of the time, still in both hands: True",
+      "track": 9.3,
+      "cycle": 115.1,
       "wrist": {
        "wpitch": {
-        "peak": 4.541,
-        "p90": 1.68
+        "peak": 4.497,
+        "p90": 1.925
        },
        "wroll": {
-        "peak": 1.674,
-        "p90": 1.013
+        "peak": 1.655,
+        "p90": 1.009
        }
       },
-      "out_pws_s": 112.4
+      "out_pws_s": 112.2
      },
      {
       "ok": false,
       "fail": "task outcome",
       "why": "coverage 81%, head flat on the floor 95% of the time, still in both hands: True",
-      "track": 13.3,
-      "cycle": 118.4,
+      "track": 13.1,
+      "cycle": 118.5,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 1.609
+        "p90": 1.602
        },
        "wroll": {
-        "peak": 2.788,
-        "p90": 1.25
+        "peak": 2.421,
+        "p90": 1.269
        }
       },
       "out_pws_s": 115.5
@@ -5428,45 +5428,45 @@
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 28\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: lift the head': a latched stop)",
-      "track": 27.6,
-      "cycle": 158.2,
+      "why": "tracking error 29\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: lift the head': a latched stop)",
+      "track": 29.0,
+      "cycle": 141.5,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 0.465
+        "p90": 0.553
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 0.337
+        "p90": 0.496
        }
       },
-      "out_pws_s": 154.9
+      "out_pws_s": 138.2
      },
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 78%, head flat on the floor 96% of the time, still in both hands: True",
-      "track": 16.8,
-      "cycle": 120.3,
+      "why": "coverage 83%, head flat on the floor 97% of the time, still in both hands: True",
+      "track": 13.4,
+      "cycle": 120.1,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 3.57
+        "p90": 2.249
        },
        "wroll": {
-        "peak": 2.94,
-        "p90": 1.427
+        "peak": 1.995,
+        "p90": 1.295
        }
       },
-      "out_pws_s": 117.7
+      "out_pws_s": 117.5
      },
      {
       "ok": false,
       "fail": "supervisor fault",
       "why": "tracking error 55\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 3: push (4/4)': a latched stop)",
-      "track": 54.9,
-      "cycle": 123.9,
+      "track": 54.8,
+      "cycle": 122.3,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
@@ -5477,14 +5477,14 @@
         "p90": 2.94
        }
       },
-      "out_pws_s": 121.0
+      "out_pws_s": 119.5
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 41\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_l in 'lane 2: return (head up)': a latched stop)",
-      "track": 41.1,
-      "cycle": 118.0,
+      "why": "tracking error 50\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_l in 'lane 4: lift the head': a latched stop)",
+      "track": 50.2,
+      "cycle": 122.7,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
@@ -5495,58 +5495,58 @@
         "p90": 2.94
        }
       },
-      "out_pws_s": 115.6
+      "out_pws_s": 120.4
      },
      {
       "ok": false,
       "fail": "supervisor fault",
       "why": "tracking error 48\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 4: push to the far end': a latched stop)",
-      "track": 47.7,
+      "track": 48.1,
       "cycle": 123.3,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 6.544
+        "p90": 6.377
        },
        "wroll": {
         "peak": 2.94,
         "p90": 2.94
        }
       },
-      "out_pws_s": 120.3
+      "out_pws_s": 120.2
      },
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 77%, head flat on the floor 95% of the time, still in both hands: True",
-      "track": 13.7,
-      "cycle": 118.8,
+      "why": "coverage 78%, head flat on the floor 92% of the time, still in both hands: True",
+      "track": 13.8,
+      "cycle": 117.4,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 2.682
+        "p90": 2.402
        },
        "wroll": {
-        "peak": 2.182,
-        "p90": 1.006
+        "peak": 1.642,
+        "p90": 1.008
        }
       },
-      "out_pws_s": 116.5
+      "out_pws_s": 115.0
      },
      {
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 9.5,
-      "cycle": 120.8,
+      "track": 9.8,
+      "cycle": 120.9,
       "wrist": {
        "wpitch": {
-        "peak": 4.866,
-        "p90": 1.844
+        "peak": 4.882,
+        "p90": 2.26
        },
        "wroll": {
-        "peak": 1.465,
-        "p90": 0.889
+        "peak": 1.506,
+        "p90": 1.057
        }
       },
       "out_pws_s": 118.3
@@ -5554,38 +5554,38 @@
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 89%, head flat on the floor 93% of the time, still in both hands: True",
+      "why": "coverage 90%, head flat on the floor 94% of the time, still in both hands: True",
       "track": 7.2,
-      "cycle": 117.2,
+      "cycle": 118.3,
       "wrist": {
        "wpitch": {
-        "peak": 4.517,
-        "p90": 1.824
+        "peak": 4.482,
+        "p90": 1.753
        },
        "wroll": {
-        "peak": 1.479,
-        "p90": 0.937
+        "peak": 1.474,
+        "p90": 0.959
        }
       },
-      "out_pws_s": 114.3
+      "out_pws_s": 115.3
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 30\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 2: push to the far end': a latched stop)",
-      "track": 30.0,
-      "cycle": 122.7,
+      "why": "tracking error 32\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 5: push to the far end': a latched stop)",
+      "track": 32.1,
+      "cycle": 124.9,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 5.76
+        "p90": 6.918
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 2.357
+        "p90": 2.94
        }
       },
-      "out_pws_s": 120.0
+      "out_pws_s": 122.2
      }
     ]
    }
@@ -5597,40 +5597,40 @@
     "ok": false,
     "fail": [
      "task outcome",
-     "coverage 84%, head flat on the floor 98% of the time, still in both hands: True"
+     "coverage 83%, head flat on the floor 98% of the time, still in both hands: True"
     ],
-    "check": "coverage 84%, head flat on the floor 98% of the time, still in both hands: True",
+    "check": "coverage 83%, head flat on the floor 98% of the time, still in both hands: True",
     "cycle": 96.9,
     "worst_joint": "wpitch_l",
-    "worst_peak_use": 0.67,
-    "worst_rated_use": 1.56,
+    "worst_peak_use": 0.66,
+    "worst_rated_use": 1.54,
     "over_rated_s": {
-     "yaw_r": 7.6,
-     "elbow_l": 5.3,
-     "wpitch_l": 13.7,
-     "wroll_r": 9.9,
-     "wroll_l": 3.1
+     "yaw_r": 7.7,
+     "elbow_l": 5.2,
+     "wpitch_l": 13.4,
+     "wroll_r": 9.8,
+     "wroll_l": 2.8
     },
     "hottest_winding_C": 41.0,
     "lift_use": 0.32,
-    "track_max_deg": 10.6,
+    "track_max_deg": 10.5,
     "track_at": [
      "elbow_l",
      "lane 1: push (4/4)"
     ],
     "out_pws_s": 94.1,
-    "base_fast_s": 35.1,
+    "base_fast_s": 35.2,
     "carry_heavy_s": 0.0,
     "people_iv": {
      "out_pws": [
       [
        3.27,
-       96.86
+       96.88
       ]
      ],
      "base_fast": [
       [
-       19.65,
+       19.63,
        20.43
       ],
       [
@@ -5643,11 +5643,11 @@
       ],
       [
        25.08,
-       25.96
+       25.94
       ],
       [
-       26.9,
-       27.46
+       26.92,
+       27.48
       ],
       [
        30.37,
@@ -5659,7 +5659,7 @@
       ],
       [
        38.75,
-       40.01
+       39.99
       ],
       [
        42.38,
@@ -5674,8 +5674,8 @@
        46.76
       ],
       [
-       47.73,
-       48.57
+       47.72,
+       48.56
       ],
       [
        51.17,
@@ -5690,16 +5690,16 @@
        59.99
       ],
       [
-       60.98,
-       61.8
+       60.97,
+       61.79
       ],
       [
-       62.76,
-       63.62
+       62.78,
+       63.64
       ],
       [
-       64.6,
-       65.46
+       64.61,
+       65.47
       ],
       [
        66.42,
@@ -5710,42 +5710,42 @@
        73.85
       ],
       [
-       76.14,
-       77.18
+       76.15,
+       77.19
       ],
       [
        78.15,
        78.99
       ],
       [
-       80.53,
-       81.35
+       80.54,
+       81.36
       ],
       [
-       82.34,
-       83.12
+       82.35,
+       83.15
       ],
       [
-       84.08,
-       84.96
+       84.09,
+       84.97
       ],
       [
-       85.92,
-       86.72
+       85.91,
+       86.73
       ],
       [
        87.71,
-       88.05
+       88.07
       ],
       [
-       90.89,
-       94.73
+       90.91,
+       94.77
       ]
      ],
      "heavy": []
     },
-    "zmp_dia_mm": 44.0,
-    "zmp_oct_mm": 64.0,
+    "zmp_dia_mm": 45.0,
+    "zmp_oct_mm": 67.0,
     "fcontacts": [],
     "ocontacts": [],
     "ws_walkin": 15,
@@ -5877,12 +5877,12 @@
      ],
      [
       "lane 2: re-aim on the head (1)",
-      2.4,
+      2.39,
       1.75
      ],
      [
       "lane 2: re-aim on the head (2)",
-      0.74,
+      0.75,
       1.75
      ],
      [
@@ -5942,7 +5942,7 @@
      ],
      [
       "lane 3: push (3/4)",
-      1.82,
+      1.83,
       1.75
      ],
      [
@@ -5972,7 +5972,7 @@
      ],
      [
       "lane 4: re-aim on the head (1)",
-      1.79,
+      1.8,
       1.75
      ],
      [
@@ -6002,7 +6002,7 @@
      ],
      [
       "lane 4: push to the far end",
-      1.34,
+      1.35,
       1.75
      ],
      [
@@ -6012,7 +6012,7 @@
      ],
      [
       "lane 4: return (head up)",
-      7.34,
+      7.35,
       1.75
      ],
      [
@@ -6023,48 +6023,48 @@
     ],
     "joints": {
      "pitch_r": {
-      "peak": 8.05,
-      "p90": 5.5,
-      "peak_use": 0.26,
-      "rated_use": 0.57,
-      "rms": 3.97,
+      "peak": 7.9,
+      "p90": 5.49,
+      "peak_use": 0.25,
+      "rated_use": 0.55,
+      "rms": 3.96,
       "rms_use": 0.28,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.65
+      "winding_C": 35.64
      },
      "roll_r": {
-      "peak": 5.66,
-      "p90": 2.97,
-      "peak_use": 0.05,
+      "peak": 5.79,
+      "p90": 2.94,
+      "peak_use": 0.06,
       "rated_use": 0.16,
-      "rms": 1.78,
+      "rms": 1.77,
       "rms_use": 0.05,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.06
      },
      "yaw_r": {
-      "peak": 7.27,
-      "p90": 6.44,
+      "peak": 7.28,
+      "p90": 6.45,
       "peak_use": 0.35,
       "rated_use": 0.77,
-      "rms": 4.75,
+      "rms": 4.73,
       "rms_use": 0.5,
       "sat": 0.0,
-      "over_rated_s": 7.62,
-      "winding_C": 37.08
+      "over_rated_s": 7.72,
+      "winding_C": 37.07
      },
      "elbow_r": {
-      "peak": 6.36,
+      "peak": 6.71,
       "p90": 2.74,
-      "peak_use": 0.3,
-      "rated_use": 0.67,
-      "rms": 2.12,
+      "peak_use": 0.32,
+      "rated_use": 0.71,
+      "rms": 2.14,
       "rms_use": 0.22,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.41
+      "winding_C": 35.42
      },
      "wpitch_r": {
       "peak": 1.45,
@@ -6078,29 +6078,29 @@
       "winding_C": 35.93
      },
      "pitch_l": {
-      "peak": 11.42,
-      "p90": 11.24,
-      "peak_use": 0.36,
+      "peak": 11.45,
+      "p90": 11.26,
+      "peak_use": 0.37,
       "rated_use": 0.8,
-      "rms": 9.26,
+      "rms": 9.27,
       "rms_use": 0.65,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 38.52
+      "winding_C": 38.53
      },
      "roll_l": {
-      "peak": 5.41,
+      "peak": 5.42,
       "p90": 4.88,
       "peak_use": 0.05,
       "rated_use": 0.15,
-      "rms": 2.75,
+      "rms": 2.74,
       "rms_use": 0.08,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.13
      },
      "yaw_l": {
-      "peak": 3.86,
+      "peak": 3.85,
       "p90": 3.12,
       "peak_use": 0.18,
       "rated_use": 0.41,
@@ -6111,55 +6111,55 @@
       "winding_C": 35.53
      },
      "elbow_l": {
-      "peak": 9.79,
-      "p90": 3.83,
-      "peak_use": 0.47,
-      "rated_use": 1.03,
-      "rms": 2.65,
+      "peak": 9.64,
+      "p90": 3.97,
+      "peak_use": 0.46,
+      "rated_use": 1.02,
+      "rms": 2.66,
       "rms_use": 0.28,
       "sat": 0.0,
-      "over_rated_s": 5.3,
+      "over_rated_s": 5.22,
       "winding_C": 35.65
      },
      "wpitch_l": {
-      "peak": 4.68,
-      "p90": 2.27,
-      "peak_use": 0.67,
-      "rated_use": 1.56,
+      "peak": 4.63,
+      "p90": 2.32,
+      "peak_use": 0.66,
+      "rated_use": 1.54,
       "rms": 1.44,
       "rms_use": 0.48,
       "sat": 0.0,
-      "over_rated_s": 13.74,
-      "winding_C": 40.15
+      "over_rated_s": 13.4,
+      "winding_C": 40.19
      },
      "wroll_r": {
-      "peak": 1.54,
-      "p90": 1.0,
+      "peak": 1.55,
+      "p90": 0.98,
       "peak_use": 0.53,
       "rated_use": 1.58,
       "rms": 0.52,
       "rms_use": 0.53,
       "sat": 0.0,
-      "over_rated_s": 9.94,
-      "winding_C": 41.01
+      "over_rated_s": 9.76,
+      "winding_C": 41.0
      },
      "wroll_l": {
-      "peak": 1.06,
-      "p90": 0.82,
-      "peak_use": 0.36,
-      "rated_use": 1.08,
+      "peak": 1.08,
+      "p90": 0.81,
+      "peak_use": 0.37,
+      "rated_use": 1.1,
       "rms": 0.5,
       "rms_use": 0.51,
       "sat": 0.0,
-      "over_rated_s": 3.08,
-      "winding_C": 40.52
+      "over_rated_s": 2.8,
+      "winding_C": 40.56
      }
     },
     "extra": {
-     "coverage": 0.8359173126614987,
-     "on_floor": 0.9832335329341317,
-     "s_per_m2": 134.99159663857807,
-     "stroke_time": 80.31999999995395
+     "coverage": 0.8301033591731266,
+     "on_floor": 0.9802513464991023,
+     "s_per_m2": 135.03529411756955,
+     "stroke_time": 80.34599999995388
     },
     "events": []
    },
@@ -6177,8 +6177,8 @@
     "check": "corners within 60.1 cm of the target corner, footprint 35 \u00d7 49 cm (100% of flat)",
     "cycle": 16.3,
     "worst_joint": "wroll_l",
-    "worst_peak_use": 0.25,
-    "worst_rated_use": 0.76,
+    "worst_peak_use": 0.24,
+    "worst_rated_use": 0.71,
     "over_rated_s": {},
     "hottest_winding_C": 35.1,
     "lift_use": 0.22,
@@ -6200,8 +6200,8 @@
      "base_fast": [],
      "heavy": []
     },
-    "zmp_dia_mm": 105.0,
-    "zmp_oct_mm": 137.0,
+    "zmp_dia_mm": 106.0,
+    "zmp_oct_mm": 139.0,
     "fcontacts": [],
     "ocontacts": [],
     "ws_walkin": 0,
@@ -6304,8 +6304,8 @@
       "winding_C": 35.04
      },
      "pitch_l": {
-      "peak": 5.18,
-      "p90": 4.45,
+      "peak": 5.2,
+      "p90": 4.44,
       "peak_use": 0.17,
       "rated_use": 0.36,
       "rms": 3.02,
@@ -6315,7 +6315,7 @@
       "winding_C": 35.07
      },
      "roll_l": {
-      "peak": 2.73,
+      "peak": 2.76,
       "p90": 1.04,
       "peak_use": 0.03,
       "rated_use": 0.08,
@@ -6348,10 +6348,10 @@
       "winding_C": 35.05
      },
      "wpitch_l": {
-      "peak": 1.17,
+      "peak": 1.15,
       "p90": 0.4,
-      "peak_use": 0.17,
-      "rated_use": 0.39,
+      "peak_use": 0.16,
+      "rated_use": 0.38,
       "rms": 0.36,
       "rms_use": 0.12,
       "sat": 0.0,
@@ -6370,10 +6370,10 @@
       "winding_C": 35.01
      },
      "wroll_l": {
-      "peak": 0.74,
+      "peak": 0.69,
       "p90": 0.09,
-      "peak_use": 0.25,
-      "rated_use": 0.76,
+      "peak_use": 0.24,
+      "rated_use": 0.71,
       "rms": 0.12,
       "rms_use": 0.12,
       "sat": 0.0,
@@ -6382,8 +6382,8 @@
      }
     },
     "extra": {
-     "fold_err_cm": 60.12841941005088,
-     "area_ratio": 1.0041923786898121
+     "fold_err_cm": 60.1280632668587,
+     "area_ratio": 1.0042834261301712
     },
     "events": [
      [
@@ -6410,8 +6410,8 @@
     "check": "footprint 68 \u00d7 80 cm (100% of flat; folded target \u2248 25 %)",
     "cycle": 18.1,
     "worst_joint": "wroll_l",
-    "worst_peak_use": 0.28,
-    "worst_rated_use": 0.85,
+    "worst_peak_use": 0.26,
+    "worst_rated_use": 0.77,
     "over_rated_s": {},
     "hottest_winding_C": 35.1,
     "lift_use": 0.22,
@@ -6438,8 +6438,8 @@
      ],
      "heavy": []
     },
-    "zmp_dia_mm": 105.0,
-    "zmp_oct_mm": 137.0,
+    "zmp_dia_mm": 106.0,
+    "zmp_oct_mm": 139.0,
     "fcontacts": [],
     "ocontacts": [],
     "ws_walkin": 0,
@@ -6542,18 +6542,18 @@
       "winding_C": 35.04
      },
      "pitch_l": {
-      "peak": 5.21,
+      "peak": 5.24,
       "p90": 4.26,
       "peak_use": 0.17,
       "rated_use": 0.37,
-      "rms": 2.85,
+      "rms": 2.86,
       "rms_use": 0.2,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.07
      },
      "roll_l": {
-      "peak": 2.9,
+      "peak": 2.89,
       "p90": 1.03,
       "peak_use": 0.03,
       "rated_use": 0.08,
@@ -6586,10 +6586,10 @@
       "winding_C": 35.06
      },
      "wpitch_l": {
-      "peak": 1.36,
+      "peak": 1.37,
       "p90": 0.39,
-      "peak_use": 0.19,
-      "rated_use": 0.45,
+      "peak_use": 0.2,
+      "rated_use": 0.46,
       "rms": 0.38,
       "rms_use": 0.13,
       "sat": 0.0,
@@ -6608,11 +6608,11 @@
       "winding_C": 35.01
      },
      "wroll_l": {
-      "peak": 0.83,
+      "peak": 0.75,
       "p90": 0.09,
-      "peak_use": 0.28,
-      "rated_use": 0.85,
-      "rms": 0.12,
+      "peak_use": 0.26,
+      "rated_use": 0.77,
+      "rms": 0.13,
       "rms_use": 0.13,
       "sat": 0.0,
       "over_rated_s": 0.0,
@@ -6620,7 +6620,7 @@
      }
     },
     "extra": {
-     "area_ratio": 1.000001215716558
+     "area_ratio": 1.0000012209867801
     },
     "events": [
      [
@@ -12921,38 +12921,38 @@
    "nominal": {
     "ok": true,
     "fail": null,
-    "check": "coverage 92%, head flat on the floor 98% of the time, still in both hands: True",
+    "check": "coverage 91%, head flat on the floor 98% of the time, still in both hands: True",
     "cycle": 95.5,
     "worst_joint": "wpitch_l",
-    "worst_peak_use": 0.67,
-    "worst_rated_use": 1.56,
+    "worst_peak_use": 0.66,
+    "worst_rated_use": 1.54,
     "over_rated_s": {
-     "yaw_r": 9.7,
-     "elbow_l": 5.9,
-     "wpitch_l": 14.1,
-     "wroll_r": 10.9,
-     "wroll_l": 3.1
+     "yaw_r": 9.8,
+     "elbow_l": 5.8,
+     "wpitch_l": 14.2,
+     "wroll_r": 11.2,
+     "wroll_l": 2.8
     },
     "hottest_winding_C": 42.4,
     "lift_use": 0.32,
-    "track_max_deg": 10.6,
+    "track_max_deg": 10.5,
     "track_at": [
      "elbow_l",
      "lane 1: push (4/4)"
     ],
     "out_pws_s": 92.7,
-    "base_fast_s": 34.8,
+    "base_fast_s": 34.9,
     "carry_heavy_s": 0.0,
     "people_iv": {
      "out_pws": [
       [
        3.27,
-       95.51
+       95.47
       ]
      ],
      "base_fast": [
       [
-       19.65,
+       19.63,
        20.43
       ],
       [
@@ -12965,11 +12965,11 @@
       ],
       [
        25.08,
-       25.96
+       25.94
       ],
       [
-       26.9,
-       27.46
+       26.92,
+       27.48
       ],
       [
        29.84,
@@ -13009,7 +13009,7 @@
       ],
       [
        59.2,
-       59.98
+       60.0
       ],
       [
        60.96,
@@ -13020,7 +13020,7 @@
        63.6
       ],
       [
-       64.58,
+       64.56,
        65.44
       ],
       [
@@ -13032,42 +13032,42 @@
        73.24
       ],
       [
-       76.12,
-       77.16
+       76.13,
+       77.17
       ],
       [
        78.13,
-       78.89
+       78.91
       ],
       [
-       80.43,
-       81.25
+       80.45,
+       81.27
       ],
       [
-       82.23,
-       83.03
+       82.25,
+       83.05
       ],
       [
-       84.01,
-       84.83
+       84.04,
+       84.86
       ],
       [
-       85.81,
-       86.61
+       85.82,
+       86.68
       ],
       [
-       87.6,
+       87.64,
        87.9
       ],
       [
        90.17,
-       93.99
+       93.97
       ]
      ],
      "heavy": []
     },
     "zmp_dia_mm": 44.0,
-    "zmp_oct_mm": 64.0,
+    "zmp_oct_mm": 68.0,
     "fcontacts": [],
     "ocontacts": [],
     "ws_walkin": 11,
@@ -13199,7 +13199,7 @@
      ],
      [
       "lane 2: re-aim on the head (1)",
-      2.37,
+      2.36,
       1.75
      ],
      [
@@ -13264,7 +13264,7 @@
      ],
      [
       "lane 3: push (3/4)",
-      1.81,
+      1.82,
       1.75
      ],
      [
@@ -13294,7 +13294,7 @@
      ],
      [
       "lane 4: re-aim on the head (1)",
-      1.71,
+      1.73,
       1.75
      ],
      [
@@ -13324,74 +13324,74 @@
      ],
      [
       "lane 4: push to the far end",
-      1.31,
+      1.29,
       1.75
      ],
      [
       "lane 4: pull",
-      7.31,
+      7.28,
       1.75
      ]
     ],
     "joints": {
      "pitch_r": {
-      "peak": 8.05,
+      "peak": 7.9,
       "p90": 5.5,
-      "peak_use": 0.26,
-      "rated_use": 0.57,
-      "rms": 3.74,
+      "peak_use": 0.25,
+      "rated_use": 0.55,
+      "rms": 3.73,
       "rms_use": 0.26,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.57
+      "winding_C": 35.56
      },
      "roll_r": {
-      "peak": 5.66,
-      "p90": 2.97,
-      "peak_use": 0.05,
+      "peak": 5.79,
+      "p90": 2.96,
+      "peak_use": 0.06,
       "rated_use": 0.16,
-      "rms": 1.85,
+      "rms": 1.84,
       "rms_use": 0.05,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.06
      },
      "yaw_r": {
-      "peak": 7.23,
-      "p90": 6.4,
+      "peak": 7.25,
+      "p90": 6.41,
       "peak_use": 0.35,
       "rated_use": 0.76,
-      "rms": 4.51,
+      "rms": 4.49,
       "rms_use": 0.47,
       "sat": 0.0,
-      "over_rated_s": 9.72,
-      "winding_C": 36.85
+      "over_rated_s": 9.76,
+      "winding_C": 36.84
      },
      "elbow_r": {
-      "peak": 6.36,
+      "peak": 6.71,
       "p90": 3.04,
-      "peak_use": 0.3,
-      "rated_use": 0.67,
-      "rms": 2.31,
-      "rms_use": 0.24,
+      "peak_use": 0.32,
+      "rated_use": 0.71,
+      "rms": 2.33,
+      "rms_use": 0.25,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.49
+      "winding_C": 35.5
      },
      "wpitch_r": {
       "peak": 1.45,
-      "p90": 0.99,
+      "p90": 1.0,
       "peak_use": 0.21,
       "rated_use": 0.48,
       "rms": 0.7,
       "rms_use": 0.23,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 36.19
+      "winding_C": 36.2
      },
      "pitch_l": {
-      "peak": 11.21,
-      "p90": 10.43,
+      "peak": 11.22,
+      "p90": 10.42,
       "peak_use": 0.36,
       "rated_use": 0.79,
       "rms": 8.76,
@@ -13401,19 +13401,19 @@
       "winding_C": 38.11
      },
      "roll_l": {
-      "peak": 5.41,
-      "p90": 4.79,
+      "peak": 5.42,
+      "p90": 4.76,
       "peak_use": 0.05,
       "rated_use": 0.15,
-      "rms": 2.7,
+      "rms": 2.67,
       "rms_use": 0.08,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.13
+      "winding_C": 35.12
      },
      "yaw_l": {
-      "peak": 3.39,
-      "p90": 2.97,
+      "peak": 3.38,
+      "p90": 2.96,
       "peak_use": 0.16,
       "rated_use": 0.36,
       "rms": 2.26,
@@ -13423,83 +13423,83 @@
       "winding_C": 35.46
      },
      "elbow_l": {
-      "peak": 9.79,
-      "p90": 3.75,
-      "peak_use": 0.47,
-      "rated_use": 1.03,
-      "rms": 2.73,
+      "peak": 9.64,
+      "p90": 3.89,
+      "peak_use": 0.46,
+      "rated_use": 1.02,
+      "rms": 2.72,
       "rms_use": 0.29,
       "sat": 0.0,
-      "over_rated_s": 5.86,
-      "winding_C": 35.68
+      "over_rated_s": 5.78,
+      "winding_C": 35.67
      },
      "wpitch_l": {
-      "peak": 4.68,
-      "p90": 2.55,
-      "peak_use": 0.67,
-      "rated_use": 1.56,
+      "peak": 4.63,
+      "p90": 2.54,
+      "peak_use": 0.66,
+      "rated_use": 1.54,
       "rms": 1.52,
       "rms_use": 0.51,
       "sat": 0.0,
-      "over_rated_s": 14.12,
+      "over_rated_s": 14.22,
       "winding_C": 40.7
      },
      "wroll_r": {
-      "peak": 1.54,
+      "peak": 1.55,
       "p90": 1.05,
       "peak_use": 0.53,
       "rated_use": 1.58,
       "rms": 0.58,
       "rms_use": 0.59,
       "sat": 0.0,
-      "over_rated_s": 10.86,
-      "winding_C": 42.38
+      "over_rated_s": 11.18,
+      "winding_C": 42.41
      },
      "wroll_l": {
-      "peak": 1.06,
-      "p90": 0.82,
-      "peak_use": 0.36,
-      "rated_use": 1.08,
+      "peak": 1.08,
+      "p90": 0.83,
+      "peak_use": 0.37,
+      "rated_use": 1.1,
       "rms": 0.48,
       "rms_use": 0.49,
       "sat": 0.0,
-      "over_rated_s": 3.12,
-      "winding_C": 39.99
+      "over_rated_s": 2.8,
+      "winding_C": 40.04
      }
     },
     "extra": {
-     "coverage": 0.9244186046511628,
-     "on_floor": 0.9830019243104554,
-     "s_per_m2": 132.73277310917157,
-     "stroke_time": 78.97599999995708
+     "coverage": 0.9127906976744186,
+     "on_floor": 0.981053307642903,
+     "s_per_m2": 132.67899159656665,
+     "stroke_time": 78.94399999995716
     },
     "events": []
    },
    "png": "rnd/out/tasks_sim/vacuum__pushpull.png",
    "mc": {
     "n": 50,
-    "ok": 14,
+    "ok": 13,
     "fails": {
-     "supervisor fault": 16,
+     "supervisor fault": 17,
      "task outcome": 16,
      "reach / joint limits": 4
     },
-    "cycle_med": 98.75,
-    "cycle_p90": 101.24,
+    "cycle_med": 99.0,
+    "cycle_p90": 101.28,
     "examples": [
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 45\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 3: pull': a latched stop)",
-      "cycle": 102.5,
-      "zmp": -451.1711215707789,
-      "track": 45.0,
+      "why": "tracking error 43\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: pull': a latched stop)",
+      "cycle": 102.2,
+      "zmp": -106.79693652161095,
+      "track": 43.4,
       "peak": 1.0,
       "extra": {
-       "coverage": 0.28294573643410853,
-       "on_floor": 0.5062328975372453,
-       "s_per_m2": 143.35126050410267,
-       "stroke_time": 85.2939999999411
+       "coverage": 0.291343669250646,
+       "on_floor": 0.41818734793187345,
+       "s_per_m2": 142.79999999990224,
+       "stroke_time": 84.96599999994184
       },
       "wrist": {
        "wpitch": {
@@ -13511,56 +13511,56 @@
         "p90": 2.94
        }
       },
-      "out_pws_s": 99.0
+      "out_pws_s": 98.8
      },
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 84%, head flat on the floor 85% of the time, still in both hands: True",
-      "cycle": 100.8,
-      "zmp": 5.696724654783137,
-      "track": 19.2,
+      "why": "coverage 86%, head flat on the floor 86% of the time, still in both hands: True",
+      "cycle": 100.6,
+      "zmp": 29.61427735314216,
+      "track": 17.6,
       "peak": 1.0,
       "extra": {
-       "coverage": 0.8396464646464646,
-       "on_floor": 0.8468986384266263,
-       "s_per_m2": 144.04705882343646,
-       "stroke_time": 85.7079999999447
+       "coverage": 0.860479797979798,
+       "on_floor": 0.8646593673965937,
+       "s_per_m2": 143.75462184864722,
+       "stroke_time": 85.53399999994511
       },
       "wrist": {
        "wpitch": {
-        "peak": 6.731,
-        "p90": 3.538
+        "peak": 6.934,
+        "p90": 3.258
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.457
+        "p90": 1.455
        }
       },
-      "out_pws_s": 98.0
+      "out_pws_s": 97.9
      },
      {
       "ok": false,
       "fail": "task outcome",
       "why": "coverage 83%, head flat on the floor 85% of the time, still in both hands: True",
       "cycle": 96.3,
-      "zmp": -11.821462318057542,
-      "track": 19.1,
+      "zmp": -3.048138468792903,
+      "track": 18.8,
       "peak": 1.0,
       "extra": {
-       "coverage": 0.8289141414141414,
-       "on_floor": 0.8508114856429463,
-       "s_per_m2": 136.6487394957234,
-       "stroke_time": 81.30599999995542
+       "coverage": 0.8301767676767676,
+       "on_floor": 0.8480973175296319,
+       "s_per_m2": 136.70252100832832,
+       "stroke_time": 81.33799999995534
       },
       "wrist": {
        "wpitch": {
-        "peak": 6.936,
-        "p90": 2.023
+        "peak": 6.947,
+        "p90": 2.057
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.253
+        "p90": 1.272
        }
       },
       "out_pws_s": 93.7
@@ -13568,28 +13568,28 @@
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 93%, head flat on the floor 92% of the time, still in both hands: True",
-      "cycle": 102.9,
-      "zmp": 32.30434238382447,
-      "track": 6.5,
-      "peak": 0.5314949209226286,
+      "why": "coverage 95%, head flat on the floor 92% of the time, still in both hands: True",
+      "cycle": 102.6,
+      "zmp": 35.34273417826577,
+      "track": 6.4,
+      "peak": 0.5029545332317626,
       "extra": {
-       "coverage": 0.9302325581395349,
-       "on_floor": 0.9242712294043093,
-       "s_per_m2": 138.7966386553647,
-       "stroke_time": 82.58399999994202
+       "coverage": 0.9496124031007752,
+       "on_floor": 0.9246422893481717,
+       "s_per_m2": 138.37983193267658,
+       "stroke_time": 82.3359999999426
       },
       "wrist": {
        "wpitch": {
-        "peak": 3.72,
-        "p90": 2.043
+        "peak": 3.521,
+        "p90": 2.067
        },
        "wroll": {
-        "peak": 1.249,
-        "p90": 0.983
+        "peak": 1.255,
+        "p90": 0.915
        }
       },
-      "out_pws_s": 97.6
+      "out_pws_s": 97.4
      }
     ],
     "trials": [
@@ -13597,26 +13597,26 @@
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 8.1,
-      "cycle": 101.1,
+      "track": 8.2,
+      "cycle": 101.3,
       "wrist": {
        "wpitch": {
-        "peak": 4.349,
-        "p90": 2.605
+        "peak": 4.367,
+        "p90": 2.669
        },
        "wroll": {
-        "peak": 1.429,
-        "p90": 1.071
+        "peak": 1.458,
+        "p90": 1.084
        }
       },
-      "out_pws_s": 98.5
+      "out_pws_s": 98.8
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 45\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 3: pull': a latched stop)",
-      "track": 45.0,
-      "cycle": 102.5,
+      "why": "tracking error 43\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: pull': a latched stop)",
+      "track": 43.4,
+      "cycle": 102.2,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
@@ -13627,58 +13627,58 @@
         "p90": 2.94
        }
       },
-      "out_pws_s": 99.0
+      "out_pws_s": 98.8
      },
      {
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 11.1,
-      "cycle": 100.7,
+      "track": 10.5,
+      "cycle": 101.0,
       "wrist": {
        "wpitch": {
-        "peak": 5.002,
-        "p90": 2.089
+        "peak": 4.865,
+        "p90": 2.275
        },
        "wroll": {
-        "peak": 1.53,
-        "p90": 1.096
+        "peak": 1.505,
+        "p90": 1.232
        }
       },
-      "out_pws_s": 97.6
+      "out_pws_s": 97.9
      },
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 84%, head flat on the floor 85% of the time, still in both hands: True",
-      "track": 19.2,
-      "cycle": 100.8,
+      "why": "coverage 86%, head flat on the floor 86% of the time, still in both hands: True",
+      "track": 17.6,
+      "cycle": 100.6,
       "wrist": {
        "wpitch": {
-        "peak": 6.731,
-        "p90": 3.538
+        "peak": 6.934,
+        "p90": 3.258
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.457
+        "p90": 1.455
        }
       },
-      "out_pws_s": 98.0
+      "out_pws_s": 97.9
      },
      {
       "ok": false,
       "fail": "task outcome",
       "why": "coverage 83%, head flat on the floor 85% of the time, still in both hands: True",
-      "track": 19.1,
+      "track": 18.8,
       "cycle": 96.3,
       "wrist": {
        "wpitch": {
-        "peak": 6.936,
-        "p90": 2.023
+        "peak": 6.947,
+        "p90": 2.057
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.253
+        "p90": 1.272
        }
       },
       "out_pws_s": 93.7
@@ -13686,125 +13686,125 @@
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 93%, head flat on the floor 92% of the time, still in both hands: True",
-      "track": 6.5,
-      "cycle": 102.9,
+      "why": "coverage 95%, head flat on the floor 92% of the time, still in both hands: True",
+      "track": 6.4,
+      "cycle": 102.6,
       "wrist": {
        "wpitch": {
-        "peak": 3.72,
-        "p90": 2.043
+        "peak": 3.521,
+        "p90": 2.067
        },
        "wroll": {
-        "peak": 1.249,
-        "p90": 0.983
+        "peak": 1.255,
+        "p90": 0.915
        }
       },
-      "out_pws_s": 97.6
+      "out_pws_s": 97.4
      },
      {
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 9.6,
-      "cycle": 99.2,
+      "track": 9.5,
+      "cycle": 99.0,
       "wrist": {
        "wpitch": {
-        "peak": 4.591,
-        "p90": 3.107
+        "peak": 4.576,
+        "p90": 2.906
        },
        "wroll": {
-        "peak": 1.386,
-        "p90": 1.088
+        "peak": 1.4,
+        "p90": 1.078
        }
       },
-      "out_pws_s": 96.6
+      "out_pws_s": 96.3
      },
      {
       "ok": false,
       "fail": "supervisor fault",
       "why": "tracking error 31\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: pull': a latched stop)",
-      "track": 31.2,
-      "cycle": 99.3,
+      "track": 31.1,
+      "cycle": 98.1,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 3.04
+        "p90": 3.031
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 2.708
+        "p90": 2.0
        }
       },
-      "out_pws_s": 97.0
+      "out_pws_s": 95.8
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 27\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: pull': a latched stop)",
-      "track": 26.5,
-      "cycle": 100.3,
+      "why": "tracking error 26\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: pull': a latched stop)",
+      "track": 26.3,
+      "cycle": 99.9,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 3.131
+        "p90": 2.894
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.7
+        "p90": 1.563
        }
       },
-      "out_pws_s": 97.9
+      "out_pws_s": 97.4
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 32\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: pull': a latched stop)",
-      "track": 31.8,
-      "cycle": 102.0,
+      "why": "tracking error 33\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: pull': a latched stop)",
+      "track": 32.7,
+      "cycle": 102.2,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 3.262
+        "p90": 2.909
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 0.98
+        "p90": 0.999
        }
       },
-      "out_pws_s": 99.4
+      "out_pws_s": 99.6
      },
      {
       "ok": false,
       "fail": "task outcome",
       "why": "coverage 87%, head flat on the floor 93% of the time, still in both hands: True",
       "track": 16.2,
-      "cycle": 99.7,
+      "cycle": 99.6,
       "wrist": {
        "wpitch": {
         "peak": 6.123,
-        "p90": 2.0
+        "p90": 1.994
        },
        "wroll": {
-        "peak": 1.771,
-        "p90": 1.291
+        "peak": 1.773,
+        "p90": 1.298
        }
       },
-      "out_pws_s": 96.7
+      "out_pws_s": 96.6
      },
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 86%, head flat on the floor 93% of the time, still in both hands: True",
-      "track": 8.1,
-      "cycle": 95.8,
+      "why": "coverage 87%, head flat on the floor 93% of the time, still in both hands: True",
+      "track": 7.9,
+      "cycle": 95.7,
       "wrist": {
        "wpitch": {
-        "peak": 4.683,
-        "p90": 3.148
+        "peak": 4.668,
+        "p90": 2.938
        },
        "wroll": {
-        "peak": 1.836,
-        "p90": 1.161
+        "peak": 1.496,
+        "p90": 1.133
        }
       },
       "out_pws_s": 93.1
@@ -13813,19 +13813,19 @@
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 10.5,
-      "cycle": 100.0,
+      "track": 10.4,
+      "cycle": 100.1,
       "wrist": {
        "wpitch": {
-        "peak": 4.854,
-        "p90": 2.475
+        "peak": 4.931,
+        "p90": 2.566
        },
        "wroll": {
-        "peak": 1.441,
-        "p90": 1.022
+        "peak": 1.421,
+        "p90": 1.027
        }
       },
-      "out_pws_s": 97.3
+      "out_pws_s": 97.4
      },
      {
       "ok": false,
@@ -13848,45 +13848,45 @@
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 85%, head flat on the floor 94% of the time, still in both hands: True",
+      "why": "coverage 84%, head flat on the floor 93% of the time, still in both hands: True",
       "track": 6.8,
-      "cycle": 96.9,
+      "cycle": 96.8,
       "wrist": {
        "wpitch": {
-        "peak": 3.996,
-        "p90": 2.24
+        "peak": 3.973,
+        "p90": 2.306
        },
        "wroll": {
-        "peak": 1.519,
-        "p90": 1.032
+        "peak": 1.502,
+        "p90": 1.031
        }
       },
-      "out_pws_s": 94.3
+      "out_pws_s": 94.1
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 26\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: pull': a latched stop)",
-      "track": 26.3,
-      "cycle": 96.2,
+      "why": "tracking error 25\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: pull': a latched stop)",
+      "track": 24.8,
+      "cycle": 96.0,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 3.899
+        "p90": 3.655
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.674
+        "p90": 1.496
        }
       },
-      "out_pws_s": 93.7
+      "out_pws_s": 93.6
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 39\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_l in 'lane 4: pull': a latched stop)",
-      "track": 39.4,
-      "cycle": 101.2,
+      "why": "tracking error 41\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_l in 'lane 2: pull': a latched stop)",
+      "track": 40.8,
+      "cycle": 102.9,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
@@ -13897,61 +13897,61 @@
         "p90": 2.94
        }
       },
-      "out_pws_s": 98.3
+      "out_pws_s": 100.1
      },
      {
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 13.6,
+      "track": 13.5,
       "cycle": 105.6,
       "wrist": {
        "wpitch": {
-        "peak": 6.403,
-        "p90": 2.72
+        "peak": 6.376,
+        "p90": 2.637
        },
        "wroll": {
-        "peak": 1.766,
-        "p90": 1.256
+        "peak": 1.763,
+        "p90": 1.258
        }
       },
-      "out_pws_s": 98.7
+      "out_pws_s": 98.6
      },
      {
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 10.9,
-      "cycle": 97.9,
+      "track": 10.8,
+      "cycle": 97.7,
       "wrist": {
        "wpitch": {
-        "peak": 5.518,
-        "p90": 2.733
+        "peak": 5.496,
+        "p90": 2.699
        },
        "wroll": {
-        "peak": 1.538,
-        "p90": 1.04
+        "peak": 1.527,
+        "p90": 0.991
        }
       },
-      "out_pws_s": 94.4
+      "out_pws_s": 94.2
      },
      {
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 15.2,
-      "cycle": 95.1,
+      "track": 15.5,
+      "cycle": 95.2,
       "wrist": {
        "wpitch": {
-        "peak": 6.505,
-        "p90": 1.885
+        "peak": 6.813,
+        "p90": 1.886
        },
        "wroll": {
-        "peak": 1.71,
-        "p90": 1.134
+        "peak": 1.72,
+        "p90": 1.117
        }
       },
-      "out_pws_s": 92.5
+      "out_pws_s": 92.6
      },
      {
       "ok": false,
@@ -13975,127 +13975,127 @@
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 7.7,
-      "cycle": 94.2,
+      "track": 7.8,
+      "cycle": 92.9,
       "wrist": {
        "wpitch": {
-        "peak": 3.246,
-        "p90": 2.155
+        "peak": 3.406,
+        "p90": 1.665
        },
        "wroll": {
-        "peak": 1.296,
-        "p90": 0.933
+        "peak": 1.25,
+        "p90": 0.788
        }
       },
-      "out_pws_s": 91.4
+      "out_pws_s": 90.1
      },
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 83%, head flat on the floor 92% of the time, still in both hands: True",
-      "track": 17.3,
-      "cycle": 97.0,
+      "why": "coverage 85%, head flat on the floor 92% of the time, still in both hands: True",
+      "track": 17.4,
+      "cycle": 96.9,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 2.421
+        "p90": 2.305
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 1.18
+        "p90": 1.069
        }
       },
-      "out_pws_s": 94.6
+      "out_pws_s": 94.5
      },
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 92%, head flat on the floor 94% of the time, still in both hands: True",
-      "track": 9.5,
-      "cycle": 93.3,
+      "why": "coverage 90%, head flat on the floor 94% of the time, still in both hands: True",
+      "track": 9.4,
+      "cycle": 92.5,
       "wrist": {
        "wpitch": {
-        "peak": 4.65,
-        "p90": 2.194
+        "peak": 4.657,
+        "p90": 2.544
        },
        "wroll": {
-        "peak": 1.682,
-        "p90": 0.903
+        "peak": 1.629,
+        "p90": 0.973
        }
       },
-      "out_pws_s": 90.9
+      "out_pws_s": 90.1
      },
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 93%, head flat on the floor 84% of the time, still in both hands: True",
-      "track": 10.2,
+      "why": "coverage 83%, head flat on the floor 52% of the time, still in both hands: True",
+      "track": 13.3,
+      "cycle": 96.6,
+      "wrist": {
+       "wpitch": {
+        "peak": 5.827,
+        "p90": 3.586
+       },
+       "wroll": {
+        "peak": 2.652,
+        "p90": 1.493
+       }
+      },
+      "out_pws_s": 94.0
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 30\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 2: push (4/4)': a latched stop)",
+      "track": 30.1,
+      "cycle": 104.0,
+      "wrist": {
+       "wpitch": {
+        "peak": 7.0,
+        "p90": 5.091
+       },
+       "wroll": {
+        "peak": 2.94,
+        "p90": 2.901
+       }
+      },
+      "out_pws_s": 101.3
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "coverage 82%, head flat on the floor 83% of the time, still in both hands: True",
+      "track": 18.5,
       "cycle": 99.0,
       "wrist": {
        "wpitch": {
-        "peak": 5.091,
-        "p90": 3.025
+        "peak": 7.0,
+        "p90": 2.846
        },
        "wroll": {
-        "peak": 2.536,
-        "p90": 1.454
+        "peak": 2.94,
+        "p90": 1.248
        }
       },
-      "out_pws_s": 96.3
+      "out_pws_s": 95.8
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 29\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 2: push (4/4)': a latched stop)",
-      "track": 29.2,
-      "cycle": 101.6,
+      "why": "tracking error 22\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: pull': a latched stop)",
+      "track": 22.0,
+      "cycle": 95.6,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 5.02
+        "p90": 3.707
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 2.94
+        "p90": 1.464
        }
       },
-      "out_pws_s": 98.8
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "coverage 86%, head flat on the floor 83% of the time, still in both hands: True",
-      "track": 18.4,
-      "cycle": 98.6,
-      "wrist": {
-       "wpitch": {
-        "peak": 7.0,
-        "p90": 2.683
-       },
-       "wroll": {
-        "peak": 2.94,
-        "p90": 1.147
-       }
-      },
-      "out_pws_s": 95.4
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 23\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: pull': a latched stop)",
-      "track": 23.3,
-      "cycle": 96.4,
-      "wrist": {
-       "wpitch": {
-        "peak": 7.0,
-        "p90": 4.094
-       },
-       "wroll": {
-        "peak": 2.94,
-        "p90": 1.579
-       }
-      },
-      "out_pws_s": 93.2
+      "out_pws_s": 92.4
      },
      {
       "ok": false,
@@ -14120,54 +14120,54 @@
       "fail": null,
       "why": "",
       "track": 11.0,
-      "cycle": 95.9,
+      "cycle": 95.0,
       "wrist": {
        "wpitch": {
-        "peak": 4.582,
-        "p90": 2.512
+        "peak": 4.455,
+        "p90": 2.085
        },
        "wroll": {
-        "peak": 1.356,
-        "p90": 1.011
+        "peak": 1.374,
+        "p90": 0.812
        }
       },
-      "out_pws_s": 93.0
+      "out_pws_s": 92.0
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 32\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 3: push (4/4)': a latched stop)",
-      "track": 32.3,
-      "cycle": 102.6,
+      "why": "tracking error 29\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: pull': a latched stop)",
+      "track": 29.4,
+      "cycle": 99.7,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 7.0
+        "p90": 5.361
        },
        "wroll": {
         "peak": 2.94,
-        "p90": 2.94
+        "p90": 2.668
        }
       },
-      "out_pws_s": 99.4
+      "out_pws_s": 96.5
      },
      {
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 12.2,
-      "cycle": 94.2,
+      "track": 12.1,
+      "cycle": 94.6,
       "wrist": {
        "wpitch": {
-        "peak": 5.901,
-        "p90": 2.199
+        "peak": 5.821,
+        "p90": 2.091
        },
        "wroll": {
-        "peak": 1.561,
-        "p90": 0.981
+        "peak": 1.559,
+        "p90": 0.973
        }
       },
-      "out_pws_s": 91.4
+      "out_pws_s": 91.8
      },
      {
       "ok": false,
@@ -14190,9 +14190,9 @@
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 48\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_l in 'lane 4: pull': a latched stop)",
-      "track": 48.4,
-      "cycle": 102.1,
+      "why": "tracking error 46\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_l in 'lane 2: pull': a latched stop)",
+      "track": 46.2,
+      "cycle": 100.5,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
@@ -14203,176 +14203,14 @@
         "p90": 2.94
        }
       },
-      "out_pws_s": 99.1
+      "out_pws_s": 97.5
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 50\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 3: push to the far end': a latched stop)",
-      "track": 49.8,
-      "cycle": 104.7,
-      "wrist": {
-       "wpitch": {
-        "peak": 7.0,
-        "p90": 7.0
-       },
-       "wroll": {
-        "peak": 2.94,
-        "p90": 2.94
-       }
-      },
-      "out_pws_s": 101.4
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "coverage 90%, head flat on the floor 93% of the time, still in both hands: True",
-      "track": 10.4,
-      "cycle": 97.9,
-      "wrist": {
-       "wpitch": {
-        "peak": 5.752,
-        "p90": 2.307
-       },
-       "wroll": {
-        "peak": 1.62,
-        "p90": 0.981
-       }
-      },
-      "out_pws_s": 95.4
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "coverage 88%, head flat on the floor 88% of the time, still in both hands: True",
-      "track": 9.9,
-      "cycle": 100.8,
-      "wrist": {
-       "wpitch": {
-        "peak": 4.95,
-        "p90": 2.568
-       },
-       "wroll": {
-        "peak": 1.543,
-        "p90": 1.081
-       }
-      },
-      "out_pws_s": 98.1
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 10.9,
-      "cycle": 101.3,
-      "wrist": {
-       "wpitch": {
-        "peak": 5.035,
-        "p90": 2.23
-       },
-       "wroll": {
-        "peak": 1.648,
-        "p90": 1.189
-       }
-      },
-      "out_pws_s": 98.2
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 15.6,
-      "cycle": 98.3,
-      "wrist": {
-       "wpitch": {
-        "peak": 6.507,
-        "p90": 2.816
-       },
-       "wroll": {
-        "peak": 1.818,
-        "p90": 1.311
-       }
-      },
-      "out_pws_s": 95.7
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "coverage 84%, head flat on the floor 90% of the time, still in both hands: True",
-      "track": 9.5,
-      "cycle": 94.4,
-      "wrist": {
-       "wpitch": {
-        "peak": 4.541,
-        "p90": 2.36
-       },
-       "wroll": {
-        "peak": 1.674,
-        "p90": 1.128
-       }
-      },
-      "out_pws_s": 91.3
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "coverage 79%, head flat on the floor 89% of the time, still in both hands: True",
-      "track": 13.3,
-      "cycle": 98.7,
-      "wrist": {
-       "wpitch": {
-        "peak": 7.0,
-        "p90": 2.227
-       },
-       "wroll": {
-        "peak": 2.788,
-        "p90": 1.378
-       }
-      },
-      "out_pws_s": 95.7
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 28\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: pull': a latched stop)",
-      "track": 27.8,
-      "cycle": 117.9,
-      "wrist": {
-       "wpitch": {
-        "peak": 7.0,
-        "p90": 1.132
-       },
-       "wroll": {
-        "peak": 2.94,
-        "p90": 0.723
-       }
-      },
-      "out_pws_s": 114.5
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 13.3,
-      "cycle": 97.8,
-      "wrist": {
-       "wpitch": {
-        "peak": 7.0,
-        "p90": 1.989
-       },
-       "wroll": {
-        "peak": 1.901,
-        "p90": 1.179
-       }
-      },
-      "out_pws_s": 95.1
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 59\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 3: pull': a latched stop)",
-      "track": 59.1,
-      "cycle": 103.6,
+      "why": "tracking error 46\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 3: push to the far end': a latched stop)",
+      "track": 45.8,
+      "cycle": 104.0,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
@@ -14387,9 +14225,63 @@
      },
      {
       "ok": false,
+      "fail": "task outcome",
+      "why": "coverage 90%, head flat on the floor 90% of the time, still in both hands: True",
+      "track": 10.3,
+      "cycle": 97.7,
+      "wrist": {
+       "wpitch": {
+        "peak": 5.74,
+        "p90": 2.353
+       },
+       "wroll": {
+        "peak": 1.621,
+        "p90": 1.073
+       }
+      },
+      "out_pws_s": 95.1
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "coverage 88%, head flat on the floor 87% of the time, still in both hands: True",
+      "track": 10.4,
+      "cycle": 101.0,
+      "wrist": {
+       "wpitch": {
+        "peak": 5.144,
+        "p90": 2.695
+       },
+       "wroll": {
+        "peak": 1.592,
+        "p90": 1.102
+       }
+      },
+      "out_pws_s": 98.3
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 10.8,
+      "cycle": 101.2,
+      "wrist": {
+       "wpitch": {
+        "peak": 5.026,
+        "p90": 2.233
+       },
+       "wroll": {
+        "peak": 1.585,
+        "p90": 1.188
+       }
+      },
+      "out_pws_s": 98.3
+     },
+     {
+      "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 34\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_l in 'lane 2: push (3/4)': a latched stop)",
-      "track": 34.4,
+      "why": "tracking error 42\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 3: push to the far end': a latched stop)",
+      "track": 42.1,
       "cycle": 102.5,
       "wrist": {
        "wpitch": {
@@ -14401,40 +14293,148 @@
         "p90": 2.94
        }
       },
-      "out_pws_s": 100.1
+      "out_pws_s": 100.0
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "coverage 84%, head flat on the floor 90% of the time, still in both hands: True",
+      "track": 9.4,
+      "cycle": 94.4,
+      "wrist": {
+       "wpitch": {
+        "peak": 4.497,
+        "p90": 2.314
+       },
+       "wroll": {
+        "peak": 1.659,
+        "p90": 1.127
+       }
+      },
+      "out_pws_s": 91.3
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "coverage 79%, head flat on the floor 89% of the time, still in both hands: True",
+      "track": 13.1,
+      "cycle": 98.7,
+      "wrist": {
+       "wpitch": {
+        "peak": 7.0,
+        "p90": 2.329
+       },
+       "wroll": {
+        "peak": 2.425,
+        "p90": 1.374
+       }
+      },
+      "out_pws_s": 95.7
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 51\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 4: push to the far end': a latched stop)",
-      "track": 50.7,
-      "cycle": 101.2,
+      "why": "tracking error 29\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 1: pull': a latched stop)",
+      "track": 29.1,
+      "cycle": 118.9,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 6.444
+        "p90": 0.695
+       },
+       "wroll": {
+        "peak": 2.94,
+        "p90": 0.841
+       }
+      },
+      "out_pws_s": 115.4
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 13.4,
+      "cycle": 97.7,
+      "wrist": {
+       "wpitch": {
+        "peak": 7.0,
+        "p90": 1.96
+       },
+       "wroll": {
+        "peak": 2.012,
+        "p90": 1.15
+       }
+      },
+      "out_pws_s": 95.0
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 59\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 3: pull': a latched stop)",
+      "track": 59.1,
+      "cycle": 103.7,
+      "wrist": {
+       "wpitch": {
+        "peak": 7.0,
+        "p90": 7.0
        },
        "wroll": {
         "peak": 2.94,
         "p90": 2.94
        }
       },
-      "out_pws_s": 98.0
+      "out_pws_s": 100.8
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 44\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_l in 'lane 4: pull': a latched stop)",
+      "track": 44.1,
+      "cycle": 101.5,
+      "wrist": {
+       "wpitch": {
+        "peak": 7.0,
+        "p90": 7.0
+       },
+       "wroll": {
+        "peak": 2.94,
+        "p90": 2.94
+       }
+      },
+      "out_pws_s": 99.0
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 39\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 3: push (4/4)': a latched stop)",
+      "track": 39.3,
+      "cycle": 102.5,
+      "wrist": {
+       "wpitch": {
+        "peak": 7.0,
+        "p90": 6.373
+       },
+       "wroll": {
+        "peak": 2.94,
+        "p90": 2.94
+       }
+      },
+      "out_pws_s": 99.4
      },
      {
       "ok": false,
       "fail": "task outcome",
       "why": "coverage 86%, head flat on the floor 87% of the time, still in both hands: True",
-      "track": 13.7,
+      "track": 13.8,
       "cycle": 97.2,
       "wrist": {
        "wpitch": {
         "peak": 7.0,
-        "p90": 2.732
+        "p90": 2.761
        },
        "wroll": {
-        "peak": 1.696,
-        "p90": 1.239
+        "peak": 1.703,
+        "p90": 1.243
        }
       },
       "out_pws_s": 94.8
@@ -14443,43 +14443,43 @@
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 9.5,
-      "cycle": 99.5,
+      "track": 9.8,
+      "cycle": 99.2,
       "wrist": {
        "wpitch": {
-        "peak": 4.866,
-        "p90": 2.516
+        "peak": 4.882,
+        "p90": 2.781
        },
        "wroll": {
-        "peak": 1.604,
-        "p90": 1.117
+        "peak": 1.506,
+        "p90": 1.116
        }
       },
-      "out_pws_s": 96.9
+      "out_pws_s": 96.6
      },
      {
       "ok": false,
       "fail": "task outcome",
-      "why": "coverage 91%, head flat on the floor 91% of the time, still in both hands: True",
+      "why": "coverage 92%, head flat on the floor 94% of the time, still in both hands: True",
       "track": 7.2,
-      "cycle": 98.0,
+      "cycle": 96.6,
       "wrist": {
        "wpitch": {
-        "peak": 4.517,
-        "p90": 2.254
+        "peak": 4.482,
+        "p90": 2.378
        },
        "wroll": {
-        "peak": 1.479,
-        "p90": 1.08
+        "peak": 1.474,
+        "p90": 1.022
        }
       },
-      "out_pws_s": 95.0
+      "out_pws_s": 93.6
      },
      {
       "ok": false,
       "fail": "supervisor fault",
       "why": "tracking error 43\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'lane 3: push (4/4)': a latched stop)",
-      "track": 43.1,
+      "track": 43.0,
       "cycle": 104.8,
       "wrist": {
        "wpitch": {
@@ -14491,7 +14491,7 @@
         "p90": 2.94
        }
       },
-      "out_pws_s": 101.9
+      "out_pws_s": 102.0
      }
     ]
    }
@@ -14539,7 +14539,7 @@
       ],
       [
        2.28,
-       2.72
+       2.74
       ],
       [
        3.24,
@@ -14547,13 +14547,13 @@
       ],
       [
        4.29,
-       4.75
+       4.77
       ]
      ],
      "heavy": []
     },
-    "zmp_dia_mm": 5.0,
-    "zmp_oct_mm": 32.0,
+    "zmp_dia_mm": 8.0,
+    "zmp_oct_mm": 36.0,
     "fcontacts": [],
     "ocontacts": [],
     "ws_walkin": 0,
@@ -14754,5 +14754,207 @@
    "png": "rnd/out/tasks_sim/vacuum__under.png"
   }
  },
- "r1_cad_check": []
+ "r1_cad_check": [],
+ "dexmap": [
+  {
+   "task": "basket",
+   "label": "floor pick: handles z 0.26, 0.50 out",
+   "p": [
+    0.5,
+    -0.29,
+    0.26
+   ],
+   "req": [
+    -70.00000000000001,
+    0.0
+   ],
+   "req_ok": true,
+   "frac": 0.6944444444444444,
+   "margin": 87.5,
+   "wrist": {
+    "wpitch": 87.80694031941957,
+    "wroll": -9.000646507475796e-08
+   }
+  },
+  {
+   "task": "basket",
+   "label": "set on the bed: handles z 0.83, 0.45 out",
+   "p": [
+    0.45,
+    -0.29,
+    0.83
+   ],
+   "req": [
+    -70.00000000000001,
+    0.0
+   ],
+   "req_ok": true,
+   "frac": 0.7083333333333334,
+   "margin": 19.999999999999993,
+   "wrist": {
+    "wpitch": 113.94401663925092,
+    "wroll": -2.0566381791875295e-07
+   }
+  },
+  {
+   "task": "fetch",
+   "label": "45\u00b0 grasp at the table (z 0.83)",
+   "p": [
+    0.55,
+    -0.2,
+    0.83
+   ],
+   "req": [
+    -45.00000000000001,
+    0.0
+   ],
+   "req_ok": true,
+   "frac": 0.7361111111111112,
+   "margin": 60.00000000000001,
+   "wrist": {
+    "wpitch": 78.7388827164946,
+    "wroll": -4.505387779051865e-08
+   }
+  },
+  {
+   "task": "fetch",
+   "label": "45\u00b0 place on the counter (z 0.98)",
+   "p": [
+    0.38,
+    -0.2,
+    0.98
+   ],
+   "req": [
+    -45.00000000000001,
+    0.0
+   ],
+   "req_ok": true,
+   "frac": 0.6666666666666666,
+   "margin": 22.499999999999986,
+   "wrist": {
+    "wpitch": 116.99998862509008,
+    "wroll": -1.5321340978860554e-06
+   }
+  },
+  {
+   "task": "floor",
+   "label": "top-down pick on the floor (z 0.02)",
+   "p": [
+    0.56,
+    -0.15,
+    0.022
+   ],
+   "req": [
+    -90.0,
+    0.0
+   ],
+   "req_ok": true,
+   "frac": 0.2916666666666667,
+   "margin": 22.500000000000004,
+   "wrist": {
+    "wpitch": 93.0753757299147,
+    "wroll": -4.946588686846378e-07
+   }
+  },
+  {
+   "task": "kitchen",
+   "label": "45\u00b0 pinch of a plate rim (z 1.12)",
+   "p": [
+    0.47,
+    -0.15,
+    1.12
+   ],
+   "req": [
+    -45.00000000000001,
+    0.0
+   ],
+   "req_ok": true,
+   "frac": 0.6527777777777778,
+   "margin": 31.399714809919033,
+   "wrist": {
+    "wpitch": 107.23187047612888,
+    "wroll": -2.4386799093232336e-06
+   }
+  },
+  {
+   "task": "kitchen",
+   "label": "plate into the lower rack (z 0.43)",
+   "p": [
+    0.42,
+    -0.1,
+    0.43
+   ],
+   "req": [
+    -45.00000000000001,
+    0.0
+   ],
+   "req_ok": true,
+   "frac": 0.6388888888888888,
+   "margin": 74.30014259504048,
+   "wrist": {
+    "wpitch": 102.4999340893342,
+    "wroll": 1.868100030109046e-07
+   }
+  },
+  {
+   "task": "shelf",
+   "label": "side grasp on the 1.40 m shelf (z 1.45)",
+   "p": [
+    0.5,
+    -0.1,
+    1.445
+   ],
+   "req": [
+    0.0,
+    0.0
+   ],
+   "req_ok": true,
+   "frac": 0.2361111111111111,
+   "margin": 22.500000000000004,
+   "wrist": {
+    "wpitch": 84.90093408269507,
+    "wroll": -3.6036206792881787e-10
+   }
+  },
+  {
+   "task": "vacuum",
+   "label": "handle (z 0.77, close to the body)",
+   "p": [
+    0.19,
+    -0.06,
+    0.77
+   ],
+   "req": [
+    0.0,
+    90.0
+   ],
+   "req_ok": true,
+   "frac": 0.625,
+   "margin": 45.00000000000001,
+   "wrist": {
+    "wpitch": 2.2779369905359905,
+    "wroll": 6.381384753873347e-08
+   }
+  },
+  {
+   "task": "towel",
+   "label": "cloth pinch at the table (z 0.77)",
+   "p": [
+    0.48,
+    -0.25,
+    0.77
+   ],
+   "req": [
+    -59.99927221917264,
+    0.0
+   ],
+   "req_ok": true,
+   "frac": 0.8194444444444444,
+   "margin": 48.333378573126566,
+   "wrist": {
+    "wpitch": 89.65236119627868,
+    "wroll": 1.6634937919846304e-09
+   }
+  }
+ ]
 }
