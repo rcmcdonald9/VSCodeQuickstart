@@ -37,7 +37,7 @@
   "seconds": 45.0,
   "rms_torque_frac": {
    "yaw": 0.517,
-   "wpitch": 0.511
+   "wpitch": 0.512
   },
   "supervisor_stops": [],
   "rejected_frames": 0
@@ -45,10 +45,10 @@
  "drift": {
   "yaw": {
    "drift": {
-    "coulomb_pct": 0.015,
-    "viscous_pct": 2.73,
-    "kt_pct": -0.04,
-    "backlash_deg": -0.131,
+    "coulomb_pct": 0.179,
+    "viscous_pct": 1.29,
+    "kt_pct": -0.043,
+    "backlash_deg": -0.087,
     "latency_mean_ms": 0.0,
     "latency_p95_ms": 0.0
    },
@@ -63,12 +63,12 @@
   },
   "wpitch": {
    "drift": {
-    "coulomb_pct": -0.287,
-    "viscous_pct": 0.282,
-    "kt_pct": 0.008,
-    "backlash_deg": -0.022,
-    "latency_mean_ms": 0.0,
-    "latency_p95_ms": 0.0
+    "coulomb_pct": 0.669,
+    "viscous_pct": -0.161,
+    "kt_pct": -0.004,
+    "backlash_deg": 0.022,
+    "latency_mean_ms": -0.167,
+    "latency_p95_ms": -0.9
    },
    "ok": {
     "coulomb_pct": true,
@@ -83,42 +83,42 @@
  "fits": {
   "start": {
    "yaw": {
-    "coulomb_nm": 0.13424,
-    "viscous_nms": 0.13591,
-    "kt_scale": 0.9734,
-    "backlash_rad": 0.02594,
+    "coulomb_nm": 0.13431,
+    "viscous_nms": 0.19456,
+    "kt_scale": 0.97366,
+    "backlash_rad": 0.022889,
     "latency_ms": {
      "mean": 2.0,
      "p95": 2.0
     }
    },
    "wpitch": {
-    "coulomb_nm": 0.04532,
-    "viscous_nms": 0.4191,
-    "kt_scale": 1.01846,
-    "backlash_rad": 0.005341,
+    "coulomb_nm": 0.04483,
+    "viscous_nms": 0.47129,
+    "kt_scale": 1.01861,
+    "backlash_rad": 0.004959,
     "latency_ms": {
-     "mean": 2.0,
-     "p95": 2.0
+     "mean": 2.167,
+     "p95": 2.9
     }
    }
   },
   "end": {
    "yaw": {
-    "coulomb_nm": 0.13426,
-    "viscous_nms": 0.13962,
-    "kt_scale": 0.97301,
-    "backlash_rad": 0.023651,
+    "coulomb_nm": 0.13455,
+    "viscous_nms": 0.19707,
+    "kt_scale": 0.97324,
+    "backlash_rad": 0.021363,
     "latency_ms": {
      "mean": 2.0,
      "p95": 2.0
     }
    },
    "wpitch": {
-    "coulomb_nm": 0.04519,
-    "viscous_nms": 0.42028,
-    "kt_scale": 1.01854,
-    "backlash_rad": 0.004959,
+    "coulomb_nm": 0.04513,
+    "viscous_nms": 0.47053,
+    "kt_scale": 1.01857,
+    "backlash_rad": 0.005341,
     "latency_ms": {
      "mean": 2.0,
      "p95": 2.0
@@ -152,7 +152,7 @@
    [
     "loop period (SW1: p99 |period \u2212 2 ms| < 1 ms)",
     "\u2139\ufe0f",
-    "p50 0.58, p99.9 69.65, max 825.00 ms; jitter p99 26.57 ms; > 8 ms: 8639 \u2014 virtual run: compute time per cycle, not a real-time measurement"
+    "p50 0.50, p99.9 2.57, max 16.20 ms; jitter p99 1.63 ms; > 8 ms: 2 \u2014 virtual run: compute time per cycle, not a real-time measurement"
    ],
    [
     "CAN B2 controller health",
@@ -183,40 +183,40 @@
     "> 25"
    ],
    "counts": [
-    48712,
-    1798,
-    148,
-    44,
-    80,
-    100,
-    228,
-    888,
-    543,
-    2268,
-    5638,
-    733
+    60662,
+    366,
+    28,
+    32,
+    26,
+    16,
+    14,
+    34,
+    0,
+    0,
+    2,
+    0
    ],
    "interval_ms": {
-    "p50": 0.578,
-    "p99": 28.566,
-    "p999": 69.654,
-    "p9999": 241.476,
-    "max": 824.998
+    "p50": 0.503,
+    "p99": 0.976,
+    "p999": 2.567,
+    "p9999": 4.989,
+    "max": 16.2
    },
    "jitter_ms": {
-    "p99": 26.566,
-    "p999": 67.654,
-    "max": 822.998
+    "p99": 1.633,
+    "p999": 1.655,
+    "max": 14.2
    },
    "over_ms": {
-    "3": 10298,
-    "4": 10070,
-    "6": 9182,
-    "8": 8639,
-    "10": 7019,
-    "15": 3021,
-    "20": 1411,
-    "25": 733
+    "3": 50,
+    "4": 36,
+    "6": 2,
+    "8": 2,
+    "10": 2,
+    "15": 1,
+    "20": 0,
+    "25": 0
    }
   },
   "samples": [
@@ -250,7 +250,7 @@
       "bus_off": 0,
       "restarts": 0,
       "bus_errors": 2,
-      "rx_dropped": 0,
+      "rx_dropped": 1,
       "tx_dropped": 0
      },
      "B2": {
@@ -261,14 +261,14 @@
       "restarts": 0,
       "bus_errors": 1,
       "rx_dropped": 0,
-      "tx_dropped": 1
+      "tx_dropped": 0
      }
     },
     "cpus": 4,
     "loadavg": [
-     17.32958984375,
-     17.80810546875,
-     17.6240234375
+     3.35791015625,
+     6.10302734375,
+     5.8154296875
     ],
     "drive_temp_c": {
      "yaw": 38,
@@ -306,7 +306,7 @@
       "bus_off": 0,
       "restarts": 0,
       "bus_errors": 2,
-      "rx_dropped": 0,
+      "rx_dropped": 1,
       "tx_dropped": 0
      },
      "B2": {
@@ -317,14 +317,14 @@
       "restarts": 0,
       "bus_errors": 1,
       "rx_dropped": 0,
-      "tx_dropped": 1
+      "tx_dropped": 0
      }
     },
     "cpus": 4,
     "loadavg": [
-     18.103515625,
-     17.951171875,
-     17.67529296875
+     3.72998046875,
+     6.134765625,
+     5.82763671875
     ],
     "drive_temp_c": {
      "yaw": 39,
@@ -362,7 +362,7 @@
       "bus_off": 0,
       "restarts": 0,
       "bus_errors": 2,
-      "rx_dropped": 0,
+      "rx_dropped": 1,
       "tx_dropped": 0
      },
      "B2": {
@@ -373,14 +373,14 @@
       "restarts": 0,
       "bus_errors": 1,
       "rx_dropped": 0,
-      "tx_dropped": 1
+      "tx_dropped": 0
      }
     },
     "cpus": 4,
     "loadavg": [
-     18.0,
-     17.93701171875,
-     17.6748046875
+     3.72998046875,
+     6.134765625,
+     5.82763671875
     ],
     "drive_temp_c": {
      "yaw": 39,
@@ -418,7 +418,7 @@
       "bus_off": 0,
       "restarts": 0,
       "bus_errors": 3,
-      "rx_dropped": 0,
+      "rx_dropped": 1,
       "tx_dropped": 0
      },
      "B2": {
@@ -429,14 +429,14 @@
       "restarts": 0,
       "bus_errors": 1,
       "rx_dropped": 0,
-      "tx_dropped": 1
+      "tx_dropped": 0
      }
     },
     "cpus": 4,
     "loadavg": [
-     18.048828125,
-     17.95556640625,
-     17.685546875
+     3.9921875,
+     6.1494140625,
+     5.833984375
     ],
     "drive_temp_c": {
      "yaw": 40,
@@ -475,7 +475,7 @@
      "bus_off": 0,
      "restarts": 0,
      "bus_errors": 0,
-     "rx_dropped": 0,
+     "rx_dropped": 1,
      "tx_dropped": 0
     },
     "B2": {
@@ -486,14 +486,14 @@
      "restarts": 0,
      "bus_errors": 0,
      "rx_dropped": 0,
-     "tx_dropped": 1
+     "tx_dropped": 0
     }
    },
    "cpus": 4,
    "loadavg": [
-    15.44140625,
-    17.95556640625,
-    17.6435546875
+    3.81103515625,
+    6.37109375,
+    5.89404296875
    ]
   },
   "end": {
@@ -526,7 +526,7 @@
      "bus_off": 0,
      "restarts": 0,
      "bus_errors": 3,
-     "rx_dropped": 0,
+     "rx_dropped": 1,
      "tx_dropped": 0
     },
     "B2": {
@@ -537,14 +537,14 @@
      "restarts": 0,
      "bus_errors": 3,
      "rx_dropped": 2,
-     "tx_dropped": 1
+     "tx_dropped": 0
     }
    },
    "cpus": 4,
    "loadavg": [
-    18.38623046875,
-    18.31982421875,
-    17.865234375
+    4.755859375,
+    6.18701171875,
+    5.853515625
    ]
   }
  },

@@ -9,9 +9,9 @@
  },
  "summary": {
   "routes": 74,
-  "static_fail": 2,
+  "static_fail": 0,
   "bend_fail": 0,
-  "features": 86,
+  "features": 85,
   "sweep_hard": 0,
   "sweep_soft": 0,
   "corners": 257,
@@ -36,20 +36,7 @@
     10.2
    ],
    "bend_fail": [],
-   "fails": [
-    [
-     "deck0",
-     -3.82
-    ],
-    [
-     "deck2",
-     -3.8
-    ],
-    [
-     "deck3",
-     -3.53
-    ]
-   ],
+   "fails": [],
    "crossings": [],
    "note": "VBUS_B pair (F 20 A, category-1 base channel) + CAN A, T-spliced drops"
   },
@@ -368,12 +355,7 @@
     2.7
    ],
    "bend_fail": [],
-   "fails": [
-    [
-     "w0_pod",
-     -6.9
-    ]
-   ],
+   "fails": [],
    "crossings": [],
    "note": "RPLIDAR C1 UART (5 V, GND, TX, RX) to the plug; the USB-UART adapter moves to the torso"
   },
@@ -1595,37 +1577,19 @@
   },
   {
    "route": "B-LDR",
-   "part": "deck0",
-   "owner": "rnd/parts/base.py",
-   "feature": "deck quarter: \u00d88 grommet hole behind the lidar",
-   "depth": 4.9,
-   "at_world": [
-    34.3,
-    39.9,
-    136.0
-   ],
-   "at_part_frame": [
-    34.3,
-    39.9,
-    136.0
-   ],
-   "frame": "world"
-  },
-  {
-   "route": "B-LDR",
    "part": "deck3",
    "owner": "rnd/parts/base.py",
    "feature": "deck quarter: \u00d88 grommet hole behind the lidar",
-   "depth": 4.8,
+   "depth": 3.9,
    "at_world": [
-    40.8,
-    34.6,
-    136.0
+    145.9,
+    0.0,
+    151.9
    ],
    "at_part_frame": [
-    40.8,
-    34.6,
-    136.0
+    145.9,
+    0.0,
+    151.9
    ],
    "frame": "world"
   },
@@ -1652,7 +1616,7 @@
    "part": "skirt0",
    "owner": "rnd/parts/base.py",
    "feature": "skirt quarter: \u00d85 hole for the light-ring lead",
-   "depth": 1.0,
+   "depth": 1.1,
    "at_world": [
     124.0,
     216.6,

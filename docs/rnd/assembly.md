@@ -114,8 +114,8 @@
 
 | Piece | kg |
 |---|---|
-| base | 8.79 |
+| base | 7.70 |
 | upper core | 8.92 |
 | arm (each) | 5.01 |
 | battery | 1.10 |
-| total robot | 28.82 |
+| total robot | 27.73 |
