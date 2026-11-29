@@ -51,25 +51,25 @@ Owner request (RND_PLAN §4 item 10b): each module gets its leads, connectors an
 
 ## Step 4: Mast, lift drive and carriage
 
-- **after sub-step 2 — pre-wire B-LFT-PC A** (Lift cartridge (GIM6010-8, on the deck)): 2 × 16 AWG silicone, 1 × 26 AWG twisted pair, 120 Ω class, cut 193 mm; **XT30-22** parked at: clip on the lift-bracket foot, under the lift cover. *Test:* as the wheels; drop pins to the power board's F 10 A output. *Plugged:* hook-up 13 (lift, lidar, coupling, umbilical).
-- **after sub-step 4 — trunk U-UMB** (Lift umbilical (flat ribbon, rolling loop on the duct's +Y face)), 1521 mm: feed, fold former and fixed run taped on the belt duct when the duct is clipped on; torso end through the back-wall slot at step 6; both ends plugged in the hook-ups (13, 14). Ends: mast-foot plug (upper half: 3 × XT60 + 14-pin pogo) → hub tray: 2 × XT60 (arm feeds), 2 × XT30 (12 V-converter input, logic 24 V), SM4 CAN A, SM6 e-stop + safety, SM4 lidar UART.
+- **after sub-step 2 — pre-wire B-LFT-PC A** (Lift cartridge (GIM6010-8, on the deck)): 2 × 16 AWG silicone, 1 × 26 AWG twisted pair, 120 Ω class, cut 188 mm; **XT30-22** parked at: none: plugged as it is laid (W33b). *Test:* as the wheels; drop pins to the power board's F 10 A output. *Plugged:* step 4, at once (the deck-top drop is already up through its hole; the lift cover's plug pocket closes over the pair at the covers step).
+- **after sub-step 4 — trunk U-UMB** (Lift umbilical (flat ribbon, rolling loop on the duct's +Y face)), 1554 mm: feed, fold former and fixed run taped on the belt duct when the duct is clipped on; torso end through the back-wall slot at step 6; both ends plugged in the hook-ups (13, 14). Ends: mast-foot plug (upper half: 3 × XT60 + 14-pin pogo) → hub tray: 2 × XT60 (arm feeds), 2 × XT30 (12 V-converter input, logic 24 V), SM4 CAN A, SM6 e-stop + safety, SM4 lidar UART.
 
 ## Step 5: Shoulder pitch modules
 
-- **after sub-step 2 — trunk L-RBP** (L pitch ribbon (torso run + pitch clock spring + plug torso half)), 1328 mm: spiral wound into the pitch ring with the outer wall, plug torso half seated in the hub at sub-step 3; torso run tied over the bracket top; torso end plugged in hook-up 14. Ends: hub tray: XT60 (arm 24 V from the umbilical), 2 × GH4 (CAN B1, B2 adapters), USB-A (hub) → detach plug torso half (XT60 + 10-pin pogo); pitch drop XT30(2+2).
-- **after sub-step 2 — trunk R-RBP** (R pitch ribbon (torso run + pitch clock spring + plug torso half)), 1312 mm: spiral wound into the pitch ring with the outer wall, plug torso half seated in the hub at sub-step 3; torso run tied over the bracket top; torso end plugged in hook-up 14. Ends: hub tray: XT60 (arm 24 V from the umbilical), 2 × GH4 (CAN C1, C2 adapters), USB-A (hub) → detach plug torso half (XT60 + 10-pin pogo); pitch drop XT30(2+2).
+- **after sub-step 2 — trunk L-RBP** (L pitch ribbon (torso run + pitch clock spring + plug torso half)), 1319 mm: spiral wound into the pitch ring with the outer wall, plug torso half seated in the hub at sub-step 3; torso run tied over the bracket top; torso end plugged in hook-up 14. Ends: hub tray: XT60 (arm 24 V from the umbilical), 2 × GH4 (CAN B1, B2 adapters), USB-A (hub) → detach plug torso half (XT60 + 10-pin pogo); pitch drop XT30(2+2).
+- **after sub-step 2 — trunk R-RBP** (R pitch ribbon (torso run + pitch clock spring + plug torso half)), 1303 mm: spiral wound into the pitch ring with the outer wall, plug torso half seated in the hub at sub-step 3; torso run tied over the bracket top; torso end plugged in hook-up 14. Ends: hub tray: XT60 (arm 24 V from the umbilical), 2 × GH4 (CAN C1, C2 adapters), USB-A (hub) → detach plug torso half (XT60 + 10-pin pogo); pitch drop XT30(2+2).
 
 ## Step 6: Torso
 
-- **after sub-step 0 — pre-wire L-PIT-PC B1:0x01** (Left shoulder-pitch cartridge (GIM6010-8, B1 0x01)): 2 × 16 AWG silicone, 1 × 26 AWG twisted pair, 120 Ω class, cut 126 mm; **XT30-22** parked at: clip on the bracket's inboard face, toward the hub tray. *Test:* as the wheels. *Plugged:* hook-up 14 (torso, head and arms).
-- **after sub-step 0 — pre-wire R-PIT-PC C1:0x01** (Right shoulder-pitch cartridge (GIM6010-8, C1 0x01)): 2 × 16 AWG silicone, 1 × 26 AWG twisted pair, 120 Ω class, cut 126 mm; **XT30-22** parked at: clip on the bracket's inboard face, toward the hub tray. *Test:* as the wheels. *Plugged:* hook-up 14 (torso, head and arms).
-- **after sub-step 0 — pre-wire L-PEN-S** (Left pitch encoder (AS5048A, SPI)): 1 × JST-SH 4-core, 1 × 26 AWG single core ETFE, cut 197 mm; **GH6** parked at: tied to the bracket's inner wall. *Test:* angle reads and changes when the shaft turns (bench 3V3). *Plugged:* hook-up 14 (torso, head and arms).
-- **after sub-step 0 — pre-wire R-PEN-S** (Right pitch encoder (AS5048A, SPI)): 1 × JST-SH 4-core, 1 × 26 AWG single core ETFE, cut 197 mm; **GH6** parked at: tied to the bracket's inner wall. *Test:* angle reads and changes when the shaft turns (bench 3V3). *Plugged:* hook-up 14 (torso, head and arms).
-- **after sub-step 0 — pre-wire T-SPK-S** (Speaker (3 W; not in the CAD)): 2 × 22 AWG ETFE, cut 258 mm; **SM2** parked at: tray edge. *Test:* ≈ 4 Ω across the SM2. *Plugged:* hook-up 14 (torso, head and arms).
-- **after sub-step 0 — pre-wire T-MIC-U** (Mic array (USB; not in the CAD)): 1 × slim shielded USB 2.0 high-flex, 4-core, cut 257 mm; **USBA** parked at: tray edge. *Test:* enumerates on the hub. *Plugged:* hook-up 14 (torso, head and arms).
-- **after sub-step 0 — pre-wire T-PWL-P** (Lift pawl solenoid (12 V, on the carriage)): 2 × 18 AWG silicone, cut 250 mm; **SM2** parked at: pawl box top. *Test:* coil resistance; pawl lifts at 12 V (bench). *Plugged:* hook-up 14 (torso, head and arms).
-- **after sub-step 2 — pre-wire T-EST-E** (Torso e-stop mushroom): 4 × 22 AWG ETFE, 2 × 26 AWG single core ETFE, cut 241 mm; **SM6** parked at: tied under the torso top, to the hub tray. *Test:* each loop < 1 Ω released, open pressed. *Plugged:* hook-up 14 (torso, head and arms).
-- **after sub-step 2 — pre-wire T-CHL-S** (Chest light (LED strip)): 3 × 26 AWG single core ETFE, cut 230 mm; **SM3** parked at: tray edge. *Test:* LED test pattern. *Plugged:* hook-up 14 (torso, head and arms).
+- **after sub-step 0 — pre-wire L-PIT-PC B1:0x01** (Left shoulder-pitch cartridge (GIM6010-8, B1 0x01)): 2 × 16 AWG silicone, 1 × 26 AWG twisted pair, 120 Ω class, cut 114 mm; **XT30-22** parked at: clip on the bracket's inboard face, toward the hub tray. *Test:* as the wheels. *Plugged:* hook-up 14 (torso, head and arms).
+- **after sub-step 0 — pre-wire R-PIT-PC C1:0x01** (Right shoulder-pitch cartridge (GIM6010-8, C1 0x01)): 2 × 16 AWG silicone, 1 × 26 AWG twisted pair, 120 Ω class, cut 114 mm; **XT30-22** parked at: clip on the bracket's inboard face, toward the hub tray. *Test:* as the wheels. *Plugged:* hook-up 14 (torso, head and arms).
+- **after sub-step 0 — pre-wire L-PEN-S** (Left pitch encoder (AS5048A, SPI)): 1 × JST-SH 4-core, 1 × 26 AWG single core ETFE, cut 217 mm; **GH6** parked at: tied to the bracket's inner wall. *Test:* angle reads and changes when the shaft turns (bench 3V3). *Plugged:* hook-up 14 (torso, head and arms).
+- **after sub-step 0 — pre-wire R-PEN-S** (Right pitch encoder (AS5048A, SPI)): 1 × JST-SH 4-core, 1 × 26 AWG single core ETFE, cut 217 mm; **GH6** parked at: tied to the bracket's inner wall. *Test:* angle reads and changes when the shaft turns (bench 3V3). *Plugged:* hook-up 14 (torso, head and arms).
+- **after sub-step 0 — pre-wire T-SPK-S** (Speaker (3 W; not in the CAD)): 2 × 22 AWG ETFE, cut 278 mm; **SM2** parked at: tray edge. *Test:* ≈ 4 Ω across the SM2. *Plugged:* hook-up 14 (torso, head and arms).
+- **after sub-step 0 — pre-wire T-MIC-U** (Mic array (USB; not in the CAD)): 1 × slim shielded USB 2.0 high-flex, 4-core, cut 267 mm; **USBA** parked at: tray edge. *Test:* enumerates on the hub. *Plugged:* hook-up 14 (torso, head and arms).
+- **after sub-step 0 — pre-wire T-PWL-P** (Lift pawl solenoid (12 V, on the carriage)): 2 × 18 AWG silicone, cut 306 mm; **SM2** parked at: pawl box top. *Test:* coil resistance; pawl lifts at 12 V (bench). *Plugged:* hook-up 14 (torso, head and arms).
+- **after sub-step 2 — pre-wire T-EST-E** (Torso e-stop mushroom): 4 × 22 AWG ETFE, 2 × 26 AWG single core ETFE, cut 283 mm; **SM6** parked at: tied under the torso top, to the hub tray. *Test:* each loop < 1 Ω released, open pressed. *Plugged:* hook-up 14 (torso, head and arms).
+- **after sub-step 2 — pre-wire T-CHL-S** (Chest light (LED strip)): 3 × 26 AWG single core ETFE, cut 244 mm; **SM3** parked at: tray edge. *Test:* LED test pattern. *Plugged:* hook-up 14 (torso, head and arms).
 
 ## Step 7: Shoulder roll
 
@@ -120,17 +120,17 @@ Owner request (RND_PLAN §4 item 10b): each module gets its leads, connectors an
 
 ## Step 12: Head
 
-- **after sub-step 0 — pre-wire H-PAN-T** (Head pan servo (STS3215, TTL 3 id 1)): 1 × STS3215 servo lead, 3-core 24 AWG flat, cut 118 mm; **STS** parked at: beside the pan sleeve. *Test:* servo ping on TTL 3. *Plugged:* hook-up 14 (torso, head and arms).
-- **after sub-step 1 — trunk H-LED** (Head lead (flat ribbon, rolling loop on the duct's −Y face, pan loop, neck)), 1898 mm: threaded through the neck bar and the −Y pivot stub with the yoke; fixed run taped on the duct; torso end plugged in hook-up 14. Ends: hub tray: SM4 (logic 24 V, CAN A), SM3 (12 V, GND, TTL 3), USB-A (FPC) → head: SM4 face screen (CAN A end, 120 Ω), USB-C camera, STS tilt + pan.
-- **after sub-step 2 — pre-wire H-TLT-T** (Head tilt servo (STS3215, TTL 3 id 2)): 1 × STS3215 servo lead, 3-core 24 AWG flat, cut 101 mm; **STS** parked at: +Y pivot boss. *Test:* servo ping on TTL 3. *Plugged:* step 12, with the head shell halves (sub-step 3).
-- **after sub-step 4 — pre-wire H-CAM-U** (Head RGB-D camera (Gemini 2, USB 3.0)): 1 × USB 3.0 flat FPC cable, shielded, cut 167 mm; **USBC** parked at: camera boss. *Test:* enumerates as SuperSpeed at the Pi (lsusb -t: 5000M). *Plugged:* step 12, at sub-step 4 (face and camera).
+- **after sub-step 0 — pre-wire H-PAN-T** (Head pan servo (STS3215, TTL 3 id 1)): 1 × STS3215 servo lead, 3-core 24 AWG flat, cut 140 mm; **STS** parked at: beside the pan sleeve. *Test:* servo ping on TTL 3. *Plugged:* hook-up 14 (torso, head and arms).
+- **after sub-step 1 — trunk H-LED** (Head lead (flat ribbon, rolling loop on the duct's −Y face, pan loop, neck)), 1983 mm: threaded through the neck bar and the −Y pivot stub with the yoke; fixed run taped on the duct; torso end plugged in hook-up 14. Ends: hub tray: SM4 (logic 24 V, CAN A), SM3 (12 V, GND, TTL 3), USB-A (FPC) → head: SM4 face screen (CAN A end, 120 Ω), USB-C camera, STS tilt + pan.
+- **after sub-step 2 — pre-wire H-TLT-T** (Head tilt servo (STS3215, TTL 3 id 2)): 1 × STS3215 servo lead, 3-core 24 AWG flat, cut 149 mm; **STS** parked at: over the cross-tube, beside its hole. *Test:* servo ping on TTL 3. *Plugged:* step 12, with the head shell halves (sub-step 3).
+- **after sub-step 4 — pre-wire H-CAM-U** (Head RGB-D camera (Gemini 2, USB 3.0)): 1 × USB 3.0 flat FPC cable, shielded, cut 236 mm; **USBC** parked at: behind the camera. *Test:* enumerates as SuperSpeed at the Pi (lsusb -t: 5000M). *Plugged:* step 12, at sub-step 4 (face and camera).
 
 ## Step 13: Wiring: base and lift
 
 
 ### Hook-up: Hook-up: lift, lidar, coupling, umbilical
 
-1. Lift pigtail (B-LFT, XT30(2+2)) onto its deck-top drop under the lift cover; lidar (B-LDR, SM4) onto its drop
+1. Lidar (B-LDR, SM4) onto its drop (the lift pigtail B-LFT went onto its deck-top drop at step 4, as it was laid)
 2. Seat the umbilical's upper plug half in the coupling (3 × XT60 + 14-pin pogo, blind-mate under the cam lever)
 3. Dress the umbilical on the belt duct's +Y face (feed + fold former at z 660 + fixed run), its U below the spine pod
 
