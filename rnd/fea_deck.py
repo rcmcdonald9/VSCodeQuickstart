@@ -55,6 +55,10 @@ STIFF = 300.0                    # E multiplier on it: ≈ (40 / 6)³, so it act
 E_AL, NU_AL = 69000.0, 0.33      # 6061-T6
 ALLOW_AL = 241.0 / 1.5           # 6061-T6 sheet yield (ASTM B209 min) / 1.5 (steel / metal target, RND_PLAN)
 TUBE_K = (math.pi * 33.0 ** 3 * 2.0) / (math.pi * base.TUBE_RO ** 4 / 4)   # 2 mm tube (r 32 … 34) EI / solid Ø68 EI ≈ 0.21
+_gc = base.GUIDE_CAVITY or {}
+GUIDE_K = ((base.TUBE_RO ** 4 - _gc["r"] ** 4 + 2 * (_gc["sleeve"] ** 4 - base.BORE_R ** 4)) / base.TUBE_RO ** 4) if _gc else 1.0
+#                                W31b: the hollow guide block (base.GUIDE_CAVITY, z 85 … 127): 3 mm wall + the two rod sleeves (about the axis
+#                                through them, the weaker one; webs and pad not counted) EI / solid Ø68 EI ≈ 0.32
 RING = (base.Z0 + base.BELLY_T, base.Z0 + base.BELLY_T + 4.0)            # covers.CASTER_RING: the belly ring's height on the tube foot
 SCHWARZ = (40.0, 8.0)            # Schwarz blocks: box size, overlap (mm)
 CURV = (4, 3.0)                  # gmsh: elements per 2π on curved faces, minimum element size (mm)
@@ -218,6 +222,8 @@ def kfac(x):
         for az in base.CASTER_AZ:
             c = (base._at(az) * Pos(0, 0, 0)).position
             k = np.where((x[2] < base.GUIDE_Z0 - 0.01) & (np.hypot(x[0] - c.X, x[1] - c.Y) < base.TUBE_RO + 0.5), TUBE_K, k)
+            if _gc:
+                k = np.where((x[2] > _gc["z"][0]) & (x[2] < _gc["z"][2]) & (np.hypot(x[0] - c.X, x[1] - c.Y) < base.TUBE_RO + 0.5), GUIDE_K, k)
     else:                                                                 # W25d: the guide block as a stiffened 6 mm plate
         zb = base.Z1 - base.DECK_T
         for az in base.CASTER_AZ:

@@ -22,6 +22,7 @@ fastener_loads() sizes them against the base load cases → docs/rnd/base_fasten
 from __future__ import annotations
 
 import math
+import os
 
 from build123d import Align, Axis, Box, Cylinder, Part, Plane, Pos, RegularPolygon, Rot, extrude, fillet
 
@@ -55,7 +56,6 @@ POD_PLATES = (-18.0, -36.0)                    # stage z of the two bearing plat
 POD_BRIDGE = dict(t=12.0, z_in=11.0)           # bridge under the deck: 12 thick (M5 insert from below), inboard to stage z 11 (world r 128)
 POD_BOLTS = ((6.0, 34.0), (6.0, -34.0), (-23.0, 0.0))   # (stage z, y): inner pair at world r 133 (the tension row under the wheel's
 #                                             outboard moment), one outer at r 162 (W25d: was a pair; the outer row only works for the reversed moment)
-POD_WINDOW = dict(x=(33.0, 55.0), y=24.0, r=6.0)   # W31b trim: a window through each bearing plate above the seat (stage x, |y|, corner r)
 POD_FEET = ((-14.0, 32.5), (-32.0, -32.5))   # (stage z, y): plate-foot inserts over the belly (W25d: 1 per plate, one each side of the
 #                                             belly's split on the wheel axis, was 4)
 LINER_WALL = 2.0                               # W31b trim: the wheel-well liner's wall (covers.base_frame; was covers.WALL 2.2, the covers' ≥ 2 mm rule)
@@ -157,10 +157,6 @@ def pod() -> Part:
         pl = Pos((zlo + zhi) / 2, 0, z0) * Box(zhi - zlo, 80, 8, align=MIN)
         pl -= Pos(0, 0, z0) * Cylinder(26, 8, align=MIN)
         pl -= Pos(-40, 0, z0) * Box(22, 50, 8, align=MIN)                  # lightening below the seat
-        if POD_WINDOW:                                                     # W31b: lightening window above the seat
-            from build123d import RectangleRounded
-            w = POD_WINDOW
-            pl -= Pos((w["x"][0] + w["x"][1]) / 2, 0, z0) * extrude(RectangleRounded(w["x"][1] - w["x"][0], 2 * w["y"], w["r"]), 8)
         p = pl if p is None else p + pl
     br = POD_BRIDGE
     zb0 = POD_PLATES[1]
@@ -326,6 +322,25 @@ CHASSIS = dict(t=3.0, clear=0.3, r_max=178.0, tap=4.2, density=2.70e-3, round=4.
 #                                             keep: the plate's outline as a union of primitives (world mm): ("box", cx, cy, w, h, deg),
 #                                             ("arm", azimuth, r0, r1, width), ("disc", cx, cy, r), ("poly", ((x, y), …)); then the keep-outs
 #                                             (chassis_keepout) and the r_max circle trim it
+CHASSIS_W30A = CHASSIS
+# W31b (2026-11-29): the w0 arm. With W30a's plate the joined deck passed every case but the 15 mm threshold bump under w0 (pods-as-
+# posts model 14.7 MPa vs 12: the w0 quarter was not on the plate). PIP_DECK_PLATE=full (default, the lead's recommendation) adds a
+# w0 arm: a frame from the band to the w0 pod's two inner bolts (x 133, y ±34), through the w0 hanger's 2 bolts (x 97, y ±16), so it
+# is clamped by 4 bolts that are already there (no fastener added); a window between band and hanger bolts, the tip open between
+# the inner bolts (the lidar lead hole, the lidar's inserts and the w0 pod's outer bolt under the lidar stay clear). Paid for by
+# the W31b base trims (the liners' wall, the hollow caster-guide blocks: docs/rnd/W31b_PROGRESS.md). PIP_DECK_PLATE=w30a keeps
+# W30a's plate. (The rear corners are cut by 45° boxes here: build123d left zero-width slits in the outline when the triangles
+# were cut after the arm's union, and gmsh rejected the plate.)
+CHASSIS_FULL = dict(CHASSIS_W30A,
+                    keep=CHASSIS_W30A["keep"] + (("arm", 0.0, -10.0, 141.0, 84.0),),   # the w0 arm: x −10 … 141, |y| ≤ 42
+                    cut=(CHASSIS_W30A["cut"][0],
+                         ("box", -117.142, 65.142, 40.0, 40.0, 45.0),   # rear corners (= W30a's triangles)
+                         ("box", -117.142, -65.142, 40.0, 40.0, 45.0),
+                         ("rbox", 53.0, 0.0, 70.0, 52.0, 8.0),          # arm window, band → hanger bolts: x 18 … 88, |y| ≤ 26
+                         ("rbox", 128.0, 0.0, 44.0, 44.0, 6.0)))        # open tip between the inner pod bolts: x ≥ 106, |y| ≤ 22
+DECK_PLATE = os.environ.get("PIP_DECK_PLATE", "full")
+assert DECK_PLATE in ("full", "w30a"), "PIP_DECK_PLATE must be full | w30a"
+CHASSIS = CHASSIS_FULL if DECK_PLATE == "full" else CHASSIS_W30A
 
 
 def chassis_keepout():
@@ -648,7 +663,33 @@ def caster_guide(az):
         cuts.append(Pos((x0 + x1) / 2, ly, q["z"] - 0.2) * Box(abs(x1 - x0), q["s"] + 0.4, q["t"] + 0.4, align=MIN))
     for x, y, z in SOLENOID_SCREWS:
         cuts.append(Pos(x, y, z) * Rot(0, 90, 0) * Cylinder(CLR[3] / 2, 8, align=MIN))
+    if GUIDE_CAVITY:
+        cuts.append(guide_cavity())
     return _at(az) * (g - cuts)
+
+
+# W31b trim: the guide block's middle is hollow (it was a solid Ø68 × 70 printed block, 144 g sliced, at ≈ 1 MPa in the
+# snag): a 3 mm outer wall (the tube carried on up), the two rod sleeves (3 mm round the Ø11 bores, the rods guided over the
+# full 70 mm as before), a web from each sleeve to the wall, a pad on the inboard wall for the solenoid's 2 × M3; solid
+# slabs top (z 127 … 149: the 4 bolts and square nuts) and bottom (z 78 … 85: the top plate's stop, the rods' lower bearing).
+# The cavity is the lock plate's and the solenoid's pocket (W24b: "not drawn"); its lower end is a 45° cone, so the guide
+# prints top face down (the bolting face on the bed) with no bridge or support.
+GUIDE_CAVITY = dict(r=31.0, z=(85.0, 107.0, 127.0), r_cone=9.0, sleeve=8.5, web=4.0, pad=(-31.0, -25.0, 9.0))
+
+
+def guide_cavity():
+    """The guide block's cavity (local frame, before _at(az)): cylinder + 45° cone, minus sleeves, webs and the solenoid pad."""
+    from build123d import Cone
+    c = GUIDE_CAVITY
+    z0, z1, z2 = c["z"]
+    cav = Pos(0, 0, z1) * Cylinder(c["r"], z2 - z1, align=MIN) + Pos(0, 0, z0) * Cone(c["r_cone"], c["r"], z1 - z0, align=MIN)
+    for s in (1, -1):
+        cav -= Pos(0, s * ROD_Y, z0 - 1) * Cylinder(c["sleeve"], z2 - z0 + 2, align=MIN)
+        y0 = ROD_Y + c["sleeve"] - 1.0
+        cav -= Pos(0, s * (y0 + c["r"] + 1.0) / 2, z0 - 1) * Box(c["web"], c["r"] + 1.0 - y0, z2 - z0 + 2, align=MIN)
+    x0, x1, hw = c["pad"]
+    cav -= Pos((x0 + x1) / 2 - 0.5, 0, z0 - 1) * Box(x1 - x0 + 1.0, 2 * hw, z2 - z0 + 2, align=MIN)
+    return cav
 
 
 def caster_wells():
@@ -964,7 +1005,7 @@ BASE_OPEN = ("@deck_off",)   # the upper core lifted off, then the deck: the pro
 DECK_OFF = ("deck", "rim", "coupling", "cam_lever", "plug", "lidar", "ballast_lid")   # (W30a: the deck_plate comes off with the deck: "deck" prefix)
 BATTERY_TRAY = dict(opening=(80.0, 42.5), lip=(44.0, 50.5), ring=(49.0, 55.5, 3.0), pad_r=4.5, pad_z=Z0 + BELLY_T + 6.5,
                     pads=((36.0, 46.5), (-36.0, 46.5), (36.0, -46.5), (-36.0, -46.5)), screws=((36.0, 46.5), (-36.0, -46.5)),   # W25d: 2 diagonal screws (was 4)
-                    wall=(75.5, 38.0, 2.0, 35.0), ribs=(-25.0, 0.0, 25.0))
+                    wall=(75.5, 38.0, 2.0, 20.0), ribs=(-25.0, 0.0, 25.0))   # W31b trim: walls 35 → 20 high (they only locate the pack, 0.5 mm play; the strap holds it down)
 
 
 def _fx_mass(e):

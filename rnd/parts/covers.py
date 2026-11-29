@@ -1006,7 +1006,7 @@ def base_frame():
 
 def battery_tray():
     """W24b belly_4: the battery tray, the belly's centre panel. Its floor sits flush in the pan's opening, two lips run under
-    the quarters' frame ring (rebated from below), 3 ribs carry the pack 5 mm up (z 33, as before) and 35 mm walls with
+    the quarters' frame ring (rebated from below), 3 ribs carry the pack 5 mm up (z 33, as before) and 20 mm walls (W31b; were 35) with
     0.5 mm play locate it; 4 × M3 × 8 countersunk from below into inserts in the quarters' pads. Service: lift the upper
     core off (cam lever), lift the two ballast blocks out, tip the base on its side, undo the 4 screws (2.5 mm key): the
     tray and the battery come out downward; unplug the XT90. A 25 mm hook-and-loop strap through two floor slots holds the
