@@ -43,9 +43,11 @@ RUNS = [
     ("vacuum", "wide", "load box x ≤ 0.65 m for a floor-supported tool (head 0.95 m out)", dict(ws_xmax=0.65, attrs=dict(head_x=0.95)), 50),
     ("vacuum", "wide_d20", "wide box, D20 motors", dict(motors="d20", ws_xmax=0.65, attrs=dict(head_x=0.95)), 0),
     ("towel", "as", "as designed (D21 hook fitted)", dict(), 0),
-    ("towel", "nohook", "without the D21 hook foot", dict(hook=False), 20),
+    ("towel", "nohook", "without the D21 hook foot", dict(hook=False), 0),
+    ("towel", "nohook_lift10", "no hook foot + lift and mast +0.10 m", dict(hook=False, lift_plus=0.10), 0),
+    ("towel", "nohook_lift20", "no hook foot + lift and mast +0.20 m", dict(hook=False, lift_plus=0.20), 0),
     ("tshirt", "nohook", "without the D21 hook foot", dict(hook=False), 0),
-    ("tshirt", "as", "as designed (D21 hook fitted)", dict(), 0),
+    ("tshirt", "nohook_lift20", "no hook foot + lift and mast +0.20 m", dict(hook=False, lift_plus=0.20), 0),
 ]
 
 
@@ -120,7 +122,7 @@ def main(argv):
         only = set(argv[argv.index("--only") + 1].split(","))
     ntr = int(argv[argv.index("--trials") + 1]) if "--trials" in argv else None
     OUT.mkdir(parents=True, exist_ok=True)
-    jf = DOCS / "task_sim.json"
+    jf = DOCS / (argv[argv.index("--json") + 1] if "--json" in argv else "task_sim.json")
     data = json.loads(jf.read_text()) if jf.exists() else {}
     data.setdefault("runs", {})
     for task_key, var, label, cfg, n_mc in RUNS:
