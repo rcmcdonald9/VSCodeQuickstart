@@ -105,6 +105,12 @@ def check_mode(name, box, loads, d, body, cas, P0, drag=None, basket=False):
                 M, c, p, q = T.worst_pose(body, qs_, kg, T.tilt(d, cas))
                 r, at = T.reserve(d, cas, c[:2], c[2], T.F_PUSH * T.H_PUSH / (M * T.G))
                 info.append(dict(load=kg, reserve=float(r), at=float(at), ok=bool(r >= T.NEED), what=f"{kg:g} kg in the {what}, base stopped, 30 N push at 1.0 m (a person within reach)"))
+    if basket:                                                        # next-fix candidate (not adopted): a set-down box to x 0.50
+        P5 = T.poses(d, (box[0], (0.50, box[1][1], box[1][2])))["box"]
+        for kg in loads:
+            for a_, what in ((0.0, "base stopped"), (S.A_LOAD, "braking 0.3 m/s²")):
+                r = reserve_row(d, body, P5, cas, kg, 0.0, a_)
+                info.append(dict(r, what=f"candidate set-down box x ≤ 0.50: {kg:g} kg toward a wheel, {what}"))
     tr = t_to_person_box(P, qs, S.Supervisor.caster_locked_v_for(max(loads)), S.A_LOAD)
     tr["ok"] = bool(basket or tr["R"] <= tr["R_set"] + 1e-9)          # the basket stops and is set down instead (SW-T1 / SW-T7)
     n_ok = sum(r["ok"] for r in rows)

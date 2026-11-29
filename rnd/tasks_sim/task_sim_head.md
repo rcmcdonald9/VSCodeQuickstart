@@ -56,9 +56,11 @@ foot clipping the table edge, the shelf box hitting the boards on the transfer).
 view after every drive (head camera σ 10 mm / 1°) instead of planning on the base's open-loop drift (σ 2 cm). (4) A reach
 that does not plan re-positions the holonomic base (up to 6–8 offsets) instead of aborting; a free-space line with no
 continuous IK falls back to a checked joint-space move. (5) Sidestep 12 mm toward the fixed jaw before withdrawing after
-a release (kept from W23b). (6) Basket: square the base up to the basket (centre 0.52 m ahead, yaw along it) before the
-pick, carry at 0.44 m, position on the bed edge the head camera measures, reach out 6 mm inside the box face, and after
-release slide the basket ≈ 8 cm further onto the bed with the empty hands. (7) Counter placements 8 cm deep (fetch). (8)
+a release (kept from W23b). (6) Basket: square the base up to the basket (centre 0.50 m ahead, yaw along it) before the
+pick, carry at 0.44 m, position on the bed edge the head camera measures, and hand the weight to the mattress in steps
+(feed-forward 1 → ¼ per hand → 0: W23b lowered on the full feed-forward and the set-down could jam the hooks). Tried and
+rejected: sliding the released basket further onto the bed with the hands (the hooks jam under the bar; ≈ 300 N back and
+280 N up on the hands: the robot would tip backwards). (7) Counter placements 8 cm deep (fetch). (8)
 Shelf: pull the box out with the base when the arm cannot, back to the standoff before the transfer. (9) Plate into the
 dishwasher rack hand straight down (W23b: 45°, the upper arm met the rack front), the plate checked against the
 dishwasher down to 156 mm over the slot. (10) Vacuum: plan both grasps with one shared lift before either hand moves, the
