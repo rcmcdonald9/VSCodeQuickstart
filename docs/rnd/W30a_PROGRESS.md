@@ -21,9 +21,17 @@ tool access, integration / spacing / assembly_check / swept, harness_cad, guide 
   (block z 78–148 + tube to the belly ring, foot held in x, y); composite strip calibration 0.96 (6 mm PETG 1.00).
 - Iteration v0 (generous plate 0.44 kg), mast: PETG vm99 9.76 MPa (1.2×), plate 80 MPa (2.0× on 160), sag 1.14 mm.
 
+- v2 (hub 120² + band x −60…10 to the w90/w270 pods + w180 arm, 0.231 kg), mast: PETG 10.8, plate 115 (max 188 at the
+  w270 inner pod bolt), sag 1.86 mm. v6 (v2 − the w180 arm, + a 44 × 44 window under the mast foot, 0.200 kg): PETG 10.6,
+  plate 129 (1.24× on 160), sag 1.96 mm: the w180 arm adds little. Stress maps (scratch r_v*.json): the load goes front
+  coupling bolts → band → the w90/w270 inner pod bolts (x −34, y ±133).
+- Sliced deck (4 walls / 25 %, top face down): W25d 638.6 g → 607.1 g with the v2 pocket (−31.5 g).
+- FEA runs OOM-killed once (memcg shared): the CAD + gmsh now run in a spawned child (memory returned before the solve).
+- base.CHASSIS = v6 (provisional); assembly_seq: W30a paragraph, guide changes (step 3 plate, step 5.1 M5 × 50), open item.
+
 ## Next
-- Trim the plate (mass: base budget 9.85 of 10 kg, so ≈ 0.15 kg headroom): v2 band (0.23 kg), v1 spider (0.28 kg).
-- Then all 5 cases on the chosen plate; checks; docs.
+- v6 snag / bump cases (running: scratch w30a/r_v6b), then decide on a w0 tie (v7 = v6 + w0 arm, 0.27 kg) vs mass.
+- Then all 5 cases on the chosen plate into docs/rnd/fea_deck.md; checks; docs.
 
 ## Resume
 ```
