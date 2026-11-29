@@ -95,7 +95,7 @@ def summary(runs):
 
 def main():
     data = json.loads((DOCS / "task_sim.json").read_text())
-    for extra in sorted(DOCS.glob("task_sim_*.json")):    # batches run in parallel (cloth, dexterity map): merged into one
+    for extra in sorted(DOCS.glob("task_sim_batch_*.json")):    # batches run in parallel (cloth, dexterity map): merged into one
         e = json.loads(extra.read_text())
         data["runs"].update(e.get("runs", {}))
         if e.get("dexmap"):
