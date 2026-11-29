@@ -1035,7 +1035,7 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
       "fingers to hang below them. rack2 shows the real figure: with today's tips its free finger depth is "
       f"{e2['clear_depth_mm']:.0f} mm (today {ep['clear_depth_mm']:.0f}); +14 mm of l_hand would give 40 mm. rack1 moves the servo out of the grasp zone "
       "onto the outboard side of the moving finger, so nothing is over the jaw but the two rods. A shorter rack1 is possible: at today's "
-      f"30 mm depth its tips could rise ≈ 22 mm (l_hand ≈ 0.134), not taken here (W23b's floor and table reach would need a re-run).")
+      f"30 mm depth its tips could rise ≈ 18 mm (l_hand ≈ 0.138), not taken here (W23b's floor and table reach would need a re-run).")
     w("")
     w("Masses (kg, FROM CAD volumes; printed PETG-CF at 70 % effective density as hand.masses):")
     w("")

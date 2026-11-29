@@ -3,8 +3,8 @@
   "envelope": {
    "l_hand_mm": 156.0,
    "tip_z": -168.0,
-   "grasp_roof_z": -115.9,
-   "clear_depth_mm": 52.1,
+   "grasp_roof_z": -120.4,
+   "clear_depth_mm": 47.6,
    "x_open": [
     -144.6,
     49.0
@@ -15,7 +15,7 @@
    ],
    "y": [
     -66.1,
-    29.0
+    32.0
    ],
    "length_mm": 193.6,
    "roll_swept_r_mm": 159.0
@@ -37,11 +37,11 @@
    "sigma_stall_MPa": 54.2
   },
   "masses": {
-   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.15086012709721608,
+   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.1439122395548807,
    "\u00d86 steel rods": 0.08083547233950249,
    "hook (PETG-CF 80 %) + \u00d83 pin": 0.005619880741597593,
    "silicone pads": 0.001152,
-   "screws, inserts, set screws (ESTIMATE)": 0.014,
+   "screws, inserts, set screws (ESTIMATE)": 0.0148,
    "tactile board + ToF board (ESTIMATE, as today)": 0.006
   },
   "printability": [
@@ -49,7 +49,7 @@
     "part": "grip_base",
     "dims": [
      192.6,
-     95.0,
+     98.0,
      78.0
     ],
     "fits": true,
@@ -59,8 +59,8 @@
     "part": "grip_rack",
     "dims": [
      128.8,
-     8.0,
-     6.2
+     12.2,
+     8.0
     ],
     "fits": true,
     "orientation": "on its side (tooth profile in-layer)"
@@ -68,12 +68,22 @@
    {
     "part": "jaw_moving",
     "dims": [
-     59.6,
      58.6,
+     55.6,
      37.6
     ],
     "fits": true,
     "orientation": "on its \u2212Y face: the moving finger's tip in-layer; rod bores horizontal (teardrop)"
+   },
+   {
+    "part": "grip_shroud",
+    "dims": [
+     44.0,
+     36.5,
+     14.6
+    ],
+    "fits": true,
+    "orientation": "on its +Y wall (lip and end walls up)"
    },
    {
     "part": "grip_pinion",
@@ -96,15 +106,15 @@
     "orientation": "on its side (lip and pin bore in-layer), PETG-CF"
    }
   ],
-  "mass_kg": 0.2585,
+  "mass_kg": 0.2523,
   "sweep": [
    {
     "opening": 110.0,
     "clash": [],
     "min_static": [
-     1.35,
-     "grip_servo",
-     "grip_rod_0"
+     2.0,
+     "grip_shroud",
+     "grip_rack"
     ],
     "tip_gap": 110.0,
     "root_gap": 110.42
@@ -113,9 +123,9 @@
     "opening": 90,
     "clash": [],
     "min_static": [
-     1.35,
-     "grip_servo",
-     "grip_rod_0"
+     2.0,
+     "grip_shroud",
+     "grip_rack"
     ],
     "tip_gap": 90.0,
     "root_gap": 90.42
@@ -124,9 +134,9 @@
     "opening": 70,
     "clash": [],
     "min_static": [
-     1.35,
-     "grip_servo",
-     "grip_rod_0"
+     2.0,
+     "grip_shroud",
+     "grip_rack"
     ],
     "tip_gap": 70.0,
     "root_gap": 70.42
@@ -135,9 +145,9 @@
     "opening": 50,
     "clash": [],
     "min_static": [
-     1.35,
-     "grip_servo",
-     "grip_rod_0"
+     2.0,
+     "grip_shroud",
+     "grip_rack"
     ],
     "tip_gap": 50.0,
     "root_gap": 50.42
@@ -146,9 +156,9 @@
     "opening": 30,
     "clash": [],
     "min_static": [
-     1.35,
-     "grip_servo",
-     "grip_rod_0"
+     2.0,
+     "grip_shroud",
+     "grip_rack"
     ],
     "tip_gap": 30.0,
     "root_gap": 30.42
@@ -157,9 +167,9 @@
     "opening": 15,
     "clash": [],
     "min_static": [
-     1.35,
-     "grip_servo",
-     "grip_rod_0"
+     2.0,
+     "grip_shroud",
+     "grip_rack"
     ],
     "tip_gap": 15.0,
     "root_gap": 15.42
@@ -168,9 +178,9 @@
     "opening": 6,
     "clash": [],
     "min_static": [
-     1.35,
-     "grip_servo",
-     "grip_rod_0"
+     2.0,
+     "grip_shroud",
+     "grip_rack"
     ],
     "tip_gap": 6.0,
     "root_gap": 6.42
@@ -179,9 +189,9 @@
     "opening": 2,
     "clash": [],
     "min_static": [
-     1.35,
-     "grip_servo",
-     "grip_rod_0"
+     2.0,
+     "grip_shroud",
+     "grip_rack"
     ],
     "tip_gap": 2.0,
     "root_gap": 2.42
@@ -190,9 +200,9 @@
     "opening": 0.5,
     "clash": [],
     "min_static": [
-     1.35,
-     "grip_servo",
-     "grip_rod_0"
+     2.0,
+     "grip_shroud",
+     "grip_rack"
     ],
     "tip_gap": 0.5,
     "root_gap": 0.92
@@ -201,9 +211,9 @@
     "opening": 0.0,
     "clash": [],
     "min_static": [
-     1.35,
-     "grip_servo",
-     "grip_rod_0"
+     2.0,
+     "grip_shroud",
+     "grip_rack"
     ],
     "tip_gap": 0.0,
     "root_gap": 0.42
@@ -242,29 +252,99 @@
     "moving": "jaw_moving",
     "static": "wrist_cam",
     "gaps": [
-     102.2,
-     73.2,
-     45.5,
-     26.4,
-     21.8,
-     21.8,
-     21.8
+     103.0,
+     74.2,
+     47.1,
+     29.2,
+     25.1,
+     25.2,
+     25.1
     ],
-    "verdict": "shielded (a part sits in the gap)"
+    "verdict": "ok (always <= 8 or >= 25)"
+   },
+   {
+    "moving": "grip_shroud",
+    "static": "grip_rack",
+    "gaps": [
+     2.0,
+     2.0,
+     2.0,
+     2.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "verdict": "ok (always <= 8 or >= 25)"
+   },
+   {
+    "moving": "grip_shroud",
+    "static": "grip_rod_0",
+    "gaps": [
+     22.6,
+     22.6,
+     22.6,
+     22.6,
+     22.6,
+     22.6,
+     22.6
+    ],
+    "verdict": "shear (constant gap)"
+   },
+   {
+    "moving": "grip_shroud",
+    "static": "grip_rod_1",
+    "gaps": [
+     5.1,
+     5.1,
+     5.1,
+     5.1,
+     5.1,
+     5.1,
+     5.1
+    ],
+    "verdict": "ok (always <= 8 or >= 25)"
+   },
+   {
+    "moving": "grip_shroud",
+    "static": "palm_tof",
+    "gaps": [
+     116.4,
+     87.8,
+     60.5,
+     40.7,
+     32.5,
+     30.5,
+     30.1
+    ],
+    "verdict": "ok (always <= 8 or >= 25)"
+   },
+   {
+    "moving": "grip_shroud",
+    "static": "wrist_cam",
+    "gaps": [
+     114.6,
+     89.8,
+     69.3,
+     58.9,
+     57.1,
+     57.4,
+     57.8
+    ],
+    "verdict": "ok (always <= 8 or >= 25)"
    },
    {
     "moving": "grip_servo",
     "static": "grip_base",
     "gaps": [
      3.6,
-     4.1,
-     4.1,
-     4.1,
-     4.1,
-     4.1,
-     4.1
+     5.1,
+     16.8,
+     16.8,
+     16.8,
+     14.7,
+     11.7
     ],
-    "verdict": "ok (always <= 8 or >= 25)"
+    "verdict": "shielded (a part sits in the gap)"
    },
    {
     "moving": "grip_servo",
@@ -284,13 +364,13 @@
     "moving": "grip_servo",
     "static": "grip_rod_0",
     "gaps": [
-     1.3,
-     1.3,
-     1.3,
-     1.3,
-     1.3,
-     1.3,
-     1.3
+     2.8,
+     2.8,
+     2.8,
+     2.8,
+     2.8,
+     2.8,
+     2.8
     ],
     "verdict": "ok (always <= 8 or >= 25)"
    },
@@ -298,13 +378,13 @@
     "moving": "grip_servo",
     "static": "grip_rod_1",
     "gaps": [
-     1.3,
-     1.3,
-     1.3,
-     1.3,
-     1.3,
-     1.3,
-     1.3
+     2.8,
+     2.8,
+     2.8,
+     2.8,
+     2.8,
+     2.8,
+     2.8
     ],
     "verdict": "ok (always <= 8 or >= 25)"
    },
@@ -312,13 +392,13 @@
     "moving": "grip_servo",
     "static": "finray_fixed",
     "gaps": [
-     121.9,
-     92.0,
-     62.2,
-     37.7,
-     23.4,
-     17.1,
-     14.7
+     121.6,
+     91.6,
+     61.7,
+     36.7,
+     21.8,
+     14.9,
+     12.0
     ],
     "verdict": "shielded (a part sits in the gap)"
    },
@@ -326,13 +406,13 @@
     "moving": "grip_servo",
     "static": "pad_fixed",
     "gaps": [
-     123.5,
-     93.6,
-     63.8,
-     39.2,
-     24.9,
-     18.5,
-     15.9
+     123.2,
+     93.2,
+     63.3,
+     38.3,
+     23.4,
+     16.5,
+     13.5
     ],
     "verdict": "shielded (a part sits in the gap)"
    },
@@ -354,13 +434,13 @@
     "moving": "grip_servo",
     "static": "palm_tof",
     "gaps": [
-     124.1,
-     94.1,
-     64.1,
-     39.1,
-     24.1,
-     17.1,
-     14.1
+     124.2,
+     94.2,
+     64.3,
+     39.5,
+     24.7,
+     17.9,
+     15.0
     ],
     "verdict": "shielded (a part sits in the gap)"
    },
@@ -368,13 +448,13 @@
     "moving": "grip_servo",
     "static": "wrist_cam",
     "gaps": [
-     115.0,
-     86.4,
-     59.2,
-     39.7,
-     32.0,
-     30.3,
-     30.0
+     116.4,
+     88.2,
+     61.8,
+     43.6,
+     36.7,
+     35.2,
+     35.0
     ],
     "verdict": "ok (always <= 8 or >= 25)"
    },
@@ -382,15 +462,15 @@
     "moving": "grip_pinion",
     "static": "grip_base",
     "gaps": [
-     2.0,
-     2.0,
-     2.0,
-     2.0,
-     2.0,
-     2.0,
-     2.0
+     4.1,
+     10.3,
+     10.3,
+     10.3,
+     10.3,
+     10.3,
+     8.3
     ],
-    "verdict": "ok (always <= 8 or >= 25)"
+    "verdict": "guarded (pinion channel)"
    },
    {
     "moving": "grip_pinion",
@@ -410,13 +490,13 @@
     "moving": "grip_pinion",
     "static": "grip_rod_0",
     "gaps": [
-     25.7,
-     25.7,
-     25.7,
-     25.7,
-     25.7,
-     25.7,
-     25.7
+     26.0,
+     26.0,
+     26.0,
+     26.0,
+     26.0,
+     26.0,
+     26.0
     ],
     "verdict": "ok (always <= 8 or >= 25)"
    },
@@ -438,13 +518,13 @@
     "moving": "grip_pinion",
     "static": "finray_fixed",
     "gaps": [
-     114.8,
-     85.3,
-     56.3,
-     33.2,
-     20.5,
-     15.4,
-     13.5
+     113.9,
+     84.2,
+     54.9,
+     31.1,
+     17.7,
+     12.4,
+     10.4
     ],
     "verdict": "guarded (pinion channel)"
    },
@@ -452,13 +532,13 @@
     "moving": "grip_pinion",
     "static": "pad_fixed",
     "gaps": [
-     116.6,
-     87.3,
-     58.5,
-     35.6,
-     23.4,
-     18.6,
-     16.8
+     115.8,
+     86.2,
+     57.1,
+     33.6,
+     20.9,
+     16.0,
+     14.2
     ],
     "verdict": "guarded (pinion channel)"
    },
@@ -480,13 +560,13 @@
     "moving": "grip_pinion",
     "static": "palm_tof",
     "gaps": [
-     120.6,
-     92.3,
-     65.4,
-     46.1,
-     37.7,
-     35.2,
-     34.4
+     121.2,
+     93.0,
+     66.4,
+     47.3,
+     38.8,
+     36.1,
+     35.3
     ],
     "verdict": "ok (always <= 8 or >= 25)"
    },
@@ -494,13 +574,13 @@
     "moving": "grip_pinion",
     "static": "wrist_cam",
     "gaps": [
-     120.2,
-     95.6,
-     74.6,
-     62.1,
-     57.7,
-     56.4,
-     56.0
+     122.1,
+     97.8,
+     77.2,
+     64.9,
+     60.4,
+     59.1,
+     58.7
     ],
     "verdict": "ok (always <= 8 or >= 25)"
    },
@@ -508,13 +588,13 @@
     "moving": "pad_moving",
     "static": "grip_rack",
     "gaps": [
-     39.0,
-     39.0,
-     39.0,
-     39.0,
-     39.1,
-     40.1,
-     40.9
+     33.1,
+     33.1,
+     33.1,
+     33.1,
+     33.2,
+     34.4,
+     35.3
     ],
     "verdict": "ok (always <= 8 or >= 25)"
    },
@@ -522,13 +602,13 @@
     "moving": "pad_moving",
     "static": "grip_rod_0",
     "gaps": [
-     35.2,
-     35.2,
-     35.2,
-     35.2,
-     35.2,
-     35.2,
-     35.2
+     30.7,
+     30.7,
+     30.7,
+     30.7,
+     30.7,
+     30.7,
+     30.7
     ],
     "verdict": "ok (always <= 8 or >= 25)"
    },
@@ -536,13 +616,13 @@
     "moving": "pad_moving",
     "static": "grip_rod_1",
     "gaps": [
-     35.1,
-     35.1,
-     35.1,
-     35.1,
-     35.1,
-     35.1,
-     35.1
+     30.6,
+     30.6,
+     30.6,
+     30.6,
+     30.6,
+     30.6,
+     30.6
     ],
     "verdict": "ok (always <= 8 or >= 25)"
    },
@@ -688,7 +768,7 @@
     "at": 110.0
    },
    {
-    "label": "servo retainer M2.5 z -138 (carriage on the bench)",
+    "label": "servo retainer M2.5 z -144 (carriage on the bench)",
     "ok": true,
     "how": "straight",
     "blocked_by": [],
@@ -701,7 +781,7 @@
     "at": 110.0
    },
    {
-    "label": "servo retainer M2.5 z -122 (carriage on the bench)",
+    "label": "servo retainer M2.5 z -128 (carriage on the bench)",
     "ok": true,
     "how": "straight",
     "blocked_by": [],
@@ -719,7 +799,8 @@
     "how": "straight",
     "blocked_by": [],
     "removed": [
-     "grip_base"
+     "grip_base",
+     "grip_shroud"
     ],
     "at": 110.0
    },
@@ -729,7 +810,8 @@
     "how": "straight",
     "blocked_by": [],
     "removed": [
-     "grip_base"
+     "grip_base",
+     "grip_shroud"
     ],
     "at": 110.0
    },
@@ -739,7 +821,8 @@
     "how": "straight",
     "blocked_by": [],
     "removed": [
-     "grip_base"
+     "grip_base",
+     "grip_shroud"
     ],
     "at": 110.0
    },
@@ -749,7 +832,32 @@
     "how": "straight",
     "blocked_by": [],
     "removed": [
-     "grip_base"
+     "grip_base",
+     "grip_shroud"
+    ],
+    "at": 110.0
+   },
+   {
+    "label": "shroud M2.5 x -123.2",
+    "ok": true,
+    "how": "straight",
+    "blocked_by": [],
+    "removed": [
+     "grip_base",
+     "grip_rod",
+     "grip_rack"
+    ],
+    "at": 110.0
+   },
+   {
+    "label": "shroud M2.5 x -80.8",
+    "ok": true,
+    "how": "straight",
+    "blocked_by": [],
+    "removed": [
+     "grip_base",
+     "grip_rod",
+     "grip_rack"
     ],
     "at": 110.0
    },
@@ -1010,14 +1118,14 @@
     "at": 110.0
    },
    {
-    "label": "servo retainer M2.5 z -138 (carriage on the bench)",
+    "label": "servo retainer M2.5 z -144 (carriage on the bench)",
     "kind": "shcs",
     "d": 2.5,
     "L": 8.0,
     "head": [
      -133.0,
      14.0,
-     -137.65
+     -143.65
     ],
     "axis": [
      0,
@@ -1034,14 +1142,14 @@
     "at": 110.0
    },
    {
-    "label": "servo retainer M2.5 z -122 (carriage on the bench)",
+    "label": "servo retainer M2.5 z -128 (carriage on the bench)",
     "kind": "shcs",
     "d": 2.5,
     "L": 8.0,
     "head": [
      -133.0,
      14.0,
-     -121.65
+     -127.65
     ],
     "axis": [
      0,
@@ -1065,16 +1173,17 @@
     "head": [
      -96.85,
      25.0,
-     -124.7
+     -130.7
     ],
     "axis": [
      0,
      1,
      0
     ],
-    "src": "ISO 4762 M3 \u00d7 8 on the horn's 9.9 mm square (as the KX44 horn adapter)",
+    "src": "ISO 4762 M3 \u00d7 8 on the horn's 9.9 mm square (as the KX44 horn adapter); shroud off",
     "removed": [
-     "grip_base"
+     "grip_base",
+     "grip_shroud"
     ],
     "at": 110.0
    },
@@ -1086,16 +1195,17 @@
     "head": [
      -96.85,
      25.0,
-     -134.6
+     -140.6
     ],
     "axis": [
      0,
      1,
      0
     ],
-    "src": "ISO 4762 M3 \u00d7 8 on the horn's 9.9 mm square (as the KX44 horn adapter)",
+    "src": "ISO 4762 M3 \u00d7 8 on the horn's 9.9 mm square (as the KX44 horn adapter); shroud off",
     "removed": [
-     "grip_base"
+     "grip_base",
+     "grip_shroud"
     ],
     "at": 110.0
    },
@@ -1107,16 +1217,17 @@
     "head": [
      -106.75,
      25.0,
-     -124.7
+     -130.7
     ],
     "axis": [
      0,
      1,
      0
     ],
-    "src": "ISO 4762 M3 \u00d7 8 on the horn's 9.9 mm square (as the KX44 horn adapter)",
+    "src": "ISO 4762 M3 \u00d7 8 on the horn's 9.9 mm square (as the KX44 horn adapter); shroud off",
     "removed": [
-     "grip_base"
+     "grip_base",
+     "grip_shroud"
     ],
     "at": 110.0
    },
@@ -1128,16 +1239,63 @@
     "head": [
      -106.75,
      25.0,
-     -134.6
+     -140.6
     ],
     "axis": [
      0,
      1,
      0
     ],
-    "src": "ISO 4762 M3 \u00d7 8 on the horn's 9.9 mm square (as the KX44 horn adapter)",
+    "src": "ISO 4762 M3 \u00d7 8 on the horn's 9.9 mm square (as the KX44 horn adapter); shroud off",
     "removed": [
-     "grip_base"
+     "grip_base",
+     "grip_shroud"
+    ],
+    "at": 110.0
+   },
+   {
+    "label": "shroud M2.5 x -123.2",
+    "kind": "shcs",
+    "d": 2.5,
+    "L": 6.0,
+    "head": [
+     -123.25,
+     20.7,
+     -157.15
+    ],
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "src": "ISO 4762 M2.5 \u00d7 6 up through the shroud lip into carriage inserts (carriage on the bench)",
+    "removed": [
+     "grip_base",
+     "grip_rod",
+     "grip_rack"
+    ],
+    "at": 110.0
+   },
+   {
+    "label": "shroud M2.5 x -80.8",
+    "kind": "shcs",
+    "d": 2.5,
+    "L": 6.0,
+    "head": [
+     -80.75,
+     20.7,
+     -157.15
+    ],
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "src": "ISO 4762 M2.5 \u00d7 6 up through the shroud lip into carriage inserts (carriage on the bench)",
+    "removed": [
+     "grip_base",
+     "grip_rod",
+     "grip_rack"
     ],
     "at": 110.0
    },
@@ -1254,41 +1412,41 @@
    ],
    [
     "grip_base",
-    "plate-top groove 5 \u00d7 2.4 from the wire pass to the flex slot (static under the palm cap)",
+    "plate-top groove 5 \u00d7 2.4 from the wire pass to the lead slot (static under the palm cap)",
     [
-     -80,
-     -26,
+     -14,
+     -16,
      -101.6
     ],
     "L/R-GRP"
    ],
    [
     "grip_base",
-    "flex-lead slot through the plate at x \u2212139.5\u2026\u2212132 (the rolling loop's fixed end, by the \u2212X end wall)",
+    "lead slot through the plate at x \u221234 \u2026 \u221212, y \u221229 \u2026 \u221223: down into the loop layer",
     [
-     -136,
-     -26.6,
+     -23,
+     -26,
      -103
     ],
     "L/R-GRP"
    ],
    [
     "grip_base",
-    "flex-loop channel y \u221230.5\u2026\u221224.6 under the plate + floor lip: guarded rolling loop, fixed run on the floor, moving run at z \u2212112, R \u2265 12, \u00b155 mm",
+    "6 mm loop layer under the plate (enclosed by the plate, the carriage top, the end wall): the servo lead's rolling loop lies flat, fixed run at y \u221226 under the plate, moving run at y 0 on the carriage, bend toward \u2212X, R 13, \u00b155 mm",
     [
-     -90,
-     -26.6,
-     -126
+     -80,
+     -13,
+     -109.4
     ],
     "L/R-GRP"
    ],
    [
     "jaw_moving",
-    "servo lead exit window in the carriage's \u2212Y wall at the connector end (z \u2212125 \u2026 \u2212110.5)",
+    "\u00d85 lead hole through the carriage top into the servo pocket (the loop's moving end, 14 mm behind the pad face)",
     [
-     -131,
-     -23.4,
-     -117
+     -94,
+     0,
+     -116
     ],
     "L/R-GRP"
    ],
@@ -3271,11 +3429,11 @@
  },
  "calcs": [
   {
-   "case": "rack1 finger (52 mm free, root at the rod layer): 30 N grip 3 mm above the tip",
-   "M_Nmm": 1470,
-   "sigma_MPa": 4.0,
-   "SF": 11.2,
-   "deflection_mm": 0.18
+   "case": "rack1 finger (48 mm free, root at the rod layer): 30 N grip 3 mm above the tip",
+   "M_Nmm": 1338,
+   "sigma_MPa": 3.6,
+   "SF": 12.3,
+   "deflection_mm": 0.13
   },
   {
    "case": "rack2 finger (31 mm free, root at the bridge): 30 N grip 3 mm above the tip",
