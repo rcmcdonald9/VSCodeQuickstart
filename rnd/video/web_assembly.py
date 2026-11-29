@@ -69,7 +69,11 @@ def load_parts(src: Path, lst: str):
 
 
 def split_parts(parts, splits):
+    """"origin_of": the cut plane goes through the bounding-box centre of that part (e.g. an axisymmetric ferrule)."""
     out = []
+    by_name = {p["name"]: p for p in parts}
+    splits = [dict(s, part=s["part"].replace("{s}", x), into=[i.replace("{s}", x) for i in s["into"]],
+                   origin_of=s.get("origin_of", "").replace("{s}", x)) for s in splits for x in (("l", "r") if "{s}" in s["part"] else ("",))]
     for p in parts:
         sp = next((s for s in splits if s["part"] == p["name"]), None)
         if sp is None:
@@ -77,6 +81,8 @@ def split_parts(parts, splits):
             continue
         nrm = np.array(sp["normal"], float)
         org = np.array(sp.get("origin", [0, 0, 0]), float)
+        if sp.get("origin_of"):
+            org = by_name[sp["origin_of"]]["mesh"].bounds.mean(axis=0)
         a = tint.slice_mesh_plane(p["mesh"], nrm, org, cap=True)
         b = tint.slice_mesh_plane(p["mesh"], -nrm, org, cap=True)
         out.append(dict(name=sp["into"][0], colour=p["colour"], mesh=a))
@@ -111,6 +117,17 @@ def _minus(a, b):
 
 
 def fastener_mesh(e):
+    """The fastener in robot coordinates (the checker's geometry)."""
+    m = fastener_local(e)
+    T = trimesh.geometry.align_vectors([0, 0, 1], e["axis"])
+    T[:3, 3] = e["head"]
+    m.apply_transform(T)
+    return m
+
+
+def fastener_local(e):
+    """The fastener in its own frame: axis +Z (toward the driver), head top at the origin (one shared page geometry per
+    kind and size)."""
     d, L, k = e["d"], e["L"], e["kind"]
     parts = []
     if k.startswith("shcs"):
@@ -143,11 +160,7 @@ def fastener_mesh(e):
         latch = trimesh.creation.box((12.0, 14.0, w + 2))
         latch.apply_translation([ri + 9.0, 0, 0])
         parts.append(latch)
-    m = trimesh.util.concatenate(parts)
-    T = trimesh.geometry.align_vectors([0, 0, 1], e["axis"])
-    T[:3, 3] = e["head"]
-    m.apply_transform(T)
-    return m
+    return trimesh.util.concatenate(parts)
 
 
 def load_fasteners(src: Path):
@@ -379,7 +392,10 @@ def insert_harness(sd, H):
     by_hx = {}
     for st in steps:
         for sub in st["subs"]:
-            if "hx" in sub:
+            if isinstance(sub.get("hx"), str):                    # a sub-step moved to another step: "<v3 title>#<k>"
+                t, k = sub["hx"].rsplit("#", 1)
+                by_hx[(t, int(k))] = sub
+            elif "hx" in sub:
                 by_hx[(st.get("hx", st["title"]), sub["hx"])] = sub
     warnings = sd.setdefault("_warnings", [])
     ties = {}
@@ -729,6 +745,9 @@ def resolve(steps_def, parts, poses, frames=None, plugs_out=None):
         moves = []
         subs = []
         st_plugs = []
+        named = {n for sub in st["subs"] for mv in sub["moves"] if "plug" not in mv and not mv.get("rest")
+                 for side in (("l", "r") if any("{s}" in p or "{S}" in p for p in mv["parts"]) else (None,))
+                 for n in mine if any(fnmatch.fnmatchcase(n, _side_pat(p, side)) for p in mv["parts"])}
         for ki, sub in enumerate(st["subs"]):
             focus = []                                            # the parts this sub-step moves (camera framing)
             for mv in sub["moves"]:
@@ -746,6 +765,8 @@ def resolve(steps_def, parts, poses, frames=None, plugs_out=None):
                 for side in sides:
                     pats = [_side_pat(p, side) for p in mv["parts"]]
                     sel = [n for n in mine if any(fnmatch.fnmatchcase(n, p) for p in pats)]
+                    if mv.get("rest"):                            # "the rest": what no other move of the step names (new CAD parts)
+                        sel = [n for n in sel if n not in named]
                     if not sel:
                         raise SystemExit(f"step {si + 1}.{ki + 1}: move {mv['parts']} ({side}) matches nothing in the step")
                     t0, t1 = mv.get("t", (0.0, 1.0))
@@ -853,19 +874,18 @@ def crease_split(mesh):
 
 
 def encode(mesh, keep_order=False):
-    """Crease-split, quantised: (int16 positions, int8 normals, uint16 indices, bbox min, bbox max). keep_order: a cable
-    tube keeps its ring-by-ring face order (and its smooth normals) so the page can draw it growing along the route."""
+    """Crease-split, quantised: (int16 positions, uint16 indices, bbox min, bbox max). No normals are stored (v4, for size):
+    the page computes them per vertex, which on the crease-split mesh gives the same smooth patches and crisp edges.
+    keep_order: a cable tube keeps its ring-by-ring face order so the page can draw it growing along the route."""
     m = mesh if keep_order else crease_split(mesh)
     v = np.asarray(m.vertices, float)
     f = np.asarray(m.faces, np.int64)
-    n = np.asarray(m.vertex_normals, float)
     if len(v) > 65535:
         raise SystemExit("part over 65535 vertices: split it or use uint32")
     lo, hi = v.min(axis=0), v.max(axis=0)
     span = np.where(hi - lo > 1e-9, hi - lo, 1.0)
     q = np.round((v - lo) / span * 65535.0) - 32768.0
-    nq = np.clip(np.round(n * 127.0), -127, 127)
-    return q.astype("<i2"), nq.astype("i1"), f.astype("<u2"), lo, hi
+    return q.astype("<i2"), f.astype("<u2"), lo, hi
 
 
 def pad4(b: bytes) -> bytes:
@@ -897,20 +917,39 @@ def main(argv):
     (out / "models").mkdir(parents=True, exist_ok=True)
     for old in list((out / "models").glob("s*.bin")) + list((out / "models").glob("s*.txt")):
         old.unlink()
-    manifest = []
+    manifest, geoms = [], []
     blobs = {si: bytearray() for si in range(len(steps))}
     tris = 0
-    for i, p in enumerate(parts):
-        si = step_of[p["name"]]
-        q, nq, f, lo, hi = encode(p["mesh"], keep_order=p.get("cable", False))
+
+    def add_geom(mesh, si, keep_order=False):
+        nonlocal tris
+        q, f, lo, hi = encode(mesh, keep_order=keep_order)
         buf = blobs[si]
         o = len(buf)
-        buf += pad4(q.tobytes()) + pad4(nq.tobytes()) + pad4(f.tobytes())
+        buf += pad4(q.tobytes()) + pad4(f.tobytes())
         tris += len(f)
-        e = dict(n=p["name"], c=p["colour"], s=si, o=o, nv=int(len(q)), ni=int(f.size),
-                 lo=[round(float(x), 3) for x in lo], hi=[round(float(x), 3) for x in hi])
-        if "pv" in p:                                     # fasteners: pivot (head top) and axis for the drive-in turn
-            e.update(pv=[round(float(x), 3) for x in p["pv"]], ax=[round(float(x), 5) for x in p["ax"]])
+        geoms.append(dict(s=si, o=o, nv=int(len(q)), ni=int(f.size), lo=[round(float(x), 3) for x in lo], hi=[round(float(x), 3) for x in hi]))
+        return len(geoms) - 1
+
+    # fasteners share one geometry per kind and size, stored with the first step that uses it (files load in order); the
+    # page places each copy at its head point, its +Z turned onto its axis
+    tkey = lambda e: (e["kind"], e["d"], e["L"])
+    first = {}
+    for p in parts:
+        if "fx" in p:
+            k = tkey(p["fx"])
+            first[k] = min(first.get(k, 99), step_of[p["name"]])
+    tpl = {}
+    for i, p in enumerate(parts):
+        si = step_of[p["name"]]
+        e = dict(n=p["name"], c=p["colour"], s=si)
+        if "fx" in p:                                     # fasteners: pivot (head top) and axis for the drive-in turn
+            k = tkey(p["fx"])
+            if k not in tpl:
+                tpl[k] = add_geom(fastener_local(p["fx"]), first[k])
+            e.update(g=tpl[k], pv=[round(float(x), 3) for x in p["pv"]], ax=[round(float(x), 5) for x in p["ax"]])
+        else:
+            e["g"] = add_geom(p["mesh"], si, keep_order=p.get("cable", False))
         if p["name"] in pk:                               # parked connector: offset until its plug sub-step
             e["pk"] = pk[p["name"]]
         manifest.append(e)
@@ -933,7 +972,7 @@ def main(argv):
     doc = dict(
         meta=dict({k: v for k, v in sd.get("meta", {}).items()}, source=lst, parts=len(parts), triangles=int(tris), counts=counts,
                   bounds=[[round(float(x), 1) for x in lo], [round(float(x), 1) for x in hi]]),
-        colours=sd["colours"], files=files, parts=manifest,
+        colours=sd["colours"], files=files, geoms=geoms, parts=manifest,
         steps=[dict({k: v for k, v in st.items() if k not in ("parts", "subs")}, **r) for st, r in zip(sd["steps"], steps)])
     (out / "steps.json").write_text(json.dumps(doc, separators=(",", ":")))
     (out / "index.html").write_text(PAGE.read_text())                  # page content only: the host adds the skeleton

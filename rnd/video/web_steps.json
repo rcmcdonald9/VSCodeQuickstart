@@ -27,19 +27,25 @@
   },
   "split": [
     {"part": "torso_shell", "normal": [0, 1, 0], "into": ["torso_shell_l", "torso_shell_r"]},
-    {"part": "head_shell", "normal": [0, 1, 0], "into": ["head_shell_l", "head_shell_r"]}
+    {"part": "head_shell", "normal": [0, 1, 0], "into": ["head_shell_l", "head_shell_r"]},
+    {
+      "part": "{s}_roll_vband_clamp",
+      "normal": [0, 0, 1],
+      "origin_of": "{s}_roll_ferrule_m",
+      "into": ["{s}_roll_vband_clamp_a", "{s}_roll_vband_clamp_b"]
+    }
   ],
   "steps": [
     {
-      "title": "Belly, wheel pods and battery",
+      "title": "Belly, wheel pods and electronics",
       "hx": "Wheel pods, belly and battery",
       "body": [
-        "The 3 mm belly pan is the build plate: four quarters split on the wheel axes, with the battery tray (the fifth piece) in the middle.",
+        "The 3 mm belly pan is the build plate: four quarters split on the wheel axes, with an opening in the middle for the battery tray.",
         "The four wheel pods stand on the belly in a plus shape, one pointing forward, and are screwed to it from below. Each pod holds a 40 mm shaft in two bearings, so wheel loads never reach the motor's bearing.",
-        "Set every heat-set insert in its printed part on the bench first: the pods carry theirs for the deck, belly and liner screws."
+        "Set every heat-set insert in its printed part on the bench first: the pods carry theirs for the deck, belly and liner screws.",
+        "Each module is pre-wired as it is built, from the CAD harness: power leads red, signal grey, USB blue, flat ribbons amber, base trunks violet, with a white label sleeve behind each connector. A parked connector waits just short of its grey socket and slides in when it is plugged."
       ],
       "fasteners": [
-        "Battery tray: {fx:base_battery} countersunk",
         "Pods to the belly: {fx:base_pod_belly} countersunk ({each:base_pod_belly} per pod)",
         "Electronics: {fx:base_electronics_standoff} countersunk into {n:base_electronics_standoff} × M3 × 8 standoffs, then {fx:base_electronics}",
         "Power board: {fx:base_power_board} countersunk into its aluminium clamp plate",
@@ -47,15 +53,11 @@
       ],
       "src": [
         "docs/rnd/base_fasteners.md (W24b: every base joint, its fastener, load case and tool access)",
-        "docs/BUILD_v4.md, steps 4c and 9",
-        "docs/BUILD_v4.md safety notes"
+        "docs/BUILD_v4.md, steps 4c and 9"
       ],
-      "caution": "24 V lithium battery: use the specified BMS (30 A or more), fuse every branch, and charge on a non-flammable surface.",
-      "note": "Lift the upper core off (cam lever and plug), lift the ballast bars out, tip the base (about 9 kg) on its side on a mat, undo the {n:base_battery} countersunk M3 screws of the battery tray with a 2.5 mm key, lower the tray with the pack and unplug the XT90. No wheel module, hanger or the deck has to come off.",
-      "note_lead": "Battery service: ",
       "parts": [
-        "belly_*",
-        "fx_base_battery_*",
+        "belly_[0-3]",
+        "fx_base_battery_ins_*",
         "w[0-9]*_pod",
         "fx_base_pod_deck_ins_*",
         "fx_base_pod_belly_*",
@@ -65,20 +67,17 @@
         "base_electronics",
         "fx_base_electronics_*",
         "power_board",
-        "fx_base_power_board_*",
-        "battery"
+        "fx_base_power_board_*"
       ],
       "view": {"az": 35, "el": 32},
       "subs": [
         {
           "hx": 1,
-          "caption": "Lay the four belly pan quarters and the battery tray on the bench as the build plate, and screw the tray in with {fx:base_battery} countersunk screws from below.",
-          "fasteners": ["Battery tray: {fx:base_battery} countersunk into inserts in the quarters' pads"],
+          "caption": "Lay the four belly pan quarters on the bench as the build plate, their inserts for the battery tray already set.",
           "moves": [
-            {"parts": ["belly_*", "fx_base_battery_ins_*"], "from": [0, 0, 1], "dist": 140, "t": [0, 0.6], "per": "^(belly_\\d|fx)", "stagger": 0.04},
-            {"parts": ["fx_base_battery_[0-9]*"], "from": "axis", "dist": 14, "t": [0.62, 0.92], "stagger": 0.04, "spin": 720}
+            {"parts": ["belly_[0-3]", "fx_base_battery_ins_*"], "from": [0, 0, 1], "dist": 140, "t": [0, 0.8], "per": "^(belly_\\d|fx)", "stagger": 0.04}
           ],
-          "dur": 2.8
+          "dur": 2.4
         },
         {
           "hx": 0,
@@ -102,50 +101,45 @@
         },
         {
           "hx": 2,
-          "caption": "Fit the base electronics in their diagonal bay on {n:base_electronics_standoff} standoffs, screwed from below and from the top, and the power board on the belly, screwed from below into its aluminium clamp plate.",
+          "caption": "Screw {n:base_electronics_standoff} standoffs to the belly from below, then set the base electronics in their diagonal bay on them with the {n:base_electronics} tray screws, and the power board on the belly, screwed from below into its aluminium clamp plate.",
           "fasteners": [
-            "Electronics: {fx:base_electronics_standoff} countersunk from below into the standoffs, {fx:base_electronics} from the top",
+            "Electronics: {fx:base_electronics_standoff} countersunk from below into the standoffs, {fx:base_electronics} through the tray floor",
             "Power board: {fx:base_power_board} countersunk from below"
           ],
           "moves": [
             {"parts": ["fx_base_electronics_standoff_*"], "from": "axis", "dist": 14, "t": [0, 0.25], "stagger": 0.03, "spin": 720},
-            {"parts": ["base_electronics"], "from": [0, 0, 1], "dist": 200, "t": [0.2, 0.55]},
-            {"parts": ["fx_base_electronics_[0-9]*"], "from": "axis", "dist": 14, "t": [0.55, 0.75], "stagger": 0.03, "spin": 720},
+            {"parts": ["base_electronics", "fx_base_electronics_[0-9]*"], "from": [0, 0, 1], "dist": 200, "t": [0.2, 0.6], "exact": true},
             {"parts": ["power_board"], "from": [0, 0, 1], "dist": 200, "t": [0.4, 0.75]},
             {"parts": ["fx_base_power_board_*"], "from": "axis", "dist": 14, "t": [0.75, 0.95], "stagger": 0.03, "spin": 720}
           ],
           "dur": 3.2
-        },
-        {
-          "hx": 3,
-          "caption": "Set the 6S battery in its tray in the centre bay, between the four wheel pods, under its hook-and-loop strap.",
-          "fasteners": ["25 mm hook-and-loop strap"],
-          "moves": [
-            {"parts": ["battery"], "from": [0, 0, 1], "dist": 300, "t": [0, 1]}
-          ],
-          "dur": 2.2
         }
       ]
     },
     {
-      "title": "Wheel motors and casters",
+      "title": "Wheel motors, battery and casters",
       "hx": "Wheel motors and casters",
       "body": [
         "Each wheel cartridge is built on the bench: the motor goes into its printed can, and the wheel hub is bolted to the motor's output.",
-        "The cartridge is lowered onto its pod with the can pointing inward and its torque hanger on the pin; the shaft is then tied to the hub from the wheel side.",
-        "The four lockable ball casters are built on the bench too, then stand in their guides on the belly; the two ballast cradles go in at the back."
+        "The cartridge goes in can first, inboard of its pod, and slides out along the wheel axis until the hub meets the shaft in the pod's inner window; its torque hanger sits on the pin. The shaft is then tied to the hub from the wheel side.",
+        "The 6S battery goes in from below in its tray, the same way it comes out for service. The four lockable ball casters are built on the bench, then stand in their guides on the belly; the two ballast cradles go in at the back."
       ],
       "fasteners": [
         "Motor into its can: {fx:base_motor_can} ({each:base_motor_can} per motor)",
         "Hub onto the motor output: {fx:base_hub_motor}, threadlocker",
         "Shaft to hub: {fx:base_tie} from the wheel side",
+        "Battery tray: {fx:base_battery} countersunk",
         "Caster foot: {fx:base_caster_foot}; guide rods: {fx:base_caster_rod}; solenoids: {fx:base_solenoid}"
       ],
       "src": [
         "docs/rnd/base_fasteners.md (W24b: every base joint, its fastener, load case and tool access)",
         "docs/BUILD_v4.md, steps 4c and 9",
+        "docs/BUILD_v4.md safety notes",
         "docs/RND_LOG.md, loop notes on casters and ballast"
       ],
+      "caution": "24 V lithium battery: use the specified BMS (30 A or more), fuse every branch, and charge on a non-flammable surface.",
+      "note": "Lift the upper core off (cam lever and plug), lift the ballast bars out, tip the base (about 9 kg) on its side on a mat, undo the {n:base_battery} countersunk M3 screws of the battery tray with a 2.5 mm key, lower the tray with the pack and unplug the XT90. No wheel module, hanger or the deck has to come off.",
+      "note_lead": "Battery service: ",
       "parts": [
         "w[0-9]*_can",
         "w[0-9]*_motor",
@@ -155,6 +149,9 @@
         "fx_base_hub_motor_*",
         "fx_base_tie_*",
         "fx_base_hanger_ins_*",
+        "belly_4",
+        "battery",
+        "fx_base_battery_[0-9]*",
         "caster*",
         "fx_base_caster_foot_*",
         "fx_base_caster_rod_*",
@@ -183,16 +180,31 @@
         },
         {
           "hx": 1,
-          "caption": "Fit the torque pin and hanger and lower each cartridge onto its pod, can pointing inward, so the hub meets the shaft. Then tie the shaft to the hub with {eachn:base_tie} M4 × 55 screws from the wheel side.",
+          "caption": "Fit the torque pin and hanger, lower each cartridge in just inboard of its pod, can pointing inward, and slide it out along the wheel axis until the hub meets the shaft. Then tie the shaft to the hub with {eachn:base_tie} M4 × 55 screws from the wheel side.",
           "fasteners": ["Shaft to hub: {fx:base_tie}, threadlocker, from the wheel side"],
           "moves": [
-            {"parts": ["w0_can", "w0_motor", "w0_hub", "w0_torque_hanger", "fx_base_motor_can_w0_*", "fx_base_hub_motor_w0_*", "fx_base_tie_ins_w0_*", "fx_base_hanger_ins_w0_*", "h_B-W000*"], "from": [0, 0, 1], "dist": 240, "t": [0.0, 0.6], "exact": true},
-            {"parts": ["w90_can", "w90_motor", "w90_hub", "w90_torque_hanger", "fx_base_motor_can_w90_*", "fx_base_hub_motor_w90_*", "fx_base_tie_ins_w90_*", "fx_base_hanger_ins_w90_*", "h_B-W090*"], "from": [0, 0, 1], "dist": 240, "t": [0.05, 0.65], "exact": true},
-            {"parts": ["w180_can", "w180_motor", "w180_hub", "w180_torque_hanger", "fx_base_motor_can_w180_*", "fx_base_hub_motor_w180_*", "fx_base_tie_ins_w180_*", "fx_base_hanger_ins_w180_*", "h_B-W180*"], "from": [0, 0, 1], "dist": 240, "t": [0.1, 0.7], "exact": true},
-            {"parts": ["w270_can", "w270_motor", "w270_hub", "w270_torque_hanger", "fx_base_motor_can_w270_*", "fx_base_hub_motor_w270_*", "fx_base_tie_ins_w270_*", "fx_base_hanger_ins_w270_*", "h_B-W270*"], "from": [0, 0, 1], "dist": 240, "t": [0.15000000000000002, 0.75], "exact": true},
+            {"parts": ["w0_can", "w0_motor", "w0_hub", "w0_torque_hanger", "fx_base_motor_can_w0_*", "fx_base_hub_motor_w0_*", "fx_base_tie_ins_w0_*", "fx_base_hanger_ins_w0_*", "h_B-W000*"], "from": [0, 0, 1], "dist": 240, "t": [0.0, 0.4], "exact": true},
+            {"parts": ["w0_can", "w0_motor", "w0_hub", "w0_torque_hanger", "fx_base_motor_can_w0_*", "fx_base_hub_motor_w0_*", "fx_base_tie_ins_w0_*", "fx_base_hanger_ins_w0_*", "h_B-W000*"], "from": "-radial", "dist": 32, "t": [0.44, 0.62], "exact": true},
+            {"parts": ["w90_can", "w90_motor", "w90_hub", "w90_torque_hanger", "fx_base_motor_can_w90_*", "fx_base_hub_motor_w90_*", "fx_base_tie_ins_w90_*", "fx_base_hanger_ins_w90_*", "h_B-W090*"], "from": [0, 0, 1], "dist": 240, "t": [0.04, 0.44], "exact": true},
+            {"parts": ["w90_can", "w90_motor", "w90_hub", "w90_torque_hanger", "fx_base_motor_can_w90_*", "fx_base_hub_motor_w90_*", "fx_base_tie_ins_w90_*", "fx_base_hanger_ins_w90_*", "h_B-W090*"], "from": "-radial", "dist": 32, "t": [0.48, 0.66], "exact": true},
+            {"parts": ["w180_can", "w180_motor", "w180_hub", "w180_torque_hanger", "fx_base_motor_can_w180_*", "fx_base_hub_motor_w180_*", "fx_base_tie_ins_w180_*", "fx_base_hanger_ins_w180_*", "h_B-W180*"], "from": [0, 0, 1], "dist": 240, "t": [0.08, 0.48000000000000004], "exact": true},
+            {"parts": ["w180_can", "w180_motor", "w180_hub", "w180_torque_hanger", "fx_base_motor_can_w180_*", "fx_base_hub_motor_w180_*", "fx_base_tie_ins_w180_*", "fx_base_hanger_ins_w180_*", "h_B-W180*"], "from": "-radial", "dist": 32, "t": [0.52, 0.7], "exact": true},
+            {"parts": ["w270_can", "w270_motor", "w270_hub", "w270_torque_hanger", "fx_base_motor_can_w270_*", "fx_base_hub_motor_w270_*", "fx_base_tie_ins_w270_*", "fx_base_hanger_ins_w270_*", "h_B-W270*"], "from": [0, 0, 1], "dist": 240, "t": [0.12, 0.52], "exact": true},
+            {"parts": ["w270_can", "w270_motor", "w270_hub", "w270_torque_hanger", "fx_base_motor_can_w270_*", "fx_base_hub_motor_w270_*", "fx_base_tie_ins_w270_*", "fx_base_hanger_ins_w270_*", "h_B-W270*"], "from": "-radial", "dist": 32, "t": [0.56, 0.74], "exact": true},
             {"parts": ["fx_base_tie_w*"], "from": "axis", "dist": 14, "t": [0.8, 0.96], "stagger": 0.006, "spin": 720}
           ],
-          "dur": 3.4
+          "dur": 3.8
+        },
+        {
+          "hx": "Wheel pods, belly and battery#3",
+          "caption": "With the base on blocks, lift the 6S battery in its tray up into the centre bay from below, under its hook-and-loop strap, and screw the tray in with {fx:base_battery} countersunk screws: the same way it comes out for service.",
+          "fasteners": ["Battery tray: {fx:base_battery} countersunk into the quarters' inserts", "25 mm hook-and-loop strap"],
+          "moves": [
+            {"parts": ["belly_4", "battery"], "from": [0, 0, -1], "dist": 160, "t": [0, 0.65], "exact": true},
+            {"parts": ["fx_base_battery_[0-9]*"], "from": "axis", "dist": 14, "t": [0.68, 0.95], "stagger": 0.03, "spin": 720}
+          ],
+          "dur": 2.8,
+          "view": {"az": 35, "el": 6}
         },
         {
           "hx": 2,
@@ -204,13 +216,21 @@
             "Square nuts: {n:base_caster_deck_nut} × M4 (DIN 562)"
           ],
           "moves": [
-            {"parts": ["caster*_unit", "fx_base_caster_foot_ins_*", "caster*_guide"], "from": [0, 0, 1], "dist": 0, "t": [0, 0.01]},
-            {"parts": ["fx_base_caster_foot_caster*"], "from": "axis", "dist": 14, "t": [0.05, 0.4], "stagger": 0.01, "spin": 720},
-            {"parts": ["fx_base_caster_rod_*"], "from": "axis", "dist": 14, "t": [0.3, 0.6], "stagger": 0.02, "spin": 720},
-            {"parts": ["fx_base_solenoid_*"], "from": "axis", "dist": 14, "t": [0.5, 0.75], "stagger": 0.02, "spin": 720},
-            {"parts": ["fx_base_caster_deck_nut_*"], "from": "axis", "dist": 14, "t": [0.7, 0.95], "stagger": 0.008, "spin": 0}
+            {"parts": ["caster*_unit", "fx_base_caster_foot_ins_*"], "from": [0, 0, 1], "dist": 0, "t": [0, 0.01]},
+            {"parts": ["fx_base_caster_rod_*"], "from": "axis", "dist": 14, "t": [0.03, 0.28], "stagger": 0.02, "spin": 720},
+            {"parts": ["fx_base_caster_foot_caster*"], "from": "axis", "dist": 14, "t": [0.25, 0.5], "stagger": 0.01, "spin": 720},
+            {"parts": ["caster*_guide"], "from": [0, 0, 1], "dist": 120, "t": [0.5, 0.7], "per": "^(caster\\d+)_", "stagger": 0.01, "exact": true},
+            {"parts": ["fx_base_solenoid_*"], "from": "axis", "dist": 14, "t": [0.7, 0.85], "stagger": 0.01, "spin": 720},
+            {"parts": ["fx_base_caster_deck_nut_o_caster45_*"], "from": [0.7071067811865476, 0.7071067811865475, 0], "dist": 12, "t": [0.84, 0.98], "exact": true},
+            {"parts": ["fx_base_caster_deck_nut_i_caster45_*"], "from": [-0.7071067811865476, -0.7071067811865475, 0], "dist": 12, "t": [0.84, 0.98], "exact": true},
+            {"parts": ["fx_base_caster_deck_nut_o_caster135_*"], "from": [-0.7071067811865475, 0.7071067811865476, 0], "dist": 12, "t": [0.84, 0.98], "exact": true},
+            {"parts": ["fx_base_caster_deck_nut_i_caster135_*"], "from": [0.7071067811865475, -0.7071067811865476, 0], "dist": 12, "t": [0.84, 0.98], "exact": true},
+            {"parts": ["fx_base_caster_deck_nut_o_caster225_*"], "from": [-0.7071067811865477, -0.7071067811865475, 0], "dist": 12, "t": [0.84, 0.98], "exact": true},
+            {"parts": ["fx_base_caster_deck_nut_i_caster225_*"], "from": [0.7071067811865477, 0.7071067811865475, 0], "dist": 12, "t": [0.84, 0.98], "exact": true},
+            {"parts": ["fx_base_caster_deck_nut_o_caster315_*"], "from": [0.7071067811865474, -0.7071067811865477, 0], "dist": 12, "t": [0.84, 0.98], "exact": true},
+            {"parts": ["fx_base_caster_deck_nut_i_caster315_*"], "from": [-0.7071067811865474, 0.7071067811865477, 0], "dist": 12, "t": [0.84, 0.98], "exact": true}
           ],
-          "dur": 3.0
+          "dur": 3.4
         },
         {
           "hx": 3,
@@ -322,7 +342,7 @@
           ],
           "moves": [
             {"parts": ["fx_base_coupling_ins_*", "fx_base_rim_ins_*", "fx_base_lidar_ins_*"], "from": [0, 0, 1], "dist": 0, "t": [0, 0.01]},
-            {"parts": ["deck*"], "from": "radial", "dist": 40, "t": [0, 0.4], "per": "^(deck\\d)", "exact": true},
+            {"parts": ["deck*"], "from": [0, 0, 1], "dist": 0, "t": [0, 0.01]},
             {"parts": ["fx_base_seam_nut_*"], "from": "axis", "dist": 10, "t": [0.4, 0.62], "stagger": 0.02, "spin": 0},
             {"parts": ["fx_base_seam_[0-9]*"], "from": "axis", "dist": 14, "t": [0.62, 0.92], "stagger": 0.02, "spin": 720}
           ],
@@ -388,7 +408,7 @@
         "lidar",
         "fx_base_lidar_[0-9]*",
         "bumper_light",
-        "fx_base_clip_[0-9]*"
+        "fx_base_clip_skirt*"
       ],
       "subs": [
         {
@@ -416,7 +436,7 @@
           "fasteners": ["Clips: {fx:base_clip} button head, radial"],
           "moves": [
             {"parts": ["bumper_light"], "from": [0, 0, -1], "dist": 120, "t": [0, 0.6]},
-            {"parts": ["fx_base_clip_[0-9]*"], "from": "axis", "dist": 14, "t": [0.6, 0.95], "stagger": 0.02, "spin": 720}
+            {"parts": ["fx_base_clip_skirt*"], "from": "axis", "dist": 14, "t": [0.6, 0.95], "stagger": 0.02, "spin": 720}
           ],
           "dur": 2.6
         }
@@ -714,19 +734,20 @@
         "{s}_roll_roll_gim_housing_plate",
         "{s}_roll_roll_outflange",
         "{s}_roll_cover_roll_front",
-        "{s}_fx_vband_*",
         "{s}_fx_roll_motor_*",
-        "{s}_fx_roll_dowel_*"
+        "{s}_fx_roll_dowel_*",
+        "{s}_roll_vband_clamp*"
       ],
       "subs": [
         {
-          "caption": "Slide the roll link's ferrule onto the pitch hub and close the V-band clamp around the two ferrules. This one clamp holds the whole arm on, so an arm comes off in one move.",
+          "caption": "Slide the roll link's ferrule onto the pitch hub, then close the V-band clamp round the two ferrules' flanges and fold its lever down. This one clamp holds the whole arm on, so an arm comes off in one move.",
           "fasteners": ["Arm clamp: 3-inch quick-release V-band"],
           "moves": [
-            {"parts": ["{s}_fx_vband_*"], "from": [0, 1, 0], "dist": 150, "t": [0, 0.4], "rdelay": 0.04},
-            {"parts": ["{s}_roll_ferrule_m", "{s}_roll_roll_link"], "from": [0, 1, 0], "dist": 260, "t": [0.3, 0.94], "rdelay": 0.04}
+            {"parts": ["{s}_roll_ferrule_m", "{s}_roll_roll_link"], "from": [0, 1, 0], "dist": 260, "t": [0, 0.6], "rdelay": 0.04},
+            {"parts": ["{s}_roll_vband_clamp_a"], "from": [0, 0, 1], "dist": 40, "t": [0.62, 0.92], "exact": true, "rdelay": 0.04},
+            {"parts": ["{s}_roll_vband_clamp_b"], "from": [0, 0, -1], "dist": 40, "t": [0.64, 0.94], "exact": true, "rdelay": 0.04}
           ],
-          "dur": 2.6,
+          "dur": 2.8,
           "hx": 0
         },
         {
@@ -1093,7 +1114,7 @@
         {
           "caption": "Fit the gripper with its servo and fin-ray finger, the palm distance sensor and the wrist camera.",
           "moves": [
-            {"parts": ["{s}_arm_hand_grip_*", "{s}_arm_hand_jaw_*", "{s}_arm_hand_finray_fixed", "{s}_arm_hand_pad_fixed", "{s}_arm_hand_finger_hook", "{s}_arm_hand_palm_tof", "{s}_arm_hand_wrist_cam"], "from": [0, 0, -1], "dist": 110, "t": [0, 0.94], "frame": "wrist", "rdelay": 0.04}
+            {"parts": ["{s}_arm_hand_*"], "from": [0, 0, -1], "dist": 110, "t": [0, 0.94], "frame": "wrist", "rdelay": 0.04, "rest": true}
           ],
           "hx": 3
         }

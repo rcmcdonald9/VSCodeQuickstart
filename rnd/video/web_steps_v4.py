@@ -17,6 +17,7 @@ v4 = v3 plus
 Fastener counts in captions are templates ({fx:key}, {each:key}, {eachn:key}, {n:key}, ...) that web_assembly.py fills from
 fasteners.json, so a re-export picks up a changed base fastener count."""
 import copy
+import math
 import json
 import sys
 
@@ -61,6 +62,25 @@ s8.pop("note", None)
 s8["body"][1] = "The roll motor fits inside the roll link, in line with the shoulder: a direct drive with no belt. A separate metal rear plate and 8 pressed-in sleeves bolt it in."
 s8["fasteners"][0] = "Motor: 8 × M4 × 25 countersunk through the rear plate"
 
+# 8.1: the V-band clamp is drawn in the CAD since W22a (inside the ferrule_m solid; web_export_cad exports it as its own
+# part, <side>_roll_vband_clamp, and the guide's stand-in ring is gone). A closed band can't pass the pitch hub's flange, so
+# the ferrule goes on first and the clamp closes round both flanges: cut through the detach axis into its two halves, each
+# coming in square to the cut (no point of a half ever passes inside its seated radius on that path).
+s8["parts"] = [q for q in s8["parts"] if q != "{s}_fx_vband_*"] + ["{s}_roll_vband_clamp*"]
+s8["subs"][0]["moves"] = [mv(["{s}_roll_ferrule_m", "{s}_roll_roll_link"], [0, 1, 0], 260, (0, 0.6), rdelay=0.04),
+                          mv(["{s}_roll_vband_clamp_a"], [0, 0, 1], 40, (0.62, 0.92), exact=True, rdelay=0.04),
+                          mv(["{s}_roll_vband_clamp_b"], [0, 0, -1], 40, (0.64, 0.94), exact=True, rdelay=0.04)]
+s8["subs"][0]["caption"] = ("Slide the roll link's ferrule onto the pitch hub, then close the V-band clamp round the two ferrules' flanges "
+                            "and fold its lever down. This one clamp holds the whole arm on, so an arm comes off in one move.")
+s8["subs"][0]["dur"] = 2.8
+d["split"].append({"part": "{s}_roll_vband_clamp", "normal": [0, 0, 1], "origin_of": "{s}_roll_ferrule_m",
+                   "into": ["{s}_roll_vband_clamp_a", "{s}_roll_vband_clamp_b"]})
+
+# the gripper sub-step takes every hand part no other move names, so a redrawn hand (W23a, in progress) needs no edit here
+s12 = st["Forearm, wrist and hand"]
+s12["subs"][3]["moves"][0]["parts"] = ["{s}_arm_hand_*"]
+s12["subs"][3]["moves"][0]["rest"] = True
+
 s10 = st["Roll clock spring and elbow cassette"]
 s10["subs"][0]["caption"] = ("Fit the roll clock spring, a wound ribbon cassette that carries the cables across the joint: its hub on the "
                              "clevis arm, then the static ring with its bar (one print) and the roll encoder board on its bridge; "
@@ -88,29 +108,23 @@ d["findings"] = []                                         # rule 7a: nothing ma
 # ================================================================================================================ W24b
 BASE_SRC = ["docs/rnd/base_fasteners.md (W24b: every base joint, its fastener, load case and tool access)", "docs/BUILD_v4.md, steps 4c and 9"]
 s1 = {
- "title": "Belly, wheel pods and battery", "hx": "Wheel pods, belly and battery",
- "body": ["The 3 mm belly pan is the build plate: four quarters split on the wheel axes, with the battery tray (the fifth piece) in the middle.",
+ "title": "Belly, wheel pods and electronics", "hx": "Wheel pods, belly and battery",
+ "body": ["The 3 mm belly pan is the build plate: four quarters split on the wheel axes, with an opening in the middle for the battery tray.",
           "The four wheel pods stand on the belly in a plus shape, one pointing forward, and are screwed to it from below. Each pod holds a 40 mm shaft in two bearings, so wheel loads never reach the motor's bearing.",
-          "Set every heat-set insert in its printed part on the bench first: the pods carry theirs for the deck, belly and liner screws."],
- "fasteners": ["Battery tray: {fx:base_battery} countersunk", "Pods to the belly: {fx:base_pod_belly} countersunk ({each:base_pod_belly} per pod)",
+          "Set every heat-set insert in its printed part on the bench first: the pods carry theirs for the deck, belly and liner screws.",
+          "Each module is pre-wired as it is built, from the CAD harness: power leads red, signal grey, USB blue, flat ribbons amber, "
+          "base trunks violet, with a white label sleeve behind each connector. A parked connector waits just short of its grey socket and slides in when it is plugged."],
+ "fasteners": ["Pods to the belly: {fx:base_pod_belly} countersunk ({each:base_pod_belly} per pod)",
                "Electronics: {fx:base_electronics_standoff} countersunk into {n:base_electronics_standoff} × M3 × 8 standoffs, then {fx:base_electronics}",
                "Power board: {fx:base_power_board} countersunk into its aluminium clamp plate",
                "Heat-set inserts set first: {n:base_pod_deck_ins+base_pod_belly_ins+base_liner_ins} in the pods, {n:base_battery_ins} in the belly"],
- "src": BASE_SRC + ["docs/BUILD_v4.md safety notes"],
- "caution": st["Wheel pods, belly and battery"]["caution"],
- "note": ("Lift the upper core off (cam lever and plug), lift the ballast bars out, tip the base (about 9 kg) on its side "
-          "on a mat, undo the {n:base_battery} countersunk M3 screws of the battery tray with a 2.5 mm key, lower the tray with the pack and "
-          "unplug the XT90. No wheel module, hanger or the deck has to come off."),
- "note_lead": "Battery service: ",
- "parts": ["belly_*", "fx_base_battery_*", "w[0-9]*_pod", "fx_base_pod_deck_ins_*", "fx_base_pod_belly_*", "fx_base_liner_ins_*",
-           "w[0-9]*_shaft", "fx_base_wheel_ins_*", "base_electronics", "fx_base_electronics_*", "power_board", "fx_base_power_board_*", "battery"],
+ "src": BASE_SRC,
+ "parts": ["belly_[0-3]", "fx_base_battery_ins_*", "w[0-9]*_pod", "fx_base_pod_deck_ins_*", "fx_base_pod_belly_*", "fx_base_liner_ins_*",
+           "w[0-9]*_shaft", "fx_base_wheel_ins_*", "base_electronics", "fx_base_electronics_*", "power_board", "fx_base_power_board_*"],
  "view": {"az": 35, "el": 32},
  "subs": [
-  {"hx": 1, "caption": "Lay the four belly pan quarters and the battery tray on the bench as the build plate, and screw the tray in with "
-                       "{fx:base_battery} countersunk screws from below.",
-   "fasteners": ["Battery tray: {fx:base_battery} countersunk into inserts in the quarters' pads"],
-   "moves": [mv(["belly_*", "fx_base_battery_ins_*"], [0, 0, 1], 140, (0, 0.6), per="^(belly_\\d|fx)", stagger=0.04),
-             fx(["fx_base_battery_[0-9]*"], (0.62, 0.92), 0.04)], "dur": 2.8},
+  {"hx": 1, "caption": "Lay the four belly pan quarters on the bench as the build plate, their inserts for the battery tray already set.",
+   "moves": [mv(["belly_[0-3]", "fx_base_battery_ins_*"], [0, 0, 1], 140, (0, 0.8), per="^(belly_\\d|fx)", stagger=0.04)], "dur": 2.4},
   {"hx": 0, "caption": "Stand the four wheel pods on the belly in a plus shape, one pointing forward, and screw each to the belly from "
                        "below with {eachn:base_pod_belly} countersunk screws into the inserts in its plate feet.",
    "fasteners": ["Pods to the belly: {fx:base_pod_belly} countersunk", "Inserts already set in each pod: {eachn:base_pod_deck_ins} × M5 (deck), {eachn:base_pod_belly_ins} × M3 (belly), {eachn:base_liner_ins} × M3 (liner)"],
@@ -119,31 +133,37 @@ s1 = {
              fx(["fx_base_pod_belly_w*"], (0.6, 0.86), 0.006)], "dur": 3.0},
   {"caption": "Slide each 40 mm wheel shaft into its pod's two bearings from outboard. Its flange carries the {eachn:base_wheel_ins} M5 inserts for the wheel.",
    "moves": [mv(["w*_shaft", "fx_base_wheel_ins_*"], "radial", 160, (0, 0.82), per="^(?:.*_)?(w\\d+)_", stagger=0.06, exact=True)], "dur": 2.4},
-  {"hx": 2, "caption": "Fit the base electronics in their diagonal bay on {n:base_electronics_standoff} standoffs, screwed from below and from "
-                       "the top, and the power board on the belly, screwed from below into its aluminium clamp plate.",
-   "fasteners": ["Electronics: {fx:base_electronics_standoff} countersunk from below into the standoffs, {fx:base_electronics} from the top",
+  {"hx": 2, "caption": "Screw {n:base_electronics_standoff} standoffs to the belly from below, then set the base electronics in their diagonal bay on "
+                       "them with the {n:base_electronics} tray screws, and the power board on the belly, screwed from below into its aluminium clamp plate.",
+   "fasteners": ["Electronics: {fx:base_electronics_standoff} countersunk from below into the standoffs, {fx:base_electronics} through the tray floor",
                  "Power board: {fx:base_power_board} countersunk from below"],
    "moves": [fx(["fx_base_electronics_standoff_*"], (0, 0.25), 0.03),
-             mv(["base_electronics"], [0, 0, 1], 200, (0.2, 0.55)), fx(["fx_base_electronics_[0-9]*"], (0.55, 0.75), 0.03),
+             mv(["base_electronics", "fx_base_electronics_[0-9]*"], [0, 0, 1], 200, (0.2, 0.6), exact=True),   # screws set in the tray floor
+
              mv(["power_board"], [0, 0, 1], 200, (0.4, 0.75)), fx(["fx_base_power_board_*"], (0.75, 0.95), 0.03)], "dur": 3.2},
-  {"hx": 3, "caption": "Set the 6S battery in its tray in the centre bay, between the four wheel pods, under its hook-and-loop strap.",
-   "fasteners": ["25 mm hook-and-loop strap"],
-   "moves": [mv(["battery"], [0, 0, 1], 300)], "dur": 2.2},
  ]}
 
 CART = lambda a: [f"w{a}_can", f"w{a}_motor", f"w{a}_hub", f"w{a}_torque_hanger", f"fx_base_motor_can_w{a}_*", f"fx_base_hub_motor_w{a}_*",
                   f"fx_base_tie_ins_w{a}_*", f"fx_base_hanger_ins_w{a}_*", f"h_B-W{a:03d}*"]
 s2 = {
- "title": "Wheel motors and casters", "hx": "Wheel motors and casters",
+ "title": "Wheel motors, battery and casters", "hx": "Wheel motors and casters",
  "body": ["Each wheel cartridge is built on the bench: the motor goes into its printed can, and the wheel hub is bolted to the motor's output.",
-          "The cartridge is lowered onto its pod with the can pointing inward and its torque hanger on the pin; the shaft is then tied to the hub from the wheel side.",
-          "The four lockable ball casters are built on the bench too, then stand in their guides on the belly; the two ballast cradles go in at the back."],
+          "The cartridge goes in can first, inboard of its pod, and slides out along the wheel axis until the hub meets the shaft in the pod's "
+          "inner window; its torque hanger sits on the pin. The shaft is then tied to the hub from the wheel side.",
+          "The 6S battery goes in from below in its tray, the same way it comes out for service. The four lockable ball casters are built on the bench, "
+          "then stand in their guides on the belly; the two ballast cradles go in at the back."],
  "fasteners": ["Motor into its can: {fx:base_motor_can} ({each:base_motor_can} per motor)", "Hub onto the motor output: {fx:base_hub_motor}, threadlocker",
-               "Shaft to hub: {fx:base_tie} from the wheel side", "Caster foot: {fx:base_caster_foot}; guide rods: {fx:base_caster_rod}; solenoids: {fx:base_solenoid}"],
- "src": BASE_SRC + ["docs/RND_LOG.md, loop notes on casters and ballast"],
+               "Shaft to hub: {fx:base_tie} from the wheel side", "Battery tray: {fx:base_battery} countersunk",
+               "Caster foot: {fx:base_caster_foot}; guide rods: {fx:base_caster_rod}; solenoids: {fx:base_solenoid}"],
+ "src": BASE_SRC + ["docs/BUILD_v4.md safety notes", "docs/RND_LOG.md, loop notes on casters and ballast"],
+ "caution": st["Wheel pods, belly and battery"]["caution"],
+ "note": ("Lift the upper core off (cam lever and plug), lift the ballast bars out, tip the base (about 9 kg) on its side "
+          "on a mat, undo the {n:base_battery} countersunk M3 screws of the battery tray with a 2.5 mm key, lower the tray with the pack and "
+          "unplug the XT90. No wheel module, hanger or the deck has to come off."),
+ "note_lead": "Battery service: ",
  "parts": ["w[0-9]*_can", "w[0-9]*_motor", "w[0-9]*_hub", "w[0-9]*_torque_hanger", "fx_base_motor_can_*", "fx_base_hub_motor_*", "fx_base_tie_*",
-           "fx_base_hanger_ins_*", "caster*", "fx_base_caster_foot_*", "fx_base_caster_rod_*", "fx_base_solenoid_*", "fx_base_caster_deck_nut_*",
-           "ballast_cradle_*", "fx_base_cradle_ins_*"],
+           "fx_base_hanger_ins_*", "belly_4", "battery", "fx_base_battery_[0-9]*", "caster*", "fx_base_caster_foot_*", "fx_base_caster_rod_*",
+           "fx_base_solenoid_*", "fx_base_caster_deck_nut_*", "ballast_cradle_*", "fx_base_cradle_ins_*"],
  "view": {"az": 35, "el": 34},
  "subs": [
   {"hx": 0, "caption": "On the bench, slide each motor into its printed can and fix it with {eachn:base_motor_can} M3 × 8 low-head screws, then "
@@ -153,17 +173,28 @@ s2 = {
              fx(["fx_base_motor_can_*"], (0.35, 0.55), 0.01),
              mv(["w*_hub", "fx_base_tie_ins_*"], "radial", 90, (0.5, 0.75), per="^(?:.*_)?(w\\d+)_", stagger=0.03),
              fx(["fx_base_hub_motor_*"], (0.75, 0.95), 0.008)], "dur": 3.4},
-  {"hx": 1, "caption": "Fit the torque pin and hanger and lower each cartridge onto its pod, can pointing inward, so the hub meets the shaft. "
-                       "Then tie the shaft to the hub with {eachn:base_tie} M4 × 55 screws from the wheel side.",
+  {"hx": 1, "caption": "Fit the torque pin and hanger, lower each cartridge in just inboard of its pod, can pointing inward, and slide it out "
+                       "along the wheel axis until the hub meets the shaft. Then tie the shaft to the hub with {eachn:base_tie} M4 × 55 screws from the wheel side.",
    "fasteners": ["Shaft to hub: {fx:base_tie}, threadlocker, from the wheel side"],
-   "moves": [mv(CART(a), [0, 0, 1], 240, (0.05 * i, 0.6 + 0.05 * i), exact=True) for i, a in enumerate(W)] +
-            [fx(["fx_base_tie_w*"], (0.8, 0.96), 0.006)], "dur": 3.4},
+   "moves": [m for i, a in enumerate(W) for m in (
+                 mv(CART(a), [0, 0, 1], 240, (0.04 * i, 0.4 + 0.04 * i), exact=True),
+                 mv(CART(a), "-radial", 32, (0.44 + 0.04 * i, 0.62 + 0.04 * i), exact=True))] +
+            [fx(["fx_base_tie_w*"], (0.8, 0.96), 0.006)], "dur": 3.8},
+  {"hx": "Wheel pods, belly and battery#3",
+   "caption": "With the base on blocks, lift the 6S battery in its tray up into the centre bay from below, under its hook-and-loop strap, and "
+              "screw the tray in with {fx:base_battery} countersunk screws: the same way it comes out for service.",
+   "fasteners": ["Battery tray: {fx:base_battery} countersunk into the quarters' inserts", "25 mm hook-and-loop strap"],
+   "moves": [mv(["belly_4", "battery"], [0, 0, -1], 160, (0, 0.65), exact=True), fx(["fx_base_battery_[0-9]*"], (0.68, 0.95), 0.03)],
+   "dur": 2.8, "view": {"az": 35, "el": 6}},
   {"hx": 2, "caption": "On the bench, screw each caster's foot to its top plate with {eachn:base_caster_foot} M4 × 12 and its two guide rods "
                        "with {eachn:base_caster_rod} M4 × 10, and the lock solenoid to its guide with {eachn:base_solenoid} M3 × 6; push the square nuts into the guide's side slots.",
    "fasteners": ["Caster foot: {fx:base_caster_foot}", "Guide rods: {fx:base_caster_rod}", "Lock solenoids: {fx:base_solenoid}", "Square nuts: {n:base_caster_deck_nut} × M4 (DIN 562)"],
-   "moves": [appear(["caster*_unit", "fx_base_caster_foot_ins_*", "caster*_guide"]),
-             fx(["fx_base_caster_foot_caster*"], (0.05, 0.4), 0.01), fx(["fx_base_caster_rod_*"], (0.3, 0.6), 0.02),
-             fx(["fx_base_solenoid_*"], (0.5, 0.75), 0.02), fx(["fx_base_caster_deck_nut_*"], (0.7, 0.95), 0.008, spin=0)], "dur": 3.0},
+   "moves": [appear(["caster*_unit", "fx_base_caster_foot_ins_*"]),
+             fx(["fx_base_caster_rod_*"], (0.03, 0.28), 0.02), fx(["fx_base_caster_foot_caster*"], (0.25, 0.5), 0.01),
+             mv(["caster*_guide"], [0, 0, 1], 120, (0.5, 0.7), per="^(caster\\d+)_", stagger=0.01, exact=True),
+             fx(["fx_base_solenoid_*"], (0.7, 0.85), 0.01)] +
+            [mv([f"fx_base_caster_deck_nut_{io}_caster{a}_*"], [sg * math.cos(math.radians(a)), sg * math.sin(math.radians(a)), 0], 12,
+                (0.84, 0.98), exact=True) for a in CST for io, sg in (("o", 1), ("i", -1))], "dur": 3.4},
   {"hx": 3, "caption": "Stand each caster in its guide on the belly, from above, the ball through the belly's opening.",
    "moves": [mv([f"caster{a}_*", f"fx_base_*caster{a}_*"], [0, 0, 1], 200, (0.05 * i, 0.75 + 0.05 * i), exact=True) for i, a in enumerate(CST)],
    "dur": 2.6},
@@ -201,7 +232,7 @@ s3 = {
                        "screws and nuts in the lugs' hex pockets. The deck's inserts for the coupling, rim and lidar are set first.",
    "fasteners": ["Deck seams: {fx:base_seam} + {n:base_seam_nut} M4 nuts", "Inserts already set in the deck: {n:base_coupling_ins} × M5 (coupling), {n:base_rim_ins} × M3 (rim), {n:base_lidar_ins} × M3 (lidar)"],
    "moves": [appear(["fx_base_coupling_ins_*", "fx_base_rim_ins_*", "fx_base_lidar_ins_*"]),
-             mv(["deck*"], "radial", 40, (0, 0.4), per="^(deck\\d)", exact=True),
+             appear(["deck*"]),
              fx(["fx_base_seam_nut_*"], (0.4, 0.62), 0.02, dist=10, spin=0), fx(["fx_base_seam_[0-9]*"], (0.62, 0.92), 0.02)],
    "dur": 3.0, "view": {"az": 35, "el": 50}},
   {"caption": "Lower the joined deck onto the base as one piece, over the pods, hangers, caster guides, cradles and skirt tabs.",
@@ -224,7 +255,7 @@ s4["body"] = ["The ballast is one saw-cut steel bar per side that drops into its
               "The lidar sits on its adapter at the front edge of the deck, and the bumper light ring clips round the skirt."]
 s4["fasteners"] = ["Lidar: {fx:base_lidar} button head", "Light-ring clips: {fx:base_clip} button head"]
 s4["src"] = BASE_SRC + ["docs/BUILD_v4.md safety notes"]
-s4["parts"] = ["ballast_l", "ballast_r", "ballast_lid_*", "lidar", "fx_base_lidar_[0-9]*", "bumper_light", "fx_base_clip_[0-9]*"]
+s4["parts"] = ["ballast_l", "ballast_r", "ballast_lid_*", "lidar", "fx_base_lidar_[0-9]*", "bumper_light", "fx_base_clip_skirt*"]
 s4["subs"] = [
   {"hx": 0, "caption": "Drop the two steel ballast bars into their cradles at the back and snap the lids shut.",
    "moves": [mv(["ballast_l", "ballast_r"], [0, 0, 1], 300, (0, 0.7)), mv(["ballast_lid_*"], [0, 0, 1], 160, (0.6, 1))], "dur": 2.4},
@@ -233,7 +264,7 @@ s4["subs"] = [
    "moves": [mv(["lidar"], [0, 0, 1], 220, (0, 0.65)), fx(["fx_base_lidar_[0-9]*"], (0.65, 0.95), 0.03)], "dur": 2.4},
   {"hx": 2, "caption": "Fit the bumper light ring round the skirt from underneath and screw its {n:base_clip} clips to the skirt.",
    "fasteners": ["Clips: {fx:base_clip} button head, radial"],
-   "moves": [mv(["bumper_light"], [0, 0, -1], 120, (0, 0.6)), fx(["fx_base_clip_[0-9]*"], (0.6, 0.95), 0.02)], "dur": 2.6},
+   "moves": [mv(["bumper_light"], [0, 0, -1], 120, (0, 0.6)), fx(["fx_base_clip_skirt*"], (0.6, 0.95), 0.02)], "dur": 2.6},
 ]
 
 s5 = st["Mast, lift drive and carriage"]

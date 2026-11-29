@@ -366,12 +366,14 @@ button { font: inherit; color: inherit; }
 
   const reduced = () => reduceMQ.matches && !forceMotion;
 
+  // one geometry per CAD part, cable and connector; one shared geometry per fastener kind and size (placed per copy).
+  // Layout per geometry: int16 positions (quantised in its bounding box), uint16 indices; normals are computed here.
+  const GEO = [];
+  const ZUP = new THREE.Vector3(0, 0, 1);
   function decodePart(p, buf) {
     const pad = (n) => n + ((4 - (n % 4)) % 4);
     const q = new Int16Array(buf, p.o, p.nv * 3);
-    const nOff = p.o + pad(p.nv * 6);
-    const nq = new Int8Array(buf, nOff, p.nv * 3);
-    const iOff = nOff + pad(p.nv * 3);
+    const iOff = p.o + pad(p.nv * 6);
     const idx = new Uint16Array(buf, iOff, p.ni);
     const pos = new Float32Array(p.nv * 3);
     const sx = (p.hi[0] - p.lo[0]) / 65535, sy = (p.hi[1] - p.lo[1]) / 65535, sz = (p.hi[2] - p.lo[2]) / 65535;
@@ -382,27 +384,28 @@ button { font: inherit; color: inherit; }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    g.setAttribute("normal", new THREE.BufferAttribute(new Int8Array(nq), 3, true));
     g.setIndex(new THREE.BufferAttribute(new Uint16Array(idx), 1));
+    g.computeVertexNormals();
     g.computeBoundingSphere();
     return g;
   }
 
   function buildFile(fi, buf) {
+    D.geoms.forEach((gm, gi) => { if (gm.s === fi) GEO[gi] = decodePart(gm, buf); });
     D.parts.forEach((p, i) => {
       if (p.s !== fi) return;
-      const g = decodePart(p, buf);
+      const g = GEO[p.g];
       const m = new THREE.Mesh(g, (MAT[p.c] || MAT.dark).base);
       m.castShadow = true; m.receiveShadow = true;
       m.visible = false;
       m.userData.c = MAT[p.c] ? p.c : "dark";
-      m.userData.ni = p.ni;
+      m.userData.ni = D.geoms[p.g].ni;
       if (p.pk) m.userData.pk = p.pk;          // parked connector: offset by pk.v until its plug sub-step (pk.s, pk.j)
-      if (p.pv) {                              // fasteners turn about their own axis through the head
-        g.translate(-p.pv[0], -p.pv[1], -p.pv[2]);
-        g.computeBoundingSphere();
-        m.userData.pv = new THREE.Vector3().fromArray(p.pv);
+      if (p.pv) {                              // fasteners: a shared geometry (head at its origin, axis +Z) placed at the head,
+        m.userData.pv = new THREE.Vector3().fromArray(p.pv);           // turned onto its axis; they turn about that axis
         m.userData.ax = new THREE.Vector3().fromArray(p.ax).normalize();
+        m.userData.q0 = new THREE.Quaternion().setFromUnitVectors(ZUP, m.userData.ax);
+        m.position.copy(m.userData.pv); m.quaternion.copy(m.userData.q0);
       }
       meshes[i] = m;
       scene.add(m);
@@ -510,7 +513,7 @@ button { font: inherit; color: inherit; }
         if (s < cur) {
           const gh = ghost.has(e.i) && !plugging;
           m.visible = true;
-          if (pv) { m.position.copy(pv); m.quaternion.identity(); } else m.position.set(0, 0, 0);
+          if (pv) { m.position.copy(pv); m.quaternion.copy(m.userData.q0); } else m.position.set(0, 0, 0);
           if (pk) m.position.set(pk.v[0] * pkk, pk.v[1] * pkk, pk.v[2] * pkk);
           m.geometry.setDrawRange(0, Infinity);
           m.material = plugging ? M.hl : (gh ? M.ghost : M.base);
@@ -534,7 +537,7 @@ button { font: inherit; color: inherit; }
           }
           if (pv) {
             m.position.set(pv.x + x, pv.y + y, pv.z + z);
-            m.quaternion.setFromAxisAngle(m.userData.ax, -spin * Math.PI / 180);   // right-hand thread: turns clockwise seen from the head
+            m.quaternion.setFromAxisAngle(m.userData.ax, -spin * Math.PI / 180).multiply(m.userData.q0);   // right-hand thread: clockwise seen from the head
           } else m.position.set(x, y, z);
           m.geometry.setDrawRange(0, grow < 0 ? Infinity : Math.floor(m.userData.ni * grow / 3) * 3);
         }
