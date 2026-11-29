@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import math
 
-from build123d import Align, Axis, Box, Cylinder, Part, Pos, Rot, fillet
+from build123d import Align, Axis, Box, Cone, Cylinder, Part, Pos, Rot, fillet
 
 from . import cartridge_s as cs
 from .soft import soft_box
@@ -226,6 +226,7 @@ def wrist_roll_parts():
     sp += Pos(0, 0, zf - 3.0) * Cylinder(11.5, 1.1, align=MIN)                     # shoulder on the upper inner race (0.4 mm under the skirt step)
     sp -= Pos(0, 0, zf - 4.0) * Box(4.2, 30, 10, align=MIN)                         # dog slot
     sp -= Cylinder(4.0, 400)                                                         # wire pass (servo + tactile + ToF)
+    sp -= Pos(0, 0, zf - SPINDLE_DROP) * Cone(5.0, 4.0, 1.0, align=MIN)          # W25b: 1 x 45 deg chamfer at the bore exit (the gripper leads turn into the plate grooves)
     for k in range(4):                                                               # 4 × M3 tapped / insert holes for the gripper base
         a = math.pi / 2 * k + math.pi / 4
         sp -= Pos(7.0 * math.cos(a), 7.0 * math.sin(a), zf - SPINDLE_DROP) * Cylinder(1.25, 8, align=MIN)

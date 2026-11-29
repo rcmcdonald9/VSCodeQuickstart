@@ -707,26 +707,28 @@ def _hand_routes_rack(S, f):
     from .gripper_rack import r1_geom
     g = r1_geom()
     F = g["F"]
-    zt = g["zb"] - 1.0                                   # plate-top groove floor + 1
     xw = g["F"] - STROKE_R1 - FINGER_T - g["c_len"] + 8.0   # carriage lead window (open pose)
     out = []
-    out.append(_mk(f"{S}-GRP", {"sts3": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -104.0), (0.0, -3.0, zt), (-3.0, -24.5, zt), (-65.0, -24.5, zt),
-                   (-65.0, -26.6, -105.0), (-65.0, -26.6, -112.0), (-58.0, -26.6, -126.0), (-65.0, -26.6, -140.0), (xw + 4.0, -26.6, -140.0), (xw, -25.0, -136.0)]],
-                   group="pigtail", skip=(0.0, 3.0), via={"grip_base": "gripper base: plate-top groove, flex slot and guarded rolling-loop channel",
+    Z = g["zb"] - 1.2                                    # plate-top groove centre (gripper_rack.LEAD_GROOVES, 2.4 deep)
+    out.append(_mk(f"{S}-GRP", {"sts3": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -94.0), (0.0, 0.0, Z), (-14.0, -14.0, Z), (-40.0, -25.5, Z),
+                   (-124.0, -26.6, Z), (-136.0, -26.6, -110.0), (-136.0, -26.6, -132.0), (-128.0, -26.6, -141.0), (-72.0, -26.6, -141.0),
+                   (-60.0, -26.6, -137.0), (-55.0, -26.6, -126.5), (-60.0, -26.6, -116.0), (-72.0, -26.6, -112.0), (-120.0, -26.6, -112.0),
+                   (xw - 1.6, -25.0, -116.0)]],
+                   group="pigtail", skip=(0.0, 3.0), via={"wr_spindle": "spindle bore exit (1 x 45 deg chamfer): the lead turns into the plate groove", "grip_base": "gripper base: plate-top groove, flex slot and guarded rolling-loop channel",
                                                           "jaw_moving": "carriage: servo lead exit window", "grip_servo": "servo lead exit"},
-                   note="rolling loop, R ≥ 14 mm, ±55 mm stroke: the one flexing lead of (a′)"))
-    out.append(_mk(f"{S}-TOF", {"sh4": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -104.0), (0.0, 0.0, zt), (F + 8.0, 0.0, zt), (F + 8.0, 0.0, -106.0),
-                   (F + 8.0, 0.0, -115.0), (F + 7.0, -8.0, -117.4), (F + 7.0, -17.0, -117.4)]],
+                   note="rolling loop (fixed run on the channel floor, moving run at z −112, R ≥ 12 mm, ±55 mm): the one flexing lead of (a′); drawn fully open"))
+    out.append(_mk(f"{S}-TOF", {"sh4": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -94.0), (0.0, 0.0, Z), (16.0, 0.0, Z), (32.0, 0.0, Z),
+                   (F + 8.0, 0.0, -108.0), (F + 8.0, -6.0, -117.4), (F + 7.0, -17.0, -117.4)]],
                    group="pigtail", skip=(0.0, 2.0), via={"grip_base": "gripper base: lead groove, Ø4 channel and ToF groove", "palm_tof": "ToF board"}))
-    out.append(_mk(f"{S}-TAC", {"sh4": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -104.0), (0.0, 0.0, zt), (F + 8.0, 0.0, zt), (F + 8.0, 0.0, -106.0),
-                   (F + 8.0, 0.0, -119.0), (F + 9.2, 0.0, -124.0), (F + 9.2, 0.0, -146.0), (F + 5.0, 0.0, -148.5), (F + 3.0, 0.0, -156.0)]],
+    out.append(_mk(f"{S}-TAC", {"sh4": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -94.0), (0.0, 0.0, Z), (16.0, 0.0, Z), (32.0, 0.0, Z),
+                   (F + 8.0, 0.0, -108.0), (F + 9.2, 0.0, -126.0), (F + 9.2, 0.0, -145.0), (F + 5.0, 0.0, -150.0), (F + 3.0, 0.0, -157.0)]],
                    group="pigtail", skip=(0.0, 3.0),
                    via={"grip_base": "fixed finger: lead channel up its back + Ø4 through the end block", "finger_hook": "finger hook: matching groove",
                         "pad_fixed": "tactile pad", "finray_fixed": "tactile pad"},
                    note="static: the pad is on the fixed finger (a′)"))
-    out.append(_mk(f"{S}-CAM", {"usb2": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -104.0), (0.0, -3.0, zt), (-3.0, -24.5, zt), (22.0, -24.5, zt),
-                   (24.0, -31.5, -101.0), (26.0, -38.0, -97.0)]],
-                   group="pigtail", skip=(0.0, 3.0), via={"grip_base": "gripper base: plate-top groove to the camera shelf", "wrist_cam": "camera USB socket"},
+    out.append(_mk(f"{S}-CAM", {"usb2": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -88.0), (0.0, 0.0, Z), (18.0, -18.0, Z), (25.0, -32.0, Z),
+                   (26.0, -40.0, -98.0), (28.0, -46.0, -95.0)]],
+                   group="pigtail", skip=(0.0, 3.0), via={"wr_spindle": "spindle bore exit (1 x 45 deg chamfer): the lead turns into the plate groove", "grip_base": "gripper base: plate-top groove to the camera cheeks", "wrist_cam": "camera USB socket"},
                    note="USB UVC camera on the gripper's static side (gripper_rack.CAMS): its 4-core lead crosses the roll in the 10 mm cassette"))
     return out
 

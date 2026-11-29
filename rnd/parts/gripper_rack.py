@@ -250,14 +250,14 @@ def r1_parts(opening=STROKE, cam=True):
         base -= cyl_z(xr, (g["y_pin"][0] + g["y_pin"][1]) / 2, 2.9, zb - 2.0, zb + 1)
     for y in g["rod_y"]:                                                                            # rod retaining set screws in the end wall (−X)
         base -= cyl_z(x0 + g["wall"] / 2, y, 1.25, zr, zb + 0.01)
-    base -= B(-70.0, -60.0, ch1 + 0.01, y0c, zp - 0.01, zb + 0.01)                                  # flex lead slot through the plate (fixed end)
-    base -= B(-70.0, 0.0, -27.0, -22.0, zb - 2.0, zb + 0.01)                                        # … plate-top groove to the wire pass (static under the cap)
-    base -= B(-6.0, 0.0, -24.0, -2.0, zb - 2.0, zb + 0.01)
-    base -= B(0.0, F + 8.0, -1.5, 1.5, zb - 2.0, zb + 0.01)                                         # tactile + ToF lead groove on the plate top
-    base -= B(0.0, 24.0, -27.0, -22.0, zb - 2.0, zb + 0.01)                                         # camera USB lead groove on the plate top to the camera cheeks
+    base -= B(x0 + g["wall"] + 0.1, -132.0, ch1 + 0.01, y0c, zp - 0.01, zb + 0.01)                  # flex lead slot through the plate (the rolling loop's fixed end)
+    for pts in LEAD_GROOVES:                                                                        # plate-top lead grooves (static, under the palm cap)
+        for q0, q1 in zip(pts[:-1], pts[1:]):
+            base -= groove(q0, q1, zb)
+    out.append(("grip_base", base, "white"))
     base -= B(F + 2.0, F + 13.0, -22.0, -16.0, -118.5, -116.4)                                      # ToF board pocket in the end block (flush)
     base -= B(F + 6.0, F + 8.0, -16.0, 1.0, -118.5, -116.5)                                         # ToF lead groove to the tactile channel
-    out.append(("grip_base", base, "white"))
+    out[-1] = ("grip_base", base, "white")
     # ---- fixed rack (printed on its side, 4 × M3 from the plate top into heat-set inserts)
     rk = rack(g["rack_x"][0], g["rack_x"][1], g["z_pitch"], True, g["y_pin"][0], g["y_pin"][1], back=g["rack_back"], phase=0.0)
     for xr in RACK_SCREW_X:
@@ -272,7 +272,7 @@ def r1_parts(opening=STROKE, cam=True):
     car -= B(sx0 - 0.3, sx1 + 0.3, ys0 - 0.3, ys1 + 1.0, g["z_s"] - SERVO["w"] / 2 - 0.3, g["z_s"] + SERVO["w"] / 2 + 0.3)  # servo pocket (open +Y)
     for y in g["rod_y"]:
         car -= cyl_x(y, zr, BORE_D / 2, cx0 - 1, cx1 + 1)
-    car -= B(cx0 + 4.0, cx0 + 12.0, y0c - 0.1, ys0, g["c_bot"] + 3.0, g["z_s"] + 4.0)              # servo lead exit (−Y, connector end)
+    car -= B(cx0 + 4.0, cx0 + 12.0, y0c - 0.1, ys0, -125.0, -110.5)                                # servo lead exit (−Y wall, connector end; the loop's moving run leaves at z −112)
     fm, mpad, _ = finger(M, -1, g["c_top"], toe=FINGER["toe_deg"], pull_lip=True, z_v=-118.0 - FINGER["v_top"])
     root = B(M - FINGER["t"], M, y0c, y1c, -118.0, g["c_top"])                  # full-width root block: the jaw's root closes flush on the end block
     root = Pos(M, 0, Z_TIP) * Rot(0, -FINGER["toe_deg"], 0) * Pos(-M, 0, -Z_TIP) * root
@@ -294,6 +294,19 @@ def r1_parts(opening=STROKE, cam=True):
 
 
 RACK_SCREW_X = (-95.0, -45.0, 5.0)
+# plate-top lead grooves (x, y) in rack1, 5 wide × 2.4 deep: the servo lead to the flex slot, the tactile + ToF lead to the
+# fixed finger's Ø4 channel, the camera USB lead to the camera cheeks (harness_cad.py rack1 routes follow them)
+LEAD_GROOVES = [[(0.0, 0.0), (-14.0, -14.0), (-40.0, -25.5), (-128.0, -26.6)],
+                [(0.0, 0.0), (40.0, 0.0)],
+                [(0.0, 0.0), (18.0, -18.0), (25.0, -32.0)]]
+
+
+def groove(q0, q1, zb, w=5.0, d=2.4):
+    import math as _m
+    (x0, y0), (x1, y1) = q0, q1
+    L = _m.hypot(x1 - x0, y1 - y0) + w
+    a = _m.degrees(_m.atan2(y1 - y0, x1 - x0))
+    return Pos((x0 + x1) / 2, (y0 + y1) / 2, zb - d / 2 + 0.005) * Rot(0, 0, a) * Box(L, w, d + 0.01)
 PIN_PHASE = {36: math.pi / 36, 18: math.pi / 18}               # tooth phase that meshes the rack at the closed pose (visual)
 
 
@@ -537,15 +550,15 @@ def pivot_gripper_mass(density=1.27):
 HARNESS_FEATURES = {
     "rack1": [
         ("grip_base", "Ø8 wire pass (spindle bore) through the plate", (0, 0, -103), "L/R-TRK-W"),
-        ("grip_base", "plate-top groove 5 × 2 from the flex slot to the wire pass (static under the palm cap)", (-35, -24.5, -101.4), "L/R-GRP"),
-        ("grip_base", "flex-lead slot through the plate at x −70…−60 (the rolling loop's fixed end)", (-65, -27, -103), "L/R-GRP"),
-        ("grip_base", "flex-loop channel y −30.5…−24.6 under the plate, floor lip (guarded rolling loop, R 15, ±55 mm)", (-60, -27, -126), "L/R-GRP"),
-        ("jaw_moving", "servo lead exit window in the carriage's −Y wall at the connector end", (-131, -23.4, -134), "L/R-GRP"),
+        ("grip_base", "plate-top groove 5 × 2.4 from the wire pass to the flex slot (static under the palm cap)", (-80, -26, -101.6), "L/R-GRP"),
+        ("grip_base", "flex-lead slot through the plate at x −139.5…−132 (the rolling loop's fixed end, by the −X end wall)", (-136, -26.6, -103), "L/R-GRP"),
+        ("grip_base", "flex-loop channel y −30.5…−24.6 under the plate + floor lip: guarded rolling loop, fixed run on the floor, moving run at z −112, R ≥ 12, ±55 mm", (-90, -26.6, -126), "L/R-GRP"),
+        ("jaw_moving", "servo lead exit window in the carriage's −Y wall at the connector end (z −125 … −110.5)", (-131, -23.4, -117), "L/R-GRP"),
         ("grip_base", "tactile lead channel 1.5 × 4 up the fixed finger's back + Ø4 up through the end block and the plate", (39, 0, -135), "L/R-TAC"),
         ("grip_base", "MLX90393 pocket behind the fixed pad + lead slot to the back channel", (33, 0, -157), "L/R-TAC"),
         ("finger_hook", "matching 4 × 1.6 groove in the hook plate over the finger's back channel", (40.8, 0, -140), "L/R-TAC"),
         ("grip_base", "ToF seat under the end block + lead groove to the tactile channel; plate-top groove to the wire pass", (37, -19, -118), "L/R-TOF"),
-        ("grip_base", "camera USB lead: plate-top groove from the wire pass to the camera cheeks on the −Y edge", (12, -24.5, -101.4), "L/R-CAM"),
+        ("grip_base", "camera USB lead: plate-top groove from the wire pass to the camera cheeks on the −Y edge", (18, -18, -101.6), "L/R-CAM"),
     ],
     "rack2": [
         ("grip_base", "Ø8 wire pass (spindle bore) through the plate", (0, 0, -103), "L/R-TRK-W"),
@@ -1131,8 +1144,9 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
     w("- Static routing for the tactile pad (a′): the pad and its MLX90393 sit in the fixed finger; the lead runs up a 1.5 × 4 channel on the "
       "finger's back (under the hook plate, which has the matching groove), through a Ø4 hole in the end block and the plate, and along a "
       "plate-top groove to the Ø8 wire pass. The ToF joins it from its pocket under the end block. Nothing on the moving side but the servo lead.")
-    w("- The servo lead (rack1's only flexing lead): plate-top groove → slot at x −65 → a rolling loop (R ≥ 14, ±55 mm) in the guarded "
-      "channel under the plate on −Y → the carriage's exit window. harness_cad.py has rack1's four hand routes (GRP, TOF, TAC, CAM).")
+    w("- The servo lead (rack1's only flexing lead): plate-top groove → slot at x −65 → a rolling loop (R ≥ 12, ±55 mm) in the guarded "
+      "channel under the plate on −Y (fixed run on the channel floor from the slot by the −X end wall, moving run at z −112 to the "
+      "carriage's exit window; the bend travels half the stroke) → the carriage. harness_cad.py has rack1's four hand routes (GRP, TOF, TAC, CAM).")
     w("")
     if sim_cad:
         w("## 4. Simulation matrix with the drawn geometry (rnd/hand_sim CAD models `cad_rack1`, `cad_rack2`)")
