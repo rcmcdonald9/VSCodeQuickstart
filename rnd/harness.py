@@ -825,7 +825,17 @@ def w24c_lines():
           "- **Lidar on UART** (4 cores) instead of a Ø3.8 USB: it rolls in the umbilical, and crosses the coupling on 2 new pogo pins (14-pin block).",
           "- **One XT30(2+2) per motor** (24 V + CAN H/L) instead of a 2-pin VH + 4-pin GH pair; CAN T-splices in the trunk (drop stub ≤ 0.2 m, 1 Mbps).",
           "- **Shoulder ribbon: 28 AWG CAN pairs** (harness.md's own fix) so the roll encoder's PWM core fits: 2 × 1.9 + 4 × 0.8 + 2.2 + 0.8 = 10.0 mm ≤ 10.3 mm cassette height.",
-          "- **Elbow ribbon is 16 mm wide**: below the elbow node it carries 12 V/TTL and the hand's I²C pair too (harness.py's elbow bundle had no I²C).", ""]
+          "- **Elbow ribbon is 16 mm wide**: below the elbow node it carries 12 V/TTL and the hand's I²C pair too (harness.py's elbow bundle had no I²C).",
+          "- **W33c (guide v5 arm clusters):** (1) the **shoulder node** leaves the yaw band's +X end (5–6 mm round its three plugs) for a bay at the rear of the "
+          "yaw hood, on a shelf the band carries (roll.NODE_SHELF; hood +30 mm rear, +4.5 mm top, covers.HOOD_BAY / HOOD_RAISE). It is the B1 end and the yaw "
+          "cartridge's junction: its feed (L/R-SND, the shoulder ribbon's B1 + 24 V tap, now an XT30(2+2)) runs from the clevis arm through the yaw block's "
+          "channels under the top plate (roll.SND_WAY); the yaw encoder lead runs along the can's +Y side through a 3 × 3.6 mm notch in the hood's front foot; "
+          "the yaw pigtail lies on the can's cap under the raised hood top (the W26a closed duct on the hood top could not be lowered onto the lead). "
+          "SND and YEN plug in on the bench, YAW before the hood, all from above. (2) the **elbow node** leaves the neck tube for the housing's top edge on "
+          "the −Y side under a pod of the bay cover (covers.ELBOW_POD); ELB and EEN plug into its two faces along ±X with the bay open (guide 11.7), and its "
+          "lead to the ribbon in the neck (L/R-TRK-E) uses the W26a elbow-lead channel. (3) the **DM-J4310** plug sits beside the wrist can's +X side on the "
+          "forearm ribbon's tail (plugged at once, the forearm open). (4) the roll clock spring is drawn from r 25 (the hub goes in through the staged "
+          "cassette).", ""]
     L += ["### Module pigtails (fitted when the module is built)", "",
           "| Label | Module | Circuits | Wire | Length CAD / cut (m) | Connector → mates | Held by | Pre-wire at (guide step / after sub-step) |",
           "|---|---|---|---|---|---|---|---|"]
