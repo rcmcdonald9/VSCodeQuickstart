@@ -216,7 +216,7 @@ def roll_spring_hub() -> Part:
     if INLINE:                                                        # M3: AS5048A magnet web (rnd/parts/encoder.py)
         from .encoder import roll_hub_web
         h += roll_hub_web()
-    return h
+    return h - harness_cuts("roll_spring_hub") if INLINE else h                 # W26a: ribbon slot through the disc
 
 
 def roll_spring_bar() -> Part:
@@ -573,7 +573,8 @@ def roll_link_inline() -> Part:
         p -= latch_cut()
     dc = DETACH                                                                                                # Fable #2 M5: room for the detach clamp's lips
     p -= Pos(0, 7.99, 0) * Rot(-90, 0, 0) * (Cylinder(dc["crown_r"] + 1.5, dc["relief_y"] - 7.99, align=MIN) - Cylinder(dc["relief_r"], dc["relief_y"] - 7.99, align=MIN))
-    return p - Pos(xf0 - 1, ROLL_Y, 0) * Rot(0, 90, 0) * (Cylinder(PLATE_R[1] + 0.5, X_PLATE[1] - xf0 + 1, align=MIN) - Cylinder(PLATE_R[0] - 0.2, 20, align=MIN))   # Neon 6b: rear plate seat
+    p -= Pos(xf0 - 1, ROLL_Y, 0) * Rot(0, 90, 0) * (Cylinder(PLATE_R[1] + 0.5, X_PLATE[1] - xf0 + 1, align=MIN) - Cylinder(PLATE_R[0] - 0.2, 20, align=MIN))   # Neon 6b: rear plate seat
+    return p - harness_cuts("roll_link")                                                                       # W26a: ribbon channel + roll-motor lead bore
 
 
 # R17 roll-stage nips (2026-11-28, rnd/pinch.py): the +X clevis arm (x 48.5…62.5, its plate ±26 down to the yaw block)
@@ -770,12 +771,13 @@ def roll_spring_ring() -> Part:
     r0, r1 = ROLL_SPR
     ring = Pos(x0 + 0.5, ROLL_Y, 0) * Rot(0, 90, 0) * (Cylinder(r1 + 2, x1 - x0 + 1.6 - 0.5, align=MIN) - Cylinder(r1, x1 - x0 - 0.5, align=MIN))
     ring -= Pos(x1 - 1, ROLL_Y, 0) * Rot(0, 90, 0) * Cylinder(r0 + 0.5, 5, align=MIN)
-    ring -= Pos((x0 + x1) / 2, ROLL_Y, r1 + 1) * Box(CAV_H - 1, 10, 4)                      # ribbon exit (top)
+    if not INLINE:
+        ring -= Pos((x0 + x1) / 2, ROLL_Y, r1 + 1) * Box(CAV_H - 1, 10, 4)                  # ribbon exit (top; W26a inline: on the −Y side, harness_cuts)
     if INLINE:                                                                              # M3: bridge for the roll AS5048A board
         from .encoder import roll_bridge
         ring += roll_bridge()
     if INLINE:                                                                              # W24a: the bar (less the link's stub) is printed with the ring
-        return ring + spring_bar_ring()
+        return ring + spring_bar_ring() - harness_cuts("roll_spring_ring")                # W26a: −Y ribbon window + roll-encoder lead groove
     return ring - Pos((x0 + 1 + x1 + 1.6) / 2, (12 + ROLL_Y - r1) / 2, 0) * Box(x1 + 1.6 - x0 - 1 + 0.01, ROLL_Y - r1 - 12 + 1 + 0.01, 14.01)
 
 
@@ -904,7 +906,7 @@ def clevis_and_yaw_block() -> Part:
         ri, ro, t = OUT_CLAMP["ring"]                                                 # steel clamp ring under the 6 low heads
         arm -= Pos(x1 - t - OUT_CLAMP["head_h"], ROLL_Y, 0) * Rot(0, 90, 0) * (Cylinder(ro + 0.2, 20, align=MIN) - Cylinder(ri - 0.2, 20, align=MIN))
         p += arm
-        return p + end_wall()
+        return p + end_wall() + harness_adds("yaw_block") - harness_cuts("yaw_block")   # W26a: ribbon channel down the arm, yaw / encoder / node leads
     return _clevis_belt(p)
 
 
@@ -981,7 +983,7 @@ def yaw_shaft() -> Part:
     s -= Pos(0, ROLL_Y, top - t["cb_depth"]) * Cylinder(t["cb_r"], 10, align=MIN)      # C1: counterbore for the clamp ring + heads
     for a in _yaw_tie_angles():                                                   # C1: 6 × Ø3.4 through the wall (no inserts)
         s -= Pos(t["r"] * math.cos(a), ROLL_Y + t["r"] * math.sin(a), z0 - 1) * Cylinder(t["sleeve_hole"] / 2, top - z0 + 2, align=MIN)   # Neon 3: crush sleeve
-    return s
+    return s - harness_cuts("yaw_shaft")                                         # W26a: the spiral's inner end into the Ø16 bore
 
 
 # Yaw flange ↔ tube joint (Astra #2b finding 2, D20 payload): a hollow hex spigot on the flange (AF 24 × 8, Ø16 ribbon bore)
@@ -1223,8 +1225,11 @@ _check_clamp()
 def detach_ferrule_male() -> Part:
     """The arm-side ferrule (shoulder.ferrule(male=True), roll frame) with its flat face relieved inside DETACH land r0 by 0.2 mm:
     the two faces touch on the outer land only (rnd/joints.py vband rows)."""
+    from .shoulder import PLUG, plug_keys
     c = DETACH
-    return Rot(-90, 0, 0) * ferrule(male=True) - Pos(0, -0.01, 0) * Rot(-90, 0, 0) * Cylinder(c["land"][0], c["land_relief"] + 0.01, align=MIN)
+    f = Rot(-90, 0, 0) * ferrule(male=True) - Pos(0, -0.01, 0) * Rot(-90, 0, 0) * Cylinder(c["land"][0], c["land_relief"] + 0.01, align=MIN)
+    f += Pos(0, c["land_relief"], 0) * Rot(-90, 0, 0) * (Cylinder(15.0, PLUG["depth"] - c["land_relief"], align=MIN) - Cylinder(PLUG["r"], PLUG["depth"], align=MIN))   # W26a: Ø24 × 16 plug pocket
+    return f - plug_keys(0.0, 1)
 
 
 def _arc_slot(r, hw, az, half, h):
@@ -1372,6 +1377,83 @@ def yaw_band() -> Part:
     # R17 (BAND_IN): its inner face is 46.5 off the yaw axis, inside the flange pocket's r 47, so the yaw flange's top edge
     # (r 45) would pass 1.5 mm under it; the band's foot is cut back to the pocket radius over the pocket depth (R15 ≥ 2.0)
     return b - Pos(0, ROLL_Y, P2[0] - 1) * Cylinder(YAW_SKIRT["r_in"], FL_POCKET + 1.3, align=MIN)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# W26a harness mounting features (docs/rnd/harness.md "Mounting features", W24c). The paths are the harness routes'
+# filleted centrelines (rnd/parts/harness_cad.py arm_routes: L-TRK-R/-Y, L-ROL, L-REN, L-YAW, L-YEN, L-SND) in the roll-module
+# frame at roll = yaw = 0, sampled every ≈ 4 mm where they pass within 4 mm of a part; each feature is cut along them
+# (shoulder.wire_channel), so the lead lies in the part the way the harness check sweeps it. Sizes: the D14 arm ribbon
+# (10 × 2.3 mm) in a 12 × 4.4 slot (0.6 mm round its check tube); round leads Ø(2 r + 1.6), r the bundle envelope
+# (rnd/harness.py bundle_r). Strength (rnd/joints.py, rnd/fea.py, rnd/stiffness.py rows): every cut is an internal channel
+# or a groove in a wall away from the bolt and bearing seats; checked with rnd.stiffness (≤ 6 mm) and rnd.joints.
+RIB = dict(w=12.0, h=4.4)
+HX = {
+    # roll link: ribbon from the arm half of the detach plug (ferrule bore) along the side block to the spring ring (TRK-R)
+    "link_ribbon": [(0.3, 15.9, 0.3), (4.2, 19.7, 1.3), (9.7, 20.0, 1.8), (15.2, 20.0, 2.2), (20.7, 20.0, 2.6), (25.7, 20.0, 3.0), (29.5, 20.0, 3.0)],
+    # roll link: the GIM8108's pigtail from its rear rim through the side block to the ribbon's T (L-ROL, Ø5.4)
+    "link_roll_lead": [(-22.5, 70.5, 47.0), (-20.9, 66.4, 47.5), (-19.1, 61.0, 48.2), (-17.4, 55.6, 49.0), (-15.7, 50.3, 49.7), (-13.8, 46.0, 49.3),
+                       (-11.0, 41.5, 47.8), (-8.2, 36.9, 46.3), (-5.5, 32.4, 44.6), (-3.4, 29.1, 41.3), (-2.0, 27.1, 36.2), (-0.7, 25.0, 30.8),
+                       (0.7, 23.0, 25.4), (2.0, 21.0, 20.0), (3.0, 20.0, 16.0)],
+    # roll spring hub → +X clevis arm → yaw spring ring window (TRK-Y): the spiral's inner end through the hub's disc, down the arm
+    "arm_ribbon": [(66.0, 70.0, -21.0), (64.2, 69.8, -24.7), (60.8, 71.3, -29.0), (58.2, 72.1, -34.2), (57.4, 72.7, -39.8), (56.9, 73.1, -45.1),
+                   (56.5, 73.5, -50.4), (55.9, 73.8, -56.0), (54.8, 73.4, -61.6), (53.6, 72.8, -67.0), (52.1, 72.2, -72.1), (49.6, 71.3, -76.7),
+                   (47.3, 70.7, -79.2), (45.0, 70.0, -82.0)],
+    # yaw cartridge pigtail along the yaw block's +Y wall to the shoulder node at the band's +X end (L-YAW, Ø5.4)
+    "yaw_lead": [(-36.8, 113.7, -47.2), (-34.4, 113.1, -51.8), (-31.8, 112.5, -56.4), (-27.6, 112.1, -59.5), (-22.2, 112.0, -60.2), (-10.3, 112.0, -60.6),
+                 (1.7, 112.0, -60.9), (13.6, 112.0, -61.2), (25.5, 112.0, -61.6), (37.2, 111.9, -61.9), (41.8, 109.8, -62.3), (45.4, 105.8, -62.8),
+                 (49.1, 101.6, -63.3), (52.8, 97.4, -63.8), (54.0, 96.0, -64.0), (55.0, 94.8, -64.0)],
+    # yaw AS5048A lead from the top plate's board to the node (L-YEN, Ø2.4)
+    "yen_lead": [(7.8, 102.6, -51.4), (13.2, 104.4, -52.5), (18.7, 106.2, -53.6), (24.1, 108.0, -54.8), (29.1, 109.1, -55.9), (33.6, 107.9, -57.2),
+                 (38.4, 105.1, -58.8), (43.0, 102.4, -60.4), (47.7, 99.7, -61.9), (52.4, 96.9, -63.5), (54.0, 96.0, -64.0)],
+    # shoulder node → the ribbon in the clevis arm (L-SND, Ø5.4)
+    "node_lead": [(53.5, 98.5, -64.2), (54.0, 96.0, -64.0), (54.8, 91.0, -63.2), (55.7, 86.0, -62.3), (56.0, 82.2, -60.9), (56.0, 77.3, -58.0), (56.0, 74.0, -56.0)],
+    # roll encoder lead (PWM core) round the spring ring's +X face into its −Y window (L-REN, Ø2.4)
+    "ren_lead": [(74.5, 71.8, 9.1), (77.5, 69.6, 18.7), (78.0, 65.8, 22.5), (78.0, 61.0, 25.4), (78.0, 56.2, 28.1), (78.0, 50.7, 28.5), (78.0, 45.8, 26.0),
+                 (78.0, 42.5, 21.6), (78.0, 39.2, 17.2), (78.0, 36.0, 12.7), (76.9, 33.4, 8.8), (74.0, 31.3, 5.3), (72.0, 30.0, 3.0)],
+    # yaw shaft: the yaw spiral's inner end through the hub into the Ø16 bore (TRK-Y, yaw-output frame = module frame at yaw 0)
+    "shaft_window": [(24.0, 70.0, -82.0), (16.5, 70.0, -82.0), (11.0, 70.0, -82.0), (6.0, 70.0, -82.0)],
+}
+LEAD_D = dict(rol=5.4, yaw=5.4, yen=2.4, snd=5.4, ren=2.4)
+SHAFT_WIN = dict(w=10.5, h=3.6)          # yaw-shaft window (z × y): ±1.8 in y leaves ≥ 1.6 mm to the ±30° tie sleeves (r 11)
+RING_WIN = dict(x=10.3, z=4.4)           # roll spring ring: ribbon exit on the −Y side (roll angle −90°, the bar side), was on top
+
+
+def _hx(key, w, h=None, **kw):
+    from .shoulder import wire_channel
+    return wire_channel(HX[key], w, h, **kw)
+
+
+def harness_cuts(part: str):
+    """W26a: the harness features cut into a roll-module part (name as in module_inline)."""
+    if part == "roll_link":
+        return _hx("link_ribbon", RIB["w"], RIB["h"], tdir=(0, 1, 0)) + _hx("link_roll_lead", LEAD_D["rol"])
+    if part == "roll_spring_hub":
+        return _hx("arm_ribbon", RIB["w"], RIB["h"], wdir=(0, 1, 0))
+    if part == "yaw_block":
+        return (_hx("arm_ribbon", RIB["w"], RIB["h"], wdir=(0, 1, 0)) + _hx("yaw_lead", LEAD_D["yaw"]) + _hx("yen_lead", LEAD_D["yen"])
+                + _hx("node_lead", LEAD_D["snd"]))
+    if part == "roll_spring_ring":
+        x0, x1 = ROLL_SPR_X
+        win = Pos((x0 + x1) / 2, ROLL_Y - ROLL_SPR[1] - 1.0, 0) * Box(RING_WIN["x"], 4.0, RING_WIN["z"])
+        return win + _hx("ren_lead", LEAD_D["ren"])
+    if part == "yaw_shaft":
+        return _hx("shaft_window", SHAFT_WIN["w"], SHAFT_WIN["h"], tdir=(0, 1, 0))
+    return None
+
+
+YAW_LEAD_RIB = dict(y=(106.5, ROLL_Y + YAW_WALL_Y - 1.0), z=(-67.0, P1[0] + 0.5), x=(-34.0, 42.0))   # inner rib under the top plate
+
+
+def harness_adds(part: str):
+    """W26a: material added to keep a part's section where a lead's channel runs in it: the yaw lead (L-YAW) lies along the
+    +Y side wall's inner face under the top plate, so a 5.5 mm inner rib (y 106.5 … 113, z −67 … −57.5) carries the wall and
+    plate corner round its Ø5.4 channel (≥ 4 mm to the yaw belt's outer strand, y ≤ 102)."""
+    if part == "yaw_block":
+        k = YAW_LEAD_RIB
+        (x0, x1), (y0, y1), (z0, z1) = k["x"], k["y"], k["z"]
+        return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
+    return Part()
 
 
 def module():

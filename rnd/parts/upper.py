@@ -159,6 +159,14 @@ def lift_drive():
 # - the cuts round the ±40° ear towers were the towers + 1 mm, but a tower is wider lower down: each is now the tower's
 #   vertical prism (an 8 mm slot over wall A in the riser and the top, closed to the Ø12 probe, R17 ≤ 8 mm).
 LIFT_COVER_FIT = dict(duct_gap=1.0, duct_lap=2.0)
+# W26a (docs/rnd/harness.md: "lift cover: rear pocket for the lift pigtail's bend"). The lift cartridge's pigtail (B-LIFT,
+# 2 × 16 AWG + CAN pair, Ø4.7) leaves the rear cap along −X, bends down behind the can and runs under the cover's foot to
+# the deck grommet (rnd/parts/harness_cad.py base_routes). The cover stood on it by 3.4 mm: along the path it gets a
+# raised duct (wall t round a Ø(lead + 1.6) channel), outside the cover only (the cavity is cut after).
+LIFT_LEAD = dict(d=6.3, path=[(-217.0, -18.0, 199.5), (-219.6, -18.0, 199.5), (-224.8, -18.7, 198.5), (-228.9, -20.8, 195.7), (-231.1, -23.6, 191.7),
+                                (-231.3, -26.9, 187.2), (-231.7, -36.8, 173.4), (-231.8, -40.1, 168.9), (-230.7, -43.5, 164.8), (-227.5, -46.8, 162.0),
+                                (-222.7, -49.5, 161.0), (-217.5, -52.0, 160.4), (-210.0, -55.5, 159.6), (-204.2, -57.9, 159.1), (-193.2, -58.7, 159.3),
+                                (-182.0, -59.3, 159.7), (-176.6, -59.6, 158.5), (-172.3, -59.9, 155.0)])
 
 
 def lift_cover() -> Part:
@@ -185,6 +193,8 @@ def lift_cover() -> Part:
 
     g = LIFT_COVER_FIT["duct_gap"]
     outer = box(xc0, xc1, y0, y1, zb - 20, zc_top) + box(xp0, xp1, y0, y1, zb - 20, zp_top)
+    from .shoulder import wire_channel
+    outer += wire_channel(LIFT_LEAD["path"], LIFT_LEAD["d"] + 2 * t)                # W26a: rear pocket round the lift pigtail's bend (below)
     outer += Pos(xb, yb, zp_top - 4) * Box(ix + 2 * (g + t), iy + 2 * (g + t), LIFT_COVER_TOP - zp_top + 4, align=MIN)   # chimney (W24a: a sleeve g round the duct's foot)
     inner = (box(xc0 + t, xc1 - t, y0 + t, y1 - t, zb - 30, zc_top - t, 10 - t, 6 - t)
              + box(xp0 + t, xp1 - t, y0 + t, y1 - t, zb - 30, zp_top - t, 10 - t, 6 - t))
@@ -195,6 +205,7 @@ def lift_cover() -> Part:
         outer += box(xc0, xl1 + t, lo - (t if sy < 0 else 0), hi + (t if sy > 0 else 0), zb - 20, LIFT_Z + lug_w / 2 + 3.0 + t, 4, 2)   # cap screws pass up through as the cover comes down)
         inner += box(xc0 + t, xl1, lo - (0 if sy < 0 else 1), hi + (1 if sy < 0 else 0), zb - 30, LIFT_Z + lug_w / 2 + 3.0, 3, 1.5)
     c = (outer - inner) & Pos((xc0 + xp1) / 2, 0, zb) * Box(xp1 - xc0 + 2, 400, 200, align=MIN)          # open below, 3 mm off the deck
+    c -= wire_channel(LIFT_LEAD["path"], LIFT_LEAD["d"])
     c -= Pos(xb, yb, LIFT_Z) * Box(wx + 6.4, ty + 6.4, 200, align=MIN)                                   # belt passage (≥ 3 mm round the belt)
     c -= Pos(xb, yb, zb - 1.0) * Box(ix + 2 * g, iy + 2 * g, 400, align=MIN)                              # W24a: the duct's foot comes down into the chimney
     cb = coupling()[0].bounding_box()
@@ -312,7 +323,7 @@ def torso(lift_mm: float):
     for s in (1, -1):                                                                  # shoulder ports (pitch shaft + V-band)
         shell -= Pos(D.arm.shoulder_x * 1000, s * 195, lift_mm) * Rot(90, 0, 0) * Cylinder(50, 2 * (_recess_dims()["depth"] + _recess_dims()["wall"] + 10) if TORSO_RECESS_ON or DETACH_RECESS_ON else 40)
     # electronics in front of the pitch cartridges (they reach into the torso at x −53 … 33)
-    tray = Pos(75, 0, lift_mm - 40) * Box(60, 150, 6)
+    tray = Pos(78, 0, lift_mm - 40) * Box(66, 150, 6) + hub_tray(lift_mm)          # W26a: + the hub tray, one deck on the carriage (HUB_TRAY)
     pi = Pos(75, -20, lift_mm - 25.5) * Box(56, 85, 22)
     dcdc = Pos(75, 50, lift_mm - 23.5) * Box(50, 46, 26)
     # D10: reserved Jetson-class AI computer bay (inner 98 × 91 × 40). C3 (2026-11-27): raised 39 mm and 3 mm shorter — the
@@ -320,8 +331,39 @@ def torso(lift_mm: float):
     ai_bay = Pos(74, 0, lift_mm + 64) * (Box(102, 95, 40) - Box(98, 91, 40))
     estop = Pos(-30, 80, lift_mm + 105) * Cylinder(15, 14, align=MIN)
     light = Pos(x0 + 116.5, 0, lift_mm - 30) * soft_box(3, 160, 8, 1.2, 0.6)
+    for sy, (za, zb_) in ((1, BACK_SLOT["z_p"]), (-1, BACK_SLOT["z_m"])):                  # W26a: ribbon slots in the back wall (inside the spine pod)
+        y0, y1 = BACK_SLOT["y"]
+        shell -= Pos(x0 - 115.0, sy * (y0 + y1) / 2, lift_mm + (za + zb_) / 2) * Box(10.0, y1 - y0, zb_ - za)
     return [("torso_shell", shell, "white"), ("ai_bay", ai_bay, "dark"), ("e_tray", tray, "dark"), ("e_pi5", pi, "dark"), ("e_dcdc", dcdc, "dark"),
             ("estop", estop, "orange"), ("chest_light", light, "orange")]
+
+
+# W26a (docs/rnd/harness.md "hub tray"): the e-tray (60 × 150, x 45 … 105) is full with the Pi and the 5 V DC-DC, so the torso
+# node, the 5 USB-CAN adapters, the powered USB 3 hub, the 12 V 10 A DC-DC and the umbilical / arm-ribbon terminations get a
+# printed tray between the pitch cans, in front of the carriage: x −14 … 44, |y| ≤ 46 (the cans are at |y| ≥ 56.6 and back off
+# 8.5 mm along y for a swap: 2 mm left), boards on a 2.5 mm floor at lift − 40, open on its ±y edges (the trunks and pigtails
+# come in over them at lift − 34 … + 35), and a back flange against the carriage's front
+# face with 2 × M3 × 10 into heat-set inserts. It is printed in one piece with the e-tray (x 45 … 111, 6 mm; it was a
+# loose plate in the CAD: rnd/fastener_audit.py) as the torso's electronics deck, drawn as the "e_tray" entry; four Ø6 posts
+# carry the reserved AI bay (D10) on its corners (push into sockets under the bay). Load: Pi 5, 2 DC-DCs, hub, adapters, node
+# and the bay ≈ 0.6 kg at ≈ 70 mm from the flange: 0.4 N·m, ≈ 17 N per M3 insert at 1 g (×3 for bumps: ≥ 10× on pull-out).
+BACK_SLOT = dict(y=(44.0, 56.0), z_p=(-40.0, -2.0), z_m=(-40.0, -10.0))   # +y slot runs on up for the pawl solenoid's lead (T-PWL)
+HUB_TRAY = dict(x=(-14.0, 45.5), y=46.0, z=(-40.0, -37.5), t=2.0, flange=(-17.0, -14.0, 24.0), screws=((-17.0, 18.0), (-17.0, -18.0)), screw_z=-28.0,
+                posts=((26.0, 44.0), (26.0, -44.0), (107.5, 44.0), (107.5, -44.0)))
+
+
+def hub_tray(lift_mm: float) -> Part:
+    k = HUB_TRAY
+    (x0, x1), y, (z0, z1), t = k["x"], k["y"], k["z"], k["t"]
+    zl = lift_mm
+    tr = Pos((x0 + x1) / 2, 0, zl + (z0 + z1) / 2) * Box(x1 - x0, 2 * y, z1 - z0)
+    fx0, fx1, fh = k["flange"]                                                      # back flange on the carriage's front face (x −16)
+    tr += Pos((fx0 + fx1) / 2, 0, zl + z0 + fh / 2) * Box(fx1 - fx0, 2 * y, fh)
+    for _, yy in k["screws"]:
+        tr -= Pos(fx0 - 0.01, yy, zl + k["screw_z"]) * Rot(0, 90, 0) * Cylinder(1.7, 10, align=MIN)
+    for px_, py_ in k["posts"]:                                                     # AI-bay posts (bay floor at lift + 44)
+        tr += Pos(px_, py_, zl + z1 - 0.01) * Cylinder(3.0, 44.0 - z1 + 0.01, align=MIN)
+    return tr
 
 
 HEAD_MASS_G = {"screen": 150.0, "cam": 99.0}      # 7" board ESTIMATE (confirm on the scale); Gemini 2 99 g (as in masses())
@@ -437,6 +479,19 @@ def _head_body(px, pz):
     return shell, visor, screen, eyes, cam
 
 
+# W26a (docs/rnd/harness.md: "yoke: cable bore along the neck bar + its entry at the riser hub", "−Y pivot stub: side exit
+# 12 mm inboard of its flange"). The head lead (H-NECK: USB 3 FPC 12 mm + 18/22 AWG pairs, 1.8 mm thick) enters the riser
+# hub's −Y side past the pan loop, runs inside the neck bar (30 × 24) to the cross-tube's bore, along it to the −Y pivot
+# stub and out of the stub's top into the head (rnd/parts/harness_cad.py head_routes, world frame at pan = tilt = 0). A 13 ×
+# 4.4 slot along that path (the bar keeps 8.5 mm a side and 9.8 above / below it; the stub's 4 mm wall a 13 × 4.4 window).
+NECK_LEAD = dict(w=13.0, h=4.4,
+                 yoke=[(-61.9, -26.0, 1294.8), (-60.5, -24.2, 1295.8), (-57.5, -20.5, 1298.3), (-54.1, -16.5, 1301.0), (-50.7, -12.5, 1303.7),
+                       (-47.3, -8.5, 1306.3), (-43.9, -4.9, 1308.9), (-40.0, -2.2, 1311.7), (-35.6, -0.6, 1314.7), (-31.0, 0.0, 1317.7),
+                       (-21.0, 0.0, 1324.0), (-11.0, 0.0, 1330.3), (-1.0, 0.0, 1336.6), (9.1, 0.0, 1342.9), (19.0, -0.1, 1349.2),
+                       (23.8, -1.1, 1352.3), (28.3, -3.3, 1355.1), (32.3, -6.5, 1357.7), (36.0, -9.7, 1360.0), (39.6, -13.1, 1362.4),
+                       (43.0, -16.5, 1364.5)],
+                 stub=[(47.5, -102.0, 1367.4), (47.5, -104.7, 1371.6), (47.5, -108.0, 1376.2), (48.2, -109.4, 1381.5), (49.4, -109.3, 1385.0)])
+
 _PIVOT = []
 
 
@@ -506,6 +561,9 @@ def head(pan_deg: float = 0.0, tilt_deg: float = 0.0):
     Y = Pos(0, 0, 40)                                                                  # head frame (tilt 0) → yoke frame
     yoke = Y * _yoke(px, pz)
     yoke -= Pos(px, -BOSS_Y - 5 + 3.75 - 1, zp) * Rot(90, 0, 0) * Cylinder(BRG_6805["D"] / 2 + 0.05, 7.5 + 2)                   # 6805 seat (−Y boss)
+    from .shoulder import wire_channel
+    W0 = Pos(-MAST_X, 0, -yz)                                                          # world (pan 0) → yoke frame
+    yoke -= W0 * wire_channel(NECK_LEAD["yoke"], NECK_LEAD["w"], NECK_LEAD["h"], wdir=(0, 1, 0))   # W26a: the head lead along the neck bar
     tilt = Pos(px, BOSS_Y + 5, zp) * Rot(-90, 0, 0) * Rot(0, 0, 180) * cs.sleeve()                              # body points aft, away from the screen
     brg = Pos(px, -BOSS_Y - 5 + BRG_6805["B"] / 2, zp) * Rot(90, 0, 0) * (Cylinder(BRG_6805["D"] / 2, BRG_6805["B"]) - Cylinder(BRG_6805["d"] / 2, BRG_6805["B"]))
     # loop 25: slotted torque pads for the pan and tilt cartridges' Ø4 pins (rnd/parts/torque.py)
@@ -524,6 +582,7 @@ def head(pan_deg: float = 0.0, tilt_deg: float = 0.0):
     stub_p += Pos(px, yi - 2, pz) * Rot(90, 0, 0) * Cylinder(22, 4)
     inner = _d_solid(px, pz, HEAD_R - HEAD_T, HEAD_FRONT - HEAD_T, HEAD_W - 2 * HEAD_T, HEAD_RV - HEAD_T, HEAD_RE - HEAD_T)   # R17: the stub
     stub_m, stub_p = stub_m & inner, stub_p & inner                                              # flanges stay inside the shell
+    stub_m -= Pos(0, 0, -40) * W0 * wire_channel(NECK_LEAD["stub"], NECK_LEAD["w"], NECK_LEAD["h"], wdir=(0, 1, 0))   # W26a: side exit (head frame)
     # clearance cuts over the tilt range (and any pan, for the pan sleeve): the yoke grown 3 mm, the tilt sleeve's box,
     # the pan sleeve's cylinder (neck v2: by design they cut nothing; kept as a guard against later edits)
     env_y = Y * _yoke(px, pz, 3.0)

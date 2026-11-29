@@ -238,12 +238,36 @@ def _yaw_hood():
         # front corners (box round a round can) open and the probe reached the can's pigtail window (12 × 16) and the
         # motor through them. It now runs on over the can's front 10 mm to 5.2 mm past the can (its own box end),
         # cut only by the static parts swept over the roll range (+1.5 mm) and the rear clevis arm (+1.5 mm).
+        h = _yaw_lead_boss(h, (x0, x1, y0, y1, z0, z1), t)                        # W26a: raised boss over the yaw pigtail's exit
         from ..params import WEDGE_GUARD
         if WEDGE_GUARD == "skirt":                                                   # D31: the skirt's push-in pin holes
             h = _pin_holes(h)
         _HOOD.append(_main(h))
     return _HOOD[0]
 
+
+
+# W26a (docs/rnd/harness.md: "yaw hood: 8 mm raised boss over the yaw cartridge's rear-cap hole"). The yaw cartridge's
+# pigtail (L-YAW, Ø3.7 bundle) leaves the rear cap upward, runs over the can's top toward +Y and down the hood's outboard
+# side wall inside it (rnd/parts/harness_cad.py arm_routes; roll-module frame); the hood wall stood on it by 0.2 … 2.8 mm.
+# Along that path the hood gets a raised channel: a Ø(lead + 1.6 + 2 × WALL) tube outside the hood's cavity is added and the
+# Ø(lead + 1.6) channel is cut through it, so the lead lies in a closed duct 0.8 mm round it (it rides the roll output with
+# the hood: no relative motion). Outboard of the hood only (y ≥ 70): ≥ 3 mm from the rear clevis arm and the static parts.
+YAW_LEAD_PATH = [(-81.5, 70.0, 15.0), (-81.1, 70.6, 18.4), (-79.2, 73.3, 22.5), (-76.4, 77.4, 24.0), (-73.0, 82.3, 24.0), (-69.6, 87.2, 24.0),
+                 (-66.2, 92.1, 24.0), (-62.9, 97.0, 24.0), (-59.6, 101.6, 23.9), (-56.1, 104.8, 22.0), (-52.4, 106.8, 18.4), (-48.6, 108.7, 14.6),
+                 (-44.8, 110.6, 10.8), (-41.0, 112.5, 7.0), (-38.5, 113.8, 2.8), (-38.0, 114.0, -2.5), (-38.0, 114.0, -16.5), (-38.0, 114.0, -32.4),
+                 (-38.0, 114.0, -42.4), (-36.8, 113.7, -47.2), (-34.4, 113.1, -51.8), (-33.5, 112.9, -53.4)]
+YAW_LEAD_D = 5.4
+
+
+def _yaw_lead_boss(h, box, t):
+    from .shoulder import wire_channel
+    x0, x1, y0, y1, z0, z1 = box
+    inner = Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * soft_box(x1 - x0 - 2 * t, y1 - y0 - 2 * t, z1 - z0 - 2 * t, 14 - t, 8 - t)
+    inner += Pos((x0 + x1) / 2, (y0 + y1) / 2, z0) * Box(x1 - x0 - 2 * t, y1 - y0 - 2 * t, 2 * t + 1)          # the open foot
+    boss = wire_channel(YAW_LEAD_PATH, YAW_LEAD_D + 2 * t) - inner
+    h = _cut_main(h + boss, wire_channel(YAW_LEAD_PATH, YAW_LEAD_D))
+    return h
 
 
 # PIP_WEDGE_GUARD=skirt (R17, 2026-11-28; owner call pending against ROLL_Y + 23–30 mm). The hood's upper inboard wedge:
@@ -735,7 +759,19 @@ def _wrist_boot():
     ax = lambda y0, r, L: Pos(0, y0, -arm.FORE_L) * Rot(-90, 0, 0) * Cylinder(r, L, align=MIN)
     y0, y1 = c["face"]
     b = ax(y0, c["r_in"] + WALL, c["back"] - y0) - ax(y1, c["r_in"], c["back"] - WALL - y1)
-    return b - ax(y0 - 1, c["bore"], y1 - y0 + 2)
+    b -= ax(y0 - 1, c["bore"], y1 - y0 + 2)
+    # W26a (harness.md: 3 mm relief over the DM-J4310's rear and the CSI bridge): the back wall steps out 3.2 mm over the
+    # bridge board (25 × 25 at z −300, on a VHB pad on the wrist housing's rear face) and the motor's XT30 drop above it
+    # (L-WRP stood 0.35 mm into the wall): a 28 × 62 pocket, its own 2.2 mm cap behind it.
+    r = WRIST_RELIEF
+    zc = -arm.FORE_L + (r["z"][0] + r["z"][1]) / 2
+    zl = r["z"][1] - r["z"][0]
+    b += Pos(0, c["back"] - 0.1 + (r["depth"] + 0.1) / 2, zc) * Box(r["w"] + 2 * WALL, r["depth"] + 0.1, zl + 2 * WALL)
+    b -= Pos(0, c["back"] - WALL - 0.1 + (r["depth"] + 0.1) / 2, zc) * Box(r["w"], r["depth"] + 0.1, zl)
+    return b
+
+
+WRIST_RELIEF = dict(w=28.0, z=(-35.0, 27.0), depth=3.2)     # wrist-axis-relative z span; pocket depth past the back wall's inner face
 
 
 def forearm_frame():
@@ -796,13 +832,37 @@ def belt_duct():
     ix, iy = tb + 8, wb + 8
     d = Pos(xb, yb, (z0 + z1) / 2) * (Box(ix + 2 * WALL, iy + 2 * WALL, z1 - z0) - Box(ix, iy, z1 - z0 + 2))
     d -= Pos(xb + ix / 2 + WALL / 2, yb, (z0 + z1) / 2) * Box(WALL + 2, SLOT, z1 - z0 + 2)
-    return [("belt_duct", d, "white")]
+    return [("belt_duct", d + fold_former(), "white")]
+
+
+# W26a (harness.md: lift umbilical fold former). The umbilical's fixed run rises on the duct's +y face (ribbon centre y 8.1)
+# to FOLD["z"], folds over a half-round and hangs as the rolling loop's fixed leg at y 20.1 (rnd/parts/harness_cad.py UMB).
+# The former is a Ø8 bar between the two legs (centre y 14.1, top 1.5 mm under the fold's inner face), carried by two
+# cheeks outside the ribbon's width that grip the duct's ±x faces (a U-clip, 0.2 mm interference a side, no fastener;
+# printed separately, drawn with the duct as one entry). The legs keep ≥ 1 mm off it (R15 10 × OD fold radius is the ribbon's own: 19.4 mm loop).
+FOLD = dict(z=660.0, y_c=14.1, r=4.0, cheek_t=2.0, grip=0.2)
+
+
+def fold_former():
+    xb, yb, tb, wb = _belt_xy()
+    k = FOLD
+    ix = tb + 8 + 2 * WALL
+    y_face = yb + (wb + 8) / 2 + WALL                                                   # the duct's +y face (6.0)
+    bar = Pos(xb, k["y_c"], k["z"]) * Rot(0, 90, 0) * Cylinder(k["r"], ix + 2 * k["cheek_t"])
+    for sx in (1, -1):                                                                  # cheeks 6 mm down the duct's ±x faces (0.2 mm grip)
+        xc = xb + sx * (ix / 2 + k["cheek_t"] / 2 - k["grip"])
+        bar += Pos(xc, (y_face - 6.0 + k["y_c"]) / 2, k["z"]) * Box(k["cheek_t"], k["y_c"] - y_face + 6.0, 2 * k["r"])
+    return bar
 
 
 def _duct_hole(z):
     from . import upper
     xb, yb, tb, wb = _belt_xy()
-    return Pos(xb, yb, z) * Box(tb + 8 + 2 * WALL + 6, wb + 8 + 2 * WALL + 6, 40)     # duct + 3 mm a side
+    return Pos(xb, yb, z) * Box(tb + 8 + 2 * WALL + 6, wb + 8 + 2 * WALL + 6 + 2 * DUCT_HOLE_DY, 40)     # duct + 3 mm a side (W26a: + 4 on ±y)
+
+
+POD = dict(y_wall=63.0, slot_x=-135.0, slot_l=32.0, slot_y=(55.0, 61.0), clip_x=(-152.0, -118.0), clip=(3.0, 3.0, 6.0), clip_z=8.0)
+DUCT_HOLE_DY = 4.0               # W26a: the lift ribbons' fixed runs (taped on the duct's ±y faces, 1.9 mm) pass the collars and the pod floor
 
 
 def _torso_box():
@@ -838,9 +898,15 @@ def torso_frame(lift_mm):
             c -= Pos(sx, sy, z) * Cylinder(M3_CLEAR / 2, 20)
         out.append((n, c, "white"))
     zp = lift_mm - 30 - 20 - 12                                                          # under the pawl (upper.carriage: pawl at lift − 30, 40 tall)
-    pod = Pos((xr + xt + 2) / 2, 0, (zp + zt) / 2) * Box(xt + 2 - xr, yw, zt - zp)
-    pod -= Pos((xr + WALL + xt + 2) / 2, 0, (zp + WALL + zt) / 2 + 1) * Box(xt + 2 - xr - WALL, yw - 2 * WALL, zt - zp - WALL + 2)
+    yp = 2 * POD["y_wall"]                                                               # W26a: side walls out to |y| 63 (the rolling loops' moving runs)
+    pod = Pos((xr + xt + 2) / 2, 0, (zp + zt) / 2) * Box(xt + 2 - xr, yp, zt - zp)
+    pod -= Pos((xr + WALL + xt + 2) / 2, 0, (zp + WALL + zt) / 2 + 1) * Box(xt + 2 - xr - WALL, yp - 2 * WALL, zt - zp - WALL + 2)
     pod -= _duct_hole(zp)
+    k = POD
+    for sy in (1, -1):                                                                   # W26a: floor slots where the moving runs come up
+        pod -= Pos(k["slot_x"], sy * sum(k["slot_y"]) / 2, zp) * Box(k["slot_l"], k["slot_y"][1] - k["slot_y"][0], 3 * WALL)
+        for xx in k["clip_x"]:                                                           # ribbon clips on the inner side walls (the run's edges)
+            pod += Pos(xx, sy * (k["y_wall"] - WALL - k["clip"][1] / 2 + 0.01), zp + WALL + k["clip_z"]) * Box(k["clip"][0], k["clip"][1], k["clip"][2])
     car = upper.carriage(lift_mm)
     rack = Pos(upper.MAST_X - upper.W / 2 - 5, upper.RACK["y"], (zb + zt) / 2) * Box(20, upper.RACK["w"] + 10, zt - zb + 40)   # rack + 5 mm
     out.append(("spine_pod", _main(pod - car - rack), "white"))
@@ -859,6 +925,13 @@ def torso_frame(lift_mm):
 # the split (bosses Ø9 × 8 a side, MAST_CAP_SPLIT, heat-set inserts in the −Y half: behind and in front of the idler, clear
 # of it and the belt) besides the 2 × M3 into the bracket (not drawn). + 2 × M3 × 16 and 2 inserts (≈ $0.30).
 MAST_CAP_SPLIT = dict(pts=((-150.0, 10.0), (-112.0, 17.5)))     # (x, z − Z_TOP) of the split bosses: one on the rear wall, one under the top plate
+# W26a (harness.md "mast cap: floor opening beside the duct (−y) + 6 × 24 ribbon slot in its top beside the head bracket"): the
+# head lead's fixed run leaves the duct's −y face at z 1160, rises inside the cap's −Y half along its side wall and goes out
+# through the top behind the head bracket to the pan loop (rnd/parts/harness_cad.py H-LIFT; world frame).
+MAST_CAP_RIBBON = dict(floor=(28.0, 13.0), floor_y=-34.0, slot=(24.0, 6.0), slot_x=-114.0, slot_y=-34.0,
+                       path=[(-135.0, -24.0, 1170.0), (-134.9, -30.8, 1180.0), (-134.6, -33.6, 1184.9), (-134.0, -35.4, 1190.3), (-133.2, -36.0, 1195.9),
+                             (-131.4, -36.0, 1207.1), (-129.6, -36.0, 1218.2), (-127.9, -35.9, 1223.4), (-124.9, -35.6, 1227.8), (-120.6, -35.2, 1231.2),
+                             (-115.7, -34.6, 1233.6), (-112.0, -34.2, 1237.3), (-110.5, -34.1, 1240.5), (-110.0, -34.0, 1246.0)])
 
 
 def mast_cap():
@@ -880,6 +953,11 @@ def mast_cap():
     hd = {n: p for n, p, _ in upper.head()}
     c -= hd["handle"]
     c -= hd["head_bracket"]
+    k = MAST_CAP_RIBBON                                                                  # W26a: the head lead's way through (H-LIFT)
+    c -= Pos(xb, k["floor_y"], z0) * Box(k["floor"][0], k["floor"][1], 2 * WALL + 1)        # floor opening beside the duct (−y)
+    c -= Pos(k["slot_x"], k["slot_y"], z1) * Box(k["slot"][0], k["slot"][1], 2 * WALL + 1)  # 24 × 6 slot in the top, beside the head bracket
+    from .shoulder import wire_channel
+    c -= wire_channel(k["path"], 4.4)
     lo, hi = _split_cover(c, "y", 0.0, [(x, upper.Z_TOP + dz) for x, dz in MAST_CAP_SPLIT["pts"]])
     return [("mast_cap_l", _main(hi), "white"), ("mast_cap_r", _main(lo), "white")]
 

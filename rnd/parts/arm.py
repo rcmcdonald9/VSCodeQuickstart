@@ -36,6 +36,9 @@ BELT_C = _D.arm.elbow_belt_c * 1000                    # elbow belt centre dista
 HOUSING = (dict(x=109.0, y=108.0, z0=-ELBOW_Z - 58.0, z1=-ELBOW_Z + BELT_C + 54.0, rv=28.0, rv_minus=14.0) if D20 else
            dict(x=98.0, y=108.0, z0=-ELBOW_Z - 42.0, z1=-ELBOW_Z + 70.0 + 56.0, rv=28.0, rv_minus=14.0))   # D24 (2026-11-27): 110 → 98 wide, the KX collar (r 52.5 lugs, loop 23) is gone; the can (r 43.3) has 4.5 mm inside the skin. Corner r 14 on the −Y half, 28 on the +Y (forearm) half (was 34: at 98 wide that skin hit the cassette posts)
 SLOT_Z = -ELBOW_Z + BELT_C + 22.0     # cassette anti-rotation pin slot (−92 with the GIM6010)
+SLOT_X = 17.0                         # W26a: slot block and plate B's pin tab moved off the centre plane (x 0 → 17), clear of the
+                                      # arm ribbon's channel down the +Y wall (HX "bone_ribbon", x ±6); still radial-ish (10° off
+                                      # radial at r 93: it constrains the cassette's rotation, the belt adjustment moves along z)
 J4310 = dict(od=57.0, h=46.0)   # DM-J4310 (actuators.yaml)
 # R17 (2026-11-28, rnd/pinch.py elbow rows: forearm / CF tube / forearm fairing × upper bone 3.1 … 15.7 mm, forearm × +Y seat
 # cap 7.0 … 8.5): the forearm's inner face (link y 61, socket 57, tube 60, fairing 59) ran 3–7 mm off the housing's +Y face
@@ -157,7 +160,7 @@ def upper_bone() -> Part:
         p += _seat_boss(side)
     # (D24: loop 23's elbow torque arm and the KX collar-tab window are gone; the bolted flange reacts the torque in plate A)
     # anti-rotation slot block for the cassette pin (slot radial to the elbow axis, so belt tension never reaches the shell)
-    p += Pos(0, (CAS_B[1] + 2 + h["y"] / 2 - WALL) / 2, SLOT_Z) * (Box(16, h["y"] / 2 - WALL - CAS_B[1] - 2, 16)
+    p += Pos(SLOT_X, (CAS_B[1] + 2 + h["y"] / 2 - WALL) / 2, SLOT_Z) * (Box(16, h["y"] / 2 - WALL - CAS_B[1] - 2, 16)
                                                                 - Box(5.4, 40, 12))
     # D26: the 6001 and its bonded bushing (r 18.7) stand 2.8 mm proud of plate B toward +Y: a 1 mm clearance scallop in
     # the slot block's foot (stage z −43 … −39.2)
@@ -190,6 +193,7 @@ def upper_bone() -> Part:
     p -= bone_tie_holes()
     # bottom cap is a separate print (bone_cap()): the cassette goes in from below
     p -= Pos(0, 0, CAP_Z) * Box(200, 200, 100, align=(Align.CENTER, Align.CENTER, Align.MAX))
+    p -= harness_cuts("upper_bone")                                                     # W26a: axis bore, ribbon channel, elbow lead grooves, cassette inserts
     return p - _cas_notch(0.0) if not D20 else p                                        # W24a: the cassette's way past the +Y bottom corners
 
 
@@ -379,7 +383,7 @@ def cassette_plate(side: str = "B") -> Part:
         p += disc(x, CAS_POST_Z, rb) + Pos(x / 2, y0 + t / 2, CAS_POST_Z) * Box(abs(x), t, 2 * rb)
         p -= disc(x, CAS_POST_Z, 2.75)                                    # M5 through-bolt
     if side == "B":
-        p += Pos(0, y0 + t / 2, (zS + 27 - 12 + SLOT_Z) / 2) * Box(16, t, SLOT_Z - (zS + 27 - 12) + 6)
+        p += Pos(SLOT_X, y0 + t / 2, (zS + 27 - 12 + SLOT_Z) / 2) * Box(16, t, SLOT_Z - (zS + 27 - 12) + 6)
     p -= disc(0, zE, 25)                                                  # 6708 (40×50×6) seat
     if side == "A":
         from .belt_stage import wall_a_cuts_v4
@@ -438,7 +442,8 @@ def forearm() -> Part:
         at = Pos(36.0 * math.cos(a), WRIST_Y0, -FORE_L + 36.0 * math.sin(a))
         rim -= at * Rot(-90, 0, 0) * Cylinder(WRIST_NUT["clr_d"] / 2, 5.0, align=MIN)
         rim -= at * Pos(0, 5.0 - WRIST_NUT["pocket"], 0) * Rot(-90, 0, 0) * Rot(0, 0, 30.0 - math.degrees(a)) * hexp   # a flat toward the axis
-    return p + rim
+    p += harness_adds("forearm")                                                        # W26a: CSI bridge locating pins on the wrist housing's rear face
+    return p + rim - harness_cuts("forearm")                                            # W26a: ribbon channels at both ends, DM-J4310 lead hole, cassette dog pockets
 
 
 WRIST_NUT = dict(af=5.6, pocket=2.6, clr_d=3.4, screw="ISO 4762 M3 × 12 + ISO 4032 M3 nut in a hex pocket")   # D24 v2 wrist flange (pocket af = 5.5 + 0.1)
@@ -447,7 +452,8 @@ WRIST_NUT = dict(af=5.6, pocket=2.6, clr_d=3.4, screw="ISO 4762 M3 × 12 + ISO 4
 def cf_neck() -> Part:
     """Carbon tube Ø40×1 in the neck sleeve, bonded over its full length (flange → housing)."""
     z_top, z_bot = -6.0, HOUSING["z1"]                       # bonded z1 … −6 (≈ 55 mm ≥ 1 × OD); the housing top plate is below z1
-    return Pos(0, 0, z_bot) * (Cylinder(20, z_top - z_bot, align=MIN) - Cylinder(19, z_top - z_bot, align=MIN))
+    t = Pos(0, 0, z_bot) * (Cylinder(20, z_top - z_bot, align=MIN) - Cylinder(19, z_top - z_bot, align=MIN))
+    return t - harness_cuts("cf_neck")                       # W26a: 12 × 6 notch at its bottom end (+Y) for the arm ribbon
 
 
 FORE_SOCKET = 30.0
@@ -529,6 +535,108 @@ def elbow_shaft_stress(motor_peak: float | None = None) -> dict:
                 bond_pulley=T_j / (2 * math.pi * (c["od"] / 2) ** 2 * 30.0), bond_clamp=T_j / (2 * math.pi * (c["od"] / 2) ** 2 * 24.0))
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# W26a harness mounting features (docs/rnd/harness.md "Mounting features", W24c routes L-TRK-Y/-A/-F, L-ELB, L-EEN, L-WRP in
+# rnd/parts/harness_cad.py). Paths: the routes' filleted centrelines in the arm frame (upper bone, neck tube) or the
+# forearm frame (forearm), every ≈ 4 mm where they pass within 4 mm of a part; cut with shoulder.wire_channel (ribbon 12 ×
+# 4.4 slot, round leads Ø(2 r + 1.6)). Strength: the +Y slab channel (12 × 4.4, 4.4 of its 6.2 mm, z −95 … −146) is
+# checked with rnd.stiffness (elbow housing case, ≤ 6 mm total); the slot block moved to SLOT_X to keep the pin's seat whole.
+HX = {
+    # arm ribbon: neck tube → through the housing top → down the +Y slab's inner face → window into the elbow cassette
+    "bone_ribbon": [(0.0, 8.0, -67.5), (0.0, 10.3, -69.3), (0.0, 14.5, -72.8), (0.0, 19.6, -75.3), (0.0, 24.9, -77.7), (0.0, 29.9, -80.1), (0.0, 34.5, -83.3),
+                    (0.0, 39.2, -86.8), (0.0, 43.8, -90.3), (0.0, 47.2, -94.9), (0.0, 48.9, -100.4), (0.0, 49.0, -106.3), (0.0, 49.0, -118.2),
+                    (0.0, 49.0, -130.1), (0.0, 49.0, -142.0), (0.0, 49.0, -149.0)],
+    # elbow cartridge pigtail under the housing top into the neck (L-ELB, 2 × 18 AWG + CAN pair, flat: 9 × 4)
+    "elb_lead": [(0.0, -60.0, -80.4), (0.0, -57.5, -80.4), (0.0, -52.2, -80.4), (0.0, -46.9, -80.4), (0.0, -41.3, -80.3), (0.0, -36.0, -80.2), (0.0, -30.7, -80.0),
+                 (0.0, -25.4, -79.2), (0.0, -19.5, -78.1), (0.0, -13.6, -77.1), (0.0, -7.7, -76.1), (0.0, -1.9, -75.0), (0.0, 4.0, -74.0), (0.0, 7.0, -73.5)],
+    # elbow AS5048A lead beside it (L-EEN, Ø2.6)
+    "een_lead": [(12.0, -60.0, -81.8), (12.0, -57.0, -81.5), (12.0, -51.4, -80.7), (11.2, -46.8, -80.3), (9.7, -41.3, -80.1), (8.2, -35.8, -79.8), (6.8, -30.3, -79.5),
+                 (5.3, -24.8, -79.2), (4.0, -20.0, -79.0), (3.6, -15.0, -78.0), (3.1, -9.3, -76.8), (2.6, -3.6, -75.6), (2.2, 2.1, -74.4), (2.0, 6.0, -73.6)],
+    # forearm, elbow end: from the cassette's rotating side through the hub disc into the CF tube's socket (L-TRK-F)
+    "fore_in": [(3.0, 77.5, -27.5), (2.0, 81.0, -30.1), (0.5, 84.7, -34.1), (0.0, 88.8, -38.0), (0.0, 92.5, -42.2), (0.0, 94.4, -45.3), (0.0, 95.5, -48.5)],
+    # forearm, wrist end: out of the CF tube through the web to the wrist housing's rear face (L-TRK-F) …
+    "fore_out": [(0.0, 97.4, -235.0), (0.0, 97.3, -237.8), (0.0, 96.7, -243.6), (0.0, 96.1, -249.2), (0.0, 96.2, -254.4), (0.0, 96.4, -260.1), (0.0, 96.5, -265.0)],
+    # … and the DM-J4310's pigtail out through that rear wall (L-WRP, Ø5.4)
+    "wrp_lead": [(0.0, 93.0, -279.0), (0.0, 94.3, -276.1), (0.0, 95.4, -270.4), (0.0, 96.0, -265.8), (0.0, 96.5, -262.0), (0.0, 96.8, -258.0)],
+}
+# Elbow clock-spring cassette (harness.md: annulus r 35 … 52 × 17.5 on the +Y side of the elbow, between the housing's +Y face
+# and the forearm; harness.py's r 22 … 50 overlapped the Ø66 shaft). Static ring: located on the static elbow sleeve's OD
+# (r 27, 0.3 mm), bonded to the housing's +Y face (VHB ring, 0 fasteners: it carries only the spiral's reaction, ≈ 0.05 N·m),
+# outer wall r 52 … 53.6, back face 1.6 mm. Rotating hub: tube r 33.4 … 35 (the spiral's inner wall) + lid r 33.4 … 51.7
+# closing the cavity, driven by two dogs into pockets in the forearm's hub face and captured axially between the ring's back
+# face and the forearm (0.3 mm a side): no fastener. Cavity y 55.6 … 73.9 (18.3 mm for the 16 mm ribbon). The ribbon comes
+# in through a 12 × 6 window at the top of the back face (from the +Y slab channel) and leaves through a 6 × 12 window in
+# the hub tube facing the forearm's CF tube. 5.9 mm static ↔ forearm gap, constant (planes normal to the elbow axis; ≤ 8 mm).
+ESPRING = dict(r_in=35.0, r_out=52.0, wall=1.6, y_face=54.0, back_t=1.6, cav=(55.6, 73.9), sleeve_r=27.3, hub_t=1.6, lid_t=1.2,
+               gap=0.3, dog=dict(w=5.6, r=(33.4, 39.7), depth=3.7, ang=(90.0, 270.0)), win_ring=(12.0, 6.0), win_hub=(6.0, 12.0))
+
+
+def _ax_ring(y0, r0, r1, L, z=-ELBOW_Z):
+    """Annulus r0 … r1 about the elbow axis (arm frame: through (0, ·, z) along +Y) from y0, length L."""
+    return Pos(0, y0, z) * Rot(-90, 0, 0) * (Cylinder(r1, L, align=MIN) - Cylinder(r0, L, align=MIN))
+
+
+def elbow_spring_ring() -> Part:
+    """W26a: static outer wall + back face of the elbow clock spring (arm frame)."""
+    k = ESPRING
+    y0, (c0, c1) = k["y_face"], k["cav"]
+    r_o = k["r_out"] + k["wall"]
+    ring = _ax_ring(y0, k["r_out"], r_o, c1 + k["lid_t"] + 1.5 - y0) + _ax_ring(y0, k["sleeve_r"], r_o, k["back_t"])
+    w, h = k["win_ring"]
+    ring -= Pos(0, y0 + k["back_t"] / 2, -ELBOW_Z + k["r_out"] - h / 2 - 0.5) * Box(w, k["back_t"] + 1, h)    # ribbon in from the +Y slab
+    return ring
+
+
+def elbow_spring_hub() -> Part:
+    """W26a: rotating inner wall + lid of the elbow clock spring, in the forearm frame (elbow axis = the y axis)."""
+    k = ESPRING
+    c0, c1 = k["cav"]
+    ri, ro = k["r_in"] - k["hub_t"], k["r_in"]
+    fy = FORE_Y - 11.0                                                       # forearm's inner face (79.5)
+    hub = _ax_ring(k["y_face"] + k["back_t"] + k["gap"], ri, ro, fy - k["gap"] - (k["y_face"] + k["back_t"] + k["gap"]), z=0.0)
+    hub += _ax_ring(c1, ri, k["r_out"] - k["gap"], k["lid_t"], z=0.0)
+    d = k["dog"]
+    for a in d["ang"]:
+        t = math.radians(a)
+        rc = (d["r"][0] + d["r"][1]) / 2
+        hub += Pos(rc * math.sin(t), (c1 + fy + d["depth"] - k["gap"]) / 2, rc * math.cos(t)) * Rot(0, a, 0) * Box(d["w"], fy + d["depth"] - k["gap"] - c1, d["r"][1] - d["r"][0])
+    w, h = k["win_hub"]
+    hub -= Pos(0, (c0 + c1) / 2, -(ri + ro) / 2) * Box(w, h, k["hub_t"] + 2)                                      # ribbon out toward the CF tube
+    return hub
+
+
+def harness_cuts(part: str):
+    """W26a: the harness features cut into an arm part."""
+    from .shoulder import wire_channel as ch
+    if part == "upper_bone":
+        k = ESPRING
+        c = Pos(0, 0, -14.0) * Cylinder(8.0, 22.0, align=MIN)                                    # TRK-Y: Ø16 through the bone flange (as the yaw flange's bore)
+        c += ch(HX["bone_ribbon"], 12.0, 4.4, wdir=(1, 0, 0))
+        w, h = k["win_ring"]
+        c += Pos(0, (46.8 + k["y_face"] + 0.5) / 2, -ELBOW_Z + k["r_out"] - h / 2 - 0.5) * Box(w, k["y_face"] + 0.5 - 46.8, h + 3.0)   # window into the cassette
+        c += ch(HX["elb_lead"], 9.0, 4.0, wdir=(1, 0, 0)) + ch(HX["een_lead"], 2.6)
+        return c
+    if part == "cf_neck":
+        return ch(HX["bone_ribbon"][:5], 12.0, 4.4, wdir=(1, 0, 0))
+    if part == "forearm":
+        k, d = ESPRING, ESPRING["dog"]
+        c = ch(HX["fore_in"], 12.0, 4.4, wdir=(1, 0, 0)) + ch(HX["fore_out"], 12.0, 4.4, wdir=(1, 0, 0)) + ch(HX["wrp_lead"], 5.4)
+        fy = FORE_Y - 11.0
+        for a in d["ang"]:                                                                       # cassette dog pockets (0.3 mm round the dogs)
+            t = math.radians(a)
+            rc = (d["r"][0] + d["r"][1]) / 2
+            c += Pos(rc * math.sin(t), fy + (d["depth"] + 0.3) / 2 - 0.01, rc * math.cos(t)) * Rot(0, a, 0) * Box(d["w"] + 0.6, d["depth"] + 0.3, d["r"][1] - d["r"][0] + 0.6)
+        return c
+    return None
+
+
+def harness_adds(part: str):
+    """W26a: the CSI bridge's locating pins (Ø2 × 1.5, the board on a VHB pad; D12) on the wrist housing's rear face."""
+    if part == "forearm":
+        return sum((Pos(x, WRIST_Y1, -FORE_L - 12.0) * Rot(-90, 0, 0) * Cylinder(1.0, 1.5, align=MIN) for x in (-10.0, 10.0)), Part())
+    return Part()
+
+
 PRINT = {
     "upper_bone": "split at z = -100 (neck/housing) and along the Y centre plane → 3 pieces ≤ 256 mm, bolted + doweled",
     "forearm": "one piece, printed on its side (link plane on the bed), 280 mm diagonal fits the 256 mm bed corner-to-corner",
@@ -597,6 +705,8 @@ def assembly(elbow_deg: float = -55.0, wrist_deg: float = -35.0):
             ("wrist_adapter", cart * Pos(0, 0, hd.FLOOR + J4310["h"]) * hd.adapter_d(), "dark")]
     hand = wr * Rot(0, wrist_deg, 0)
     out += [(f"hand_{n}", hand * p, c) for n, p, c in hd.assembly()]
+    # W26a: the elbow clock-spring cassette (ESPRING), last in the list so the other parts keep their rnd/pinch.py seeds
+    out += [("e_spring_ring", elbow_spring_ring(), "dark"), ("e_spring_hub", fe * elbow_spring_hub(), "dark")]
     return out
 
 

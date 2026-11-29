@@ -111,12 +111,12 @@ HUB_SCREW_R = HUB_TIE["r"]
 WEB_X = -BELT_C / 2 - 10 - 190.0 / 2 + 4                           # back-web centre (x)
 
 
-def wire_channel(pts, w, h=None, wdir=None, ext=None):
+def wire_channel(pts, w, h=None, wdir=None, ext=None, tdir=None):
     """W26a harness features (docs/rnd/harness.md "Mounting features"): the solid to cut for a lead's path through a printed
     part, along the points `pts` (part frame, mm; taken from the harness route's filleted centreline, rnd/parts/harness_cad.py,
     so the channel follows the bends the lead really makes). Round (Ø w) when `h` is None, else a w × h slot whose w side
-    lies along `wdir` (a flat ribbon's width). Each segment runs on `ext` (default half the section) past its ends so
-    consecutive pieces overlap at the bends."""
+    lies along `wdir` (a flat ribbon's width), or whose h side lies along `tdir` (the ribbon's thickness direction). Each
+    segment runs on `ext` (default half the section) past its ends so consecutive pieces overlap at the bends."""
     import numpy as np
     from build123d import Location, Plane
     out = None
@@ -133,7 +133,11 @@ def wire_channel(pts, w, h=None, wdir=None, ext=None):
             pl = Plane(origin=tuple(c), x_dir=tuple(n / np.linalg.norm(n)), z_dir=tuple(u))
             s = Location(pl) * Cylinder(w / 2, L + 2 * e)
         else:
-            v = np.asarray(wdir, float) - u * float(np.dot(wdir, u))
+            if tdir is not None:
+                t = np.asarray(tdir, float) - u * float(np.dot(tdir, u))
+                v = np.cross(t / np.linalg.norm(t), u)
+            else:
+                v = np.asarray(wdir, float) - u * float(np.dot(wdir, u))
             v /= np.linalg.norm(v)
             pl = Plane(origin=tuple(c), x_dir=tuple(u), z_dir=tuple(np.cross(u, v)))
             s = Location(pl) * Box(L + 2 * e, w, h)
@@ -211,7 +215,28 @@ def pitch_hub() -> Part:
     for a in _tie_angles():
         x, z = HUB_TIE["r"] * math.cos(a), HUB_TIE["r"] * math.sin(a)
         s -= Pos(x, Y_TUBE_END, z) * _rot_y(Cylinder(HUB_TIE["sleeve_hole"] / 2, y_face - Y_TUBE_END, align=MIN))   # Neon 3: crush sleeve
-    return s
+    return s - plug_keys(y_face, -1)                                                     # W26a: keyed pocket for the plug's torso half
+
+
+# W26a (docs/rnd/harness.md: "pitch hub: pocket for the torso half of the detach plug in the Ø24 bore + the ribbon from the
+# side window"; "arm-side ferrule: pocket for the arm half (Ø24 bore, 16 mm deep)"). Each plug half (XT60 + 10-pin pogo in a
+# printed Ø23.6 carrier, potted) sits in the Ø24 bore behind its detach face, 16 mm deep; two keyways at ±Z (4 × 1.5, r 12 …
+# 13.5) clock the two halves to the ferrules' dowels (pogo pins line up when the V-band closes) and take the carrier's
+# two snap fingers, which latch on the keyway's end step (clip, no fastener). The keyways sit at 90° from the hub-tie
+# crush sleeves (45° + k·90°, r 15.5 ± 3.55): ≥ 1.2 mm of print between. The pitch clock-spring ring gets the 11 × 4 window
+# at its top for the arm ribbon's torso run (it came down onto the ring's crown).
+PLUG = dict(depth=16.0, key=(4.0, 1.5), r=12.0, ring_win=(11.0, 4.0))
+
+
+def plug_keys(y_face, sign):
+    """The two keyways of a plug pocket: from the detach face y_face, `depth` along sign·y (−1: into the pitch hub, inboard)."""
+    k = PLUG
+    w, d = k["key"]
+    out = None
+    for sz in (1, -1):
+        b = Pos(0, y_face + sign * k["depth"] / 2, sz * (k["r"] + d / 2 - 0.25)) * Box(w, k["depth"], d + 0.5)
+        out = b if out is None else out + b
+    return out
 
 
 def hub_clamp_ring() -> Part:
@@ -375,6 +400,8 @@ def spring_ring() -> Part:
     ps, ya = PORT_SHROUD, y1 + 1.0
     p += Pos(0, ya, 0) * _rot_y(Cylinder(ps["r_out"], ps["y1"] - ya, align=MIN) - Cylinder(ps["r_in"], ps["y1"] - ya, align=MIN))
     p += Pos(0, ps["y1"] - ps["t"], 0) * _rot_y(Cylinder(ps["r_out"], ps["t"], align=MIN) - Cylinder(ps["face_r_in"], ps["t"], align=MIN))
+    w = PLUG["ring_win"]                                                                # W26a: ribbon window at the top (the torso run comes down into it)
+    p -= Pos(0, (y0 + y1) / 2, r_out + 0.75) * Box(w[1], w[0], 4.0)
     return p
 
 
