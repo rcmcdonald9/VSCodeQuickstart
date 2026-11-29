@@ -578,9 +578,25 @@ EB_SCREWS = ((115.0, 28.0), (155.0, -28.0), (115.0, -28.0), (155.0, 28.0))      
 #                                                                                   two (diagonal) take a screw, the other two only carry the tray
 
 
+EB_TRAY = dict(floor=2.0, boss=((125.0, 20.0), (125.0, -20.0), (145.0, 20.0), (145.0, -20.0)), boss_d=5.0, boss_h=4.0,
+               board=((122.0, 148.0), 48.0))   # W25d tray: floor, 4 bosses, the board stack (radial r0 … r1, width) clear of the 2 screws' drivers
+
+
 def base_electronics():
+    """W25d (guide v4 finding: it was a solid box with its tray screws inside it): the electronics tray at 45°: a 2 mm printed
+    floor on the 4 belly posts (EB_SCREWS; Ø3.4 holes, 2 × M3 × 8 from the floor top into the inserts of the first two posts), 4 Ø5
+    bosses and the board stack (DC-DC, CAN, flow sensor; envelope) on them, kept out of the two screws' Ø12 driver paths."""
     (r0, r1), (z0, z1) = EB["r"], EB["z"]
-    return Rot(0, 0, 45) * Pos((r0 + r1) / 2, 0, z0) * Box(r1 - r0, EB["w"], z1 - z0, align=MIN)
+    t = EB_TRAY
+    zf = z0 + t["floor"]
+    p = Pos((r0 + r1) / 2, 0, z0) * Box(r1 - r0, EB["w"], t["floor"], align=MIN)
+    for lx, ly in EB_SCREWS:
+        p -= Pos(lx, ly, z0) * Cylinder(CLR[3] / 2, t["floor"], align=MIN)
+    for lx, ly in t["boss"]:
+        p += Pos(lx, ly, zf) * Cylinder(t["boss_d"] / 2, t["boss_h"], align=MIN)
+    (b0, b1), bw = t["board"]
+    p += Pos((b0 + b1) / 2, 0, zf + t["boss_h"]) * Box(b1 - b0, bw, z1 - zf - t["boss_h"], align=MIN)
+    return Rot(0, 0, 45) * p
 
 
 def coupling():

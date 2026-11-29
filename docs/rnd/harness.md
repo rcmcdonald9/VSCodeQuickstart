@@ -223,7 +223,7 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 ### CAD checks (`python -m rnd.parts.harness_cad`)
 
 - **74 routes** (base, torso, umbilical, head, both arms) as swept tubes; 65 connector bodies; 245 tie points; 12 clock-spring spirals.
-- **Through a solid part: 0** (every crossing that remains is a declared feature the part's owner cuts: 85 crossings, listed below).
+- **Through a solid part: 0** (every crossing that remains is a declared feature the part's owner cuts: 78 crossings, listed below).
 - **Bend radius: 0 below the minimum** (fixed runs 5 × OD shielded / multi-core, 3 × OD single wires; 10 × OD on every flexing run (R15); 3 × the thickest core inside a connector's fan-out).
 - **Moving joints over their range** (twin JR, head limits, lift 0.35–1.05 m): **0 pairs under 1 mm, 0 between 1 and 2 mm** (R15 moving ≥ 2 mm); U-UMB: bend ≥ 1.02 × the minimum, length 1.28–1.28 m, H-LIFT: bend ≥ 1.30 × the minimum, length 1.25–1.25 m, H-NECK: bend ≥ 1.03 × the minimum, length 0.36–0.42 m.
 - **Question for the lead (R15 reading):** R15 says 'cable bend radius ≥ 10 × OD'. Applied to flexing runs it passes; applied to every fixed bend too, 50 of 257 corners fail (fold former, motor-lead exits, connector fan-outs). This harness reads R15 as the flexing rule.
@@ -241,13 +241,6 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 | rnd/parts/arm.py | arm_cf_neck | neck tube: the elbow node and the ribbon ride inside it (Ø38 bore); slot at its bottom end | (-0.0, 19.6, -75.3) (l.arm), 1.0 mm deep | L-TRK-A, R-TRK-A |
 | rnd/parts/arm.py | arm_forearm | forearm ends: ribbon channel into / out of the CF tube | (0.2, 85.1, -34.5) (r.fore), 7.1 mm deep | L-TRK-F, L-WRP, R-TRK-F, R-WRP |
 | rnd/parts/arm.py | arm_upper_bone | upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette | (0.0, 0.0, -3.1) (l.arm), 4.5 mm deep | L-EEN, L-ELB, L-TRK-A, L-TRK-Y, R-EEN, R-ELB, R-TRK-A, R-TRK-Y |
-| rnd/parts/base.py | bumper_light | light ring: lead exit | (125.0, 218.3, 48.1) (world), 2.2 mm deep | B-BLT |
-| rnd/parts/base.py | coupling | coupling block: pocket for the upper plug half + ribbon exit | (-20.0, 0.0, 187.5) (world), 9.0 mm deep | U-UMB |
-| rnd/parts/base.py | deck1 | deck quarter: Ø10 hole under the base e-stop | (-205.0, 100.0, 152.3) (world), 3.9 mm deep | B-ESB |
-| rnd/parts/base.py | deck1 | deck quarter: Ø12 grommet hole for the lift pigtail | (-170.6, -60.0, 151.7) (world), 5.0 mm deep | B-LIFT |
-| rnd/parts/base.py | deck3 | deck quarter: Ø8 grommet hole behind the lidar | (145.9, 0.0, 151.9) (world), 3.9 mm deep | B-LDR |
-| rnd/parts/base.py | lidar | lidar: cable exit | (156.8, 0.0, 157.3) (world), 3.3 mm deep | B-LDR |
-| rnd/parts/base.py | skirt0 | skirt quarter: Ø5 hole for the light-ring lead | (124.0, 216.6, 48.3) (world), 1.1 mm deep | B-BLT |
 | rnd/parts/covers.py | arm_cover_wrist_f | wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge | (0.0, 96.5, -262.0) (l.fore), 0.3 mm deep | L-WRP, R-WRP |
 | rnd/parts/covers.py | arm_cover_wrist_r | wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge | (0.0, 96.5, -262.0) (l.fore), 0.3 mm deep | L-WRP, R-WRP |
 | rnd/parts/covers.py | collar_top | torso collars: duct hole +4 mm on ±y for the fixed runs | (-135.0, -12.1, 855.5) (lift), 0.5 mm deep | H-LIFT |
