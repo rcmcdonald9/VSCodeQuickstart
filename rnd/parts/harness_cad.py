@@ -508,10 +508,10 @@ def base_routes():
     R.append(_mk("B-SOL", {"18s": 2}, [(0.0, 52.0, 118.0), (30.0, 20.0, 116.0), (45.0, -35.0, 114.0), (75.0, -50.0, 108.0), (104.0, -58.0, 100.0),
                  (104.0, -58.0, 75.5)],
                  group="pigtail", note="caster-release solenoid (one JF-1264B, D29 #9): its position is not in the CAD; drawn at the base centre"))
-    R.append(_mk("B-BMS", {"26tp": 1, "26c": 2}, [(55.0, 20.0, 99.5), (52.0, 4.0, 104.0), (40.0, -12.0, 106.0), (34.9, -35.1, 113.0),
-                 (47.8, -27.6, RING_Z - 1)], group="pigtail")) # W31b (guide v5): over the pack's top, then up into a drop at θ −30°, z 139, from
-    #                                  below: the finger room runs down over the pack (it hit the w0 can, its hanger and the pack; then the w0 drop's
-    #                                  mate), the SM4 clear of the lidar lead and its finger room   # v5: its drop at θ −40° (was on the w0 drop's 25°; clear of the lidar lead and its finger room)
+    R.append(_mk("B-BMS", {"26tp": 1, "26c": 2}, [(55.0, 20.0, 99.5), (45.0, 36.0, 102.0), (18.9, 51.9, 103.0), (18.9, 51.9, RING_Z - 7)],
+                 group="pigtail"))   # W31b (guide v5): its drop moves θ −40° → 70° (z 133), met straight from below beside the pack's +y face, so
+    #                                  the finger room runs down past the pack (at θ −40° it hit the w0 can, its hanger, the pack, the w0 drop's mate
+    #                                  and the lidar lead whichever way it came in)
     R.append(_mk("B-BAT", {"10s": 2}, [(62.0, -36.0, 90.0), (66.0, -46.0, 92.0), (84.0, -80.0, 86.0), (99.0, -88.0, 86.0), (138.0, -88.0, 86.0)],   # v5: the XT90 pair in its saddle on the board lid (finger room)
                  group="pigtail", skip=(6.0, 0.0),
                  note="pack lead leaves the battery's −y face near its front (7 mm to the w0 can at the front face)"))
