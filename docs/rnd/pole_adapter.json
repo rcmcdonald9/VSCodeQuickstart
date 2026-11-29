@@ -1,0 +1,975 @@
+{
+ "concept": {
+  "survey": [
+   {
+    "tool": "Threaded broom handle (wood / steel / fibreglass)",
+    "dia": "23.8 mm (15/16 in)",
+    "section": "round",
+    "ends": "ACME or standard thread tip",
+    "note": "the de-facto standard for brooms, floor squeegees and many mops",
+    "src": [
+     "https://www.rubbermaidcommercial.com/cleaning/brooms/super-lock-broom-handle-1516-threaded-wood",
+     "https://www.doitbest.com/product/635316/waddell-54-in-wood-threaded-broom-handle-635316/",
+     "https://www.webstaurantstore.com/g/15026/carlisle-60-threaded-metal-broom-squeegee-handle"
+    ]
+   },
+   {
+    "tool": "Mop handles (O-Cedar, Vileda, commercial)",
+    "dia": "23.8 mm (0.937 in) wood; 25.4 mm (1 in) steel; 25 mm threaded aluminium",
+    "section": "round",
+    "ends": "threaded or clip-on head",
+    "note": "spin-mop sticks are telescopic with a twist lock; diameter not published",
+    "src": [
+     "https://www.imperialdade.com/catalog/product-detail/o-cedar-mop-handle-broom-handle-0-937x60-in-wood-metal-threaded-1-each?id=77738",
+     "https://www.imperialdade.com/catalog/product-detail/o-cedar-mop-handle-1x60-in-black-yellow-steel-plastic-side-release-swivel-hang-c?id=454988",
+     "https://www.staples.ca/products/972153-en-vileda-54-handle-with-threaded-wood",
+     "https://www.officenational.com.au/shop/en/CnG/cleanlink-aluminium-mop-handle-150cm-7043880i"
+    ]
+   },
+   {
+    "tool": "Aluminium broom / squeegee handles",
+    "dia": "25.4 mm (1 in); 30.2 mm (1 3/16 in, Vikan)",
+    "section": "round",
+    "ends": "threaded",
+    "note": "floor squeegees use the same handles",
+    "src": [
+     "https://argo.webstaurantstore.com/g/14554/carlisle-sparta-48-threaded-aluminum-broom-squeegee-handle",
+     "https://www.webstaurantstore.com/vikan-294115-57-1-8-white-aluminum-handle/691294115.html",
+     "https://www.webstaurantstore.com/ettore-1628-54-wooden-pole-handle-for-aluminum-floor-squeegees/6221628.html"
+    ]
+   },
+   {
+    "tool": "Heavy-duty push-broom handle",
+    "dia": "28.7 mm (1.13 in)",
+    "section": "round",
+    "ends": "bolted / threaded",
+    "note": "garage and deck brooms",
+    "src": [
+     "https://www.ontimesupplies.com/gjo60468-replacement-handle-for-heavy-duty-floor-sweep-60-length-113-diameter-oak-wood-1-each.html"
+    ]
+   },
+   {
+    "tool": "Swiffer-type sweeper poles",
+    "dia": "≈ 16 mm (3-piece tube; one third-party source)",
+    "section": "round, tapered top section",
+    "ends": "push-fit segments",
+    "note": "P&G publishes no diameter; measure on the bench (ESTIMATE grade)",
+    "src": [
+     "https://www.thingiverse.com/thing:6548270",
+     "https://www.muji.eu/products/cleaning-system-lightweight-short-pole-12108"
+    ]
+   },
+   {
+    "tool": "Telescopic / extension poles (Unger, paint-roller)",
+    "dia": "22 mm (Teleplus), 25 mm (Ergo Telepole, 4 ft pole), 38 mm (Connect & Clean)",
+    "section": "round, steps at each lock collar",
+    "ends": "3/4 in ACME (paint-roller) or locking cone",
+    "note": "the adapter must sit on one section, clear of the flip clamps",
+    "src": [
+     "https://www.webstaurantstore.com/unger-ep18r-ergo-telepole-6-2-section-telescopic-pole/905EP18R.html",
+     "https://www.acehardware.com/departments/home-and-decor/cleaning-and-disinfectants/extension-poles/1694124",
+     "https://hdsupplysolutions.com/p/unger-teleplus-30-ft-extension-pole-w-5-sections-p325050",
+     "https://www.doitbest.com/product/633493/unger-connect-clean-professional-6-ft-aluminum-telescopic-pole-with-locking-cone-and-quick-flip-clamps-633493/",
+     "https://www.mcmaster.com/pole-handles"
+    ]
+   },
+   {
+    "tool": "Stick-vacuum wands",
+    "dia": "35 mm connection (Dyson V7–V11 family, aftermarket wand listing); others not published",
+    "section": "round (Dyson); oval / D-section on several brands (ESTIMATE ≈ 30 × 38)",
+    "ends": "click-in tool connectors",
+    "note": "the pistol-grip handle is not a pole; the adapter goes on the wand tube",
+    "src": [
+     "https://www.manomano.co.uk/p/vhbw-hose-compatible-with-dyson-v8-fluffy-v8-origin-v8-motorhead-v8-parquet-v8-total-clean-vacuum-cleaner-35-mm-connection-725-cm-silver-96485376",
+     "https://www.sharkninja.com/extension-wand/327F152AMZ.html"
+    ]
+   },
+   {
+    "tool": "Long-handle scrub brush (tub & tile)",
+    "dia": "not published (steel telescopic, 26–42 in; ESTIMATE Ø20–25 with a soft grip)",
+    "section": "round with moulded grips",
+    "ends": "fixed head",
+    "note": "",
+    "src": [
+     "https://www.webstaurantstore.com/oxo-good-grips-12126100-tub-and-tile-scrubber-with-extendable-handle/29712126100.html"
+    ]
+   }
+  ],
+  "size_set": {
+   "choice": "one body, no inserts: a 90° V-saddle with a TPU liner and a hook-and-loop strap",
+   "range_mm": [
+    16,
+    40
+   ],
+   "why": "a 90° V centres any convex section (round or oval) from Ø16 to Ø40, so one print covers every row of the survey; the pole centre moves 1.41·Δr along the V (≤ 17 mm over the range), which stays inside the fingers' 28 mm groove band only for Ø16–32: Ø35–40 sits 6 mm deeper (still on the flats, outside the ridge band)",
+   "alternatives": [
+    "clamshell collar + 3 swappable TPU inserts (Ø16–20 / Ø22–26 / Ø28–36): tighter fit, 4 prints per size set, oval wands need a 4th insert",
+    "worm-drive hose clamp body: strongest, needs a screwdriver (not tool-free) and marks soft poles"
+   ]
+  },
+  "finger": {
+   "width_y": 22.0,
+   "root_thk": 12.0,
+   "v_top": -122.0,
+   "v_mid": -136.0,
+   "v_bot": -150.0,
+   "v_depth": 4.0,
+   "housing_z": -112.0,
+   "tip_z": -182.0,
+   "opening_max": 110.0,
+   "grip_n": [
+    25,
+    30
+   ],
+   "cap_nm": 1.0
+  },
+  "spec": {
+   "dock_block": "two parallel flats the jaw closes on, W = 64.0 ± 0.3 mm apart (fixed-finger flat = datum A), ≥ 40 mm tall along the fingers, centred on the root V-groove band (hand z −116…−156)",
+   "ridge": "a 3.0 mm, 90° ridge on each flat, length 20 mm, centred at hand z −136: it seats in the finger's root V-groove (pull-out lock). Needs from the gripper: groove ≥ 3.5 mm deep with flanks ≥ 30° from the face and no pad inside the groove (today's model: 4 mm × 16°)",
+   "ears": "two ears either side of the fingers, 24.0 mm apart (finger 22 mm + 1 mm a side), 5 mm thick, standing 13 mm proud of each flat (past the 12 mm finger root); top edges chamfered 8 mm × 30° from the approach axis (y lead-in ± 8 mm), x-facing edges chamfered 4 mm × 45° for the closing moving finger",
+   "z_stop": "block top 1 mm under the gripper housing (hand z −113): the hand descends until it touches (current / force detection); a push toward the palm bears on the housing, not on friction",
+   "clearances": "jaw open ≥ W + 10 mm fixed-finger stand-off + 8 mm pose error + 4 mm margin = 86 mm (≤ the 110 mm stroke); nothing of the adapter within 8 mm of the fingertip chamfer (z < −174) so the tips never bear",
+   "fiducial": "AprilTag 36h11, 24 mm, on the block's top face, tilted 30° toward the wrist camera's side (static side of (a′)); a printed-paper tag under clear tape (ESTIMATE: ≥ 0.35 m detection at 640 × 480)",
+   "release": "open the jaw ≥ 10 mm, move the hand 6 mm away from the fixed finger (ridge clears the groove), withdraw along +z",
+   "park": "Ø8 hang hole through the ear pair (wall hook), or lean the tool: the block stays at the same height so the robot finds it again",
+   "capture": "x: touch-then-close (jaw sweeps ± 10 mm); y: ear lead-in ± 8 mm; z: the housing stop; yaw: the 24 mm slot accepts the 22 × 12 finger to ± 8°, the flats square it up as the jaw closes"
+  },
+  "w_block": 64.0,
+  "tools": {
+   "vacuum": {
+    "label": "stick vacuum (2.5 kg)",
+    "theta": 60.0,
+    "parts": [
+     [
+      0.6,
+      0.0
+     ],
+     [
+      0.25,
+      0.36
+     ],
+     [
+      1.4,
+      0.78
+     ],
+     [
+      0.25,
+      0.93
+     ]
+    ],
+    "head_m": 0.6,
+    "hands": [
+     0.38,
+     0.93
+    ],
+    "drag": 25.0,
+    "e_twist": 0.03,
+    "note": "hand_sim's model: drag 25 N on the head (ESTIMATE), wand 60°"
+   },
+   "mop": {
+    "label": "flat / spin mop (0.9 kg)",
+    "theta": 55.0,
+    "parts": [
+     [
+      0.5,
+      0.0
+     ],
+     [
+      0.4,
+      0.65
+     ]
+    ],
+    "head_m": 0.5,
+    "hands": [
+     0.7,
+     1.15
+    ],
+    "drag": 35.0,
+    "e_twist": 0.04,
+    "note": "scrub 30–40 N (brief, ESTIMATE)"
+   },
+   "broom": {
+    "label": "broom (0.6 kg)",
+    "theta": 50.0,
+    "parts": [
+     [
+      0.35,
+      0.0
+     ],
+     [
+      0.25,
+      0.65
+     ]
+    ],
+    "head_m": 0.35,
+    "hands": [
+     0.7,
+     1.15
+    ],
+    "drag": 15.0,
+    "e_twist": 0.05,
+    "note": "15 N (brief, ESTIMATE)"
+   },
+   "duster": {
+    "label": "extension duster (0.3 kg, 1.6 m)",
+    "theta": 70.0,
+    "parts": [
+     [
+      0.15,
+      0.0
+     ],
+     [
+      0.15,
+      0.8
+     ]
+    ],
+    "head_m": 0.0,
+    "hands": [
+     1.2,
+     1.6
+    ],
+    "drag": 3.0,
+    "e_twist": 0.02,
+    "free_head": true,
+    "note": "head in the air, 3 N brushing (ESTIMATE); s measured from the head"
+   }
+  },
+  "l_tcp": 0.136,
+  "loads": {
+   "vacuum": {
+    "push_couple": {
+     "forces": {
+      "Nf": 5.9,
+      "lower": {
+       "axial": 1.8,
+       "across": 39.8
+      },
+      "upper": {
+       "axial": 1.8,
+       "across": -8.8
+      }
+     },
+     "side": {
+      "lower": {
+       "pitch_nm": 5.41,
+       "axial_n": 1.8,
+       "closing_n": 39.8,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 0.24
+      },
+      "upper": {
+       "pitch_nm": 1.2,
+       "axial_n": 1.8,
+       "closing_n": 8.8,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 0.24
+      }
+     },
+     "under": {
+      "lower": {
+       "pitch_nm": 0.0,
+       "axial_n": 1.8,
+       "closing_n": 0.0,
+       "finger_axis_n": 39.8,
+       "tilt_nm": 0.24
+      },
+      "upper": {
+       "pitch_nm": 0.0,
+       "axial_n": 1.8,
+       "closing_n": 0.0,
+       "finger_axis_n": -8.8,
+       "tilt_nm": 0.24
+      }
+     }
+    },
+    "push_axial": {
+     "forces": {
+      "Nf": 46.8,
+      "lower": {
+       "axial": -15.9,
+       "across": 5.2
+      },
+      "upper": {
+       "axial": -15.9,
+       "across": 5.3
+      }
+     },
+     "side": {
+      "lower": {
+       "pitch_nm": 0.71,
+       "axial_n": 15.9,
+       "closing_n": 5.2,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 2.16
+      },
+      "upper": {
+       "pitch_nm": 0.72,
+       "axial_n": 15.9,
+       "closing_n": 5.3,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 2.16
+      }
+     },
+     "under": {
+      "lower": {
+       "pitch_nm": 0.0,
+       "axial_n": 15.9,
+       "closing_n": 0.0,
+       "finger_axis_n": 5.2,
+       "tilt_nm": 2.16
+      },
+      "upper": {
+       "pitch_nm": 0.0,
+       "axial_n": 15.9,
+       "closing_n": 0.0,
+       "finger_axis_n": 5.3,
+       "tilt_nm": 2.16
+      }
+     }
+    },
+    "pull_couple": {
+     "forces": {
+      "Nf": 5.9,
+      "lower": {
+       "axial": 14.3,
+       "across": -33.5
+      },
+      "upper": {
+       "axial": 14.3,
+       "across": 21.1
+      }
+     },
+     "side": {
+      "lower": {
+       "pitch_nm": 4.56,
+       "axial_n": 14.3,
+       "closing_n": 33.5,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 1.94
+      },
+      "upper": {
+       "pitch_nm": 2.87,
+       "axial_n": 14.3,
+       "closing_n": 21.1,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 1.94
+      }
+     },
+     "under": {
+      "lower": {
+       "pitch_nm": 0.0,
+       "axial_n": 14.3,
+       "closing_n": 0.0,
+       "finger_axis_n": -33.5,
+       "tilt_nm": 1.94
+      },
+      "upper": {
+       "pitch_nm": 0.0,
+       "axial_n": 14.3,
+       "closing_n": 0.0,
+       "finger_axis_n": 21.1,
+       "tilt_nm": 1.94
+      }
+     }
+    },
+    "pull_axial": {
+     "forces": {
+      "Nf": 5.9,
+      "lower": {
+       "axial": 14.3,
+       "across": -33.5
+      },
+      "upper": {
+       "axial": 14.3,
+       "across": 21.1
+      }
+     },
+     "side": {
+      "lower": {
+       "pitch_nm": 4.56,
+       "axial_n": 14.3,
+       "closing_n": 33.5,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 1.94
+      },
+      "upper": {
+       "pitch_nm": 2.87,
+       "axial_n": 14.3,
+       "closing_n": 21.1,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 1.94
+      }
+     },
+     "under": {
+      "lower": {
+       "pitch_nm": 0.0,
+       "axial_n": 14.3,
+       "closing_n": 0.0,
+       "finger_axis_n": -33.5,
+       "tilt_nm": 1.94
+      },
+      "upper": {
+       "pitch_nm": 0.0,
+       "axial_n": 14.3,
+       "closing_n": 0.0,
+       "finger_axis_n": 21.1,
+       "tilt_nm": 1.94
+      }
+     }
+    },
+    "twist_nm": 0.75
+   },
+   "mop": {
+    "push_couple": {
+     "forces": {
+      "Nf": 4.9,
+      "lower": {
+       "axial": -8.4,
+       "across": 75.8
+      },
+      "upper": {
+       "axial": -8.4,
+       "across": -44.8
+      }
+     },
+     "side": {
+      "lower": {
+       "pitch_nm": 10.31,
+       "axial_n": 8.4,
+       "closing_n": 75.8,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 1.14
+      },
+      "upper": {
+       "pitch_nm": 6.09,
+       "axial_n": 8.4,
+       "closing_n": 44.8,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 1.14
+      }
+     },
+     "under": {
+      "lower": {
+       "pitch_nm": 0.0,
+       "axial_n": 8.4,
+       "closing_n": 0.0,
+       "finger_axis_n": 75.8,
+       "tilt_nm": 1.14
+      },
+      "upper": {
+       "pitch_nm": 0.0,
+       "axial_n": 8.4,
+       "closing_n": 0.0,
+       "finger_axis_n": -44.8,
+       "tilt_nm": 1.14
+      }
+     }
+    },
+    "push_axial": {
+     "forces": {
+      "Nf": 56.0,
+      "lower": {
+       "axial": -29.4,
+       "across": 0.9
+      },
+      "upper": {
+       "axial": -29.4,
+       "across": 0.8
+      }
+     },
+     "side": {
+      "lower": {
+       "pitch_nm": 0.12,
+       "axial_n": 29.4,
+       "closing_n": 0.9,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 4.0
+      },
+      "upper": {
+       "pitch_nm": 0.11,
+       "axial_n": 29.4,
+       "closing_n": 0.8,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 4.0
+      }
+     },
+     "under": {
+      "lower": {
+       "pitch_nm": 0.0,
+       "axial_n": 29.4,
+       "closing_n": 0.0,
+       "finger_axis_n": 0.9,
+       "tilt_nm": 4.0
+      },
+      "upper": {
+       "pitch_nm": 0.0,
+       "axial_n": 29.4,
+       "closing_n": 0.0,
+       "finger_axis_n": 0.8,
+       "tilt_nm": 4.0
+      }
+     }
+    },
+    "pull_couple": {
+     "forces": {
+      "Nf": 4.9,
+      "lower": {
+       "axial": 11.6,
+       "across": -70.8
+      },
+      "upper": {
+       "axial": 11.6,
+       "across": 44.3
+      }
+     },
+     "side": {
+      "lower": {
+       "pitch_nm": 9.63,
+       "axial_n": 11.6,
+       "closing_n": 70.8,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 1.58
+      },
+      "upper": {
+       "pitch_nm": 6.02,
+       "axial_n": 11.6,
+       "closing_n": 44.3,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 1.58
+      }
+     },
+     "under": {
+      "lower": {
+       "pitch_nm": 0.0,
+       "axial_n": 11.6,
+       "closing_n": 0.0,
+       "finger_axis_n": -70.8,
+       "tilt_nm": 1.58
+      },
+      "upper": {
+       "pitch_nm": 0.0,
+       "axial_n": 11.6,
+       "closing_n": 0.0,
+       "finger_axis_n": 44.3,
+       "tilt_nm": 1.58
+      }
+     }
+    },
+    "pull_axial": {
+     "forces": {
+      "Nf": 4.9,
+      "lower": {
+       "axial": 11.6,
+       "across": -70.8
+      },
+      "upper": {
+       "axial": 11.6,
+       "across": 44.3
+      }
+     },
+     "side": {
+      "lower": {
+       "pitch_nm": 9.63,
+       "axial_n": 11.6,
+       "closing_n": 70.8,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 1.58
+      },
+      "upper": {
+       "pitch_nm": 6.02,
+       "axial_n": 11.6,
+       "closing_n": 44.3,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 1.58
+      }
+     },
+     "under": {
+      "lower": {
+       "pitch_nm": 0.0,
+       "axial_n": 11.6,
+       "closing_n": 0.0,
+       "finger_axis_n": -70.8,
+       "tilt_nm": 1.58
+      },
+      "upper": {
+       "pitch_nm": 0.0,
+       "axial_n": 11.6,
+       "closing_n": 0.0,
+       "finger_axis_n": 44.3,
+       "tilt_nm": 1.58
+      }
+     }
+    },
+    "twist_nm": 1.4
+   },
+   "broom": {
+    "push_couple": {
+     "forces": {
+      "Nf": 3.4,
+      "lower": {
+       "axial": -3.9,
+       "across": 31.1
+      },
+      "upper": {
+       "axial": -3.9,
+       "across": -18.0
+      }
+     },
+     "side": {
+      "lower": {
+       "pitch_nm": 4.23,
+       "axial_n": 3.9,
+       "closing_n": 31.1,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 0.53
+      },
+      "upper": {
+       "pitch_nm": 2.45,
+       "axial_n": 3.9,
+       "closing_n": 18.0,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 0.53
+      }
+     },
+     "under": {
+      "lower": {
+       "pitch_nm": 0.0,
+       "axial_n": 3.9,
+       "closing_n": 0.0,
+       "finger_axis_n": 31.1,
+       "tilt_nm": 0.53
+      },
+      "upper": {
+       "pitch_nm": 0.0,
+       "axial_n": 3.9,
+       "closing_n": 0.0,
+       "finger_axis_n": -18.0,
+       "tilt_nm": 0.53
+      }
+     }
+    },
+    "push_axial": {
+     "forces": {
+      "Nf": 22.0,
+      "lower": {
+       "axial": -11.0,
+       "across": 0.6
+      },
+      "upper": {
+       "axial": -11.0,
+       "across": 0.5
+      }
+     },
+     "side": {
+      "lower": {
+       "pitch_nm": 0.08,
+       "axial_n": 11.0,
+       "closing_n": 0.6,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 1.5
+      },
+      "upper": {
+       "pitch_nm": 0.07,
+       "axial_n": 11.0,
+       "closing_n": 0.5,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 1.5
+      }
+     },
+     "under": {
+      "lower": {
+       "pitch_nm": 0.0,
+       "axial_n": 11.0,
+       "closing_n": 0.0,
+       "finger_axis_n": 0.6,
+       "tilt_nm": 1.5
+      },
+      "upper": {
+       "pitch_nm": 0.0,
+       "axial_n": 11.0,
+       "closing_n": 0.0,
+       "finger_axis_n": 0.5,
+       "tilt_nm": 1.5
+      }
+     }
+    },
+    "pull_couple": {
+     "forces": {
+      "Nf": 3.4,
+      "lower": {
+       "axial": 5.8,
+       "across": -27.6
+      },
+      "upper": {
+       "axial": 5.8,
+       "across": 17.7
+      }
+     },
+     "side": {
+      "lower": {
+       "pitch_nm": 3.75,
+       "axial_n": 5.8,
+       "closing_n": 27.6,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 0.79
+      },
+      "upper": {
+       "pitch_nm": 2.41,
+       "axial_n": 5.8,
+       "closing_n": 17.7,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 0.79
+      }
+     },
+     "under": {
+      "lower": {
+       "pitch_nm": 0.0,
+       "axial_n": 5.8,
+       "closing_n": 0.0,
+       "finger_axis_n": -27.6,
+       "tilt_nm": 0.79
+      },
+      "upper": {
+       "pitch_nm": 0.0,
+       "axial_n": 5.8,
+       "closing_n": 0.0,
+       "finger_axis_n": 17.7,
+       "tilt_nm": 0.79
+      }
+     }
+    },
+    "pull_axial": {
+     "forces": {
+      "Nf": 3.4,
+      "lower": {
+       "axial": 5.8,
+       "across": -27.6
+      },
+      "upper": {
+       "axial": 5.8,
+       "across": 17.7
+      }
+     },
+     "side": {
+      "lower": {
+       "pitch_nm": 3.75,
+       "axial_n": 5.8,
+       "closing_n": 27.6,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 0.79
+      },
+      "upper": {
+       "pitch_nm": 2.41,
+       "axial_n": 5.8,
+       "closing_n": 17.7,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 0.79
+      }
+     },
+     "under": {
+      "lower": {
+       "pitch_nm": 0.0,
+       "axial_n": 5.8,
+       "closing_n": 0.0,
+       "finger_axis_n": -27.6,
+       "tilt_nm": 0.79
+      },
+      "upper": {
+       "pitch_nm": 0.0,
+       "axial_n": 5.8,
+       "closing_n": 0.0,
+       "finger_axis_n": 17.7,
+       "tilt_nm": 0.79
+      }
+     }
+    },
+    "twist_nm": 0.75
+   },
+   "duster": {
+    "push_couple": {
+     "forces": {
+      "Nf": 0.0,
+      "lower": {
+       "axial": 0.9,
+       "across": 14.3
+      },
+      "upper": {
+       "axial": 0.9,
+       "across": -10.5
+      }
+     },
+     "side": {
+      "lower": {
+       "pitch_nm": 1.94,
+       "axial_n": 0.9,
+       "closing_n": 14.3,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 0.12
+      },
+      "upper": {
+       "pitch_nm": 1.43,
+       "axial_n": 0.9,
+       "closing_n": 10.5,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 0.12
+      }
+     },
+     "under": {
+      "lower": {
+       "pitch_nm": 0.0,
+       "axial_n": 0.9,
+       "closing_n": 0.0,
+       "finger_axis_n": 14.3,
+       "tilt_nm": 0.12
+      },
+      "upper": {
+       "pitch_nm": 0.0,
+       "axial_n": 0.9,
+       "closing_n": 0.0,
+       "finger_axis_n": -10.5,
+       "tilt_nm": 0.12
+      }
+     }
+    },
+    "pull_couple": {
+     "forces": {
+      "Nf": 0.0,
+      "lower": {
+       "axial": 1.9,
+       "across": -8.3
+      },
+      "upper": {
+       "axial": 1.9,
+       "across": 6.4
+      }
+     },
+     "side": {
+      "lower": {
+       "pitch_nm": 1.13,
+       "axial_n": 1.9,
+       "closing_n": 8.3,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 0.26
+      },
+      "upper": {
+       "pitch_nm": 0.87,
+       "axial_n": 1.9,
+       "closing_n": 6.4,
+       "finger_axis_n": 0.0,
+       "tilt_nm": 0.26
+      }
+     },
+     "under": {
+      "lower": {
+       "pitch_nm": 0.0,
+       "axial_n": 1.9,
+       "closing_n": 0.0,
+       "finger_axis_n": -8.3,
+       "tilt_nm": 0.26
+      },
+      "upper": {
+       "pitch_nm": 0.0,
+       "axial_n": 1.9,
+       "closing_n": 0.0,
+       "finger_axis_n": 6.4,
+       "tilt_nm": 0.26
+      }
+     }
+    },
+    "twist_nm": 0.06
+   }
+  },
+  "friction": {
+   "r12": {
+    "axial_n": 33.0,
+    "twist_nm": 0.4,
+    "pullout_n": 33.0,
+    "open_n": 27.5
+   },
+   "r16": {
+    "axial_n": 33.0,
+    "twist_nm": 0.53,
+    "pullout_n": 33.0,
+    "open_n": 27.5
+   },
+   "r8": {
+    "axial_n": 33.0,
+    "twist_nm": 0.26,
+    "pullout_n": 33.0,
+    "open_n": 27.5
+   }
+  },
+  "clip": {
+   "t30_r8": {
+    "T_n": 30,
+    "axial_n": 87.0,
+    "twist_nm": 0.7
+   },
+   "t40_r12": {
+    "T_n": 40,
+    "axial_n": 116.0,
+    "twist_nm": 1.39
+   },
+   "t40_r17": {
+    "T_n": 40,
+    "axial_n": 116.0,
+    "twist_nm": 2.03
+   }
+  },
+  "ear": {
+   "F_n": 58.8,
+   "sigma_mpa": 7.6,
+   "sf": 3.3
+  },
+  "ridge": {
+   "F_n": 70.0,
+   "tau_mpa": 0.58,
+   "sf": 25.7
+  },
+  "print": {
+   "envelope_mm": [
+    90,
+    34,
+    58
+   ],
+   "orientation": "on the saddle's back (V opening up), ears vertical; ridges at 45° need no support",
+   "mass_g": 28,
+   "petg_g": 24,
+   "tpu_g": 4,
+   "time_h": 1.6,
+   "bed_ok": true
+  },
+  "bom": [
+   {
+    "item": "adapter body, PETG (printed)",
+    "qty": 1,
+    "cost": 0.5,
+    "need": "the dock block, V-saddle and ears",
+    "alt0": "–"
+   },
+   {
+    "item": "TPU 95A liner (printed into the V)",
+    "qty": 1,
+    "cost": 0.12,
+    "need": "grip and no marring on the pole",
+    "alt0": "bare PETG: μ ≈ 0.3, halves the clip capacity"
+   },
+   {
+    "item": "25 mm hook-and-loop strap with buckle, 300 mm",
+    "qty": 1,
+    "cost": 0.8,
+    "need": "tool-free clamp, Ø16–40 and oval",
+    "alt0": "printed TPU ratchet strap ($0.15): untested fatigue; worm clamp: needs a screwdriver"
+   },
+   {
+    "item": "AprilTag 36h11 24 mm, printed paper + clear tape",
+    "qty": 1,
+    "cost": 0.05,
+    "need": "wrist-camera pose for docking",
+    "alt0": "none (needed for a learned dock)"
+   }
+  ],
+  "bom_total": 1.47,
+  "worst_axial_n": 29.4
+ }
+}

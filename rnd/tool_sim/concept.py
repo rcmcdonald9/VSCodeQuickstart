@@ -124,12 +124,11 @@ def two_hand(t, push=True, mode="couple"):
     D = t["drag"] * (1 if push else -1)
 
     def solve(Nf):
-        Fext = np.array([-D, Nf]) if not t.get("free_head") else np.array([-D * math.cos(th), D * math.sin(th) * 0])
-        Mext = 0.0                                         # moments about the head (y, + = x→z)
+        Fext = np.array([-D, Nf])                          # on the head: drag (or the duster's brushing force) + floor normal
+        Mext = 0.0                                         # y-moment about the head: r_z F_x − r_x F_z
         for m, s in t["parts"]:
             Fext = Fext + np.array([0, -m * G])
-            p = s * u
-            Mext += p[0] * (-m * G) * -1 if False else -(p[0] * (-m * G))   # r × F (y comp, x-z plane): r_z F_x − r_x F_z
+            Mext += (s * u[0]) * (m * G)
         # hands: H = -Fext overall; across sum C and moment: c1 s1 + c2 s2 = -Mext (forces along n at s u give moment ±s·c)
         Hreq = -Fext
         A, C = Hreq @ u, Hreq @ n
@@ -140,7 +139,7 @@ def two_hand(t, push=True, mode="couple"):
         return A / 2, c1, A / 2, c2
 
     if t.get("free_head") or mode == "couple":
-        Nf = t["head_m"] * G
+        Nf = 0.0 if t.get("free_head") else t["head_m"] * G
         a1, c1, a2, c2 = solve(Nf)
     else:
         best = None
