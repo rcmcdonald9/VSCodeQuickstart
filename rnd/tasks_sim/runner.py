@@ -148,7 +148,7 @@ class Run:
 
     def _ctrl_hold(self):
         D = self.data
-        D.ctrl[self.a["a_lift"]] = self.q[0]
+        D.ctrl[self.a["a_lift"]] = 0.0
         for k, n in enumerate(("base_x", "base_y", "base_yaw")):
             D.ctrl[self.a[f"a_{n}"]] = self.base_ref[k]
         for s in RB.SIDES:
@@ -432,7 +432,9 @@ class Run:
             m.eq_data[i][3:6] = 0.0
             D.eq_active[i] = 1
             self.welds[s].append(i)
-        self.events.append((round(self.t, 2), f"pinch {s}: {len(self.welds[s])} nodes"))
+        near = min(((float(np.linalg.norm(D.xpos[m.eq_obj2id[i]][:2] - tip[:2])), float(D.xpos[m.eq_obj2id[i]][2] - tip[2]))
+                    for i in range(m.neq) if (mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_EQUALITY, i) or "").startswith(f"pin_{s}_{flex}_")), default=(9, 9))
+        self.events.append((round(self.t, 2), f"pinch {s}: {len(self.welds[s])} nodes (nearest node {near[0] * 1000:.0f} mm sideways, {near[1] * 1000:+.0f} mm vertically)"))
         return bool(self.welds[s])
 
     def unpinch(self, s):
@@ -487,12 +489,15 @@ class Run:
                 acc[self.bvadr] = (B[-1] - B[0]) * sdd
             else:
                 acc[self.bvadr] = 0
-            D.ctrl[self.a["a_lift"]] = qr[0] + self.calib[0]
             for sd_ in RB.SIDES:
                 D.ctrl[self.a[f"a_jaw_{sd_}"]] = jaw0[sd_] + sm * (self.jaw[sd_] - jaw0[sd_])
             # computed torque for the arm joints (inside the supervisor's kp / kd caps)
             acc[self.vadr] = qdd
             mujoco.mj_mulM(m, D, Mq, acc)
+            la = self.vadr[0]                                   # lift: PD (20 kN/m, 2.5 kN·s/m) + the model gravity / inertia feed-forward
+            fl = 20000.0 * (qr[0] + self.calib[0] - D.qpos[self.qadr[0]]) + 2500.0 * (qd[0] - D.qvel[la]) + D.qfrc_bias[la] + Mq[la]
+            fl += sum(self.hold.values()) * G
+            D.ctrl[self.a["a_lift"]] = fl
             qa, va = D.qpos[self.qadr[1:]], D.qvel[dofs]
             e = qr[1:] + self.calib[1:] - qa
             ev = qd[1:] - va

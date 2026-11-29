@@ -140,7 +140,7 @@ def build_xml(d, extra_world="", extra_assets="", extra_root="", timestep=0.002)
     for n in ("base_x", "base_y"):
         ET.SubElement(acts, "position", name=f"a_{n}", joint=n, kp="4000", kv="800", forcerange=f"{-wl['fx_peak']:.0f} {wl['fx_peak']:.0f}")
     ET.SubElement(acts, "position", name="a_base_yaw", joint="base_yaw", kp="1500", kv="250", forcerange=f"{-wl['tz_peak']:.0f} {wl['tz_peak']:.0f}")
-    ET.SubElement(acts, "position", name="a_lift", joint="lift", kp="20000", kv="2500", forcerange=f"{-lim['lift'][1]:.0f} {lim['lift'][1]:.0f}")
+    ET.SubElement(acts, "motor", name="a_lift", joint="lift", ctrllimited="true", ctrlrange=f"{-lim['lift'][1]:.0f} {lim['lift'][1]:.0f}")   # PD + gravity feed-forward (runner)
     for side in SIDES:
         for j in ARM:
             pk = lim[j][1]
@@ -225,6 +225,7 @@ class Kin:
         self.base = np.zeros(3)
         self.allow_hand_contact = set()          # sides whose hand may touch furniture (cloth pinch on the table)
         self.held = None                         # dict(half, off, sides[, yaw]): a carried object as a box obstacle
+        self.n_random = 12                       # random IK restarts after the structured seeds
         self.held_gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "held")
 
     def _under(self, b, top):
@@ -367,7 +368,7 @@ class Kin:
         if seeds:
             starts += [np.where(np.isin(np.arange(13), free), s_, q0) for dn in (True, False) for s_ in self.seeds(list(targets), down=dn)]
             rr = np.random.default_rng(len(starts))                       # + random restarts (deterministic)
-            starts += [np.where(np.isin(np.arange(13), free), rr.uniform(lo, hi), q0) for _ in range(12)]
+            starts += [np.where(np.isin(np.arange(13), free), rr.uniform(lo, hi), q0) for _ in range(self.n_random)]
         best, best_info = None, dict(ok=False, why="no IK solution within tolerance")
         for k, qs in enumerate(starts):
             r = least_squares(res, qs[free], bounds=(lo[free], hi[free]), xtol=1e-8, ftol=1e-10, max_nfev=400)
