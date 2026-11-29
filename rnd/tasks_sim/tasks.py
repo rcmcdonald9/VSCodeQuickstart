@@ -149,7 +149,7 @@ class Basket(Task):
         cb = RB.to_world(R.base, (0.42, 0.0, 0.0))
         R.line("raise over the bed height", {s: dict(t, p=np.array([t["p"][0], t["p"][1], z_over])) for s, t in self.handle_targets(cb, 0.0, z_over).items()}, n=6, tol=TIGHT)
         R.drive("over the bed", (bed_target_x, 0.0, 0.0))
-        cb = RB.to_world(R.base, (0.45, 0.0, 0.0))
+        cb = RB.to_world(R.base, (0.444, 0.0, 0.0))                  # 6 mm inside the 0.45 m face (the IK tolerance)
         tg = self.handle_targets(cb, 0.0, z_over)
         R.line("reach out over the bed", tg, n=4, tol=TIGHT)
         R.K.held["furniture"] = False                                  # the basket meets the mattress here
@@ -428,16 +428,27 @@ class Kitchen(Task):
         cx = RB.to_world(R.base, (self.place_x, 0, 0))[0]
         tgt = np.array([cx, sc["slot"], cz])
         pt = self.PLACE_TILT
-        R.K.held["furniture"] = False                                  # the plate goes in between the tines (the slot is sized for it)
-        gs = self.grasp(tgt + np.array([0, 0, 0.004]), R.base, tilt=pt)
-        qg = R.ik({"r": gs}, flip=False)
-        pre = dict(gs, p=gs["p"] + np.array([0, 0, 0.156]))
-        R.K.set_base(R.base)
-        qs, info = R.K.line({"r": gs}, {"r": pre}, qg, n=10)
-        if not info.get("ok"):
-            raise PlanFail(kind_of(info.get("why", "")), f"'over the slot' (approach line, planned backwards from the slot): {info.get('why', '')}")
-        R.K.held["furniture"] = True                                   # the transfer down to 156 mm over the slot: plate checked
-        R.goto("over the slot: pre-grasp", q=qs[-1])
+        plan = {}
+
+        def slot():
+            """Plan the slot pose and the 156 mm line above it from this base (the plate unchecked against the tines it
+            goes between), then the transfer down to the line's top with the plate checked against the dishwasher.
+            Planner rule (W25a): when it does not plan, the base re-positions (retry_from_base)."""
+            R.K.held["furniture"] = False
+            cx_ = RB.to_world(R.base, (self.place_x, 0, 0))[0]
+            tg_ = np.array([cx_, sc["slot"], cz])
+            gs = self.grasp(tg_ + np.array([0, 0, 0.004]), R.base, tilt=pt)
+            qg = R.ik({"r": gs}, flip=False)
+            pre = dict(gs, p=gs["p"] + np.array([0, 0, 0.156]))
+            R.K.set_base(R.base)
+            qs, info = R.K.line({"r": gs}, {"r": pre}, qg, n=10)
+            if not info.get("ok"):
+                raise PlanFail(kind_of(info.get("why", "")), f"'over the slot' (approach line, planned backwards from the slot): {info.get('why', '')}")
+            R.K.held["furniture"] = True                               # the transfer down to 156 mm over the slot: plate checked
+            R.goto("over the slot: pre-grasp", q=qs[-1])
+            plan["tgt"] = tg_
+        R.retry_from_base("over the slot", slot, offsets=((0, 0), (0.04, 0), (0, 0.04), (0, -0.04), (0.04, 0.04), (0.04, -0.04)))
+        tgt = plan["tgt"]
         R.K.held["furniture"] = False
         R.line("lower into the slot", {"r": self.grasp(tgt + np.array([0, 0, 0.004]), R.base, tilt=pt)}, n=10)
         R.set_hold(0.0)
@@ -595,7 +606,7 @@ class Vacuum(Task):
         # (W23b closed on the head camera's σ 10 mm estimate: 33–54 mm off the bar in MC, and the vacuum slipped out)
         R.approach("left hand to the wand", tl, back=0.10 * tl["a"], side="l", free=list(range(7, 13)), go_in=False)
         tl = self.bar_target(R, "vac_wandgrip", -1.0, hs["wand_r"] + 0.001, WRIST_SIGMA)
-        R.line("left hand in (wrist camera)", {"l": tl}, n=6, free=list(range(7, 13)))
+        R.line("left hand in (wrist camera)", {"l": tl}, n=6, free=[0] + list(range(7, 13)))
         R.grip("close left", ["l"], True)
         R.approach("right hand to the handle", tr, back=0.05 * tr["a"], side="r", free=list(range(1, 7)), go_in=False)   # the lift stays: the left hand holds the wand
         tr = self.bar_target(R, "vac_handle", 1.0, hs["handle_r"], WRIST_SIGMA)

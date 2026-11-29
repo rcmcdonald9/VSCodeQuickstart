@@ -397,22 +397,24 @@ class Run:
         the next offset (robot frame, m) and the reach is planned again (attempt() re-measures its target from there),
         instead of aborting. Other failures (supervisor rules, task outcome) are not retried."""
         b0 = self.base.copy()
-        last = None
-        for k, (dx, dy) in enumerate(offsets or self.REPOSITION):
+        first, n = None, 0
+        offs = offsets or self.REPOSITION
+        for k, (dx, dy) in enumerate(offs):
             if k:
                 try:
                     self.drive(f"{name}: re-position the base ({k})", RB.to_world(b0, (dx, dy, 0.0))[:2].tolist() + [b0[2]])
                 except PlanFail as e:
-                    last = e
+                    self.events.append((round(self.t, 2), f"'{name}': base offset {k} not reachable: {e.why[:60]}"))
                     continue
             try:
                 return attempt()
             except PlanFail as e:
                 if e.kind not in kinds:
                     raise
-                last = e
+                first = first or e
+                n += 1
                 self.events.append((round(self.t, 2), f"'{name}' from base offset {k}: {e.kind}"))
-        raise last
+        raise PlanFail(first.kind, f"{first.why} (also from {n - 1} other base positions; {len(offs) - n} not reachable)")
 
     def line_or_goto(self, name, to, n=8, **kw):
         """Planner rule (W25a, $0): a free-space Cartesian line with no continuous IK (a branch jump) is re-planned as a
