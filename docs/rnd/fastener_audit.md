@@ -24,12 +24,12 @@ Report: docs/rnd/fastener_audit.md + .json. Exit 1 if a pair in a track-owned fi
 non-base) has no joint; base and hand gaps are listed for their owners (OWNER_GAPS_OK) and do not fail the check until
 their owners declare them.
 
-**323 touching / stacked part pairs** among 221 parts (left arm + everything else; the right arm is its mirror). **303 have a declared joint, 20 have none: 0 in this track's files, 20 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 17.
+**320 touching / stacked part pairs** among 221 parts (left arm + everything else; the right arm is its mirror). **300 have a declared joint, 20 have none: 0 in this track's files, 20 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 17.
 
 | Kind | Pairs |
 |---|---|
-| screw | 161 |
-| clear | 44 |
+| screw | 160 |
+| clear | 43 |
 | captured | 36 |
 | **none (gap)** | 20 |
 | bond | 19 |
@@ -37,8 +37,8 @@ their owners declare them.
 | press | 13 |
 | fused | 8 |
 | mesh | 3 |
-| abut | 3 |
 | bearing | 2 |
+| abut | 2 |
 | slide | 1 |
 
 ## Fastener count (D33, the track's modules; per arm for the arm modules)
@@ -223,7 +223,6 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | deck_plate | ballast_cradle_r | 0.0 | screw | 4 × M3 (2 per cradle; 'ballast cradle → deck') | rnd/parts/base.py (audit's reading) |
 | plug | mast | 0.0 | clear | the blind-mate plug's upper half rides the mast foot (base.py) | rnd/parts/upper.py |
 | power_board | belly_3 | 0.0 | screw | 4 × M3 countersunk through the Al clamp plate | rnd/parts/base.py (audit's reading) |
-| rim | lift_cover | 0.0 | clear | 3 mm off the deck; the cover's skirt meets the rim's inner edge | rnd/parts/upper.py |
 | skirt0 | skirt1 | 0.0 | clear | neighbouring quarters meet on their seams (each tabbed to the deck and the belly) | rnd/parts/base.py (audit's reading) |
 | skirt0 | deck3 | 0.0 | screw | 8 × M3 countersunk ('skirt top tab → deck') | rnd/parts/base.py (audit's reading) |
 | skirt0 | skirt3 | 0.0 | clear | neighbouring quarters meet on their seams (each tabbed to the deck and the belly) | rnd/parts/base.py (audit's reading) |
@@ -349,14 +348,12 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | roll_roll_spring_hub | roll_roll_spring_ring | 0.5 | clear | the clock-spring cassette's running gap (0.5 mm) | rnd/parts/roll.py |
 | roll_roll_spring_hub | roll_yaw_block | 0.0 | captured | W26a (D33): 2 dogs into the +X clevis boss, trapped between the arm and the ring's cover (was 'screws to the clevis arm', 2 × M3 ESTIMATE, not drawn); dogs not drawn | rnd/parts/roll.py |
 | roll_roll_spring_ring | roll_roll_enc_pcb | 0.0 | screw | 2 × M2 on the ring's bridge (encoder.py) | rnd/parts/roll.py |
-| roll_yaw_band | roll_cover_yaw | 0.0 | abut | touching neighbours, each held by its own joints (no load between them) | — |
 | roll_yaw_block | roll_yaw_plate_bot | 0.0 | screw | 6 × M5 / M4: 4 M5 post bolts + 2 M4 into the end wall's inserts (END_WALL) | rnd/parts/roll.py |
 | roll_yaw_block | roll_yaw_spring_ring | 0.06 | captured | in the side walls' pocket (0.06 mm) | rnd/parts/roll.py |
 | roll_yaw_block | roll_yaw_band | 0.32 | clip | slides up over the plates' outline (0.4 mm); 4 snap lips over the top plate's edge, the bottom plate's skirt below it (W26a; lips not drawn) | rnd/parts/roll.py |
 | roll_yaw_block | roll_yaw_can | 0.0 | screw | 4 × M4 × 12 + washers + nuts: D24 v2 flange ears (site yaw) | rnd/parts/roll.py |
 | roll_yaw_block | roll_yaw_tension_ring | 0.05 | captured | clamped by the flange ears | rnd/parts/roll.py |
 | roll_yaw_block | roll_yaw_enc_pcb | 0.0 | screw | 2 × M2 into the top plate's pilots (encoder.py) | rnd/parts/roll.py |
-| roll_yaw_block | roll_cover_yaw | 0.0 | screw | 2 × M3 × 8 through two foot tabs into inserts in the top plate (W26a, D33: the docstring's 4 → 2 + 2 locating hooks under the plate's edge; not drawn) | rnd/parts/roll.py |
 | roll_yaw_brg_B_6001 | roll_yaw_brg_B_bushing | 0.02 | bond | 6001 bonded in its bushing (Loctite 638) | rnd/parts/roll.py |
 | roll_yaw_can | roll_yaw_can_cap | 0.0 | screw | 2 × M3 × 10 into the sleeve lugs' heat-set inserts | rnd/parts/roll.py |
 | roll_yaw_can | roll_yaw_motor | 0.0 | captured | motor in the can, clamped by its rear cap | rnd/parts/roll.py |

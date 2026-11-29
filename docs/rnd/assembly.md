@@ -12,7 +12,7 @@
 | cover belly_0 | 11 × 232 × 232 | 96 | ✅ |
 | upper bone | 98 × 136 × 231 | 302 | ✅ |
 | torso_shell [1] | 180 × 195 × 230 | 303 | ✅ |
-| torso_shell [2] | 180 × 195 × 230 | 303 | ✅ |
+| torso_shell [2] | 180 × 195 × 230 | 302 | ✅ |
 | head_shell | 176 × 230 × 230 | 245 | ✅ |
 | cover forearm_f | 18 × 31 × 214 | 16 | ✅ |
 | cover forearm_r | 18 × 31 × 214 | 16 | ✅ |
@@ -26,7 +26,7 @@
 | cover belt_duct [5/5] | 16 × 27 × 189 | 29 | ✅ |
 | yaw plate bottom | 20 × 188 × 188 | 80 | ✅ |
 | shoulder bracket body | 175 × 176 × 187 | 279 | ✅ |
-| cover spine_pod | 55 × 126 × 167 | 115 | ✅ |
+| cover spine_pod | 53 × 126 × 167 | 109 | ✅ |
 | visor | 120 × 166 × 166 | 82 | ✅ |
 | carriage | 88 × 101 × 160 | 553 | ✅ |
 | cover belly_4 | 38 × 101 × 159 | 90 | ✅ |
@@ -42,19 +42,19 @@
 | elbow cassette plate A | 6 × 84 × 146 | 30 | ✅ |
 | elbow pulley hub | 67 × 145 × 145 | 122 | ✅ |
 | elbow cassette plate | 5 × 81 × 129 | 20 | ✅ |
+| lift cover | 89 × 119 × 125 | 98 | ✅ |
 | palm | 64 × 75 × 122 | 195 | ✅ |
 | cover mast_cap_l | 54 × 122 × 122 | 34 | ✅ |
 | cover mast_cap_r | 54 × 122 × 122 | 33 | ✅ |
 | wheel pod | 51 × 80 × 121 | 133 | ✅ |
 | roll link | 110 × 113 × 121 | 190 | ✅ |
-| lift cover | 89 × 109 × 119 | 94 | ✅ |
 | forearm (ends) [1] | 72 × 98 × 117 | 48 | ✅ |
 | pulley 72T | 16 × 113 × 113 | 155 | ✅ |
 | cover wrist_f | 55 × 72 × 110 | 34 | ✅ |
 | cover wrist_r | 55 × 72 × 110 | 34 | ✅ |
 | cover collar_bot | 2 × 110 × 110 | 15 | ✅ |
 | forearm (ends) [2] | 36 × 80 × 110 | 89 | ✅ |
-| cover yaw hood (inline roll) | 90 × 100 × 106 | 67 | ✅ |
+| cover yaw hood (inline roll) | 82 × 100 × 103 | 66 | ✅ |
 | upper bone cap [1] | 26 × 98 × 103 | 14 | ✅ |
 | KX74 collar | 20 × 98 × 103 | 38 | ✅ |
 | cover elbow_bay | 98 × 98 × 101 | 34 | ✅ |

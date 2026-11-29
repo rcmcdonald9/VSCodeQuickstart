@@ -896,6 +896,7 @@ DUCT_HOLE_DY = (4.0, 14.0)       # W26a (−y, +y) beyond the duct + 3 mm: −y 
 FOLD_WELL = dict(x1=-117.8, y0=9.0)   # W33b: +x wall from y 9 (was 2: in the duct's path as the pod slides on; 3 mm past its +y face)
 POD_MOUTH = (-15.0, 9.0)              # W33b: y span of the floor's opening forward of the duct passage (duct y −10 … 6 + 3 mm; on −y the head
                                       # lead's fixed leg on the duct face, y −13.5 … −10.7, + 1.5)
+POD_TONGUE = dict(gap=0.3, lap=2.0)   # W33b: the back plate's tongue under the mouth: 0.3 under the pod floor, 2 mm past the mouth's sides
 def _torso_box():
     from . import upper
     return _bb([p for n, p, _ in upper.torso(750.0) if n == "torso_shell"][0])
@@ -956,6 +957,10 @@ def torso_frame(lift_mm):
     out.append(("spine_pod", _main(pod - car - rack), "white"))
     # the mast passage also cuts the torso's back wall: close that slot below the pod
     bp = Pos(xt - WALL / 2, 0, (zb + zp + WALL) / 2) * Box(WALL, pas + 4, zp + WALL - zb)
+    # W33b: a tongue off the plate's top closes the pod floor's mouth from below once the pod is on (the plate goes on after it,
+    # along +y, under the pod floor): with the mouth open the Ø12 probe reached the pitch cans through the back wall's ribbon slots
+    tx0 = hx1 - 1.0
+    bp += Pos((tx0 + xt) / 2, (m[0] + m[1]) / 2, zp - POD_TONGUE["gap"] - WALL / 2) * Box(xt - tx0, m[1] - m[0] + 2 * POD_TONGUE["lap"], WALL)
     out.append(("back_plate", _main(bp - car - rack), "white"))
     return out
 
@@ -1219,7 +1224,8 @@ JOINTS = [
     ("collar_top", "spine_pod", "captured", "the pod's top edge under the top collar (it hooks under it)"),
     ("collar_bot", "back_plate", "captured", "the back plate's foot over the bottom collar"),
     ("spine_pod", "torso_shell", "screw", "2 × M3 × 8 into the back wall's inserts + 2 hooks under the top collar (W26a, D33: was 4 × M3; not drawn)"),
-    ("spine_pod", "back_plate", "fused", "W26a (D33): printed with the pod (one part, drawn as two)"),
+    ("spine_pod", "back_plate", "clip", "W33b: a separate print again (W26a had it fused with the pod): its floor tongue closes the pod's "
+     "floor mouth from below, so it goes on after the pod (along +y, as the guide fits it); 2 snap hooks over the pod floor's edge (not drawn)"),
     ("spine_pod", "carriage", "clear", "cut round the carriage's pawl box (touching at the cut)"),
     ("back_plate", "carriage", "clear", "cut round the carriage"),
     ("mast_cap_l", "mast_cap_r", "screw", "1 × M3 × 16 across the split (rear boss) + 1 snap hook under the top plate (W26a, D33: was 2 × M3; hook not drawn)"),
