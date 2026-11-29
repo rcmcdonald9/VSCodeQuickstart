@@ -11,11 +11,11 @@
   "routes": 74,
   "static_fail": 0,
   "bend_fail": 0,
-  "features": 0,
+  "features": 1,
   "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 325,
-  "corners_under_10xOD_everywhere": 85
+  "corners": 327,
+  "corners_under_10xOD_everywhere": 87
  },
  "routes": {
   "B-RING": {
@@ -48,7 +48,7 @@
     "26c": 8,
     "26tp": 1
    },
-   "length_mm": 166.6,
+   "length_mm": 170.6,
    "r_env": 4.88,
    "bend_static": 10.2,
    "bend_flex": 34.0,
@@ -108,13 +108,13 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 91.6,
+   "length_mm": 104.6,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
    "bend_fan": 7.800000000000001,
    "corners_min": [
-    11.7,
+    11.1,
     7.800000000000001
    ],
    "bend_fail": [],
@@ -148,7 +148,7 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 120.5,
+   "length_mm": 162.2,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
@@ -187,7 +187,7 @@
     "26tp": 1,
     "26c": 2
    },
-   "length_mm": 70.7,
+   "length_mm": 75.5,
    "r_env": 1.27,
    "bend_static": 5.4,
    "bend_flex": 18.0,
@@ -345,7 +345,7 @@
    "wires": {
     "26c": 4
    },
-   "length_mm": 205.7,
+   "length_mm": 206.1,
    "r_env": 1.03,
    "bend_static": 2.7,
    "bend_flex": 9.0,
@@ -1540,7 +1540,26 @@
    "note": "the hand ribbon's USB tail (it leaves the breakout bay), along the plate's open \u2212Y lane, up and over the camera into its back"
   }
  },
- "features": [],
+ "features": [
+  {
+   "route": "B-LIFT",
+   "part": "lift_cover",
+   "owner": "rnd/parts/covers.py",
+   "feature": "lift cover: rear pocket for the lift pigtail's bend",
+   "depth": 3.4,
+   "at_world": [
+    -219.1,
+    -71.5,
+    166.0
+   ],
+   "at_part_frame": [
+    -219.1,
+    -71.5,
+    166.0
+   ],
+   "frame": "world"
+  }
+ ],
  "sweep": [
   {
    "joint": "lift",
