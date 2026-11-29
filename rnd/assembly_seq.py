@@ -476,10 +476,12 @@ BASE_GUIDE_CHANGES = [
     "and fit the rim …\"; `deck_plate` already matches the step-3 `deck*` patterns (it moves with the deck in the animation; colour it as metal).",
     "Findings to drop from web_steps.json: belly × pod plates (fixed: the pods stand on the belly), liner × belly (0.5 mm clear now), and the battery "
     "note (service path through belly_4).",
-    "W31b (owner: hide the deck-top screws): last sub-step of step 4, after the lidar and the clips: push a printed cap onto each exposed "
-    "deck-top screw head by hand, straight down, no tool (`screw_cap_pod_deck_*` 11, `screw_cap_hanger_*` 6, `screw_cap_caster_deck_*` 16, "
-    "`screw_cap_cradle_*` 4; base.cap_sites()); caption \"Press a cap onto each screw head on the deck\". Service: pull them off first. "
-    "(`PIP_DECK_COVER=shell` instead: 4 `top_cover_q*` segments snapped inside the rim at the same point; not the default.)",
+    "W31b (owner: hide the deck-top screws; D35: the snap-on cover is the default): last sub-step of step 4, after the lidar and the "
+    "clips: the 4 cosmetic cover segments `top_cover_deck_q0` … `q3` (base.deck_cover_quarter, PIP_DECK_COVER=shell) are lowered straight "
+    "down inside the rim, each between the coupling and the rim, and pressed until their 3 lip bumps click into the rim's groove (no tool, "
+    "no screw); caption \"Snap the four top-cover pieces in place inside the rim\". Service: lift each one at its inner edge by the coupling. "
+    "The name contains `deck` but does not start with it, so the step-3 `deck*` pattern does not take it; it needs its own pattern / move "
+    "(appear above, move −z 60). (`PIP_DECK_COVER=caps`: 37 `screw_cap_*` pushed onto the heads at the same point instead.)",
     "W25d caption text: step 2b \"Slide a liner into each wheel well\" (no screw); \"Fit the four skirt quarters around the sides\" → \"… their bottom pegs "
     "drop into the belly\"; \"Lay the four ribbed deck quarters on top and fit the rim around them\" → \"… the rim's 16 screws also hold the skirt\".",
 ]
@@ -542,8 +544,10 @@ def write_base_report(ba=None):
          f"hanger's 2 bolts to the w0 pod's 2 inner bolts: plate {base.chassis_mass(base.CHASSIS_FULL):.3f} kg (W30a {base.chassis_mass(base.CHASSIS_W30A):.3f}), "
          f"clamped by {_plate_bolts(base, base.CHASSIS_FULL)}; **no fastener added**, no stack or screw length changes. `w30a` keeps W30a's plate. The pod "
          "feet → belly joint (W30a open item) is sized from the posts FEA's foot reaction: a printed locating rib between each pod's plate legs takes the "
-         "radial force, the 2 × M3 keep the tangential one (rows below). Paid for by base trims (W31b_PROGRESS.md): liner wall 2.2 → 2.0, the caster-guide "
-         "blocks hollow (the lock and solenoid pocket), the battery tray's walls 35 → 20.", "",
+         "radial force, the 2 × M3 keep the tangential one (rows below). Base trims kept (W31b_PROGRESS.md; D35 lifted the 10 kg ceiling to 12): liner wall 2.2 → 2.0, the "
+         "caster-guide blocks hollow (the lock and solenoid pocket), the battery tray's walls 35 → 20. The deck-top screw heads are hidden by "
+         "a snap-on cosmetic cover (4 segments inside the rim, `PIP_DECK_COVER=shell`, default; `caps`: a push-on cap per head): no screw, "
+         "off by hand, it comes off before any deck-top screw (left out of the tool-access probe).", "",
          "| Joint | W24b screws / inserts+nuts | now (W25d; W30a) | Governing margin |", "|---|---|---|---|"]
     mrg = {}
     for r in loads:
