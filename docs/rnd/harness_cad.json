@@ -11,7 +11,7 @@
   "routes": 74,
   "static_fail": 0,
   "bend_fail": 0,
-  "features": 79,
+  "features": 78,
   "sweep_hard": 0,
   "sweep_soft": 0,
   "corners": 257,
@@ -1554,24 +1554,6 @@
     -224.8,
     -18.7,
     198.5
-   ],
-   "frame": "world"
-  },
-  {
-   "route": "B-LDR",
-   "part": "deck3",
-   "owner": "rnd/parts/base.py",
-   "feature": "deck quarter: \u00d88 grommet hole behind the lidar",
-   "depth": 0.4,
-   "at_world": [
-    150.2,
-    0.0,
-    155.6
-   ],
-   "at_part_frame": [
-    150.2,
-    0.0,
-    155.6
    ],
    "frame": "world"
   },
