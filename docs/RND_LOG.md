@@ -1672,3 +1672,8 @@ One long push instead of half-hour runs. In order:
 
 ## 2026-11-29 W33a hand harness merged
 - The hand's guide-v5 harness interferences go 167 → 0. Real grooves, lanes and holes in the gripper/palm (the old routes ran through uncut material, hidden by `via` allowances); a breakout bay behind the palm where the servo, ToF and tactile leads plug down from above; the camera lead is the ribbon's USB tail; WRR plugs in front of the palm. Gripper −0.13 g, R2 1.505× unchanged. harness_cad 0/0/0 at the agent; rnd.check 8/8. The remaining step-12 rows (WRP, 6) go to W33c. Guide total ≈ 516 → ≈ 351 (to be re-swept).
+
+## 2026-11-29 W33b torso/head/covers harness merged
+- Guide v5 groups: hub board 31 → 0 (a flat board on the tray floor, plugs down on a 20 mm grid), head 9 → 0, yaw-hood CAD 5 → 0, detach plug 2 → 0 (plug halves coaxial with their pocket), T-EST 1 → 0 (e-stop panel hole). Lift/pod 14 → 2 → 0 with the lift cover moved to right after 5.4 (the duct drops 8 mm into its chimney). The lead applied that move in web_steps_v4.py, plus W31b's deck cover in step 4.
+- The spine pod slides on over the duct; a back-plate tongue keeps pinch at 0 exposed. Masses ≈ −5 g on the lift; harness +$2 (harness.md was stale since W26a: $237 → $243).
+- Merge note: W31b and W33b re-routed B-LIFT differently. W33b's (via the lift-cover plug pocket) is kept, and the full guide checker + harness_cad re-run on the merged tree.
