@@ -52,7 +52,22 @@ Baseline re-run here (fresh export + harness_cad at 12790d8, `--only 5,6,7,9.12,
 
 ## Log
 
-- Baseline reproduced; fixes 1–8 written (commits fffb20a, efb2c74); export + harness_cad + check running.
+- Baseline reproduced; fixes 1–8 written (commits fffb20a, efb2c74).
+- Check 1: hub 31 → 2 (+2 in 7.2: the pitch-encoder lead over the pitch ribbon's parked XT60, 15.7 mm wide), head 9 → 0, yaw
+  hood 5 → 0, detach 2 → 0, T-EST 1 → 0, lift / pod 14 → 5 (2 umbilical rows; pod × shell 0.5 from the pod's 2 mm embed in the
+  back wall landing differently in the sampled seated allowance; pod × head lead's fixed leg 0.43). harness_cad first showed
+  4 static rows (umbilical / head-lead fillet over the carriage's corner; pitch drop's end sphere in the tray floor): fixed.
+- Fixes: encoder lead at y 50 past the ribbon's site; pod stands on the wall's face; pod mouth y −15 … 9.
+- **Check 2 (fresh export, harness_cad 0 / 0 / 0; `--only 4,5,6,7,8,9.12,13,14,15,16`):** hub 0, head 0, yaw-hood CAD 0, detach 0,
+  T-EST 0, lift / pod **2** (lift cover × U-UMB 1.30 and × its ties 1.18: sequence). Steps 4 and 8 and the other groups'
+  rows are unchanged from the committed full report (4.3 B-LDR × BMS, 5.1 / 14.1 base finger, 8.x roll drop 18, 9.12 yaw
+  leads 4, 15.4 75, 16.2 1, 16.3 8): no regressions from the pocketed-plug axis change.
+- **Sequence test** (scratchpad seqpatch.py → a copy of web_steps.json, `--steps <copy> --only 5,16`): the lift cover as a new
+  sub-step after 5.4 (ear bolts), and the belt duct at 5.5 sliding in over the chimney then dropping 8 mm into it: 5.x 0 new
+  rows, 16.1 0. So the last 2 rows go with that guide edit (rnd/video owner).
+- Masses (PETG 1.27): lift cover +4.3 cm³ (+5.4 g, Upper.lift_motor_mass, static), spine pod −5.5 cm³ (−7.0 g) and torso
+  shell −0.3 cm³ (−0.4 g) (Upper.torso_struct_mass, on the lift), yoke −0.2 cm³ (−0.3 g, head), yaw hood −0.4 cm³ (−0.5 g per
+  arm, yaw stage). Harness +357 mm of lead, ≈ +$2 (harness.md was stale since W26a: $237 → $241 on the v5 data alone, $243 now).
 
 ## Resume
 
