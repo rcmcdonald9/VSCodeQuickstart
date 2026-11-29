@@ -35,9 +35,17 @@
    "group": "pod_belly",
    "n": 8,
    "fastener": "M3 \u00d7 8 countersunk into M3 inserts (2 per pod)",
-   "load": 51,
+   "load": 89,
    "cap": 270,
-   "margin": 5.3
+   "margin": 3.0
+  },
+  {
+   "group": "pod_rib",
+   "n": 0,
+   "fastener": "printed rib on the belly between the pod's two plate legs (2 per pod, 9.4 \u00d7 14 \u00d7 4 high, 0.3 mm play a side; W31b)",
+   "load": 470,
+   "cap": 3158,
+   "margin": 6.7
   },
   {
    "group": "motor_can",
