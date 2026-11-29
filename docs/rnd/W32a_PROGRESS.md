@@ -27,6 +27,8 @@ rnd/arm_sizing.py, rnd/spring.py, rnd/pinch.py, docs. Base commit: 97db9bb.
   closing gap: every hood point's distance to the plate is rotation-invariant (the plate is a ring about the roll axis);
   at 10 × pinch's sample density (scratch w32a/hood_plate.py) every hood point in the 8–25 mm band keeps its gap within
   0.27 mm over −15 … 100° (max 0.62 mm anywhere, near the screw holes). The 1.0 / 1.1 mm spread is the 0.35 /mm² sampling.
+- R2b stiffness (alone): 5.9 → 6.04 mm ❌ with the covers (roll-link moment 17.1 → 17.9 N·m, tubes 1.02 → 1.05);
+  elbow housing inner layer STIFF_T 5.0 → 5.3 (+6.3 cm³, +8 g per arm, params bone_mass_upper): 5.91 mm ✅.
 - hand_speed (read-only): people-near caps 0.270 / 0.200 / 0.150 / 0.135 m/s (base tree) → 0.240 / 0.180 / 0.150 / 0.135
   (0 / 1 / 2.5 / 4.5 kg); sw V_HAND_PN (0.345 / 0.21 / 0.16 / 0.14) is above both (pre-existing, sw owner).
 - power_off (read-only): no row changes pass/fail (latch rows 30 mm ✅; people-near 0 kg 40 → 39 mm ✅).
@@ -34,7 +36,7 @@ rnd/arm_sizing.py, rnd/spring.py, rnd/pinch.py, docs. Base commit: 97db9bb.
   tip 35.1 mm 16/16: base owner); sag 2.02 mm (bones, ≤ 2: CF Ø30 × 1.5 forearm tube → 1.84); R5 1.59; R2c 0.669 → 0.721.
 
 ## Next
-1. rnd.check --since 97db9bb (full pinch, stiffness, CAD set, run_all quick, basket).
+1. rnd.check --since 97db9bb running (full pinch, stiffness, CAD set, run_all quick, basket); then restore non-track reports.
 2. Report (R4, sag, the pitch's thin margin escalate).
 
 ## Resume
