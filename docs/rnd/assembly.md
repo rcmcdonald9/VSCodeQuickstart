@@ -4,13 +4,13 @@
 
 | Piece | Best-fit size (mm) | Volume (cm³) | Fits |
 |---|---|---|---|
-| skirt quarter | 124 × 250 × 250 | 101 | ✅ |
-| deck quarter | 26 × 246 × 246 | 274 | ✅ |
+| skirt quarter | 124 × 250 × 250 | 103 | ✅ |
+| deck quarter | 26 × 246 × 246 | 270 | ✅ |
 | upper bone | 98 × 136 × 233 | 298 | ✅ |
-| cover belly_1 | 10 × 232 × 232 | 93 | ✅ |
-| cover belly_2 | 10 × 232 × 232 | 93 | ✅ |
-| cover belly_3 | 10 × 232 × 232 | 94 | ✅ |
-| cover belly_0 | 10 × 232 × 232 | 93 | ✅ |
+| cover belly_1 | 10 × 232 × 232 | 95 | ✅ |
+| cover belly_2 | 10 × 232 × 232 | 95 | ✅ |
+| cover belly_3 | 10 × 232 × 232 | 96 | ✅ |
+| cover belly_0 | 11 × 232 × 232 | 96 | ✅ |
 | torso_shell [1] | 180 × 195 × 230 | 304 | ✅ |
 | torso_shell [2] | 180 × 195 × 230 | 304 | ✅ |
 | head_shell | 176 × 230 × 230 | 245 | ✅ |
@@ -29,10 +29,10 @@
 | shoulder bracket body | 150 × 158 × 162 | 188 | ✅ |
 | carriage | 88 × 101 × 160 | 554 | ✅ |
 | cover belly_4 | 38 × 101 × 159 | 90 | ✅ |
-| cover liner_w270 | 120 × 158 × 158 | 65 | ✅ |
-| cover liner_w0 | 120 × 158 × 158 | 65 | ✅ |
-| cover liner_w90 | 120 × 158 × 158 | 65 | ✅ |
 | cover liner_w180 | 120 × 158 × 158 | 65 | ✅ |
+| cover liner_w270 | 120 × 158 × 158 | 65 | ✅ |
+| cover liner_w90 | 120 × 158 × 158 | 65 | ✅ |
+| cover liner_w0 | 120 × 158 × 158 | 65 | ✅ |
 | shoulder bracket outer wall | 127 × 149 × 150 | 142 | ✅ |
 | dock_tower | 50 × 59 × 150 | 435 | ✅ |
 | yoke | 114 × 132 × 150 | 202 | ✅ |
@@ -43,7 +43,7 @@
 | cover mast_cap | 54 × 84 × 135 | 69 | ✅ |
 | elbow cassette plate | 5 × 81 × 129 | 19 | ✅ |
 | palm | 63 × 75 × 122 | 194 | ✅ |
-| wheel pod | 51 × 80 × 121 | 134 | ✅ |
+| wheel pod | 51 × 80 × 121 | 133 | ✅ |
 | roll link | 110 × 113 × 121 | 195 | ✅ |
 | lift cover | 89 × 109 × 118 | 95 | ✅ |
 | pulley 72T | 16 × 113 × 113 | 155 | ✅ |
@@ -54,7 +54,7 @@
 | cover yaw hood (inline roll) | 71 × 97 × 102 | 64 | ✅ |
 | upper bone cap [1] | 10 × 97 × 102 | 12 | ✅ |
 | cover elbow_bay | 98 × 98 × 101 | 34 | ✅ |
-| mast coupling | 40 × 100 × 100 | 247 | ✅ |
+| mast coupling | 40 × 100 × 100 | 213 | ✅ |
 | cover collar_door [1] | 3 × 27 × 98 | 7 | ✅ |
 | cartridge M can (bolted, D24) | 71 × 94 × 95 | 64 | ✅ |
 | pitch shaft (integral 60T) | 50 × 94 × 94 | 93 | ✅ |
@@ -86,12 +86,12 @@
 | yaw shaft | 43 × 62 × 62 | 65 | ✅ |
 | head_pivot_stub | 44 × 62 × 62 | 19 | ✅ |
 | KX56 male | 6 × 61 × 61 | 14 | ✅ |
-| wheel shaft | 39 × 60 × 60 | 48 | ✅ |
+| wheel shaft | 39 × 60 × 60 | 50 | ✅ |
 | KX44 hub | 13 × 56 × 56 | 24 | ✅ |
 | gripper jaw_moving | 33 × 40 × 51 | 9 | ✅ |
 | cartridge S sleeve | 30 × 38 × 51 | 16 | ✅ |
 | cartridge D adapter | 8 × 50 × 50 | 10 | ✅ |
-| torque hanger (wheel) | 30 × 48 × 50 | 28 | ✅ |
+| torque hanger (wheel) | 47 × 48 × 50 | 29 | ✅ |
 | gripper grip_servo_sleeve | 29 × 40 × 49 | 16 | ✅ |
 | KX44 male | 5 × 48 × 48 | 7 | ✅ |
 | cartridge S horn adapter | 9 × 48 × 48 | 11 | ✅ |
@@ -114,8 +114,8 @@
 
 | Piece | kg |
 |---|---|
-| base | 7.70 |
+| base | 8.79 |
 | upper core | 8.92 |
 | arm (each) | 5.01 |
 | battery | 1.10 |
-| total robot | 27.73 |
+| total robot | 28.82 |
