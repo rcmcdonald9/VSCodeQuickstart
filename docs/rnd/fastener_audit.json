@@ -1,18 +1,24 @@
 {
  "summary": {
-  "pairs": 300,
-  "gaps": 9,
+  "pairs": 312,
+  "gaps": 21,
   "track_gaps": 0,
-  "owner_gaps": 9,
+  "owner_gaps": 21,
   "loose": [
    "arm_hand_finger_hook",
    "arm_hand_finray_fixed",
+   "arm_hand_grip_pinion",
+   "arm_hand_grip_rack",
+   "arm_hand_grip_rod_0",
+   "arm_hand_grip_rod_1",
    "arm_hand_grip_servo",
-   "arm_hand_grip_servo_sleeve",
-   "arm_hand_jaw_fixed",
+   "arm_hand_grip_shroud",
    "arm_hand_jaw_moving",
    "arm_hand_pad_fixed",
+   "arm_hand_pad_moving",
    "arm_hand_palm_tof",
+   "arm_hand_wp_cassette_face",
+   "arm_hand_wr_cassette_hub",
    "arm_hand_wrist_cam",
    "cam_lever",
    "plug"
@@ -1506,17 +1512,6 @@
   },
   {
    "a": "torso_shell",
-   "b": "sh_bracket_wall_spring_ring",
-   "gap": 0.0,
-   "module_a": "torso / mast / head",
-   "module_b": "shoulder pitch",
-   "owner": "rnd/parts/upper.py",
-   "kind": "clear",
-   "how": "the R17 port shroud runs inside the shoulder port; the shell's front corner touches its ring (0.5 mm\u00b3, pre-existing, W22a note); no load",
-   "declared_in": "rnd/parts/shoulder.py"
-  },
-  {
-   "a": "torso_shell",
    "b": "collar_bot",
    "gap": 0.0,
    "module_a": "torso / mast / head",
@@ -1831,8 +1826,19 @@
    "module_b": "roll + yaw",
    "owner": "rnd/parts/shoulder.py",
    "kind": "clip",
-   "how": "V-band quick-release clamp (lever, drawn in ferrule_m) + 3 dowels at the detach plane",
+   "how": "V-band quick-release clamp (roll_vband_clamp) + 3 dowels at the detach plane",
    "declared_in": "rnd/parts/shoulder.py"
+  },
+  {
+   "a": "sh_pitch_hub",
+   "b": "roll_vband_clamp",
+   "gap": 0.03,
+   "module_a": "shoulder pitch",
+   "module_b": "roll + yaw",
+   "owner": "rnd/parts/shoulder.py",
+   "kind": "clip",
+   "how": "the same clamp on the pitch hub's female ferrule",
+   "declared_in": "rnd/parts/roll.py"
   },
   {
    "a": "sh_bracket_slot_key",
@@ -1954,6 +1960,17 @@
    "kind": "screw",
    "how": "3 \u00d7 M3 \u00d7 8 DIN 7984: rear cap \u2192 motor",
    "declared_in": "rnd/parts/shoulder.py"
+  },
+  {
+   "a": "roll_ferrule_m",
+   "b": "roll_vband_clamp",
+   "gap": 0.07,
+   "module_a": "roll + yaw",
+   "module_b": "roll + yaw",
+   "owner": "rnd/parts/roll.py",
+   "kind": "clip",
+   "how": "the V-band closes over both ferrules' tapers (lever, T-bolt preset; W22a's stock 3\" clamp)",
+   "declared_in": "rnd/parts/roll.py"
   },
   {
    "a": "roll_ferrule_m",
@@ -2441,6 +2458,17 @@
   },
   {
    "a": "arm_upper_bone",
+   "b": "arm_e_spring_ring",
+   "gap": 0.0,
+   "module_a": "arm",
+   "module_b": "arm",
+   "owner": "rnd/parts/arm.py",
+   "kind": "bond",
+   "how": "W26a: VHB ring on the housing's +Y face, located on the elbow sleeve's OD (0.3 mm)",
+   "declared_in": "rnd/parts/arm.py"
+  },
+  {
+   "a": "arm_upper_bone",
    "b": "arm_cover_elbow_bay",
    "gap": 0.0,
    "module_a": "arm",
@@ -2459,17 +2487,6 @@
    "owner": "rnd/parts/arm.py",
    "kind": "clip",
    "how": "2 snap lugs at its ends (drawn)",
-   "declared_in": "rnd/parts/arm.py"
-  },
-  {
-   "a": "arm_upper_bone",
-   "b": "arm_e_spring_ring",
-   "gap": 0.0,
-   "module_a": "arm",
-   "module_b": "arm",
-   "owner": "rnd/parts/arm.py",
-   "kind": "bond",
-   "how": "W26a: VHB ring on the housing's +Y face, located on the elbow sleeve's OD (0.3 mm)",
    "declared_in": "rnd/parts/arm.py"
   },
   {
@@ -2788,7 +2805,7 @@
    "module_b": "covers (arm)",
    "owner": "rnd/parts/arm.py",
    "kind": "screw",
-   "how": "2 \u00d7 M3 \u00d7 16 across the split on a diagonal (drawn) + 2 snap hooks at the other corners (W26a, D33: was 4 \u00d7 M3; hooks not drawn); the halves close round the forearm's wrist housing",
+   "how": "2 \u00d7 M3 \u00d7 16 across the split under the wrist axis (drawn) + 2 snap hooks over it (W26a, D33: was 4 \u00d7 M3; hooks not drawn); the halves close round the forearm's wrist housing",
    "declared_in": "rnd/parts/arm.py"
   },
   {
@@ -2799,18 +2816,7 @@
    "module_b": "covers (arm)",
    "owner": "rnd/parts/arm.py",
    "kind": "screw",
-   "how": "2 \u00d7 M3 \u00d7 16 across the split on a diagonal (drawn) + 2 snap hooks at the other corners (W26a, D33: was 4 \u00d7 M3; hooks not drawn); the halves close round the forearm's wrist housing",
-   "declared_in": "rnd/parts/arm.py"
-  },
-  {
-   "a": "arm_forearm",
-   "b": "arm_e_spring_ring",
-   "gap": 0.25,
-   "module_a": "arm",
-   "module_b": "arm",
-   "owner": "rnd/parts/arm.py",
-   "kind": "clear",
-   "how": "the cassette's rotating hub (drawn with the forearm: dogs in its pockets, trapped between the ring's back face and the forearm) runs 0.3 mm off the ring",
+   "how": "2 \u00d7 M3 \u00d7 16 across the split under the wrist axis (drawn) + 2 snap hooks over it (W26a, D33: was 4 \u00d7 M3; hooks not drawn); the halves close round the forearm's wrist housing",
    "declared_in": "rnd/parts/arm.py"
   },
   {
@@ -2847,28 +2853,6 @@
    "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
-   "a": "arm_wrist_can",
-   "b": "arm_cover_wrist_f",
-   "gap": 0.0,
-   "module_a": "hand",
-   "module_b": "covers (arm)",
-   "owner": "rnd/parts/covers.py",
-   "kind": "clear",
-   "how": "front face 0.8 mm in front of the can flange's screw heads",
-   "declared_in": "rnd/parts/arm.py"
-  },
-  {
-   "a": "arm_wrist_can",
-   "b": "arm_cover_wrist_r",
-   "gap": 0.0,
-   "module_a": "hand",
-   "module_b": "covers (arm)",
-   "owner": "rnd/parts/covers.py",
-   "kind": "clear",
-   "how": "front face 0.8 mm in front of the can flange's screw heads",
-   "declared_in": "rnd/parts/arm.py"
-  },
-  {
    "a": "arm_wrist_motor",
    "b": "arm_wrist_adapter",
    "gap": 0.0,
@@ -2900,6 +2884,28 @@
    "kind": "fused",
    "how": "the wrist-roll sleeve is printed with the palm (torque pad: torque.with_pin_slot)",
    "declared_in": "rnd/parts/hand.py (audit's reading)"
+  },
+  {
+   "a": "arm_hand_palm",
+   "b": "arm_hand_wr_cassette_hub",
+   "gap": 0.5,
+   "module_a": "hand",
+   "module_b": "hand",
+   "owner": "rnd/parts/hand.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "arm_hand_palm",
+   "b": "arm_hand_wp_cassette_face",
+   "gap": 0.0,
+   "module_a": "hand",
+   "module_b": "hand",
+   "owner": "rnd/parts/hand.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
   },
   {
    "a": "arm_hand_palm",
@@ -2944,6 +2950,17 @@
    "kind": "press",
    "how": "6804 full complement in the palm seats",
    "declared_in": "rnd/parts/hand.py (audit's reading)"
+  },
+  {
+   "a": "arm_hand_wr_cassette_hub",
+   "b": "arm_hand_wr_dog",
+   "gap": 0.09,
+   "module_a": "hand",
+   "module_b": "hand",
+   "owner": "rnd/parts/hand.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
   },
   {
    "a": "arm_hand_wr_dog",
@@ -3024,7 +3041,7 @@
   },
   {
    "a": "arm_hand_grip_base",
-   "b": "arm_hand_grip_servo_sleeve",
+   "b": "arm_hand_grip_rack",
    "gap": 0.0,
    "module_a": "hand",
    "module_b": "hand",
@@ -3035,8 +3052,63 @@
   },
   {
    "a": "arm_hand_grip_base",
-   "b": "arm_hand_jaw_fixed",
+   "b": "arm_hand_grip_rod_0",
+   "gap": 0.09,
+   "module_a": "hand",
+   "module_b": "hand",
+   "owner": "rnd/parts/hand.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "arm_hand_grip_base",
+   "b": "arm_hand_grip_rod_1",
+   "gap": 0.09,
+   "module_a": "hand",
+   "module_b": "hand",
+   "owner": "rnd/parts/hand.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "arm_hand_grip_base",
+   "b": "arm_hand_finray_fixed",
    "gap": 0.0,
+   "module_a": "hand",
+   "module_b": "hand",
+   "owner": "rnd/parts/hand.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "arm_hand_grip_base",
+   "b": "arm_hand_pad_fixed",
+   "gap": 0.1,
+   "module_a": "hand",
+   "module_b": "hand",
+   "owner": "rnd/parts/hand.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "arm_hand_grip_base",
+   "b": "arm_hand_finger_hook",
+   "gap": 0.0,
+   "module_a": "hand",
+   "module_b": "hand",
+   "owner": "rnd/parts/hand.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "arm_hand_grip_base",
+   "b": "arm_hand_palm_tof",
+   "gap": 0.1,
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
@@ -3056,7 +3128,73 @@
    "declared_in": null
   },
   {
-   "a": "arm_hand_grip_servo_sleeve",
+   "a": "arm_hand_grip_rack",
+   "b": "arm_hand_grip_pinion",
+   "gap": 0.0,
+   "module_a": "hand",
+   "module_b": "hand",
+   "owner": "rnd/parts/hand.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "arm_hand_grip_rod_0",
+   "b": "arm_hand_jaw_moving",
+   "gap": 0.3,
+   "module_a": "hand",
+   "module_b": "hand",
+   "owner": "rnd/parts/hand.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "arm_hand_grip_rod_1",
+   "b": "arm_hand_jaw_moving",
+   "gap": 0.3,
+   "module_a": "hand",
+   "module_b": "hand",
+   "owner": "rnd/parts/hand.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "arm_hand_jaw_moving",
+   "b": "arm_hand_grip_shroud",
+   "gap": 0.0,
+   "module_a": "hand",
+   "module_b": "hand",
+   "owner": "rnd/parts/hand.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "arm_hand_jaw_moving",
+   "b": "arm_hand_grip_servo",
+   "gap": 0.3,
+   "module_a": "hand",
+   "module_b": "hand",
+   "owner": "rnd/parts/hand.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "arm_hand_jaw_moving",
+   "b": "arm_hand_pad_moving",
+   "gap": 0.0,
+   "module_a": "hand",
+   "module_b": "hand",
+   "owner": "rnd/parts/hand.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "arm_hand_grip_shroud",
    "b": "arm_hand_grip_servo",
    "gap": 0.0,
    "module_a": "hand",
@@ -3067,19 +3205,8 @@
    "declared_in": null
   },
   {
-   "a": "arm_hand_jaw_fixed",
-   "b": "arm_hand_finray_fixed",
-   "gap": 0.0,
-   "module_a": "hand",
-   "module_b": "hand",
-   "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
-  },
-  {
-   "a": "arm_hand_jaw_fixed",
-   "b": "arm_hand_finger_hook",
+   "a": "arm_hand_grip_servo",
+   "b": "arm_hand_grip_pinion",
    "gap": 0.0,
    "module_a": "hand",
    "module_b": "hand",
@@ -3091,18 +3218,7 @@
   {
    "a": "arm_hand_finray_fixed",
    "b": "arm_hand_pad_fixed",
-   "gap": 0.0,
-   "module_a": "hand",
-   "module_b": "hand",
-   "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
-  },
-  {
-   "a": "arm_hand_finray_fixed",
-   "b": "arm_hand_finger_hook",
-   "gap": 0.0,
+   "gap": 0.1,
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
@@ -3144,6 +3260,17 @@
    "declared_in": "rnd/parts/arm.py"
   },
   {
+   "a": "arm_cover_forearm_f",
+   "b": "arm_cover_wrist_f",
+   "gap": 0.0,
+   "module_a": "covers (arm)",
+   "module_b": "covers (arm)",
+   "owner": "rnd/parts/covers.py",
+   "kind": "abut",
+   "how": "touching neighbours, each held by its own joints (no load between them)",
+   "declared_in": null
+  },
+  {
    "a": "arm_cover_forearm_r",
    "b": "arm_cover_elbow_cap",
    "gap": 0.0,
@@ -3153,6 +3280,17 @@
    "kind": "clear",
    "how": "fairing end beside the hub cap",
    "declared_in": "rnd/parts/arm.py"
+  },
+  {
+   "a": "arm_cover_forearm_r",
+   "b": "arm_cover_wrist_r",
+   "gap": 0.0,
+   "module_a": "covers (arm)",
+   "module_b": "covers (arm)",
+   "owner": "rnd/parts/covers.py",
+   "kind": "abut",
+   "how": "touching neighbours, each held by its own joints (no load between them)",
+   "declared_in": null
   },
   {
    "a": "arm_cover_wrist_f",

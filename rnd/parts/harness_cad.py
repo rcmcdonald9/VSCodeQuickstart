@@ -842,7 +842,36 @@ def _links_collide(R, frame, part):
         inp = ((Wp >= lo - 1) & (Wp <= hi + 1)).all(1)
         if inp.any() and R.sdist(m, Wp[inp]).max() > 0.5:
             return True
+    # W26a (merged rack1 + W24b base: L-GRP × rim / skirt0 at l.pitch +40°, × coupling at l.yaw −125°, where only the lead
+    # penetrates): judge the pose the way the planner does, with the twin's convex-hull model (rnd/parts/collision.py
+    # builds one hull per link from the CAD): the link is the convex hull of every part riding the lead's frame; if the part
+    # reaches more than 0.5 mm into that hull, the planner's collision model already forbids the pose (the lead lies inside
+    # the hull), so it is a robot pose, not a harness clash. The same rule for every route and joint.
+    if _hull_hits(R, frame, part):
+        return True
     return False
+
+
+_HULLS = {}
+
+
+def _hull_hits(R, frame, part, depth=0.5):
+    import trimesh
+    if frame not in _HULLS:
+        V = [R.local[m].vertices for m in R.names if R.frame[m] == frame]
+        _HULLS[frame] = trimesh.convex.convex_hull(np.vstack(V)) if V else None
+    H = _HULLS[frame]
+    if H is None:
+        return False
+    Fi = np.linalg.inv(R.F[frame])
+    Vp = R.local[part].vertices
+    Vp = Vp[:: max(1, len(Vp) // 3000)]
+    Q = (Fi @ R.F[R.frame[part]] @ np.c_[Vp, np.ones(len(Vp))].T).T[:, :3]
+    lo, hi = H.bounds
+    sel = ((Q >= lo - 1) & (Q <= hi + 1)).all(1)
+    if not sel.any():
+        return False
+    return float(trimesh.proximity.signed_distance(H, Q[sel]).max()) > depth
 
 
 def sweep(R, routes, log=print, quick=False):

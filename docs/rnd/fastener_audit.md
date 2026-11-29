@@ -24,22 +24,22 @@ Report: docs/rnd/fastener_audit.md + .json. Exit 1 if a pair in a track-owned fi
 non-base) has no joint; base and hand gaps are listed for their owners (OWNER_GAPS_OK) and do not fail the check until
 their owners declare them.
 
-**300 touching / stacked part pairs** among 213 parts (left arm + everything else; the right arm is its mirror). **291 have a declared joint, 9 have none: 0 in this track's files, 9 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 11.
+**312 touching / stacked part pairs** among 220 parts (left arm + everything else; the right arm is its mirror). **291 have a declared joint, 21 have none: 0 in this track's files, 21 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 17.
 
 | Kind | Pairs |
 |---|---|
 | screw | 149 |
-| clear | 48 |
+| clear | 44 |
 | captured | 36 |
+| **none (gap)** | 21 |
 | bond | 19 |
+| clip | 13 |
 | press | 13 |
-| clip | 11 |
-| **none (gap)** | 9 |
 | fused | 8 |
 | mesh | 3 |
+| abut | 3 |
 | bearing | 2 |
 | slide | 1 |
-| abut | 1 |
 
 ## Fastener count (D33, the track's modules; per arm for the arm modules)
 
@@ -83,18 +83,30 @@ From the JOINTS tables (screws, bolts, studs and set screws; inserts and nuts ar
 | Owner | Part | Part | Gap (mm) |
 |---|---|---|---|
 | rnd/parts/base.py | coupling | plug | 0.0 |
-| rnd/parts/hand.py | arm_hand_finray_fixed | arm_hand_pad_fixed | 0.0 |
-| rnd/parts/hand.py | arm_hand_finray_fixed | arm_hand_finger_hook | 0.0 |
-| rnd/parts/hand.py | arm_hand_grip_base | arm_hand_grip_servo_sleeve | 0.0 |
-| rnd/parts/hand.py | arm_hand_grip_base | arm_hand_jaw_fixed | 0.0 |
+| rnd/parts/hand.py | arm_hand_finray_fixed | arm_hand_pad_fixed | 0.1 |
+| rnd/parts/hand.py | arm_hand_grip_base | arm_hand_grip_rack | 0.0 |
+| rnd/parts/hand.py | arm_hand_grip_base | arm_hand_grip_rod_0 | 0.09 |
+| rnd/parts/hand.py | arm_hand_grip_base | arm_hand_grip_rod_1 | 0.09 |
+| rnd/parts/hand.py | arm_hand_grip_base | arm_hand_finray_fixed | 0.0 |
+| rnd/parts/hand.py | arm_hand_grip_base | arm_hand_pad_fixed | 0.1 |
+| rnd/parts/hand.py | arm_hand_grip_base | arm_hand_finger_hook | 0.0 |
+| rnd/parts/hand.py | arm_hand_grip_base | arm_hand_palm_tof | 0.1 |
 | rnd/parts/hand.py | arm_hand_grip_base | arm_hand_wrist_cam | 0.0 |
-| rnd/parts/hand.py | arm_hand_grip_servo_sleeve | arm_hand_grip_servo | 0.0 |
-| rnd/parts/hand.py | arm_hand_jaw_fixed | arm_hand_finray_fixed | 0.0 |
-| rnd/parts/hand.py | arm_hand_jaw_fixed | arm_hand_finger_hook | 0.0 |
+| rnd/parts/hand.py | arm_hand_grip_rack | arm_hand_grip_pinion | 0.0 |
+| rnd/parts/hand.py | arm_hand_grip_rod_0 | arm_hand_jaw_moving | 0.3 |
+| rnd/parts/hand.py | arm_hand_grip_rod_1 | arm_hand_jaw_moving | 0.3 |
+| rnd/parts/hand.py | arm_hand_grip_servo | arm_hand_grip_pinion | 0.0 |
+| rnd/parts/hand.py | arm_hand_grip_shroud | arm_hand_grip_servo | 0.0 |
+| rnd/parts/hand.py | arm_hand_jaw_moving | arm_hand_grip_shroud | 0.0 |
+| rnd/parts/hand.py | arm_hand_jaw_moving | arm_hand_grip_servo | 0.3 |
+| rnd/parts/hand.py | arm_hand_jaw_moving | arm_hand_pad_moving | 0.0 |
+| rnd/parts/hand.py | arm_hand_palm | arm_hand_wr_cassette_hub | 0.5 |
+| rnd/parts/hand.py | arm_hand_palm | arm_hand_wp_cassette_face | 0.0 |
+| rnd/parts/hand.py | arm_hand_wr_cassette_hub | arm_hand_wr_dog | 0.09 |
 
 ## Parts not held (no declared joint path to the ground)
 
-arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_servo, arm_hand_grip_servo_sleeve, arm_hand_jaw_fixed, arm_hand_jaw_moving, arm_hand_pad_fixed, arm_hand_palm_tof, arm_hand_wrist_cam, cam_lever, plug
+arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip_rack, arm_hand_grip_rod_0, arm_hand_grip_rod_1, arm_hand_grip_servo, arm_hand_grip_shroud, arm_hand_jaw_moving, arm_hand_pad_fixed, arm_hand_pad_moving, arm_hand_palm_tof, arm_hand_wp_cassette_face, arm_hand_wr_cassette_hub, arm_hand_wrist_cam, cam_lever, plug
 
 ## Every pair
 
@@ -132,17 +144,16 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_servo, arm_hand_grip_
 | arm_forearm | arm_cover_forearm_f | 0.0 | clip | C-section halves snap over the link: snap lugs at both ends (drawn; W26a D33: the 2 × M3 'at both ends' dropped) | rnd/parts/arm.py |
 | arm_forearm | arm_cover_forearm_r | 0.0 | clip | C-section halves snap over the link: snap lugs at both ends (drawn; W26a D33: the 2 × M3 'at both ends' dropped) | rnd/parts/arm.py |
 | arm_forearm | arm_cover_elbow_cap | 0.0 | captured | on the hub's outer face, held by its ring in the shaft end | rnd/parts/arm.py |
-| arm_forearm | arm_cover_wrist_f | 0.0 | screw | 2 × M3 × 16 across the split on a diagonal (drawn) + 2 snap hooks at the other corners (W26a, D33: was 4 × M3; hooks not drawn); the halves close round the forearm's wrist housing | rnd/parts/arm.py |
-| arm_forearm | arm_cover_wrist_r | 0.0 | screw | 2 × M3 × 16 across the split on a diagonal (drawn) + 2 snap hooks at the other corners (W26a, D33: was 4 × M3; hooks not drawn); the halves close round the forearm's wrist housing | rnd/parts/arm.py |
-| arm_forearm | arm_e_spring_ring | 0.25 | clear | the cassette's rotating hub (drawn with the forearm: dogs in its pockets, trapped between the ring's back face and the forearm) runs 0.3 mm off the ring | rnd/parts/arm.py |
+| arm_forearm | arm_cover_wrist_f | 0.0 | screw | 2 × M3 × 16 across the split under the wrist axis (drawn) + 2 snap hooks over it (W26a, D33: was 4 × M3; hooks not drawn); the halves close round the forearm's wrist housing | rnd/parts/arm.py |
+| arm_forearm | arm_cover_wrist_r | 0.0 | screw | 2 × M3 × 16 across the split under the wrist axis (drawn) + 2 snap hooks over it (W26a, D33: was 4 × M3; hooks not drawn); the halves close round the forearm's wrist housing | rnd/parts/arm.py |
 | arm_upper_bone | arm_bone_cap | 0.0 | clip | W26a (D33): 2 snap latches on the cap's ±X lips into windows in the skin; the spigot locates it (was 4 × M3 into corner inserts, ESTIMATE, not drawn); latches not drawn | rnd/parts/arm.py |
 | arm_upper_bone | arm_e_seat_cap_m | 0.0 | screw | 2 × M4 × 10 from below into the −Y boss lugs' inserts (SEAT_SCREW) | rnd/parts/arm.py |
 | arm_upper_bone | arm_e_seat_cap_p | 0.0 | screw | 2 × M3 × 10 from below into the +Y boss lugs' inserts (SEAT_SCREW) | rnd/parts/arm.py |
 | arm_upper_bone | arm_enc_bracket | 0.0 | screw | 2 × M2 into the −Y boss inserts (encoder.elbow_insert_cuts) | rnd/parts/arm.py |
 | arm_upper_bone | arm_cf_neck | 0.0 | bond | Ø40 CF tube bonded over its 55 mm in the neck sleeve (epoxy) | rnd/parts/arm.py |
+| arm_upper_bone | arm_e_spring_ring | 0.0 | bond | W26a: VHB ring on the housing's +Y face, located on the elbow sleeve's OD (0.3 mm) | rnd/parts/arm.py |
 | arm_upper_bone | arm_cover_elbow_bay | 0.0 | screw | 2 × M3 × 8 through two of the dome's bosses into inserts in the −Y wall + 2 hook tabs (W26a, D33: was 4 × M3; inserts and hooks not drawn) | rnd/parts/arm.py |
 | arm_upper_bone | arm_cover_collar_door | 0.0 | clip | 2 snap lugs at its ends (drawn) | rnd/parts/arm.py |
-| arm_upper_bone | arm_e_spring_ring | 0.0 | bond | W26a: VHB ring on the housing's +Y face, located on the elbow sleeve's OD (0.3 mm) | rnd/parts/arm.py |
 | ballast_l | ballast_cradle_l | 0.0 | captured | the steel bar drops into its cradle, the lid closes over it | rnd/parts/base.py (audit's reading) |
 | ballast_r | ballast_cradle_r | 0.0 | captured | the steel bar drops into its cradle, the lid closes over it | rnd/parts/base.py (audit's reading) |
 | battery | belly_4 | 0.0 | captured | pack in its tray | rnd/parts/base.py (audit's reading) |
@@ -267,7 +278,9 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_servo, arm_hand_grip_
 | w90_torque_hanger | deck0 | 0.0 | screw | 8 × M5 (2 per hanger; 'torque hanger → deck') | rnd/parts/base.py (audit's reading) |
 | arm_cover_forearm_f | arm_cover_forearm_r | 0.3 | clip | halves meet on the split (0.3 mm), held by their lugs | rnd/parts/arm.py |
 | arm_cover_forearm_f | arm_cover_elbow_cap | 0.0 | clear | fairing end beside the hub cap | rnd/parts/arm.py |
+| arm_cover_forearm_f | arm_cover_wrist_f | 0.0 | abut | touching neighbours, each held by its own joints (no load between them) | — |
 | arm_cover_forearm_r | arm_cover_elbow_cap | 0.0 | clear | fairing end beside the hub cap | rnd/parts/arm.py |
+| arm_cover_forearm_r | arm_cover_wrist_r | 0.0 | abut | touching neighbours, each held by its own joints (no load between them) | — |
 | arm_cover_wrist_f | arm_cover_wrist_r | 0.3 | captured | the two halves (screwed together, above) | rnd/parts/arm.py |
 | roll_cover_yaw | roll_cover_yaw_tpu_skirt | 0.0 | clip | 12 TPU push-in pins (SKIRT_PIN, D31) | rnd/parts/roll.py |
 | collar_bot | back_plate | 0.0 | captured | the back plate's foot over the bottom collar | rnd/parts/covers.py |
@@ -276,15 +289,26 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_servo, arm_hand_grip_
 | mast_cap_l | belt_duct | 0.0 | captured | W26a: its top end clamped line-to-line in the two cap halves' floor notches; the foot located in the lift cover's chimney (1 mm) (was 'M3 into the mast's rear face', impossible: the carriage and pod ride between them; ≈ 5 × M3) | rnd/parts/covers.py |
 | mast_cap_r | belt_duct | 0.0 | captured | W26a: its top end clamped line-to-line in the two cap halves' floor notches; the foot located in the lift cover's chimney (1 mm) (was 'M3 into the mast's rear face', impossible: the carriage and pod ride between them; ≈ 5 × M3) | rnd/parts/covers.py |
 | spine_pod | back_plate | 0.0 | fused | W26a (D33): printed with the pod (one part, drawn as two) | rnd/parts/covers.py |
-| arm_hand_finray_fixed | arm_hand_pad_fixed | 0.0 | ❌ | — | — |
-| arm_hand_finray_fixed | arm_hand_finger_hook | 0.0 | ❌ | — | — |
-| arm_hand_grip_base | arm_hand_grip_servo_sleeve | 0.0 | ❌ | — | — |
-| arm_hand_grip_base | arm_hand_jaw_fixed | 0.0 | ❌ | — | — |
+| arm_hand_finray_fixed | arm_hand_pad_fixed | 0.1 | ❌ | — | — |
+| arm_hand_grip_base | arm_hand_grip_rack | 0.0 | ❌ | — | — |
+| arm_hand_grip_base | arm_hand_grip_rod_0 | 0.09 | ❌ | — | — |
+| arm_hand_grip_base | arm_hand_grip_rod_1 | 0.09 | ❌ | — | — |
+| arm_hand_grip_base | arm_hand_finray_fixed | 0.0 | ❌ | — | — |
+| arm_hand_grip_base | arm_hand_pad_fixed | 0.1 | ❌ | — | — |
+| arm_hand_grip_base | arm_hand_finger_hook | 0.0 | ❌ | — | — |
+| arm_hand_grip_base | arm_hand_palm_tof | 0.1 | ❌ | — | — |
 | arm_hand_grip_base | arm_hand_wrist_cam | 0.0 | ❌ | — | — |
-| arm_hand_grip_servo_sleeve | arm_hand_grip_servo | 0.0 | ❌ | — | — |
-| arm_hand_jaw_fixed | arm_hand_finray_fixed | 0.0 | ❌ | — | — |
-| arm_hand_jaw_fixed | arm_hand_finger_hook | 0.0 | ❌ | — | — |
+| arm_hand_grip_rack | arm_hand_grip_pinion | 0.0 | ❌ | — | — |
+| arm_hand_grip_rod_0 | arm_hand_jaw_moving | 0.3 | ❌ | — | — |
+| arm_hand_grip_rod_1 | arm_hand_jaw_moving | 0.3 | ❌ | — | — |
+| arm_hand_grip_servo | arm_hand_grip_pinion | 0.0 | ❌ | — | — |
+| arm_hand_grip_shroud | arm_hand_grip_servo | 0.0 | ❌ | — | — |
+| arm_hand_jaw_moving | arm_hand_grip_shroud | 0.0 | ❌ | — | — |
+| arm_hand_jaw_moving | arm_hand_grip_servo | 0.3 | ❌ | — | — |
+| arm_hand_jaw_moving | arm_hand_pad_moving | 0.0 | ❌ | — | — |
 | arm_hand_palm | arm_hand_wr_sleeve | 0.0 | fused | the wrist-roll sleeve is printed with the palm (torque pad: torque.with_pin_slot) | rnd/parts/hand.py (audit's reading) |
+| arm_hand_palm | arm_hand_wr_cassette_hub | 0.5 | ❌ | — | — |
+| arm_hand_palm | arm_hand_wp_cassette_face | 0.0 | ❌ | — | — |
 | arm_hand_palm | arm_hand_wr_spindle | 0.4 | clear | 0.4 mm running gap | rnd/parts/hand.py (audit's reading) |
 | arm_hand_palm | arm_hand_wr_cap | 0.0 | screw | cap screws at r 21.5 (CAP_SCREW_R) | rnd/parts/hand.py (audit's reading) |
 | arm_hand_palm | arm_hand_wr_brg_U | 0.0 | press | 6804 full complement in the palm seats | rnd/parts/hand.py (audit's reading) |
@@ -292,15 +316,15 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_servo, arm_hand_grip_
 | arm_hand_wr_brg_L | arm_hand_grip_base | 0.0 | captured | the spacer boss clamps the lower inner race | rnd/parts/hand.py (audit's reading) |
 | arm_hand_wr_brg_U | arm_hand_wr_brg_L | 0.0 | captured | races stacked in the palm bore | rnd/parts/hand.py (audit's reading) |
 | arm_hand_wr_cap | arm_hand_wr_brg_L | 0.0 | captured | the cap holds the lower outer race | rnd/parts/hand.py (audit's reading) |
+| arm_hand_wr_cassette_hub | arm_hand_wr_dog | 0.09 | ❌ | — | — |
 | arm_hand_wr_dog | arm_hand_wr_spindle | 0.1 | screw | 4 × M3 on the Ø20 horn (wrist-roll servo dog → spindle) | rnd/parts/hand.py (audit's reading) |
 | arm_hand_wr_spindle | arm_hand_wr_brg_U | 0.0 | press | spindle on the inner races (shoulder + spacer boss) | rnd/parts/hand.py (audit's reading) |
 | arm_hand_wr_spindle | arm_hand_wr_brg_L | 0.0 | press | spindle on the inner races (shoulder + spacer boss) | rnd/parts/hand.py (audit's reading) |
 | arm_hand_wr_spindle | arm_hand_grip_base | 0.0 | screw | 4 × M3 into the spindle's lower end | rnd/parts/hand.py (audit's reading) |
 | arm_wrist_adapter | arm_hand_palm | 0.0 | screw | 6 × M3 × 60 from the palm's −Y face into the adapter's nut pockets (PALM_SCREW_R) | rnd/parts/hand.py (audit's reading) |
 | arm_wrist_can | arm_wrist_motor | 0.0 | captured | J4310 in the can (its rear fixing: hand owner) | rnd/parts/hand.py (audit's reading) |
-| arm_wrist_can | arm_cover_wrist_f | 0.0 | clear | front face 0.8 mm in front of the can flange's screw heads | rnd/parts/arm.py |
-| arm_wrist_can | arm_cover_wrist_r | 0.0 | clear | front face 0.8 mm in front of the can flange's screw heads | rnd/parts/arm.py |
 | arm_wrist_motor | arm_wrist_adapter | 0.0 | screw | 6 × M3 into the DM-J4310 output (PCD 24) | rnd/parts/hand.py (audit's reading) |
+| roll_ferrule_m | roll_vband_clamp | 0.07 | clip | the V-band closes over both ferrules' tapers (lever, T-bolt preset; W22a's stock 3" clamp) | rnd/parts/roll.py |
 | roll_ferrule_m | roll_roll_link | 0.0 | fused | W26a (D33): the male ferrule is printed with the link's boss (one PETG-CF print, detach face on the bed); was a separate print on 4 × M4 (masses: 'dowels + screws', not drawn) | rnd/parts/roll.py |
 | roll_ferrule_m | roll_cover_yaw_tpu_skirt | 0.0 | clear | TPU fins laid over the static parts (soft guard, wedge_skirt_rule) | rnd/parts/roll.py |
 | roll_roll_arm_rear | roll_yaw_block | 0.0 | screw | 2 × M5 × 12: the rear arm's foot → the top plate's inserts | rnd/parts/roll.py |
@@ -358,7 +382,8 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_servo, arm_hand_grip_
 | sh_idler_roller | sh_idler_axle | 0.1 | bearing | roller on its bearing | rnd/parts/shoulder.py |
 | sh_kx_hub_v2 | sh_shaft_12 | 0.0 | fused | the D26 drive stub (one C45 part, drawn as hub + shaft) | rnd/parts/shoulder.py |
 | sh_kx_hub_v2 | sh_motor | 0.0 | screw | 8 × M3 × 6 DIN 7984 + Loctite 243: drive stub → motor output (belt_stage.STUB) | rnd/parts/shoulder.py |
-| sh_pitch_hub | roll_ferrule_m | 0.0 | clip | V-band quick-release clamp (lever, drawn in ferrule_m) + 3 dowels at the detach plane | rnd/parts/shoulder.py |
+| sh_pitch_hub | roll_ferrule_m | 0.0 | clip | V-band quick-release clamp (roll_vband_clamp) + 3 dowels at the detach plane | rnd/parts/shoulder.py |
+| sh_pitch_hub | roll_vband_clamp | 0.03 | clip | the same clamp on the pitch hub's female ferrule | rnd/parts/roll.py |
 | sh_shaft | sh_pitch_hub | 0.0 | screw | 4 × M4 tie studs + nuts on the C45 ring (HUB_TIE: crank → tube → hub in compression; double-D drive) | rnd/parts/shoulder.py |
 | sh_shaft | sh_pitch_hub_crank | 0.0 | captured | the crank is the hub ties' threaded end (studs Loctited in it; counted above) | rnd/parts/shoulder.py |
 | sh_shaft_12 | sh_brg_B_6001 | 0.0 | press | 6001 inner race pressed on the stub | rnd/parts/shoulder.py |
@@ -396,7 +421,6 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_servo, arm_hand_grip_
 | torso_shell | estop | 0.0 | screw | 1 × panel nut on the mushroom's M22 bushing through the torso top | rnd/parts/upper.py |
 | torso_shell | chest_light | 0.0 | bond | LED strip in its front groove (adhesive backing) | rnd/parts/upper.py |
 | torso_shell | sh_bracket | 0.0 | screw | 4 × M4 × 12, 2 per half-shell, down through the torso top into the shoulder ties' bosses (W26a; counted once: torso) | rnd/parts/shoulder.py |
-| torso_shell | sh_bracket_wall_spring_ring | 0.0 | clear | the R17 port shroud runs inside the shoulder port; the shell's front corner touches its ring (0.5 mm³, pre-existing, W22a note); no load | rnd/parts/shoulder.py |
 | torso_shell | collar_bot | 0.0 | screw | 4 × M3 × 8, 2 per collar on a diagonal into the shell's inserts + 2 locating pins (W26a, D33: was 4) | rnd/parts/covers.py |
 | torso_shell | collar_top | 0.0 | screw | 4 × M3 × 8, 2 per collar on a diagonal into the shell's inserts + 2 locating pins (W26a, D33: was 4) | rnd/parts/covers.py |
 | torso_shell | spine_pod | 0.0 | screw | 2 × M3 × 8 into the back wall's inserts + 2 hooks under the top collar (W26a, D33: was 4 × M3; not drawn) | rnd/parts/covers.py |
