@@ -729,7 +729,7 @@ def _elbow_dome():
     k = ELBOW_POD                                                                    # W33c: the elbow-node pod
     (px0, px1), (py0, py1), (pz0, pz1), pw = k["x"], k["y"], k["z"], k["wall"]
     pod = Pos((px0 + px1) / 2, (py0 + py1) / 2, (pz0 + pz1) / 2) * Box(px1 - px0, py1 - py0, pz1 - pz0)
-    d = (d + pod) - Pos((px0 + px1) / 2, (py0 + py1) / 2, (pz0 - 10 + pz1 - pw) / 2) * Box(px1 - px0 - 2 * pw, py1 - py0 - 2 * pw, pz1 - pw - pz0 + 10)
+    d = (d + pod) - Pos((px0 + px1) / 2, (py0 + py1) / 2, (pz0 - 18 + pz1 - pw) / 2) * Box(px1 - px0 - 2 * pw, py1 - py0 - 2 * pw, pz1 - pw - pz0 + 18)
     d -= arm._housing_solid(-0.3)
     d -= arm.upper_bone()
     for n, p in [(n, p) for n, p, _ in elbow_parts()[0]] + [(n, p) for n, p, _ in elbow_parts()[1]]:
