@@ -5,11 +5,11 @@
 | Piece | Best-fit size (mm) | Volume (cm³) | Fits |
 |---|---|---|---|
 | skirt quarter | 124 × 250 × 250 | 103 | ✅ |
-| deck quarter | 26 × 246 × 246 | 245 | ✅ |
-| cover belly_1 | 10 × 232 × 232 | 95 | ✅ |
-| cover belly_2 | 10 × 232 × 232 | 95 | ✅ |
-| cover belly_3 | 10 × 232 × 232 | 96 | ✅ |
-| cover belly_0 | 11 × 232 × 232 | 96 | ✅ |
+| deck quarter | 26 × 246 × 246 | 243 | ✅ |
+| cover belly_1 | 10 × 232 × 232 | 96 | ✅ |
+| cover belly_2 | 10 × 232 × 232 | 96 | ✅ |
+| cover belly_3 | 10 × 232 × 232 | 97 | ✅ |
+| cover belly_0 | 11 × 232 × 232 | 97 | ✅ |
 | upper bone | 98 × 136 × 231 | 302 | ✅ |
 | torso_shell [1] | 180 × 195 × 230 | 303 | ✅ |
 | torso_shell [2] | 180 × 195 × 230 | 303 | ✅ |
@@ -29,11 +29,11 @@
 | cover spine_pod | 55 × 126 × 167 | 115 | ✅ |
 | visor | 120 × 166 × 166 | 82 | ✅ |
 | carriage | 88 × 101 × 160 | 553 | ✅ |
-| cover belly_4 | 38 × 101 × 159 | 90 | ✅ |
-| cover liner_w180 | 120 × 158 × 158 | 65 | ✅ |
-| cover liner_w270 | 120 × 158 × 158 | 65 | ✅ |
-| cover liner_w90 | 120 × 158 × 158 | 65 | ✅ |
-| cover liner_w0 | 120 × 158 × 158 | 65 | ✅ |
+| cover belly_4 | 23 × 101 × 159 | 76 | ✅ |
+| cover liner_w180 | 120 × 158 × 158 | 59 | ✅ |
+| cover liner_w270 | 120 × 158 × 158 | 59 | ✅ |
+| cover liner_w90 | 120 × 158 × 158 | 59 | ✅ |
+| cover liner_w0 | 120 × 158 × 158 | 59 | ✅ |
 | shoulder bracket outer wall | 127 × 149 × 150 | 142 | ✅ |
 | e_tray | 87 × 128 × 150 | 89 | ✅ |
 | dock_tower | 50 × 59 × 150 | 435 | ✅ |

@@ -334,7 +334,7 @@ def items(d=BASELINE, timer=None):
     for g, n, q, u, w, src in K.step2_common():
         if g.startswith("Joints"):
             A("Drive & structure", f"C1 joint, both arms (M1 kit line × 2): {n}", 2 * q, u, src)
-    A("Drive & structure", "Chassis plate (A11, W30a): 3 mm 6061-T6 laser-cut, 0.185 kg, ≈ 122 × 292 mm, 4 holes tapped M5, in the deck's underside "
+    A("Drive & structure", "Chassis plate (A11, W30a + W31b w0 arm): 3 mm 6061-T6 laser-cut, 0.232 kg, ≈ 253 × 292 mm outline, r 4 corners, 4 holes tapped M5, in the deck's underside "
       "pocket; ties the mast coupling to the w90/w270 pods and the rear quarters (need: W25d joined-deck FEA mast case 29 → 10.5 MPa); no fastener added", 1, 40.0, "ESTIMATE (SendCutSend class, incl. tapping)")
     # W8d (Neon #2 F4, A10 v2): D18b lockable casters + removable rear ballast (rnd/parts/base.py)
     # D26 (wave 11): the 2" ball transfers (≈ $45 each, ESTIMATE; 2" units are industrial quote items) → printed PTFE skid feet (base.caster_unit)

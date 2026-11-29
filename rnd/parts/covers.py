@@ -1043,6 +1043,7 @@ def base_frame():
     electronics tray sits on 4 printed posts, 2 with inserts (was 4 brass standoffs on countersunk screws); the power
     board and the battery tray take 2 screws each (was 4)."""
     from . import base
+    WALL = base.LINER_WALL                                                             # W31b: the liners' wall (2.0, was the covers' 2.2)
     parts = {n: p for n, p, _ in base.module()}
     zf = base.D.base.clearance * 1000
     bt = base.BELLY_T
@@ -1104,6 +1105,11 @@ def base_frame():
     for az in base.CASTER_AZ:                                                          # W25d (fea_deck.md): a locating ring round each caster
         r0, r1, h = CASTER_RING                                                        # guide's tube foot, so the snag is a couple between the
         adds.append(base._at(az) * Pos(0, 0, zf + bt) * (Cylinder(r1, h, align=MIN) - Cylinder(r0, h, align=MIN)))   # belly and the deck
+    pr = base.POD_RIB                                                                  # W31b: a locating rib between each pod's two plate legs
+    for a in (0, 90, 180, 270):                                                        # (the pods-as-posts FEA's foot reaction, fea_deck_posts.md)
+        for s in (1, -1):
+            adds.append(Rot(0, 0, a) * Pos(sum(pr["r"]) / 2, s * sum(pr["y"]) / 2, zf + bt)
+                        * Box(pr["r"][1] - pr["r"][0], pr["y"][1] - pr["y"][0], pr["h"], align=MIN))
     for a in CLIFF_AZ:                                                                 # W25d (W24c): 10 × 10 windows under the cliff ToFs
         cuts.append(Rot(0, 0, a) * Pos(CLIFF_R, 0, zf - 1) * Box(10.0, 10.0, bt + 2, align=MIN))
     st = base.SKIRT_TABS                                                               # W25d: holes for the skirt's bottom-tab pegs
@@ -1129,7 +1135,7 @@ def base_frame():
 
 def battery_tray():
     """W24b belly_4: the battery tray, the belly's centre panel. Its floor sits flush in the pan's opening, two lips run under
-    the quarters' frame ring (rebated from below), 3 ribs carry the pack 5 mm up (z 33, as before) and 35 mm walls with
+    the quarters' frame ring (rebated from below), 3 ribs carry the pack 5 mm up (z 33, as before) and 20 mm walls (W31b; were 35) with
     0.5 mm play locate it; 4 × M3 × 8 countersunk from below into inserts in the quarters' pads. Service: lift the upper
     core off (cam lever), lift the two ballast blocks out, tip the base on its side, undo the 4 screws (2.5 mm key): the
     tray and the battery come out downward; unplug the XT90. A 25 mm hook-and-loop strap through two floor slots holds the
