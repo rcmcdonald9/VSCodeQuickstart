@@ -67,8 +67,6 @@ def module_of(n):
         return ("base", "rnd/parts/base.py")
     for mod, f, pats in MODULES:
         if any(fnmatch.fnmatch(m, p) for p in pats):
-            if mod == "hand" and m.startswith("arm_wrist_"):
-                return ("arm", "rnd/parts/arm.py") if m in ("arm_wrist_can",) else (mod, f)
             if m.startswith(("arm_cover", "roll_cover")):
                 return ("covers (arm)", "rnd/parts/covers.py")
             return mod, f
@@ -134,3 +132,82 @@ def contacts(M, names, left_only=True, log=print):
                 out.append((a, b, round(best, 2)))
     log(f"{len(out)} contact pairs among {len(use)} parts in {time.time() - t0:.0f} s")
     return out
+
+
+# ---------------------------------------------------------------------------------------------------- fasteners → parts
+def fastener_list():
+    """Every drawn fastener as {label, joint, kind, d, L, head (world), axis (toward the driver), module}: the drive train's
+    (rnd/video/web_export_cad.fasteners(): ears, rear caps, stubs, seat caps, ties, …), the base's (rnd/parts/base.py
+    fasteners()) and the track modules' own lists (`FASTENERS()` in roll / shoulder / arm / upper / covers, world frame)."""
+    from .video import web_export_cad as wx
+    out = []
+    for e in wx.fasteners():
+        out.append(dict(label=e["label"], joint=e["joint"], kind=e["kind"], d=e["d"], L=e["L"], head=e["head"], axis=e["axis"], side=e["side"]))
+    from .parts import base
+    for e in base.fasteners():
+        out.append(dict(label=e["label"], joint=e["joint"], kind=e["kind"], d=e["d"], L=e["L"], head=e["head"], axis=e["axis"], side=""))
+    from .parts import arm, covers, roll, shoulder, upper
+    for mod in (roll, shoulder, arm, upper, covers):
+        f = getattr(mod, "FASTENERS", None)
+        if f:
+            out += f()
+    return out
+
+
+def shank_parts(M, fx, box):
+    """Parts a fastener's shank passes through: sample two rings (d/2 + 1.0, d/2 + 2.2) along the shank (head − axis ·
+    [0.8, L + 0.5·d]); a part with ≥ 2 samples inside it is on the shank (holes are cut, so the axis itself is in air)."""
+    import trimesh
+    h, a = np.asarray(fx["head"], float), np.asarray(fx["axis"], float)
+    a = a / np.linalg.norm(a)
+    u = np.cross(a, [0, 0, 1.0]) if abs(a[2]) < 0.9 else np.cross(a, [1.0, 0, 0])
+    u /= np.linalg.norm(u)
+    v = np.cross(a, u)
+    d, L = float(fx["d"]), float(fx["L"])
+    ts = np.arange(0.8, L + 0.5 * d + 1e-6, 1.0)
+    P = []
+    for r in (d / 2 + 1.0, d / 2 + 2.2):
+        for k in range(8):
+            t = 2 * np.pi * k / 8
+            P.append(h[None] - np.outer(ts, a) + r * (np.cos(t) * u + np.sin(t) * v)[None])
+    P = np.vstack(P)
+    lo, hi = P.min(0), P.max(0)
+    on = []
+    for n, (a0, b0) in box.items():
+        if (a0 > hi).any() or (b0 < lo).any():
+            continue
+        Q = P[((P >= a0) & (P <= b0)).all(1)]
+        if len(Q) < 2:
+            continue
+        if (M[n].contains(Q) if M[n].is_watertight else trimesh.proximity.ProximityQuery(M[n]).signed_distance(Q) > 0).sum() >= 2:
+            on.append(n)
+    return on
+
+
+# -------------------------------------------------------------------------------------------------------------- joints
+KINDS = ("screw", "clip", "press", "bond", "captured", "fused", "bearing", "slide", "mesh", "clear")
+
+
+def declared(log=print):
+    """All JOINTS tables: [(a pattern, b pattern, kind, how, owner file)]."""
+    from .parts import arm, covers, roll, shoulder, upper
+    out = []
+    for mod, f in ((roll, "rnd/parts/roll.py"), (shoulder, "rnd/parts/shoulder.py"), (arm, "rnd/parts/arm.py"), (upper, "rnd/parts/upper.py"),
+                   (covers, "rnd/parts/covers.py")):
+        for j in getattr(mod, "JOINTS", ()):
+            out.append((*j, f))
+    out += [(*j, "rnd/parts/base.py (audit's reading)") for j in BASE_JOINTS] + [(*j, "rnd/parts/hand.py (audit's reading)") for j in HAND_JOINTS]
+    for j in out:
+        assert j[2] in KINDS, j
+    return out
+
+
+def _match(p, n):
+    return fnmatch.fnmatch(strip(n), p)
+
+
+def joint_of(a, b, rules):
+    for pa, pb, kind, how, f in rules:
+        if (_match(pa, a) and _match(pb, b)) or (_match(pa, b) and _match(pb, a)):
+            return kind, how, f
+    return None
