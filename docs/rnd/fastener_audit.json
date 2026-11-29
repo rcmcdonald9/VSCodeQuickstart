@@ -1,6 +1,6 @@
 {
  "summary": {
-  "pairs": 312,
+  "pairs": 323,
   "gaps": 20,
   "track_gaps": 0,
   "owner_gaps": 20,
@@ -181,6 +181,17 @@
   },
   {
    "a": "w90_pod",
+   "b": "deck_plate",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "16 \u00d7 M5 \u00d7 20 + washers into inserts (4 per pod; 'wheel pod \u2192 deck')",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "w90_pod",
    "b": "liner_w90",
    "gap": 0.0,
    "module_a": "base",
@@ -215,6 +226,17 @@
   {
    "a": "w90_torque_hanger",
    "b": "deck0",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "8 \u00d7 M5 (2 per hanger; 'torque hanger \u2192 deck')",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "w90_torque_hanger",
+   "b": "deck_plate",
    "gap": 0.0,
    "module_a": "base",
    "module_b": "base",
@@ -323,6 +345,17 @@
    "declared_in": "rnd/parts/base.py (audit's reading)"
   },
   {
+   "a": "w180_torque_hanger",
+   "b": "deck_plate",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "8 \u00d7 M5 (2 per hanger; 'torque hanger \u2192 deck')",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
    "a": "w270_can",
    "b": "w270_motor",
    "gap": 0.0,
@@ -379,6 +412,17 @@
   },
   {
    "a": "w270_pod",
+   "b": "deck_plate",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "16 \u00d7 M5 \u00d7 20 + washers into inserts (4 per pod; 'wheel pod \u2192 deck')",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "w270_pod",
    "b": "liner_w270",
    "gap": 0.0,
    "module_a": "base",
@@ -413,6 +457,17 @@
   {
    "a": "w270_torque_hanger",
    "b": "deck2",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "8 \u00d7 M5 (2 per hanger; 'torque hanger \u2192 deck')",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "w270_torque_hanger",
+   "b": "deck_plate",
    "gap": 0.0,
    "module_a": "base",
    "module_b": "base",
@@ -468,6 +523,17 @@
   {
    "a": "deck0",
    "b": "deck3",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "6 \u00d7 M4 \u00d7 20 + nuts across the quarter seams (bench)",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "deck0",
+   "b": "deck_plate",
    "gap": 0.0,
    "module_a": "base",
    "module_b": "base",
@@ -677,6 +743,17 @@
   {
    "a": "deck1",
    "b": "deck3",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "6 \u00d7 M4 \u00d7 20 + nuts across the quarter seams (bench)",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "deck1",
+   "b": "deck_plate",
    "gap": 0.0,
    "module_a": "base",
    "module_b": "base",
@@ -896,6 +973,17 @@
   },
   {
    "a": "deck2",
+   "b": "deck_plate",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "6 \u00d7 M4 \u00d7 20 + nuts across the quarter seams (bench)",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "deck2",
    "b": "rim",
    "gap": 0.0,
    "module_a": "base",
@@ -1050,6 +1138,17 @@
   },
   {
    "a": "deck3",
+   "b": "deck_plate",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "6 \u00d7 M4 \u00d7 20 + nuts across the quarter seams (bench)",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "deck3",
    "b": "rim",
    "gap": 0.0,
    "module_a": "base",
@@ -1145,6 +1244,28 @@
    "owner": "rnd/parts/base.py",
    "kind": "screw",
    "how": "8 \u00d7 M3 countersunk ('skirt bottom tab \u2192 belly pan')",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "deck_plate",
+   "b": "ballast_cradle_l",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "4 \u00d7 M3 (2 per cradle; 'ballast cradle \u2192 deck')",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "deck_plate",
+   "b": "ballast_cradle_r",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "4 \u00d7 M3 (2 per cradle; 'ballast cradle \u2192 deck')",
    "declared_in": "rnd/parts/base.py (audit's reading)"
   },
   {
