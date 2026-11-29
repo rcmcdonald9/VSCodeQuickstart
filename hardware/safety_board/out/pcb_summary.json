@@ -7,11 +7,11 @@
  "footprints": 369,
  "drc": [
   [
-   "260",
+   "259",
    "DRC violations"
   ],
   [
-   "30",
+   "32",
    "unconnected pads"
   ],
   [
@@ -24,11 +24,11 @@
   "silk_over_copper": 6,
   "lib_footprint_issues": 199,
   "silk_edge_clearance": 1,
-  "track_dangling": 2,
-  "unconnected_items": 30
+  "track_dangling": 1,
+  "unconnected_items": 32
  },
- "tracks": 4272,
- "track_m": 16.272396331011926,
+ "tracks": 4100,
+ "track_m": 16.073859461381147,
  "vias": 426,
  "ipc2221_width_mm_20K_one_layer": {
   "arm branch 20 A": 6.144414576058237,
