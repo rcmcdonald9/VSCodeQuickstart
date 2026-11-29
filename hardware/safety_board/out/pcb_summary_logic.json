@@ -53,9 +53,9 @@
   "lib_footprint_issues": 199,
   "silk_edge_clearance": 6
  },
- "tracks": 2648,
- "track_m": 10.187408854557441,
- "vias": 252,
+ "tracks": 2643,
+ "track_m": 10.18437202960452,
+ "vias": 250,
  "ipc2221_width_mm_20K_one_layer": {
   "arm branch 20 A": 6.144414576058237,
   "clamp leg 9.4 A rms": 2.1687110590439205,

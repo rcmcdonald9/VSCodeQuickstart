@@ -299,8 +299,9 @@ prepreg 0.21 / In1 35 µm / core 1.0 / In2 35 µm / prepreg 0.21 / B.Cu 70 µm),
   In1 PGND → C2: a plane pair 1.0 mm apart, ≥ 27 mm wide, ≤ 40 mm long: ≈ 2 nH; with C2's ESL (≈ 10 nH) and the TO-247 / TO-220 leads
   (≈ 5–7 nH each) **≈ 22–25 nH (ESTIMATE)**, under the checklist's 30 nH (W27a: 25–30 nH on its 1.46 mm plate pair).
 - **Pre-charge:** K2 (pin 1 on the VIN copper) under the base leg, K2_C on an F.Cu strip to J6 pin 1, J6 pin 2 on the VBUS plane.
-- **Arm branch** (leg B right): J5 (VBUS from K1) on a local VBUS pour to U19's IP+ pins, ARM_F (IP−) to F3, ARM_LEAD (F.Cu + B.Cu) to J11;
-  J12 (arm −) and J3 (battery −) on a B.Cu PGND pour + In1.
+- **Arm branch** (leg B right): J5 (VBUS from K1) on a local F.Cu VBUS pour (stitched to the In2 plane) to U19's IP+ pins, ARM_F (IP−)
+  to F3, ARM_LEAD (F.Cu, 17 mm wide) to J11; J12 (arm −) and J3 (battery −) on a B.Cu PGND pour + In1. The B.Cu under the J5 and
+  ARM_LEAD pours is left free: it is the signals' way down to J30.
 - **Base outputs** (leg B left): C4, R8 and F4 on the VBUS_B plane, BASE_OUT (F.Cu) from F4 to J20, J21 on PGND.
 - **Small-signal parts** (the clamp comparators, one-shots, OR gates, drivers U9 / U31, regulators, DISC_B, Q4 / Q5 drivers): packed
   in the strip, in band A below the clamp parts and on the **bottom side** under band A; GND (logic) is a pour on both outer layers
