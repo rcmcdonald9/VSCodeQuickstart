@@ -3670,80 +3670,6 @@
    "group": "Supervision: U18 12 V UVLO (10.5 V) → UV12; U19 branch overload (16 A, 5 s) → OC"
   },
   {
-   "ref": "U20",
-   "lib": "pip_safety:G9SA-321-T",
-   "value": "G9SA-321-T075 set 2.0s",
-   "fp": "",
-   "sheet": "base",
-   "pins": {
-    "A1": "+24V_L",
-    "A2": "GND",
-    "T11": "U20_T11",
-    "T12": "U20_T12",
-    "T21": "U20_T21",
-    "T22": "U20_T22",
-    "T31": "U20_T31",
-    "T32": "U20_T32",
-    "T33": null,
-    "13": null,
-    "14": null,
-    "23": null,
-    "24": null,
-    "33": null,
-    "34": null,
-    "41": null,
-    "42": null,
-    "47": "+24V_L",
-    "48": "U20_D1",
-    "57": "U20_D1",
-    "58": "U21_EN"
-   },
-   "origin": "netlist v5",
-   "nl": "U20",
-   "loc": "chassis",
-   "variant": "robot",
-   "basis": "electrical.py BASE_SS1; terminals per Omron (reviewer)",
-   "group": "U20 G9SA-321-T075 OFF-delay safety relay (DIN rail) and U27 photoMOS (LATCH in ch1)"
-  },
-  {
-   "ref": "U27",
-   "lib": "pip_safety:AQV252G",
-   "value": "AQV252G",
-   "fp": "Package_DIP:DIP-6_W7.62mm",
-   "sheet": "base",
-   "pins": {
-    "1": "U27_LED",
-    "2": "GND",
-    "3": null,
-    "4": "S2C_U27",
-    "5": null,
-    "6": "U20_T12"
-   },
-   "origin": "netlist v5",
-   "nl": "U27",
-   "loc": "board",
-   "variant": "robot",
-   "basis": "",
-   "group": "U20 G9SA-321-T075 OFF-delay safety relay (DIN rail) and U27 photoMOS (LATCH in ch1)"
-  },
-  {
-   "ref": "R78",
-   "lib": "Device:R",
-   "value": "330",
-   "fp": "Resistor_SMD:R_0603_1608Metric",
-   "sheet": "base",
-   "pins": {
-    "1": "LATCH",
-    "2": "U27_LED"
-   },
-   "origin": "added: U27 LED resistor (≈ 6 mA from LATCH)",
-   "nl": "U27",
-   "loc": "board",
-   "variant": "robot",
-   "basis": "",
-   "group": "U20 G9SA-321-T075 OFF-delay safety relay (DIN rail) and U27 photoMOS (LATCH in ch1)"
-  },
-  {
    "ref": "U21",
    "lib": "pip_safety:LM5069-1",
    "value": "LM5069-1",
@@ -5081,6 +5007,1475 @@
    "group": "Caster-release solenoid driver Q11 on VBUS_B (gate from the Pi, 100k pull-down)"
   },
   {
+   "ref": "U35",
+   "lib": "Regulator_Linear:L78L33_SOT89",
+   "value": "L78L33 (30 V in)",
+   "fp": "Package_TO_SOT_SMD:SOT-89-3",
+   "sheet": "base",
+   "pins": {
+    "3": "+24V_L",
+    "2": "GND",
+    "1": "+3V3_T"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "timer rail of its own: the timers keep timing when the logic rail (U2/U3) dies",
+   "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
+  },
+  {
+   "ref": "C71",
+   "lib": "Device:C",
+   "value": "330n 50V",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+24V_L",
+    "2": "GND"
+   },
+   "origin": "added: L78L33 input capacitor (datasheet 0.33 µF)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "",
+   "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
+  },
+  {
+   "ref": "C72",
+   "lib": "Device:C",
+   "value": "1u",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: L78L33 output capacitor",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "",
+   "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
+  },
+  {
+   "ref": "R109",
+   "lib": "Device:R",
+   "value": "1k",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "BT_SRC1"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "series resistor: a harness short to GND loads the timer rail by 3.3 mA only",
+   "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
+  },
+  {
+   "ref": "R110",
+   "lib": "Device:R",
+   "value": "1k",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "BT_SRC2"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "as R109",
+   "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
+  },
+  {
+   "ref": "R107",
+   "lib": "Device:R",
+   "value": "10k",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_IN1",
+    "2": "GND"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "pull-down: an open contact (any mushroom pressed) reads 0",
+   "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
+  },
+  {
+   "ref": "R108",
+   "lib": "Device:R",
+   "value": "10k",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_IN2",
+    "2": "GND"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "as R107",
+   "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
+  },
+  {
+   "ref": "C64",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_IN1",
+    "2": "GND"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "cable noise filter (τ ≈ 1 ms opening)",
+   "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
+  },
+  {
+   "ref": "C65",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_IN2",
+    "2": "GND"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "as C64",
+   "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
+  },
+  {
+   "ref": "U64",
+   "lib": "74xGxx:74LVC1G11",
+   "value": "74LVC1G11",
+   "fp": "Package_TO_SOT_SMD:SOT-23-6",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_IN1",
+    "3": "BT_IN2",
+    "6": "LATCH",
+    "2": "GND",
+    "4": "OK_A",
+    "5": "+3V3_T"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "timer A input: S1c·S2c ∧ S1d·S2d ∧ LATCH (LVC inputs tolerate the logic rail while +3V3_T is off)",
+   "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
+  },
+  {
+   "ref": "C143",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U64",
+   "nl": "C143",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
+  },
+  {
+   "ref": "U65",
+   "lib": "74xGxx:74LVC1G32",
+   "value": "74LVC1G32",
+   "fp": "Package_TO_SOT_SMD:SOT-23-5",
+   "sheet": "base",
+   "pins": {
+    "1": "OK_A",
+    "2": "POR_T",
+    "3": "GND",
+    "4": "RST_A",
+    "5": "+3V3_T"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "timer A held reset while OK or during the POR window",
+   "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
+  },
+  {
+   "ref": "C144",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U65",
+   "nl": "C144",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
+  },
+  {
+   "ref": "U67",
+   "lib": "74xGxx:74LVC1G11",
+   "value": "74LVC1G11",
+   "fp": "Package_TO_SOT_SMD:SOT-23-6",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_IN1",
+    "3": "BT_IN2",
+    "6": "LATCH",
+    "2": "GND",
+    "4": "OK_B",
+    "5": "+3V3_T"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "timer B's own input gate (independent of U64)",
+   "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
+  },
+  {
+   "ref": "C145",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U67",
+   "nl": "C145",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
+  },
+  {
+   "ref": "U68",
+   "lib": "74xGxx:74LVC1G32",
+   "value": "74LVC1G32",
+   "fp": "Package_TO_SOT_SMD:SOT-23-5",
+   "sheet": "base",
+   "pins": {
+    "1": "OK_B",
+    "2": "POR_T",
+    "3": "GND",
+    "4": "RST_B",
+    "5": "+3V3_T"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "timer B reset",
+   "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
+  },
+  {
+   "ref": "C146",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U68",
+   "nl": "C146",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "U20 = D32 board timer pair: own 3.3 V (U35 from +24V_L), inputs (mushroom blocks c, d), per-timer OK gates"
+  },
+  {
+   "ref": "Q12",
+   "lib": "Transistor_FET:2N7002",
+   "value": "2N7002",
+   "fp": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "base",
+   "pins": {
+    "1": "RST_A",
+    "2": "GND",
+    "3": "TA_D"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "holds C66 at 0 V while OK (low leakage at 3 V: ESTIMATE ≤ 10 nA)",
+   "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
+  },
+  {
+   "ref": "R111",
+   "lib": "Device:R",
+   "value": "100",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "TA_D",
+    "2": "TA_C"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "limits the C66 discharge current",
+   "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
+  },
+  {
+   "ref": "R112",
+   "lib": "Device:R",
+   "value": "1M 1%",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "TA_C"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "timer A: 1.00 MΩ × 2.2 µF to 0.640·VDD = 2.249 s",
+   "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
+  },
+  {
+   "ref": "C66",
+   "lib": "Device:C",
+   "value": "2.2u 63V film",
+   "fp": "Capacitor_THT:C_Rect_L7.2mm_W7.2mm_P5.00mm_FKS2_FKP2_MKS2_MKP2",
+   "sheet": "base",
+   "pins": {
+    "1": "TA_C",
+    "2": "GND"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "PET film ± 5 % (MKS2 class)",
+   "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
+  },
+  {
+   "ref": "R113",
+   "lib": "Device:R",
+   "value": "10k 1%",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "BT_REF"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "BT_REF divider (ratiometric with the RC)",
+   "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
+  },
+  {
+   "ref": "R114",
+   "lib": "Device:R",
+   "value": "17.8k 1%",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_REF",
+    "2": "GND"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "k = 0.6403",
+   "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
+  },
+  {
+   "ref": "C73",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_REF",
+    "2": "GND"
+   },
+   "origin": "added: reference filter",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "",
+   "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
+  },
+  {
+   "ref": "U66",
+   "lib": "pip_safety:TLV3202",
+   "value": "TLV3202",
+   "fp": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "sheet": "base",
+   "pins": {
+    "3": "BT_REF",
+    "2": "TA_C",
+    "1": "EN_A",
+    "5": "BT_WC",
+    "6": "BT_REF",
+    "7": "BT_MIS",
+    "8": "+3V3_T",
+    "4": "GND"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "half a: EN_A = TA_C < BT_REF (high while timing); half b: the cross-check window",
+   "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
+  },
+  {
+   "ref": "C147",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U66",
+   "nl": "C147",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
+  },
+  {
+   "ref": "TP33",
+   "lib": "Connector:TestPoint",
+   "value": "TP33 timer A ramp (T17)",
+   "fp": "TestPoint:TestPoint_Keystone_5005-5009_Compact",
+   "sheet": "base",
+   "pins": {
+    "1": "TA_C"
+   },
+   "origin": "added: test point",
+   "nl": "TP33",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "",
+   "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
+  },
+  {
+   "ref": "TP30",
+   "lib": "Connector:TestPoint",
+   "value": "TP30 EN_A (timer A)",
+   "fp": "TestPoint:TestPoint_Keystone_5005-5009_Compact",
+   "sheet": "base",
+   "pins": {
+    "1": "EN_A"
+   },
+   "origin": "added: test point",
+   "nl": "TP30",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "",
+   "group": "Timer A: RC 1.00 MΩ · 2.2 µF film, NMOS reset, TLV3202 vs BT_REF 0.640·VDD → EN_A (2.04–2.49 s)"
+  },
+  {
+   "ref": "U69",
+   "lib": "74xx:74HC4060",
+   "value": "74HC4060",
+   "fp": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+   "sheet": "base",
+   "pins": {
+    "16": "+3V3_T",
+    "8": "GND",
+    "12": "GND",
+    "11": "XT_IN",
+    "10": "XT_OUT",
+    "9": null,
+    "15": "B_CLK32",
+    "1": null,
+    "2": null,
+    "3": null,
+    "4": null,
+    "5": null,
+    "6": null,
+    "7": null,
+    "13": null,
+    "14": null
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "Pierce oscillator (RS = pin 11, RTC = pin 10), Q10 = 32768 / 1024 = 32 Hz; MR tied low (free-running)",
+   "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
+  },
+  {
+   "ref": "C148",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U69",
+   "nl": "C148",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
+  },
+  {
+   "ref": "Y1",
+   "lib": "Device:Crystal",
+   "value": "32.768kHz 12.5pF",
+   "fp": "Crystal:Crystal_C26-LF_D2.1mm_L6.5mm_Horizontal",
+   "sheet": "base",
+   "pins": {
+    "1": "XT_IN",
+    "2": "XT_X"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "tuning fork ± 20 ppm (+ temperature, ageing: ± 150 ppm budget)",
+   "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
+  },
+  {
+   "ref": "R115",
+   "lib": "Device:R",
+   "value": "10M",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "XT_IN",
+    "2": "XT_OUT"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "oscillator bias",
+   "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
+  },
+  {
+   "ref": "R116",
+   "lib": "Device:R",
+   "value": "330k",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "XT_OUT",
+    "2": "XT_X"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "drive limit for the tuning-fork crystal",
+   "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
+  },
+  {
+   "ref": "C67",
+   "lib": "Device:C",
+   "value": "22p C0G",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "XT_IN",
+    "2": "GND"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "load capacitor (12.5 pF crystal)",
+   "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
+  },
+  {
+   "ref": "C68",
+   "lib": "Device:C",
+   "value": "22p C0G",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "XT_X",
+    "2": "GND"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "load capacitor",
+   "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
+  },
+  {
+   "ref": "U72",
+   "lib": "74xGxx:74LVC1G08",
+   "value": "74LVC1G08",
+   "fp": "Package_TO_SOT_SMD:SOT-23-5",
+   "sheet": "base",
+   "pins": {
+    "1": "B_CLK32",
+    "2": "EN_B",
+    "3": "GND",
+    "4": "B_CLK",
+    "5": "+3V3_T"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "clock gate: the count stops (EN_B stays low) once it reaches 72",
+   "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
+  },
+  {
+   "ref": "C149",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U72",
+   "nl": "C149",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
+  },
+  {
+   "ref": "U70",
+   "lib": "4xxx:4040",
+   "value": "74HC4040",
+   "fp": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+   "sheet": "base",
+   "pins": {
+    "16": "+3V3_T",
+    "8": "GND",
+    "10": "B_CLK",
+    "11": "RST_B",
+    "4": "B_Q6",
+    "5": "B_Q3",
+    "1": null,
+    "2": null,
+    "3": null,
+    "6": null,
+    "7": null,
+    "9": null,
+    "12": null,
+    "13": null,
+    "14": null,
+    "15": null
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "12-bit ripple counter (falling edge), reset while OK; Q6 = 64, Q3 = 8 (symbol Q0 = LSB)",
+   "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
+  },
+  {
+   "ref": "C150",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U70",
+   "nl": "C150",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
+  },
+  {
+   "ref": "U71",
+   "lib": "74xGxx:74LVC1G00",
+   "value": "74LVC1G00",
+   "fp": "Package_TO_SOT_SMD:SOT-23-5",
+   "sheet": "base",
+   "pins": {
+    "1": "B_Q6",
+    "2": "B_Q3",
+    "3": "GND",
+    "4": "EN_B",
+    "5": "+3V3_T"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "EN_B = ¬(count ≥ 72): low from the 72th 32 Hz edge",
+   "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
+  },
+  {
+   "ref": "C151",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U71",
+   "nl": "C151",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
+  },
+  {
+   "ref": "TP31",
+   "lib": "Connector:TestPoint",
+   "value": "TP31 EN_B (timer B)",
+   "fp": "TestPoint:TestPoint_Keystone_5005-5009_Compact",
+   "sheet": "base",
+   "pins": {
+    "1": "EN_B"
+   },
+   "origin": "added: test point",
+   "nl": "TP31",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "",
+   "group": "Timer B: 32.768 kHz crystal (U69 74HC4060, free-running) → 32 Hz → U70 74HC4040, count 72 (2.218–2.250 s) → EN_B"
+  },
+  {
+   "ref": "U73",
+   "lib": "74xGxx:74LVC1G86",
+   "value": "74LVC1G86",
+   "fp": "Package_TO_SOT_SMD:SOT-23-5",
+   "sheet": "base",
+   "pins": {
+    "1": "EN_A",
+    "2": "EN_B",
+    "3": "GND",
+    "4": "BT_X",
+    "5": "+3V3_T"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U73–U81",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "the two timers disagree",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "C152",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U73",
+   "nl": "C152",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "R117",
+   "lib": "Device:R",
+   "value": "340k 1%",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_X",
+    "2": "BT_WC"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U73–U81",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "window 0.348 s (340k × 1 µF to BT_REF)",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "C69",
+   "lib": "Device:C",
+   "value": "1u film",
+   "fp": "Capacitor_SMD:C_1206_3216Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_WC",
+    "2": "GND"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U73–U81",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "± 5 %",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "D25",
+   "lib": "Diode:BAT54W",
+   "value": "BAT54W",
+   "fp": "Package_TO_SOT_SMD:SOT-323_SC-70",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_WC",
+    "3": "BT_X",
+    "2": null
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U73–U81",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "window reset (as D23)",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "U74",
+   "lib": "74xGxx:74LVC1G02",
+   "value": "74LVC1G02",
+   "fp": "Package_TO_SOT_SMD:SOT-23-5",
+   "sheet": "base",
+   "pins": {
+    "1": "EN_A",
+    "2": "EN_B",
+    "3": "GND",
+    "4": "BT_BOTH",
+    "5": "+3V3_T"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U73–U81",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "both timers expired",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "C153",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U74",
+   "nl": "C153",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "U75",
+   "lib": "pip_safety:74LVC1G74",
+   "value": "74LVC1G74",
+   "fp": "Package_SO:VSSOP-8_2.3x2mm_P0.5mm",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_BOTH",
+    "2": "+3V3_T",
+    "3": null,
+    "4": "GND",
+    "5": "BT_PROVEN",
+    "6": "BT_PORn",
+    "7": "+3V3_T",
+    "8": "+3V3_T"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U73–U81",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "set once both have expired after the POR window; cleared only by POR",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "C154",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U75",
+   "nl": "C154",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "U76",
+   "lib": "pip_safety:74LVC1G74",
+   "value": "74LVC1G74",
+   "fp": "Package_SO:VSSOP-8_2.3x2mm_P0.5mm",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_MIS",
+    "2": "+3V3_T",
+    "3": "BT_FAULT_N",
+    "4": "GND",
+    "5": "BT_FAULT",
+    "6": "BT_PORn",
+    "7": "+3V3_T",
+    "8": "+3V3_T"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U73–U81",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "mismatch > W: latched until the next power-up",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "C155",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U76",
+   "nl": "C155",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "U77",
+   "lib": "74xGxx:74LVC1G11",
+   "value": "74LVC1G11",
+   "fp": "Package_TO_SOT_SMD:SOT-23-6",
+   "sheet": "base",
+   "pins": {
+    "1": "EN_A",
+    "3": "BT_PROVEN",
+    "6": "BT_FAULT_N",
+    "2": "GND",
+    "4": "SW_A",
+    "5": "+3V3_T"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U73–U81",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "switch A closes only while timer A runs / is reset, after the proof, no fault",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "C156",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U77",
+   "nl": "C156",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "U78",
+   "lib": "74xGxx:74LVC1G11",
+   "value": "74LVC1G11",
+   "fp": "Package_TO_SOT_SMD:SOT-23-6",
+   "sheet": "base",
+   "pins": {
+    "1": "EN_B",
+    "3": "BT_PROVEN",
+    "6": "BT_FAULT_N",
+    "2": "GND",
+    "4": "SW_B",
+    "5": "+3V3_T"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U73–U81",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "switch B, from timer B (its own gate)",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "C157",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U78",
+   "nl": "C157",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "U79",
+   "lib": "74xGxx:74LVC1G08",
+   "value": "74LVC1G08",
+   "fp": "Package_TO_SOT_SMD:SOT-23-5",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_PROVEN",
+    "2": "BT_FAULT_N",
+    "3": "GND",
+    "4": "BT_OK",
+    "5": "+3V3_T"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U73–U81",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "to the Pi: cross-check passed, no mismatch since",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "C158",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U79",
+   "nl": "C158",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "R127",
+   "lib": "Device:R",
+   "value": "100",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_OK",
+    "2": "GPIO5"
+   },
+   "origin": "added: series resistor to the Pi",
+   "nl": "U73–U81",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "TP32",
+   "lib": "Connector:TestPoint",
+   "value": "TP32 BT_OK",
+   "fp": "TestPoint:TestPoint_Keystone_5005-5009_Compact",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_OK"
+   },
+   "origin": "added: test point",
+   "nl": "TP32",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "TP34",
+   "lib": "Connector:TestPoint",
+   "value": "TP34 BT_FAULT (latched mismatch)",
+   "fp": "TestPoint:TestPoint_Keystone_5005-5009_Compact",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_FAULT"
+   },
+   "origin": "added: test point",
+   "nl": "TP34",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "R118",
+   "lib": "Device:R",
+   "value": "3.3M",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "BT_POR_RC"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U73–U81",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "POR window 1.5–4.0 s > the crystal start-up (≤ 1 s ESTIMATE)",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "C70",
+   "lib": "Device:C",
+   "value": "1u",
+   "fp": "Capacitor_SMD:C_1206_3216Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_POR_RC",
+    "2": "GND"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U73–U81",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "± 10 %",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "D26",
+   "lib": "Diode:BAT54W",
+   "value": "BAT54W",
+   "fp": "Package_TO_SOT_SMD:SOT-323_SC-70",
+   "sheet": "base",
+   "pins": {
+    "1": "BT_POR_RC",
+    "3": "+3V3_T",
+    "2": null
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U73–U81",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "empties C70 when the rail falls (a short power cycle re-runs the check)",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "U80",
+   "lib": "74xGxx:74LVC1G17",
+   "value": "74LVC1G17",
+   "fp": "Package_TO_SOT_SMD:SOT-23-5",
+   "sheet": "base",
+   "pins": {
+    "2": "BT_POR_RC",
+    "3": "GND",
+    "4": "BT_PORn",
+    "5": "+3V3_T",
+    "1": null
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U73–U81",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "BT_PORn low during the POR window (clears U75, U76)",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "C159",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U80",
+   "nl": "C159",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "U81",
+   "lib": "74xGxx:74LVC1G14",
+   "value": "74LVC1G14",
+   "fp": "Package_TO_SOT_SMD:SOT-23-5",
+   "sheet": "base",
+   "pins": {
+    "2": "BT_POR_RC",
+    "3": "GND",
+    "4": "POR_T",
+    "5": "+3V3_T",
+    "1": null
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U73–U81",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "POR_T high during the POR window (resets both timers)",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "C160",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "+3V3_T",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U81",
+   "nl": "C160",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "100 nF X7R at the supply pin",
+   "group": "Power-up cross-check: XOR window W 0.31–0.37 s → BT_FAULT; both expired → BT_PROVEN; POR 1.5–4.0 s"
+  },
+  {
+   "ref": "Q13",
+   "lib": "Transistor_FET:BSS84",
+   "value": "BSS84 50V",
+   "fp": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "base",
+   "pins": {
+    "1": "QA_G",
+    "2": "+24V_L",
+    "3": "BT_MID"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "timer A high-side switch (≈ 1 mA: U21's UVLO and the BEN_L divider)",
+   "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
+  },
+  {
+   "ref": "R119",
+   "lib": "Device:R",
+   "value": "100k",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "QA_G",
+    "2": "+24V_L"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "gate pull-up: off unless driven",
+   "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
+  },
+  {
+   "ref": "R120",
+   "lib": "Device:R",
+   "value": "68k",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "QA_G",
+    "2": "QA_C"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "V_GS ≈ −15 V at 24.6 V, −16.7 V at 28 V (BSS84 ± 20 V)",
+   "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
+  },
+  {
+   "ref": "Q14",
+   "lib": "Device:Q_NPN_BEC",
+   "value": "MMBTA06 80V",
+   "fp": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "base",
+   "pins": {
+    "1": "QA_B",
+    "2": "GND",
+    "3": "QA_C"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "level shift (80 V NPN, as Q5)",
+   "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
+  },
+  {
+   "ref": "R121",
+   "lib": "Device:R",
+   "value": "10k",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "SW_A",
+    "2": "QA_B"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "I_B ≈ 0.25 mA",
+   "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
+  },
+  {
+   "ref": "R122",
+   "lib": "Device:R",
+   "value": "100k",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "QA_B",
+    "2": "GND"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "base pull-down (a dead gate = off)",
+   "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
+  },
+  {
+   "ref": "Q15",
+   "lib": "Transistor_FET:BSS84",
+   "value": "BSS84 50V",
+   "fp": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "base",
+   "pins": {
+    "1": "QB_G",
+    "2": "BT_MID",
+    "3": "U21_EN"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "timer B high-side switch (≈ 1 mA: U21's UVLO and the BEN_L divider)",
+   "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
+  },
+  {
+   "ref": "R123",
+   "lib": "Device:R",
+   "value": "100k",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "QB_G",
+    "2": "BT_MID"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "gate pull-up: off unless driven",
+   "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
+  },
+  {
+   "ref": "R124",
+   "lib": "Device:R",
+   "value": "68k",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "QB_G",
+    "2": "QB_C"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "V_GS ≈ −15 V at 24.6 V, −16.7 V at 28 V (BSS84 ± 20 V)",
+   "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
+  },
+  {
+   "ref": "Q16",
+   "lib": "Device:Q_NPN_BEC",
+   "value": "MMBTA06 80V",
+   "fp": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "base",
+   "pins": {
+    "1": "QB_B",
+    "2": "GND",
+    "3": "QB_C"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "level shift (80 V NPN, as Q5)",
+   "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
+  },
+  {
+   "ref": "R125",
+   "lib": "Device:R",
+   "value": "10k",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "SW_B",
+    "2": "QB_B"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "I_B ≈ 0.25 mA",
+   "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
+  },
+  {
+   "ref": "R126",
+   "lib": "Device:R",
+   "value": "100k",
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "sheet": "base",
+   "pins": {
+    "1": "QB_B",
+    "2": "GND"
+   },
+   "origin": "netlist v5 (W27a: D32 board timer pair)",
+   "nl": "U20",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "base pull-down (a dead gate = off)",
+   "group": "Series switches in Q9's enable: +24V_L → Q13 (timer A) → BT_MID → Q15 (timer B) → U21_EN"
+  },
+  {
    "ref": "J13",
    "lib": "Connector_Generic:Conn_01x04",
    "value": "K1 coil / aux",
@@ -5110,9 +6505,9 @@
     "2": "S1A_S2A",
     "3": "+3V3",
     "4": "S1B_S2B",
-    "5": "U20_T11",
+    "5": "BT_SRC1",
     "6": "S1C_S2C",
-    "7": "U20_T21",
+    "7": "BT_SRC2",
     "8": "S1D_S2D"
    },
    "origin": "added: mushroom S1 harness (keyed Micro-Fit; swapping J14/J15 still makes a series chain)",
@@ -5134,9 +6529,9 @@
     "3": "S1B_S2B",
     "4": "ESTOP_CH2",
     "5": "S1C_S2C",
-    "6": "S2C_U27",
+    "6": "BT_IN1",
     "7": "S1D_S2D",
-    "8": "U20_T22"
+    "8": "BT_IN2"
    },
    "origin": "added: mushroom S2 harness",
    "nl": "J15",
@@ -5156,9 +6551,9 @@
     "12": "S1A_S2A",
     "21": "+3V3",
     "22": "S1B_S2B",
-    "31": "U20_T11",
+    "31": "BT_SRC1",
     "32": "S1C_S2C",
-    "41": "U20_T21",
+    "41": "BT_SRC2",
     "42": "S1D_S2D"
    },
    "origin": "netlist v5",
@@ -5180,9 +6575,9 @@
     "21": "S1B_S2B",
     "22": "ESTOP_CH2",
     "31": "S1C_S2C",
-    "32": "S2C_U27",
+    "32": "BT_IN1",
     "41": "S1D_S2D",
-    "42": "U20_T22"
+    "42": "BT_IN2"
    },
    "origin": "netlist v5",
    "nl": "S1, S2",
@@ -5193,41 +6588,37 @@
   },
   {
    "ref": "J16",
-   "lib": "Connector_Generic:Conn_01x04",
+   "lib": "Connector_Generic:Conn_01x02",
    "value": "ARM button",
-   "fp": "Connector_Molex:Molex_Micro-Fit_3.0_43650-0400_1x04_P3.00mm_Horizontal",
+   "fp": "Connector_Molex:Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal",
    "sheet": "conn",
    "pins": {
     "1": "+3V3",
-    "2": "ARM_RAW",
-    "3": "U20_T31",
-    "4": "U20_T32"
+    "2": "ARM_RAW"
    },
    "origin": "added: ARM button harness",
    "nl": "J16",
    "loc": "board",
    "variant": "all",
    "basis": "",
-   "group": "ARM button SB1 (a: U10 clock, b: U20 reset), TH1 thermal switch, U20 harness"
+   "group": "ARM button SB1 (1 NO: U10 clock; the board timers need no reset contact), TH1 thermal switch"
   },
   {
    "ref": "SB1",
-   "lib": "pip_safety:PB_2NO",
+   "lib": "pip_safety:PB_1NO",
    "value": "ARM / reset",
    "fp": "",
    "sheet": "conn",
    "pins": {
     "13": "+3V3",
-    "14": "ARM_RAW",
-    "23": "U20_T31",
-    "24": "U20_T32"
+    "14": "ARM_RAW"
    },
    "origin": "netlist v5",
    "nl": "SB1",
    "loc": "chassis",
    "variant": "all",
    "basis": "",
-   "group": "ARM button SB1 (a: U10 clock, b: U20 reset), TH1 thermal switch, U20 harness"
+   "group": "ARM button SB1 (1 NO: U10 clock; the board timers need no reset contact), TH1 thermal switch"
   },
   {
    "ref": "J17",
@@ -5244,7 +6635,7 @@
    "loc": "board",
    "variant": "all",
    "basis": "",
-   "group": "ARM button SB1 (a: U10 clock, b: U20 reset), TH1 thermal switch, U20 harness"
+   "group": "ARM button SB1 (1 NO: U10 clock; the board timers need no reset contact), TH1 thermal switch"
   },
   {
    "ref": "TH1",
@@ -5261,7 +6652,7 @@
    "loc": "chassis",
    "variant": "all",
    "basis": "",
-   "group": "ARM button SB1 (a: U10 clock, b: U20 reset), TH1 thermal switch, U20 harness"
+   "group": "ARM button SB1 (1 NO: U10 clock; the board timers need no reset contact), TH1 thermal switch"
   },
   {
    "ref": "R53",
@@ -5278,7 +6669,7 @@
    "loc": "board",
    "variant": "all",
    "basis": "",
-   "group": "ARM button SB1 (a: U10 clock, b: U20 reset), TH1 thermal switch, U20 harness"
+   "group": "ARM button SB1 (1 NO: U10 clock; the board timers need no reset contact), TH1 thermal switch"
   },
   {
    "ref": "C47",
@@ -5295,40 +6686,13 @@
    "loc": "board",
    "variant": "all",
    "basis": "",
-   "group": "ARM button SB1 (a: U10 clock, b: U20 reset), TH1 thermal switch, U20 harness"
-  },
-  {
-   "ref": "J19",
-   "lib": "Connector_Generic:Conn_02x06_Odd_Even",
-   "value": "U20 G9SA harness",
-   "fp": "Connector_Molex:Molex_Micro-Fit_3.0_43045-1200_2x06_P3.00mm_Horizontal",
-   "sheet": "conn",
-   "pins": {
-    "1": "+24V_L",
-    "2": "GND",
-    "3": "U20_T11",
-    "4": "U20_T12",
-    "5": "U20_T21",
-    "6": "U20_T22",
-    "7": "U20_T31",
-    "8": "U20_T32",
-    "9": "+24V_L",
-    "10": "U20_D1",
-    "11": "U20_D1",
-    "12": "U21_EN"
-   },
-   "origin": "added: board ↔ U20 (DIN rail)",
-   "nl": "J19",
-   "loc": "board",
-   "variant": "robot",
-   "basis": "",
-   "group": "ARM button SB1 (a: U10 clock, b: U20 reset), TH1 thermal switch, U20 harness"
+   "group": "ARM button SB1 (1 NO: U10 clock; the board timers need no reset contact), TH1 thermal switch"
   },
   {
    "ref": "J18",
-   "lib": "Connector_Generic:Conn_01x08",
+   "lib": "Connector_Generic:Conn_01x09",
    "value": "Pi interface",
-   "fp": "Connector_JST:JST_PH_B8B-PH-K_1x08_P2.00mm_Vertical",
+   "fp": "Connector_JST:JST_PH_B9B-PH-K_1x09_P2.00mm_Vertical",
    "sheet": "conn",
    "pins": {
     "1": "GPIO17",
@@ -5338,14 +6702,15 @@
     "5": "GPIO24",
     "6": "CASTER_REL",
     "7": "GND",
-    "8": "GND"
+    "8": "GND",
+    "9": "GPIO5"
    },
-   "origin": "added: Pi harness (pin 6 CASTER_REL = GPIO26, netlist v5 N8)",
+   "origin": "added: Pi harness (pin 6 CASTER_REL = GPIO26, netlist v5 N8; pin 9 BT_OK = GPIO5, W27a)",
    "nl": "J18",
    "loc": "board",
    "variant": "all",
    "basis": "",
-   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26)"
+   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26, base-timer BT_OK on GPIO5)"
   },
   {
    "ref": "H1",
@@ -5359,7 +6724,7 @@
    "loc": "board",
    "variant": "all",
    "basis": "",
-   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26)"
+   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26, base-timer BT_OK on GPIO5)"
   },
   {
    "ref": "H2",
@@ -5373,7 +6738,7 @@
    "loc": "board",
    "variant": "all",
    "basis": "",
-   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26)"
+   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26, base-timer BT_OK on GPIO5)"
   },
   {
    "ref": "H3",
@@ -5387,7 +6752,7 @@
    "loc": "board",
    "variant": "all",
    "basis": "",
-   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26)"
+   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26, base-timer BT_OK on GPIO5)"
   },
   {
    "ref": "H4",
@@ -5401,7 +6766,7 @@
    "loc": "board",
    "variant": "all",
    "basis": "",
-   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26)"
+   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26, base-timer BT_OK on GPIO5)"
   }
  ],
  "power_nets": [
@@ -5422,6 +6787,7 @@
   "DRN_B"
  ],
  "flags": [
+  "+24V_L",
   "F1_OUT",
   "F2_OUT",
   "GND",

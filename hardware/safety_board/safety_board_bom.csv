@@ -22,12 +22,15 @@ Qty,References,Value,Footprint,Location,Variant,Origin,Netlist ref(s)
 1,C56,100n X7R,Capacitor_SMD:C_0603_1608Metric,board,robot,netlist v5,"Q9, U21"
 1,C58,180p C0G,Capacitor_SMD:C_0603_1608Metric,board,robot,netlist v5,"Q10, R7, D7, C4, U23, U24, U56, U31"
 1,C59,4.7n C0G,Capacitor_SMD:C_0603_1608Metric,board,robot,netlist v5,"Q10, R7, D7, C4, U23, U24, U56, U31"
-1,C60,1u,Capacitor_SMD:C_1206_3216Metric,board,robot,netlist v5,U25
+2,C60 C70,1u,Capacitor_SMD:C_1206_3216Metric,board,robot,netlist v5/netlist v5 (W27a,U25; U73–U81
 1,C62,100n C0G,Capacitor_SMD:C_0603_1608Metric,board,robot,netlist v5,U22
-1,C63,1u film,Capacitor_SMD:C_1206_3216Metric,board,robot,netlist v5,"U26, U54, U55"
+2,C63 C69,1u film,Capacitor_SMD:C_1206_3216Metric,board,robot,netlist v5/netlist v5 (W27a,"U26, U54, U55; U73–U81"
+29,C64 C65 C73 C134 C135 C136 C137 C139 C140 C141 C142 C143 C144 C145 C146 C147 C148 C149 C150 C151 C152 C153 C154 C155 C156 C157 C158 C159 C160,100n,Capacitor_SMD:C_0603_1608Metric,board,robot,added/netlist v5 (W27a,C134; C135; C136; C137; C139; C140; C141; C142; C143; C144; C145; C146; C147; C148; C149; C150; C151; C152; C153; C154; C155; C156; C157; C158; C159; C160; U20
+1,C66,2.2u 63V film,Capacitor_THT:C_Rect_L7.2mm_W7.2mm_P5.00mm_FKS2_FKP2_MKS2_MKP2,board,robot,netlist v5 (W27a,U20
+2,C67 C68,22p C0G,Capacitor_SMD:C_0603_1608Metric,board,robot,netlist v5 (W27a,U20
+1,C71,330n 50V,Capacitor_SMD:C_0603_1608Metric,board,robot,added,U20
+2,C72 C138,1u,Capacitor_SMD:C_0603_1608Metric,board,robot,added,C138; U20
 1,C133,100n 50V,Capacitor_SMD:C_0603_1608Metric,board,robot,added,C133
-8,C134 C135 C136 C137 C139 C140 C141 C142,100n,Capacitor_SMD:C_0603_1608Metric,board,robot,added,C134; C135; C136; C137; C139; C140; C141; C142
-1,C138,1u,Capacitor_SMD:C_0603_1608Metric,board,robot,added,C138
 1,D1,1N4007,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal,board,all,netlist v5,"D1, Z1"
 1,D3,SMDJ33A TVS,Diode_SMD:D_SMC,board,all,netlist v5,"C1, C2, D3"
 3,D4 D5 D6,VS-40CPQ060-N3,Package_TO_SOT_THT:TO-247-3_Vertical,board,all,netlist v5,D4–D6
@@ -35,7 +38,7 @@ Qty,References,Value,Footprint,Location,Variant,Origin,Netlist ref(s)
 1,D8,1N4007,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal,board,robot,netlist v5,"Q11, D8"
 1,D9,1N4148W,Diode_SMD:D_SOD-123,board,all,netlist v5,"K2, Q5, D9"
 4,D20 D21 D22 D23,BAT54W,Package_TO_SOT_SMD:SOT-323_SC-70,board,all,"netlist v5/netlist v5 (glue gate, N11)","U11; U17, U51, D23; U29, R20, R21, D20, C20; U43, U44, U62, U63, D21"
-1,D24,BAT54W,Package_TO_SOT_SMD:SOT-323_SC-70,board,robot,netlist v5,"U26, U54, U55"
+3,D24 D25 D26,BAT54W,Package_TO_SOT_SMD:SOT-323_SC-70,board,robot,netlist v5/netlist v5 (W27a,"U26, U54, U55; U73–U81"
 1,F1,60A MIDI slow-blow,,chassis,all,netlist v5,F1
 1,F2,1A slow 1206,Fuse:Fuse_1206_3216Metric,board,all,netlist v5,"U2, U3"
 1,F3,20A ATO,Fuse:Fuseholder_Blade_ATO_Littelfuse_Pudenz_2_Pin,board,all,netlist v5,F3
@@ -57,10 +60,9 @@ Qty,References,Value,Footprint,Location,Variant,Origin,Netlist ref(s)
 1,J13,K1 coil / aux,Connector_JST:JST_VH_B4P-VH_1x04_P3.96mm_Vertical,board,all,added,J13
 1,J14,S1 mushroom,Connector_Molex:Molex_Micro-Fit_3.0_43045-0800_2x04_P3.00mm_Horizontal,board,all,added,J14
 1,J15,S2 mushroom,Connector_Molex:Molex_Micro-Fit_3.0_43045-0800_2x04_P3.00mm_Horizontal,board,all,added,J15
-1,J16,ARM button,Connector_Molex:Molex_Micro-Fit_3.0_43650-0400_1x04_P3.00mm_Horizontal,board,all,added,J16
+1,J16,ARM button,Connector_Molex:Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal,board,all,added,J16
 1,J17,TH1 thermal switch,Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical,board,all,added,J17
-1,J18,Pi interface,Connector_JST:JST_PH_B8B-PH-K_1x08_P2.00mm_Vertical,board,all,added,J18
-1,J19,U20 G9SA harness,Connector_Molex:Molex_Micro-Fit_3.0_43045-1200_2x06_P3.00mm_Horizontal,board,robot,added,J19
+1,J18,Pi interface,Connector_JST:JST_PH_B9B-PH-K_1x09_P2.00mm_Vertical,board,all,added,J18
 1,J20,M4 stud base +,MountingHole:MountingHole_4.3mm_M4_Pad_Via,board,robot,added,J20
 1,J21,M4 stud base -,MountingHole:MountingHole_4.3mm_M4_Pad_Via,board,robot,added,J21
 1,J22,M4 stud DRN_B (R7 lead),MountingHole:MountingHole_4.3mm_M4_Pad_Via,board,robot,added,J22
@@ -76,6 +78,9 @@ Qty,References,Value,Footprint,Location,Variant,Origin,Netlist ref(s)
 1,Q5,MMBTA06 80V,Package_TO_SOT_SMD:SOT-23,board,all,netlist v5,"K2, Q5, D9"
 2,Q9 Q10,IRFB7530,Package_TO_SOT_THT:TO-220-3_Vertical,board,robot,netlist v5,"Q10, R7, D7, C4, U23, U24, U56, U31; Q9, U21"
 1,Q11,IRLML2060 60V,Package_TO_SOT_SMD:SOT-23,board,robot,netlist v5,"Q11, D8"
+1,Q12,2N7002,Package_TO_SOT_SMD:SOT-23,board,robot,netlist v5 (W27a,U20
+2,Q13 Q15,BSS84 50V,Package_TO_SOT_SMD:SOT-23,board,robot,netlist v5 (W27a,U20
+2,Q14 Q16,MMBTA06 80V,Package_TO_SOT_SMD:SOT-23,board,robot,netlist v5 (W27a,U20
 3,R1 R2 R3,0.56 NH-50,,chassis,all,netlist v5,Q1–Q3 / R1–R3
 1,R4,250k 1%,Resistor_SMD:R_0603_1608Metric,board,all,netlist v5,"U5, U30"
 1,R5,3.3 RH-50,,chassis,all,netlist v5,R5
@@ -107,25 +112,31 @@ Qty,References,Value,Footprint,Location,Variant,Origin,Netlist ref(s)
 1,R68,39.2k,Resistor_SMD:R_0603_1608Metric,board,all,netlist v5,"U17, U51, D23"
 1,R71,75k,Resistor_SMD:R_0603_1608Metric,board,all,netlist v5,U18
 1,R77,11.8k,Resistor_SMD:R_0603_1608Metric,board,all,netlist v5,"U19, U53"
-1,R78,330,Resistor_SMD:R_0603_1608Metric,board,robot,added,U27
 1,R79,1.5m 3W 1%,Resistor_SMD:R_2512_6332Metric,board,robot,netlist v5,"Q9, U21"
 1,R80,10,Resistor_SMD:R_0603_1608Metric,board,robot,added,"Q9, U21"
-1,R81,1k,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5,"Q9, U21"
+3,R81 R109 R110,1k,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5/netlist v5 (W27a,"Q9, U21; U20"
 1,R82,18.7k,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5,"Q9, U21"
 1,R83,38.3k,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5,"Q9, U21"
-5,R84 R86 R89 R90 R102,10k,Resistor_SMD:R_0603_1608Metric,board,robot,added/netlist v5,"Q10, R7, D7, C4, U23, U24, U56, U31; Q9, U21; U25; U26, U54, U55"
+9,R84 R86 R89 R90 R102 R107 R108 R121 R125,10k,Resistor_SMD:R_0603_1608Metric,board,robot,added/netlist v5/netlist v5 (W27a,"Q10, R7, D7, C4, U23, U24, U56, U31; Q9, U21; U20; U25; U26, U54, U55"
 1,R85,102k,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5,"Q9, U21"
-1,R88,68k,Resistor_SMD:R_0603_1608Metric,board,robot,added,U25
+3,R88 R120 R124,68k,Resistor_SMD:R_0603_1608Metric,board,robot,added/netlist v5 (W27a,U20; U25
 1,R91,124k 0.1%,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5,"Q10, R7, D7, C4, U23, U24, U56, U31"
 1,R92,13.3k 0.1%,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5,"Q10, R7, D7, C4, U23, U24, U56, U31"
 1,R93,1.37M 0.1%,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5,"Q10, R7, D7, C4, U23, U24, U56, U31"
 1,R94,10.7k,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5,"Q10, R7, D7, C4, U23, U24, U56, U31"
-4,R95 R98 R99 R106,100k,Resistor_SMD:R_0603_1608Metric,board,robot,added/netlist v5,"Q11, D8; U22; U25; U26, U54, U55"
+8,R95 R98 R99 R106 R119 R122 R123 R126,100k,Resistor_SMD:R_0603_1608Metric,board,robot,added/netlist v5/netlist v5 (W27a,"Q11, D8; U20; U22; U25; U26, U54, U55"
 1,R96,250k 1%,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5,U22
-3,R97 R104 R105,100,Resistor_SMD:R_0603_1608Metric,board,robot,added/netlist v5,"Q11, D8; U22; U26, U54, U55"
+5,R97 R104 R105 R111 R127,100,Resistor_SMD:R_0603_1608Metric,board,robot,added/netlist v5/netlist v5 (W27a,"Q11, D8; U20; U22; U26, U54, U55; U73–U81"
 1,R100,26.1k,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5,"U26, U54, U55"
 1,R101,49.9k,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5,"U26, U54, U55"
 1,R103,17.4k,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5,"U26, U54, U55"
+1,R112,1M 1%,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5 (W27a,U20
+1,R113,10k 1%,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5 (W27a,U20
+1,R114,17.8k 1%,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5 (W27a,U20
+1,R115,10M,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5 (W27a,U20
+1,R116,330k,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5 (W27a,U20
+1,R117,340k 1%,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5 (W27a,U73–U81
+1,R118,3.3M,Resistor_SMD:R_0603_1608Metric,board,robot,netlist v5 (W27a,U73–U81
 1,S1,E-stop torso,,chassis,all,netlist v5,"S1, S2"
 1,S2,E-stop base,,chassis,all,netlist v5,"S1, S2"
 1,SB1,ARM / reset,,chassis,all,netlist v5,SB1
@@ -158,6 +169,11 @@ Qty,References,Value,Footprint,Location,Variant,Origin,Netlist ref(s)
 1,TP26,TP26 GND,TestPoint:TestPoint_Keystone_5005-5009_Compact,board,all,added,TP26
 1,TP27,TP27 PGND at Q1 source,TestPoint:TestPoint_Keystone_5005-5009_Compact,board,all,added,TP27
 1,TP29,TP29 PGND (Q4),TestPoint:TestPoint_Keystone_5005-5009_Compact,board,all,added,TP29
+1,TP30,TP30 EN_A (timer A),TestPoint:TestPoint_Keystone_5005-5009_Compact,board,robot,added,TP30
+1,TP31,TP31 EN_B (timer B),TestPoint:TestPoint_Keystone_5005-5009_Compact,board,robot,added,TP31
+1,TP32,TP32 BT_OK,TestPoint:TestPoint_Keystone_5005-5009_Compact,board,robot,added,TP32
+1,TP33,TP33 timer A ramp (T17),TestPoint:TestPoint_Keystone_5005-5009_Compact,board,robot,added,TP33
+1,TP34,TP34 BT_FAULT (latched mismatch),TestPoint:TestPoint_Keystone_5005-5009_Compact,board,robot,added,TP34
 1,U1,LM74700-Q1,Package_TO_SOT_SMD:SOT-23-6,board,all,netlist v5,"U1, Q6"
 1,U2,R-78B12-2.0,Converter_DCDC:Converter_DCDC_RECOM_R-78B-2.0_THT,board,all,netlist v5,"U2, U3"
 1,U3,MCP1703A-3302,Package_TO_SOT_SMD:SOT-223-3_TabPin2,board,all,netlist v5,"U2, U3"
@@ -172,20 +188,30 @@ Qty,References,Value,Footprint,Location,Variant,Origin,Netlist ref(s)
 1,U17,74LVC1G86,Package_TO_SOT_SMD:SOT-23-5,board,all,netlist v5,"U17, U51, D23"
 1,U18,TLV3012,Package_TO_SOT_SMD:SOT-23-6,board,all,netlist v5,U18
 1,U19,ACS724LLCTR-30AB,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,board,all,netlist v5,"U19, U53"
-1,U20,G9SA-321-T075 set 2.0s,,chassis,robot,netlist v5,U20
 1,U21,LM5069-1,Package_SO:MSOP-10_3x3mm_P0.5mm,board,robot,netlist v5,"Q9, U21"
 3,U22 U24 U25,74LVC1G123,Package_SO:VSSOP-8_2.3x2mm_P0.5mm,board,robot,netlist v5,"Q10, R7, D7, C4, U23, U24, U56, U31; U22; U25"
-2,U23 U26,TLV3202,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,board,robot,netlist v5,"Q10, R7, D7, C4, U23, U24, U56, U31; U26, U54, U55"
-1,U27,AQV252G,Package_DIP:DIP-6_W7.62mm,board,robot,netlist v5,U27
+3,U23 U26 U66,TLV3202,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,board,robot,netlist v5/netlist v5 (W27a,"Q10, R7, D7, C4, U23, U24, U56, U31; U20; U26, U54, U55"
 3,U29 U30 U59,74LVC1G17,Package_TO_SOT_SMD:SOT-23-5,board,all,netlist v5,"R62, R63, C49, U59; U29, R20, R21, D20, C20; U5, U30"
 1,U31,UCC27517,Package_TO_SOT_SMD:SOT-23-5,board,robot,netlist v5,"Q10, R7, D7, C4, U23, U24, U56, U31"
 1,U32,MCP1703A-5002,Package_TO_SOT_SMD:SOT-223-3_TabPin2,board,all,netlist v5,U32
 1,U33,TL431B,Package_TO_SOT_SMD:SOT-23,board,all,netlist v5,U4
 1,U34,MCP120-300,Package_TO_SOT_SMD:SOT-23,board,all,netlist v5,U34
+1,U35,L78L33 (30 V in),Package_TO_SOT_SMD:SOT-89-3,board,robot,netlist v5 (W27a,U20
 6,U41 U46 U47 U52 U61 U63,74LVC1G08,Package_TO_SOT_SMD:SOT-23-5,board,all,"netlist v5 (glue gate, N11)","U40, U41, U60, U61; U43, U44, U62, U63, D21; U46, U47; U52"
 1,U54,74LVC1G04,Package_TO_SOT_SMD:SOT-23-5,board,robot,"netlist v5 (glue gate, N11)","U26, U54, U55"
-1,U55,74LVC1G08,Package_TO_SOT_SMD:SOT-23-5,board,robot,"netlist v5 (glue gate, N11)","U26, U54, U55"
+3,U55 U72 U79,74LVC1G08,Package_TO_SOT_SMD:SOT-23-5,board,robot,"netlist v5 (W27a/netlist v5 (glue gate, N11)","U20; U26, U54, U55; U73–U81"
 1,U56,74LVC1G332,Package_TO_SOT_SMD:SOT-23-6,board,robot,"netlist v5 (glue gate, N11)","Q10, R7, D7, C4, U23, U24, U56, U31"
 1,U57,74LVC1G32,Package_TO_SOT_SMD:SOT-23-5,board,all,netlist v5,"U8, U57"
 1,U58,74LVC1G14,Package_TO_SOT_SMD:SOT-23-5,board,all,netlist v5,"U12, U13, U58"
+4,U64 U67 U77 U78,74LVC1G11,Package_TO_SOT_SMD:SOT-23-6,board,robot,netlist v5 (W27a,U20; U73–U81
+2,U65 U68,74LVC1G32,Package_TO_SOT_SMD:SOT-23-5,board,robot,netlist v5 (W27a,U20
+1,U69,74HC4060,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,board,robot,netlist v5 (W27a,U20
+1,U70,74HC4040,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,board,robot,netlist v5 (W27a,U20
+1,U71,74LVC1G00,Package_TO_SOT_SMD:SOT-23-5,board,robot,netlist v5 (W27a,U20
+1,U73,74LVC1G86,Package_TO_SOT_SMD:SOT-23-5,board,robot,netlist v5 (W27a,U73–U81
+1,U74,74LVC1G02,Package_TO_SOT_SMD:SOT-23-5,board,robot,netlist v5 (W27a,U73–U81
+2,U75 U76,74LVC1G74,Package_SO:VSSOP-8_2.3x2mm_P0.5mm,board,robot,netlist v5 (W27a,U73–U81
+1,U80,74LVC1G17,Package_TO_SOT_SMD:SOT-23-5,board,robot,netlist v5 (W27a,U73–U81
+1,U81,74LVC1G14,Package_TO_SOT_SMD:SOT-23-5,board,robot,netlist v5 (W27a,U73–U81
+1,Y1,32.768kHz 12.5pF,Crystal:Crystal_C26-LF_D2.1mm_L6.5mm_Horizontal,board,robot,netlist v5 (W27a,U20
 1,Z1,1N5359B 24V 5W,Diode_THT:D_DO-201AE_P15.24mm_Horizontal,board,all,netlist v5,"D1, Z1"

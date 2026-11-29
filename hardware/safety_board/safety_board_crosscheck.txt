@@ -1,9 +1,9 @@
 Safety board KiCad cross-check (python -m rnd.kicad_check; generated, do not edit)
 
-1. Drawing vs model: 304 components, 153 named nets in the exported full netlist; 153/153 model nets identical node-for-node; 0 differences
-   board netlist (safety_board.net, for the PCB): 290 footprints; = the model's on-board parts
+1. Drawing vs model: 381 components, 186 named nets in the exported full netlist; 186/186 model nets identical node-for-node; 0 differences
+   board netlist (safety_board.net, for the PCB): 368 footprints; = the model's on-board parts
 
-2. Model vs electrical.py ref table: 51 rows, 186 net claims, 186 satisfied, 0 failures
+2. Model vs electrical.py ref table: 51 rows, 211 net claims, 211 satisfied, 0 failures
   F1                           drawn as F1
                                nets: PSU+=direct; F1_OUT=direct
   U1, Q6                       drawn as C10, Q6, U1
@@ -13,17 +13,17 @@ Safety board KiCad cross-check (python -m rnd.kicad_check; generated, do not edi
   D1, Z1                       drawn as D1, Z1
                                nets: COIL+=direct; COIL−=direct
   Q4                           drawn as Q4, R15, R16
-                               nets: COIL−=direct; PGND=direct; U8_OUT=via R15+U9
+                               nets: COIL−=direct; PGND=direct; U8_OUT=via U9
   U8, U57                      drawn as U8, U57
                                nets: LATCH=direct; WD_OK=direct; PRE_OK=direct; AUX_DB=direct; U8_OUT=direct
   S1, S2                       drawn as C48, R57, S1, S2
-                               nets: S1a=direct; S2a=direct; COIL+=direct; S1b=direct; S2b=direct; S1c=direct; S2c=direct; S1d=direct; S2d=direct
+                               nets: S1a=direct; S2a=direct; COIL+=direct; S1b=direct; S2b=direct; S1c=direct; S2c=direct; BT_IN1=direct; S1d=direct; S2d=direct; BT_IN2=direct
   SB1                          drawn as SB1
-                               nets: SB1a=direct; ARM_RAW=direct; SB1b=direct
+                               nets: SB1a=direct; ARM_RAW=direct
   R62, R63, C49, U59           drawn as C49, R62, R63, U59
                                nets: ARM_RAW=direct; ARM_RC=direct; ARM_CLK=direct
   U10                          drawn as U10
-                               nets: S1b=via U59+R62+J16+J19+J15; S2b=via U59+R62+J16+J19+J15; WD_OK=via U59+R62+J16+J19+J15+U40; TH1=via U59+R62+J16+J19+J15+U40; AUX_DB=via D21+U63+U61; WD_B=via D21+U63+U41; SB1=via U59+R62; STOP=via D21+U63; FORCE=via D21+U63+U62+U44+U43; POR=direct; PRE_TIMEOUT=via D21+U63+U62+U44+U43; DISC=via D21+U63+U62+U44+U43; UV12=via D21+U63+U62+U44; OC=via D21+U63+U62+U44
+                               nets: S1b=via U61+U41+U40; S2b=via U61+U41+U40; WD_OK=via U61+U41+U40; TH1=via U61+U41+U40; AUX_DB=via U61; WD_B=via U61+U41; SB1=via U59+R62; STOP=via U61; FORCE=via U61+U63+U62+U44+U43; POR=direct; PRE_TIMEOUT=via U61+U63+U62+U44+U43; DISC=via U61+U60+U52; UV12=via U61+U63+U62+U44; OC=via U61+U63+U62+U44
   U40, U41, U60, U61           drawn as U40, U41, U60, U61
                                nets: S1b=direct; S2b=direct; ESTOP_CH2=direct; WD_OK=direct; TH1=direct; OK3=direct; WD_B=direct; RUN_OK=direct; STOP=direct; AUX_DB=direct; AUX_DB_N=direct; ARM_OK=direct
   U43, U44, U62, U63, D21      drawn as D21, U43, U44, U62, U63
@@ -41,11 +41,11 @@ Safety board KiCad cross-check (python -m rnd.kicad_check; generated, do not edi
   R5                           drawn as R5
                                nets: K2_C=direct; VBUS=direct
   U11                          drawn as C50, D22, R64, R65, R66, U11
-                               nets: K2X=direct; LATCH=via U47; RUN=via U47; PRE_TIMEOUT=direct; PRE_TO_N=direct
+                               nets: K2X=direct; LATCH=via R64+U47; RUN=via R64+U47; PRE_TIMEOUT=direct; PRE_TO_N=direct
   U46, U47                     drawn as U46, U47
                                nets: LATCH=direct; RUN_N=direct; K2X=direct; PRE_TO_N=direct; K2_DRIVE=direct
   U4                           drawn as C44, C45, R43, R44, R45, R46, R47, R48, R49, R50, R51, U4, U33
-                               nets: VBUS=via R48+R47+NT1; OV=direct; PRE_OK=direct; VIN=direct
+                               nets: VBUS=via NT1; OV=direct; PRE_OK=direct; VIN=direct
   U16                          drawn as C46, R52, U16
                                nets: OV=direct
   U17, U51, D23                drawn as C52, D23, R68, R69, R70, U17, U51
@@ -81,13 +81,13 @@ Safety board KiCad cross-check (python -m rnd.kicad_check; generated, do not edi
   F5                           drawn as F5
                                nets: VIN=direct
   U12, U13, U58                drawn as R58, R59, R60, R61, U12, U13, U58
-                               nets: AUX_RAW=direct; AUX_DB=via R58+U40+U41+U61; GPIO27=direct; AUX_OK=direct; S1b=direct; S2b=direct; GPIO22=direct; ESTOP_SENSE=direct
+                               nets: AUX_RAW=direct; AUX_DB=via U40+U41+U61; GPIO27=direct; AUX_OK=direct; S1b=direct; S2b=direct; GPIO22=direct; ESTOP_SENSE=direct
   F3                           drawn as F3
                                nets: VBUS=via U19
-  U20                          drawn as U20
-                               nets: S1c=via J14; S2c=via J14+J15; LATCH=via J19+U27+R78; S1d=via J14; S2d=direct; SB1b=direct; EN=direct
-  U27                          drawn as R78, U27
-                               nets: LATCH=direct
+  U20                          drawn as C64, C65, C66, C67, C68, C71, C72, C73, Q12, Q13, Q14, Q15, Q16, R107, R108, R109, R110, R111, R112, R113, R114, R115, R116, R119, R120, R121, R122, R123, R124, R125, R126, U35, U64, U65, U66, U67, U68, U69, U70, U71, U72, Y1
+                               nets: BT_IN1=direct; S1c=via R112+R109+J14; S2c=direct; BT_IN2=direct; S1d=via R112+R109+J14; S2d=direct; LATCH=direct; RST_A=direct; TA_C=direct; RST_B=direct; EN_A=direct; EN_B=direct; BT_MID=direct; EN=direct
+  U73–U81                      drawn as C69, C70, D25, D26, R117, R118, R127, U73, U74, U75, U76, U77, U78, U79, U80, U81
+                               nets: EN_A=direct; EN_B=direct; BT_MIS=direct; BT_FAULT=direct; BT_FAULT_N=direct; BT_PROVEN=direct; BT_PORn=direct; POR_T=direct; SW_A=direct; SW_B=direct; BT_OK=direct; GPIO5=direct
   Q9, U21                      drawn as C55, C56, Q9, R79, R80, R81, R82, R83, R84, R85, R86, U21
                                nets: VIN=direct; VBUS_B=direct; EN=direct
   U22                          drawn as C62, JP1, R96, R97, R98, U22
@@ -97,7 +97,7 @@ Safety board KiCad cross-check (python -m rnd.kicad_check; generated, do not edi
   U25                          drawn as C60, R88, R89, R95, U25
                                nets: EN=direct; BEN_L=direct
   U26, U54, U55                drawn as C63, D24, R99, R100, R101, R102, R103, R104, U26, U54, U55
-                               nets: VBUS_B=direct; EN=via R101+U55+U54+R88; GPIO24=direct
+                               nets: VBUS_B=direct; EN=via U55+U54+R88; GPIO24=direct
   R8                           drawn as R8
                                nets: VBUS_B=direct; GND=direct
   F4                           drawn as F4
@@ -105,7 +105,7 @@ Safety board KiCad cross-check (python -m rnd.kicad_check; generated, do not edi
   Q11, D8                      drawn as D8, Q11, R105, R106
                                nets: VBUS_B=direct; CASTER_REL=direct
 
-3. Block-diagram chains: 19 checked, 0 failures
+3. Block-diagram chains: 20 checked, 0 failures
   [ok] +24V_L ─ S1a NC ─ S2a NC ─ K1 coil (D1 + Z1 suppression) ─ Q4 drain
   [ok] +24V_L ─ S1a/S2a (same chain) ─ K2 coil (D9 flyback) ─ Q5 MMBTA06 (80 V)
   [ok] VIN ─ F5 2A ─ +24V_L
@@ -121,12 +121,13 @@ Safety board KiCad cross-check (python -m rnd.kicad_check; generated, do not edi
   [ok] GPIO17 heartbeat ─ U30 74LVC1G17 ─ U5 SN74LVC1G123 B (rising edge), Ā = GND, CLR̄ = 3V3 (R4·C3) → WD_OK
   [ok] U17 XOR(U8_OUT = the Q4 gate command, AUX_DB) > 40 ms
   [ok] VIN ─ R79 1.5mΩ ─ Q9 IRFB7530 (U21 LM5069-1: soft-start, 35 A breaker) ─ VBUS_B ─┬─ F4 20A
-  [ok] U21 EN ← +24V_L ─ U20 delayed contact 1 ─ U20 delayed contact 2
-  [ok] ch1 = S1c ─ S2c ─ U27 photoMOS (LATCH), ch2 = S1d ─ S2d; reset = SB1b
+  [ok] U21 EN ← +24V_L ─ Q13 BSS84 (timer A switch) ─ BT_MID ─ Q15 BSS84 (timer B switch)
+  [ok] +3V3_T ─ R109 ─ S1c ─ S2c → BT_IN1;  +3V3_T ─ R110 ─ S1d ─ S2d → BT_IN2
+  [ok] Switch drive:               U77 AND3(EN_A, BT_PROVEN, ¬BT_FAULT) ─ Q14 MMBTA06 ─ Q13 gate
   [ok] FORCE_B:                    U25 SN74LVC1G123 100 ms one-shot on U21 EN falling → Q10 gate
   [ok] R7 0.56Ω NH-50 ∥ D7 VS-40CPQ060 ── Q10 IRFB7530 ── GND; C4 10µF film
 
-Parts: 304 drawn, 186 from netlist v5, 118 added by the drawing (pull / series resistors, decoupling, regulator capacitors, connectors and studs, test points: the Origin field gives each reason; the glue gates are netlist v5 rows).
+Parts: 381 drawn, 238 from netlist v5, 143 added by the drawing (pull / series resistors, decoupling, regulator capacitors, connectors and studs, test points: the Origin field gives each reason; the glue gates are netlist v5 rows).
 
 5. Drawn values vs electrical.py (values follow electrical.py's constants; rnd/safety_board_sim.py models these)
   clamp on / off (U4, U23)                 electrical.py: 26.00 / 25.70 V (CLAMP v_on ± hyst)          drawn: 25.982 / 25.684 V (R44-R46 E96 0.1 %, VREF 2.495 V)
