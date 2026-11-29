@@ -1267,6 +1267,3204 @@
     "events": []
    },
    "png": "rnd/out/tasks_sim/basket__default_lift.png"
+  },
+  "fetch/as": {
+   "label": "as designed (45\u00b0 grasp, place 8 cm into the counter)",
+   "cfg": {},
+   "nominal": {
+    "ok": true,
+    "fail": null,
+    "check": "",
+    "cycle": 30.0,
+    "worst_joint": "wpitch_r",
+    "worst_peak_use": 0.2,
+    "worst_rated_use": 0.48,
+    "over_rated_s": {},
+    "hottest_winding_C": 35.2,
+    "lift_use": 0.23,
+    "track_max_deg": 1.9,
+    "track_at": [
+     "wroll_r",
+     "reach: pre-grasp"
+    ],
+    "zmp_dia_mm": 85.0,
+    "zmp_oct_mm": 110.0,
+    "fcontacts": [],
+    "ocontacts": [],
+    "ws_walkin": 0,
+    "segs": [
+     [
+      "drive to the table",
+      2.41,
+      0.0
+     ],
+     [
+      "reach: pre-grasp",
+      4.44,
+      0.0
+     ],
+     [
+      "approach",
+      0.71,
+      0.0
+     ],
+     [
+      "close",
+      0.8,
+      0.0
+     ],
+     [
+      "lift",
+      0.53,
+      0.25
+     ],
+     [
+      "withdraw",
+      0.67,
+      0.25
+     ],
+     [
+      "raise to carry (over counter height)",
+      4.09,
+      0.25
+     ],
+     [
+      "carry to the counter (turn 180\u00b0)",
+      13.14,
+      0.25
+     ],
+     [
+      "over the counter: pre-grasp",
+      0.46,
+      0.25
+     ],
+     [
+      "over the counter: in",
+      0.53,
+      0.25
+     ],
+     [
+      "set down",
+      0.47,
+      0.25
+     ],
+     [
+      "release",
+      0.8,
+      0.0
+     ],
+     [
+      "sidestep (clear the hook foot)",
+      0.4,
+      0.0
+     ],
+     [
+      "back off",
+      0.53,
+      0.0
+     ]
+    ],
+    "joints": {
+     "pitch_r": {
+      "peak": 5.63,
+      "peak_use": 0.18,
+      "rated_use": 0.39,
+      "rms": 2.99,
+      "rms_use": 0.21,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.12
+     },
+     "roll_r": {
+      "peak": 1.81,
+      "peak_use": 0.02,
+      "rated_use": 0.05,
+      "rms": 0.88,
+      "rms_use": 0.02,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_r": {
+      "peak": 1.23,
+      "peak_use": 0.06,
+      "rated_use": 0.13,
+      "rms": 0.38,
+      "rms_use": 0.04,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_r": {
+      "peak": 3.59,
+      "peak_use": 0.17,
+      "rated_use": 0.38,
+      "rms": 1.76,
+      "rms_use": 0.19,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.09
+     },
+     "wpitch_r": {
+      "peak": 1.43,
+      "peak_use": 0.2,
+      "rated_use": 0.48,
+      "rms": 0.49,
+      "rms_use": 0.16,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.19
+     },
+     "pitch_l": {
+      "peak": 1.37,
+      "peak_use": 0.04,
+      "rated_use": 0.1,
+      "rms": 0.94,
+      "rms_use": 0.07,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     },
+     "roll_l": {
+      "peak": 0.91,
+      "peak_use": 0.01,
+      "rated_use": 0.03,
+      "rms": 0.8,
+      "rms_use": 0.02,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_l": {
+      "peak": 0.38,
+      "peak_use": 0.02,
+      "rated_use": 0.04,
+      "rms": 0.33,
+      "rms_use": 0.03,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_l": {
+      "peak": 2.98,
+      "peak_use": 0.14,
+      "rated_use": 0.31,
+      "rms": 2.65,
+      "rms_use": 0.28,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.21
+     },
+     "wpitch_l": {
+      "peak": 0.31,
+      "peak_use": 0.04,
+      "rated_use": 0.1,
+      "rms": 0.27,
+      "rms_use": 0.09,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.06
+     }
+    },
+    "extra": {},
+    "events": []
+   },
+   "png": "rnd/out/tasks_sim/fetch__as.png",
+   "mc": {
+    "n": 50,
+    "ok": 17,
+    "fails": {
+     "task outcome": 22,
+     "supervisor fault": 11
+    },
+    "cycle_med": 30.6,
+    "cycle_p90": 32.44,
+    "examples": [
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.298, 0.218, 0.92] (upright 0.00)",
+      "cycle": 29.4,
+      "zmp": 122.62586101451863,
+      "track": 1.9,
+      "peak": 0.17919457103106415,
+      "extra": {}
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.318, 0.249, 0.92] (upright 0.00)",
+      "cycle": 32.5,
+      "zmp": 97.54731116803622,
+      "track": 2.5,
+      "peak": 0.18562322429585013,
+      "extra": {}
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.355, 0.221, 0.92] (upright 0.00)",
+      "cycle": 32.5,
+      "zmp": 129.5597272687015,
+      "track": 2.5,
+      "peak": 0.18058976990126213,
+      "extra": {}
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.965, 0.461, 0.02] (upright 0.00)",
+      "cycle": 29.4,
+      "zmp": 132.73145739750248,
+      "track": 1.9,
+      "peak": 0.17133226991772338,
+      "extra": {}
+     }
+    ],
+    "trials": [
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.298, 0.218, 0.92] (upright 0.00)",
+      "track": 1.9,
+      "cycle": 29.4
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 5.6,
+      "cycle": 30.4
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.4,
+      "cycle": 32.4
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.318, 0.249, 0.92] (upright 0.00)",
+      "track": 2.5,
+      "cycle": 32.5
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.355, 0.221, 0.92] (upright 0.00)",
+      "track": 2.5,
+      "cycle": 32.5
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.5,
+      "cycle": 32.6
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.965, 0.461, 0.02] (upright 0.00)",
+      "track": 1.9,
+      "cycle": 29.4
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.5,
+      "cycle": 32.4
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 29\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'approach': a latched stop)",
+      "track": 29.1,
+      "cycle": 32.7
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.04, 0.419, 0.02] (upright 0.00)",
+      "track": 2.5,
+      "cycle": 32.6
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.203, 0.53, 0.02] (upright 0.00)",
+      "track": 8.1,
+      "cycle": 32.6
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 25\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
+      "track": 25.4,
+      "cycle": 32.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.0,
+      "cycle": 30.0
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.3, 0.23, 0.92] (upright 0.00)",
+      "track": 1.9,
+      "cycle": 31.3
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.503, 0.532, 0.02] (upright 0.00)",
+      "track": 2.1,
+      "cycle": 30.7
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.1,
+      "cycle": 30.2
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 46\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
+      "track": 46.0,
+      "cycle": 32.5
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.346, 0.225, 0.92] (upright 0.00)",
+      "track": 1.2,
+      "cycle": 30.8
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 32\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
+      "track": 32.5,
+      "cycle": 32.8
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.1,
+      "cycle": 30.5
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 44\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
+      "track": 43.8,
+      "cycle": 32.7
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.1,
+      "cycle": 30.8
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.5,
+      "cycle": 32.5
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.1,
+      "cycle": 30.5
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 20\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
+      "track": 20.4,
+      "cycle": 32.8
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.342, 0.228, 0.92] (upright 0.00)",
+      "track": 2.1,
+      "cycle": 30.6
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.265, 0.554, 0.02] (upright 0.00)",
+      "track": 2.5,
+      "cycle": 32.7
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.332, 0.258, 0.92] (upright 0.00)",
+      "track": 2.5,
+      "cycle": 32.2
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.313, 0.243, 0.92] (upright 0.00)",
+      "track": 13.7,
+      "cycle": 29.8
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 127\u00b0 > TRACK_FAULT 20\u00b0 (elbow_r in 'raise to carry (over counter height)': a latched stop)",
+      "track": 127.1,
+      "cycle": 30.6
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.364, 0.236, 0.92] (upright 0.00)",
+      "track": 2.5,
+      "cycle": 32.5
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [0.722, 0.142, 0.02] (upright 0.00)",
+      "track": 1.8,
+      "cycle": 30.3
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.139, 0.348, 0.02] (upright 0.00)",
+      "track": 2.0,
+      "cycle": 30.6
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 6.1,
+      "cycle": 30.5
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.357, 0.226, 0.92] (upright 0.00)",
+      "track": 1.9,
+      "cycle": 30.2
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.338, 0.238, 0.92] (upright 0.00)",
+      "track": 2.1,
+      "cycle": 30.3
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 39\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
+      "track": 38.7,
+      "cycle": 32.7
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.2,
+      "cycle": 30.2
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.358, 0.239, 0.92] (upright 0.00)",
+      "track": 2.1,
+      "cycle": 30.4
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 128\u00b0 > TRACK_FAULT 20\u00b0 (elbow_r in 'carry to the counter (turn 180\u00b0)': a latched stop)",
+      "track": 128.4,
+      "cycle": 30.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 8.8,
+      "cycle": 30.6
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.0,
+      "cycle": 31.5
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 18.4,
+      "cycle": 30.3
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 13.4,
+      "cycle": 32.4
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.314, 0.226, 0.92] (upright 0.00)",
+      "track": 2.0,
+      "cycle": 30.3
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.322, 0.258, 0.92] (upright 0.00)",
+      "track": 2.1,
+      "cycle": 30.5
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.5,
+      "cycle": 32.2
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.924, 0.479, 0.02] (upright 0.00)",
+      "track": 1.9,
+      "cycle": 30.0
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 36\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
+      "track": 36.4,
+      "cycle": 30.8
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 31\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
+      "track": 31.2,
+      "cycle": 32.5
+     }
+    ]
+   }
+  },
+  "fetch/nohook": {
+   "label": "without the D21 hook foot (study)",
+   "cfg": {
+    "hook": false
+   },
+   "nominal": {
+    "ok": true,
+    "fail": null,
+    "check": "",
+    "cycle": 29.8,
+    "worst_joint": "wpitch_r",
+    "worst_peak_use": 0.18,
+    "worst_rated_use": 0.43,
+    "over_rated_s": {},
+    "hottest_winding_C": 35.2,
+    "lift_use": 0.23,
+    "track_max_deg": 1.9,
+    "track_at": [
+     "wroll_r",
+     "reach: pre-grasp"
+    ],
+    "zmp_dia_mm": 85.0,
+    "zmp_oct_mm": 110.0,
+    "fcontacts": [],
+    "ocontacts": [],
+    "ws_walkin": 0,
+    "segs": [
+     [
+      "drive to the table",
+      2.41,
+      0.0
+     ],
+     [
+      "reach: pre-grasp",
+      4.59,
+      0.0
+     ],
+     [
+      "approach",
+      0.71,
+      0.0
+     ],
+     [
+      "close",
+      0.8,
+      0.0
+     ],
+     [
+      "lift",
+      0.53,
+      0.25
+     ],
+     [
+      "withdraw",
+      0.67,
+      0.25
+     ],
+     [
+      "raise to carry (over counter height)",
+      4.13,
+      0.25
+     ],
+     [
+      "carry to the counter (turn 180\u00b0)",
+      13.14,
+      0.25
+     ],
+     [
+      "over the counter: pre-grasp",
+      0.46,
+      0.25
+     ],
+     [
+      "over the counter: in",
+      0.53,
+      0.25
+     ],
+     [
+      "set down",
+      0.47,
+      0.25
+     ],
+     [
+      "release",
+      0.8,
+      0.0
+     ],
+     [
+      "back off",
+      0.53,
+      0.0
+     ]
+    ],
+    "joints": {
+     "pitch_r": {
+      "peak": 5.59,
+      "peak_use": 0.18,
+      "rated_use": 0.39,
+      "rms": 2.99,
+      "rms_use": 0.21,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.12
+     },
+     "roll_r": {
+      "peak": 1.39,
+      "peak_use": 0.01,
+      "rated_use": 0.04,
+      "rms": 0.76,
+      "rms_use": 0.02,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_r": {
+      "peak": 1.17,
+      "peak_use": 0.06,
+      "rated_use": 0.12,
+      "rms": 0.36,
+      "rms_use": 0.04,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_r": {
+      "peak": 3.59,
+      "peak_use": 0.17,
+      "rated_use": 0.38,
+      "rms": 1.76,
+      "rms_use": 0.19,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.09
+     },
+     "wpitch_r": {
+      "peak": 1.28,
+      "peak_use": 0.18,
+      "rated_use": 0.43,
+      "rms": 0.48,
+      "rms_use": 0.16,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.18
+     },
+     "pitch_l": {
+      "peak": 1.37,
+      "peak_use": 0.04,
+      "rated_use": 0.1,
+      "rms": 0.94,
+      "rms_use": 0.07,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     },
+     "roll_l": {
+      "peak": 0.91,
+      "peak_use": 0.01,
+      "rated_use": 0.03,
+      "rms": 0.8,
+      "rms_use": 0.02,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_l": {
+      "peak": 0.38,
+      "peak_use": 0.02,
+      "rated_use": 0.04,
+      "rms": 0.33,
+      "rms_use": 0.03,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_l": {
+      "peak": 2.99,
+      "peak_use": 0.14,
+      "rated_use": 0.31,
+      "rms": 2.65,
+      "rms_use": 0.28,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.21
+     },
+     "wpitch_l": {
+      "peak": 0.31,
+      "peak_use": 0.04,
+      "rated_use": 0.1,
+      "rms": 0.27,
+      "rms_use": 0.09,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.06
+     }
+    },
+    "extra": {},
+    "events": []
+   },
+   "png": "rnd/out/tasks_sim/fetch__nohook.png",
+   "mc": {
+    "n": 50,
+    "ok": 32,
+    "fails": {
+     "supervisor fault": 7,
+     "task outcome": 11
+    },
+    "cycle_med": 30.5,
+    "cycle_p90": 32.29,
+    "examples": [
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 35\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'approach': a latched stop)",
+      "cycle": 32.5,
+      "zmp": 96.78633598426238,
+      "track": 35.2,
+      "peak": 1.0,
+      "extra": {}
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.819, 0.499, 0.02] (upright 0.00)",
+      "cycle": 29.9,
+      "zmp": 132.7488143298239,
+      "track": 2.1,
+      "peak": 0.17171977169392352,
+      "extra": {}
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [0.637, 0.169, 0.02] (upright 0.00)",
+      "cycle": 32.1,
+      "zmp": 130.75985224321312,
+      "track": 2.1,
+      "peak": 0.3324846949210614,
+      "extra": {}
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.364, 0.198, 0.92] (upright 0.00)",
+      "cycle": 32.6,
+      "zmp": 109.21581979863907,
+      "track": 2.5,
+      "peak": 0.17488485581254487,
+      "extra": {}
+     }
+    ],
+    "trials": [
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.9,
+      "cycle": 29.2
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 18.6,
+      "cycle": 30.2
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 35\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'approach': a latched stop)",
+      "track": 35.2,
+      "cycle": 32.5
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 4.5,
+      "cycle": 32.2
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.5,
+      "cycle": 32.1
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.5,
+      "cycle": 32.2
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.819, 0.499, 0.02] (upright 0.00)",
+      "track": 2.1,
+      "cycle": 29.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.1,
+      "cycle": 32.2
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 9.0,
+      "cycle": 31.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.5,
+      "cycle": 32.2
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [0.637, 0.169, 0.02] (upright 0.00)",
+      "track": 2.1,
+      "cycle": 32.1
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.364, 0.198, 0.92] (upright 0.00)",
+      "track": 2.5,
+      "cycle": 32.6
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 24\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
+      "track": 24.1,
+      "cycle": 31.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.9,
+      "cycle": 31.0
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.369, 0.535, 0.02] (upright 0.00)",
+      "track": 2.1,
+      "cycle": 30.3
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.1,
+      "cycle": 29.8
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 28\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'approach': a latched stop)",
+      "track": 28.4,
+      "cycle": 32.0
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.4,
+      "cycle": 30.5
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.5,
+      "cycle": 32.4
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.143, 0.369, 0.02] (upright 0.00)",
+      "track": 2.1,
+      "cycle": 30.2
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 30\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
+      "track": 30.2,
+      "cycle": 32.3
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.1,
+      "cycle": 30.4
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 7.6,
+      "cycle": 32.3
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.1,
+      "cycle": 30.1
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.5,
+      "cycle": 32.4
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.0,
+      "cycle": 30.4
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.119, 0.525, 0.02] (upright 0.00)",
+      "track": 2.5,
+      "cycle": 32.4
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.5,
+      "cycle": 31.9
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 26\u00b0 > TRACK_FAULT 20\u00b0 (pitch_r in 'raise to carry (over counter height)': a latched stop)",
+      "track": 25.9,
+      "cycle": 30.4
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 10.7,
+      "cycle": 30.0
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.241, 0.529, 0.02] (upright 0.00)",
+      "track": 2.5,
+      "cycle": 32.2
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [0.973, -0.166, 0.77] (upright 0.00)",
+      "track": 9.0,
+      "cycle": 29.9
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.211, 0.393, 0.02] (upright 0.00)",
+      "track": 1.4,
+      "cycle": 30.1
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 18.6,
+      "cycle": 30.4
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.0,
+      "cycle": 30.3
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.1,
+      "cycle": 29.9
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 27\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
+      "track": 27.5,
+      "cycle": 32.4
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.9,
+      "cycle": 29.7
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.1,
+      "cycle": 30.4
+     },
+     {
+      "ok": false,
+      "fail": "supervisor fault",
+      "why": "tracking error 26\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
+      "track": 25.7,
+      "cycle": 30.4
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 19.7,
+      "cycle": 30.6
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 30.5
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.1,
+      "cycle": 29.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.8,
+      "cycle": 32.3
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.1,
+      "cycle": 29.9
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.335, 0.235, 0.92] (upright 0.00)",
+      "track": 2.1,
+      "cycle": 30.2
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.5,
+      "cycle": 31.9
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.338, 0.224, 0.92] (upright 0.00)",
+      "track": 2.1,
+      "cycle": 30.4
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 18.7,
+      "cycle": 30.4
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.5,
+      "cycle": 32.1
+     }
+    ]
+   }
+  },
+  "fetch/lift10": {
+   "label": "lift and mast +0.10 m (study)",
+   "cfg": {
+    "lift_plus": 0.1
+   },
+   "nominal": {
+    "ok": true,
+    "fail": null,
+    "check": "",
+    "cycle": 33.1,
+    "worst_joint": "wpitch_r",
+    "worst_peak_use": 0.21,
+    "worst_rated_use": 0.49,
+    "over_rated_s": {},
+    "hottest_winding_C": 35.2,
+    "lift_use": 0.24,
+    "track_max_deg": 2.2,
+    "track_at": [
+     "pitch_r",
+     "reach: pre-grasp"
+    ],
+    "zmp_dia_mm": 84.0,
+    "zmp_oct_mm": 109.0,
+    "fcontacts": [],
+    "ocontacts": [],
+    "ws_walkin": 0,
+    "segs": [
+     [
+      "drive to the table",
+      2.41,
+      0.0
+     ],
+     [
+      "reach: pre-grasp",
+      6.24,
+      0.0
+     ],
+     [
+      "approach",
+      0.81,
+      0.0
+     ],
+     [
+      "close",
+      0.8,
+      0.0
+     ],
+     [
+      "lift",
+      0.53,
+      0.25
+     ],
+     [
+      "withdraw",
+      0.99,
+      0.25
+     ],
+     [
+      "raise to carry (over counter height)",
+      5.01,
+      0.25
+     ],
+     [
+      "carry to the counter (turn 180\u00b0)",
+      13.14,
+      0.25
+     ],
+     [
+      "over the counter: pre-grasp",
+      0.46,
+      0.25
+     ],
+     [
+      "over the counter: in",
+      0.53,
+      0.25
+     ],
+     [
+      "set down",
+      0.47,
+      0.25
+     ],
+     [
+      "release",
+      0.8,
+      0.0
+     ],
+     [
+      "sidestep (clear the hook foot)",
+      0.4,
+      0.0
+     ],
+     [
+      "back off",
+      0.53,
+      0.0
+     ]
+    ],
+    "joints": {
+     "pitch_r": {
+      "peak": 5.99,
+      "peak_use": 0.19,
+      "rated_use": 0.42,
+      "rms": 3.04,
+      "rms_use": 0.21,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.14
+     },
+     "roll_r": {
+      "peak": 1.9,
+      "peak_use": 0.02,
+      "rated_use": 0.05,
+      "rms": 0.86,
+      "rms_use": 0.02,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_r": {
+      "peak": 1.84,
+      "peak_use": 0.09,
+      "rated_use": 0.19,
+      "rms": 0.61,
+      "rms_use": 0.06,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     },
+     "elbow_r": {
+      "peak": 3.7,
+      "peak_use": 0.18,
+      "rated_use": 0.39,
+      "rms": 1.93,
+      "rms_use": 0.2,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.12
+     },
+     "wpitch_r": {
+      "peak": 1.48,
+      "peak_use": 0.21,
+      "rated_use": 0.49,
+      "rms": 0.47,
+      "rms_use": 0.16,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.2
+     },
+     "pitch_l": {
+      "peak": 1.56,
+      "peak_use": 0.05,
+      "rated_use": 0.11,
+      "rms": 0.95,
+      "rms_use": 0.07,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     },
+     "roll_l": {
+      "peak": 0.91,
+      "peak_use": 0.01,
+      "rated_use": 0.03,
+      "rms": 0.8,
+      "rms_use": 0.02,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_l": {
+      "peak": 0.38,
+      "peak_use": 0.02,
+      "rated_use": 0.04,
+      "rms": 0.33,
+      "rms_use": 0.03,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_l": {
+      "peak": 2.98,
+      "peak_use": 0.14,
+      "rated_use": 0.31,
+      "rms": 2.65,
+      "rms_use": 0.28,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.23
+     },
+     "wpitch_l": {
+      "peak": 0.31,
+      "peak_use": 0.04,
+      "rated_use": 0.1,
+      "rms": 0.27,
+      "rms_use": 0.09,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.07
+     }
+    },
+    "extra": {},
+    "events": []
+   },
+   "png": "rnd/out/tasks_sim/fetch__lift10.png",
+   "mc": {
+    "n": 50,
+    "ok": 19,
+    "fails": {
+     "task outcome": 31
+    },
+    "cycle_med": 33.0,
+    "cycle_p90": 33.5,
+    "examples": [
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.236, 0.292, 0.92] (upright 0.00)",
+      "cycle": 33.7,
+      "zmp": 121.76151934209621,
+      "track": 2.1,
+      "peak": 0.18962846590250332,
+      "extra": {}
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.047, 0.374, 0.02] (upright 0.00)",
+      "cycle": 32.7,
+      "zmp": 96.41104555990935,
+      "track": 2.1,
+      "peak": 0.1947530721907729,
+      "extra": {}
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.309, 0.247, 0.92] (upright 0.00)",
+      "cycle": 33.0,
+      "zmp": 128.8832186925094,
+      "track": 2.2,
+      "peak": 0.3155684905163744,
+      "extra": {}
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.345, 0.219, 0.92] (upright 0.00)",
+      "cycle": 32.8,
+      "zmp": 158.5845821686781,
+      "track": 2.2,
+      "peak": 0.1911511112877394,
+      "extra": {}
+     }
+    ],
+    "trials": [
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.236, 0.292, 0.92] (upright 0.00)",
+      "track": 2.1,
+      "cycle": 33.7
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.1,
+      "cycle": 33.0
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.1,
+      "cycle": 33.1
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.047, 0.374, 0.02] (upright 0.00)",
+      "track": 2.1,
+      "cycle": 32.7
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.309, 0.247, 0.92] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 33.0
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.345, 0.219, 0.92] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 32.8
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.634, 0.539, 0.02] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 33.3
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.337, 0.231, 0.92] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 32.8
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.352, 0.207, 0.92] (upright 0.00)",
+      "track": 2.1,
+      "cycle": 32.7
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.694, 0.547, 0.02] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 33.1
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [0.349, 0.349, 0.02] (upright 0.00)",
+      "track": 2.1,
+      "cycle": 32.7
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.013, 0.447, 0.02] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 32.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.2,
+      "cycle": 33.4
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.291, 0.279, 0.92] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 33.7
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [0.235, 0.415, 0.02] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 33.1
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.2,
+      "cycle": 33.0
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [0.629, 0.212, 0.02] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 32.8
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.325, 0.247, 0.92] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 33.0
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.2,
+      "cycle": 33.1
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.908, 0.472, 0.02] (upright 0.00)",
+      "track": 2.0,
+      "cycle": 32.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.1,
+      "cycle": 33.5
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.1,
+      "cycle": 33.0
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.2,
+      "cycle": 32.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.2,
+      "cycle": 32.9
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.322, 0.231, 0.92] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 33.1
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.328, 0.243, 0.92] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 33.5
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [0.177, 0.454, 0.02] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 33.0
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.183, 0.365, 0.02] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 32.8
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.036, 0.405, 0.02] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 33.3
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.2,
+      "cycle": 33.1
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.21, 0.53, 0.02] (upright 0.00)",
+      "track": 2.0,
+      "cycle": 33.2
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [0.824, 0.042, 0.02] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 32.5
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.878, 0.467, 0.02] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 33.4
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.2,
+      "cycle": 33.2
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.345, 0.25, 0.92] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 33.7
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.266, 0.276, 0.92] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 32.7
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.229, 0.563, 0.02] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 32.8
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.2,
+      "cycle": 32.8
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.338, 0.261, 0.92] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 33.0
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.2,
+      "cycle": 33.5
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.363, 0.19, 0.92] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 33.1
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.2,
+      "cycle": 33.5
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.2,
+      "cycle": 32.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.0,
+      "cycle": 32.8
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.347, 0.244, 0.92] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 33.0
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-1.213, 0.309, 0.92] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 33.8
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.2,
+      "cycle": 33.0
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "can at [-0.333, 0.555, 0.02] (upright 0.00)",
+      "track": 2.2,
+      "cycle": 33.0
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.2,
+      "cycle": 33.5
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 2.0,
+      "cycle": 32.7
+     }
+    ]
+   }
+  },
+  "fetch/can66": {
+   "label": "355 ml can \u00d866 mm (side grasp)",
+   "cfg": {
+    "attrs": {
+     "W_OBJ": 0.066,
+     "H_OBJ": 0.122,
+     "M_OBJ": 0.37
+    }
+   },
+   "nominal": {
+    "ok": false,
+    "fail": [
+     "task outcome",
+     "can at [0.934, -0.165, 0.783] (upright 0.00)"
+    ],
+    "check": "can at [0.934, -0.165, 0.783] (upright 0.00)",
+    "cycle": 29.8,
+    "worst_joint": "pitch_r",
+    "worst_peak_use": 0.2,
+    "worst_rated_use": 0.44,
+    "over_rated_s": {},
+    "hottest_winding_C": 35.2,
+    "lift_use": 0.24,
+    "track_max_deg": 2.2,
+    "track_at": [
+     "pitch_r",
+     "approach"
+    ],
+    "zmp_dia_mm": 85.0,
+    "zmp_oct_mm": 110.0,
+    "fcontacts": [],
+    "ocontacts": [],
+    "ws_walkin": 0,
+    "segs": [
+     [
+      "drive to the table",
+      2.41,
+      0.0
+     ],
+     [
+      "reach: pre-grasp",
+      4.29,
+      0.0
+     ],
+     [
+      "approach",
+      0.69,
+      0.0
+     ],
+     [
+      "close",
+      0.8,
+      0.0
+     ],
+     [
+      "lift",
+      0.53,
+      0.37
+     ],
+     [
+      "withdraw",
+      0.67,
+      0.37
+     ],
+     [
+      "raise to carry (over counter height)",
+      4.06,
+      0.37
+     ],
+     [
+      "carry to the counter (turn 180\u00b0)",
+      13.14,
+      0.37
+     ],
+     [
+      "over the counter: pre-grasp",
+      0.49,
+      0.37
+     ],
+     [
+      "over the counter: in",
+      0.53,
+      0.37
+     ],
+     [
+      "set down",
+      0.47,
+      0.37
+     ],
+     [
+      "release",
+      0.8,
+      0.0
+     ],
+     [
+      "sidestep (clear the hook foot)",
+      0.4,
+      0.0
+     ],
+     [
+      "back off",
+      0.53,
+      0.0
+     ]
+    ],
+    "joints": {
+     "pitch_r": {
+      "peak": 6.32,
+      "peak_use": 0.2,
+      "rated_use": 0.44,
+      "rms": 2.75,
+      "rms_use": 0.19,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.1
+     },
+     "roll_r": {
+      "peak": 2.11,
+      "peak_use": 0.02,
+      "rated_use": 0.06,
+      "rms": 0.97,
+      "rms_use": 0.03,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     },
+     "yaw_r": {
+      "peak": 1.36,
+      "peak_use": 0.06,
+      "rated_use": 0.14,
+      "rms": 0.4,
+      "rms_use": 0.04,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_r": {
+      "peak": 3.93,
+      "peak_use": 0.19,
+      "rated_use": 0.41,
+      "rms": 1.61,
+      "rms_use": 0.17,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.08
+     },
+     "wpitch_r": {
+      "peak": 0.78,
+      "peak_use": 0.11,
+      "rated_use": 0.26,
+      "rms": 0.36,
+      "rms_use": 0.12,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.1
+     },
+     "pitch_l": {
+      "peak": 1.33,
+      "peak_use": 0.04,
+      "rated_use": 0.09,
+      "rms": 0.95,
+      "rms_use": 0.07,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     },
+     "roll_l": {
+      "peak": 0.91,
+      "peak_use": 0.01,
+      "rated_use": 0.03,
+      "rms": 0.8,
+      "rms_use": 0.02,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_l": {
+      "peak": 0.38,
+      "peak_use": 0.02,
+      "rated_use": 0.04,
+      "rms": 0.33,
+      "rms_use": 0.03,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_l": {
+      "peak": 2.98,
+      "peak_use": 0.14,
+      "rated_use": 0.31,
+      "rms": 2.65,
+      "rms_use": 0.28,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.21
+     },
+     "wpitch_l": {
+      "peak": 0.31,
+      "peak_use": 0.04,
+      "rated_use": 0.1,
+      "rms": 0.27,
+      "rms_use": 0.09,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.06
+     }
+    },
+    "extra": {},
+    "events": []
+   },
+   "png": "rnd/out/tasks_sim/fetch__can66.png"
+  },
+  "floor/as": {
+   "label": "as designed (the remote clamped on the D21 hook foot)",
+   "cfg": {},
+   "nominal": {
+    "ok": true,
+    "fail": null,
+    "check": "",
+    "cycle": 18.4,
+    "worst_joint": "pitch_r",
+    "worst_peak_use": 0.17,
+    "worst_rated_use": 0.37,
+    "over_rated_s": {},
+    "hottest_winding_C": 35.1,
+    "lift_use": 0.22,
+    "track_max_deg": 1.6,
+    "track_at": [
+     "wroll_r",
+     "reach above: pre-grasp"
+    ],
+    "zmp_dia_mm": 89.0,
+    "zmp_oct_mm": 116.0,
+    "fcontacts": [],
+    "ocontacts": [],
+    "ws_walkin": 0,
+    "segs": [
+     [
+      "drive to the remote",
+      2.13,
+      0.0
+     ],
+     [
+      "reach above: pre-grasp",
+      3.61,
+      0.0
+     ],
+     [
+      "descend",
+      1.07,
+      0.0
+     ],
+     [
+      "close",
+      0.8,
+      0.0
+     ],
+     [
+      "lift",
+      2.64,
+      0.15
+     ],
+     [
+      "over the bin",
+      2.93,
+      0.15
+     ],
+     [
+      "drop",
+      0.8,
+      0.0
+     ],
+     [
+      "settle",
+      0.8,
+      0.0
+     ],
+     [
+      "tuck",
+      3.6,
+      0.0
+     ]
+    ],
+    "joints": {
+     "pitch_r": {
+      "peak": 5.32,
+      "peak_use": 0.17,
+      "rated_use": 0.37,
+      "rms": 3.58,
+      "rms_use": 0.25,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.11
+     },
+     "roll_r": {
+      "peak": 3.39,
+      "peak_use": 0.03,
+      "rated_use": 0.1,
+      "rms": 1.76,
+      "rms_use": 0.05,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     },
+     "yaw_r": {
+      "peak": 0.44,
+      "peak_use": 0.02,
+      "rated_use": 0.05,
+      "rms": 0.17,
+      "rms_use": 0.02,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_r": {
+      "peak": 3.2,
+      "peak_use": 0.15,
+      "rated_use": 0.34,
+      "rms": 2.47,
+      "rms_use": 0.26,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.11
+     },
+     "wpitch_r": {
+      "peak": 0.32,
+      "peak_use": 0.05,
+      "rated_use": 0.11,
+      "rms": 0.17,
+      "rms_use": 0.06,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     },
+     "pitch_l": {
+      "peak": 2.26,
+      "peak_use": 0.07,
+      "rated_use": 0.16,
+      "rms": 1.31,
+      "rms_use": 0.09,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     },
+     "roll_l": {
+      "peak": 1.04,
+      "peak_use": 0.01,
+      "rated_use": 0.03,
+      "rms": 0.45,
+      "rms_use": 0.01,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_l": {
+      "peak": 0.4,
+      "peak_use": 0.02,
+      "rated_use": 0.04,
+      "rms": 0.15,
+      "rms_use": 0.02,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_l": {
+      "peak": 2.58,
+      "peak_use": 0.12,
+      "rated_use": 0.27,
+      "rms": 1.41,
+      "rms_use": 0.15,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.04
+     },
+     "wpitch_l": {
+      "peak": 0.4,
+      "peak_use": 0.06,
+      "rated_use": 0.13,
+      "rms": 0.3,
+      "rms_use": 0.1,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.05
+     }
+    },
+    "extra": {},
+    "events": []
+   },
+   "png": "rnd/out/tasks_sim/floor__as.png",
+   "mc": {
+    "n": 50,
+    "ok": 30,
+    "fails": {
+     "furniture clearance": 1,
+     "reach / joint limits": 14,
+     "task outcome": 5
+    },
+    "cycle_med": 19.15,
+    "cycle_p90": 21.12,
+    "examples": [
+     {
+      "ok": false,
+      "fail": "furniture clearance",
+      "why": "collision: furniture fore_r\u00d7bin_w3 -4 mm; furniture fore_r\u00d7bin_w3 -4 mm; furniture fore_r\u00d7bin_w3 3 mm",
+      "cycle": 12.5,
+      "zmp": 104.05857541638925,
+      "track": 1.8,
+      "peak": 0.2217204832199093,
+      "extra": {}
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 18 mm / 31\u00b0)",
+      "cycle": 7.3,
+      "zmp": -22.79989065706153,
+      "track": 3.7,
+      "peak": 0.15385202404586001,
+      "extra": {}
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 8 mm / 2\u00b0)",
+      "cycle": 7.4,
+      "zmp": 34.65454102118758,
+      "track": 0.7,
+      "peak": 0.15096968731579694,
+      "extra": {}
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 7 mm / 8\u00b0)",
+      "cycle": 5.7,
+      "zmp": -34.0600163495478,
+      "track": 0.5,
+      "peak": 0.07041123332555255,
+      "extra": {}
+     }
+    ],
+    "trials": [
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.6,
+      "cycle": 18.7
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.0,
+      "cycle": 20.6
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 21.3
+     },
+     {
+      "ok": false,
+      "fail": "furniture clearance",
+      "why": "collision: furniture fore_r\u00d7bin_w3 -4 mm; furniture fore_r\u00d7bin_w3 -4 mm; furniture fore_r\u00d7bin_w3 3 mm",
+      "track": 1.8,
+      "cycle": 12.5
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 18 mm / 31\u00b0)",
+      "track": 3.7,
+      "cycle": 7.3
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.3,
+      "cycle": 17.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.2,
+      "cycle": 19.7
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 21.1
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.2,
+      "cycle": 19.2
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 8 mm / 2\u00b0)",
+      "track": 0.7,
+      "cycle": 7.4
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 7 mm / 8\u00b0)",
+      "track": 0.5,
+      "cycle": 5.7
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.1,
+      "cycle": 19.1
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.1,
+      "cycle": 17.7
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 21.4
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 8 mm / 9\u00b0)",
+      "track": 0.4,
+      "cycle": 5.6
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 18.6
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.4,
+      "cycle": 18.0
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 9 mm / 10\u00b0)",
+      "track": 0.2,
+      "cycle": 5.5
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 6 mm / 6\u00b0)",
+      "track": 0.3,
+      "cycle": 5.4
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 18 mm / 33\u00b0)",
+      "track": 1.5,
+      "cycle": 7.2
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.3,
+      "cycle": 18.9
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 10 mm / 11\u00b0)",
+      "track": 0.1,
+      "cycle": 5.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.7,
+      "cycle": 18.1
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 7 mm / 7\u00b0)",
+      "track": 0.3,
+      "cycle": 5.7
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.4,
+      "cycle": 17.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.0,
+      "cycle": 18.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.2,
+      "cycle": 19.1
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 17.3
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 19.0
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.0,
+      "cycle": 20.5
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 4 mm / 5\u00b0)",
+      "track": 0.5,
+      "cycle": 5.9
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "remote at [0.903, -0.241, 0.011]",
+      "track": 1.9,
+      "cycle": 20.5
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 9 mm / 15\u00b0)",
+      "track": 0.4,
+      "cycle": 5.9
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 6 mm / 6\u00b0)",
+      "track": 0.3,
+      "cycle": 5.5
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.0,
+      "cycle": 22.5
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 19.9
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "remote at [0.939, -0.081, 0.011]",
+      "track": 1.9,
+      "cycle": 18.0
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.9,
+      "cycle": 19.9
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "remote at [0.938, -0.132, 0.011]",
+      "track": 1.5,
+      "cycle": 19.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.6,
+      "cycle": 18.5
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.9,
+      "cycle": 20.6
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 6 mm / 6\u00b0)",
+      "track": 0.4,
+      "cycle": 5.7
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.7,
+      "cycle": 20.2
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.6,
+      "cycle": 19.4
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 0.8,
+      "cycle": 18.0
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 21.0
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.9,
+      "cycle": 19.6
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "remote at [0.955, -0.104, 0.011]",
+      "track": 1.8,
+      "cycle": 17.9
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 7 mm / 7\u00b0)",
+      "track": 0.4,
+      "cycle": 5.3
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "remote at [0.942, -0.095, 0.011]",
+      "track": 1.8,
+      "cycle": 19.3
+     }
+    ]
+   }
+  },
+  "floor/nohook": {
+   "label": "without the D21 hook foot (study)",
+   "cfg": {
+    "hook": false
+   },
+   "nominal": {
+    "ok": true,
+    "fail": null,
+    "check": "",
+    "cycle": 18.4,
+    "worst_joint": "pitch_r",
+    "worst_peak_use": 0.17,
+    "worst_rated_use": 0.37,
+    "over_rated_s": {},
+    "hottest_winding_C": 35.1,
+    "lift_use": 0.22,
+    "track_max_deg": 1.6,
+    "track_at": [
+     "wroll_r",
+     "reach above: pre-grasp"
+    ],
+    "zmp_dia_mm": 89.0,
+    "zmp_oct_mm": 116.0,
+    "fcontacts": [],
+    "ocontacts": [],
+    "ws_walkin": 0,
+    "segs": [
+     [
+      "drive to the remote",
+      2.13,
+      0.0
+     ],
+     [
+      "reach above: pre-grasp",
+      3.68,
+      0.0
+     ],
+     [
+      "descend",
+      1.03,
+      0.0
+     ],
+     [
+      "close",
+      0.8,
+      0.0
+     ],
+     [
+      "lift",
+      2.59,
+      0.15
+     ],
+     [
+      "over the bin",
+      2.98,
+      0.15
+     ],
+     [
+      "drop",
+      0.8,
+      0.0
+     ],
+     [
+      "settle",
+      0.8,
+      0.0
+     ],
+     [
+      "tuck",
+      3.6,
+      0.0
+     ]
+    ],
+    "joints": {
+     "pitch_r": {
+      "peak": 5.25,
+      "peak_use": 0.17,
+      "rated_use": 0.37,
+      "rms": 3.59,
+      "rms_use": 0.25,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.11
+     },
+     "roll_r": {
+      "peak": 3.45,
+      "peak_use": 0.03,
+      "rated_use": 0.1,
+      "rms": 1.75,
+      "rms_use": 0.05,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     },
+     "yaw_r": {
+      "peak": 0.45,
+      "peak_use": 0.02,
+      "rated_use": 0.05,
+      "rms": 0.17,
+      "rms_use": 0.02,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_r": {
+      "peak": 3.18,
+      "peak_use": 0.15,
+      "rated_use": 0.34,
+      "rms": 2.48,
+      "rms_use": 0.26,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.11
+     },
+     "wpitch_r": {
+      "peak": 0.31,
+      "peak_use": 0.04,
+      "rated_use": 0.1,
+      "rms": 0.17,
+      "rms_use": 0.06,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     },
+     "pitch_l": {
+      "peak": 2.04,
+      "peak_use": 0.07,
+      "rated_use": 0.14,
+      "rms": 1.35,
+      "rms_use": 0.09,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.02
+     },
+     "roll_l": {
+      "peak": 1.04,
+      "peak_use": 0.01,
+      "rated_use": 0.03,
+      "rms": 0.45,
+      "rms_use": 0.01,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_l": {
+      "peak": 0.4,
+      "peak_use": 0.02,
+      "rated_use": 0.04,
+      "rms": 0.15,
+      "rms_use": 0.02,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_l": {
+      "peak": 2.57,
+      "peak_use": 0.12,
+      "rated_use": 0.27,
+      "rms": 1.42,
+      "rms_use": 0.15,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.04
+     },
+     "wpitch_l": {
+      "peak": 0.4,
+      "peak_use": 0.06,
+      "rated_use": 0.13,
+      "rms": 0.3,
+      "rms_use": 0.1,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.05
+     }
+    },
+    "extra": {},
+    "events": []
+   },
+   "png": "rnd/out/tasks_sim/floor__nohook.png",
+   "mc": {
+    "n": 50,
+    "ok": 34,
+    "fails": {
+     "reach / joint limits": 14,
+     "task outcome": 2
+    },
+    "cycle_med": 19.55,
+    "cycle_p90": 22.75,
+    "examples": [
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 15 mm / 4\u00b0)",
+      "cycle": 7.3,
+      "zmp": -22.772666576215002,
+      "track": 5.2,
+      "peak": 0.1604728371545256,
+      "extra": {}
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 7 mm / 2\u00b0)",
+      "cycle": 6.2,
+      "zmp": 139.90730451774058,
+      "track": 6.1,
+      "peak": 0.22611757716128253,
+      "extra": {}
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 7 mm / 8\u00b0)",
+      "cycle": 5.7,
+      "zmp": -34.03154188042238,
+      "track": 0.4,
+      "peak": 0.0703652392019107,
+      "extra": {}
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 8 mm / 9\u00b0)",
+      "cycle": 5.6,
+      "zmp": 41.615579119967435,
+      "track": 0.4,
+      "peak": 0.0718153546592924,
+      "extra": {}
+     }
+    ],
+    "trials": [
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.6,
+      "cycle": 18.8
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.1,
+      "cycle": 20.6
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.9,
+      "cycle": 20.7
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.7,
+      "cycle": 20.4
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 15 mm / 4\u00b0)",
+      "track": 5.2,
+      "cycle": 7.3
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.2,
+      "cycle": 18.3
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.3,
+      "cycle": 18.6
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 21.8
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.2,
+      "cycle": 19.2
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 7 mm / 2\u00b0)",
+      "track": 6.1,
+      "cycle": 6.2
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 7 mm / 8\u00b0)",
+      "track": 0.4,
+      "cycle": 5.7
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.2,
+      "cycle": 19.2
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.1,
+      "cycle": 18.4
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 21.8
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 8 mm / 9\u00b0)",
+      "track": 0.4,
+      "cycle": 5.6
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 19.1
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.5,
+      "cycle": 18.2
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 10 mm / 10\u00b0)",
+      "track": 0.2,
+      "cycle": 5.5
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 6 mm / 7\u00b0)",
+      "track": 0.3,
+      "cycle": 5.4
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 19 mm / 33\u00b0)",
+      "track": 1.5,
+      "cycle": 7.3
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.2,
+      "cycle": 26.6
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 11 mm / 11\u00b0)",
+      "track": 0.1,
+      "cycle": 5.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 18.1
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 7 mm / 7\u00b0)",
+      "track": 0.3,
+      "cycle": 5.7
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.4,
+      "cycle": 17.8
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.0,
+      "cycle": 19.5
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.1,
+      "cycle": 17.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 17.5
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 19.1
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 0.8,
+      "cycle": 20.6
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 5 mm / 5\u00b0)",
+      "track": 0.5,
+      "cycle": 5.9
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.9,
+      "cycle": 21.4
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 10 mm / 16\u00b0)",
+      "track": 0.4,
+      "cycle": 5.9
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 7 mm / 7\u00b0)",
+      "track": 0.3,
+      "cycle": 5.5
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.0,
+      "cycle": 22.4
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 20.0
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "remote at [0.939, -0.08, 0.011]",
+      "track": 2.1,
+      "cycle": 18.1
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.9,
+      "cycle": 20.6
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.4,
+      "cycle": 25.6
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.7,
+      "cycle": 18.7
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 22.9
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 6 mm / 6\u00b0)",
+      "track": 0.4,
+      "cycle": 5.7
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.9,
+      "cycle": 18.0
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.5,
+      "cycle": 27.5
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 0.8,
+      "cycle": 18.0
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 21.0
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.9,
+      "cycle": 20.5
+     },
+     {
+      "ok": false,
+      "fail": "task outcome",
+      "why": "remote at [0.957, -0.098, 0.011]",
+      "track": 2.9,
+      "cycle": 18.0
+     },
+     {
+      "ok": false,
+      "fail": "reach / joint limits",
+      "why": "no IK solution within tolerance (closest 7 mm / 7\u00b0)",
+      "track": 0.4,
+      "cycle": 5.3
+     },
+     {
+      "ok": true,
+      "fail": null,
+      "why": "",
+      "track": 1.8,
+      "cycle": 19.6
+     }
+    ]
+   }
   }
  }
 }

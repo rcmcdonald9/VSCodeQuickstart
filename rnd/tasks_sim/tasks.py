@@ -565,6 +565,8 @@ class Vacuum(Task):
     # planner rule (W25a): the dragged head trails the base by ≈ 6 cm at the far end and swivels at the outer lanes (W23b
     # coverage 80–84 % in MC): overshoot the strokes (far, near) and run the outer lanes EDGE_OUT beyond the patch edge
     OVERSHOOT, EDGE_OUT = (0.06, 0.03), 0.02
+    POSTURE = "side"         # "side" (W23b) | "under" (W25c pole_adapter.md); variants in __main__.RUNS
+    PUSH_ONLY = False        # W25c: push-only strokes, the head lifted for the return
 
     def scene(self, rng, noisy):
         hx, hy = self.head_x + U(rng, 0.02, noisy), -0.06 + U(rng, 0.02, noisy)
@@ -578,7 +580,15 @@ class Vacuum(Task):
         p = R.measure(R.site_pos(site), sigma)
         wid = mujoco.mj_name2id(R.m, mujoco.mjtObj.mjOBJ_BODY, "vac_wand")
         u = R.data.xmat[wid].reshape(3, 3)[:, 2]                         # wand axis (handle axis), world
-        a = np.array([0.0, sign_side, 0.0])
+        # side posture (W23b): the hand comes in horizontally from its own side, jaws in the pole's vertical plane. 'under'
+        # posture (W25c pole_adapter.md, a $0 planner rule): the hand turned 90° about the pole, fingers in the pole's
+        # vertical plane (the hand comes from above, square to the pole), jaws closing across it horizontally: the in-line
+        # stroke loads run along the fingers instead of across the jaw
+        post = self.POSTURE.split("@")
+        if post[0] == "side" or (len(post) > 1 and site != post[1]):    # "under@vac_wandgrip": that hand only
+            a = np.array([0.0, sign_side, 0.0])
+        else:
+            a = np.array([0.0, 0.0, -1.0 if post[0] == "under" else 1.0])   # "under": from above; "under_up": from below
         a = a - (a @ u) * u
         a /= np.linalg.norm(a)
         j = np.cross(u, a)
@@ -598,7 +608,7 @@ class Vacuum(Task):
             D = R_.data
             p = D.xpos[head]
             Rm = D.xmat[head].reshape(3, 3)
-            sc["head_log"].append((R_.t, float(p[2]), float(Rm[2, 2])))
+            sc["head_log"].append((R_.t, float(p[2]), float(Rm[2, 2]), bool(sc.get("cleaning"))))
             if sc.get("stroking"):
                 for u_ in np.linspace(-hs["head"][1] / 2, hs["head"][1] / 2, 13):          # head width, 2 cm cells
                     q_ = p + Rm[:, 1] * u_
@@ -640,8 +650,21 @@ class Vacuum(Task):
         R.drive("to lane 1", b0 + np.array([0, ys[0], 0]))
         for k in range(self.LANES):
             b = b0 + np.array([0, ys[k], 0])
+            sc["cleaning"] = True
             R.drive(f"lane {k + 1}: push", b + np.array([self.STROKE + fx, 0, 0]))
-            R.drive(f"lane {k + 1}: pull", b + np.array([-nx, 0, 0]))
+            if self.PUSH_ONLY:
+                # W25c planner rule: push-only strokes; the return runs with the head lifted 3 cm on the lift (no drag, no
+                # pull couple on the lower hand), and only the pushes clean
+                sc["cleaning"] = sc["stroking"] = False
+                q_up = R.q.copy(); q_up[0] += 0.03
+                R.goto(f"lane {k + 1}: lift the head", q=q_up)
+                R.drive(f"lane {k + 1}: return (head up)", b + np.array([-nx, 0, 0]))
+                q_dn = R.q.copy(); q_dn[0] -= 0.03
+                R.goto(f"lane {k + 1}: head down", q=q_dn)
+                sc["stroking"] = True
+            else:
+                R.drive(f"lane {k + 1}: pull", b + np.array([-nx, 0, 0]))
+            sc["cleaning"] = False
             if k < self.LANES - 1:
                 R.drive(f"shift to lane {k + 2}", b0 + np.array([-nx, ys[k + 1], 0]))
         sc["stroking"] = False
@@ -657,7 +680,8 @@ class Vacuum(Task):
         want = {(i, j) for i in range(int(round(x0 / 0.02)), int(round(x1 / 0.02)) + 1) for j in range(int(round(y0 / 0.02)), int(round(y1 / 0.02)) + 1)}
         cov = len(want & sc["cells"]) / len(want)
         log = [h for h in sc["head_log"]]
-        on_floor = np.mean([z < 0.006 and up > 0.97 for _, z, up in log[len(log) // 3:]])
+        # W25a: flat on the floor while a stroke is cleaning (W23b: every sample after the first third of the run)
+        on_floor = np.mean([z < 0.006 and up > 0.97 for _, z, up, cl in log if cl]) if any(h[3] for h in log) else 0.0
         held = all(np.linalg.norm(R.site_pos(s) - R.fingertip(sd)[0]) < 0.06 for s, sd in (("vac_handle", "r"), ("vac_wandgrip", "l")))
         sc["coverage"], sc["on_floor"] = cov, float(on_floor)
         area = (x1 - x0) * (y1 - y0)
