@@ -361,14 +361,14 @@ def r2_parts(opening=STROKE, cam=True):
         car = B(bx0, bx1, yl + 0.5, ry0 + 5.0, -127.0, -116.0) + B(bx0, bx1, py1 + 2.0, yh - 0.5, zbt, zt)
         car += B(bx0, bx1, yl + 0.5, yh - 0.5, g["bridge"][0], g["bridge"][1])
         car += B(bx0, bx1, yl + 0.5, ry0 + 5.0, g["bridge"][1] - 0.01, -127.0)
-        car += B(bx0, bx1, py1 + 2.0, yh - 0.5, g["bridge"][1] - 0.01, -116.0)
+        car += B(bx0, bx1, py1 + (4.0 if nm == "A" else 2.0), yh - 0.5, g["bridge"][1] - 0.01, -116.0)   # A: 2 mm clear of rack B's web
         for y in (ry0, ry1):
             car -= cyl_x(y, zr, BORE_D / 2, bx0 - 1, bx1 + 1)
         fb, pad, (pz0, pz1) = finger(face, sgn, g["bridge"][1], toe=FINGER["toe_deg"] if nm == "A" else 0.0, pull_lip=(nm == "A"))
         out.append((f"jaw_{'moving' if nm == 'A' else 'b'}", car + fb, "white"))
         rx0, rx1 = (bx0, bx0 + L) if sgn < 0 else (bx1 - L, bx1)
         shift = (-(opening / 2)) if nm == "A" else (opening / 2)
-        web = B(rx0, rx1, py1 - 0.01, py1 + 2.01, zp_ + DED, zp_ + DED + 4.0) if down else B(rx0, rx1, py1 - 0.01, py1 + 2.01, zp_ - DED - 4.0, zp_ - DED)
+        web = B(rx0, rx1, py1 - 0.01, py1 + 2.0, zp_ + DED, zp_ + DED + 4.0) if down else B(rx0, rx1, py1 - 0.01, py1 + 2.0, zp_ - DED - 4.0, zp_ - DED)
         out.append((f"grip_rack_{nm.lower()}", rack(rx0, rx1, zp_, down, py0, py1, back=4.0, phase=shift) + web, "dark"))   # web to the +Y rod block
         if nm == "B":
             out += [("finray_fixed", pad, "orange"), ("finger_hook", hook(face + FINGER["t"], +1, z_top=g["bridge"][1] - 1.0, screws_z=HOOK_SCREW_Z2), "dark"),
@@ -403,7 +403,7 @@ def geom(variant):
 # the roll cassette: a USB UVC OV9281 board (4-core lead, ≈ 2.5 mm) instead of the CSI module + the wrist CSI bridge
 # (a 16 mm FFC cannot wind there); the roll cassette grows 8 → 10 mm (hand.WR_CASS). Electrical owner's call (BOM, report).
 CAMS = {"rack1": dict(c=(32.0, -44.0, -124.0), target=(15.0, 0.0, -160.0)),
-        "rack2": dict(c=(48.0, -56.0, -118.0), target=(20.0, 0.0, -160.0))}
+        "rack2": dict(c=(48.0, -59.0, -118.0), target=(20.0, 0.0, -160.0))}
 CAM = dict(size=(25.0, 25.0, 16.0))                                # OV9281 USB board + lens (ESTIMATE)
 
 
