@@ -754,12 +754,13 @@ def arm_routes(s):
                  note="yaw cartridge: lead out of the rear cap, over the cap under the hood top (raised 4.5 mm, W33c) back into the hood's "
                       "rear bay and down into the shoulder node's XT30 (24 V + CAN B1 through the node board)"))
     R.append(_mk(f"{S}-YEN", {"sh4": 1}, [(f("rollout"), p) for p in [(6.0, 103.0, -50.2), (6.0, 108.0, -49.8), (-20.0, 114.8, -49.8),
-                 (-96.0, 114.8, -49.8), (-114.0, 107.0, -49.5), (-130.0, 106.0, -36.0), (ex[0], ex[1], -24.0), ex]],
-                 group="pigtail", skip=(2.0, 0.0), via={**ARM_VIA, "cover_yaw": "yaw hood: 3 × 3.6 mm notch in the front wall's foot (covers.HOOD_NOTCH)"},
-                 note="yaw AS5048A (top plate) → the shoulder node in the hood's rear bay, along the can's +Y side on the top plate"))
+                 (-96.0, 114.8, -49.8), (-118.0, 113.0, -49.0), (-134.0, 111.0, -34.0), (ex[0], ex[1] + 2.0, -22.0), ex]],
+                 group="pigtail", skip=(2.0, 0.0), flex=(2, 3, 4), via={**ARM_VIA, "cover_yaw": "yaw hood: 3 × 3.6 mm notch in the front wall's foot (covers.HOOD_NOTCH)"},
+                 note="yaw AS5048A (top plate) → the shoulder node in the hood's rear bay, along the can's +Y side on the top plate (loose in the "
+                      "3 mm gap between the can and the hood wall there: no tie, the hood holds it; `flex` only drops those ties)"))
     import numpy as np
     from . import roll
-    way = [tuple(p) for p in roll.SND_WAY] + [(-124.0, 104.0, -30.0), (-138.0, sx[1] + 6.0, -14.0), (sx[0], sx[1], -20.0), sx]
+    way = [tuple(p) for p in roll.SND_WAY] + [(-132.0, 94.0, -26.0), (-142.0, sx[1] + 4.0, -12.0), (sx[0], sx[1], -20.0), sx]
     R.append(_mk(f"{S}-SND", {"26tp": 1, "16e": 2}, [(f("rollout"), p) for p in way],
                  group="pigtail", skip=(8.0, 0.0), via={**ARM_VIA, "yaw_block": "yaw block: node-feed channel (roll.SND_WAY: node_lead → +Y wall under the plate → up inside the hood)"},
                  note="shoulder node feed: the shoulder ribbon's B1 tap (24 V + CAN B1; the node is the B1 end, 120 Ω, and carries the yaw "
@@ -1026,8 +1027,9 @@ def sweep(R, routes, log=print, quick=False):
 
 SPRINGS = {  # joint: (static frame, axis origin, axis, r_in, r_out, cavity centre along the axis) — the cassettes as drawn here
     "pitch": ("sh", (0.0, 0.0, 0.0), (0, 1, 0), 25.5, 45.0, -28.0),     # v5: cavity y −34.3 … −21.5 in the drawn ring (was −22, on its floor)
-    "roll": ("pitch", (0.0, 70.0, 0.0), (1, 0, 0), 25.0, 38.0, 70.7),     # v5: r_in 22 → 23 (the drawn spiral touched the spring hub); W33c: → 25: the
-                                                                         # hub (dogs r ≤ 24.3) goes in through the staged cassette (guide 10.1: 0.97 mm)
+    "roll": ("pitch", (0.0, 70.0, 0.0), (1, 0, 0), 25.0, 35.0, 71.6),     # v5: r_in 22 → 23 (the drawn spiral touched the spring hub); W33c: → 25: the
+                                                                         # guide moves the hub in along the pitch frame's x, 15–70° off its own axis at the guide poses (10.1: 0.95 mm): drawn
+                                                                         # partly wound (r_out 35, 0.9 mm further from the hub's disc)
     "yaw": ("rollout", (0.0, 70.0, 0.0), (0, 0, 1), 22.5, 42.5, -82.5),
     "elbow": ("arm", (0.0, 0.0, -200.7), (0, 1, 0), 35.0, 52.0, 66.5),   # v5: W26a cassette cavity y 58.1 … 74.9 (arm.ESPRING)
     "wrist": ("fore", (0.0, 0.0, -280.0), (0, 1, 0), 32.7, 50.0, 61.5),  # v5: W26a cassette behind the rim, r 32.7 … 50, y 49.5 … 73.5 (arm.WRIST_CASS)

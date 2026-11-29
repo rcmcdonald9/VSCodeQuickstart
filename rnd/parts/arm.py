@@ -193,6 +193,7 @@ def upper_bone() -> Part:
     p -= bone_tie_holes()
     # bottom cap is a separate print (bone_cap()): the cassette goes in from below
     p -= Pos(0, 0, CAP_Z) * Box(200, 200, 100, align=(Align.CENTER, Align.CENTER, Align.MAX))
+    p += harness_adds("upper_bone")                                                     # W33c: the elbow-node pod's fence (NODE_FENCE)
     p -= harness_cuts("upper_bone")                                                     # W26a: axis bore, ribbon channel, elbow lead grooves, cassette inserts
     return p - _cas_notch(0.0) if not D20 else p                                        # W24a: the cassette's way past the +Y bottom corners
 
@@ -606,8 +607,9 @@ HX = {
 # (WRP_DROP_WAY; harness_cad L-WRP / L-TRK-D use these points). Both pass through the forearm's wrist-end web in channels cut
 # along their filleted centrelines (_route_path), Ø5.3, outside the CSI bridge's 3 mm cover relief.
 WRP_PLUG = (45.0, 88.0, -291.0)
-WRP_WAY = [(0.0, 93.5, -280.0), (0.0, 95.5, -270.0), (14.0, 96.0, -262.0), (43.0, 96.0, -256.0), (45.0, 88.0, -268.0), WRP_PLUG]
-WRP_DROP_WAY = [(2.0, 96.5, -265.0), (12.0, 96.2, -274.0), (30.0, 95.6, -296.0), (43.5, 95.0, -300.0), (45.0, 88.0, -296.5)]
+WRP_WAY = [(0.0, 93.5, -280.0), (0.0, 95.3, -270.0), (14.0, 95.3, -262.0), (43.0, 95.3, -256.0), (45.0, 88.0, -268.0), WRP_PLUG]
+# the drop runs 4.1 mm behind the pigtail (y 99.4, in the wrist covers' second relief, covers.WRIST_RELIEF_D) where they cross
+WRP_DROP_WAY = [(2.0, 97.5, -265.0), (12.0, 99.4, -274.0), (30.0, 99.4, -296.0), (43.5, 97.0, -301.0), (45.0, 88.0, -297.0)]
 
 
 def _route_path(way, every=2):
@@ -695,8 +697,18 @@ def harness_cuts(part: str):
     return None
 
 
+# W33c: the elbow node sits on the housing's top edge on the −Y side under the bay cover's pod (covers.ELBOW_POD); the pod slides
+# on from −Y with the cover, so its +Y side is this fence on the bone (one print with it): the pod's top and ±X walls close on it.
+NODE_FENCE = dict(x=(-50.0, 50.0), y=(-44.0, -42.0), z=(-75.0, -48.5))
+
+
 def harness_adds(part: str):
-    """W26a: the CSI bridge's locating pins (Ø2 × 1.5, the board on a VHB pad; D12) on the wrist housing's rear face."""
+    """W26a: the CSI bridge's locating pins (Ø2 × 1.5, the board on a VHB pad; D12) on the wrist housing's rear face; W33c: the
+    elbow-node pod's fence on the upper bone."""
+    if part == "upper_bone":
+        k = NODE_FENCE
+        (x0, x1), (y0, y1), (z0, z1) = k["x"], k["y"], k["z"]
+        return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
     if part == "forearm":
         return sum((Pos(x, WRIST_Y1, -FORE_L - 12.0) * Rot(-90, 0, 0) * Cylinder(1.0, 1.5, align=MIN) for x in (-10.0, 10.0)), Part())
     return Part()
