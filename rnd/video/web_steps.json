@@ -182,14 +182,14 @@
           "caption": "Fit the torque pin and hanger, lower each cartridge in just inboard of its pod, can pointing inward, and slide it out along the wheel axis until the hub meets the shaft. Then tie the shaft to the hub with {eachn:base_tie} M4 × 55 screws from the wheel side.",
           "fasteners": ["Shaft to hub: {fx:base_tie}, threadlocker, from the wheel side"],
           "moves": [
-            {"parts": ["w0_can", "w0_motor", "w0_hub", "w0_torque_hanger", "fx_base_motor_can_w0_*", "fx_base_hub_motor_w0_*", "fx_base_tie_ins_w0_*", "fx_base_hanger_ins_w0_*", "h_B-W000*"], "from": [0, 0, 1], "dist": 240, "t": [0.0, 0.4], "exact": true},
-            {"parts": ["w0_can", "w0_motor", "w0_hub", "w0_torque_hanger", "fx_base_motor_can_w0_*", "fx_base_hub_motor_w0_*", "fx_base_tie_ins_w0_*", "fx_base_hanger_ins_w0_*", "h_B-W000*"], "from": "-radial", "dist": 32, "t": [0.44, 0.62], "exact": true},
-            {"parts": ["w90_can", "w90_motor", "w90_hub", "w90_torque_hanger", "fx_base_motor_can_w90_*", "fx_base_hub_motor_w90_*", "fx_base_tie_ins_w90_*", "fx_base_hanger_ins_w90_*", "h_B-W090*"], "from": [0, 0, 1], "dist": 240, "t": [0.04, 0.44], "exact": true},
-            {"parts": ["w90_can", "w90_motor", "w90_hub", "w90_torque_hanger", "fx_base_motor_can_w90_*", "fx_base_hub_motor_w90_*", "fx_base_tie_ins_w90_*", "fx_base_hanger_ins_w90_*", "h_B-W090*"], "from": "-radial", "dist": 32, "t": [0.48, 0.66], "exact": true},
-            {"parts": ["w180_can", "w180_motor", "w180_hub", "w180_torque_hanger", "fx_base_motor_can_w180_*", "fx_base_hub_motor_w180_*", "fx_base_tie_ins_w180_*", "fx_base_hanger_ins_w180_*", "h_B-W180*"], "from": [0, 0, 1], "dist": 240, "t": [0.08, 0.48000000000000004], "exact": true},
-            {"parts": ["w180_can", "w180_motor", "w180_hub", "w180_torque_hanger", "fx_base_motor_can_w180_*", "fx_base_hub_motor_w180_*", "fx_base_tie_ins_w180_*", "fx_base_hanger_ins_w180_*", "h_B-W180*"], "from": "-radial", "dist": 32, "t": [0.52, 0.7], "exact": true},
-            {"parts": ["w270_can", "w270_motor", "w270_hub", "w270_torque_hanger", "fx_base_motor_can_w270_*", "fx_base_hub_motor_w270_*", "fx_base_tie_ins_w270_*", "fx_base_hanger_ins_w270_*", "h_B-W270*"], "from": [0, 0, 1], "dist": 240, "t": [0.12, 0.52], "exact": true},
-            {"parts": ["w270_can", "w270_motor", "w270_hub", "w270_torque_hanger", "fx_base_motor_can_w270_*", "fx_base_hub_motor_w270_*", "fx_base_tie_ins_w270_*", "fx_base_hanger_ins_w270_*", "h_B-W270*"], "from": "-radial", "dist": 32, "t": [0.56, 0.74], "exact": true},
+            {"parts": ["w0_can", "w0_motor", "w0_hub", "w0_torque_hanger", "fx_base_motor_can_w0_*", "fx_base_hub_motor_w0_*", "fx_base_tie_ins_w0_*", "fx_base_hanger_ins_w0_*"], "from": [0, 0, 1], "dist": 240, "t": [0.0, 0.4], "exact": true},
+            {"parts": ["w0_can", "w0_motor", "w0_hub", "w0_torque_hanger", "fx_base_motor_can_w0_*", "fx_base_hub_motor_w0_*", "fx_base_tie_ins_w0_*", "fx_base_hanger_ins_w0_*"], "from": "-radial", "dist": 32, "t": [0.44, 0.62], "exact": true},
+            {"parts": ["w90_can", "w90_motor", "w90_hub", "w90_torque_hanger", "fx_base_motor_can_w90_*", "fx_base_hub_motor_w90_*", "fx_base_tie_ins_w90_*", "fx_base_hanger_ins_w90_*"], "from": [0, 0, 1], "dist": 240, "t": [0.04, 0.44], "exact": true},
+            {"parts": ["w90_can", "w90_motor", "w90_hub", "w90_torque_hanger", "fx_base_motor_can_w90_*", "fx_base_hub_motor_w90_*", "fx_base_tie_ins_w90_*", "fx_base_hanger_ins_w90_*"], "from": "-radial", "dist": 32, "t": [0.48, 0.66], "exact": true},
+            {"parts": ["w180_can", "w180_motor", "w180_hub", "w180_torque_hanger", "fx_base_motor_can_w180_*", "fx_base_hub_motor_w180_*", "fx_base_tie_ins_w180_*", "fx_base_hanger_ins_w180_*"], "from": [0, 0, 1], "dist": 240, "t": [0.08, 0.48000000000000004], "exact": true},
+            {"parts": ["w180_can", "w180_motor", "w180_hub", "w180_torque_hanger", "fx_base_motor_can_w180_*", "fx_base_hub_motor_w180_*", "fx_base_tie_ins_w180_*", "fx_base_hanger_ins_w180_*"], "from": "-radial", "dist": 32, "t": [0.52, 0.7], "exact": true},
+            {"parts": ["w270_can", "w270_motor", "w270_hub", "w270_torque_hanger", "fx_base_motor_can_w270_*", "fx_base_hub_motor_w270_*", "fx_base_tie_ins_w270_*", "fx_base_hanger_ins_w270_*"], "from": [0, 0, 1], "dist": 240, "t": [0.12, 0.52], "exact": true},
+            {"parts": ["w270_can", "w270_motor", "w270_hub", "w270_torque_hanger", "fx_base_motor_can_w270_*", "fx_base_hub_motor_w270_*", "fx_base_tie_ins_w270_*", "fx_base_hanger_ins_w270_*"], "from": "-radial", "dist": 32, "t": [0.56, 0.74], "exact": true},
             {"parts": ["fx_base_tie_w*"], "from": "axis", "dist": 14, "t": [0.8, 0.96], "stagger": 0.006, "spin": 720}
           ],
           "dur": 3.8
@@ -1444,7 +1444,10 @@
       "B-RING": "hookup:2:0",
       "{S}-TRK-Y": "sub:Yaw stage and upper arm#4",
       "{S}-TRK-A": "sub:Yaw stage and upper arm#4",
-      "{S}-TRK-F": "sub:Forearm, wrist and hand#0"
+      "{S}-TRK-F": "sub:Forearm, wrist and hand#0",
+      "{S}-TRK-P": "sub:Shoulder pitch modules#3",
+      "{S}-TRK-T": "sub:Torso#0",
+      "U-UMB": "sub:Torso#0"
     },
     "end_plug": {
       "B-RING:a": "hookup:2:0",

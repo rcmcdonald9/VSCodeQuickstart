@@ -474,7 +474,7 @@ def _mk(rid, wires, pts, flex=False, ribbon=False, frame="world", **kw):
 
 
 RING_R, RING_Z = 60.0, 140.0       # base trunk ring under the deck (deck underside z 149; battery top z 98; hangers r ≥ 73)
-NODE_ROW = [(118.0, 108.0), (112.0, 102.0), (100.0, 90.0), (106.0, 96.0)]   # v5: B-CLF1 … 4 GH5 sites on the base node (tray top z 66)
+NODE_ROW = [(80.0, 100.0), (108.0, 108.0), (94.0, 94.0), (100.0, 80.0)]   # v5: B-CLF1 … 4 GH5 sites on the base node (tray top z 66), ≥ 15 mm apart (finger room)
 
 
 def base_routes():

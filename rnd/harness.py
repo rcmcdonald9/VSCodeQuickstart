@@ -415,7 +415,7 @@ PIGTAILS = [
          park="tie tab at the battery front", trunk="base ring", step=0, sub=3, test="H, L, GND continuity to the drop"),
     *[dict(route=f"B-W{a:03d}", module=f"Wheel cartridge {a}° (GIM6010-8)", label=f"B-W{a:03d}-PC A", circ="VBUS_B 24 V + CAN A",
            conn="XT30-22", mate=f"base-ring drop XT30(2+2) (θ {a + 25}°)", park="temporary clip on its torque hanger; the ring's tie tab at hook-up",
-           trunk="base ring", step=1, sub=0, test="+ / − not shorted (> 1 kΩ once the drive's bulk cap charges); H–L open (drive terminator OFF); + pin → drive VIN")
+           trunk="base ring", step=1, sub=1, test="+ / − not shorted (> 1 kΩ once the drive's bulk cap charges); H–L open (drive terminator OFF); + pin → drive VIN")
       for a in (0, 90, 180, 270)],
     dict(route="B-LIFT", module="Lift cartridge (GIM6010-8, on the deck)", label="B-LFT-PC A", circ="24 V (F 10 A) + CAN A", conn="XT30-22",
          mate="deck-top drop XT30(2+2) (comes up through the deck hole)", park="clip on the lift-bracket foot, under the lift cover", trunk="base ring",
@@ -424,9 +424,9 @@ PIGTAILS = [
          mate="power-board Q11 header", park="tied to the battery-box top rail", trunk="power board", step=1, sub=3,
          test="coil ≈ 20 Ω (ESTIMATE) at the VH2"),
     dict(route="B-NODE", module="Base sensor node (RP2040, IMU, optical flow, dock ID)", label="B-BND-PC A", circ="logic 24 V + CAN A (bus end, 120 Ω on)",
-         conn="SM4", mate="base-ring end SM4", park="on the node lid", trunk="base ring", step=0, sub=2, test="120 Ω across H–L at the SM4 (terminator on)"),
+         conn="SM4", mate="base-ring end SM4", park="on the node lid", trunk="base ring", step=1, sub=1, test="120 Ω across H–L at the SM4 (terminator on)"),
     *[dict(route=f"B-CLF{k}", module=f"Cliff ToF {k} (VL53L1X, belly window)", label=f"B-CLF{k}-S", circ="3V3, GND, SDA, SCL, XSHUT", conn="GH5",
-           mate="base-node header", park="tied on the path to the node", trunk="base node", step=0, sub=2, test="I²C scan: 0x29 with only its XSHUT high")
+           mate="base-node header", park="tied on the path to the node", trunk="base node", step=1, sub=1, test="I²C scan: 0x29 with only its XSHUT high")
       for k in (1, 2, 3, 4)],
     dict(route="B-DOCK", module="Dock contacts (+, −, ID; skirt at 45°)", label="B-DCK-P", circ="charge + / − (5 A), ID", conn="VH2 + XH2",
          mate="power-board charge input (VH2); ID to the base node (XH2)", park="pad carrier", trunk="power board", step=2, sub=2,
@@ -442,10 +442,10 @@ PIGTAILS = [
     # --- torso ---
     *[dict(route=f"{S}-PIT", module=f"{nm.capitalize()} shoulder-pitch cartridge (GIM6010-8, {c}1 0x01)", label=f"{S}-PIT-PC {c}1:0x01",
            circ=f"24 V (arm branch) + CAN {c}1", conn="XT30-22", mate="pitch drop on the torso run of the pitch ribbon",
-           park="clip on the bracket's inboard face, toward the hub tray", trunk=f"{S} pitch ribbon", step=5, sub=4,
+           park="clip on the bracket's inboard face, toward the hub tray", trunk=f"{S} pitch ribbon", step=6, sub=0,
            test="as the wheels") for s, (S, nm, c) in SIDES.items()],
     *[dict(route=f"{S}-PEN", module=f"{nm.capitalize()} pitch encoder (AS5048A, SPI)", label=f"{S}-PEN-S", circ="3V3, GND, CS, CLK, MOSI, MISO",
-           conn="GH6", mate="torso node SPI header", park="tied to the bracket's inner wall", trunk="torso node", step=5, sub=1,
+           conn="GH6", mate="torso node SPI header", park="tied to the bracket's inner wall", trunk="torso node", step=6, sub=0,
            test="angle reads and changes when the shaft turns (bench 3V3)") for s, (S, nm, c) in SIDES.items()],
     dict(route="T-EST", module="Torso e-stop mushroom", label="T-EST-E", circ="ch1 loop, ch2 loop, sense, GND", conn="SM6",
          mate="umbilical torso end SM6", park="tied under the torso top, to the hub tray", trunk="umbilical", step=6, sub=2,
@@ -457,7 +457,7 @@ PIGTAILS = [
     dict(route="T-MIC", module="Mic array (USB; not in the CAD)", label="T-MIC-U", circ="USB 2.0", conn="USBA", mate="powered hub", park="tray edge",
          trunk="hub", step=6, sub=0, test="enumerates on the hub"),
     dict(route="T-PWL", module="Lift pawl solenoid (12 V, on the carriage)", label="T-PWL-P", circ="12 V (switched) + return", conn="SM2",
-         mate="12 V distribution on the hub tray", park="pawl box top", trunk="hub tray 12 V", step=4, sub=5, test="coil resistance; pawl lifts at 12 V (bench)"),
+         mate="12 V distribution on the hub tray", park="pawl box top", trunk="hub tray 12 V", step=6, sub=0, test="coil resistance; pawl lifts at 12 V (bench)"),
     # --- head ---
     dict(route="H-PAN", module="Head pan servo (STS3215, TTL 3 id 1)", label="H-PAN-T", circ="12 V, GND, TTL", conn="STS", mate="head-lead TTL break (SM3) at the mast-cap slot",
          park="beside the pan sleeve", trunk="head lead", step=12, sub=0, test="servo ping on TTL 3"),
@@ -507,7 +507,7 @@ TRUNKS = [
     dict(routes=["B-RING"], name="Base ring trunk", label="B-RNG", ends="power board (VH2 VBUS_B, XH4 CAN A + logic) → drops: 4 × XT30(2+2) wheels, XT30(2+2) lift (up through the deck), "
          "SM4 BMS, SM4 lidar (up through the deck), SM4 base node (end)", step=2, sub=2, when="laid and plugged in the base hook-up, before the deck goes on (the base is closed after it)"),
     dict(routes=["B-PLUG"], name="Power board → mast-foot plug", label="B-PLG", ends="power board (2 × M5 rings arm feeds, VH2 12 V-input, VH2 logic, XH6 e-stop/safety) → "
-         "plug housing: 3 × XT60 + 14-pin pogo", step=0, sub=2, when="laid from the power board with the base electronics; its plug end is pushed up through the deck pass-through and seated in the plug housing at step 4 (coupling)"),
+         "plug housing: 3 × XT60 + 14-pin pogo", step=1, sub=1, when="laid from the power board once the wheel cartridges are in; its plug end is pushed up through the deck pass-through and seated in the plug housing at step 4 (coupling)"),
     dict(routes=["U-UMB"], name="Lift umbilical (flat ribbon, rolling loop on the duct's +Y face)", label="U-UMB",
          ends="mast-foot plug (upper half: 3 × XT60 + 14-pin pogo) → hub tray: 2 × XT60 (arm feeds), 2 × XT30 (12 V-converter input, logic 24 V), SM4 CAN A, SM6 e-stop + safety, SM4 lidar UART",
          step=4, sub=4, when="feed, fold former and fixed run taped on the belt duct when the duct is clipped on; torso end through the back-wall slot at step 6; both ends plugged in the hook-ups (13, 14)"),

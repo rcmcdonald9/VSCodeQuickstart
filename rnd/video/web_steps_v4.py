@@ -165,7 +165,7 @@ s1 = {
  ]}
 
 CART = lambda a: [f"w{a}_can", f"w{a}_motor", f"w{a}_hub", f"w{a}_torque_hanger", f"fx_base_motor_can_w{a}_*", f"fx_base_hub_motor_w{a}_*",
-                  f"fx_base_tie_ins_w{a}_*", f"fx_base_hanger_ins_w{a}_*", f"h_B-W{a:03d}*"]
+                  f"fx_base_tie_ins_w{a}_*", f"fx_base_hanger_ins_w{a}_*"]   # v5: the wheel leads are laid after the cartridges are in
 s2 = {
  "title": "Wheel motors, battery and casters", "hx": "Wheel motors and casters",
  "body": ["Each wheel cartridge is built on the bench: the motor goes into its printed can, and the wheel hub is bolted to the motor's output.",
@@ -329,7 +329,10 @@ d["harness"] = {
   "file": "docs/rnd/harness_guide.json",
   # trunk routes laid at a different sub-step than the trunk's "fitted" anchor (each segment where it can be laid)
   "route_at": {"B-RING": "hookup:2:0", "{S}-TRK-Y": "sub:Yaw stage and upper arm#4", "{S}-TRK-A": "sub:Yaw stage and upper arm#4",
-               "{S}-TRK-F": "sub:Forearm, wrist and hand#0"},
+               "{S}-TRK-F": "sub:Forearm, wrist and hand#0",
+               # v5 (harness swept): the pitch ribbon's hub run after the hub is on; the torso run and the umbilical after the
+               # electronics deck (their ends are on the hub board, which stands on it)
+               "{S}-TRK-P": "sub:Shoulder pitch modules#3", "{S}-TRK-T": "sub:Torso#0", "U-UMB": "sub:Torso#0"},
   # trunk-end connectors that are parked when laid and plugged later (the others are fixed in their housings)
   "end_plug": {"B-RING:a": "hookup:2:0", "B-PLUG:b": "sub:Mast, lift drive and carriage#0", "U-UMB:a": "hookup:13:1",
                "U-UMB:b": "hookup:14:0", "H-LIFT:a": "hookup:14:1", "{S}-TRK-T:a": "hookup:14:2", "H-NECK:b": "sub:Head#4"},
