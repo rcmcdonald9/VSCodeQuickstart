@@ -741,6 +741,7 @@ def module():
     for q in range(4):
         out += [(f"deck{q}", deck_quarter(q), "white"), (f"skirt{q}", skirt_quarter(q), "white")]
     c, lever, plug = coupling()
+    out += [("chassis_plate", chassis_plate(), "dark")]                              # W30a: A11, 3 mm 6061 in the deck's underside pocket
     out += [("rim", rim(), "white"), ("battery", battery(), "dark"), ("coupling", c, "white"), ("cam_lever", lever, "orange"), ("plug", plug, "dark"),
             ("lidar", lidar(), "dark"),
             ("bumper_light", bumper_light(), "orange"),
@@ -765,7 +766,8 @@ def masses(density=1.27):
     return {"pods": pods, "wheel shafts + flanges": shafts, "wheel hubs (W24b, bolted)": hubs, "deck quarters (ribbed)": deck,
             "skirt quarters": skirt, "mast coupling + lever": coup,
             "bearings 8×61808 (ESTIMATE)": 0.16, "cans for 4 wheel cartridges (printed)": 4 * cm.can().volume / 1e6 * density * 0.7,
-            "W24b base fasteners + inserts (base_fasteners.md)": fx, "cam, connector (ESTIMATE)": 0.05}
+            "W24b base fasteners + inserts (base_fasteners.md)": fx, "cam, connector (ESTIMATE)": 0.05,
+            "chassis plate A11 (3 mm 6061, W30a)": chassis_mass()}
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -865,10 +867,9 @@ def fasteners():
             add("hanger", "torque hanger → deck", lab, "shcs+washer", 5, 20, (x, y, z + 0.8 + HEAD[5][1]), up, "M5 × 20 ISO 4762 + washer",
                 "M5 insert set from the hanger flange's underside")
         ins("hanger", "torque hanger → deck", lab, 5, (x, y, zb - HANGER["t"] + INS[5][1]), up)
-    for lab, (x, y, z), ax in S["coupling"]:
-        add("coupling", "mast coupling → deck", lab, "shcs+washer", 5, 60, (x, y, z + 0.8 + HEAD[5][1]), up, "M5 × 60 ISO 4762 + washer",
-            "M5 insert set from below into a boss under the deck")
-        ins("coupling", "mast coupling → deck", lab, 5, (x, y, COUPLING_BOSS["z0"] + INS[5][1]), up)
+    for lab, (x, y, z), ax in S["coupling"]:                               # W30a: tapped M5 in the chassis plate (were inserts in bosses)
+        add("coupling", "mast coupling → deck", lab, "shcs+washer", 5, 50, (x, y, z + 0.8 + HEAD[5][1]), up, "M5 × 50 ISO 4762 + washer",
+            "M5 thread tapped in the 3 mm 6061 chassis plate (A11, W30a)")
     for lab, (x, y, z), ax in S["caster"]:
         add("caster_deck", "caster guide → deck", lab, "shcs+washer", 4, 20, (x, y, z + 0.8 + HEAD[4][1]), up, "M4 × 20 ISO 4762 + washer",
             "DIN 562 M4 square nut in a side slot of the guide block")
@@ -934,7 +935,7 @@ def fasteners():
 
 
 BASE_OPEN = ("@deck_off",)   # the upper core lifted off, then the deck: the probe keeps only the base parts below the deck (assembly_seq)
-DECK_OFF = ("deck", "rim", "coupling", "cam_lever", "plug", "lidar", "ballast_lid")
+DECK_OFF = ("deck", "rim", "coupling", "cam_lever", "plug", "lidar", "ballast_lid", "chassis_plate")   # W30a: the plate comes off with the deck
 BATTERY_TRAY = dict(opening=(80.0, 42.5), lip=(44.0, 50.5), ring=(49.0, 55.5, 3.0), pad_r=4.5, pad_z=Z0 + BELLY_T + 6.5,
                     pads=((36.0, 46.5), (-36.0, 46.5), (36.0, -46.5), (-36.0, -46.5)), screws=((36.0, 46.5), (-36.0, -46.5)),   # W25d: 2 diagonal screws (was 4)
                     wall=(75.5, 38.0, 2.0, 35.0), ribs=(-25.0, 0.0, 25.0))
@@ -973,7 +974,8 @@ def fastener_mass():
 G = 9.81
 LOADS = dict(m_robot=32.6, m_basket=9.07, wheel_share=0.455, bump=2.0, tau=11.0, r_wheel=0.0762, a_stop=0.6 * G, shock=3.0,
              snag=440.0, snag_real=252.0, m_upper=22.0, h_upper=0.55, x_basket=0.46, a_mast=1.0)
-CAP = dict(ins={3: 800.0, 4: 1200.0, 5: 1600.0}, bear=30.0, comp=45.0, proof={3: 2900.0, 4: 5000.0, 5: 8200.0})
+CAP = dict(ins={3: 800.0, 4: 1200.0, 5: 1600.0}, bear=30.0, comp=45.0, proof={3: 2900.0, 4: 5000.0, 5: 8200.0},
+           tap5=3100.0)   # W30a: M5 tapped in 3 mm 6061-T6: 3.75 threads, ≈ 30 mm² × 207 MPa shear ≈ 6.2 kN, halved for a thin sheet (ESTIMATE)
 
 
 def fastener_loads():
@@ -1034,8 +1036,10 @@ def fastener_loads():
         Fp * lever / 0.032, C["ins"][5], "insert pull-out (ESTIMATE); the w180 pair adds its coupling share (below)")
     Mc = L["m_basket"] * G * L["x_basket"] + (L["m_upper"] + L["m_basket"]) * L["a_mast"] * L["h_upper"]
     Tc = Mc / 0.090 / 4
-    row("coupling", 6, "M5 × 60 into M5 inserts (4) + the w180 hanger pair", f"basket at the load-box face + a {L['a_mast']} m/s² stop: M {Mc:.0f} N·m, 4 rear bolts, 90 mm lever",
-        Tc + Fp * lever / 0.032, C["ins"][5], "insert pull-out (ESTIMATE); worst bolt = w180 hanger pair (hanger + coupling share)")
+    row("coupling", 6, "M5 × 50 tapped into the chassis plate (4; W30a, were inserts in bosses) + the w180 hanger pair (M5 × 60 into its inserts)",
+        f"basket at the load-box face + a {L['a_mast']} m/s² stop: M {Mc:.0f} N·m, 4 rear bolts, 90 mm lever",
+        Tc + Fp * lever / 0.032, C["ins"][5], "insert pull-out (ESTIMATE); worst bolt = w180 hanger pair (hanger + coupling share); the plate's M5 thread "
+        f"(3 mm 6061-T6, {C['tap5']:.0f} N stripping, ESTIMATE) carries {Tc:.0f} N")
     pk = HARNESS["plug_pocket"]                                  # W25d: the W24c plug pocket leaves the socket's front wall as 2 stubs
     stub = (60.6 / 2 - pk["y"]) * 2
     Fw = Mc / (2 / 3 * 0.040)                                    # mast moment as a bearing couple over the 40 mm socket depth

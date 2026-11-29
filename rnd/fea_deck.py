@@ -285,11 +285,12 @@ def schwarz(A, xy, comp, box=SCHWARZ[0], ov=SCHWARZ[1]):
 
 
 def ring_sel(x):
-    """The guide tubes' feet inside the belly rings (outer face, RING z range): held in x, y."""
+    """The guide tubes' feet inside the belly rings: the tube's bottom face (z 28, in the ring's 4 mm), held in x, y (facet
+    midpoints: the h 20 facets of the tube's outer face are taller than the ring, so the foot face stands for it)."""
     m = np.zeros(x.shape[1], bool)
     for az in base.CASTER_AZ:
         c = (base._at(az) * Pos(0, 0, 0)).position
-        m |= (x[2] < RING[1] + 0.01) & (np.abs(np.hypot(x[0] - c.X, x[1] - c.Y) - base.TUBE_RO) < 0.6)
+        m |= (np.abs(x[2] - RING[0]) < 0.3) & (np.hypot(x[0] - c.X, x[1] - c.Y) < base.TUBE_RO + 0.5)
     return m
 
 
