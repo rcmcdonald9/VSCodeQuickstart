@@ -240,7 +240,9 @@ class Arm:
         "wrist_roll":     ("STS3215-C018", 1.0),
         "gripper":        ("STS3215-C018", 1.0),
     })
-    spring_k_nm: float = 5.4       # shoulder balancer torque at the horizontal arm, τ = K·sin(pitch). Loop 5 (rnd/spring.py):
+    spring_k_nm: float = 6.0       # shoulder balancer torque at the horizontal arm, τ = K·sin(pitch). W33c: 5.4 → 6.0 with pin B at
+                                   # r 24 (was 20) and pulley A at a = 53.5 mm of the 43–60 slot (rnd/balancer.py): pitch R2
+                                   # 1.502 → 1.537, 8-seed band 1.461–1.510 → 1.503–1.544, $0. Loop 5 (rnd/spring.py):
                                    # replaces the "85 % everywhere" assumption; K tuned for a 0.5 kg typical payload (4.5).
                                    # W32a (2026-11-29): 4.5 → 5.4 = the bare arm's least-squares fit with the covers' mass
                                    # (5.39); every K up to the slot end lowers the pitch p95 at 0 / 0.5 / 1 kg (spring.md sweep).

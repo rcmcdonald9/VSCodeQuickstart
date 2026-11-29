@@ -26,9 +26,13 @@ from build123d import Align
 
 from .params import BASELINE, Design
 
-A_NOM, A_RANGE = 0.048, (0.040, 0.060)   # m, pulley A height above O (slot). |a-b| ≥ 15 mm so pin B clears pulley A at pitch 180°
-B = 0.020                                # m, anchor pin radius (loop 47: 30 → 20 for the real 18.7 N/mm spring; loop 7: 40 → 30)
+A_RANGE = (0.043, 0.060)                 # m, pulley A height above O (axle slot, shoulder.FORK_SLOT). W33c: bottom 40 → 43 so the Ø28 tyre
+                                         # clears pin B (r 24 + 3) at pitch 180° by ≥ 1 mm (TYRE_PIN_MIN); the old "|a − b| ≥ 15" rule
+                                         # dated from the U604's Ø13 tyre and let the Ø28 one sit on the pin
+B = 0.024                                # m, anchor pin radius (W33c: 20 → 24 for K 6.0 with a in the slot's middle; loop 47: 30 → 20 for the
+                                         # real 18.7 N/mm spring; loop 7: 40 → 30). shoulder.PIN_B carries the same value
 R_PULLEY = 0.012                         # m, cable-centre radius on pulley A. M8 (Fable review 2026-11-27): 608-2Z in a Ø28 POM U-groove tyre
+TYRE_R, PIN_R, TYRE_PIN_MIN = 0.014, 0.003, 0.001   # m: pulley A's tyre (Ø28), pin B (Ø6), the clearance kept at pitch 180° (W33c)
                                          # (was a U604ZZ, r 5.5; A9 before that: an ungrooved Ø12 printed pulley)
 # M8: pulley bearings vs the cable load. The moving tackle pulley carries 2 T (180° wrap) and pulley A up to 2 T, with
 # T = spring force / 2: 634 N nominal, 748 N at the slot end. Static ratings C0 (kN, SKF catalogue, deep-groove -2Z):
@@ -54,16 +58,42 @@ CAGE_ID = 0.026                          # shoulder.py CAGE r_in 13 → Ø26 bor
 DIE = dict(name="ISO 10243 green (light load) die spring Ø25 hole / Ø12.5 rod × L0 115 mm, R 18.7 N/mm ± 10 % (Berger Tools V25-115; Accu TJL25-115)",
            L0=0.115, rate=18700.0, rate_tol=0.10, max_frac=0.40, medium_frac=0.30, long_frac=0.25, hole=0.025, price=12.0)
 OLD = dict(a=0.050, a_max=0.065, b=0.030)  # loop-40 geometry (for the before/after)
+W32A = dict(b=0.020, K=5.4, A_RANGE=(0.040, 0.060), a_drawn=0.048)   # before W33c: pin B r 20, K 5.4 (the report's rows used a = 48)
 
 
-def spring_rate(K: float, a: float = A_NOM, b: float = B) -> float:
-    """Cable-side rate needed for a design K (N/m)."""
-    return K / (a * b)
+def a_for(K: float, b: float = B) -> float:
+    """Pulley-A height (m) that gives the design K at the nominal spring rate: the real lever arm."""
+    return K / (k_cable() * b)
+
+
+def spring_rate(K: float, a: float | None = None, b: float = B) -> float:
+    """Cable-side rate needed for a design K (N/m) at pulley height a (default: A_NOM)."""
+    return K / ((A_NOM if a is None else a) * b)
 
 
 def k_cable() -> float:
     """Cable-side rate that the real die spring gives behind the tackle (N/m)."""
     return DIE["rate"] / TACKLE ** 2
+
+
+A_NOM = round(a_for(BASELINE.arm.spring_k_nm), 4)   # W33c: the real lever arm for params K (was a fixed 0.048 the K no longer used)
+
+
+def life_rows(a: float, b: float) -> dict:
+    """W33c: the die spring's deflection over the cycle at pulley height a (2:1 tackle, zero free length): arm hanging (a + b)/2
+    (the largest, every cycle passes it), horizontal √(a² + b²)/2, arm up |a − b|/2; fractions of L0."""
+    L0 = DIE["L0"]
+    h, m, u = (a + b) / TACKLE, math.hypot(a, b) / TACKLE, abs(a - b) / TACKLE
+    return dict(hang=h, horiz=m, up=u, f_hang=h / L0, f_horiz=m / L0, f_up=u / L0, medium=h <= DIE["medium_frac"] * L0 + 1e-6, iso=h <= DIE["max_frac"] * L0 + 1e-6)
+
+
+def min_hang_frac(K: float, gap: float = TYRE_PIN_MIN) -> float:
+    """W33c: the smallest arm-hanging deflection / L0 any (a, b) can give for this K with this spring and tackle, with the tyre
+    clearing the pin at 180° (a ≥ b + tyre r + pin r + gap): a·b = K / k is fixed, so a + b is least at the smallest a − b."""
+    ab = K / k_cable()
+    dmin = TYRE_R + PIN_R + gap
+    b = (-dmin + math.sqrt(dmin * dmin + 4 * ab)) / 2
+    return (b + dmin + b) / TACKLE / DIE["L0"]
 
 
 def torque(theta: float, k: float, a: float, b: float, rp: float = R_PULLEY) -> float:
@@ -145,10 +175,11 @@ def shaft_clear(a: float, b: float, r: float = R_SHAFT + 0.001):
     return (min(bad), max(bad)) if bad else None
 
 
-def study(d: Design = BASELINE, a: float = A_NOM, b: float = B):
+def study(d: Design = BASELINE, a: float | None = None, b: float = B):
     K = d.arm.spring_k_nm
     k = k_cable()
     th = np.radians(np.linspace(-200, 60, 261))
+    a = a if a is not None else A_NOM
     K_here = k * a * b
     ideal = K_here * np.sin(th)
     vals = [torque(t, k, a, b) for t in th]
@@ -166,7 +197,8 @@ def study(d: Design = BASELINE, a: float = A_NOM, b: float = B):
                 cable_sf=CABLE_BREAK_N / F.max(), ks=DIE["rate"], defl=defl, defl_max=defl_max, Fs=TACKLE * float(F.max()),
                 Fs_max=DIE["rate"] * defl_max, F_iso=DIE["rate"] * DIE["max_frac"] * DIE["L0"],
                 energy=0.5 * DIE["rate"] * defl ** 2, fits=fits, clear=shaft_clear(a, b), cage_ok=CAGE_ID >= DIE["hole"] + 0.0005,
-                clear_ab=abs(a - b) >= 0.015 and abs(A_RANGE[0] - b) >= 0.015)
+                clear_ab=A_RANGE[0] - TYRE_R - (b + PIN_R) >= TYRE_PIN_MIN - 1e-9, tyre_pin=A_RANGE[0] - TYRE_R - (b + PIN_R),
+                life=life_rows(a_for_K, b), life_end=life_rows(A_RANGE[1], b), a_rate=(K / (k * 1.1 * b), K / (k * 0.9 * b)))
 
 
 def old_check():
@@ -207,18 +239,38 @@ def report(d: Design = BASELINE) -> str:
          + ". Outboard of the tube end the hub → ferrule load path and the harness would both have to cross the plane on the axis, "
            "which the cable sweeps at pitch 0° and 180°; so the harness now crosses pitch through a clock spring outboard of the outer wall "
            "(shoulder.PITCH_SPR) and enters the hub bore through a side window."), "",
+        "## W33c: pin B r 20 → 24 mm (K 5.4 → 6.0 N·m, $0)", "",
+        f"- W32a's K 5.4 left the pitch margin thin (8-seed band 1.46–1.51). Pin B moves out to r {B * 1000:.0f} on an ear of the crank (shoulder.CRANK_EAR); "
+        f"K {d.arm.spring_k_nm:.1f} N·m then needs a = **{s['a_for_K'] * 1000:.1f} mm** at the nominal rate (was 57.8 at K 5.4, b 20), the middle of the slot, and "
+        f"the ± 10 % rate tolerance is reached at a = {s['a_rate'][0] * 1000:.1f}–{s['a_rate'][1] * 1000:.1f} mm (slot {A_RANGE[0] * 1000:.0f}–{A_RANGE[1] * 1000:.0f}; "
+        "K 5.4 at b 20 needed 52.5–64.2, past the slot end for a soft spring).",
+        f"- **The deflection rows now use the real lever arm** (A_NOM = the a for params K); until W33c they used a fixed a = 48, the loop-47 nominal, so the "
+        f"nominal row read {(W32A['a_drawn'] + W32A['b']) / TACKLE * 1000:.1f} mm = {(W32A['a_drawn'] + W32A['b']) / TACKLE / DIE['L0']:.1%} of L0 while the "
+        f"K 5.4 spring really ran to {life_rows(a_for(W32A['K'], W32A['b']), W32A['b'])['hang'] * 1000:.1f} mm = "
+        f"{life_rows(a_for(W32A['K'], W32A['b']), W32A['b'])['f_hang']:.1%} with the arm hanging.",
+        f"- **Life:** arm hanging {s['life']['hang'] * 1000:.1f} mm = **{s['life']['f_hang']:.1%}** of L0, horizontal {s['life']['f_horiz']:.1%}, arm up "
+        f"{s['life']['f_up']:.1%}; at the slot end {s['life_end']['f_hang']:.1%} (ISO 40 % max ✅). The 30 % medium-life line is "
+        f"{'met ✅' if s['life']['medium'] else '**not met ⚠️**'}: no (a, b) can meet it with this spring at this K. a·b = K/k is fixed, so a + b is least when a − b "
+        f"is, and the tyre must clear the pin (a ≥ b + 18 mm) → at best {min_hang_frac(d.arm.spring_k_nm):.1%} (K 5.4: {min_hang_frac(W32A['K']):.1%}); a 3:1 tackle "
+        "does not help (the deflection is ≈ 2·√(K/R) whatever the ratio). K 5.4 was already over it (above). Options: accept the medium-to-short life and cycle "
+        f"coupon C-bal at the arm-hanging {s['life']['hang'] * 1000:.0f} mm (≥ 3 × 10⁵ cycles before the bulk buy; ISO green is commonly rated ≈ 3 × 10⁵ at 30–40 %, ESTIMATE), "
+        "or the L0 127 green spring (cage +4 mm; ≈ 31 % at best): an owner / lead call, it costs no margin now.",
+        f"- **Pin vs pulley A at pitch 180°:** the old rule |a − b| ≥ 15 mm dates from the Ø13 U604; with the Ø28 tyre a pin at r 24 would sit "
+        f"{-(0.040 - TYRE_R - B - PIN_R) * 1000:.0f} mm into the tyre at the old slot bottom (a 40). The axle slot is now a = {A_RANGE[0] * 1000:.0f}–{A_RANGE[1] * 1000:.0f} mm "
+        f"(closed below, shoulder.FORK_SLOT): {s['tyre_pin'] * 1000:.1f} mm at its lowest. The ear vs the pitch-encoder post at the −200° stop and the cheeks: shoulder.py (CRANK_EAR note).",
+        "- R2 shoulder pitch (rnd/spring.py, scored seed 4): K 5.4 1.502 → K 6.0 1.537; 8-seed band (seeds 0–7) 1.503–1.544, mean 1.529 (K 5.4: 1.461–1.510).", "",
         "| Quantity | Value |", "|---|---|",
         f"| Spring (exact part) | {DIE['name']} |",
         f"| Cable-side rate behind the 2:1 tackle, k = R/4 | **{s['k'] / 1000:.2f} N/mm** |",
-        f"| K at the nominal a = {A_NOM * 1000:.0f} mm | {s['K_here']:.2f} N·m (design {s['K']:.1f}) |",
+        f"| K at the nominal a = {A_NOM * 1000:.1f} mm (the a for the design K) | {s['K_here']:.2f} N·m (design {s['K']:.1f}) |",
         f"| K adjustment by sliding A ({A_RANGE[0] * 1000:.0f}–{A_RANGE[1] * 1000:.0f} mm) | {s['adj'][0]:.1f}–{s['adj'][1]:.1f} N·m; rate ± 10 % still reaches {s['K']:.1f} N·m: "
         f"a = {s['K'] / (s['k'] * 1.1 * B) * 1000:.0f}–{s['K'] / (s['k'] * 0.9 * B) * 1000:.0f} mm |",
-        f"| Spring deflection, nominal (arm hanging) | {s['defl'] * 1000:.1f} mm = {f(s['defl'] / DIE['L0'])} of L0 (medium life ≤ {f(DIE['medium_frac'])}) {'✅' if s['defl'] <= DIE['medium_frac'] * DIE['L0'] + 1e-4 else '⚠️'} |",
-        f"| Spring deflection at the slot end a = {A_RANGE[1] * 1000:.0f} mm | {s['defl_max'] * 1000:.1f} mm = **{f(s['defl_max'] / DIE['L0'])}** of L0 (ISO max {f(DIE['max_frac'])}) {'✅' if s['fits'] else '❌'} |",
+        f"| Spring deflection, nominal a (arm hanging / horizontal / up) | {s['defl'] * 1000:.1f} / {s['life']['horiz'] * 1000:.1f} / {s['life']['up'] * 1000:.1f} mm = {s['defl'] / DIE['L0']:.1%} / {s['life']['f_horiz']:.1%} / {s['life']['f_up']:.1%} of L0 (medium life ≤ {f(DIE['medium_frac'])}) {'✅' if s['defl'] <= DIE['medium_frac'] * DIE['L0'] + 1e-4 else '⚠️'} |",
+        f"| Spring deflection at the slot end a = {A_RANGE[1] * 1000:.0f} mm | {s['defl_max'] * 1000:.1f} mm = **{s['defl_max'] / DIE['L0']:.1%}** of L0 (ISO max {f(DIE['max_frac'])}) {'✅' if s['fits'] else '❌'} |",
         f"| Spring force, nominal / slot end / ISO Fmax | {s['Fs']:.0f} / {s['Fs_max']:.0f} / {s['F_iso']:.0f} N |",
         f"| Stored energy (nominal, hanging) | {s['energy']:.1f} J |",
         f"| Cage: L0 + 12 ≤ {CAGE_L * 1000:.0f} mm; bore Ø{CAGE_ID * 1000:.1f} vs Ø25 spring hole | {'✅' if DIE['L0'] + 0.012 <= CAGE_L else '❌'}; {'✅' if s['cage_ok'] else '❌ bore too small: open the cage to Ø25.5–26'} |",
-        f"| B clears A at pitch 180° (|a − b| ≥ 15 mm over the slot) | {'✅' if s['clear_ab'] else '❌'} ({(A_RANGE[0] - B) * 1000:.0f} mm at the bottom of the slot) |",
+        f"| Pin B (r {B * 1000:.0f} + {PIN_R * 1000:.0f}) clears pulley A's Ø{2 * TYRE_R * 1000:.0f} tyre at pitch 180° (≥ {TYRE_PIN_MIN * 1000:.0f} mm over the slot) | {'✅' if s['clear_ab'] else '❌'} ({s['tyre_pin'] * 1000:.1f} mm at the bottom of the slot) |",
         f"| Law error from the Ø{2 * R_PULLEY * 1000:.0f} mm pulley (max over −200…60°) | {s['err']:.2f} N·m ({s['err'] / s['K_here']:.0%} of K) |",
         f"| Cable safety (2 mm UHMWPE, ESTIMATE {CABLE_BREAK_N:.0f} N) | {s['cable_sf']:.0f}× |", "",
         "Life: ISO 10243 green allows 25 % of L0 for long life, 30 % for medium life and 40 % at Fmax. The spring works between |a − b|/2 (arm up) and (a + b)/2 "

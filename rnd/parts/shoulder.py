@@ -5,7 +5,7 @@
 - HTD 5M 20T → 60T belt (3:1, loop 10) in the belt plane; the 60T is integral with the pitch shaft (D19; Ø40, 2 × 61808
   in the bracket walls, the outer wall a separate bolted print).
 - Balancer plane **inboard of the shaft's inboard end** (2026-11-27): an aluminium crank disc bolted to the tube's inboard
-  end face carries anchor pin B (b = 20 mm, along the hanging arm); pulley A rides in a vertical slot 40–60 mm above the
+  end face carries anchor pin B (b = 24 mm since W33c, along the hanging arm); pulley A rides in a vertical slot 43–60 mm above the
   axis between a post on the inner wall and an outer cheek (double shear); the cable runs back over A into a horizontal
   cage with an ISO 10243 Ø25 die spring, 18.7 N/mm (rnd/balancer.py). Nothing coaxial sits in the cable plane, so the
   straight A–B cable never meets the shaft. (Outboard of the tube end the hub → ferrule load path and the harness both
@@ -68,7 +68,15 @@ CRANK_T = 4.0
 # trim, but only above z_close, so the D20 can body (top z ≈ 50.3 under it, from y −76.4) stays ≥ 1 mm away; the full
 # tube would come within 0.65 mm of it. The bore is whole again (360°; the wall thins to ≈ 0.7 mm at the window's lower corner).
 Y_BAL = Y_TUBE_IN - CRANK_T - 4.2   # cable plane (−63.5): 4.2 mm past the crank face (Ø2 cable: 3.2 mm clear)
-PIN_B = (0.0, Y_BAL, -20.0)         # b = 20 mm along the hanging arm (−Z at pitch 0)
+PIN_B = (0.0, Y_BAL, -24.0)         # b = 24 mm along the hanging arm (−Z at pitch 0). W33c: 20 → 24 (K 5.4 → 6.0 N·m at a 53.5 of
+                                    # the slot, rnd/balancer.py; the Ø44 crank grows an ear for it, CRANK_EAR)
+# W33c: the crank disc (r 22) cannot hold a Ø6 pin at r 24, so it grows an ear: a 4.5 mm round boss on the pin (1.5 mm of
+# 7075 round the press fit), joined to the disc, same 4 mm. Over the pitch range (twin.JR −200…60°) pin B never visits
+# azimuths 110…210° (encoder.py); at the −200° stop the ear passes the pitch-encoder post (r 3 at (−14.9, 27.0)) by 0.5 mm,
+# 1.5 mm off its strip leg; at ±180° (pin straight up) it stays 5.5 mm under the fork cheeks (z 34) and pin B 2 mm under
+# pulley A's tyre at the slot's new lowest a 43 (the old 38–62 cut let the Ø28 tyre sit on a pin at r 24 + 3).
+CRANK_EAR = dict(r=4.5, t=CRANK_T)
+FORK_SLOT = (39.0, 64.0)            # W33c: pulley A's axle slot z (Ø8 axle → a = 43–60 mm, = balancer.A_RANGE); the cheeks reach z 34 (5 mm floor)
 CAGE = dict(z=58.0, x0=-15.0, L=135.0, r_out=14.6, r_in=13.0, y_lo=-75.4, y_hi=W_IN + WALL_T / 2, z_close=52.3)   # Ø26 bore for the Ø25 die spring
 # M8 (Fable review 2026-11-27): pulley A was a U604ZZ (C0 ≈ 0.3 kN) under up to 748 N. Now a 608-2Z (C0 1.37 kN, SKF) in a
 # POM U-groove tyre (PULLEY_A) on a Ø8 steel axle that bears in the post + inner wall (the slot runs through both) and in
@@ -395,8 +403,9 @@ def balancer_mount() -> Part:
     p = Part()
     for y0, y1 in (POST_Y, CHEEK_Y):
         y0, y1 = min(y0, y1), max(y0, y1)
-        ch = Pos(0, (y0 + y1) / 2, 60) * Box(16, y1 - y0, 44)
-        ch -= Pos(0, (y0 + y1) / 2, 50) * Box(PULLEY_A["d"] + 0.2, 40, 24)               # vertical slot: a = 38–62 mm (Ø8 axle; through the wall too)
+        ch = Pos(0, (y0 + y1) / 2, 58) * Box(16, y1 - y0, 48)                            # z 34 … 82 (W33c: was 38 … 82, slot open below)
+        z0, z1 = FORK_SLOT
+        ch -= Pos(0, (y0 + y1) / 2, (z0 + z1) / 2) * Box(PULLEY_A["d"] + 0.2, 40, z1 - z0)   # vertical slot: axle a = 43–60 mm (W33c; was a cut 38–62)
         p += ch
     yb0, yb1 = CHEEK_Y[0], POST_Y[0]
     p += Pos(0, (yb0 + yb1) / 2, 80.5) * Box(16, yb1 - yb0, 7)                          # bridge over pulley A (M8: Ø28 at a = 60 → top 74)
@@ -413,11 +422,15 @@ def balancer_mount() -> Part:
 def crank() -> Part:
     """Balancer crank (HUB_TIE crank_mat, 7075-T6, ESTIMATE): Ø44 × 4 disc on the tube's inboard end face, tapped M4 through for the 4
     HUB_TIE studs (C1: it is the "nut" of the pitch-hub clamp; the studs end flush with its inboard face), Ø6 steel pin B
-    pressed in at b = 20 mm along the hanging arm, standing 5.2 mm into the cable plane. It also holds bearing A's inner
+    pressed in at b = 24 mm (W33c, in the CRANK_EAR boss) along the hanging arm, standing 5.2 mm into the cable plane. It also holds bearing A's inner
     race. Pin moment ≈ 374 N × 4.2 mm ≈ 1.6 N·m (hand calc, M3 cable plane); the AS5048A magnet sits flush in a Ø6.1 × 2.5
     pocket at the centre of the inboard face (rnd/parts/encoder.py). The balancer torque (K 4.5 N·m) reaches the tube through
     the clamp friction and the studs in shear (≈ 73 N each)."""
     d = Pos(0, Y_TUBE_IN, 0) * Rot(90, 0, 0) * Cylinder(22, CRANK_T, align=MIN)          # y −55.3 … −59.3
+    e = CRANK_EAR                                                                        # W33c: the ear round pin B at r 24
+    zb = PIN_B[2]
+    d += Pos(0, Y_TUBE_IN, zb) * Rot(90, 0, 0) * Cylinder(e["r"], e["t"], align=MIN)
+    d += Pos(0, Y_TUBE_IN, (zb - 18.0) / 2) * Rot(90, 0, 0) * Box(2 * e["r"], abs(zb) - 18.0, e["t"], align=(Align.CENTER, Align.CENTER, Align.MIN))
     for a in _tie_angles():
         x, z = HUB_TIE["r"] * math.cos(a), HUB_TIE["r"] * math.sin(a)
         d -= Pos(x, Y_TUBE_IN, z) * Rot(90, 0, 0) * Cylinder(1.65, CRANK_T, align=MIN)  # M4 tapped through (Ø3.3 drill)
@@ -509,9 +522,11 @@ def bracket() -> Part:
 
 
 def pulley_a() -> Part:
-    """M8: 608-2Z in a POM U-groove tyre (Ø28 × 8, cable centre r 12) on a Ø8 axle, centred on the cable plane (a = 48)."""
+    """M8: 608-2Z in a POM U-groove tyre (Ø28 × 8, cable centre r 12) on a Ø8 axle, centred on the cable plane, drawn at the
+    nominal a (balancer.A_NOM: the a that gives params K at the nominal spring rate; W33c, was drawn at 48)."""
+    from ..balancer import A_NOM
     pa = PULLEY_A
-    return Pos(0, Y_BAL, 48) * Rot(-90, 0, 0) * (Cylinder(pa["od"] / 2, pa["w"]) - Cylinder(pa["d"] / 2, pa["w"]))
+    return Pos(0, Y_BAL, A_NOM * 1000) * Rot(-90, 0, 0) * (Cylinder(pa["od"] / 2, pa["w"]) - Cylinder(pa["d"] / 2, pa["w"]))
 
 
 def module(with_motor: bool = True):
