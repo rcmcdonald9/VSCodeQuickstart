@@ -50,7 +50,7 @@ HORN_T = 1.6
 FINGER = dict(t=10.0, w=22.0, chamfer=10.0, tip=2.0, pad_t=1.5, pad_gap=1.0, toe_deg=0.5,
               v_top=4.0, v_len=28.0, v_depth=4.0, pull_lip=3.0)
 HOOK = dict(proud=9.0, h=8.0, above_tip=2.0, plate_t=4.0, pin_d=3.0)
-ROD_D, BORE_D = 6.0, 6.4                    # Ø6 h6 steel rods; printed bores Ø6.4 (bushings only if B8 shows binding)
+ROD_D, BORE_D = 6.0, 6.6                    # Ø6 h6 steel rods; printed bores Ø6.6 in the CAD (0.3 running clearance, R15), reamed to a slide fit on the print; bushings only if B8 shows binding
 Z_TIP = -168.0                              # fingertip edge (today's fixed fingertip), both rack variants
 GRASP_ABOVE_TIP = 12.0                      # grasp point = pad centre, 12 mm above the tip (as today: pad_fixed −154)
 STROKE = 110.0                              # max opening at the tips (≥ 110, hand_study.md §5 / Fable #2)
@@ -175,7 +175,7 @@ def hook(back_x, s=+1, z_tip=Z_TIP, z_top=-122.0, screws_z=None):
 
 
 HOOK_SCREW_Z = (-128.0, -148.0)
-HOOK_SCREW_Z2 = (-143.0, -153.0)                                 # rack2: finger B is shorter (root at the bridge)
+HOOK_SCREW_Z2 = (-150.0, -156.0)                                 # rack2: finger B is shorter (root at the bridge)
 
 
 # ------------------------------------------------------------------------------------------------ rack1 (a′)
@@ -249,12 +249,12 @@ def r1_parts(opening=STROKE, cam=True):
         base -= cyl_z(xr, (g["y_pin"][0] + g["y_pin"][1]) / 2, 1.7, zp - 1, zb + 1)
         base -= cyl_z(xr, (g["y_pin"][0] + g["y_pin"][1]) / 2, 2.9, zb - 2.0, zb + 1)
     for y in g["rod_y"]:                                                                            # rod retaining set screws in the end wall (−X)
-        base -= cyl_z(x0 + g["wall"] / 2, y, 1.25, zr, zp + 0.01)
+        base -= cyl_z(x0 + g["wall"] / 2, y, 1.25, zr, zb + 0.01)
     base -= B(-70.0, -60.0, ch1 + 0.01, y0c, zp - 0.01, zb + 0.01)                                  # flex lead slot through the plate (fixed end)
     base -= B(-70.0, 0.0, -27.0, -22.0, zb - 2.0, zb + 0.01)                                        # … plate-top groove to the wire pass (static under the cap)
     base -= B(-6.0, 0.0, -24.0, -2.0, zb - 2.0, zb + 0.01)
     base -= B(0.0, F + 8.0, -1.5, 1.5, zb - 2.0, zb + 0.01)                                         # tactile + ToF lead groove on the plate top
-    base -= B(F + 2.0, F + 13.0, -22.0, -16.0, -118.5, -117.0)                                      # ToF board seat under the end block
+    base -= B(F + 2.0, F + 13.0, -22.0, -16.0, -118.5, -116.4)                                      # ToF board pocket in the end block (flush)
     base -= B(F + 6.0, F + 8.0, -16.0, 1.0, -118.5, -116.5)                                         # ToF lead groove to the tactile channel
     out.append(("grip_base", base, "white"))
     # ---- fixed rack (printed on its side, 4 × M3 from the plate top into heat-set inserts)
@@ -273,7 +273,9 @@ def r1_parts(opening=STROKE, cam=True):
         car -= cyl_x(y, zr, BORE_D / 2, cx0 - 1, cx1 + 1)
     car -= B(cx0 + 4.0, cx0 + 12.0, y0c - 0.1, ys0, g["c_bot"] + 3.0, g["z_s"] + 4.0)              # servo lead exit (−Y, connector end)
     fm, mpad, _ = finger(M, -1, g["c_top"], toe=FINGER["toe_deg"], pull_lip=True, z_v=-118.0 - FINGER["v_top"])
-    jaw = car + fm
+    root = B(M - FINGER["t"], M, y0c, y1c, -118.0, g["c_top"])                  # full-width root block: the jaw's root closes flush on the end block
+    root = Pos(M, 0, Z_TIP) * Rot(0, -FINGER["toe_deg"], 0) * Pos(-M, 0, -Z_TIP) * root
+    jaw = car + fm + root
     out.append(("jaw_moving", jaw, "white"))
     xs = M - g["shaft_in"]
     out.append(("grip_servo", B(sx0, sx1, ys0, ys1, g["z_s"] - SERVO["w"] / 2, g["z_s"] + SERVO["w"] / 2)
@@ -283,7 +285,7 @@ def r1_parts(opening=STROKE, cam=True):
     out += [("finray_fixed", fpad, "orange"), ("pad_moving", mpad, "orange"),
             ("pad_fixed", B(F + 1.6, F + 4.4, -6.0, 6.0, -163.0, -151.0), "dark"),
             ("finger_hook", hook(F + FINGER["t"], +1), "dark"),
-            ("palm_tof", B(F + 2.5, F + 12.5, -21.5, -16.5, -120.0, -118.5), "dark")]
+            ("palm_tof", B(F + 2.5, F + 12.5, -21.5, -16.5, -118.0, -116.5), "dark")]
     return out
 
 
@@ -353,17 +355,18 @@ def r2_parts(opening=STROKE, cam=True):
         bx0, bx1 = (face - g["blk"], face) if sgn < 0 else (face, face + g["blk"])
         zt = g["zA_back"] if nm == "A" else -116.0
         zbt = -127.0 if nm == "A" else g["bridge"][1]
-        car = B(bx0, bx1, yl + 0.5, ry0 + 5.0, -127.0, -116.0) + B(bx0, bx1, py1 + 0.6, yh - 0.5, zbt, zt)
+        car = B(bx0, bx1, yl + 0.5, ry0 + 5.0, -127.0, -116.0) + B(bx0, bx1, py1 + 2.0, yh - 0.5, zbt, zt)
         car += B(bx0, bx1, yl + 0.5, yh - 0.5, g["bridge"][0], g["bridge"][1])
         car += B(bx0, bx1, yl + 0.5, ry0 + 5.0, g["bridge"][1] - 0.01, -127.0)
-        car += B(bx0, bx1, py1 + 0.6, yh - 0.5, g["bridge"][1] - 0.01, -116.0)
+        car += B(bx0, bx1, py1 + 2.0, yh - 0.5, g["bridge"][1] - 0.01, -116.0)
         for y in (ry0, ry1):
             car -= cyl_x(y, zr, BORE_D / 2, bx0 - 1, bx1 + 1)
         fb, pad, (pz0, pz1) = finger(face, sgn, g["bridge"][1], toe=FINGER["toe_deg"] if nm == "A" else 0.0, pull_lip=(nm == "A"))
         out.append((f"jaw_{'moving' if nm == 'A' else 'b'}", car + fb, "white"))
         rx0, rx1 = (bx0, bx0 + L) if sgn < 0 else (bx1 - L, bx1)
         shift = (-(opening / 2)) if nm == "A" else (opening / 2)
-        out.append((f"grip_rack_{nm.lower()}", rack(rx0, rx1, zp_, down, py0, py1, back=4.0, phase=shift), "dark"))
+        web = B(rx0, rx1, py1 - 0.01, py1 + 2.01, zp_ + DED, zp_ + DED + 4.0) if down else B(rx0, rx1, py1 - 0.01, py1 + 2.01, zp_ - DED - 4.0, zp_ - DED)
+        out.append((f"grip_rack_{nm.lower()}", rack(rx0, rx1, zp_, down, py0, py1, back=4.0, phase=shift) + web, "dark"))   # web to the +Y rod block
         if nm == "B":
             out += [("finray_fixed", pad, "orange"), ("finger_hook", hook(face + FINGER["t"], +1, z_top=g["bridge"][1] - 1.0, screws_z=HOOK_SCREW_Z2), "dark"),
                     ("pad_fixed", B(face + 1.6, face + 4.4, -6.0, 6.0, -163.0, -151.0), "dark")]
@@ -412,8 +415,8 @@ def fasteners(variant):
     g = geom(variant)
     out = []
 
-    def add(label, kind, d, L, head, axis, src, removed=()):
-        out.append(dict(label=label, kind=kind, d=d, L=L, head=tuple(round(v, 2) for v in head), axis=axis, src=src, removed=tuple(removed)))
+    def add(label, kind, d, L, head, axis, src, removed=(), at=STROKE):
+        out.append(dict(label=label, kind=kind, d=d, L=L, head=tuple(round(v, 2) for v in head), axis=axis, src=src, removed=tuple(removed), at=at))
     zp = g["zp"]
     rem = ("jaw_moving", "grip_servo", "grip_pinion", "pad_moving", "grip_rod", "jaw_b", "grip_rack_a", "grip_rack_b", "finray_fixed",
            "finger_hook", "pad_fixed", "grip_servo_sleeve")
@@ -428,15 +431,14 @@ def fasteners(variant):
             add(f"rack M3 x {xr:+.0f}", "shcs", 3.0, 8.0, (xr, yr, g["zb"]), (0, 0, 1),
                 "ISO 4762 M3 × 8 from the plate top (head in a Ø5.8 × 2 counterbore) into a heat-set insert in the rack", removed=("hand_wr_", "hand_palm"))
         for y in g["rod_y"]:
-            add(f"rod set screw y {y:+.0f}", "set", 3.0, 4.0, (g["x0"] + g["wall"] / 2, y, zp), (0, 0, 1),
-                "ISO 4026 M2.5 × 4 cup point, from the plate top (gripper off the spindle)", removed=("hand_wr_", "hand_palm"))
+            add(f"rod set screw y {y:+.0f}", "set", 2.5, 4.0, (g["x0"] + g["wall"] / 2, y, g["zb"] - 1.0), (0, 0, 1),
+                "ISO 4026 M2.5 × 4 cup point down through the plate onto the rod end (gripper off the spindle)", removed=("hand_wr_", "hand_palm"))
         M = g["F"] - STROKE
         sx1 = M - FINGER["t"] - 1.6
-        for dx in (4.0, SERVO["l"] - 4.0):
-            for dz in (-8.0, 8.0):
-                add(f"servo M2 x {sx1 - dx:+.0f} z {g['z_s'] + dz:+.0f} (jaw open)", "shcs", 2.0, 6.0, (sx1 - dx, g["y_servo"][1] + 0.6, g["z_s"] + dz), (0, 1, 0),
-                    "M2 × 6 through the STS3215's front-face holes into the carriage (ESTIMATE: hole pattern from the SO-ARM100 model); pinion off",
-                    removed=("grip_pinion", "grip_rack", "grip_base"))
+        for dz in (-8.0, 8.0):                   # the servo goes into the carriage on the bench, before the carriage goes on the rods
+            add(f"servo retainer M2.5 z {g['z_s'] + dz:+.0f} (carriage on the bench)", "shcs", 2.5, 8.0, (sx1 - SERVO["l"] + 4.0, g["y_servo"][1] + 0.6, g["z_s"] + dz), (0, 1, 0),
+                "M2.5 × 8 through the STS3215's outboard-end mounting ear into a carriage insert (ESTIMATE: ear pattern from the SO-ARM100 model)",
+                removed=("grip_pinion", "grip_rack", "grip_base", "grip_rod"))
         xs = M - g["shaft_in"]
         h = 9.9 / 2
         for dx, dz in ((h, h), (h, -h), (-h, h), (-h, -h)):
@@ -450,7 +452,7 @@ def fasteners(variant):
         h = 9.9 / 2
         for dx, dz in ((h, h), (h, -h), (-h, h), (-h, -h)):
             add(f"pinion → horn M3 ({dx:+.0f}, {dz:+.0f})", "shcs", 3.0, 8.0, (dx, g["y_pin"][1], g["z_s"] + dz), (0, 1, 0),
-                "ISO 4762 M3 × 8 on the horn's 9.9 mm square", removed=("grip_rack", "jaw_", "grip_base"))
+                "ISO 4762 M3 × 8 on the horn's 9.9 mm square (before the carriages and rods go on)", removed=("grip_rack", "jaw_", "grip_base", "grip_rod", "finray", "pad_", "finger_hook"))
         for nm, sgn in (("a", -1), ("b", 1)):
             for xx in (6.0, 14.0):
                 add(f"rack {nm} → carriage M3 x {sgn * (STROKE / 2 + xx):+.0f}", "shcs", 3.0, 10.0,
@@ -458,12 +460,13 @@ def fasteners(variant):
                     "ISO 4762 M3 × 10 through the +Y rod block into the rack (jaw open)", removed=())
         hb = STROKE / 2 + FINGER["t"] + HOOK["plate_t"]
     for z in (HOOK_SCREW_Z if variant == "rack1" else HOOK_SCREW_Z2):
-        add(f"hook M3 z {z:.0f}", "shcs", 3.0, 10.0, (hb, 0.0, z), (1, 0, 0), "ISO 4762 M3 × 10 into heat-set inserts in the finger back", removed=())
+        add(f"hook M3 z {z:.0f}", "shcs", 3.0, 10.0, (hb if variant == "rack1" else FINGER["t"] + HOOK["plate_t"], 0.0, z), (1, 0, 0),
+            "ISO 4762 M3 × 10 into heat-set inserts in the finger back" + ("" if variant == "rack1" else " (jaw closed)"), removed=(), at=STROKE if variant == "rack1" else 0.0)
     add("hook pin Ø3 × 22", "pin", 3.0, 22.0, (hb - HOOK["plate_t"] + HOOK["proud"] - 3.0, FINGER["w"] / 2, Z_TIP + HOOK["above_tip"] + HOOK["h"] / 2),
         (0, 1, 0), "ISO 2338 Ø3 m6 × 22 steel dowel along the lip (D21)", removed=())
     cam_c = CAM["c"]
-    for dy in (-8.0, 8.0):
-        add(f"camera M2 y {cam_c[1] + dy:+.0f}", "shcs", 2.0, 5.0, (44.0, cam_c[1] + dy, -66.0), (1, 0, 0), "M2 × 5 into the palm bracket (camera board holes)", removed=())
+    for z in (-57.0, -64.0):
+        add(f"camera bracket M2 z {z:.0f}", "shcs", 2.0, 6.0, (40.0, -36.0, z), (0, -1, 0), "M2 × 6 through the camera board's lugs into the palm bracket (ESTIMATE)", removed=())
     return out
 
 
@@ -704,58 +707,115 @@ def pivot_envelope():
                 y=[round(min(b.min.Y for b in bbs), 1), round(max(b.max.Y for b in bbs), 1)])
 
 
+def _closest(a, b):
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    d = BRepExtrema_DistShapeShape(a.wrapped, b.wrapped)
+    d.Perform()
+    p1, p2 = d.PointOnShape1(1), d.PointOnShape2(1)
+    return d.Value(), (p1.X(), p1.Y(), p1.Z()), (p2.X(), p2.Y(), p2.Z())
+
+
+def _shielded(p1, p2, others):
+    """True if the straight segment between two closest points passes through a third part (the gap cannot close on
+    a finger: another solid sits in it, e.g. the moving finger between the servo and the fixed pad)."""
+    import numpy as np
+    from build123d import Plane
+    a, b = np.array(p1), np.array(p2)
+    L = float(np.linalg.norm(b - a))
+    if L < 1.0:
+        return False
+    u = (b - a) / L
+    rod = Plane(origin=tuple(a + 0.3 * u), z_dir=tuple(u)).location * Cylinder(0.6, L - 0.6, align=MIN)
+    rb = rod.bounding_box()
+    for q in others:
+        qb = q.bounding_box()
+        if rb.min.X > qb.max.X or qb.min.X > rb.max.X or rb.min.Y > qb.max.Y or qb.min.Y > rb.max.Y or rb.min.Z > qb.max.Z or qb.min.Z > rb.max.Z:
+            continue
+        try:
+            if (rod & q).volume > 0.05:
+                return True
+        except Exception:
+            pass
+    return False
+
+
+GUARDED = ("grip_pinion", "grip_rack")       # inside the pinion channel: guard + lip + rack, openings <= 1.4 mm (ISO 13857 <= 8)
+
+
 def pinch_rows(variant, steps=(STROKE, 80, 50, 25, 10, 3, 0.0)):
-    """R17 rule (rnd/pinch.py: a gap closing from > 8 into < 25 mm fails unless enclosed), applied to the jaw's own
-    stroke, which rnd.pinch does not sweep (the gripper is not a pose key; its SKIP_GAP exempts the fingers). Each
-    moving part against each static part except the finger faces (the jaw, force-limited) and the guarded pinion."""
+    """R17 rule (rnd/pinch.py: a gap that closes from > 8 into < 25 mm fails; one held constant is a shear point, listed),
+    applied to the jaw's own stroke, which rnd.pinch does not sweep (the gripper is not a pose key and its SKIP_GAP
+    exempts the fingers). Each moving part against each static part, at every step: the distance, its closest points,
+    and whether a third part sits in the gap (shielded). The jaw itself (finger faces, pads, root blocks; closing at
+    <= 15 N, hand_study.md section 5) is exempt as in rnd.pinch; parts in the guarded pinion channel are listed as guarded."""
     mv = MOVING[variant]
     track = {}
     for o in steps:
         P = parts(variant, o)
-        mov = [(n, p) for n, p, _ in P if n in mv and n not in ("pad_moving",)]
-        sta = [(n, p) for n, p, _ in P if n not in mv and not n.startswith("grip_rod") and n != "grip_rack"]
+        allp = [(n, p) for n, p, _ in P]
+        mov = [(n, p) for n, p in allp if n in mv]
+        sta = [(n, p) for n, p in allp if n not in mv]
         for nm, pm in mov:
             for ns, ps in sta:
-                if _is_jaw_pair(nm, ns) and ns != "grip_base":
+                if _is_jaw_pair(nm, ns) or _is_running(nm, ns):
                     continue
                 try:
-                    d = pm.distance_to(ps)
+                    d, c1, c2 = _closest(pm, ps)
                 except Exception:
                     continue
-                track.setdefault((nm, ns), []).append(round(d, 1))
+                track.setdefault((nm, ns), []).append((round(d, 1), c1, c2, o))
     rows = []
     for (a, b), ds in track.items():
-        lo, hi = min(ds), max(ds)
-        if hi <= 8 or lo >= 25 or lo > 40:
-            verdict = "ok (always ≤ 8 or ≥ 25)"
+        lo, hi = min(x[0] for x in ds), max(x[0] for x in ds)
+        if hi <= 8 or lo >= 25:
+            verdict = "ok (always <= 8 or >= 25)"
+        elif a in GUARDED or b in GUARDED or a.startswith("grip_rack") or b.startswith("grip_rack"):
+            verdict = "guarded (pinion channel)"
         else:
-            verdict = "closes 8→25"
-        rows.append(dict(moving=a, static=b, gaps=ds, verdict=verdict))
+            d, c1, c2, o = min(ds, key=lambda x: x[0])
+            P = dict((n, p) for n, p, _ in parts(variant, o))
+            others = [p for n, p in P.items() if n not in (a, b)]
+            vx = abs(c2[0] - c1[0]) / max(d, 1e-6)
+            if hi - lo < 1.0:
+                verdict = "shear (constant gap)"
+            elif _shielded(c1, c2, others):
+                verdict = "shielded (a part sits in the gap)"
+            elif vx < 0.5:
+                verdict = "shear (gap across the motion)"
+            else:
+                verdict = "FAIL: closes 8->25"
+        rows.append(dict(moving=a, static=b, gaps=[x[0] for x in ds], verdict=verdict))
     return rows
 
 
 def tool_access(variant):
-    """R14 (c) probe (rnd/assembly_seq.py _driver: Ø12 × 50 straight, then 15/25° ball-end) on the hand assembly with the
-    fastener's removed parts taken off."""
+    """R14 (c) probe (rnd/assembly_seq.py _driver: 12 x 50 straight, then 15/25 deg ball-end) on the hand assembly with the
+    fastener's removed parts taken off, at the jaw opening the fastener is serviced at."""
     from .. import assembly_seq as aseq
     from build123d import Location
     from . import hand
-    P = [(f"hand_{n}", p, p.bounding_box()) for n, p, _ in hand.assembly()]
+    keep = ("palm", "wr_sleeve", "wr_cassette_hub", "wp_cassette_face", "wr_dog", "wr_spindle", "wr_cap", "wr_brg_U", "wr_brg_L")
+    H = [(n, p) for n, p, _ in [("palm", hand.palm(), ""), ("wr_sleeve", hand.wrist_roll_sleeve(), ""), ("wr_cassette_hub", hand.wr_cassette_hub(), ""),
+                                ("wp_cassette_face", hand.wp_cassette_face(), ""), ("wrist_cam", palm_camera()[0], "")] + hand.wrist_roll_parts() if n in keep + ("wrist_cam",)]
+    cache = {}
     rows = []
     T = Location()
     for f in fasteners(variant):
-        Q = [q for q in P if not any(k in q[0] for k in f["removed"])]
+        o = f.get("at", STROKE)
+        if o not in cache:
+            cache[o] = [(f"hand_{n}", p, p.bounding_box()) for n, p in H + [(n, p) for n, p, _ in parts(variant, o)]]
+        Q = [q for q in cache[o] if not any(k in q[0] for k in f["removed"])]
         ok, how, hit = False, "", []
         for tilt in (0.0, 15.0, 25.0):
             for az in ((0.0,) if tilt == 0 else tuple(range(0, 360, 45))):
                 pr = aseq._driver(T, f["head"], f["axis"], 0.0, tilt, az)
                 hit = aseq._hits(pr, Q)
                 if not hit:
-                    ok, how = True, ("straight" if tilt == 0 else f"ball-end {tilt:.0f}°")
+                    ok, how = True, ("straight" if tilt == 0 else f"ball-end {tilt:.0f} deg")
                     break
             if ok:
                 break
-        rows.append(dict(label=f["label"], ok=ok, how=how, blocked_by=hit if not ok else [], removed=f["removed"]))
+        rows.append(dict(label=f["label"], ok=ok, how=how, blocked_by=hit if not ok else [], removed=f["removed"], at=o))
     return rows
 
 

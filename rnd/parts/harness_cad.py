@@ -649,7 +649,9 @@ def arm_routes(s):
     wr = [(f("fore"), (0.0, 96.5, -300.0)), (f("hand"), (6.0, 26.0, -28.0)), (f("hand"), (6.0, 22.0, -40.0)), (f("hand"), (6.0, 22.0, -74.0)),
           (f("hand"), (20.0, 8.0, -77.0)),
           (f("grip"), (8.0, 0.0, -80.0)), (f("grip"), (0.0, 0.0, -88.0)), (f("grip"), (0.0, 0.0, -106.0))]
-    R.append(_mk(f"{S}-TRK-W", {"sts3": 1, "sh4": 1, "csi": 1}, wr, ribbon=True, group="arm trunk", cross={0: "spring:wrist", 4: "spring:wroll"},
+    from ..params import GRIPPER
+    rackg = GRIPPER != "pivot"                    # W25b: with a rack gripper the camera is on the palm, so the CSI FFC leaves the trunk there
+    R.append(_mk(f"{S}-TRK-W", {"sts3": 1, "sh4": 1} if rackg else {"sts3": 1, "sh4": 1, "csi": 1}, wr, ribbon=True, group="arm trunk", cross={0: "spring:wrist", 4: "spring:wroll"},
                  skip=(0.0, 1.0), via={"palm": "palm: wrist-roll cassette r 12–24 × 13 mm under the servo (not in the CAD)",
                                        "wr_spindle": "wrist-roll spindle: Ø8 wire bore (exists) + side window at its top",
                                        "wr_dog": "wrist-roll dog: Ø8 bore", "grip_base": "gripper base: Ø8 wire pass (exists)",
@@ -681,6 +683,9 @@ def arm_routes(s):
                  group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, note="DM-J4310: end of CAN B2 (120 Ω in its plug)"))
     R.append(_mk(f"{S}-WRR", {"sts3": 1}, [(f("hand"), p) for p in [(26.0, 0.0, -40.0), (14.0, 16.0, -38.0), (6.0, 24.0, -40.0)]],
                  group="pigtail", skip=(2.0, 0.0), via={"palm": "palm: lead path from the servo pocket", "wr_sleeve": "servo sleeve: lead exit"}))
+    if GRIPPER == "rack1":
+        R += _hand_routes_rack(S, f)
+        return R
     R.append(_mk(f"{S}-GRP", {"sts3": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -106.0), (-10.0, 6.0, -110.0), (-14.0, 10.0, -118.0)]],
                  group="pigtail", skip=(0.0, 3.0), via={"grip_base": "gripper base: lead path", "grip_servo": "servo lead exit"}))
     R.append(_mk(f"{S}-TOF", {"sh4": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -106.0), (30.0, 18.0, -108.0), (46.0, 26.0, -116.0)]],
@@ -693,6 +698,40 @@ def arm_routes(s):
     R.append(_mk(f"{S}-CAM", {"csi": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -106.0), (30.0, 16.0, -107.0), (46.0, 14.0, -112.0), (50.0, 4.0, -115.0)]],
                  group="pigtail", skip=(0.0, 3.0), via={"grip_base": "gripper base: FFC slot", "wrist_cam": "camera FFC socket"}))
     return R
+
+
+def _hand_routes_rack(S, f):
+    """W25b (rnd/parts/gripper_rack.py, rack1 drawn fully open as in arm.assembly): the gripper servo's lead runs in a
+    plate-top groove to a slot and a guarded rolling loop under the plate (the servo rides the carriage); the ToF and the
+    tactile pad are static on the fixed finger's end block; the camera FFC stays on the palm (it never crosses the roll)."""
+    from .gripper_rack import r1_geom
+    g = r1_geom()
+    F = g["F"]
+    zt = g["zb"] - 1.0                                   # plate-top groove floor + 1
+    xw = g["F"] - STROKE_R1 - FINGER_T - g["c_len"] + 8.0   # carriage lead window (open pose)
+    out = []
+    out.append(_mk(f"{S}-GRP", {"sts3": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -104.0), (0.0, -3.0, zt), (-3.0, -24.5, zt), (-65.0, -24.5, zt),
+                   (-65.0, -26.6, -105.0), (-65.0, -26.6, -112.0), (-58.0, -26.6, -126.0), (-65.0, -26.6, -140.0), (xw + 4.0, -26.6, -140.0), (xw, -25.0, -136.0)]],
+                   group="pigtail", skip=(0.0, 3.0), via={"grip_base": "gripper base: plate-top groove, flex slot and guarded rolling-loop channel",
+                                                          "jaw_moving": "carriage: servo lead exit window", "grip_servo": "servo lead exit"},
+                   note="rolling loop, R ≥ 14 mm, ±55 mm stroke: the one flexing lead of (a′)"))
+    out.append(_mk(f"{S}-TOF", {"sh4": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -104.0), (0.0, 0.0, zt), (F + 8.0, 0.0, zt), (F + 8.0, 0.0, -106.0),
+                   (F + 8.0, 0.0, -115.0), (F + 7.0, -8.0, -117.4), (F + 7.0, -17.0, -117.4)]],
+                   group="pigtail", skip=(0.0, 2.0), via={"grip_base": "gripper base: lead groove, Ø4 channel and ToF groove", "palm_tof": "ToF board"}))
+    out.append(_mk(f"{S}-TAC", {"sh4": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -104.0), (0.0, 0.0, zt), (F + 8.0, 0.0, zt), (F + 8.0, 0.0, -106.0),
+                   (F + 8.0, 0.0, -119.0), (F + 9.2, 0.0, -124.0), (F + 9.2, 0.0, -146.0), (F + 5.0, 0.0, -148.5), (F + 3.0, 0.0, -156.0)]],
+                   group="pigtail", skip=(0.0, 3.0),
+                   via={"grip_base": "fixed finger: lead channel up its back + Ø4 through the end block", "finger_hook": "finger hook: matching groove",
+                        "pad_fixed": "tactile pad", "finray_fixed": "tactile pad"},
+                   note="static: the pad is on the fixed finger (a′)"))
+    out.append(_mk(f"{S}-CAM", {"csi": 1}, [(f("hand"), p) for p in [(6.0, 22.0, -40.0), (30.0, 22.0, -40.0), (46.5, 4.0, -44.0), (46.5, -18.0, -52.0),
+                   (42.0, -28.0, -60.0), (44.0, -36.0, -70.0)]],
+                   group="pigtail", skip=(0.0, 3.0), via={"palm": "palm: FFC run on the +X face and the camera bracket", "wrist_cam": "camera FFC socket"},
+                   note="camera on the palm (hand frame): the FFC leaves the hand ribbon at the wrist-pitch cassette exit"))
+    return out
+
+
+STROKE_R1, FINGER_T = 110.0, 10.0
 
 
 def all_routes():

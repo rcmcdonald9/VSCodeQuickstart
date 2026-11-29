@@ -197,7 +197,7 @@ def cad_geometry():
     zs = zb - 10 - 13.0                      # gripper_parts(): servo shaft height
     sx = -24.0                               # gripper_parts(): shaft x
     tip = -h.L_HAND - zs
-    parts = {n: p for n, p, _ in h.gripper_parts(0.0)}
+    parts = {n: p for n, p, _ in h._gripper_parts_pivot(0.0)}
     fr_fixed = parts["finray_fixed"].bounding_box()
     geo = dict(shaft=(sx, zs), L_hand=h.L_HAND,
                moving=[(4.5, -25.0), (4.5 - 18, -25.0), (4.5, tip - 12)],               # fin_ray(-25, tip-12, 4.5, 18, +1), jaw frame
@@ -466,7 +466,7 @@ def table_reach(geo, tilts=(-60, -45, -30, -15, 0, 15, 30, 45, 60)):
     pinch point (the thinnest-gap point at the closing limit) sits above the table."""
     from .parts import hand as h
     pts = {}
-    for n, p, _ in h.gripper_parts(geo["close"]):
+    for n, p, _ in h._gripper_parts_pivot(geo["close"]):
         v, _t = p.tessellate(0.5)
         pts[n] = np.array([[q.X, q.Y, q.Z] for q in v])
     # pinch point at the closing limit: where the moving finger comes closest to the fixed finger
@@ -499,7 +499,7 @@ def figure_section(geo, kin, path):
     col = dict(grip_base="#c9c9c9", grip_servo_sleeve="#d9d9d9", grip_servo="#555555", jaw_moving="#2a6fb0", jaw_fixed="#c9c9c9",
                finray_fixed="#e08a2c", pad_fixed="#333333", finger_hook="#7a4fa0", palm_tof="#333333", wrist_cam="#333333")
     for ax, th in zip(axs, angles):
-        for n, p, _ in h.gripper_parts(th):
+        for n, p, _ in h._gripper_parts_pivot(th):
             v, t = p.tessellate(0.8)
             V = np.array([[q.X, q.Z] for q in v])
             polys = [V[list(tri)] for tri in t]

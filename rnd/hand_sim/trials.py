@@ -22,7 +22,7 @@ os.environ.setdefault("MUJOCO_GL", "egl")
 import mujoco  # noqa: E402
 from scipy.spatial.transform import Rotation  # noqa: E402
 
-from .grippers import GRIPPERS, Gripper, hand_mount  # noqa: E402
+from .grippers import GRIPPERS, ALL, Gripper, hand_mount  # noqa: E402
 from .objects import OBJECTS  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -31,12 +31,12 @@ NOISE = dict(xy=0.008, z=0.004, yaw=math.radians(8))
 DT = 0.001
 T_SETTLE, T_DOWN, T_CLOSE, T_LIFT, T_HOLD = 0.4, 1.2, 1.9, 2.9, 3.6
 LIFT = 0.10
-C_ABOVE_LOWEST = dict(current=0.026, pivot_fixed=0.012, parallel_rack=0.012, parallel_finray=0.012, parallel_fixed1=0.012)   # m: where each
+C_ABOVE_LOWEST = dict(current=0.026, pivot_fixed=0.012, parallel_rack=0.012, parallel_finray=0.012, parallel_fixed1=0.012, cad_rack1=0.012, cad_rack2=0.012)   # m: where each
 # gripper wants the object's contact height above its lowest point (current: 18 mm above the fixed tip + the 8 mm hook foot)
 
 
 def scene_xml(gk: str, ok: str | None, extra_world="", hands=None, timestep=DT):
-    g = GRIPPERS[gk]
+    g = ALL[gk]
     obj = OBJECTS.get(ok) if ok else None
     mu = obj["mu"] if obj else 0.7
     hands = hands or [("h_", (0, 0, 0.5))]
@@ -129,7 +129,7 @@ def hand_target(g: Gripper, obj: dict, noise=(0, 0, 0, 0)):
 
 class Trial:
     def __init__(self, gk, ok):
-        self.g = GRIPPERS[gk]
+        self.g = ALL[gk]
         calibrate(self.g)
         self.o = OBJECTS[ok]
         self.ok = ok
@@ -301,7 +301,7 @@ def vacuum_xml(gk, noise_a=(0, 0, 0), noise_b=(0, 0, 0), collar=False):
     ypr = Rotation.from_matrix(R).as_euler("ZYX")
     hands = []
     for p, s, nz in (("h_", VAC["s_handle"], noise_a), ("g_", VAC["s_wand"], noise_b)):
-        g = GRIPPERS[gk]
+        g = ALL[gk]
         r_obj = 0.018 if p == "h_" else 0.016
         # grasp: the wand point at the contact height of the gripper (lowest point + C_ABOVE_LOWEST along −z_hand)
         zc = g.V["mid"] * 1e-3 if g.v_groove else g.lowest_mm * 1e-3 + C_ABOVE_LOWEST[gk]
@@ -324,7 +324,7 @@ def vacuum_trial(gk, seed=-1, record=None, collar=False):
         r = np.random.default_rng(5000 + seed)
         na = (r.uniform(-1, 1) * 0.01, r.uniform(-1, 1) * 0.004, r.uniform(-1, 1) * math.radians(8))
         nb = (r.uniform(-1, 1) * 0.01, r.uniform(-1, 1) * 0.004, r.uniform(-1, 1) * math.radians(8))
-    g = GRIPPERS[gk]
+    g = ALL[gk]
     calibrate(g)
     vac, floor, hands = vacuum_xml(gk, na, nb, collar=collar)
     mounts = [(p, (0, 0, 0)) for p, _, _ in hands]
@@ -481,7 +481,7 @@ def run_all(n=None, grippers=None, objects=None, procs=3, n_cloth=None, log=None
             if ok in d_:
                 for k in ("m_tilt", "m_pitch", "m_roll"):
                     d_[ok][k] = max(r.get(k, 0.0) for r in d_[ok]["detail"])
-    gaps = {gk: calibrate(GRIPPERS[gk]) for gk in grippers if GRIPPERS[gk].kind == "pivot"}
+    gaps = {gk: calibrate(ALL[gk]) for gk in grippers if ALL[gk].kind == "pivot"}
     return dict(noise=dict(xy_mm=NOISE["xy"] * 1000, z_mm=NOISE["z"] * 1000, yaw_deg=round(math.degrees(NOISE["yaw"]))),
                 trials=n, trials_cloth=n_cloth, trials_vacuum=max(1, n // 2), summary=summary, pivot_gap=gaps,
                 wall_s=round(time.time() - t0))
