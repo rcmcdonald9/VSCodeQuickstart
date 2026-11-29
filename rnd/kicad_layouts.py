@@ -90,6 +90,8 @@ def power():
         # the four caster-solenoid connectors in one column in leg B (pin 1 VBUS_B on the In2 plane), their drivers just above
         "J24": (114.0, 76.0, 0, "tl"), "J25": (114.0, 86.0, 0, "tl"), "J26": (114.0, 96.0, 0, "tl"), "J27": (114.0, 106.0, 0, "tl"),
         # their flyback diodes beside them (cathode VBUS_B left, anode toward the connector)
+        # test points of long logic nets next to their nets (run 9 had them packed in the strip's corner: G1, DISC_B open)
+        "TP4": (140.0, 45.5, 0, "tl"), "TP18": (162.0, 53.5, 0, "tl"), "TP19": (219.5, 47.5, 0, "tl"), "TP20": (120.0, 59.5, 0, "tl"),
         "D8": (100.6, 98.1, 0, "tl"), "D27": (100.6, 102.6, 0, "tl"), "D28": (100.6, 107.1, 0, "tl"), "D29": (100.6, 111.6, 0, "tl"),
         # power ↔ logic header along the leg's bottom edge (the logic board's J31 sits right above it)
         "J30": (110.0, 116.6, 90, "tl"),
@@ -162,13 +164,14 @@ def power():
         (caster, [(113.0, 64.4, 125.6, 116.0), (100.6, 97.6, 125.6, 116.0), (0.6, 7.6, 61.0, 32.4)], 0.8, True),
         (regs, [(118.5, 31.6, 139.3, 48.8), (100.6, 31.6, 227.4, 63.4), (126.2, 91.0, 143.6, 116.0), (0.6, 7.6, 61.0, 32.4)], 0.8, True),
         (channel, [(139.6, 31.6, 227.4, 63.4)], 1.6, True, "B"),
+        (["D24"], [(100.6, 64.4, 125.6, 92.0)], 0.6, True, "B"),     # DISC_B detector diode by R101 / C63 (run 9: in band A, DISCB_X open)
         (["R91", "R99", "U23", "U26"], [(115.5, 31.6, 139.3, 48.8), (100.6, 64.4, 125.6, 116.0)], 0.8, True, "B"),   # VBUS_B taps over its plane
         ("*", [(100.6, 31.6, 227.4, 63.4), (100.6, 64.4, 161.4, 116.0), (0.6, 7.6, 61.0, 32.4)], 2.6, True, "B"),
     ]
     return dict(
         name="power", file="safety_power", outline=P_OUT, layers=4, cu_oz=2.0, fixed=fixed, blocked=blocked, blocked_b=blocked_b, bottom_side=True, stitch_pours=True,
         passes=passes, rest_regions=[(100.6, 31.6, 227.4, 63.4), (100.6, 64.4, 161.4, 116.0), (0.6, 7.6, 61.0, 32.4)], rest_gap=0.8,
-        no_swap=set(pocket + channel + caster + k2drv + q4blk + supply),
+        no_swap=set(pocket + channel + caster + k2drv + q4blk + supply + ["D24"]),
         zones=zones, planes={"PGND": "In1.Cu", "VBUS": "In2.Cu", "VBUS_B": "In2.Cu"},
         anchors=[], stitch=[("PGND", 157.6, 55.0, 160.1, 60.0, 2.5),
                             ("VBUS", 127.6, 66.0, 140.0, 78.0, 2.4)],
