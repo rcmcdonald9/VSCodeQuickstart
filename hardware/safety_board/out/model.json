@@ -3677,7 +3677,7 @@
    "sheet": "base",
    "pins": {
     "1": "Q9_D",
-    "2": "VIN",
+    "2": "VIN_SNS",
     "3": "U21_UV",
     "4": "U21_OV",
     "5": "GND",
@@ -3689,6 +3689,23 @@
    },
    "origin": "netlist v5",
    "nl": "Q9, U21",
+   "loc": "board",
+   "variant": "robot",
+   "basis": "",
+   "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
+  },
+  {
+   "ref": "NT3",
+   "lib": "Device:NetTie_2",
+   "value": "U21 VIN Kelvin tie",
+   "fp": "NetTie:NetTie-2_SMD_Pad0.5mm",
+   "sheet": "base",
+   "pins": {
+    "1": "VIN",
+    "2": "VIN_SNS"
+   },
+   "origin": "added: Kelvin tap of U21's VIN (current-limit sense) on R79's own pad, so no supply current shares the sense trace (W27a)",
+   "nl": "NT3",
    "loc": "board",
    "variant": "robot",
    "basis": "",
@@ -3855,7 +3872,7 @@
    "fp": "Resistor_SMD:R_0603_1608Metric",
    "sheet": "base",
    "pins": {
-    "1": "VIN",
+    "1": "VIN_SNS",
     "2": "U21_OV"
    },
    "origin": "netlist v5",
@@ -3889,7 +3906,7 @@
    "fp": "Capacitor_SMD:C_0603_1608Metric",
    "sheet": "base",
    "pins": {
-    "1": "VIN",
+    "1": "VIN_SNS",
     "2": "GND"
    },
    "origin": "added: decoupling for U21",
@@ -6792,6 +6809,7 @@
   "F2_OUT",
   "GND",
   "PGND",
-  "VIN"
+  "VIN",
+  "VIN_SNS"
  ]
 }

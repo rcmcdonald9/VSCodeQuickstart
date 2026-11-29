@@ -720,6 +720,7 @@ def design():
       {1: "Q9_D", 2: "VIN_SNS", 3: "U21_UV", 4: "U21_OV", 5: "GND", 6: "U21_TMR", 7: "U21_PWR", 8: None, 9: "VBUS_B", 10: "U21_GATE"}, nl="Q9, U21", **rv)
     P("NT3", "Device:NetTie_2", "U21 VIN Kelvin tie", "NetTie:NetTie-2_SMD_Pad0.5mm", {1: "VIN", 2: "VIN_SNS"},
       origin="added: Kelvin tap of U21's VIN (current-limit sense) on R79's own pad, so no supply current shares the sense trace (W27a)", **rv)
+    P("#FLG07", "power:PWR_FLAG", "PWR_FLAG", "", {1: "VIN_SNS"}, origin="ERC flag")
     bv = el.base_switch_values()
     R("R79", f"{bsw['r_s'] * 1e3:.1f}m 3W 1%", "VIN", "Q9_D", fp=R2512, nl="Q9, U21",
       basis=f"electrical.py BASE_SW r_s: limit {bv['i_lim'][1]:.1f} A ({bv['i_lim'][0]:.1f}-{bv['i_lim'][2]:.1f}), breaker {bv['i_cb'][1]:.0f} A", **rv)
