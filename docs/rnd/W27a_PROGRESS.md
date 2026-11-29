@@ -25,6 +25,7 @@ Base commit: cce2ea6 (main merged at 6902a3e, W25b gripper).
   USB UVC wrist camera (5.12 m > 5 m: forearm USB hub; 640×400 Y8 60 fps or MJPEG; 9.4 mm ribbon in the 10 mm roll cassette).
 - **sw**: bringup.yaml `pi_gpio` (GPIO26 caster, GPIO5 BT_OK, …), `pi_gpio()` / `estop_spec()` in bringup.py; can_map B2
   `[adapter, wpitch]`, torso node under `usb_nodes`, termination check in can_map.py; test_s1 `test_pin_map`. sw/safety.py untouched.
+- Review revision: abac6de99ec6d0cd793ed158721aaec27175caa2 (recorded in safety_board_kicad.md by the next commit).
 - Checks: rnd.electrical ✅, rnd.safety_board_sim ✅, sw.test_s1 ✅, sw.test_s2 ✅, rnd.check --since 6902a3e ✅ (= cce2ea6 + main;
   --since cce2ea6 would re-run main's CAD checks).
 

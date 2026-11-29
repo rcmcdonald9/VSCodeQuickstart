@@ -7,7 +7,7 @@ wait for. **W22b (owner, 2026-11-28: "Fix the safety board first, then we'll rev
 (N1–N13) are fixed in electrical.py itself, the open design values are chosen (*For the reviewers* below), and the board is routed.
 **W27a:** D32's base OFF-delay is drawn as two independent board-level timers cross-checked at power-up (U20 = the board pair,
 `PIP_BASE_TIMER=board`; the G9SA stays the `omron` option), U21's sense taps are a true Kelvin connection, and the board is re-placed and
-re-routed (*W27a* below). **Review revision: commit `@@REVHASH@@`** (the commit after it only writes this hash into this page; W22b's
+re-routed (*W27a* below). **Review revision: commit `abac6de99ec6d0cd793ed158721aaec27175caa2`** (the commit after it only writes this hash into this page; W22b's
 `065df47` is superseded) (the reviewers are the owner and the owner's father, D30; nothing here is reviewed or signed). Not a certified safety function.
 
 | | Result |
@@ -274,7 +274,7 @@ Files: rnd/kicad_board.py (design model + schematic writer), rnd/kicad_symbols.p
 
 ## What the G-SB reviewers get (and what is still open)
 
-1. **The revision to review:** commit `@@REVHASH@@` on this branch (W27a; gate evidence item 2): electrical.md / electrical.py netlist v5 with the D32 board timer pair, safety_board_sim.md as re-run, the KiCad project in hardware/safety_board/ and its fab/ outputs. Their own `python -m rnd.safety_board_sim` re-run (evidence item 5) reproduces safety_board_tests.md except T11 / T12's last digits (the twin's mass after W25b) until the tests owner refreshes it.
+1. **The revision to review:** commit `abac6de99ec6d0cd793ed158721aaec27175caa2` on this branch (W27a; gate evidence item 2): electrical.md / electrical.py netlist v5 with the D32 board timer pair, safety_board_sim.md as re-run, the KiCad project in hardware/safety_board/ and its fab/ outputs. Their own `python -m rnd.safety_board_sim` re-run (evidence item 5) reproduces safety_board_tests.md except T11 / T12's last digits (the twin's mass after W25b) until the tests owner refreshes it.
 2. **The values in *For the reviewers*** above, each with its source; the TI / Microchip numbers there come from web-search extracts and are to be re-read from the PDFs.
 3. **The layout items in *PCB*:** clamp-loop inductance (ESTIMATE), the Q6 / Q9 pin necks, gate traces under the package bodies, the star point and Kelvin taps, the creepage choices, and anything listed under *Routing status*.
 4. **Not in this revision (owner / lead / tests-owner calls):** the K1 coil current (sizes F5 and Q4's dissipation); the G5LE-1 coil current (Q5's base drive); safety_board_tests.md T17 for the board timers and the proposed power-up test T17b (*W27a* above; T4's "R3" → "R5" is done); the board outline (240 × 160 mm) against the base's power-board envelope in the CAD (rnd/parts/base.py `PB_X / PB_Y`: 90 × 56 mm, already far smaller than W22b's 240 × 135: the base owner places the board).
