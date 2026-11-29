@@ -99,7 +99,11 @@ def housing_shell():
     return _housing_solid(0.0) - _housing_solid(WALL)
 
 
-STIFF_T = 4.3                # loop 40 (A8): inner layer on the +Y face and the top (1.2 + 2.8 = 4 mm); R2b last mile (2026-11-27): 5.5 mm
+STIFF_T = 5.0                # loop 40 (A8): inner layer on the +Y face and the top (1.2 + 2.8 = 4 mm); R2b last mile (2026-11-27): 5.5 mm
+# W24a: 4.3 → 5.0 (6.2 mm walls). The cassette notches (CAS_NOTCH) take the side liner's bottom 14 mm in front of the +Y
+# lugs and the split moved up 1.5 mm: P2 FEA hand term 1.90 → 2.23 mm (total 5.7 → 6.0, on the ≤ 6 limit). With the +Y
+# face and the top 0.7 mm thicker it is 1.85 mm (total ≈ 5.65). Tried: the +Y slab alone at 5.4 (2.01 mm); a thicker
+# side liner (SIDE_T 3.3) did not mesh. The +Y slab's inner face moves to y 47.8 (plate B 42.9, its 6001 bushing 45.7).
 SIDE_T = 0.0 if D20 else 2.8  # R2b last mile (2026-11-27): 2.8 mm inner layer on the ±X side faces (4 mm walls; the can r 43.3 keeps 1.7 mm). P2 FEA (housing case): hand term 3.37 → 2.12 (sides) → 1.42 mm (+ the 5.5 mm +Y face). D20: no room beside the Ø102.6 can
 
 
