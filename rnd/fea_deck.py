@@ -172,12 +172,15 @@ def assemble(mesh, order=1):
         return k * (2 * mu * ddot(eu, ev) + lam * trace(eu) * trace(ev))
     K = asm(elast, ib).tocsr()
     bnd = mesh.boundary_facets()
-    xy = np.zeros((2, K.shape[0]))
+    xy = np.zeros((3, K.shape[0]))
+    comp = np.zeros(K.shape[0], int)
     for c in range(3):                                                  # every dof's node position (vertices; P2: + edge midpoints)
-        xy[:, ib.nodal_dofs[c]] = mesh.p[:2]
+        xy[:, ib.nodal_dofs[c]] = mesh.p
+        comp[ib.nodal_dofs[c]] = c
         if order == 2:
-            xy[:, ib.edge_dofs[c]] = mesh.p[:2][:, mesh.edges].mean(axis=1)
-    return dict(mesh=mesh, e=e, ib=ib, K=K, bnd=bnd, mids=mesh.p[:, mesh.facets[:, bnd]].mean(axis=1), lu={}, dof_xy=xy)
+            xy[:, ib.edge_dofs[c]] = mesh.p[:, mesh.edges].mean(axis=1)
+            comp[ib.edge_dofs[c]] = c
+    return dict(mesh=mesh, e=e, ib=ib, K=K, bnd=bnd, mids=mesh.p[:, mesh.facets[:, bnd]].mean(axis=1), lu={}, dof_xy=xy, dof_c=comp)
 
 
 def _rss():
@@ -185,22 +188,40 @@ def _rss():
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
 
 
-def schwarz(A, xy, box=SCHWARZ[0], ov=SCHWARZ[1]):
-    """One-level additive Schwarz preconditioner: overlapping x–y boxes (box mm, overlap ov mm), each block a principal
-    submatrix of the SPD reduced stiffness (so every block is SPD, floating or not), factorised once (SuperLU)."""
+def schwarz(A, xy, comp, box=SCHWARZ[0], ov=SCHWARZ[1]):
+    """Two-level additive Schwarz preconditioner: overlapping x–y boxes (box mm, overlap ov mm), each block a principal
+    submatrix of the SPD reduced stiffness (so every block is SPD, floating or not), factorised once (SuperLU, single
+    precision), plus a coarse space of the 6 rigid-body modes of every (non-overlapping) box, solved densely."""
+    import scipy.linalg as sl
+    from scipy.sparse import csr_matrix
     from scipy.sparse.linalg import LinearOperator, splu
     blocks = []
-    lo = xy.min(axis=1)
+    lo = xy[:2].min(axis=1)
     nx, ny = (int(np.ceil((xy[k].max() - lo[k]) / box)) for k in (0, 1))
+    owner = (np.minimum(((xy[0] - lo[0]) // box).astype(int), nx - 1) * ny + np.minimum(((xy[1] - lo[1]) // box).astype(int), ny - 1))
     for i in range(nx):
         for j in range(ny):
             x0, y0 = lo[0] + i * box, lo[1] + j * box
             idx = np.nonzero((xy[0] >= x0 - ov) & (xy[0] < x0 + box + ov) & (xy[1] >= y0 - ov) & (xy[1] < y0 + box + ov))[0]
             if len(idx):
                 blocks.append((idx, splu(A[idx][:, idx].tocsc().astype(np.float32))))   # single precision: half the memory
+    # coarse space: rigid-body modes per owner box (rotations about the box centroid, scaled to mm / 100)
+    ids, owner = np.unique(owner, return_inverse=True)
+    cen = np.vstack([np.bincount(owner, weights=xy[k]) / np.bincount(owner) for k in range(3)])
+    d = (xy - cen[:, owner]) / 100.0
+    n = len(comp)
+    rows, cols, vals = [np.arange(n)], [6 * owner + comp], [np.ones(n)]
+    for a, (c1, c2, s1, s2) in enumerate(((1, 2, -d[2], d[1]), (0, 2, d[2], -d[0]), (0, 1, -d[1], d[0]))):   # ω_a × d
+        for cc, sv in ((c1, s1), (c2, s2)):
+            m = comp == cc
+            rows.append(np.nonzero(m)[0]), cols.append(6 * owner[m] + 3 + a), vals.append(sv[m])
+    Phi = csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(n, 6 * len(ids)))
+    A0 = (Phi.T @ (A @ Phi)).toarray()
+    A0 += np.eye(len(A0)) * 1e-9 * np.trace(A0) / len(A0)
+    c0 = sl.cho_factor(A0)
 
     def apply(r):
-        z = np.zeros_like(r)
+        z = Phi @ sl.cho_solve(c0, Phi.T @ r)
         for idx, lu in blocks:
             z[idx] += lu.solve(r[idx].astype(np.float32))
         return z
@@ -242,12 +263,17 @@ def solve(ctx, fixkey, fixed, loads, joints_=()):
         del KI
         gc.collect()
         print(f"    {fixkey}: reduced {A.shape[0]:,} dof, {A.nnz:,} nnz, peak RSS {_rss():.1f} GB", flush=True)
-        ctx["lu"][fixkey] = (I, schwarz(A, ctx["dof_xy"][:, I]))
+        ctx["lu"][fixkey] = (I, schwarz(A, ctx["dof_xy"][:, I], ctx["dof_c"][I]))
         del A
     I, (A, Mp, nb) = ctx["lu"][fixkey]
     print(f"    {fixkey}: {nb} Schwarz blocks ready ({time.time() - t0:.0f} s), peak RSS {_rss():.1f} GB", flush=True)
     it = [0]
-    xs, info = cg(A, f[I], rtol=1e-8, maxiter=4000, M=Mp, callback=lambda xk: it.__setitem__(0, it[0] + 1))
+
+    def cb(xk):
+        it[0] += 1
+        if it[0] % 100 == 0:
+            print(f"      {it[0]} its ({time.time() - t0:.0f} s)", flush=True)
+    xs, info = cg(A, f[I], rtol=1e-8, maxiter=4000, M=Mp, callback=cb)
     if info != 0:
         raise RuntimeError(f"PCG did not converge ({info})")
     how = f"PCG + additive Schwarz ({nb} blocks), {it[0]} its"
