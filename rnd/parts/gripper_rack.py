@@ -1207,10 +1207,20 @@ def sim_notes_cad(sim_cad, sim_study):
         for g in ("cad_rack1", "cad_rack2"):
             v = s[g].get("vacuum", {})
             if v:
-                out.append(f"{g}: vacuum push held {v['rate'] * 100:.0f} % (wrist pitch peak {v.get('m_pitch', 0):.1f} N·m, roll {v.get('m_roll', 0):.1f}, tilt {v.get('m_tilt', 0):.1f} N·m, max over the trials).")
+                import statistics as _st
+                md = {k: _st.median([x[k] for x in v["detail"] if k in x]) for k in ("m_pitch", "m_roll", "m_tilt", "slip", "rot")}
+                out.append(f"{g}: vacuum push held {v['rate'] * 100:.0f} % (median slip {md['slip'] * 1000:.0f} mm / {md['rot']:.0f}° in the hand; "
+                           f"median per-trial peak moments: wrist pitch {md['m_pitch']:.1f} N·m, roll {md['m_roll']:.1f}, bearing tilt {md['m_tilt']:.1f}; "
+                           f"max over the trials {v.get('m_pitch', 0):.1f} / {v.get('m_roll', 0):.1f} / {v.get('m_tilt', 0):.1f} N·m).")
     except (KeyError, TypeError):
         pass
-    out.append("Drawer by friction stays 0 % for every parallel jaw, drawn or not: the pull needs the 3 mm lip (not scripted in the trials, as in the study).")
+    out.append("Drawer by friction stays ≈ 0 % for every parallel jaw, drawn or not: the pull needs the 3 mm lip (not scripted in the trials, as in the study).")
+    out.append("rack1 on the wet glass: 80 % (study (a′) 100 %). The ten failures lift the glass 58–59 mm against the 60 mm threshold with 0.1 mm "
+               "of slip: held, but lifted short (the heavier carriage on the compliant arm stand-in); the nominal trial passes.")
+    out.append("The vacuum push is lost by both drawn jaws (study (a′) 28 %): the drawn fingers are 10 mm thick at the root (the study's 12) and "
+               "rack1's moving side carries the servo, so the wand rolls out of the V under the 25 N drag. As in the study, this is a "
+               "posture and fixture problem (push with the forearm along the wand), not one a jaw change fixes; rack1's large roll moment is "
+               "its 52 mm COM and jaw offset from the roll axis in that posture.")
     out.append("Limits as hand_study §4: scripted top-down grasps, soft-contact pads, a compliant floating hand; the cloth model cannot settle the cloth question (bench B4).")
     return out
 
