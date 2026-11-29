@@ -149,7 +149,11 @@ SB1 debounce R62 10 k / C49 100 nF (τ 1 ms) + R63 100 k + U59 74LVC1G17; C4 10 
 **Still open for the reviewers (not changed by this revision):** the project-library pinouts drawn from memory (TLV3202, 74LVC1G74,
 TLV3012, UCC27524, UCC27517, LM5069-1, AQV252G, VS-40CPQ060, G9SA-321-T, ALEV100, and now MCP120-xxxxTT from the KiCad library);
 U19 pin 6 (FILTER vs BW_SEL) and the 66 mV/A sensitivity; Q11 (IRLML2060) R_DS(on) at the Pi's 3.3 V gate drive; R-78B12-2.0 for U2;
-D1 + Z1 wording in the checklist; **D32's board-level timer pair is not drawn yet: U20 is still the G9SA footprint/terminals.**
+D1 + Z1 wording in the checklist. **W27a adds (board timer pair, *W27a* above):** the BT_REF / RC / window values and their
+ESTIMATEs (2N7002 leakage at 3 V ≤ 10 nA, crystal start ≤ 1 s, ± 150 ppm, film ± 5 %), the 74HC4060 / 74HC4040 / L78L33 pinouts
+(KiCad library symbols), BSS84's 50 V rating against the 28 V bus (1.8 ×; no inductive load on U21_EN), the mushrooms' c / d contacts
+now switching ≈ 0.3 mA at 3.3 V (gold-flashed contact blocks advised, as for the b blocks), and whether a timer-pair failure should also drop the arm (today it
+only keeps the base off, BT_OK to the Pi).
 
 ## PCB: placement, power copper, routing, DRC (W22b)
 
@@ -244,8 +248,8 @@ Files: rnd/kicad_board.py (design model + schematic writer), rnd/kicad_symbols.p
 
 ## What the G-SB reviewers get (and what is still open)
 
-1. **The revision to review:** commit `065df47489693fcafbb91978c7e75757a177cf94` on this branch (gate evidence item 2): electrical.md / electrical.py netlist v5, safety_board_sim.md as re-run, the KiCad project in hardware/safety_board/ and its fab/ outputs. Their own `python -m rnd.safety_board_sim` re-run (evidence item 5) now reproduces safety_board_tests.md byte for byte.
+1. **The revision to review:** commit `@@REVHASH@@` on this branch (W27a; gate evidence item 2): electrical.md / electrical.py netlist v5 with the D32 board timer pair, safety_board_sim.md as re-run, the KiCad project in hardware/safety_board/ and its fab/ outputs. Their own `python -m rnd.safety_board_sim` re-run (evidence item 5) reproduces safety_board_tests.md except T11 / T12's last digits (the twin's mass after W25b) until the tests owner refreshes it.
 2. **The values in *For the reviewers*** above, each with its source; the TI / Microchip numbers there come from web-search extracts and are to be re-read from the PDFs.
 3. **The layout items in *PCB*:** clamp-loop inductance (ESTIMATE), the Q6 / Q9 pin necks, gate traces under the package bodies, the star point and Kelvin taps, the creepage choices, and anything listed under *Routing status*.
-4. **Not in this revision (owner / lead calls):** D32's board-level OFF-delay timer pair (the drawing still has the G9SA U20 and its harness J19); the K1 coil current (sizes F5 and Q4's dissipation); the G5LE-1 coil current (Q5's base drive); safety_board_tests.md T4 still names the pre-charge resistor "R3" (now R5): the tests owner edits that file, not this branch.
+4. **Not in this revision (owner / lead / tests-owner calls):** the K1 coil current (sizes F5 and Q4's dissipation); the G5LE-1 coil current (Q5's base drive); safety_board_tests.md T17 for the board timers and the proposed power-up test T17b (*W27a* above; T4's "R3" → "R5" is done); the board outline (240 × 160 mm) against the base's power-board envelope in the CAD (rnd/parts/base.py `PB_X / PB_Y`: 90 × 56 mm, already far smaller than W22b's 240 × 135: the base owner places the board).
 5. The review itself: route D (owner primary, owner's father second, D30), each signing separately; this page does not review, sign or close anything.
