@@ -114,7 +114,8 @@ WEB_X = -BELT_C / 2 - 10 - 190.0 / 2 + 4                           # back-web ce
 def wire_channel(pts, w, h=None, wdir=None, ext=None, tdir=None):
     """W26a harness features (docs/rnd/harness.md "Mounting features"): the solid to cut for a lead's path through a printed
     part, along the points `pts` (part frame, mm; taken from the harness route's filleted centreline, rnd/parts/harness_cad.py,
-    so the channel follows the bends the lead really makes). Round (Ø w) when `h` is None, else a w × h slot whose w side
+    so the channel follows the bends the lead really makes). A w × w square channel for a round lead when `h` is None (it
+    contains the Ø w the lead needs), else a w × h slot whose w side
     lies along `wdir` (a flat ribbon's width), or whose h side lies along `tdir` (the ribbon's thickness direction). Each
     segment runs on `ext` (default half the section) past its ends so consecutive pieces overlap at the bends. Check the
     result's volume (≈ section × length) after changing a path: OCC can drop pieces of a bad fuse silently."""
@@ -123,25 +124,26 @@ def wire_channel(pts, w, h=None, wdir=None, ext=None, tdir=None):
     out = None
     P = [np.asarray(p, float) for p in pts]
     e = (w / 2 if h is None else min(w, h) / 2) if ext is None else ext
+    sq = h is None                                  # a round lead: a w × w square channel (swept circles and fused cylinders left
+    if sq:                                          # degenerate faces that would not tessellate)
+        h = w
     for k, (a, b) in enumerate(zip(P[:-1], P[1:])):
         L = float(np.linalg.norm(b - a))
         if L < 1e-6:
             continue
         u = (b - a) / L
         c = (a + b) / 2
-        if h is None:
-            n = np.cross(u, [0, 0, 1.0]) if abs(u[2]) < 0.9 else np.cross(u, [1.0, 0, 0])
-            pl = Plane(origin=tuple(c), x_dir=tuple(n / np.linalg.norm(n)), z_dir=tuple(u))
-            s = Location(pl) * Cylinder(w / 2 + 0.03 * (k % 2), L + 2 * e)       # alternate radii: near-coaxial equal cylinders break the fuse
+        if sq:
+            ref = np.array([0, 0, 1.0]) if abs(u[2]) < 0.9 else np.array([1.0, 0, 0])
+            v = np.cross(u, ref)
+        elif tdir is not None:
+            t = np.asarray(tdir, float) - u * float(np.dot(tdir, u))
+            v = np.cross(t / np.linalg.norm(t), u)
         else:
-            if tdir is not None:
-                t = np.asarray(tdir, float) - u * float(np.dot(tdir, u))
-                v = np.cross(t / np.linalg.norm(t), u)
-            else:
-                v = np.asarray(wdir, float) - u * float(np.dot(wdir, u))
-            v /= np.linalg.norm(v)
-            pl = Plane(origin=tuple(c), x_dir=tuple(u), z_dir=tuple(np.cross(u, v)))
-            s = Location(pl) * Box(L + 2 * e, w, h)
+            v = np.asarray(wdir, float) - u * float(np.dot(wdir, u))
+        v /= np.linalg.norm(v)
+        pl = Plane(origin=tuple(c), x_dir=tuple(u), z_dir=tuple(np.cross(u, v)))
+        s = Location(pl) * Box(L + 2 * e, w, h)
         out = s if out is None else out + s
     return out
 

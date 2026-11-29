@@ -1409,8 +1409,8 @@ HX = {
     # shoulder node → the ribbon in the clevis arm (L-SND, Ø5.4)
     "node_lead": [(53.5, 98.5, -64.2), (54.0, 96.0, -64.0), (54.8, 91.0, -63.2), (55.7, 86.0, -62.3), (56.0, 82.2, -60.9), (56.0, 77.3, -58.0), (56.0, 74.0, -56.0)],
     # roll encoder lead (PWM core) round the spring ring's +X face into its −Y window (L-REN, Ø2.4)
-    "ren_lead": [(74.5, 71.8, 9.1), (77.5, 69.6, 18.7), (78.0, 65.8, 22.5), (78.0, 61.0, 25.4), (78.0, 56.2, 28.1), (78.0, 50.7, 28.5), (78.0, 45.8, 26.0),
-                 (78.0, 42.5, 21.6), (78.0, 39.2, 17.2), (78.0, 36.0, 12.7), (76.9, 33.4, 8.8), (74.0, 31.3, 5.3), (72.0, 30.0, 3.0)],
+    # (its run along x 78 passes 0.6 mm off the ring's +X face: only the last 8 mm into the window is cut)
+    "ren_lead": [(77.5, 34.5, 10.5), (76.9, 33.4, 8.8), (74.0, 31.3, 5.3), (72.0, 30.0, 3.0)],
     # yaw shaft: the yaw spiral's inner end through the hub into the Ø16 bore (TRK-Y, yaw-output frame = module frame at yaw 0)
     "shaft_window": [(24.0, 70.0, -82.0), (16.5, 70.0, -82.0), (11.0, 70.0, -82.0), (6.0, 70.0, -82.0)],
 }
