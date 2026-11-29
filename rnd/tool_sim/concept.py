@@ -79,9 +79,10 @@ SPEC = dict(
                "centred on the root V-groove band (hand z −116…−156)",
     ridge="a 3.0 mm, 90° ridge on each flat, length 20 mm, centred at hand z −136: it seats in the finger's root V-groove (pull-out lock). "
           "Needs from the gripper: groove ≥ 3.5 mm deep with flanks ≥ 30° from the face and no pad inside the groove (today's model: 4 mm × 16°)",
-    ears="two ears either side of the fingers, 24.0 mm apart (finger 22 mm + 1 mm a side), 5 mm thick, standing 13 mm proud of each flat "
-         "(past the 12 mm finger root); top edges chamfered 8 mm × 30° from the approach axis (y lead-in ± 8 mm), x-facing edges chamfered 4 mm × 45° "
-         "for the closing moving finger",
+    ears="two ears either side of the FIXED finger only, a 24.0 mm slot (finger 22 mm + 1 mm a side; 30 mm docks more reliably, "
+         "see the sim) with 18 mm of straight wall at the bottom, flaring to ± 30 mm at the top (≈ 34° from the approach axis); "
+         "they run from 32 mm outside the fixed flat (the 10 mm stand-off + 8 mm error + the 12 mm finger) to the moving flat and no "
+         "further: the moving finger, 64 mm away, arrives ± 9 mm off in y at ± 8° yaw and must not have to enter a slot",
     z_stop="block top 1 mm under the gripper housing (hand z −113): the hand descends until it touches (current / force detection); a push "
            "toward the palm bears on the housing, not on friction",
     clearances="jaw open ≥ W + 10 mm fixed-finger stand-off + 8 mm pose error + 4 mm margin = 86 mm (≤ the 110 mm stroke); "
@@ -90,8 +91,12 @@ SPEC = dict(
              "a printed-paper tag under clear tape (ESTIMATE: ≥ 0.35 m detection at 640 × 480)",
     release="open the jaw ≥ 10 mm, move the hand 6 mm away from the fixed finger (ridge clears the groove), withdraw along +z",
     park="Ø8 hang hole through the ear pair (wall hook), or lean the tool: the block stays at the same height so the robot finds it again",
-    capture="x: touch-then-close (jaw sweeps ± 10 mm); y: ear lead-in ± 8 mm; z: the housing stop; yaw: the 24 mm slot accepts the 22 × 12 finger to ± 8°, "
-            "the flats square it up as the jaw closes",
+    capture="x: touch-then-close (jaw sweeps ± 10 mm); y: the ear flare (± 8 mm plus 182 mm × tilt at the fingertip ≈ ± 21 mm); z: the "
+            "housing stop; yaw: NOT passive. A fixed finger yawed > ≈ 3° jams in the slot (two-point contact, μ 0.6) and the 27.5 N jaw "
+            "cannot square a stiff wrist, so the orientation must come from the AprilTag (± 3° yaw, ± 2° tilt) and the arm must "
+            "go compliant (low-gain impedance) while the jaw closes",
+    latch="option, not in the concept sim: a sprung printed catch on the ear that snaps behind the hook lip on the back of the fixed finger, "
+          "so pull-out no longer depends on the jaw force or the groove's 16° wedge (the mop's pull couple, 70 N, exceeds both)",
 )
 W_BLOCK = 64.0
 
@@ -183,8 +188,9 @@ def strap_clip(T=40.0, mu=0.6, r_mm=12.0):
     return dict(T_n=T, axial_n=round(mu * Nsum, 0), twist_nm=round(mu * Nsum * r_mm / 1000, 2))
 
 
-def ear_check(F=50.0, b=24.0, t=5.0, L=13.0, sigma_allow=25.0):
-    """An ear as a cantilever plate loaded at its tip by the finger side face (the whole axial load on one ear).
+def ear_check(F=50.0, b=45.0, t=5.0, L=13.0, sigma_allow=25.0):
+    """An ear (45 mm tall, 5 mm thick) as a cantilever off the block face, loaded by the fixed finger 13 mm out (its outer edge;
+    the whole axial load on one ear).
     PETG across layers ≈ 25 MPa (ESTIMATE; ≈ 45–50 MPa along layers)."""
     sig = 6 * F * L / (b * t * t)
     return dict(F_n=F, sigma_mpa=round(sig, 1), sf=round(sigma_allow / sig, 1))
@@ -196,10 +202,10 @@ def ridge_check(F=50.0, length=20.0, h=3.0, tau_allow=15.0):
     return dict(F_n=F, tau_mpa=round(tau, 2), sf=round(tau_allow / tau, 1))
 
 
-PRINT = dict(envelope_mm=(64 + 26, 34, 58), orientation="on the saddle's back (V opening up), ears vertical; ridges at 45° need no support",
-             mass_g=28, petg_g=24, tpu_g=4, time_h=1.6, bed_ok=True)
+PRINT = dict(envelope_mm=(64 + 32, 70, 58), orientation="on the saddle's back (V opening up), ears vertical; ridges at 45° need no support",
+             mass_g=35, petg_g=31, tpu_g=4, time_h=2.0, bed_ok=True)
 BOM = [
-    dict(item="adapter body, PETG (printed)", qty=1, cost=0.50, need="the dock block, V-saddle and ears", alt0="–"),
+    dict(item="adapter body, PETG (printed, ≈ 31 g)", qty=1, cost=0.62, need="the dock block, V-saddle and ears", alt0="–"),
     dict(item="TPU 95A liner (printed into the V)", qty=1, cost=0.12, need="grip and no marring on the pole", alt0="bare PETG: μ ≈ 0.3, halves the clip capacity"),
     dict(item="25 mm hook-and-loop strap with buckle, 300 mm", qty=1, cost=0.80, need="tool-free clamp, Ø16–40 and oval",
          alt0="printed TPU ratchet strap ($0.15): untested fatigue; worm clamp: needs a screwdriver"),
