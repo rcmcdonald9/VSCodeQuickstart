@@ -124,12 +124,12 @@ def pinion(n, x, z, y0, y1, theta=0.0):
         da_t, da_r = _tooth_hw(ADD) / ra, _tooth_hw(-DED) / rf
         for rr, da in ((rf, -da_r), (ra, -da_t), (ra, da_t), (rf, da_r)):
             pts.append((x + rr * math.cos(a + da), z + rr * math.sin(a + da)))
-    g = prism_xz(pts, y0, y1)
-    return g - cyl_y(x, z, 1.7, y0 - 1, y1 + 1)                # horn centre screw
+    g = prism_xz(pts, y0, y1) + cyl_y(x, z, 7.0, y0 - 2.0, y0 + 0.01)   # 2 mm hub on the horn
+    return g - cyl_y(x, z, 1.7, y0 - 3, y1 + 1)                # horn centre screw
 
 
 # ------------------------------------------------------------------------------------------------ fingers
-def finger(face_x, back, z_top, z_tip=Z_TIP, toe=0.0, pull_lip=False, hook_lead=False):
+def finger(face_x, back, z_top, z_tip=Z_TIP, toe=0.0, pull_lip=False, hook_lead=False, z_v=None):
     """Finger body (PETG-CF): pad face at face_x, back toward `back` (+1: back at +X, the fixed finger of rack1;
     −1: back at −X). Returns (body, pad, pad pocket z range). V-groove at the root, pad pocket near the tip."""
     f = FINGER
@@ -138,8 +138,9 @@ def finger(face_x, back, z_top, z_tip=Z_TIP, toe=0.0, pull_lip=False, hook_lead=
     pts = [(face_x, z_top), (face_x + s * t, z_top), (face_x + s * t, z_tip + c), (face_x + s * tip, z_tip), (face_x, z_tip)]
     body = prism_xz(pts, -f["w"] / 2, f["w"] / 2)
     # V-groove (inner face), Fable #1 / hand_sim: apex 4 mm deep over 28 mm, starting v_top below the root
-    v_len = min(f["v_len"], (z_top - z_tip) - f["v_top"] - 18.0)       # keep ≥ 17 mm of pad under the V (rack2's short fingers)
-    v0, v1 = z_top - f["v_top"], z_top - f["v_top"] - v_len
+    zv = z_top - f["v_top"] if z_v is None else z_v                     # V top (both fingers of a jaw use the same height)
+    v_len = min(f["v_len"], (zv - z_tip) - 18.0)                         # keep ≥ 17 mm of pad under the V (rack2's short fingers)
+    v0, v1 = zv, zv - v_len
     vm = (v0 + v1) / 2
     body -= prism_xz([(face_x, v0), (face_x + s * f["v_depth"], vm), (face_x, v1), (face_x - s * 1.0, v1), (face_x - s * 1.0, v0)],
                      -f["w"] / 2 - 1, f["w"] / 2 + 1)
@@ -151,12 +152,12 @@ def finger(face_x, back, z_top, z_tip=Z_TIP, toe=0.0, pull_lip=False, hook_lead=
     if pull_lip:                         # 3 mm pull step on the back, 4 mm tall, 6 mm above the tip (above the chamfer)
         body += B(face_x + s * t, face_x + s * (t + f["pull_lip"]), -f["w"] / 2, f["w"] / 2, z_tip + c + 2.0, z_tip + c + 6.0)
     if toe:
-        body = Pos(face_x, 0, z_tip) * Rot(0, -s * toe, 0) * Pos(-face_x, 0, -z_tip) * body
-        pad = Pos(face_x, 0, z_tip) * Rot(0, -s * toe, 0) * Pos(-face_x, 0, -z_tip) * pad
+        body = Pos(face_x, 0, z_tip) * Rot(0, s * toe, 0) * Pos(-face_x, 0, -z_tip) * body       # root leans back: the tips touch first
+        pad = Pos(face_x, 0, z_tip) * Rot(0, s * toe, 0) * Pos(-face_x, 0, -z_tip) * pad
     return body, pad, (pz0, pz1)
 
 
-def hook(back_x, s=+1, z_tip=Z_TIP, z_top=-122.0):
+def hook(back_x, s=+1, z_tip=Z_TIP, z_top=-122.0, screws_z=None):
     """D21 basket hook as a lip on the back of a finger (PETG-CF, Ø3 steel pin along Y in the lip). back_x = the
     finger's back face; s = +1 if the back faces +X. The plate (4 mm) bolts to the finger back (2 × M3 into inserts);
     the lip stands HOOK proud 9 mm, 8 mm tall, its underside 2 mm above the tip line. A Ø4 groove on its inner face
@@ -168,17 +169,18 @@ def hook(back_x, s=+1, z_tip=Z_TIP, z_top=-122.0):
     p = plate + lip
     p -= cyl_y(back_x + s * (h["proud"] - 3.0), zl0 + h["h"] / 2, h["pin_d"] / 2 + 0.1, -FINGER["w"] / 2 - 1, FINGER["w"] / 2 + 1)
     p -= B(back_x - s * 0.1, back_x + s * 1.6, -2.0, 2.0, zl0 - 1, z_top + 1)      # lead groove (matches the finger's)
-    for z in HOOK_SCREW_Z:
+    for z in (screws_z or HOOK_SCREW_Z):
         p -= cyl_x(0.0, z, 1.7, min(back_x, back_x + s * 10), max(back_x, back_x + s * 10))
     return p
 
 
 HOOK_SCREW_Z = (-128.0, -148.0)
+HOOK_SCREW_Z2 = (-143.0, -153.0)                                 # rack2: finger B is shorter (root at the bridge)
 
 
 # ------------------------------------------------------------------------------------------------ rack1 (a′)
-R1 = dict(F=30.0, plate_t=6.0, rod_y=(-12.0, 6.0), rack_back=4.0, n=36, gap_top=1.0, stop_gap=1.0, wall=4.0,
-          garage=34.0, y_pin=(15.0, 15.0 + FACE_B))
+R1 = dict(F=30.0, plate_t=6.0, rod_y=(-12.0, 6.0), rack_back=4.0, n=36, gap_top=2.0, stop_gap=1.0, wall=4.0,
+          garage=34.0, y_pin=(17.0, 17.0 + FACE_B))           # the pinion stands 2 mm off the horn on its hub (moving rack ≥ 2 mm from the horn)
 
 
 def r1_geom():
@@ -189,15 +191,15 @@ def r1_geom():
     g["z_pitch"] = g["zp"] - g["rack_back"] - DED                 # rack pitch line (teeth down)
     g["r_p"] = g["n"] * MOD / 2                                   # 18
     g["z_s"] = g["z_pitch"] - g["r_p"]                            # servo shaft height
-    g["z_rod"] = g["zp"] - 5.6
+    g["z_rod"] = g["zp"] - 6.5
     g["c_top"] = g["zp"] - g["gap_top"]                           # carriage top
-    g["y_servo"] = (g["y_pin"][0] - HORN_T - SERVO["h"], g["y_pin"][0] - HORN_T)   # (−22.6, 13.4): shaft face at +Y
+    g["y_servo"] = (g["y_pin"][0] - 2.0 - HORN_T - SERVO["h"], g["y_pin"][0] - 2.0 - HORN_T)   # (−22.6, 13.4): shaft face at +Y
     g["c_y"] = (g["y_servo"][0] - 1.6, g["y_servo"][1])
     g["c_bot"] = g["z_s"] - SERVO["w"] / 2 - 1.6
     g["c_len"] = SERVO["l"] + 2 * 1.6 + 0.0                       # carriage outboard of the moving finger (48.6)
     g["x0"] = g["F"] - STROKE - FINGER["t"] - g["c_len"] - g["stop_gap"] - g["wall"]
     g["x1"] = g["F"] + FINGER["t"] + 4.0                          # end block over the fixed finger (+ the hook plate below)
-    g["y_guard"] = (g["y_pin"][1] + 0.6, g["y_pin"][1] + 2.6)
+    g["y_guard"] = (g["y_pin"][1] + 2.0, g["y_pin"][1] + 4.0)
     g["y_chan"] = (g["c_y"][0] - 6.3, g["c_y"][0] - 4.3)          # flex channel outer wall
     g["z_lip"] = g["z_s"] - g["r_p"] - ADD - 2.0                  # pinion guard lip top
     g["rod_x1"] = g["F"] + 8.0                                    # rods end 8 mm into the end block (the carriage never passes x F − 10)
@@ -220,11 +222,11 @@ def r1_parts(opening=STROKE, cam=True):
     base = B(x0, x1, ch0, gy1, zp, zb)
     base += Pos(0, 0, zb) * (Cylinder(11.5, 2.3, align=MIN) - Cylinder(10.2, 10, align=MIN))     # spacer boss (lower inner race)
     base += B(x0, x0 + g["wall"], ch0, gy1, g["c_bot"] - 3.0, zp)                                   # −X end wall (rod ends)
-    base += B(x0, x0 + g["garage"], ch0, gy1, g["c_bot"] - 3.0, g["c_bot"] - 1.0)                   # garage floor (R17: encloses the open stop)
+    base += B(x0, x0 + g["garage"], ch0, g["y_pin"][0] - 2.0, g["c_bot"] - 3.0, g["c_bot"] - 1.0)     # garage floor (R17: encloses the open stop; the guard lip closes the pinion side)
     base += B(x0, F - 20.0, ch0, ch1, g["c_bot"] - 3.0, zp)                                         # flex-loop channel wall (−Y)
     base += B(x0, F - 20.0, ch0, y0c - 0.4, g["c_bot"] - 3.0, g["c_bot"] - 1.0)                     # its floor lip
     base += B(x0, x1, gy0, gy1, g["z_lip"] - 2.0, zp)                                               # pinion guard (+Y)
-    base += B(x0, x1, g["y_pin"][0] - 0.6, gy1, g["z_lip"] - 2.0, g["z_lip"])                       # guard lip under the pinion
+    base += B(x0, x1, g["y_pin"][0] - 2.6, gy1, g["z_lip"] - 2.0, g["z_lip"])                       # guard lip under the pinion
     base += B(F, x1, y0c, gy0, -118.0, zp)                                                          # end block over the fixed finger
     fb, fpad, (pz0, pz1) = finger(F, +1, -118.0)
     base += fb
@@ -270,7 +272,7 @@ def r1_parts(opening=STROKE, cam=True):
     for y in g["rod_y"]:
         car -= cyl_x(y, zr, BORE_D / 2, cx0 - 1, cx1 + 1)
     car -= B(cx0 + 4.0, cx0 + 12.0, y0c - 0.1, ys0, g["c_bot"] + 3.0, g["z_s"] + 4.0)              # servo lead exit (−Y, connector end)
-    fm, mpad, _ = finger(M, -1, g["c_top"], toe=FINGER["toe_deg"], pull_lip=True)
+    fm, mpad, _ = finger(M, -1, g["c_top"], toe=FINGER["toe_deg"], pull_lip=True, z_v=-118.0 - FINGER["v_top"])
     jaw = car + fm
     out.append(("jaw_moving", jaw, "white"))
     xs = M - g["shaft_in"]
@@ -290,8 +292,8 @@ PIN_PHASE = {36: math.pi / 36, 18: math.pi / 18}               # tooth phase tha
 
 
 # ------------------------------------------------------------------------------------------------ rack2 (a)
-R2 = dict(plate_t=6.0, n=18, rod_y=(-29.5, 28.5), blk=20.0, wall=4.0, stop_gap=1.0, y_pin=(15.0, 15.0 + FACE_B),
-          bridge=(-140.0, -137.0))
+R2 = dict(plate_t=6.0, n=18, rod_y=(-31.5, 30.5), blk=20.0, wall=4.0, stop_gap=1.0, y_pin=(17.0, 17.0 + FACE_B),
+          bridge=None)
 
 
 def r2_geom():
@@ -299,14 +301,15 @@ def r2_geom():
     zb = _zb()
     g["zb"], g["zp"] = zb, zb - g["plate_t"]
     g["r_p"] = g["n"] * MOD / 2                                    # 9
-    g["zA_back"] = g["zp"] - 1.0                                   # upper rack slides 1 mm under the plate
+    g["zA_back"] = g["zp"] - 2.0                                   # upper rack slides 2 mm under the plate (moving ≥ 2, R15)
     g["zA"] = g["zA_back"] - 4.0 - DED                             # its pitch line (teeth down)
     g["z_s"] = g["zA"] - g["r_p"]
     g["zB"] = g["z_s"] - g["r_p"]                                  # lower rack pitch line (teeth up)
-    g["y_servo"] = (g["y_pin"][0] - HORN_T - SERVO["h"], g["y_pin"][0] - HORN_T)
+    g["y_servo"] = (g["y_pin"][0] - 2.0 - HORN_T - SERVO["h"], g["y_pin"][0] - 2.0 - HORN_T)
     g["sl"] = (-SERVO["l"] + SHAFT_OFF - 1.6, SHAFT_OFF + 1.6)    # fixed sleeve x
     g["sl_bot"] = g["z_s"] - SERVO["w"] / 2 - 1.6
     g["z_rod"] = g["z_s"]
+    g["bridge"] = (g["sl_bot"] - 5.0, g["sl_bot"] - 2.0)           # finger bridges pass 2 mm under the fixed servo sleeve (moving, R15)
     half = STROKE / 2
     g["x1"] = half + g["blk"] + g["stop_gap"] + g["wall"]
     g["x0"] = -g["x1"]
@@ -326,8 +329,6 @@ def r2_parts(opening=STROKE, cam=True):
     base += Pos(0, 0, zb) * (Cylinder(11.5, 2.3, align=MIN) - Cylinder(10.2, 10, align=MIN))
     for xe in (x0, x1 - g["wall"]):
         base += B(xe, xe + g["wall"], yl, yh, g["bridge"][0] - 3.0, zp)
-    for xe, sgn in ((x0, 1), (x1, -1)):                            # garage floors at both open stops (R17)
-        base += B(min(xe, xe + sgn * 28.0), max(xe, xe + sgn * 28.0), yl, yh, g["bridge"][0] - 3.0, g["bridge"][0] - 1.0)
     for y in (ry0, ry1):
         base -= cyl_x(y, zr, BORE_D / 2 - 0.2, x0 - 1, x1 + 1)
     base -= cyl_z(0, 0, 4.0, zp - 1, zb + 3)
@@ -339,6 +340,7 @@ def r2_parts(opening=STROKE, cam=True):
     ys0, ys1 = g["y_servo"]
     sl = B(g["sl"][0], g["sl"][1], ys0 - 1.6, ys1, g["sl_bot"], zp)
     sl -= B(g["sl"][0] + 1.6, g["sl"][1] - 1.6, ys0 - 0.3, ys1 + 1, g["z_s"] - SERVO["w"] / 2 - 0.3, g["z_s"] + SERVO["w"] / 2 + 0.3)
+    sl -= B(-24.5, -13.5, -21.5, -15.5, g["sl_bot"] - 0.1, g["sl_bot"] + 1.6)          # ToF pocket (looks down between the fingers)
     out.append(("grip_servo_sleeve", sl, "white"))
     out.append(("grip_servo", B(g["sl"][0] + 1.6, g["sl"][1] - 1.6, ys0, ys1, g["z_s"] - SERVO["w"] / 2, g["z_s"] + SERVO["w"] / 2)
                 + cyl_y(0.0, g["z_s"], 10.0, ys1, ys1 + HORN_T), "dark"))
@@ -363,12 +365,12 @@ def r2_parts(opening=STROKE, cam=True):
         shift = (-(opening / 2)) if nm == "A" else (opening / 2)
         out.append((f"grip_rack_{nm.lower()}", rack(rx0, rx1, zp_, down, py0, py1, back=4.0, phase=shift), "dark"))
         if nm == "B":
-            out += [("finray_fixed", pad, "orange"), ("finger_hook", hook(face + FINGER["t"], +1), "dark"),
+            out += [("finray_fixed", pad, "orange"), ("finger_hook", hook(face + FINGER["t"], +1, z_top=g["bridge"][1] - 1.0, screws_z=HOOK_SCREW_Z2), "dark"),
                     ("pad_fixed", B(face + 1.6, face + 4.4, -6.0, 6.0, -163.0, -151.0), "dark")]
         else:
             out.append(("pad_moving", pad, "orange"))
     out += [(f"grip_rod_{k}", cyl_x(y, zr, ROD_D / 2, x0 + 0.5, x1 - 0.5), "steel") for k, y in enumerate((ry0, ry1))]
-    out.append(("palm_tof", B(-24.0, -14.0, -21.0, -16.0, g["sl_bot"] - 1.5, g["sl_bot"]), "dark"))
+    out.append(("palm_tof", B(-24.0, -14.0, -21.0, -16.0, g["sl_bot"] + 0.05, g["sl_bot"] + 1.55), "dark"))   # in a pocket in the sleeve floor
     return out
 
 
@@ -455,7 +457,7 @@ def fasteners(variant):
                     (sgn * (STROKE / 2 + xx), g["rod_y"][1] + 5.0, g["zA"] + 2.0 if nm == "a" else g["zB"] - 2.0), (0, 1, 0),
                     "ISO 4762 M3 × 10 through the +Y rod block into the rack (jaw open)", removed=())
         hb = STROKE / 2 + FINGER["t"] + HOOK["plate_t"]
-    for z in HOOK_SCREW_Z:
+    for z in (HOOK_SCREW_Z if variant == "rack1" else HOOK_SCREW_Z2):
         add(f"hook M3 z {z:.0f}", "shcs", 3.0, 10.0, (hb, 0.0, z), (1, 0, 0), "ISO 4762 M3 × 10 into heat-set inserts in the finger back", removed=())
     add("hook pin Ø3 × 22", "pin", 3.0, 22.0, (hb - HOOK["plate_t"] + HOOK["proud"] - 3.0, FINGER["w"] / 2, Z_TIP + HOOK["above_tip"] + HOOK["h"] / 2),
         (0, 1, 0), "ISO 2338 Ø3 m6 × 22 steel dowel along the lip (D21)", removed=())
@@ -589,14 +591,19 @@ def _finger_gap(P, variant):
         fa, fb = D["jaw_moving"], D["jaw_b"]
     g = geom(variant)
 
+    if variant == "rack1":
+        win = {-1: (g["F"] - 200, g["F"] + 0.01), +1: (g["F"] - 0.01, g["F"] + 5)}
+    else:
+        win = {-1: (-90, 0.5), +1: (-0.5, 90)}
+
     def face_x(part, z, side):
-        sl = part & B(-300, 300, -FINGER["w"] / 2 + 1, FINGER["w"] / 2 - 1, z - 0.25, z + 0.25)
+        sl = part & B(win[side][0], win[side][1], -FINGER["w"] / 2 + 1, FINGER["w"] / 2 - 1, z - 0.25, z + 0.25)
         if sl.volume < 1e-6:
             return None
         xs = [v.X for v in sl.vertices()]
         return max(xs) if side < 0 else min(xs)
     out = {}
-    for k, z in (("tip", Z_TIP + 0.3), ("root", (g["c_top"] if variant == "rack1" else g["bridge"][1]) - 2.0)):
+    for k, z in (("tip", Z_TIP + 0.3), ("root", -120.0 if variant == "rack1" else g["bridge"][1] - 1.0)):
         xa, xb = face_x(fa, z, -1), face_x(fb, z, +1)
         out[k] = None if xa is None or xb is None else round(xb - xa, 2)
     return out
