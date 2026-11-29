@@ -37,8 +37,7 @@ into structure within 3.2 mm (an insert or clearance hole in a wall, or a wall n
 | bolted flange (D24) | r_arm_wrist_can | ✅ | 6/6 screws (M3 through the flange) land in structure |
 | torque pin | r_arm_hand_wr_sleeve | ✅ | r_arm_hand_palm |
 
-## Clashes inside modules: 1
+## Clashes inside modules: 0
 
 | Module | Part A | Part B | Overlap (mm³) |
 |---|---|---|---|
-| arm | hand_grip_rack | hand_grip_pinion | 58 |
