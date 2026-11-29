@@ -26,6 +26,18 @@ BUILD_v4 hands-on time change.
   (seam lugs, coupling, caster guides), pods fixed at their bolt patches; one LU per support set (P1).
 - assembly_seq.py: W25d before / after table in write_base_report, guide-change notes updated.
 
+- ff44d2f: `python -m rnd.assembly_seq`: base tool access **155/155**; docs/rnd/base_fasteners.md (before / after table).
+- Guide checker (`python -m rnd.video.web_export_cad`, then `web_assembly_check.py --only 1..4 --jobs 2`): steps 1–4
+  **0 interferences, 0 findings** (no failures, so no listed findings matched).
+- Re-sliced (W25d CAD): printed base parts still 3.76 kg (the cuts are steel). Honest struct_mass ≈ 4.02 kg (sliced
+  printed parts except skirt and coupling 3.25 + fasteners 0.56 + bearings 0.16 + cam 0.05), **4.08** with the skirt
+  (0.376 sliced vs shell_mass 0.33) and coupling (0.137 vs 0.125) under-reads folded in → honest base ≈ **9.78 kg**
+  (≤ 10 ✅, D33). W24b-convention value (struct 2.0 + deltas): 3.09 − 0.248 + 0.003 = **2.85** → 8.55 kg.
+- FEA solver: P1 tets are useless for the 6 mm plate (cantilever-strip calibration: 0.36× / wrong sign at h 5–6), P2 at
+  h 12 reads 1.00×; ≈ 0.5 M dof is too big for a direct LU here, so PCG + one-level additive Schwarz (125 mm boxes).
+- Tip (scratch copy, struct 2.85, conservative for tip) and threshold (struct 4.08, conservative for the climb):
+  running in scratchpad/w25d/tipA, tipB.
+
 ## Next
 1. FEA results → docs/rnd/fea_deck.md; decide seam / caster-guide counts from them.
 2. `python -m rnd.assembly_seq` (base tool access + docs/rnd/base_fasteners.md), then integration, spacing, swept,
@@ -37,7 +49,7 @@ BUILD_v4 hands-on time change.
 ```
 cd /home/user/VSCodeQuickstart/.claude/worktrees/agent-ae0359a418f5ca169
 git log --oneline e62b877..HEAD
-python -m rnd.fea_deck --h 7 --order 1          # joined-deck FEA → docs/rnd/fea_deck.md (≈ 5–10 min)
+python -m rnd.fea_deck --h 12 --order 2         # joined-deck FEA → docs/rnd/fea_deck.md (P2, ≈ 0.5 M dof, PCG; ≈ 1 h on a loaded box)
 python -m rnd.assembly_seq                      # base tool access + docs/rnd/base_fasteners.md
 python -m rnd.video.web_export_cad && for s in 1 2 3 4; do python rnd/video/web_assembly_check.py --only $s; done
 python -m rnd.check --since e62b877
