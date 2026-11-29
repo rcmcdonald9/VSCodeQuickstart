@@ -171,7 +171,7 @@
    "length_cad_m": 0.076,
    "cut_length_m": 0.143,
    "connector": "SM4",
-   "mates": "base-ring drop SM4 (\u03b8 \u221240\u00b0)",
+   "mates": "base-ring drop SM4 (\u03b8 70\u00b0)",
    "park": "tie tab at the battery front",
    "trunk": "base ring",
    "prewire": {
