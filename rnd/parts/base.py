@@ -4,12 +4,26 @@ Wheel module (same pattern as every joint): GIM cartridge (torque only) → KX74
 the pod plates → wheel flange (6 × #10 on a 1.875" circle, AndyMark DuraOmni) → 6" omni wheel. Wheel loads never reach
 the motor bearing. The cartridge points inward; the four cartridges leave a centre bay for the 6S battery (slides out
 from the back). Deck and skirt are printed in quarters (each ≤ 256 mm).
+
+W24b (2026-11-28, RND_PLAN §4 item 10a / §1 rule 7a: "the base has no fastener design"). Every base joint now has a real
+fastener at a defined position and axis (fasteners() below; the CAD carries the holes, bosses, insert bores, nut pockets and
+counterbores; rnd/assembly_seq.py base_fasteners() exports them for the build guide and probes the tool access;
+fastener_loads() sizes them against the base load cases → docs/rnd/base_fasteners.md). Structure, bottom up:
+- the **belly pan** (covers.base_frame, 3 mm, quarters split on the wheel axes) is the build plate: the pods stand on it
+  (4 × M3 countersunk from below into inserts in the plate feet), so it no longer has to pass the pod plates;
+- the **deck** (4 quarters joined on the bench, upside down, by M4 through-bolts in seam lugs) closes the top: pods,
+  torque hangers, caster guides, ballast cradles and skirt tabs hang from it on screws driven from the deck top into
+  inserts set from below (the screw pulls the insert into its own shoulder);
+- the wheel train: hub bolted to the GIM output on the bench (4 × M3, output pattern ESTIMATE), shaft tied to the hub by
+  4 × M4 from the wheel flange (inserts set from the hub's motor face), wheel on the flange (3 × M5 into inserts);
+- the battery drops out of the bottom on its own tray (belly_4, 4 × M3 countersunk): the W24b service path (the rear
+  wheel module still blocks the old "slides out the back" path).
 """
 from __future__ import annotations
 
 import math
 
-from build123d import Align, Axis, Box, Cylinder, Part, Pos, Rot, fillet
+from build123d import Align, Axis, Box, Cylinder, Part, Plane, Pos, RegularPolygon, Rot, extrude, fillet
 
 from ..params import BASELINE
 from . import cartridge_m as cm
@@ -26,58 +40,164 @@ HUB_R = R_W - WHEEL_W / 2 - 48.0              # KX face radius (wheel inner face
 DECK_T = 6.0
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# W24b fastener geometry (sizes: ISO 4762 / 10642 / 7380 / DIN 7984 / ISO 4032 / DIN 562 nominal; heat-set insert bores are the
+# usual maker figures, ESTIMATE until the insert datasheet is in hand)
+BELLY_T = 3.0                                  # belly pan (covers.base_frame; was covers.WALL 2.2): a flush M3 countersunk head is 1.86 deep
+CLR = {3: 3.4, 4: 4.5, 5: 5.5}                 # clearance holes
+INS = {3: (4.0, 5.7), 4: (5.6, 8.1), 5: (6.4, 9.5)}   # heat-set insert bore Ø × depth (ESTIMATE)
+HEAD = {3: (5.5, 3.0), 4: (7.0, 4.0), 5: (8.5, 5.0)}  # ISO 4762 head Ø, height
+CSK = {3: (6.72, 1.86), 4: (8.96, 2.48)}       # ISO 10642 head Ø, height
+NUT = {4: (7.0, 3.2), 5: (8.0, 4.7)}           # ISO 4032 across flats, height
+ZC = KX74.gap + KX74.face_t + cm.NECK + cm.FLOOR + cm.MOTOR["h"]   # can floor (stage z) of the wheel cartridge
+MOTOR_FACE = ZC - cm.FLOOR - cm.MOTOR["h"]     # GIM output face, stage z (world r 126.3)
+POD_PLATES = (-18.0, -36.0)                    # stage z of the two bearing plates (each z0 … z0 + 8). W24b: 4 mm inboard (was −22 / −40)
+POD_BRIDGE = dict(t=12.0, z_in=11.0)           # bridge under the deck: 12 thick (M5 insert from below), inboard to stage z 11 (world r 128)
+POD_BOLTS = ((6.0, 34.0), (6.0, -34.0), (-23.0, 34.0), (-23.0, -34.0))   # (stage z, y): world r 133 and 162 (between the plates)
+POD_FEET = ((-14.0, 32.5), (-14.0, -32.5), (-32.0, 32.5), (-32.0, -32.5))  # (stage z, y): plate-foot inserts over the belly
+LINER_X = R_W - WHEEL_W / 2 - 6.0 - 2.2         # world r of the wheel-well liner's inner wall (covers.base_frame: wheel + 6, WALL 2.2)
+LINER_SCREWS = ((48.8, 32.0), (48.8, -32.0))   # (stage x, y) on the outer plate (world z 125): bosses out to the liner
+HUB = dict(r_fl=35.0, t_fl=8.0, r_boss=24.0, face=-9.0)          # hub: Ø70 × 8 flange on the GIM output, Ø48 boss to stage z −9 (world r 148)
+SHAFT = dict(r=20.0, bore=10.0, fl_r=30.0, fl=(-48.0, -38.0))      # Ø40 tube (Ø20 bore) world r 148–177, Ø60 × 10 flange 177–187
+HUB_SCREWS = dict(r=cm.MOTOR["out_pcd"] / 2, ang=(22.5, 112.5, 202.5, 292.5), cb=6.5)   # 4 of the GIM's 8 output holes (PCD 34 ESTIMATE)
+TIE = dict(r=16.0, ang=(67.5, 157.5, 247.5, 337.5), cb=(7.5, 4.2))   # 4 × M4 × 55: wheel flange → shaft wall → inserts in the hub flange
+WHEEL_BOLTS = dict(r=47.625 / 2, ang=(0.0, 60.0, 120.0, 180.0, 240.0, 300.0))   # the DuraOmni's 6 × #10 on 1.875" (M5 × 55 into inserts)
+
+
 def _T(ang):
     """Stage frame (KX face z = 0, cartridge +Z) → world: cartridge points radially inward at wheel angle `ang`."""
     return Rot(0, 0, ang) * Pos(HUB_R, 0, Z_AX) * Rot(0, -90, 0)
 
 
+def _bore(pt, ax, r, depth, start=0.0):
+    """Cylinder from start mm behind pt (along −ax, into the material) for depth mm; ax points out of the hole."""
+    o = tuple(pt[i] - start * ax[i] for i in range(3))
+    return Plane(origin=o, z_dir=tuple(-x for x in ax)).location * Cylinder(r, depth, align=MIN)
+
+
+def _hexp(pt, ax, af, depth):
+    """Hex nut pocket (across flats af) from pt into the material (−ax) for depth mm."""
+    return Plane(origin=tuple(pt), z_dir=tuple(-x for x in ax)).location * extrude(RegularPolygon(af / math.sqrt(3), 6), amount=depth)
+
+
+def _polar(r, a):
+    return r * math.cos(math.radians(a)), r * math.sin(math.radians(a))
+
+
 def omni_wheel() -> Part:
-    """6" DuraOmni placeholder in the stage frame: wheel spans z = -48 … -94 (axis Z)."""
+    """6" DuraOmni placeholder in the stage frame: wheel spans z = -48 … -94 (axis Z). W24b: 3 clearance holes for the
+    M5 hub bolts on the wheel's 1.875" pattern (the real hub web is narrower than the rollers: ESTIMATE, bolt length set
+    on the wheel in hand)."""
     w = Pos(0, 0, -48 - WHEEL_W) * (Cylinder(60, WHEEL_W, align=MIN) - Cylinder(15, WHEEL_W, align=MIN))
     for row, dz in ((0, -60), (1, -82)):
         for k in range(10):
             a = 2 * math.pi * (k + 0.5 * row) / 10
             w += Pos(66 * math.cos(a), 66 * math.sin(a), dz) * Rot(0, 0, math.degrees(a) + 90) * Rot(0, 90, 0) * Cylinder(10, 26)
+    for a in WHEEL_BOLTS["ang"]:
+        x, y = _polar(WHEEL_BOLTS["r"], a)
+        w -= Pos(x, y, -48 - WHEEL_W) * Cylinder(CLR[5] / 2, WHEEL_W, align=MIN)
     return w
 
 
 def wheel_shaft() -> Part:
-    hb = -hub(KX74).bounding_box().min.Z                                                       # loop 40: follows the D15 socket depth (13.0)
-    s = Pos(0, 0, -44) * (Cylinder(20, 44 - hb, align=MIN) - Cylinder(12, 44 - hb, align=MIN))   # Ø40 through the bearings (below the hub)
-    s += Pos(0, 0, -48) * (Cylinder(30, 4, align=MIN) - Cylinder(12, 4, align=MIN))            # wheel flange
-    return s
+    """Ø40 printed shaft through the pod's 2 × 61808 (W24b: Ø20 bore, 4 mm inboard with the plates) and the Ø60 × 10 wheel
+    flange: 4 × M4 tie holes (counterbored at the flange face) through the wall to the hub, 3 × M5 inserts for the wheel
+    (set from the flange face)."""
+    sh = SHAFT
+    z0, z1 = HUB["face"], sh["fl"][1]
+    s = Pos(0, 0, z1) * (Cylinder(sh["r"], z0 - z1, align=MIN) - Cylinder(sh["bore"], z0 - z1, align=MIN))
+    s += Pos(0, 0, sh["fl"][0]) * (Cylinder(sh["fl_r"], sh["fl"][1] - sh["fl"][0], align=MIN) - Cylinder(sh["bore"], sh["fl"][1] - sh["fl"][0], align=MIN))
+    cut = []
+    for a in TIE["ang"]:
+        x, y = _polar(TIE["r"], a)
+        cut += [Pos(x, y, sh["fl"][0]) * Cylinder(CLR[4] / 2, z0 - sh["fl"][0], align=MIN),
+                Pos(x, y, sh["fl"][0]) * Cylinder(TIE["cb"][0] / 2, TIE["cb"][1], align=MIN)]
+    for a in WHEEL_BOLTS["ang"]:
+        x, y = _polar(WHEEL_BOLTS["r"], a)
+        cut.append(Pos(x, y, sh["fl"][0]) * Cylinder(INS[5][0] / 2, INS[5][1], align=MIN))
+    return s - cut
+
+
+def wheel_hub() -> Part:
+    """W24b wheel hub (replaces the KX74 socket placeholder; D17 "bolted"): a Ø70 × 8 flange on the GIM output (4 × M3 × 12
+    through counterbores in the boss, on the bench) and a Ø48 boss that the shaft's inner end sits on; the 4 × M4 ties
+    from the wheel flange thread into inserts set from the flange's motor face (each screw pulls its insert into the
+    shoulder). Printed PETG-CF (ESTIMATE, as D17)."""
+    h = HUB
+    f0 = MOTOR_FACE - h["t_fl"]
+    p = Pos(0, 0, f0) * Cylinder(h["r_fl"], h["t_fl"], align=MIN)
+    p += Pos(0, 0, h["face"]) * Cylinder(h["r_boss"], f0 - h["face"], align=MIN)
+    cut = []
+    for a in HUB_SCREWS["ang"]:
+        x, y = _polar(HUB_SCREWS["r"], a)
+        cut += [Pos(x, y, h["face"]) * Cylinder(HUB_SCREWS["cb"] / 2, f0 - h["face"], align=MIN),
+                Pos(x, y, f0) * Cylinder(CLR[3] / 2, h["t_fl"], align=MIN)]
+    for a in TIE["ang"]:
+        x, y = _polar(TIE["r"], a)
+        cut += [Pos(x, y, MOTOR_FACE - INS[4][1]) * Cylinder(INS[4][0] / 2, INS[4][1], align=MIN),
+                Pos(x, y, h["face"]) * Cylinder(CLR[4] / 2, MOTOR_FACE - h["face"], align=MIN)]
+    return p - cut
 
 
 def pod() -> Part:
-    """Two bearing plates (61808 seats) + top bridge, in the stage frame (stage +x = world +z)."""
-    zlo, zhi = Z0 - Z_AX, (Z1 - DECK_T) - Z_AX          # plates from the ground-clearance line to the deck underside
+    """Two bearing plates (61808 seats) + top bridge, in the stage frame (stage +x = world +z). W24b: the plates stand on
+    the belly (feet with M3 inserts), the bridge is 12 mm and runs inboard over the hub to take 4 × M5 from the deck top
+    (inserts set from below), and two bosses on the outer plate carry the wheel-well liner (M3 inserts)."""
+    zlo, zhi = Z0 + BELLY_T - Z_AX, (Z1 - DECK_T) - Z_AX    # plates from the belly's top face to the deck underside
     p = None
-    for z0 in (-22.0, -40.0):
+    for z0 in POD_PLATES:
         pl = Pos((zlo + zhi) / 2, 0, z0) * Box(zhi - zlo, 80, 8, align=MIN)
         pl -= Pos(0, 0, z0) * Cylinder(26, 8, align=MIN)
         pl -= Pos(-40, 0, z0) * Box(22, 50, 8, align=MIN)                  # lightening below the seat
         p = pl if p is None else p + pl
-    bridge = Pos(zhi - 4, 0, -40) * Box(8, 80, 26, align=MIN)                # ties the plates under the deck
-    return p + bridge
+    br = POD_BRIDGE
+    zb0 = POD_PLATES[1]
+    p += Pos(zhi - br["t"] / 2, 0, (zb0 + br["z_in"]) / 2) * Box(br["t"], 80, br["z_in"] - zb0)   # ties the plates under the deck
+    xo = POD_PLATES[1]                                                    # outer plate's wheel-side face (stage z)
+    lz = HUB_R - LINER_X                                                  # liner wall face (stage z, < xo)
+    for sx, sy in LINER_SCREWS:
+        p += Pos(sx, sy, lz) * Cylinder(4.5, xo - lz, align=MIN)
+    cut = []
+    for sz, sy in POD_BOLTS:                                              # deck M5: insert from the bridge underside, clearance above
+        cut += [Pos(zhi - br["t"], sy, sz) * Rot(0, 90, 0) * Cylinder(INS[5][0] / 2, INS[5][1], align=MIN),
+                Pos(zhi - br["t"], sy, sz) * Rot(0, 90, 0) * Cylinder(CLR[5] / 2, br["t"], align=MIN)]
+    for sz, sy in POD_FEET:                                               # belly M3: insert up into each plate foot
+        cut.append(Pos(zlo, sy, sz) * Rot(0, 90, 0) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN))
+    for sx, sy in LINER_SCREWS:                                           # liner M3: insert from the boss face into the plate
+        cut.append(Pos(sx, sy, lz) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN))
+    return p - cut
 
 
 def wheel_module(ang):
     T = _T(ang)
-    zc = KX74.gap + KX74.face_t + cm.NECK + cm.FLOOR + cm.MOTOR["h"]
+    zc = ZC
     return [(f"w{ang}_can", T * Pos(0, 0, zc) * Rot(180, 0, 0) * cm.can(), "white"),
             (f"w{ang}_motor", T * Pos(0, 0, zc) * Rot(180, 0, 0) * cm.motor_dummy(), "dark"),
-            (f"w{ang}_hub", T * hub(KX74), "dark"),            # D17 (loop 40, A11): bolted to the GIM output (4 × M4), no KX collar; same envelope
+            (f"w{ang}_hub", T * wheel_hub(), "dark"),          # W24b: bolted hub on the GIM output (was the KX74 socket placeholder)
             (f"w{ang}_shaft", T * wheel_shaft(), "orange"), (f"w{ang}_pod", T * pod(), "white"),
             (f"w{ang}_wheel", T * omni_wheel(), "dark"),
             (f"w{ang}_torque_hanger", T * torque_hanger_pose(zc), "white")]
 
 
+HANGER = dict(t=12.0, x_out=103.0, bolt_x=97.0, bolt_y=16.0)   # W24b flange: 12 thick, out to world r 103, 2 × M5 at r 97 (y ±16)
+
+
 def torque_hanger_pose(zc):
     """Wheel torque hanger in the stage frame: pin at (x 30, y 0) behind the can floor (z = zc … zc + 10); the flange screws
-    under the deck (stage x = deck underside); the fork is open downward (stage −x), so the battery top stays clear."""
+    under the deck (stage x = deck underside); the fork is open downward (stage −x), so the battery top stays clear.
+    W24b: the flange is 12 mm (M5 inserts set from below) and runs out to world r 103, so its 2 × M5 at r 97 pass through
+    the mast coupling's rear wall at the 180° wheel (two of the coupling's bolts hold that hanger; elsewhere M5 × 20 from
+    the deck top). Built at the real cartridge stack (ZC) whatever zc the caller passes (the printability check passes 0)."""
     tp = cm.TORQUE_PIN
     reach = (Z1 - DECK_T) - Z_AX - tp["r"]
-    return Pos(tp["r"], 0, zc) * cm.torque_hanger(reach, slot_in=4.0)
+    h = cm.torque_hanger(reach, slot_in=4.0)
+    hz = HANGER
+    z_out, z_b = HUB_R - ZC - hz["x_out"], HUB_R - ZC - hz["bolt_x"]           # local z of the flange's outer end / the bolts
+    h += Pos(reach - hz["t"], -24, z_out) * Box(hz["t"], 48, 9.0 - z_out, align=(Align.MIN, Align.MIN, Align.MIN))
+    for y in (hz["bolt_y"], -hz["bolt_y"]):
+        h -= Pos(reach - hz["t"], y, z_b) * Rot(0, 90, 0) * Cylinder(INS[5][0] / 2, INS[5][1], align=MIN)
+        h -= Pos(reach - hz["t"], y, z_b) * Rot(0, 90, 0) * Cylinder(CLR[5] / 2, hz["t"], align=MIN)
+    return Pos(tp["r"], 0, zc) * h
 
 
 def _wheel_chord():
@@ -88,38 +208,167 @@ def _wheel_chord():
     return math.sqrt(max(r * r - (Z1 - DECK_T - Z_AX) ** 2, 0.0))
 
 
+def _rz(ang, x, y):
+    c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    return x * c - y * s, x * s + y * c
+
+
+def _az(x, y):
+    return math.degrees(math.atan2(y, x)) % 360.0
+
+
+def _in_quarter(q, x, y, lo=45.0):
+    """Is (x, y) in the sector [90q + lo, 90q + lo + 90)?"""
+    return (_az(x, y) - (90 * q + lo)) % 360.0 < 90.0
+
+
+# W24b deck joints (world, mm). The deck is one bench sub-assembly: the four quarters are joined upside down by M4
+# through-bolts in seam lugs (front seams; the rear seams are spliced by the mast coupling and the caster guides, the
+# ballast hatches take the middle of those seams), then it goes on as one piece and everything below hangs from it.
+SEAM = dict(az=(45.0, 315.0), r=(45.0, 100.0, 150.0), t=8.0, L=30.0, z=(129.0, 149.0), gap=0.15, bolt_z=137.0)
+COUPLING_BOLTS = ((-100.0, 38.0), (-100.0, -38.0), (-20.0, 38.0), (-20.0, -38.0))  # + the 180° hanger's two
+COUPLING_BOSS = dict(r=6.0, z0=137.0)          # under-deck bosses for the coupling's M5 inserts (set from below)
+CASTER_BOLTS = ((24.0, 12.0), (24.0, -12.0), (-24.0, 12.0), (-24.0, -12.0))   # guide block, local (radial, tangential): 2 each side of the seam
+SQ_NUT = dict(s=7.0, t=2.2, z=136.0)           # DIN 562 M4 square nut in a side slot of the guide block (top at z 138.2)
+SOLENOID_SCREWS = ((-34.0, 0.0, 100.0), (-34.0, 0.0, 120.0))   # 2 × M3 on the block's inboard face (pocket not drawn, ESTIMATE)
+CRADLE = dict(y=(48.0, 59.5), t=8.0, screws_x=(-140.0, -105.0, -70.0))   # cradle top flange under the deck, 3 × M3
+SKIRT_TABS = dict(az=(28.0, 62.0), r=(238.0, 248.5), w=16.0, top=(143.0, 149.0), bot=(28.0, 34.0), screw_r=243.0)
+CLIP = dict(az=(25.0, 65.0), z=57.0, r=(242.0, 248.5))   # bumper-ring clip screws (the clips come with the LED strip)
+RIM_SCREWS = dict(az=(16.0, 36.0, 54.0, 74.0), r=244.0)  # 2 per arc: the rim prints as 8 arcs (4 arcs would be 310 mm chords)
+LIDAR = dict(c=(R_SHELL - 70, 0.0), r_body=28.0, ear_r=35.0, ear_w=11.0, t=3.0, screw_r=31.0, ang=(180.0, 75.0, -75.0))
+
+
+def deck_sites():
+    """{group: [(label, (x, y, z), axis)]}: screw head points on the deck top / under it (world), the heads' bearing faces."""
+    S = {}
+    S["pod"] = [(f"w{a} pod M5 r {HUB_R - sz:.0f} y {sy:+.0f}", (*_rz(a, HUB_R - sz, sy), Z1), (0, 0, 1)) for a in (0, 90, 180, 270) for sz, sy in POD_BOLTS]
+    S["hanger"] = [(f"w{a} torque hanger M5 y {y:+.0f}", (*_rz(a, HANGER["bolt_x"], y), Z1 + (40.0 if a == 180 else 0.0)), (0, 0, 1))
+                   for a in (0, 90, 180, 270) for y in (HANGER["bolt_y"], -HANGER["bolt_y"])]
+    S["coupling"] = [(f"coupling M5 ({x:.0f}, {y:+.0f})", (x, y, Z1 + 40.0), (0, 0, 1)) for x, y in COUPLING_BOLTS]
+    S["caster"] = []
+    for az in CASTER_AZ:
+        for lx, ly in CASTER_BOLTS:
+            v = (_at(az) * Pos(lx, ly, Z1)).position
+            S["caster"].append((f"caster {az:.0f} guide M4 ({lx:+.0f}, {ly:+.0f})", (v.X, v.Y, v.Z), (0, 0, 1)))
+    S["cradle"] = [(f"ballast cradle {'l' if s > 0 else 'r'} M3 x {x:.0f}", (x, s * sum(CRADLE["y"]) / 2, Z1), (0, 0, 1)) for s in (1, -1) for x in CRADLE["screws_x"]]
+    S["skirt_top"] = [(f"skirt {q} top tab M3 {90 * q + a:.0f}°", (*_polar(SKIRT_TABS["screw_r"], 90 * q + a), Z1), (0, 0, 1)) for q in range(4) for a in SKIRT_TABS["az"]]
+    S["rim"] = [(f"rim M3 {90 * k + a:.0f}°", (*_polar(RIM_SCREWS["r"], 90 * k + a), Z1 + 8.0), (0, 0, 1)) for k in range(4) for a in RIM_SCREWS["az"]]
+    cx, cy = LIDAR["c"]
+    S["lidar"] = [(f"lidar ear M3 {a:+.0f}°", (cx + LIDAR["screw_r"] * math.cos(math.radians(a)), cy + LIDAR["screw_r"] * math.sin(math.radians(a)), Z1 + LIDAR["t"]), (0, 0, 1))
+                  for a in LIDAR["ang"]]
+    S["seam"] = []
+    for a in SEAM["az"]:
+        u = (math.cos(math.radians(a)), math.sin(math.radians(a)))
+        n = (-u[1], u[0])
+        o = SEAM["gap"] + SEAM["t"]
+        for r in SEAM["r"]:
+            S["seam"].append((f"deck seam {a:.0f}° r {r:.0f} M4", (u[0] * r + n[0] * o, u[1] * r + n[1] * o, SEAM["bolt_z"]), (n[0], n[1], 0.0)))
+    return S
+
+
+def _deck_features(q):
+    """(adds, cuts) for deck quarter q."""
+    S = deck_sites()
+    adds, cuts = [], []
+    zt, zb = Z1, Z1 - DECK_T
+    inq = lambda x, y: _in_quarter(q, x, y)
+    for lab, (x, y, z), ax in S["pod"] + S["hanger"] + S["coupling"]:
+        if inq(x, y):
+            cuts.append(Pos(x, y, zb) * Cylinder(CLR[5] / 2, DECK_T, align=MIN))
+    for x, y in COUPLING_BOLTS:                                                  # coupling: insert bosses under the deck
+        if inq(x, y):
+            b = COUPLING_BOSS
+            adds.append(Pos(x, y, b["z0"]) * Cylinder(b["r"], zb - b["z0"], align=MIN))
+            cuts += [Pos(x, y, b["z0"]) * Cylinder(INS[5][0] / 2, INS[5][1], align=MIN),
+                     Pos(x, y, b["z0"]) * Cylinder(CLR[5] / 2, zt - b["z0"], align=MIN)]
+    for lab, (x, y, z), ax in S["caster"]:
+        if inq(x, y):
+            cuts.append(Pos(x, y, zb) * Cylinder(CLR[4] / 2, DECK_T, align=MIN))
+    for lab, (x, y, z), ax in S["cradle"]:
+        if inq(x, y):
+            cuts.append(Pos(x, y, zb) * Cylinder(CLR[3] / 2, DECK_T, align=MIN))
+    from build123d import Cone
+    for lab, (x, y, z), ax in S["skirt_top"]:                                    # countersunk from the deck top (under the rim)
+        if inq(x, y):
+            cuts += [Pos(x, y, zb) * Cylinder(CLR[3] / 2, DECK_T, align=MIN),
+                     Pos(x, y, zt - CSK[3][1]) * Cone(CLR[3] / 2, CSK[3][0] / 2, CSK[3][1], align=MIN)]
+    for lab, (x, y, z), ax in S["rim"] + S["lidar"]:                             # inserts set from the deck top
+        if inq(x, y):
+            cuts.append(Pos(x, y, zt - INS[3][1]) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN))
+    for a in SEAM["az"]:                                                         # seam lugs: + n side quarter has the bolt head, − n the nut
+        u = (math.cos(math.radians(a)), math.sin(math.radians(a)))
+        n = (-u[1], u[0])
+        for r in SEAM["r"]:
+            for sgn in (1, -1):
+                d = sgn * (SEAM["gap"] + SEAM["t"] / 2)
+                cx, cy = u[0] * r + n[0] * d, u[1] * r + n[1] * d
+                if not inq(cx, cy):
+                    continue
+                adds.append(Pos(cx, cy, SEAM["z"][0]) * Rot(0, 0, a) * Box(SEAM["L"], SEAM["t"], SEAM["z"][1] - SEAM["z"][0], align=MIN))
+                o = sgn * (SEAM["gap"] + SEAM["t"])
+                face = (u[0] * r + n[0] * o, u[1] * r + n[1] * o, SEAM["bolt_z"])
+                ax = (sgn * n[0], sgn * n[1], 0.0)
+                cuts.append(_bore(face, ax, CLR[4] / 2, SEAM["t"] + 0.5))
+                if sgn < 0:
+                    cuts.append(_hexp(face, ax, NUT[4][0], NUT[4][1]))
+    return adds, cuts
+
+
 def deck_quarter(q) -> Part:
-    """Quarter deck (printed, ribbed), with cut-outs for the wheels."""
+    """Quarter deck (printed top face down, ribbed infill), with cut-outs for the wheels. W24b: seam lugs (front seams),
+    the coupling's insert bosses, and the holes, countersinks and inserts of every screw driven from the deck top."""
     r = R_SHELL - 4
     p = Pos(0, 0, Z1 - DECK_T) * Cylinder(r, DECK_T, align=MIN)
     p &= Rot(0, 0, 90 * q + 45) * Pos(r / 2, r / 2, Z1 - DECK_T) * Box(r, r, DECK_T, align=MIN)      # one diagonal quadrant
+    adds, cuts = _deck_features(q)
+    for a in adds:
+        p += a
     for k in range(4):                                                               # wheel cut-outs (the wheels rise to z 152.5)
-        p -= Rot(0, 0, 90 * k) * Pos(R_W, 0, Z1 - DECK_T) * Box(WHEEL_W + 6, 2 * _wheel_chord() + 6, DECK_T, align=MIN)
-    p -= Pos(-60 + 40, 0, Z1 - 20) * Box(22, 42, 40, align=MIN)                      # blind-mate plug pass-through
+        cuts.append(Rot(0, 0, 90 * k) * Pos(R_W, 0, Z1 - DECK_T) * Box(WHEEL_W + 6, 2 * _wheel_chord() + 6, DECK_T, align=MIN))
+    cuts.append(Pos(-60 + 40, 0, Z1 - 20) * Box(22, 42, 40, align=MIN))              # blind-mate plug pass-through
     for side in (1, -1):                                                             # A10 v2: ballast hatches (they straddle the 135°/225° seams)
-        p -= _hatch(side)
-    return p
+        cuts.append(_hatch(side))
+    return p - cuts
 
 
 def rim() -> Part:
-    """Looks pass v2: rounded rim ring on the deck edge (printed in 4 arcs with the skirt quarters)."""
-    from build123d import fillet as _f
+    """Looks pass v2: rounded rim ring on the deck edge. W24b: prints as 8 arcs (split at the wheel gaps and at 45° + 90k;
+    4 arcs would be 310 mm chords), 2 × M3 countersunk per arc into inserts in the deck top. Drawn as one ring."""
+    from build123d import Cone, fillet as _f
     r = Pos(0, 0, Z1) * (Cylinder(R_SHELL + 2, 8, align=MIN) - Cylinder(R_SHELL - 14, 8, align=MIN))
     try:
         r = _f(r.edges().group_by(Axis.Z)[-1], 3.8)
     except ValueError:
         pass
-    for k in range(4):
-        r -= Rot(0, 0, 90 * k) * Pos(R_W, 0, Z1 - 5) * Box(130, 60, 20, align=MIN)     # wheel cut-outs
-    return r
+    cuts = [Rot(0, 0, 90 * k) * Pos(R_W, 0, Z1 - 5) * Box(130, 60, 20, align=MIN) for k in range(4)]    # wheel cut-outs
+    for lab, (x, y, z), ax in deck_sites()["rim"]:
+        cuts += [Pos(x, y, Z1) * Cylinder(CLR[3] / 2, 8, align=MIN), Pos(x, y, z - CSK[3][1]) * Cone(CLR[3] / 2, CSK[3][0] / 2, CSK[3][1], align=MIN)]
+    return r - cuts
 
 
 def skirt_quarter(q) -> Part:
+    """W24b: two inward tabs at the top (M3 countersunk from the deck top into inserts set from below) and two at the bottom
+    (M3 countersunk from under the belly), and two bosses for the bumper-ring clip screws (inserts from outside)."""
     s = Pos(0, 0, Z0) * (Cylinder(R_SHELL, Z1 - Z0 - DECK_T, align=MIN) - Cylinder(R_SHELL - 2, Z1 - Z0 - DECK_T, align=MIN))
     # loop 27: seams moved into the wheel windows (quarter q spans 90q … 90q + 90°), freeing the 45° azimuth for the dock pads
     s &= Rot(0, 0, 90 * q) * Pos(R_SHELL / 2 + 1, R_SHELL / 2 + 1, Z0) * Box(R_SHELL + 2, R_SHELL + 2, 200, align=MIN)
+    t = SKIRT_TABS
+    cuts = []
+    for a in t["az"]:
+        az = 90 * q + a
+        for z0, z1 in (t["top"], t["bot"]):
+            s += Rot(0, 0, az) * Pos((t["r"][0] + t["r"][1]) / 2, 0, z0) * Box(t["r"][1] - t["r"][0], t["w"], z1 - z0, align=MIN)
+        x, y = _polar(t["screw_r"], az)
+        cuts += [Pos(x, y, t["top"][0]) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN),          # top tab: insert from below
+                 Pos(x, y, t["bot"][1] - INS[3][1]) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN),   # bottom tab: insert from above
+                 Pos(x, y, t["bot"][0]) * Cylinder(CLR[3] / 2, t["bot"][1] - t["bot"][0], align=MIN)]
+    for a in CLIP["az"]:
+        az = 90 * q + a
+        s += Rot(0, 0, az) * Pos(CLIP["r"][0], 0, CLIP["z"]) * Rot(0, 90, 0) * Cylinder(4.0, CLIP["r"][1] - CLIP["r"][0], align=MIN)
+        cuts.append(Rot(0, 0, az) * Pos(R_SHELL - INS[3][1], 0, CLIP["z"]) * Rot(0, 90, 0) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN))
     for k in range(4):                                                               # wheel windows
-        s -= Rot(0, 0, 90 * k) * Pos(R_SHELL, 0, Z0 - 1) * Box(40, 140, 2 * (Z_AX + 62 - Z0) + 2)
+        cuts.append(Rot(0, 0, 90 * k) * Pos(R_SHELL, 0, Z0 - 1) * Box(40, 140, 2 * (Z_AX + 62 - Z0) + 2))
+    s = s - cuts
     if q == 0:
         s = s + dock_pad_carrier()
         for z, name in DOCK_PADS:
@@ -187,27 +436,47 @@ def _at(az):
 def caster_unit(az, floated=False):
     """D18b v2 (D26): printed skid foot (PTFE glide + 44° flank + Ø60 body) on a steel top plate with two Ø8 guide rods, the
     5 N spring and the one-way rod lock (caulk-gun plate) acting on one rod. Deployed: the glide on the floor; floated:
-    lifted FLOAT mm."""
+    lifted FLOAT mm. W24b: the top plate is 36 × 48 (it was 56 × 20, drawn across the rods, and gave the foot screws no
+    lever); the foot hangs on 4 × M4 × 12 from the plate top into inserts; the rods take an M4 × 10 each from below into
+    their tapped ends (commercial tapped-end shafts; heads in the foot's top recesses, fitted before the foot)."""
     from build123d import Cone
     z = FLOAT if floated else 0.0
+    zp = CUP_Z0 + CUP_H
     u = Cylinder(GLIDE_R, GLIDE_T, align=MIN)
     u += Pos(0, 0, GLIDE_T) * Cone(GLIDE_R, CUP_R, CUP_Z0 - GLIDE_T, align=MIN)
     u += Pos(0, 0, CUP_Z0) * Cylinder(CUP_R, CUP_H, align=MIN)
-    u += Pos(0, 0, CUP_Z0 + CUP_H) * Box(2 * ROD_Y + 16, 20, 4, align=MIN)
+    u += Pos(0, 0, zp) * Box(*PLATE, 4, align=MIN)
     for s in (1, -1):
-        u += Pos(0, s * ROD_Y, CUP_Z0 + CUP_H + 4) * Cylinder(ROD_R, (Z1 - DECK_T - 3 - FLOAT) - (CUP_Z0 + CUP_H + 4), align=MIN)
-    return _at(az) * Pos(0, 0, z) * u
+        u += Pos(0, s * ROD_Y, zp + 4) * Cylinder(ROD_R, (Z1 - DECK_T - 3 - FLOAT) - (zp + 4), align=MIN)
+    cuts = []
+    for x, y in FOOT_SCREWS:
+        cuts += [Pos(x, y, zp) * Cylinder(CLR[4] / 2, 4, align=MIN), Pos(x, y, zp - INS[4][1]) * Cylinder(INS[4][0] / 2, INS[4][1], align=MIN)]
+    return _at(az) * Pos(0, 0, z) * (u - cuts)
+
+
+FOOT_SCREWS = ((12.0, 8.0), (12.0, -8.0), (-12.0, 8.0), (-12.0, -8.0))   # caster foot → top plate, 4 × M4 (local x, y)
+PLATE = (36.0, 48.0)             # caster top plate (local x, y): fits inside the Ø64 tube bore over the full float
 
 
 def caster_guide(az):
     """Printed (PETG) guide hung from the deck: a tube round the cup down to the belly pan (closes the base to a finger)
-    and a block with the two rod bores, the lock plate pocket and the 24 V pull solenoid (envelope)."""
+    and a block with the two rod bores, the lock plate pocket and the 24 V pull solenoid (envelope). W24b: 4 × M4 × 20 from
+    the deck top into DIN 562 square nuts in side slots (2 each side of the deck seam it straddles: it splices the
+    quarters), 2 × M3 for the solenoid on the inboard face; the tube now stands on the belly."""
     zt = Z1 - DECK_T
-    g = Pos(0, 0, Z0 + 3) * (Cylinder(TUBE_RO, GUIDE_Z0 - Z0 - 3, align=MIN) - Cylinder(TUBE_RI, GUIDE_Z0 - Z0 - 3, align=MIN))
+    z_t0 = Z0 + BELLY_T
+    g = Pos(0, 0, z_t0) * (Cylinder(TUBE_RO, GUIDE_Z0 - z_t0, align=MIN) - Cylinder(TUBE_RI, GUIDE_Z0 - z_t0, align=MIN))
     g += Pos(0, 0, GUIDE_Z0) * Cylinder(TUBE_RO, zt - GUIDE_Z0, align=MIN)
-    for s in (1, -1):
-        g -= Pos(0, s * ROD_Y, GUIDE_Z0) * Cylinder(BORE_R, zt - GUIDE_Z0, align=MIN)
-    return _at(az) * g
+    cuts = [Pos(0, s * ROD_Y, GUIDE_Z0) * Cylinder(BORE_R, zt - GUIDE_Z0, align=MIN) for s in (1, -1)]
+    q = SQ_NUT
+    for lx, ly in CASTER_BOLTS:
+        cuts.append(Pos(lx, ly, zt - 20) * Cylinder(CLR[4] / 2, 20, align=MIN))
+        sx = 1 if lx > 0 else -1                                               # slot opens on the near face (outboard / inboard)
+        x0, x1 = lx - sx * (q["s"] / 2 + 0.2), sx * (TUBE_RO + 1)
+        cuts.append(Pos((x0 + x1) / 2, ly, q["z"] - 0.2) * Box(abs(x1 - x0), q["s"] + 0.4, q["t"] + 0.4, align=MIN))
+    for x, y, z in SOLENOID_SCREWS:
+        cuts.append(Pos(x, y, z) * Rot(0, 90, 0) * Cylinder(CLR[3] / 2, 8, align=MIN))
+    return _at(az) * (g - cuts)
 
 
 def caster_wells():
@@ -227,11 +496,16 @@ def ballast_kg():
 
 
 def ballast_cradle(side=1):
-    """Printed cradle: a 2.5 mm floor under the block, cantilevered from an inboard wall screwed to the deck underside."""
+    """Printed cradle: a 2.5 mm floor under the block, cantilevered from an inboard wall screwed to the deck underside.
+    W24b: an 8 mm top flange on the wall (inboard of the hatch) takes 3 × M3 × 12 from the deck top (inserts from above)."""
     (x0, x1), (y0, y1), (z0, z1) = BAL_X, BAL_Y, BAL_Z
     zt = Z1 - DECK_T
-    c = Pos((x0 + x1) / 2, side * (y0 + y1) / 2, z0 - 2.5) * Box(x1 - x0, y1 - y0, 2.5, align=MIN)
+    c = Pos((x0 + x1) / 2, side * (y0 - 1.0 + y1) / 2, z0 - 2.5) * Box(x1 - x0, y1 - y0 + 1.0, 2.5, align=MIN)   # W24b: the floor now meets the wall (it stood 1 mm off it)
     c += Pos((x0 + x1) / 2, side * (y0 - 2.5), z0 - 2.5) * Box(x1 - x0, 3.0, zt - (z0 - 2.5), align=MIN)
+    f0, f1 = CRADLE["y"]
+    c += Pos((x0 + x1) / 2, side * (f0 + f1) / 2, zt - CRADLE["t"]) * Box(x1 - x0, f1 - f0 + 0.5, CRADLE["t"], align=MIN)
+    for x in CRADLE["screws_x"]:
+        c -= Pos(x, side * (f0 + f1) / 2, zt - INS[3][1]) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN)
     return c
 
 
@@ -248,17 +522,46 @@ def ballast_lid(side=1):
 
 def power_board():
     """A5 v2 power stage envelope on the belly: K1 contactor, K2 + pre-charge, the clamp's Al plate (3 RH-50 + 3 IRFB7530),
-    bulk cap, fuses. Short 10 AWG runs from the battery; the clamp plate faces the belly vents (thermal: electrical.md)."""
+    bulk cap, fuses. Short 10 AWG runs from the battery; the clamp plate faces the belly vents (thermal: electrical.md).
+    W24b: the Al plate stands on 4 pads of the belly (2 mm) and takes 4 × M3 × 8 countersunk from below (tapped M3)."""
     (x0, x1), (y0, y1), (z0, z1) = PB_X, PB_Y, PB_Z
     return Pos((x0 + x1) / 2, (y0 + y1) / 2, z0) * Box(x1 - x0, y1 - y0, z1 - z0, align=MIN)
 
 
+PB_SCREWS = ((55.0, -99.0), (135.0, -99.0), (55.0, -53.0), (135.0, -53.0))     # power board → belly (world x, y)
+EB = dict(r=(110.0, 160.0), w=70.0, z=(Z0 + 11.0, Z0 + 41.0), standoff=8.0)      # electronics bay at 45° (local radial r, width); W24b: on 8 mm standoffs
+EB_SCREWS = ((115.0, 28.0), (115.0, -28.0), (155.0, 28.0), (155.0, -28.0))      # standoffs, local (radial, tangential) at 45°
+
+
+def base_electronics():
+    (r0, r1), (z0, z1) = EB["r"], EB["z"]
+    return Rot(0, 0, 45) * Pos((r0 + r1) / 2, 0, z0) * Box(r1 - r0, EB["w"], z1 - z0, align=MIN)
+
+
 def coupling():
-    """Mast socket on the deck at x = -60: printed block + cam lever (placeholder) + blind-mate plug housing."""
+    """Mast socket on the deck at x = -60: printed block + cam lever (placeholder) + blind-mate plug housing. W24b: 6 × M5 × 60
+    from its top through the deck: 4 into inserts in bosses under the deck, 2 (rear wall, y ±16) into the 180° torque
+    hanger's flange."""
     c = Pos(-60, 0, Z1) * (Box(100, 100, 40, align=MIN) - Box(60.6, 60.6, 40, align=MIN))
+    holes = [Pos(x, y, Z1) * Cylinder(CLR[5] / 2, 40, align=MIN) for x, y in COUPLING_BOLTS]
+    holes += [Pos(-HANGER["bolt_x"], y, Z1) * Cylinder(CLR[5] / 2, 40, align=MIN) for y in (HANGER["bolt_y"], -HANGER["bolt_y"])]
+    c = c - holes
     lever = Pos(-60, 58, Z1 + 20) * Box(70, 10, 12)
     plug = Pos(-60 + 40, 0, Z1 - 20) * Box(20, 40, 20, align=MIN)
     return c, lever, plug
+
+
+def lidar():
+    """Lidar envelope (Ø56 × 41) on a printed adapter ring with 3 ears (W24b: 3 × M3 × 8 button heads into inserts in the
+    deck top; the lidar screws to the adapter from below on the bench: its own M2.5 pattern, ESTIMATE)."""
+    cx, cy = LIDAR["c"]
+    p = Pos(cx, cy, Z1) * Cylinder(LIDAR["r_body"], 41, align=MIN)
+    for a in LIDAR["ang"]:
+        ear = Pos(cx, cy, Z1) * Rot(0, 0, a) * Pos((LIDAR["r_body"] + LIDAR["ear_r"]) / 2 - 1, 0, 0) * Box(LIDAR["ear_r"] - LIDAR["r_body"] + 2, LIDAR["ear_w"], LIDAR["t"], align=MIN)
+        p += ear
+        x, y = cx + LIDAR["screw_r"] * math.cos(math.radians(a)), cy + LIDAR["screw_r"] * math.sin(math.radians(a))
+        p -= Pos(x, y, Z1) * Cylinder(CLR[3] / 2, LIDAR["t"], align=MIN)
+    return p
 
 
 def module():
@@ -269,9 +572,9 @@ def module():
         out += [(f"deck{q}", deck_quarter(q), "white"), (f"skirt{q}", skirt_quarter(q), "white")]
     c, lever, plug = coupling()
     out += [("rim", rim(), "white"), ("battery", battery(), "dark"), ("coupling", c, "white"), ("cam_lever", lever, "orange"), ("plug", plug, "dark"),
-            ("lidar", Pos(R_SHELL - 70, 0, Z1) * Cylinder(28, 41, align=MIN), "dark"),
+            ("lidar", lidar(), "dark"),
             ("bumper_light", bumper_light(), "orange"),
-            ("base_electronics", Rot(0, 0, 45) * Pos(135, 0, Z0 + 10) * Box(50, 70, 30, align=MIN), "dark")]
+            ("base_electronics", base_electronics(), "dark")]
     for az in CASTER_AZ:                                                             # A10 v2 (rnd/tip.py): D18b lockable casters
         out += [(f"caster{az:.0f}_unit", caster_unit(az), "dark"), (f"caster{az:.0f}_guide", caster_guide(az), "white")]
     for side, n in ((1, "l"), (-1, "r")):                                            # A10 v2: removable rear ballast
@@ -283,12 +586,328 @@ def module():
 def masses(density=1.27):
     pods = 4 * pod().volume / 1e6 * density * 0.6
     shafts = 4 * wheel_shaft().volume / 1e6 * density * 0.7
-    hubs = 4 * hub(KX74).volume / 1e6 * density * 0.7                          # D17: no collars on the wheels
+    hubs = 4 * wheel_hub().volume / 1e6 * density * 0.7                       # W24b: bolted hub (was the KX74 socket placeholder)
     deck = sum(deck_quarter(q).volume for q in range(4)) / 1e6 * density * 0.6
     skirt = sum(skirt_quarter(q).volume for q in range(4)) / 1e6 * density
     c, lever, plug = coupling()
     coup = (c.volume + lever.volume) / 1e6 * density * 0.6
-    return {"pods": pods, "wheel shafts + flanges": shafts, "KX74 wheel hubs + collars": hubs, "deck quarters (ribbed)": deck,
+    fx = fastener_mass()
+    return {"pods": pods, "wheel shafts + flanges": shafts, "wheel hubs (W24b, bolted)": hubs, "deck quarters (ribbed)": deck,
             "skirt quarters": skirt, "mast coupling + lever": coup,
             "bearings 8×61808 (ESTIMATE)": 0.16, "cans for 4 wheel cartridges (printed)": 4 * cm.can().volume / 1e6 * density * 0.7,
-            "screws, inserts, cam, connector (ESTIMATE)": 0.12}
+            "W24b base fasteners + inserts (base_fasteners.md)": fx, "cam, connector (ESTIMATE)": 0.05}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# W24b: the base fastener list. One entry per physical fastener (and per heat-set insert / nut), in world coordinates
+# (mm, z up), in the format rnd/video/web_export_cad.py writes to fasteners.json: kind (shcs, shcs+washer, csk, lowhead,
+# nut, insert), nominal d, length L, head = the head's top point (an insert / nut: its end toward the screw head), axis =
+# unit vector out of the hole toward the driver. Extra keys: group (fastener_loads row), size, retain, removed (name keys of
+# parts that are off for this operation; "only:<prefix>" = a bench step probed on those parts alone), cb (hex-key depth
+# inside a counterbore above the head), turn (the part turns to bring the screw to an accessible angle: the wheel).
+BOLT_STEEL = 7.85e-3
+
+
+def _stage_pt(ang, sx, sy, sz):
+    v = (_T(ang) * Pos(sx, sy, sz)).position
+    return (v.X, v.Y, v.Z)
+
+
+def _stage_ax(ang, d):
+    o, e = _stage_pt(ang, 0, 0, 0), _stage_pt(ang, *d)
+    v = [e[i] - o[i] for i in range(3)]
+    n = math.sqrt(sum(x * x for x in v))
+    return tuple(x / n for x in v)
+
+
+def _can_pt(ang, x, y, z):
+    v = (_T(ang) * Pos(0, 0, ZC) * Rot(180, 0, 0) * Pos(x, y, z)).position
+    return (v.X, v.Y, v.Z)
+
+
+def fasteners():
+    out = []
+
+    def add(group, joint, label, kind, d, L, head, axis, size, retain, removed=(), cb=0.0, turn=False, src="rnd/parts/base.py (W24b)"):
+        out.append(dict(group=group, joint=joint, label=label, kind=kind, d=float(d), L=float(L), head=[round(float(x), 3) for x in head],
+                        axis=[round(float(x), 5) for x in axis], size=size, retain=retain, removed=tuple(removed), cb=cb, turn=turn, src=src))
+
+    def ins(group, joint, label, d, top, axis, retain="heat-set insert"):
+        add(group, joint, f"insert under {label}", "insert", d, INS[d][1], top, axis, f"M{d} heat-set insert Ø{INS[d][0]} × {INS[d][1]}", retain)
+
+    up, down = (0.0, 0.0, 1.0), (0.0, 0.0, -1.0)
+    zb = Z1 - DECK_T
+    S = deck_sites()
+    zlo = Z0 + BELLY_T
+    for a in (0, 90, 180, 270):
+        w = f"w{a}"
+        out_ax = _stage_ax(a, (0, 0, -1))                                           # radially outward (toward the wheel)
+        # wheel pod → deck: 4 × M5 × 20 + washer from the deck top into inserts set from the bridge underside
+        for lab, (x, y, z), ax in [s for s in S["pod"] if s[0].startswith(w + " ")]:
+            rr = math.hypot(x, y)
+            rem = ("lidar",) if a == 0 and rr > 150 else ()
+            add("pod_deck", "wheel pod → deck", lab, "shcs+washer", 5, 20, (x, y, Z1 + 0.8 + HEAD[5][1]), up, "M5 × 20 ISO 4762 + ISO 7089 washer",
+                "M5 insert set from the bridge underside (pulled into its shoulder)", rem)
+            ins("pod_deck", "wheel pod → deck", lab, 5, (x, y, zb - POD_BRIDGE["t"] + INS[5][1]), up)
+        # wheel pod → belly: 4 × M3 × 10 countersunk from below into inserts in the plate feet
+        for sz, sy in POD_FEET:
+            p = _stage_pt(a, zlo - Z_AX, sy, sz)
+            lab = f"{w} pod foot M3 r {HUB_R - sz:.0f} y {sy:+.1f}"
+            add("pod_belly", "wheel pod → belly pan", lab, "csk", 3, 10, (p[0], p[1], Z0), down, "M3 × 10 ISO 10642", "M3 insert in the plate foot")
+            ins("pod_belly", "wheel pod → belly pan", lab, 3, (p[0], p[1], zlo), down)
+        # liner → pod outer plate: 2 × M3 × 8 button heads from the well (wheel off)
+        for sx, sy in LINER_SCREWS:
+            lab = f"{w} liner M3 y {sy:+.0f}"
+            add("liner", "wheel-well liner → pod", lab, "lowhead", 3, 8, _stage_pt(a, sx, sy, HUB_R - (LINER_X + 2.2) - 2.0), out_ax,
+                "M3 × 8 ISO 7380 button", "M3 insert in the pod's liner boss", (f"{w}_wheel",))
+            ins("liner", "wheel-well liner → pod", lab, 3, _stage_pt(a, sx, sy, HUB_R - LINER_X), out_ax)
+        # motor → can: 3 × DIN 7984 M3 × 8 through the can floor into the GIM housing (bench)
+        for k in range(0, cm.MOTOR["rear_holes"], 2):
+            t = 2 * math.pi * k / cm.MOTOR["rear_holes"]
+            x, y = cm.MOTOR["rear_pcd"] / 2 * math.cos(t), cm.MOTOR["rear_pcd"] / 2 * math.sin(t)
+            h, e = _can_pt(a, x, y, -0.5), _can_pt(a, x, y, -1.5)
+            ax = tuple((h[i] - e[i]) for i in range(3))
+            add("motor_can", "wheel motor → can", f"{w} motor → can M3 {math.degrees(t):.0f}°", "lowhead", 3, 8, h, ax, "M3 × 8 DIN 7984",
+                "GIM6010 housing thread (rear pattern, PCD ESTIMATE)", (f"only:{w}_can", f"only:{w}_motor", f"only:{w}_hub"))
+        # hub → GIM output: 4 × M3 × 12 through counterbores in the boss (bench, before the cartridge goes in)
+        f0 = MOTOR_FACE - HUB["t_fl"]
+        for ang_s in HUB_SCREWS["ang"]:
+            x, y = _polar(HUB_SCREWS["r"], ang_s)
+            add("hub_motor", "wheel hub → GIM output", f"{w} hub → output M3 {ang_s:.1f}°", "shcs", 3, 12, _stage_pt(a, x, y, f0 - HEAD[3][1]), out_ax,
+                "M3 × 12 ISO 4762 (Loctite 243)", "GIM6010 output thread (4 of 8, PCD 34 ESTIMATE until measured)",
+                (f"only:{w}_can", f"only:{w}_motor", f"only:{w}_hub"), cb=(f0 - HEAD[3][1]) - HUB["face"])
+        # shaft → hub: 4 × M4 × 55 from the wheel flange through the shaft wall into inserts in the hub flange (wheel off)
+        for ang_s in TIE["ang"]:
+            x, y = _polar(TIE["r"], ang_s)
+            seat = SHAFT["fl"][0] + TIE["cb"][1]
+            lab = f"{w} shaft → hub tie M4 {ang_s:.1f}°"
+            add("tie", "wheel shaft → hub", lab, "shcs", 4, 55, _stage_pt(a, x, y, seat - HEAD[4][1]), out_ax, "M4 × 55 ISO 4762 (0.4 N·m, Loctite 243)",
+                "M4 insert set from the hub's motor face (pulled into its shoulder)", (f"{w}_wheel",), cb=0.2)
+            ins("tie", "wheel shaft → hub", lab, 4, _stage_pt(a, x, y, MOTOR_FACE - INS[4][1]), out_ax)
+        # wheel → flange: 6 × M5 × 55 from the wheel's outer face into inserts in the flange (turn the wheel for access)
+        for ang_s in WHEEL_BOLTS["ang"]:
+            x, y = _polar(WHEEL_BOLTS["r"], ang_s)
+            lab = f"{w} wheel M5 {ang_s:.0f}°"
+            add("wheel", "omni wheel → shaft flange", lab, "shcs", 5, 55, _stage_pt(a, x, y, -48 - WHEEL_W - HEAD[5][1]), out_ax,
+                "M5 × 55 ISO 4762 (0.6 N·m; length set on the wheel in hand)", "M5 insert set from the flange face", turn=True)
+            ins("wheel", "omni wheel → shaft flange", lab, 5, _stage_pt(a, x, y, SHAFT["fl"][0]), out_ax)
+    # torque hangers: 2 × M5 each (w180: two of the coupling's M5 × 60 through its rear wall)
+    for lab, (x, y, z), ax in S["hanger"]:
+        if z > Z1 + 1:
+            add("hanger", "torque hanger → deck (through the mast coupling)", lab, "shcs+washer", 5, 60, (x, y, z + 0.8 + HEAD[5][1]), up,
+                "M5 × 60 ISO 4762 + washer (one of the coupling's)", "M5 insert set from the hanger flange's underside")
+        else:
+            add("hanger", "torque hanger → deck", lab, "shcs+washer", 5, 20, (x, y, z + 0.8 + HEAD[5][1]), up, "M5 × 20 ISO 4762 + washer",
+                "M5 insert set from the hanger flange's underside")
+        ins("hanger", "torque hanger → deck", lab, 5, (x, y, zb - HANGER["t"] + INS[5][1]), up)
+    for lab, (x, y, z), ax in S["coupling"]:
+        add("coupling", "mast coupling → deck", lab, "shcs+washer", 5, 60, (x, y, z + 0.8 + HEAD[5][1]), up, "M5 × 60 ISO 4762 + washer",
+            "M5 insert set from below into a boss under the deck")
+        ins("coupling", "mast coupling → deck", lab, 5, (x, y, COUPLING_BOSS["z0"] + INS[5][1]), up)
+    for lab, (x, y, z), ax in S["caster"]:
+        add("caster_deck", "caster guide → deck", lab, "shcs+washer", 4, 20, (x, y, z + 0.8 + HEAD[4][1]), up, "M4 × 20 ISO 4762 + washer",
+            "DIN 562 M4 square nut in a side slot of the guide block")
+        add("caster_deck", "caster guide → deck", f"square nut under {lab}", "nut", 4, SQ_NUT["t"], (x, y, SQ_NUT["z"] + SQ_NUT["t"]), up, "M4 DIN 562 square nut", "side slot")
+    for az in CASTER_AZ:
+        zp = CUP_Z0 + CUP_H
+        for lx, ly in FOOT_SCREWS:
+            v = (_at(az) * Pos(lx, ly, zp + 4 + HEAD[4][1])).position
+            lab = f"caster {az:.0f} foot → plate M4 ({lx:+.0f}, {ly:+.0f})"
+            add("caster_foot", "caster foot → top plate (bench)", lab, "shcs", 4, 12, (v.X, v.Y, v.Z), up, "M4 × 12 ISO 4762",
+                "M4 insert in the printed foot", (f"only:caster{az:.0f}_unit",))
+            ins("caster_foot", "caster foot → top plate (bench)", lab, 4, (v.X, v.Y, zp), up)
+        for s in (1, -1):
+            v = (_at(az) * Pos(0, s * ROD_Y, zp - HEAD[4][1])).position
+            add("caster_rod", "caster guide rod → top plate (bench)", f"caster {az:.0f} rod M4 y {s * ROD_Y:+.0f}", "shcs", 4, 10, (v.X, v.Y, v.Z), down,
+                "M4 × 10 ISO 4762 (3 N·m)", "tapped M4 end of the Ø8 shaft (commercial tapped-end shaft)", (f"only:caster{az:.0f}_unit",))
+        for x, y, z in SOLENOID_SCREWS:
+            h = (_at(az) * Pos(x - HEAD[3][1], y, z)).position
+            e = (_at(az) * Pos(x - HEAD[3][1] - 1, y, z)).position
+            add("solenoid", "lock solenoid → caster guide (bench)", f"caster {az:.0f} solenoid M3 z {z:.0f}", "shcs", 3, 6, (h.X, h.Y, h.Z),
+                (e.X - h.X, e.Y - h.Y, e.Z - h.Z), "M3 × 6 ISO 4762", "JF-1264B frame thread (ESTIMATE)", (f"only:caster{az:.0f}_guide",))
+    for lab, (x, y, z), ax in S["cradle"]:
+        add("cradle", "ballast cradle → deck", lab, "shcs", 3, 12, (x, y, z + HEAD[3][1]), up, "M3 × 12 ISO 4762", "M3 insert set from the flange top")
+        ins("cradle", "ballast cradle → deck", lab, 3, (x, y, zb), up)
+    for lab, (x, y, z), ax in S["skirt_top"]:
+        add("skirt_top", "skirt top tab → deck", lab, "csk", 3, 12, (x, y, z), up, "M3 × 12 ISO 10642", "M3 insert set from the tab underside", ("rim",))
+        ins("skirt_top", "skirt top tab → deck", lab, 3, (x, y, SKIRT_TABS["top"][0] + INS[3][1]), up)
+        lab2 = lab.replace("top tab", "bottom tab")
+        add("skirt_bot", "skirt bottom tab → belly pan", lab2, "csk", 3, 10, (x, y, Z0), down, "M3 × 10 ISO 10642", "M3 insert set from the tab top")
+        ins("skirt_bot", "skirt bottom tab → belly pan", lab2, 3, (x, y, SKIRT_TABS["bot"][1] - INS[3][1]), down)
+    for lab, (x, y, z), ax in S["rim"]:
+        add("rim", "rim arcs → deck", lab, "csk", 3, 12, (x, y, z), up, "M3 × 12 ISO 10642", "M3 insert set in the deck top")
+        ins("rim", "rim arcs → deck", lab, 3, (x, y, Z1), up)
+    for lab, (x, y, z), ax in S["lidar"]:
+        add("lidar", "lidar adapter → deck", lab, "lowhead", 3, 8, (x, y, z + 2.0), up, "M3 × 8 ISO 7380 button", "M3 insert set in the deck top")
+        ins("lidar", "lidar adapter → deck", lab, 3, (x, y, Z1), up)
+    for q in range(4):
+        for a in CLIP["az"]:
+            az = 90 * q + a
+            u = (math.cos(math.radians(az)), math.sin(math.radians(az)), 0.0)
+            r = R_SHELL + 1.5 + 2.0
+            lab = f"bumper-ring clip M3 {az:.0f}°"
+            add("clip", "bumper light ring clips → skirt", lab, "lowhead", 3, 8, (u[0] * r, u[1] * r, CLIP["z"]), u, "M3 × 8 ISO 7380 button (clip from the LED-strip kit)",
+                "M3 insert set from outside into the skirt boss")
+            ins("clip", "bumper light ring clips → skirt", lab, 3, (u[0] * R_SHELL, u[1] * R_SHELL, CLIP["z"]), u)
+    for lab, (x, y, z), ax in S["seam"]:
+        add("seam", "deck quarter seams (bench, deck upside down)", lab, "shcs", 4, 20, (x + HEAD[4][1] * ax[0], y + HEAD[4][1] * ax[1], z), ax,
+            "M4 × 20 ISO 4762", "ISO 4032 M4 nut in a hex pocket of the other lug", ("only:deck",))
+        o = 2 * (SEAM["gap"] + SEAM["t"])
+        nut = (x - o * ax[0], y - o * ax[1], z)
+        add("seam", "deck quarter seams (bench, deck upside down)", f"nut on {lab}", "nut", 4, NUT[4][1], nut, (-ax[0], -ax[1], 0.0), "M4 ISO 4032 nut", "hex pocket")
+    for lab, (x, y) in [(f"battery tray M3 ({x:+.0f}, {y:+.1f})", (x, y)) for x, y in BATTERY_TRAY["screws"]]:
+        add("battery", "battery tray (belly_4) → belly pan", lab, "csk", 3, 8, (x, y, Z0), down, "M3 × 8 ISO 10642", "M3 insert set in the belly quarter's pad")
+        ins("battery", "battery tray (belly_4) → belly pan", lab, 3, (x, y, BATTERY_TRAY["pad_z"] - INS[3][1]), down)
+    for lx, ly in EB_SCREWS:
+        x, y = _rz(45.0, lx, ly)
+        add("electronics", "electronics bay → belly pan (standoffs)", f"electronics standoff M3 ({x:.0f}, {y:.0f})", "csk", 3, 6, (x, y, Z0), down,
+            "M3 × 6 ISO 10642 + M3 × 8 F-F standoff", "brass standoff")
+        add("electronics", "electronics bay → belly pan (standoffs)", f"electronics tray M3 ({x:.0f}, {y:.0f})", "shcs", 3, 6, (x, y, EB["z"][0] + 2.0 + HEAD[3][1]), up,
+            "M3 × 6 ISO 4762", "the standoff's top thread", BASE_OPEN)
+    for x, y in PB_SCREWS:
+        add("power_board", "power board (Al clamp plate) → belly pan", f"power board M3 ({x:.0f}, {y:.0f})", "csk", 3, 8, (x, y, Z0), down,
+            "M3 × 8 ISO 10642", "M3 tapped in the 5 mm Al clamp plate")
+    for k, e in enumerate(out):
+        e["key"] = f"base_{e['group']}"
+        e["name"] = f"fx_base_{e['group']}_{k:03d}"
+    return out
+
+
+BASE_OPEN = ("deck", "rim", "coupling", "cam_lever", "plug", "lidar", "ballast_lid", "mast", "lift_", "carriage", "torso", "head", "collar", "ratchet",
+             "handle", "belt", "l_", "r_", "spine", "cover", "e_tray", "estop", "chest", "ai_bay", "visor", "yoke", "neck")   # the upper core off, then the deck
+BATTERY_TRAY = dict(opening=(80.0, 42.5), lip=(44.0, 50.5), ring=(49.0, 55.5, 3.0), pad_r=4.5, pad_z=Z0 + BELLY_T + 6.5,
+                    screws=((36.0, 46.5), (-36.0, 46.5), (36.0, -46.5), (-36.0, -46.5)), wall=(75.5, 38.0, 2.0, 35.0), ribs=(-25.0, 0.0, 25.0))
+
+
+def _fx_mass(e):
+    """Steel / brass mass of one entry, g (nominal geometry, thread as 0.85 of the shank)."""
+    d, L, k = e["d"], e["L"], e["kind"]
+    if k == "insert":
+        return 8.5e-3 * math.pi * ((INS[int(d)][0] * 1.05 / 2) ** 2 - (d / 2) ** 2) * L
+    if k == "nut":
+        af = NUT.get(int(d), (1.7 * d, 0.8 * d))[0]
+        return BOLT_STEEL * (0.866 * af * af - math.pi * d * d / 4) * L
+    shank = BOLT_STEEL * math.pi * d * d / 4 * L * 0.85
+    if k.startswith("shcs"):
+        dk, kh = HEAD.get(int(d), (1.5 * d, d))
+        head = BOLT_STEEL * math.pi * dk * dk / 4 * kh * 0.8 + (BOLT_STEEL * math.pi * (9.0 ** 2 - 5.3 ** 2) / 4 if "washer" in k else 0.0)
+    elif k == "csk":
+        dk, kh = CSK.get(int(d), (2 * d, 0.6 * d))
+        head = BOLT_STEEL * math.pi / 12 * kh * (dk * dk + dk * d + d * d)
+    else:
+        head = BOLT_STEEL * math.pi * (1.9 * d) ** 2 / 4 * 0.55 * d
+    return shank + head
+
+
+def fastener_mass():
+    """kg of every W24b base fastener + insert + nut, plus the 4 standoffs (3 g each) and the battery strap (15 g)."""
+    return (sum(_fx_mass(e) for e in fasteners()) + 4 * 3.0 + 15.0) / 1000
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# W24b load cases (hand calcs; ESTIMATE where marked). Capacities: heat-set insert pull-out in PETG / PETG-CF, the usual
+# maker test figures (ESTIMATE: M3 0.8, M4 1.2, M5 1.6 kN; a C-coupon pull test settles it); printed bearing / compression
+# 30 / 45 MPa (ESTIMATE); ISO 898 8.8 proof loads (M3 2.9, M4 5.0, M5 8.2 kN). Target: ≥ 2 on printed / insert capacities
+# (they are estimates), ≥ 1.5 on steel.
+G = 9.81
+LOADS = dict(m_robot=32.6, m_basket=9.07, wheel_share=0.455, bump=2.0, tau=11.0, r_wheel=0.0762, a_stop=0.6 * G, shock=3.0,
+             snag=440.0, snag_real=252.0, m_upper=22.0, h_upper=0.55, x_basket=0.46, a_mast=1.0)
+CAP = dict(ins={3: 800.0, 4: 1200.0, 5: 1600.0}, bear=30.0, comp=45.0, proof={3: 2900.0, 4: 5000.0, 5: 8200.0})
+
+
+def fastener_loads():
+    """[dict(group, joint, n, fastener, case, load (N per fastener), cap (N), margin, basis)] — the base hand calcs."""
+    L, C = LOADS, CAP
+    W = (L["m_robot"] + L["m_basket"]) * G
+    Fz = L["bump"] * L["wheel_share"] * W                       # worst wheel: COM 86 mm toward it (tip.md), basket on, ×2 bumps
+    Ft = L["tau"] / L["r_wheel"]                                # GIM peak at the rim (traction-limited ≈ 0.6 × 186 N: lower)
+    rows = []
+
+    def row(group, n, fastener, case, load, cap, basis):
+        rows.append(dict(group=group, n=n, fastener=fastener, case=case, load=round(load), cap=round(cap), margin=round(cap / max(load, 1e-6), 1), basis=basis))
+
+    # pod → deck: wheel at r 210, bolt rows at r 133 / 162 (centroid 147.5), deck underside 149 above the floor contact
+    r_c = HUB_R - sum(sz for sz, _ in POD_BOLTS) / len(POD_BOLTS)
+    My = Fz * (R_W - r_c) / 1000 + Ft * (Z1 - DECK_T) / 1000     # vertical outboard of the bolts + the radial edge force at the floor
+    rows_dx = abs(POD_BOLTS[0][0] - POD_BOLTS[2][0]) / 1000
+    T = My / rows_dx / 2
+    row("pod_deck", 16, "M5 × 20 into M5 inserts (4 per pod)", f"wheel {Fz:.0f} N up at r 210 + {Ft:.0f} N radial at the floor (threshold edge): M {My:.1f} N·m on rows {rows_dx * 1000:.0f} mm apart",
+        T, C["ins"][5], "insert pull-out (ESTIMATE); belly tie and the bridge edge not counted")
+    Mx = Ft * (Z1 - DECK_T) / 1000
+    row("pod_deck", 16, "(same, tangential)", f"drive force {Ft:.0f} N tangential at the floor: M {Mx:.1f} N·m on bolts 68 mm apart", Mx / 0.068 / 2, C["ins"][5], "insert pull-out (ESTIMATE)")
+    row("pod_belly", 16, "M3 × 10 countersunk into M3 inserts", f"half the floor forces ({Ft:.0f} N radial + {Ft:.0f} N tangential) into the belly, 4 screws",
+        0.5 * math.hypot(Ft, Ft) / 4, 3.0 * BELLY_T * C["bear"], "bearing in the 3 mm belly (ESTIMATE)")
+    row("liner", 8, "M3 × 8 button into M3 inserts", "liner 0.08 kg + a 50 N push, 2 screws", 25.0, C["ins"][3], "insert pull-out")
+    row("motor_can", 12, "DIN 7984 M3 × 8 into the GIM housing", f"reaction torque {L['tau']} N·m on 3 screws at r 28.5", L["tau"] / (3 * 0.0285),
+        3.0 * cm.FLOOR * C["bear"], "bearing in the 4 mm can floor (ASA; friction not counted)")
+    row("hub_motor", 16, "M3 × 12 into the GIM output (PCD 34 ESTIMATE)", f"{L['tau']} N·m on 4 screws at r 17", L["tau"] / (4 * 0.017),
+        3.0 * HUB["t_fl"] * C["bear"], "bearing in the 8 mm printed hub flange")
+    Fa = Ft                                                     # axial (radial-to-robot) edge force on the wheel
+    pre_tie = 0.4 / (0.2 * 0.004)
+    row("tie", 16, "M4 × 55 into M4 inserts (0.4 N·m)", f"preload {pre_tie:.0f} N + {Fa:.0f} N axial / 4; torque {L['tau']} N·m at r 16 → {L['tau'] / (4 * 0.016):.0f} N shear",
+        pre_tie + Fa / 4, C["ins"][4], "insert pull-out (ESTIMATE); shear in the 29 mm wall bore ≫")
+    pre_w = 0.6 / (0.2 * 0.005)
+    Mw = Fa * L["r_wheel"]
+    tw = 2 * Mw / (len(WHEEL_BOLTS["ang"]) * WHEEL_BOLTS["r"] / 1000)
+    row("wheel", 24, "M5 × 55 into M5 inserts (0.6 N·m)", f"preload {pre_w:.0f} N + {Fa:.0f} N axial at the rim (M {Mw:.1f} N·m on the 6-bolt circle → {tw:.0f} N)",
+        pre_w + tw, C["ins"][5], "insert pull-out (ESTIMATE); no separation (preload > external)")
+    tp = cm.TORQUE_PIN
+    Fp = L["tau"] / (tp["r"] / 1000)
+    lever = ((Z1 - DECK_T) - (Z_AX + tp["r"])) / 1000
+    row("hanger", 8, "M5 into M5 inserts (2 per hanger)", f"GIM peak {L['tau']} N·m → {Fp:.0f} N at the pin, {lever * 1000:.0f} mm under the deck: bolts 32 mm apart",
+        Fp * lever / 0.032, C["ins"][5], "insert pull-out (ESTIMATE); the w180 pair adds its coupling share (below)")
+    Mc = L["m_basket"] * G * L["x_basket"] + (L["m_upper"] + L["m_basket"]) * L["a_mast"] * L["h_upper"]
+    Tc = Mc / 0.090 / 4
+    row("coupling", 6, "M5 × 60 into M5 inserts (4) + the w180 hanger pair", f"basket at the load-box face + a {L['a_mast']} m/s² stop: M {Mc:.0f} N·m, 4 rear bolts, 90 mm lever",
+        Tc + Fp * lever / 0.032, C["ins"][5], "insert pull-out (ESTIMATE); worst bolt = w180 hanger pair (hanger + coupling share)")
+    Ms = L["snag"] * ((Z1 - DECK_T) - 10.0) / 1000
+    row("caster_deck", 16, "M4 × 20 into DIN 562 square nuts", f"snag limit {L['snag']:.0f} N at the foot (real peak {L['snag_real']:.0f} N): M {Ms:.0f} N·m, pair 46 mm from the far edge",
+        Ms / 0.046 / 2, C["comp"] * 50.0, "deck under the Ø9 washer (45 MPa × 50 mm²); square-nut shear-out ≈ 6.7 kN; M4 proof 5 kN")
+    Mf = L["snag"] * (CUP_Z0 + CUP_H - 2.0) / 1000
+    row("caster_foot", 16, "M4 × 12 into M4 inserts (4 per foot)", f"snag {L['snag']:.0f} N at the glide, {CUP_Z0 + CUP_H - 2:.0f} mm under the plate; pair 30 mm from the plate edge (the tube takes it first)",
+        Mf / 0.030 / 2, C["ins"][4], "insert pull-out (ESTIMATE)")
+    row("caster_rod", 8, "M4 × 10 into tapped rod ends (3 N·m)", "rod end moment ≈ 220 N × 30 mm = 6.6 N·m vs preload 3.75 kN × r 4", 6.6, 3.75 * 4, "gapping moment (N·m), steel")
+    row("solenoid", 8, "M3 × 6 into the solenoid frame", "solenoid 0.05 kg × 3 g + 10 N pull", 12.0, C["proof"][3] * 0.3, "thread in the frame (ESTIMATE)")
+    Fb = 2.45 * G * L["shock"]
+    row("cradle", 6, "M3 × 12 into M3 inserts", f"ballast 2.45 kg × {L['shock']} g, 32 mm outboard of a 5.75 mm flange lever, 3 screws",
+        Fb * 0.032 / 0.00575 / 3 + Fb / 3, C["ins"][3], "insert pull-out (ESTIMATE)")
+    row("skirt_top", 8, "M3 × 12 countersunk into M3 inserts", "200 N kick on a skirt quarter, 2 top + 2 bottom tabs", 50.0, C["ins"][3], "insert pull-out")
+    row("skirt_bot", 8, "M3 × 10 countersunk into M3 inserts", "(as above)", 50.0, C["ins"][3], "insert pull-out")
+    row("rim", 16, "M3 × 12 countersunk into M3 inserts", "100 N lift on one 45° arc, 2 screws", 50.0, C["ins"][3], "insert pull-out")
+    row("lidar", 3, "M3 × 8 button into M3 inserts", "lidar 0.15 kg × 5 g + 20 N cable pull", 0.15 * G * 5 + 20.0, C["ins"][3], "insert pull-out")
+    row("clip", 8, "M3 × 8 button into M3 inserts", "100 N scrape on one clip (impacts press the ring onto the skirt)", 100.0, 3.0 * 2.0 * C["bear"] + 300.0, "bearing in the skirt + boss")
+    Fseam = 2 * (Mc / (2 * 0.1475)) * 0.105 / 2 / 0.018 / len(SEAM["r"])
+    row("seam", 6, "M4 × 20 + nuts (3 per front seam)", f"mast moment {Mc:.0f} N·m as a couple on the w0 / w180 pods, half per front seam × 2 (indeterminate deck), 18 mm lever",
+        Fseam, C["comp"] * 26.5, "printed lug under the nut (45 MPa × 26.5 mm²); lug bending 30 × 8 mm ≈ same margin (ESTIMATE)")
+    row("battery", 4, "M3 × 8 countersunk into M3 inserts", "battery 1.1 kg + tray 0.1 kg × 3 g, 4 screws", 1.2 * G * 3 / 4, C["ins"][3], "insert pull-out")
+    row("electronics", 4, "M3 standoffs", "0.35 kg × 3 g", 0.35 * G * 3 / 4, C["ins"][3], "standoff thread")
+    row("power_board", 4, "M3 × 8 countersunk into the tapped Al plate", "0.75 kg × 3 g, 4 screws", 0.75 * G * 3 / 4, 3.0 * BELLY_T * C["bear"], "csk in the 3 mm belly")
+    return rows
+
+
+# BOM (ESTIMATE: bulk-kit prices, 2026): per item $
+FX_PRICE = {("insert", 3): 0.06, ("insert", 4): 0.09, ("insert", 5): 0.12, ("nut", 4): 0.03, "M3": 0.04, "M4": 0.06, "M5": 0.09, "long": 0.15}
+
+
+def fastener_bom():
+    """[(item, qty, $ each, $ total, g total, need)] grouped by size."""
+    from collections import OrderedDict
+    rows = OrderedDict()
+    for e in fasteners():
+        if e["kind"] == "insert":
+            item, price = f"M{int(e['d'])} heat-set insert Ø{INS[int(e['d'])][0]} × {INS[int(e['d'])][1]}", FX_PRICE[("insert", int(e["d"]))]
+        elif e["kind"] == "nut":
+            item, price = e["size"], FX_PRICE[("nut", 4)]
+        else:
+            item = e["size"].split(" (")[0].replace(" + ISO 7089 washer", " + washer").replace(" + M3 × 8 F-F standoff", "")
+            price = FX_PRICE["long"] if e["L"] >= 50 else FX_PRICE[f"M{int(e['d'])}"]
+            if "washer" in e["kind"]:
+                price += 0.01
+        r = rows.setdefault(item, dict(qty=0, price=price, g=0.0, groups=set()))
+        r["qty"] += 1
+        r["g"] += _fx_mass(e)
+        r["groups"].add(e["group"])
+    out = [(k, v["qty"], v["price"], v["qty"] * v["price"], v["g"], ", ".join(sorted(v["groups"]))) for k, v in rows.items()]
+    out.append(("M3 × 8 F-F brass hex standoff", 4, 0.15, 0.60, 12.0, "electronics"))
+    out.append(("25 mm hook-and-loop battery strap, 300 mm", 1, 1.00, 1.00, 15.0, "battery"))
+    return out
