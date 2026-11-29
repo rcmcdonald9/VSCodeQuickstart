@@ -120,10 +120,11 @@ WRIST = [("basket", "basket/b_floor"), ("fetch", "fetch/as"), ("fetch Ø66", "fe
 def wrist_section(runs):
     L = ["## Wrist torque with the rack1 hand (+51 g, l_hand 0.156 m)", "",
          "Wrist pitch (DM-J4310, 3 N·m rated) and wrist roll (STS3215, 0.98 N·m rated): the joint torque over the whole run, the "
-         "worse hand; nominal run peak / 90th percentile, and over the Monte Carlo trials the worst peak and the median p90 "
-         "(failed runs included up to where they stopped). The roll is the servo's own position-loop torque.", "",
-         "| Task (run) | Pitch peak / p90 nominal | Pitch: MC worst peak / median p90 | Roll peak / p90 nominal | Roll: MC worst peak / median p90 | Roll > 0.98 in MC trials |",
-         "|---|---|---|---|---|---|"]
+         "worse hand; nominal run peak / 90th percentile, and over the passing Monte Carlo trials the worst peak and the median "
+         "p90 (a failed trial ends in a fault or a collision with the joint saturated, so it is left out). The roll is the "
+         "servo's own position-loop torque.", "",
+         "| Task (run) | Pitch peak / p90 nominal | Pitch: MC (passing) worst peak / median p90 | Roll peak / p90 nominal | Roll: MC (passing) worst peak / median p90 | Passing trials with roll > 0.98 | … with pitch > 3 (peak, transient) |",
+         "|---|---|---|---|---|---|---|"]
     for lab, k in WRIST:
         r = runs.get(k)
         if not r or not r.get("nominal"):
@@ -131,16 +132,17 @@ def wrist_section(runs):
         j = r["nominal"].get("joints", {})
         f = lambda jn, q: max((j.get(f"{jn}_{s}", {}).get(q, 0) for s in "rl"), default=0)   # noqa: E731
         mc = r.get("mc") or {}
-        tr = [t for t in mc.get("trials", []) if t.get("wrist")]
+        tr = [t for t in mc.get("trials", []) if t.get("wrist") and t.get("ok")]   # passing trials (a failed one ends saturated)
         if tr:
             pk = lambda jn: max(t["wrist"][jn]["peak"] for t in tr)                         # noqa: E731
             p9 = lambda jn: float(np.median([t["wrist"][jn]["p90"] for t in tr]))         # noqa: E731
             mcp = f"{pk('wpitch'):.2f} / {p9('wpitch'):.2f}"
             mcr = f"{pk('wroll'):.2f} / {p9('wroll'):.2f}"
             over = f"{sum(t['wrist']['wroll']['peak'] > 0.98 for t in tr)}/{len(tr)}"
+            overp = f"{sum(t['wrist']['wpitch']['peak'] > 3.0 for t in tr)}/{len(tr)}"
         else:
-            mcp = mcr = over = "—"
-        L.append(f"| {lab} | {f('wpitch', 'peak'):.2f} / {f('wpitch', 'p90'):.2f} | {mcp} | {f('wroll', 'peak'):.2f} / {f('wroll', 'p90'):.2f} | {mcr} | {over} |")
+            mcp = mcr = over = overp = "—"
+        L.append(f"| {lab} | {f('wpitch', 'peak'):.2f} / {f('wpitch', 'p90'):.2f} | {mcp} | {f('wroll', 'peak'):.2f} / {f('wroll', 'p90'):.2f} | {mcr} | {over} | {overp} |")
     return L + [""]
 
 
