@@ -580,7 +580,7 @@ JOINTS = [
     ("sh_enc_pcb", "sh_bracket", "screw", "2 × M2 into the pitch post's pilots (encoder.py)"),
     ("sh_bracket_wall_spring_ring", "sh_bracket_wall", "clip", "W26a (D33): 3 bayonet lugs into the outer wall's spigot, twist-lock + a detent "
      "(was 'screwed to the outer wall', 3 × M3 ESTIMATE, not drawn); lugs not drawn"),
-    ("sh_pitch_hub", "roll_ferrule_m", "clip", "V-band quick-release clamp (lever, drawn in ferrule_m) + 3 dowels at the detach plane"),
+    ("sh_pitch_hub", "roll_ferrule_m", "clip", "V-band quick-release clamp (roll_vband_clamp) + 3 dowels at the detach plane"),
     ("sh_bracket", "carriage", "screw", "2 × M5 × 16 down through the shoulder tie's top flange into heat-set inserts in the carriage's top end; "
      "the tie's lip hooks under the carriage's foot (W26a, SHOULDER_TIE: the arm's wrench into the carriage)"),
     ("torso_shell", "sh_bracket", "screw", "4 × M4 × 12, 2 per half-shell, down through the torso top into the shoulder ties' bosses (W26a; counted once: torso)"),

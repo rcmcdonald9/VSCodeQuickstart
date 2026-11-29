@@ -327,7 +327,9 @@ def torso(lift_mm: float):
     shell -= Pos(x0, 0, lift_mm) * Box(400, 1.0, 400)                                 # split line
     shell -= Pos(MAST_X, 0, lift_mm) * Box(W + 30, W + 30, 400)                       # mast + carriage passage
     for s in (1, -1):                                                                  # shoulder ports (pitch shaft + V-band)
-        shell -= Pos(D.arm.shoulder_x * 1000, s * 195, lift_mm) * Rot(90, 0, 0) * Cylinder(50, 2 * (_recess_dims()["depth"] + _recess_dims()["wall"] + 10) if TORSO_RECESS_ON or DETACH_RECESS_ON else 40)
+        L = 2 * (_recess_dims()["depth"] + _recess_dims()["wall"] + 10) if TORSO_RECESS_ON or DETACH_RECESS_ON else 40
+        y0, y1 = PORT_Y_IN, 195 + L / 2                                                # W26a: the port runs on inboard to |y| PORT_Y_IN
+        shell -= Pos(D.arm.shoulder_x * 1000, s * (y0 + y1) / 2, lift_mm) * Rot(90, 0, 0) * Cylinder(50, y1 - y0)
     # electronics in front of the pitch cartridges (they reach into the torso at x −53 … 33)
     tray = Pos(78, 0, lift_mm - 40) * Box(66, 150, 6) + hub_tray(lift_mm)          # W26a: + the hub tray, one deck on the carriage (HUB_TRAY)
     pi = Pos(75, -20, lift_mm - 25.5) * Box(56, 85, 22)
@@ -356,6 +358,12 @@ def torso(lift_mm: float):
 # loose plate in the CAD: rnd/fastener_audit.py) as the torso's electronics deck, drawn as the "e_tray" entry; four Ø6 posts
 # carry the reserved AI bay (D10) on its corners (push into sockets under the bay). Load: Pi 5, 2 DC-DCs, hub, adapters, node
 # and the bay ≈ 0.6 kg at ≈ 70 mm from the flange: 0.4 N·m, ≈ 17 N per M3 insert at 1 g (×3 for bumps: ≥ 10× on pull-out).
+# W26a (guide v4 checker, W26b): the pitch clock-spring ring (shoulder.spring_ring, r 46.5 about the pitch axis, |y| 165.7 …
+# 179.5) ran 47.8 mm³ into the shell's rounded front corner (inner surface r 68 about x = the pitch axis, y 125) just inboard
+# of the port (it started at |y| 177). The port's Ø100 now starts at |y| 172: the ring keeps 3.5 mm to the port edge there
+# and ≥ 2.6 mm to the corner inboard of it (static parts: ≥ 1 mm). The ring, the shroud and the detach plate are unchanged,
+# so the port gap at the shroud (4.9 mm) and the clamp's fit (W22a) are as before.
+PORT_Y_IN = 172.0
 TORSO_M4 = ((-84.0, 75.0), (-72.0, 100.0))         # W26a: (x, |y|) of the half-shell's M4 into the shoulder tie (shoulder.SHOULDER_TIE boss)
 BACK_SLOT = dict(y=(44.0, 56.0), z_p=(-40.0, -2.0), z_m=(-40.0, -10.0))   # +y slot runs on up for the pawl solenoid's lead (T-PWL)
 HUB_TRAY = dict(x=(-14.0, 45.5), y=46.0, z=(-40.0, -37.5), t=2.0, flange=(-17.0, -14.0, 24.0), screws=((-17.0, 30.0), (-17.0, -30.0)), screw_z=-28.0,

@@ -807,7 +807,9 @@ def module_inline():
     # W24a: the link carries the 8 pressed-in rear sleeves; the rear plate is its own part (last in the list, so the other
     # parts keep their rnd/pinch.py sampling seeds within the module); the C1 tie's clamp ring sits in the counterbore at the
     # tube's top end, so it is one entry with the yaw shaft (it went on with the flange from below and passed through the tube)
-    out = [("ferrule_m", detach_ferrule_male() + detach_clamp(), "orange"),
+    # W26a (guide v4, W26b): the V-band clamp is its own part, "vband_clamp" (robot name <side>_roll_vband_clamp, the name
+    # web_export_cad's split already used), right after the ferrule; rnd/parts/collision.py keeps it in the ferrule hull
+    out = [("ferrule_m", detach_ferrule_male(), "orange"), ("vband_clamp", detach_clamp(), "steel"),
            ("roll_link", roll_link_inline() + rear_sleeves(), "white"), ("roll_gim_housing", roll_motor_housing(), "dark"),
            ("roll_outflange", roll_outflange(), "steel"), ("roll_arm_rear", roll_arm_rear(), "white"),
            ("roll_spring_hub", roll_spring_hub() + _enc_rot("roll"), "dark"), ("roll_spring_ring", roll_spring_ring(), "dark"),
@@ -1596,6 +1598,9 @@ def drive_capacity():
 def _joints():
     from .shoulder import cartridge_joints
     return [
+        ("roll_vband_clamp", "roll_ferrule_m", "clip", "the V-band closes over both ferrules' tapers (lever, T-bolt preset; W22a's stock 3\" clamp)"),
+        ("roll_vband_clamp", "sh_pitch_hub", "clip", "the same clamp on the pitch hub's female ferrule"),
+        ("roll_vband_clamp", "roll_*", "clear", "the clamp's lips in the link's relief (Fable #2 M5)"),
         ("roll_ferrule_m", "roll_roll_link", "fused", "W26a (D33): the male ferrule is printed with the link's boss (one PETG-CF print, detach face on the "
          "bed); was a separate print on 4 × M4 (masses: 'dowels + screws', not drawn)"),
         ("roll_roll_gim_housing", "roll_roll_link", "screw", "8 × M4 × 25 ISO 10642 10.9 from −X through the rear plate and the pressed sleeves into the motor (REAR_SCREW)"),
