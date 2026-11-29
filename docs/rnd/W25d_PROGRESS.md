@@ -38,8 +38,20 @@ BUILD_v4 hands-on time change.
 - Tip (scratch copy, struct 2.85, conservative for tip) and threshold (struct 4.08, conservative for the climb):
   running in scratchpad/w25d/tipA, tipB.
 
+- Tip (scratch copy tipA, struct 2.85): **A10 16/16, worst 36 mm** (37 at 3.09). Threshold (tipB, struct 4.08): ok15 ✅,
+  ok20 ✅, planner-rule peak 15 mm 5.4 N·m (2.0×); the committed threshold.md predates the 0.12 m/s rule.
+- FEA P2 h 12 (494 k dof) was OOM-killed twice (the box is shared: ≈ 7 GB for this session): Schwarz blocks 125 → 60 mm,
+  one support set's factors at a time, cases ordered by support set.
+- Coordinator scope add (W24c harness features, cut with the fastener pass): deck holes (lift Ø12, e-stop Ø10, lidar Ø10
+  at x 147.5: W24c's Ø8 at 145.9 grazed), hanger tie tabs (r 56 … 73, z 145 … 149, 2 slots), coupling plug pocket
+  (x −30 … −10, |y| ≤ 22) + 14-pin pogo note, lidar lead notch, skirt0 + ring Ø5 lead hole, 4 belly cliff windows; and
+  the merge's two W24b × W24c clashes: r 45 seam lugs in the ring trunk (pair removed: seam 6 → 4, 2.1×) and the lidar
+  lead through the w0 pod bridge (Ø10 hole + 4 mm groove, all 4 pods); lidar rear ear 180° → 160°. New hand-calc row:
+  coupling socket front wall with the pocket 3.1×. harness_cad needs the web export first (it reads rnd/out/web).
+- Count now **153 screws / 115 inserts + nuts** (fastener mass 0.55 kg).
+
 ## Next
-1. FEA results → docs/rnd/fea_deck.md; decide seam / caster-guide counts from them.
+1. FEA results → docs/rnd/fea_deck.md; decide the caster-guide count from them.
 2. `python -m rnd.assembly_seq` (base tool access + docs/rnd/base_fasteners.md), then integration, spacing, swept,
    assembly_check (printability), guide checker steps 1–4, tip / threshold with a scratch params override.
 3. Re-slice the changed parts for the honest mass; struct_mass for the lead.

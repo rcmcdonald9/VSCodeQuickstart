@@ -262,7 +262,7 @@ LIDAR = dict(c=(R_SHELL - 70, 0.0), r_body=28.0, ear_r=39.0, ear_w=11.0, t=3.0, 
 # W25d: the W24c harness mounting features (docs/rnd/harness.md "Harness as built", rnd/parts/harness_cad.py routes)
 HARNESS = dict(
     deck_holes=(((-170.6, -60.0), 12.0, "lift pigtail grommet (B-LIFT)"), ((-205.0, 100.0), 10.0, "base e-stop lead (B-ESB)"),
-                ((145.9, 0.0), 8.0, "lidar lead grommet behind the lidar (B-LDR)")),
+                ((147.5, 0.0), 10.0, "lidar lead grommet behind the lidar (B-LDR; W24c: Ø8 at x 145.9, the lead lying on the deck top grazed its edge)")),
     hanger_tab=dict(r=(56.0, 73.3), w=15.0, z=(145.0, 149.0), slots=((61.0, 4.5), (61.0, -4.5)), slot=(4.5, 2.0)),   # tie points for the base ring (r 60, z 140)
     plug_pocket=dict(x=(-30.0, -10.0), y=22.0),       # coupling front wall: the upper plug half + the umbilical's exit (z Z1 … Z1 + 40)
     ring_lead=dict(az=60.2, z=48.3, d=5.0),          # light-ring lead: Ø5 through the skirt, 2.5 mm into the ring's inner face

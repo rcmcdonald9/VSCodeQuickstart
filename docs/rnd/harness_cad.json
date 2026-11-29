@@ -9,9 +9,9 @@
  },
  "summary": {
   "routes": 74,
-  "static_fail": 2,
+  "static_fail": 0,
   "bend_fail": 0,
-  "features": 86,
+  "features": 79,
   "sweep_hard": 0,
   "sweep_soft": 0,
   "corners": 257,
@@ -36,20 +36,7 @@
     10.2
    ],
    "bend_fail": [],
-   "fails": [
-    [
-     "deck0",
-     -3.82
-    ],
-    [
-     "deck2",
-     -3.8
-    ],
-    [
-     "deck3",
-     -3.53
-    ]
-   ],
+   "fails": [],
    "crossings": [],
    "note": "VBUS_B pair (F 20 A, category-1 base channel) + CAN A, T-spliced drops"
   },
@@ -368,12 +355,7 @@
     2.7
    ],
    "bend_fail": [],
-   "fails": [
-    [
-     "w0_pod",
-     -6.9
-    ]
-   ],
+   "fails": [],
    "crossings": [],
    "note": "RPLIDAR C1 UART (5 V, GND, TX, RX) to the plug; the USB-UART adapter moves to the torso"
   },
@@ -1559,24 +1541,6 @@
  "features": [
   {
    "route": "B-LIFT",
-   "part": "deck1",
-   "owner": "rnd/parts/base.py",
-   "feature": "deck quarter: \u00d812 grommet hole for the lift pigtail",
-   "depth": 5.0,
-   "at_world": [
-    -170.6,
-    -60.0,
-    151.7
-   ],
-   "at_part_frame": [
-    -170.6,
-    -60.0,
-    151.7
-   ],
-   "frame": "world"
-  },
-  {
-   "route": "B-LIFT",
    "part": "lift_cover",
    "owner": "rnd/parts/covers.py",
    "feature": "lift cover: rear pocket for the lift pigtail's bend",
@@ -1595,127 +1559,19 @@
   },
   {
    "route": "B-LDR",
-   "part": "deck0",
-   "owner": "rnd/parts/base.py",
-   "feature": "deck quarter: \u00d88 grommet hole behind the lidar",
-   "depth": 4.9,
-   "at_world": [
-    34.3,
-    39.9,
-    136.0
-   ],
-   "at_part_frame": [
-    34.3,
-    39.9,
-    136.0
-   ],
-   "frame": "world"
-  },
-  {
-   "route": "B-LDR",
    "part": "deck3",
    "owner": "rnd/parts/base.py",
    "feature": "deck quarter: \u00d88 grommet hole behind the lidar",
-   "depth": 4.8,
+   "depth": 0.4,
    "at_world": [
-    40.8,
-    34.6,
-    136.0
-   ],
-   "at_part_frame": [
-    40.8,
-    34.6,
-    136.0
-   ],
-   "frame": "world"
-  },
-  {
-   "route": "B-LDR",
-   "part": "lidar",
-   "owner": "rnd/parts/base.py",
-   "feature": "lidar: cable exit",
-   "depth": 3.3,
-   "at_world": [
-    156.8,
+    150.2,
     0.0,
-    157.3
+    155.6
    ],
    "at_part_frame": [
-    156.8,
+    150.2,
     0.0,
-    157.3
-   ],
-   "frame": "world"
-  },
-  {
-   "route": "B-BLT",
-   "part": "skirt0",
-   "owner": "rnd/parts/base.py",
-   "feature": "skirt quarter: \u00d85 hole for the light-ring lead",
-   "depth": 1.0,
-   "at_world": [
-    124.0,
-    216.6,
-    48.3
-   ],
-   "at_part_frame": [
-    124.0,
-    216.6,
-    48.3
-   ],
-   "frame": "world"
-  },
-  {
-   "route": "B-BLT",
-   "part": "bumper_light",
-   "owner": "rnd/parts/base.py",
-   "feature": "light ring: lead exit",
-   "depth": 2.2,
-   "at_world": [
-    125.0,
-    218.3,
-    48.1
-   ],
-   "at_part_frame": [
-    125.0,
-    218.3,
-    48.1
-   ],
-   "frame": "world"
-  },
-  {
-   "route": "B-ESB",
-   "part": "deck1",
-   "owner": "rnd/parts/base.py",
-   "feature": "deck quarter: \u00d810 hole under the base e-stop",
-   "depth": 3.9,
-   "at_world": [
-    -205.0,
-    100.0,
-    152.3
-   ],
-   "at_part_frame": [
-    -205.0,
-    100.0,
-    152.3
-   ],
-   "frame": "world"
-  },
-  {
-   "route": "U-UMB",
-   "part": "coupling",
-   "owner": "rnd/parts/base.py",
-   "feature": "coupling block: pocket for the upper plug half + ribbon exit",
-   "depth": 9.0,
-   "at_world": [
-    -20.0,
-    0.0,
-    187.5
-   ],
-   "at_part_frame": [
-    -20.0,
-    0.0,
-    187.5
+    155.6
    ],
    "frame": "world"
   },

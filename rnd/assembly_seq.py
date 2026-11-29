@@ -528,6 +528,13 @@ def write_base_report(ba=None):
         L.append(f"| {jn} | {s0} / {i0}{(' (' + W24B_NOTE[g] + ')') if g in W24B_NOTE and g != 'liner' and g != 'skirt_bot' else ''} | {n_s.get(g, 0)} / {n_i.get(g, 0)}"
                  f"{(' (' + W24B_NOTE[g] + ')') if g in ('liner', 'skirt_bot') else ''} | {f"{m}×" if m is not None else "— (captured, no load on a fastener)"} |")
     L += [f"| **total** | **{sum(v[0] for v in W24B_COUNTS.values())} / {sum(v[1] for v in W24B_COUNTS.values())}** | **{len(screws)} / {len(fx) - len(screws)}** | |", "",
+          "**W24c harness features, cut in the same pass** (docs/rnd/harness.md \"Harness as built\"; `python -m rnd.parts.harness_cad`: every base "
+          "crossing now clear, 0 static fails): deck holes Ø12 (lift pigtail), Ø10 (base e-stop), Ø10 (lidar lead, W24c's Ø8 grazed; the lidar's rear "
+          "ear moved 180° → 160° off that hole); a 15 × 4 tie tab with 2 slots on each torque hanger, r 56 … 73 at z 145 … 149 (the base ring at r 60, "
+          "z 140); the plug pocket through the coupling's front wall (x −30 … −10, |y| ≤ 22: the upper plug half and the umbilical's exit; 14-pin pogo); "
+          "the lidar lead notch; Ø5 light-ring lead hole through skirt0 and 3.5 mm into the ring; 4 belly windows 10 × 10 under the cliff ToFs (r 215 at "
+          "±25°, 155°, 205°); and two W24b-vs-W24c clashes the merge left: the r 45 seam lugs stood in the ring trunk (that bolt pair is gone, D33) and "
+          "the lidar lead passed through the w0 pod bridge (Ø10 hole + a 4 mm groove under the bridge, cut in all 4 pods).", "",
           "## W24b fastener design (as updated by W25d)", "",
          "RND_PLAN §4 item 10a / §1 rule 7a: the base had no fastener design (the build guide's base steps showed no screws). Every base joint now has "
          "a real fastener at a defined position and axis, in the CAD (holes, bosses, insert bores, nut pockets, counterbores) and in "
