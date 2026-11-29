@@ -322,7 +322,7 @@ def place(model, comps, pads):
             fp = fps[ref]
             tht = any(pd.GetDrillSize().x > 0 for pd in fp.Pads())
             bottom = side == "B" and not tht
-            if bottom and not fp.IsFlipped():
+            if bottom != fp.IsFlipped():               # W31a: also back to the top for a part a bottom-side pass left over
                 fp.Flip(fp.GetPosition(), False)
             occ = occ_b if bottom else occupied
             fp.SetPosition(V(0, 0))
