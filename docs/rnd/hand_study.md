@@ -6,10 +6,11 @@ Owner (2026-11-28): *"I don't think there's been nearly enough development or si
 
 - **The owner is right.** As drawn, the gripper **cannot close**. The moving jaw's mount plate hits the servo sleeve at **+45.4°** (CAD collision sweep), when the fingers are still **10.08 mm** apart. Its fingertip swings on a 44.8 mm arc about a shaft only 44.6 mm above the fixed fingertip, so it never meets the fixed face lower than 16 mm above the fixed tip. The thinnest pinch it can make is 11.0 mm, and only 31.3 mm at 2 mm above the tip.
 - The D21 basket hook foot is the lowest point of the hand (8 mm under the fin-ray tips), and it reaches 9 mm under the fixed face. At any wrist tilt the pinch point stays ≥ 23.2 mm above a table. So cloth, cutlery, plates and anything else flat cannot be picked up. The largest cylinder is ≈ Ø70, so a Ø82 mug or a Ø85 bottle does not fit.
+- MuJoCo trials (50 per rigid cell, 10 per cloth cell, ± 8 mm / ± 8° pose noise): the current gripper reaches ≥ 80 % on **3 of 14** tasks and gets 0 % on every laundry and dish task. A parallel jaw on the same STS3215 (rack and pinion, thin tips) reaches ≥ 80 % on **11**; the $3 fix of the pivoting jaw reaches it on **4**.
 - **Recommendation: replace the jaw mechanism and keep the servo.**
-  - **The fix:** a parallel jaw on the existing STS3215, through a printed module-1 rack and pinion (Robonine-class, 0–100 mm in one pinion turn). It is either symmetric, (a), or one fixed finger plus one moving finger, (a′).
+  - **The fix:** a parallel jaw on the existing STS3215, through a printed module-1 rack and pinion (fork Robonine or Pinc'Open). Opening ≥ 110 mm, single-turn. Preferred: one fixed finger plus one moving finger, (a′); the symmetric (a) is the alternative.
   - **Grip:** capped at 25–30 N. Fingertips 2 mm, chamfered, with silicone/EPDM pads.
-  - **Hook:** a rigid hook moved from the fingertip to the palm.
+  - **Hook:** a rigid hook moved off the pinch line, as a lip on the back of the fixed finger of (a′). It stays out of the rack and keeps today's basket geometry.
   - **Cost and mass:** ≈ +$20–25 and +25–35 g; wrist torque +5 %.
 - **The CAD fix is needed whichever way the owner goes**, because as drawn the jaw does not close. The cheapest honest path follows the cost rule:
   1. Run B1–B3 on one STS3215 ($0–3): heat, grip-then-relax and power-off behaviour.
@@ -193,31 +194,93 @@ The hook does its job for the basket (rnd/basket.py; joints.md puts the wrist-ro
 - It sits under the fixed pad, so a top-down grasp has to stand 9 mm off the fixed face and let the moving jaw sweep the object across.
 - It adds 8 mm of thickness at the fingertip.
 
-Any redesign should keep a rigid hook but move it off the pinch line: onto the back of a finger, or as a lip on the outer face of a parallel finger.
+W23b's whole-robot task simulation (docs/rnd/task_sim.md) reached the same conclusion independently. The always-fitted hook foot was the cause in 3 of its 8 use cases: it blocked the side grasp of a box on the high shelf, it stopped cloth pinches, and it dragged round objects back on release. Removing the foot fixed the shelf and floor tasks. W23b also measured an opening of 44 mm at the finger root and 60–70 mm at the tips, and a Ø66 can was knocked over, which agrees with §3.1 (largest ≈ Ø70; the faces open outward past ≈ Ø60).
+
+Any redesign should keep a rigid hook but move it off the pinch line: onto the outer face of a finger, as a lip that does not reach below the tips, or onto the palm (§5).
 
 ### 3.6 Verdict per task (current gripper)
 
 | Task | Use case | Verdict | Why |
 |---|---|---|---|
+| sock (floor) | floor pickup / laundry | ❌ 0 % in sim | no flat pinch (§3.4); cloth lifted only by snagging under the hook foot is scored a failure |
+| towel edge on a table | fold the laundry | ❌ 0 % in sim | no flat pinch (§3.4) |
+| T-shirt (shoulder seam) | fold the laundry | ❌ 0 % in sim | no flat pinch (§3.4) |
+| mug body Ø 82 | kitchen / tidy | ❌ 24 % in sim | Ø82 does not fit |
+| mug rim (wall 5 mm) | kitchen / dishwasher | ❌ 8 % in sim | 5 mm wall < 10 mm minimum gap; the hook foot lands on the rim |
 | mug handle (loop 12 × 25) | kitchen | ❌ (analysis) | both fingers are 28 mm wide, so neither passes through a ≈ 25 mm loop; holding the mug level by pinching the handle needs ≈ 118 N |
+| 1 L bottle, full, by the neck Ø 30 | kitchen / fetch | ⚠️ 66 % in sim | fits, but the hook foot forces a sideways sweep that topples the bottle under pose noise |
 | 1 L bottle, full, by the body Ø 85 | fetch | ❌ (analysis) | Ø85 does not fit (largest ≈ Ø70, and past ≈ Ø60 the faces open toward the tips) |
+| TV remote, flat on a table (48 × 22) | fetch / tidy | ✅ 80 % in sim | 48 mm sits in the good part of the range |
+| shoe (heel counter wall 6 mm) | floor pickup / tidy | ❌ 36 % in sim | 6 mm wall < 10 mm gap; it works only when the wall jams in the throat |
+| dinner plate rim, in a rack (3 mm) | kitchen / dishwasher | ❌ 0 % in sim | 3 mm rim < 10 mm minimum gap |
+| fork / spoon flat on a table (3 × 22) | kitchen / tidy | ❌ 0 % in sim |  |
+| glass inverted in the upper rack Ø 75 | dishwasher | ❌ 0 % in sim | Ø75 does not fit (the faces eject past ≈ Ø60) |
+| stick vacuum handle Ø 36 (2.5 kg, 2 hands) | vacuum (deck) | ⚠️ 76 % in sim | the Ø32–36 tubes wedge in the throat (≈ 1 N·m) |
+| drawer bar handle Ø 12, 30 mm stand-off | kitchen / shelves | ✅ 80 % in sim | works because the hook foot catches behind the bar |
 | door lever Ø 18 | fetch (rooms) | ⚠️ (analysis) | press down: the closed hand pushes, no grasp needed. Pull: as the drawer, it works only with the D21 hook foot behind the lever (friction alone needs ≈ 42 N) |
 | laundry basket handle slot (R2d) | laundry basket | ✅ (analysis) | D21 hook (rnd/basket.py, joints.md): the hook carries the load and the jaw only retains it. Not simulated here |
 
 Owner deck tasks:
 - **Fold the laundry: ❌.** The gripper cannot pinch cloth from a table, and regrasping in the air needs tips that meet.
-- **Run a stick vacuum with both hands: –.** It holds in simulation (–), but that grip comes from the jaw's wedge, not a designed grip. A vacuum with a trigger cannot be run, so choose a model with a button.
+- **Run a stick vacuum with both hands: ⚠️.** It holds in simulation (76 %), but that grip comes from the jaw's wedge, not a designed grip. A vacuum with a trigger cannot be run, so choose a model with a button.
 
 ## 4. Simulation (MuJoCo, rnd/hand_sim/)
 
-(No simulation results yet: run `python -m rnd.hand_study --sim`.)
+**Setup.** The models are in rnd/hand_sim/grippers.py, and the MJCF they produce is in rnd/hand_sim/xml/.
+- **Arm stand-in:** the hand floats on six compliant position joints (≈ 3 N/mm, ± 40 N, ± 3 N·m; ESTIMATEs), with gravity compensation.
+- **Scripted grasps:** descend, close, lift 0.10 m, hold.
+- **Drawer:** approached horizontally and pulled 0.12 m.
+- **Vacuum:** held by two hands (handle and wand), pushed 0.15 m along the floor against 25 N of carpet drag on the head, lifted 5 cm and set down. Run once as is and once with a printed collar on the handle (Fable's fixture idea).
+- **Parallel fingers (a), (a′):** 12 mm at the root, 2 mm at the tip, with a 4 mm V-groove at the roots (Fable's idea). Handles (drawer bar, vacuum) are grasped in the V.
+- **Pose noise** on the commanded hand pose: ± 8 mm in x/y, ± 4 mm in z, ± 8° in yaw (uniform; perception plus arm error, ESTIMATE).
+- **Success:** the object rises ≥ 60 mm and moves < 15 mm in the hand. Cloth: ≥ 5 cloth vertices above 30 mm **and the cloth touching both jaws**. Drawer: opened ≥ 80 mm. Vacuum: < 10 mm slip and < 5° rotation at both hands.
+- **Runs:** 50 noisy trials per rigid cell, 10 per cloth cell (slow, and the cloth model cannot settle the cloth question anyway) and 25 per vacuum case, each plus one trial with no noise. 50 trials give a 95 % interval of about ± 12 points at 70 %, ± 6 at 95 %; 10 give ± 25 at 70 %.
+
+| Model | What it stands for | Grip | Added cost / mass |
+|---|---|---|---|
+| current (CAD as drawn) | hook foot is the lowest point | STS3215 capped at 1.0 N·m | $0 / +0 g |
+| (c) pivot, cranked jaw + nails | printed jaw + 2 stainless nail strips (ESTIMATE $3); D21 hook as a clip-on | STS3215 capped at 1.0 N·m | $3 / +15 g |
+| (a) parallel, STS3215 rack | Robonine-class: 2 racks on one printed module-1 18T pinion (Ø18: 100 mm in one turn, F = τ/18 mm), Ø6 rods, 4 bushings (ESTIMATE +$25 vs today's gripper) | 30 N, 0–100 mm | $25 / +35 g |
+| (b) parallel, UMI fin-ray | as (a) + TPU fin-ray fingers | 30 N, 0–100 mm | $27 / +55 g |
+| (a′) one fixed + one rack finger | one rack, Ø36 pinion, one rod set; touch-then-close grasps (ESTIMATE +$20) | 30 N, 0–100 mm | $20 / +25 g |
+
+![sim rates](img/hand_sim_rates.png)
+
+| Gripper | towel edge flat on a table | sock-size cloth, crumpled | fork, arched neck (8 mm wide, 5–8 mm up) | flat utensil 22 × 3 (worst case) | plate rim in a rack (3 mm) | mug by the rim wall (5 mm) | shoe by the heel counter (6 mm wall) | remote flat 180 × 48 × 22 (0.15 kg) | 1 L bottle by the neck Ø30 (1.1 kg) | glass Ø75, wet (0.25 kg) | mug body Ø82 (0.35 kg) | drawer bar handle Ø12, 30 N | stick vacuum, 2 hands, 25 N push | same + handle collar | ≥ 80 % |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| current (CAD as drawn) | 0 % (fails at 0 noise) | 0 % (fails at 0 noise) | 0 % (fails at 0 noise) | 0 % (fails at 0 noise) | 0 % (fails at 0 noise) | 8 % (fails at 0 noise) | 36 % | 80 % | 66 % | 0 % (fails at 0 noise) | 24 % (fails at 0 noise) | 80 % | 76 % | 84 % | 3 / 14 |
+| (c) pivot, cranked jaw + nails | 90 % | 100 % | 94 % | 0 % (fails at 0 noise) | 58 % | 38 % | 56 % | 82 % | 66 % | 60 % | 12 % (fails at 0 noise) | 0 % (fails at 0 noise) | 0 % (fails at 0 noise) | 0 % (fails at 0 noise) | 4 / 14 |
+| (a) parallel, STS3215 rack | 100 % | 90 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 0 % (fails at 0 noise) | 0 % (fails at 0 noise) | 4 % (fails at 0 noise) | 11 / 14 |
+| (b) parallel, UMI fin-ray | 100 % | 100 % | 100 % | 0 % (fails at 0 noise) | 0 % (fails at 0 noise) | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 0 % (fails at 0 noise) | 0 % (fails at 0 noise) | 0 % (fails at 0 noise) | 9 / 14 |
+| (a′) one fixed + one rack finger | 100 % | 100 % | 100 % | 100 % | 94 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 0 % (fails at 0 noise) | 28 % | 20 % | 11 / 14 |
+
+**Two-handed stick vacuum** (25 N carpet drag on the head while pushing 0.15 m, then a 5 cm carry): the moments the vacuum puts on each wrist, about the wrist-pitch axis origin, in the hand frame. The hand axis is across the wand in this posture. y = wrist pitch (DM-J4310: 3 N·m rated, 7 peak), z = wrist roll (STS3215: 0.98 rated), x = a tilting moment on the wrist-pitch bearing.
+
+| Gripper | Held (< 10 mm, < 5°) | Median slip (mm) / rotation (°) in the hand | Held with a handle collar | Wrist pitch, median (max) per-trial peak (N·m) | Wrist roll (N·m) | Bearing tilt (N·m) |
+|---|---|---|---|---|---|---|
+| current (CAD as drawn) | 76 % | 2 / 4 | 84 % | 3.8 (4.2) | 1.8 (2.0) | 2.0 (3.9) |
+| (c) pivot, cranked jaw + nails | 0 % | dropped (5.1 m) | 0 % | 5.4 (7.2) | 0.7 (1.3) | 2.8 (5.4) |
+| (a) parallel, STS3215 rack | 0 % | 30 / 10 | 4 % | 3.6 (3.8) | 0.6 (1.0) | 3.4 (3.7) |
+| (b) parallel, UMI fin-ray | 0 % | dropped (1.9 m) | 0 % | 2.8 (4.2) | 0.5 (0.6) | 4.7 (5.8) |
+| (a′) one fixed + one rack finger | 28 % | 14 / 6 | 20 % | 3.3 (14.4) | 0.8 (3.8) | 3.3 (4.1) |
+
+![frames](img/hand_sim_frames.png)
+
+What the trials add to the analysis:
+- **Current gripper.** It passes only where its geometry happens to suit the object: the remote (80 %); the drawer (80 %), because the hook foot ends up behind the bar; and the vacuum (76 %), because the Ø32–36 tubes wedge in the throat. The bottle neck (66 %) fails when the sideways sweep the hook foot forces topples the bottle. The Ø82 mug's 24 % are accidental: the fixed finger drops inside the mug and hooks the rim. Everything thin is 0 %, as §3 predicts.
+- **(c), the pivot fix**, gets the flat pinch: towel 90 %, sock 100 %, arched fork 94 %. Under pose noise it is mediocre on everything round or upright: bottle 66 %, glass 60 %, plate rim 58 %, shoe 56 %, mug body 12 %. It drops the vacuum (0 %). The cause is the 71 mm arc: the moving face arrives at an angle, and at Ø30–85 the faces form an outward wedge that pushes the object out. It also fails the flat 3 mm bar, whose edge is squeezed out from between inclined faces.
+- **(a), the parallel rack**, holds every rigid object at 100 % under the same noise, including the Ø82 mug (100 %), the wet glass (100 %) and both forks. Cloth: towel 100 %, sock 90 %. Its weak points are the pulls. Drawer by friction: 0 %, because 30 N × 0.6 × 2 ≈ 36 N barely covers the drawer's 30 N plus damping and the bar slips. Grasping the bar in the root V-groove is no way out either: the fingers would have to reach 46 mm past the bar, and there are only 24 mm behind it. Pulls need the 3 mm lip (not modelled). Vacuum: 0 % by the strict criterion. The wand is not dropped, but under the 25 N push it moves ≈ 30 mm and turns ≈ 10° in the grip (median). A handle collar does not help (4 %): the motion is mostly a rotation about the closing axis, not a slide along the handle.
+- **(a′), one fixed and one rack finger**, is a touch-then-close grasp. The fixed finger stands 10 mm off on the way down, which is more than the pose noise, then the moving finger sweeps the object onto it. It matches (a) on rigid objects (bottle 100 %, mug 100 %, plate 94 %, flat bar 100 %). It holds the vacuum better (28 %), because a rigid fixed finger takes the push. Its drawer pull by friction fails the same way (0 %). An earlier run with only 3 mm of stand-off scored ≈ 75 %: the fixed finger landed on the object, so the stand-off has to exceed the pose error.
+- **(b), UMI-style fin-ray**, matches (a) on medium and large objects. It loses the 3 mm plate rim (0 %) and the flat bar (0 %), because its 3.5 mm soft tips fold back. It drops the vacuum (0 %): the segments twist under the push, as Fable warned.
+- **Wrist moments on the vacuum push.** The median per-trial peak on the wrist pitch is 3.3–3.8 N·m for the grippers that hold the vacuum, in this posture (hand axis across the wand). Single trials spike higher during slips. That is at or above the DM-J4310's 3 N·m rated and under its 7 N·m peak. It is a posture problem, not a gripper one: push with the forearm along the wand.
+
 **Limits of this simulation (read these before trusting a number):**
 - **Contacts** are MuJoCo soft-rigid contacts with elliptic friction cones. The TPU pads are modelled as a contact softness (solref), not a solid that deforms. The fin-ray of (b) is three rigid segments on sprung, coupled hinges (stiffness ESTIMATE).
 - **Cloth** is a 2-D flex grid with inextensible edges, **no bending stiffness**, 1 mm vertex spheres and Coulomb friction. Real towels are thicker and springier, and catch on edges and nails better or worse than this. A flex vertex pressed under a hard part can embed and be dragged up, so cloth only counts when it touches both jaws.
 - **Grasps** are scripted top-down (the drawer horizontally), not planned or learned. Objects start upright and on their own.
 - **The arm** is a compliant 6-DoF stand-in, with no reach limits or arm collisions; rnd/dexterity.py and rnd/tasks_sim cover those.
-- **The vacuum's floor drag** (≈ 25 N on carpet, §2) is not modelled.
-- **Inputs** (masses, sizes, μ) are ESTIMATEs (§2). Rates come from 20 noisy trials, about ± 10 % at 80 %.
+- **The vacuum's floor drag** is a constant 25 N on the head while pushing (§2, ESTIMATE), not a carpet model. The wrist moments are about the hand origin, with the arm stand-in, so they are indicative of the posture, not of a specific arm pose.
+- **Inputs** (masses, sizes, μ) are ESTIMATEs (§2). Rates come from 50 (rigid), 10 (cloth) and 25 (vacuum) noisy trials; see the intervals above.
 - **The repo's other sims** (rnd/sim.py, sw/bench_env.py) model this gripper as two sliding fingers with 0–100 mm of opening, which is option (a), not the CAD. Their fetch results are optimistic for the current jaw.
 
 ## 5. Recommendation
@@ -227,17 +290,23 @@ Cost rule (RND_PLAN §1): add no cost without a demonstrated need, and use the c
 | # | Option | Reaches ≥ 80 % in sim (where today's does not) | Still < 80 % in sim | Added cost | Mass | Wrist pitch torque, hand horizontal + 1 kg | Safety / pinch | Decide when |
 |---|---|---|---|---|---|---|---|---|
 | 0 | Software or procedure only (slide flat items to an edge, press the tines to lift the handle, push-grasps) | nothing: the jaws cannot close below 10 mm | everything thin | $0 | 0 | 1.92 N·m (64 % of the J4310's 3 N·m rated; +0.0 %) | – | now: not adequate |
-| 1 | **(c) Pivot fix**: a cranked printed moving jaw whose face lands flush on the fixed face at 44°, 1.5 mm non-magnetic nails (304 stainless, brass or Ti, next to the magnetic tactile pad), the hook moved to the palm, wrist pitched 25° for flat pinches | – | none | ≈ $3 | +≈ 15 g | 1.96 N·m (65 % of the J4310's 3 N·m rated; +2.1 %) | same jaw as today; up to 66–118 N at stall, so cap it in firmware | bench B4–B5: the cheapest test of the cloth question |
-| 2 | **(a′) Parallel, one fixed finger + one rack finger** on the same STS3215 (Ø36 pinion, one rod set) | – | none | ≈ $20 | +≈ 25 g | 2.01 N·m (67 % of the J4310's 3 N·m rated; +4.7 %) | one moving finger; the tactile pad, its cable, the hook and the camera view stay on fixed parts | CAD with (a), decide on the bench |
-| 3 | **(a) Parallel rack**, symmetric: two racks on one printed module-1 18T pinion (Ø18: 100 mm in one turn, F = τ/18 mm), 2 × Ø6 steel rods, 4 bushings (≥ 25 mm span), PETG-CF fingers thinned only over the last 8–10 mm (2 mm × 28 mm tip, 30–45° outer chamfer, 0.5–0.8 mm land), silicone/EPDM 30–40A inner pad starting 1 mm above the edge | – | none | ≈ $25 | +≈ 35 g, tips 6 mm lower | 2.02 N·m (67 % of the J4310's 3 N·m rated; +5.2 %) | two moving fingers, self-centring; shroud the pinion against lint | CAD with (a′), decide on the bench |
-| 4 | (b) Parallel slide with UMI-style fin-ray fingers | – | none | ≈ $27 | +≈ 55 g | 2.04 N·m (68 % of the J4310's 3 N·m rated; +6.2 %) | soft fingers, but they twist | only if the bench shows (a) bruising or slipping on round or fragile items (a reprint on the same carriage) |
+| 1 | **(c) Pivot fix**: a cranked printed moving jaw whose face lands flush on the fixed face at 44°, 1.5 mm non-magnetic nails (304 stainless, brass or Ti, next to the magnetic tactile pad), the hook moved to the palm, wrist pitched 25° for flat pinches | towel edge flat on a table 90 %, sock-size cloth, crumpled 100 %, fork, arched neck 94 % | flat utensil 22 × 3 0 %, plate rim in a rack 58 %, mug by the rim wall 38 %, shoe by the heel counter 56 %, 1 L bottle by the neck Ø30 66 %, glass Ø75, wet 60 %, mug body Ø82 12 %, drawer bar handle Ø12, 30 N 0 %, stick vacuum, 2 hands, 25 N push 0 %, same + handle collar 0 % | ≈ $3 | +≈ 15 g | 1.96 N·m (65 % of the J4310's 3 N·m rated; +2.1 %) | same jaw as today; up to 66–118 N at stall, so cap it in firmware | bench B4–B5: the cheapest test of the cloth question |
+| 2 | **(a′) Parallel, one fixed finger + one rack finger** on the same STS3215 (Ø36 pinion, one rod set) | towel edge flat on a table 100 %, sock-size cloth, crumpled 100 %, fork, arched neck 100 %, flat utensil 22 × 3 100 %, plate rim in a rack 94 %, mug by the rim wall 100 %, shoe by the heel counter 100 %, 1 L bottle by the neck Ø30 100 %, glass Ø75, wet 100 %, mug body Ø82 100 % | drawer bar handle Ø12, 30 N 0 %, stick vacuum, 2 hands, 25 N push 28 %, same + handle collar 20 % | ≈ $20 | +≈ 25 g | 2.01 N·m (67 % of the J4310's 3 N·m rated; +4.7 %) | one moving finger; the tactile pad, its cable, the hook and the camera view stay on fixed parts | CAD with (a), decide on the bench |
+| 3 | **(a) Parallel rack**, symmetric: two racks on one printed module-1 18T pinion (Ø18: 100 mm in one turn, F = τ/18 mm), 2 × Ø6 steel rods, 4 bushings (≥ 25 mm span), PETG-CF fingers thinned only over the last 8–10 mm (2 mm × 28 mm tip, 30–45° outer chamfer, 0.5–0.8 mm land), silicone/EPDM 30–40A inner pad starting 1 mm above the edge | towel edge flat on a table 100 %, sock-size cloth, crumpled 90 %, fork, arched neck 100 %, flat utensil 22 × 3 100 %, plate rim in a rack 100 %, mug by the rim wall 100 %, shoe by the heel counter 100 %, 1 L bottle by the neck Ø30 100 %, glass Ø75, wet 100 %, mug body Ø82 100 % | drawer bar handle Ø12, 30 N 0 %, stick vacuum, 2 hands, 25 N push 0 %, same + handle collar 4 % | ≈ $25 | +≈ 35 g, tips 6 mm lower | 2.02 N·m (67 % of the J4310's 3 N·m rated; +5.2 %) | two moving fingers, self-centring; shroud the pinion against lint | CAD with (a′), decide on the bench |
+| 4 | (b) Parallel slide with UMI-style fin-ray fingers | towel edge flat on a table 100 %, sock-size cloth, crumpled 100 %, fork, arched neck 100 %, mug by the rim wall 100 %, shoe by the heel counter 100 %, 1 L bottle by the neck Ø30 100 %, glass Ø75, wet 100 %, mug body Ø82 100 % | flat utensil 22 × 3 0 %, plate rim in a rack 0 %, drawer bar handle Ø12, 30 N 0 %, stick vacuum, 2 hands, 25 N push 0 %, same + handle collar 0 % | ≈ $27 | +≈ 55 g | 2.04 N·m (68 % of the J4310's 3 N·m rated; +6.2 %) | soft fingers, but they twist | only if the bench shows (a) bruising or slipping on round or fragile items (a reprint on the same carriage) |
 | – | Lead screw | rejected: it does not back-drive, so a trapped finger stays trapped after the contactor opens; ≈ 6 mm/s | – | – | – | – | – | rejected |
 | – | Jaw driven by a DM-J4310 | not needed: the STS3215 through a pinion gives 25–30 N | – | +$125–150 | +≈ 250 g at the wrist | worse | – | rejected |
 | – | Multi-finger hand (LEAP, AmazingHand) | dexterity that no task here needs | strength, the basket hook | $200–2,000 | 0.4–0.6 kg | far worse | – | rejected |
 
-**Recommendation: replace the jaw mechanism with a parallel rack jaw, (a) or (a′), and keep everything else**: the wrist-roll spindle, the STS3215 and its cartridge, the tactile pad, the palm ToF, the wrist camera and a rigid hook. Why:
+**Recommendation: replace the jaw mechanism with a parallel rack jaw and keep everything else**: the wrist-roll spindle, the STS3215 and its cartridge, the tactile pad, the palm ToF, the wrist camera and a rigid hook. Make it **(a′), one fixed finger plus one finger on a single rack** (≈ $20). (a), the symmetric version, is the alternative if self-centring proves worth a second rack. Why:
 - **The pivot cannot cover both ends of the list.** With a jaw long enough to meet the fixed tip (c), a 3 mm fingertip pinch works with the wrist tilted, but at Ø36–85 the faces open into a wedge that ejects the object, and the wet Ø75 glass has no other grasp. Fable reached the same conclusion independently (§7).
-- **A parallel rack on the same servo is the cheapest adequate option** for the whole task list, at ≈ $20–25.
+- **A parallel rack on the same servo is the cheapest adequate option** for the whole task list, at ≈ $20–25. In simulation (a) and (a′) both hold every rigid object at ≥ 94 %, and both pinch cloth.
+- **Why (a′) over (a):**
+  - one rack and one rod set (cheaper, less to clog with lint);
+  - the tactile pad, its cable and the camera view stay on a static finger;
+  - the basket hook can be a lip on a finger that is part of the housing;
+  - the fixed finger takes pushes: the vacuum is held 28 % of the time against 0 % for (a).
+  Its cost is a touch-then-close grasp: the fixed finger has to stand off more than the pose error (10 mm here), then the moving finger sweeps the object over.
 - **(c) costs ≈ $3, and it is the right first print**, because it tests the cloth question cheaply (bench B4). If the bench shows (c) passes everything the owner needs (B4 and B5), keep the pivot with (c) and spend nothing more.
 - **Whatever is chosen, the CAD has to change before printing**: as drawn the jaw does not close.
 
@@ -256,9 +325,11 @@ Details that come with the recommendation:
   - 0.5–1° of toe-in, so the tips touch first;
   - ± 2–3 mm of passive vertical give, from a root flexure or the arm's own compliance, so the tips can drag along a table without a sponge mat.
 - **Wrist load.** (a) adds ≈ 35 g and puts the fingertips 6 mm further out. Wrist pitch torque goes from 1.92 to 2.02 N·m (hand horizontal, 1 kg payload; COM is an ESTIMATE). The DM-J4310's output-bearing tilting load grows by the same few percent. The bearing rating stays the open seller question in M1_BENCH_ARM.md.
-- **The hook** stays rigid (PETG-CF with a Ø3 pin, D21) but moves off the fingertips. It goes onto the static palm body, on the back, ≥ 25 mm above the tips and ≥ 8 mm deep, so the 67 N never passes through rods, racks or thin tips.
-  - In the hands-down carry posture of basket.md, the load line must pass within ≈ 30 mm of the wrist-pitch axis (≤ 2 N·m). Today it is 13 mm off the hand axis and the wrist pitch sees ≤ 0.1 N·m.
-  - Re-check this in rnd/basket.py and joints.md once the hook is drawn.
+- **The hook** stays rigid (PETG-CF with a Ø3 pin, D21) but comes off the pinch line. Today's foot under the fixed fingertip is what breaks the flat pinch here and 3 of W23b's 8 use cases. Two ways to place it:
+  - **On the palm**, on the back, ≥ 25 mm above the tips (Fable). This keeps the 67 N out of the rods and racks. But the hand then hangs ≥ 25 mm deeper below the basket's end bar, and W23b found that with the hands down on the end bars the elbows already hit the basket rim, so the palm hook makes R2d's hands-down carry worse.
+  - **Recommended: a lip on the outer (back) face of the fixed finger of (a′).** It sits at today's hook height but does not reach below the tips or across the pinch face. The basket geometry of basket.md stays as it is, and the load goes into a finger that is part of the housing, not into a rack. This is the strongest argument for (a′) over (a). In (a) the lip would hang 67 N on a moving finger (≈ 4–5 N·m on its carriage and bushings at a 70 mm lever).
+  - Either way, in the hands-down carry the load line must pass within ≈ 30 mm of the wrist-pitch axis (≤ 2 N·m). Today it is 13 mm off the hand axis, and the wrist pitch sees ≤ 0.1 N·m (basket.md).
+  - W23b's elbow-rim clash in the hands-down carry is an arm-posture problem the hook cannot fix. R2d needs a carry posture that clears the rim, or a different grasp (a re-check in rnd/basket.py and rnd/tasks_sim).
 - **Safety / pinch (R17).** rnd/pinch.py exempts the jaws (SKIP_GAP: "a gripper is meant to pinch"), so the rules need three additions:
   1. Today's jaw has a **shear nip between the moving jaw's mount plate and the servo sleeve** at the closing limit (0.7 mm, 2° before contact). A parallel slide with a covered rack has no such nip.
   2. **The thin tip sets the force cap, not 140 N.** The Mainz study behind ISO/TS 15066 Annex A measured pressure pain thresholds of ≈ 65–196 N/cm² across body sites (PMC6497239). Fable quoted ≈ 300 N/cm² for the finger from memory; I could not confirm the table value. A 0.5 × 20 mm land is 0.1 cm², so a fingertip caught edge-on should see ≤ 7–20 N.
@@ -266,8 +337,11 @@ Details that come with the recommendation:
   3. **Behaviour at e-stop.** The servo power is cut, so the jaw holds only on gear friction. Bench B3 measures whether a full mug or bottle stays held. A lead screw would trap a finger, which is why it is rejected.
 - **Design checks for the CAD of (a)/(a′):**
   - the STS3215 encoder is absolute within one turn only (verify, B3), so keep the jaw single-turn;
-  - a high-flex loop (≥ 15 mm bend radius) for the tactile cable on a moving finger;
-  - the camera 30–40 mm out of the jaw plane, tilted ≈ 30°, so closed fingers don't hide the pinch;
+  - **the tactile-pad cable (Fable):** in (a′) the pad sits on the fixed finger, so its cable is static. In (a), or if the moving finger gets a pad too, it needs a high-flex loop (≥ 15 mm bend radius, ± 50 mm per cycle) in a guarded channel;
+  - **harness as built (W24c, docs/rnd/harness.md):**
+    - wrist-pitch clock spring r 31–46 × 24 mm round the J4310 can (1.1 m ribbon); wrist-roll cassette r 12–24 × 8 mm under the servo;
+    - the wrist camera moves to the palm (a 16 mm CSI flat cable cannot wind under the servo). That suits (a′): the camera sits on the static side, offset 30–40 mm out of the jaw plane and tilted ≈ 30° (Fable);
+    - lead grooves in the gripper base, the jaws, the fingers and the hook lip, for the servo lead and the pad lead;
   - mask the fingers in the palm ToF cone;
   - finger ≤ 10 mm thick over 30 mm of depth, for plates at 25–30 mm pitch in a rack;
   - detect grasps by current, not position (≈ 0.3–0.5 mm printed backlash);
@@ -297,9 +371,13 @@ Decision rule:
 
 Still to simulate (not done here): S2, the static wrist pitch and roll torque over the workspace for the bottle and the basket (pass: ≤ 3 N·m continuous on pitch, ≤ 0.98 N·m on roll). It needs the arm model, so it belongs with rnd/tasks_sim.
 
-## 7. Fable consultation (one prompt, owner-approved)
+## 7. Fable consultations (owner-approved)
 
-Prompt: [hand_fable_prompt.md](hand_fable_prompt.md). This session has no Agent tool, so the lead ran it. The answer is kept verbatim in [hand_fable_answer.md](hand_fable_answer.md). Each claim was checked against this study before it was used:
+This session has no Agent tool, so the lead ran both prompts. The answers are kept verbatim. Each claim was checked against this study before it was used.
+
+### 7.1 First answer: design guidance on the gripper
+
+Prompt: [hand_fable_prompt.md](hand_fable_prompt.md). Answer: [hand_fable_answer.md](hand_fable_answer.md).
 
 | Fable's point | Checked against | Verdict |
 |---|---|---|
@@ -317,9 +395,27 @@ Prompt: [hand_fable_prompt.md](hand_fable_prompt.md). This session has no Agent 
 | Arm torques for the basket may remove that task | basket.md (D20 motors: shoulder pitch ≤ 21 N·m, ≥ 3.0× peak) | **Out of scope** here; already covered by basket.md |
 | The cloth simulation cannot decide the cloth pinch either way | §4 limits | **Adopted**: the bench (B4) decides the cloth question |
 
+### 7.2 Second answer: is a two-finger gripper still the right hand?
+
+The owner's question went through the lead. Answer: [hand_fable_answer2.md](hand_fable_answer2.md). Verdict: keep two fingers, fork an open parallel design, add a palm hook and object fixtures; dexterous hands are the wrong trade.
+
+| Fable's point | Checked against | Verdict |
+|---|---|---|
+| Keep two fingers: a parallel jaw with thin tips that meet, plus a rigid palm hook; dexterous hands (AmazingHand ≈ $122–200 at 400 g, ≈ 0.19 N·m servos; RUKA, LEAP and up) are the wrong trade | §1 benchmark (LEAP ≈ $2k, AmazingHand on SCS0009 micro servos); the task list has no in-hand manipulation | **Adopted** |
+| Fork an existing open design (Robonine, PathOn SO-101 symmetric gripper, Pollen Pinc'Open ≈ €25) rather than designing from scratch | §1 (Robonine 84 mm, ≈ $62 BOM; Pinc'Open) | **Adopted** for the CAD step |
+| Opening ≥ 110 mm: one turn of the Ø18 pinion already gives 113 mm (two racks) | π·18 = 56.5 mm per rack per turn ✓ | **Adopted** in the spec (the sim keeps 100 mm and still holds the Ø82 mug; 110 adds the clearance a learned policy needs) |
+| Firmware torque cap ≈ 1 N·m (≈ 54 N): at stall the rack gives ≈ 163 N and ≈ 68 MPa on a printed tooth | 2.94 / 0.018 = 163 N ✓ | **Adopted** as the hard limit, with the 25–30 N hold and the ≤ 15 N closing rule of §5 |
+| A real linear rail (≈ $8–12) if printed slides bind: 30 N at an 80 mm finger is ≈ 2.4 N·m on the carriage | 30 × 0.08 = 2.4 N·m ✓ | **Adopted as a fallback** decided at B8 (cost rule: rods first) |
+| Fixtures on the objects, e.g. a printed collar on the vacuum handle | sim: vacuum with and without a collar (§4) | **Tested, not adopted as the fix.** The parallel jaws do not fail by sliding along the handle. They lose the wand at the second hand when the 25 N drag pivots the vacuum, and a collar does not stop that. The V-groove at the finger roots, Fable's first-answer suggestion, is what helps (§4) |
+| Basket: 67 N per hand is ≈ 4× the arm's payload | docs/rnd/basket.md: with the D20 actuators the basket passes (shoulder pitch 3.1–4.2× peak in the carry poses) | **Rejected**: the lead's brief to Fable gave it the wrong payload |
+| Vacuum push: 25 N at the 0.156 m grasp point is 3.9 N·m on the wrist pitch, above its 3 N·m rating | sim (25 N drag on the head, two hands, hand axis across the wand): the moments the vacuum puts on each wrist (§4) | **Confirmed in this posture.** The 3–4.5 N·m on the wrist pitch is above the 3 N·m rated but under the 7 N·m peak. Rule: push with the line of force through the wrist (forearm along the wand), or accept short peaks. The basket is a different case: it is carried hands-down, ≤ 0.1 N·m (basket.md) |
+| Mug Ø82 and bottle Ø85 leave only 15–18 mm of clearance at 100 mm | §2 opening column | **Adopted**: hence the 110 mm |
+| Three-finger (two-against-one) tips on the same 1-DoF jaw, GET-style, if cylinders slip | – | **Noted** as a later fingertip swap; nothing here shows it is needed yet |
+| What would change its mind: ≥ 2 priority tasks below 70–80 % over 20 teleoperated trials, traced to the hand; tasks needing in-hand motion; a hand at ≤ $150, ≤ 250 g, ≥ 15 N per fingertip with cloth results | – | **Adopted** as the trigger to revisit the end effector after the bench |
+
 ## Files
 - rnd/hand_study.py: benchmark, requirements, CAD analysis, FEA, report.
 - rnd/hand_sim/: grippers.py, objects.py and trials.py (the gripper models and object set are reusable).
 - docs/rnd/hand_study.json and hand_sim.json: the numbers.
-- docs/rnd/hand_fable_prompt.md and hand_fable_answer.md: the Fable consultation.
+- docs/rnd/hand_fable_prompt.md, hand_fable_answer.md and hand_fable_answer2.md: the Fable consultations.
 - Figures: img/hand_section.png, img/hand_sim_rates.png, img/hand_sim_frames.png.

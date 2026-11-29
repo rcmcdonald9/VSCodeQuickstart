@@ -741,10 +741,14 @@ FABLE2_NOTES = [
 
 
 
-def sim_notes(rate):
+def sim_notes(rate, S=None):
     """Mechanistic reading of the trials (written after watching the renders and the contact logs). The numbers are
     filled in from the run; the mechanisms are what the renders showed."""
     P = lambda g, o: _pct(rate(g, o))
+
+    def vac_med(g, k):
+        d = (S or {}).get(g, {}).get("vacuum", {}).get("detail", [])
+        return float(np.median([r.get(k, 0.0) for r in d])) if d else float("nan")
     return [
         f"**Current gripper.** It passes only where its geometry happens to suit the object: the remote ({P('current', 'remote')}); "
         f"the drawer ({P('current', 'drawer')}), because the hook foot ends up behind the bar; and the vacuum "
@@ -764,9 +768,11 @@ def sim_notes(rate):
         f"{P('parallel_rack', 'towel_edge')}, sock {P('parallel_rack', 'sock')}. Its weak points are the pulls. Drawer by "
         f"friction: {P('parallel_rack', 'drawer')}, because 30 N × 0.6 × 2 ≈ 36 N barely covers the drawer's 30 N plus "
         "damping and the bar slips. Grasping the bar in the root V-groove is no way out either: the fingers would have to "
-        "reach 46 mm past the bar, and there are only 24 mm behind it. Pulls need the 3 mm lip (not modelled). Vacuum: {P('parallel_rack', 'vacuum')} by the strict criterion. The wand "
-        "stays in the hand (≈ 4 mm slip), but the 25 N push turns it 5–9° in the grip, over the 5° limit. A handle collar "
-        f"does not help ({P('parallel_rack', 'vacuum_collar')}): the motion is a rotation about the closing axis, not a slide.",
+        "reach 46 mm past the bar, and there are only 24 mm behind it. Pulls need the 3 mm lip (not modelled). Vacuum: "
+        f"{P('parallel_rack', 'vacuum')} by the strict criterion. The wand is not dropped, but under the 25 N push it moves "
+        f"≈ {vac_med('parallel_rack', 'slip') * 1000:.0f} mm and turns ≈ {vac_med('parallel_rack', 'rot'):.0f}° in the grip "
+        f"(median). A handle collar does not help ({P('parallel_rack', 'vacuum_collar')}): the motion is mostly a rotation "
+        "about the closing axis, not a slide along the handle.",
         f"**(a′), one fixed and one rack finger**, is a touch-then-close grasp. The fixed finger stands 10 mm off on the way "
         f"down, which is more than the pose noise, then the moving finger sweeps the object onto it. It matches (a) on rigid "
         f"objects (bottle {P('parallel_fixed1', 'bottle_neck')}, mug {P('parallel_fixed1', 'mug_body')}, plate "
@@ -777,9 +783,12 @@ def sim_notes(rate):
         f"**(b), UMI-style fin-ray**, matches (a) on medium and large objects. It loses the 3 mm plate rim "
         f"({P('parallel_finray', 'plate_rack')}) and the flat bar ({P('parallel_finray', 'fork_flat')}), because its 3.5 mm soft tips "
         f"fold back. It drops the vacuum ({P('parallel_finray', 'vacuum')}): the segments twist under the push, as Fable warned.",
-        "**Wrist moments on the vacuum push** are 3–4.5 N·m on the wrist pitch for every gripper in this posture (hand axis "
-        "across the wand). That is above the DM-J4310's 3 N·m rated and under its 7 N·m peak. It is a posture problem, not "
-        "a gripper one: push with the forearm along the wand.",
+        f"**Wrist moments on the vacuum push.** The median per-trial peak on the wrist pitch is "
+        f"{min(vac_med(g, 'm_pitch') for g in ('current', 'parallel_rack', 'parallel_fixed1')):.1f}–"
+        f"{max(vac_med(g, 'm_pitch') for g in ('current', 'parallel_rack', 'parallel_fixed1')):.1f} N·m for the grippers "
+        "that hold the vacuum, in this posture (hand axis across the wand). Single trials spike higher during slips. That is "
+        "at or above the DM-J4310's 3 N·m rated and under its 7 N·m peak. It is a posture problem, not a gripper one: push "
+        "with the forearm along the wand.",
     ]
 
 
@@ -1076,7 +1085,7 @@ def report(res):
           "is across the wand in this posture. y = wrist pitch (DM-J4310: 3 N·m rated, 7 peak), z = wrist roll "
           "(STS3215: 0.98 rated), x = a tilting moment on the wrist-pitch bearing.")
         w("")
-        w("| Gripper | Held (< 10 mm, < 5°) | Median slip (mm) / rotation (°) in the hand | Held with a handle collar | Max wrist pitch (N·m) | Max wrist roll (N·m) | Max bearing tilt (N·m) |")
+        w("| Gripper | Held (< 10 mm, < 5°) | Median slip (mm) / rotation (°) in the hand | Held with a handle collar | Wrist pitch, median (max) per-trial peak (N·m) | Wrist roll (N·m) | Bearing tilt (N·m) |")
         w("|---|---|---|---|---|---|---|")
         for g in GRIPPERS:
             v, vc = S.get(g, {}).get("vacuum"), S.get(g, {}).get("vacuum_collar")
@@ -1084,12 +1093,13 @@ def report(res):
                 sl = float(np.median([r["slip"] for r in v["detail"]])) * 1000
                 ro = float(np.median([r["rot"] for r in v["detail"]]))
                 slt = f"{sl:.0f} / {ro:.0f}" if sl < 100 else f"dropped ({sl / 1000:.1f} m)"
-                w(f"| {GRIPPERS[g].label} | {_pct(v['rate'])} | {slt} | {_pct(vc['rate']) if vc else '–'} | {v.get('m_pitch', '–')} | "
-                  f"{v.get('m_roll', '–')} | {v.get('m_tilt', '–')} |")
+                mm = lambda k: f"{float(np.median([r.get(k, 0.0) for r in v['detail']])):.1f} ({v.get(k, 0.0):.1f})"
+                w(f"| {GRIPPERS[g].label} | {_pct(v['rate'])} | {slt} | {_pct(vc['rate']) if vc else '–'} | {mm('m_pitch')} | "
+                  f"{mm('m_roll')} | {mm('m_tilt')} |")
         w("")
         w("![frames](img/hand_sim_frames.png)")
         w("")
-        notes = sim_notes(rate)
+        notes = sim_notes(rate, S)
         if notes:
             w("What the trials add to the analysis:")
             for t in notes:
@@ -1106,8 +1116,11 @@ def report(res):
       "their own.")
     w("- **The arm** is a compliant 6-DoF stand-in, with no reach limits or arm collisions; rnd/dexterity.py and "
       "rnd/tasks_sim cover those.")
-    w("- **The vacuum's floor drag** (≈ 25 N on carpet, §2) is not modelled.")
-    w("- **Inputs** (masses, sizes, μ) are ESTIMATEs (§2). Rates come from 20 noisy trials, about ± 10 % at 80 %.")
+    w("- **The vacuum's floor drag** is a constant 25 N on the head while pushing (§2, ESTIMATE), not a carpet model. The "
+      "wrist moments are about the hand origin, with the arm stand-in, so they are indicative of the posture, not of a "
+      "specific arm pose.")
+    w("- **Inputs** (masses, sizes, μ) are ESTIMATEs (§2). Rates come from 50 (rigid), 10 (cloth) and 25 (vacuum) noisy "
+      "trials; see the intervals above.")
     w("- **The repo's other sims** (rnd/sim.py, sw/bench_env.py) model this gripper as two sliding fingers with 0–100 mm "
       "of opening, which is option (a), not the CAD. Their fetch results are optimistic for the current jaw.")
     w("")

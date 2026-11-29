@@ -20728,5 +20728,62 @@
    ]
   },
   "wall_s": 911
- }
+ },
+ "wrist": [
+  {
+   "key": "current",
+   "label": "current (CAD as drawn)",
+   "mass": 0.44,
+   "dl_mm": 0.0,
+   "tau": 1.92,
+   "rated_frac": 0.64,
+   "cost": 0.0,
+   "notes": "hook foot is the lowest point",
+   "d_tau_pct": 0.0
+  },
+  {
+   "key": "pivot_fixed",
+   "label": "(c) pivot, cranked jaw + nails",
+   "mass": 0.455,
+   "dl_mm": 2.0,
+   "tau": 1.96,
+   "rated_frac": 0.65,
+   "cost": 3.0,
+   "notes": "printed jaw + 2 stainless nail strips (ESTIMATE $3); D21 hook as a clip-on",
+   "d_tau_pct": 2.1
+  },
+  {
+   "key": "parallel_rack",
+   "label": "(a) parallel, STS3215 rack",
+   "mass": 0.475,
+   "dl_mm": 6.0,
+   "tau": 2.02,
+   "rated_frac": 0.67,
+   "cost": 25.0,
+   "notes": "Robonine-class: 2 racks on one printed module-1 18T pinion (\u00d818: 100 mm in one turn, F = \u03c4/18 mm), \u00d86 rods, 4 bushings (ESTIMATE +$25 vs today's gripper)",
+   "d_tau_pct": 5.2
+  },
+  {
+   "key": "parallel_finray",
+   "label": "(b) parallel, UMI fin-ray",
+   "mass": 0.495,
+   "dl_mm": 6.0,
+   "tau": 2.04,
+   "rated_frac": 0.68,
+   "cost": 27.0,
+   "notes": "as (a) + TPU fin-ray fingers",
+   "d_tau_pct": 6.2
+  },
+  {
+   "key": "parallel_fixed1",
+   "label": "(a\u2032) one fixed + one rack finger",
+   "mass": 0.465,
+   "dl_mm": 6.0,
+   "tau": 2.01,
+   "rated_frac": 0.67,
+   "cost": 20.0,
+   "notes": "one rack, \u00d836 pinion, one rod set; touch-then-close grasps (ESTIMATE +$20)",
+   "d_tau_pct": 4.7
+  }
+ ]
 }
