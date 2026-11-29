@@ -387,6 +387,13 @@ def wp_cassette_cup() -> Part:
 
 
 def masses(density=1.27):
+    if GRIPPER != "pivot":                        # W25b: the rack gripper's own roll-up (gripper_rack.masses) + the palm / wrist roll
+        from . import gripper_rack as gr
+        out = {"palm printed": palm().volume / 1e6 * density * 0.7, "6 × M3 × 60 palm screws + 6 × M3 nuts (ESTIMATE)": 0.007,
+               "D16 wrist-roll dog (printed) + 6061 spindle (Fable #2 M5) + 2 × full-complement 6804": sum(p.volume for n, p, c in wrist_roll_parts() if n == "wr_dog") / 1e6 * density * 0.9
+               + sum(p.volume for n, p, c in wrist_roll_parts() if n == "wr_spindle") * 2.7e-6 + 0.018, "wrist camera module (ESTIMATE)": 0.05}
+        out.update({f"gripper: {k}": v for k, v in gr.masses(GRIPPER).items()})
+        return out
     printed = palm().volume + sum(p.volume for n, p, c in gripper_parts() if n in ("grip_base", "grip_servo_sleeve", "jaw_moving", "jaw_fixed"))
     return {"palm + gripper printed": printed / 1e6 * density * 0.7,
             "6 × M3 × 60 palm screws + 6 × M3 nuts (ESTIMATE)": 0.007,
