@@ -97,8 +97,13 @@ class Basket(Task):
         return dict(half=(B["W"] / 2, B["L"] / 2 - 0.02, B["H"] / 2), off=(0.0, 0.0, -z_seat + B["H"] / 2), sides=("r", "l"))
 
     carry_z = 0.70           # handles while travelling (rnd/basket.py carry pose)
-    BX_GRASP = 0.52          # basket centre ahead of the base centre at the floor pick (front 4.5 cm clear of the base)
-    PUSH = 0.14              # m the released hands travel to slide the basket onto the bed (0: W23b, no push)
+    BX_GRASP = 0.50          # basket centre ahead of the base centre at the floor pick (front 2.5 cm clear; at 0.51–0.52 the
+                             # hooks seat differently and the set-down jams: contact spike, basket left overhanging)
+    PUSH = 0.0               # m the released hands travel to slide the basket onto the bed. Tried at 0.10–0.14 m and REJECTED:
+                             # the hooks jam under the bar and the 9 kg basket on the mattress pushes back ≈ 300 N at hand
+                             # height while lifting the hands ≈ 280 N: the robot would tip backwards (ZMP far outside)
+    REACH_X = 0.45           # basket centre over the bed (the load box face)
+    SOFT_LANDING = True      # planner rule (W25a): hand the weight to the mattress in steps (feed-forward 1 → ½ → 0)
     CARRY_X = 0.44           # basket centre while carrying (W23b 0.42: the elbows came within 10 mm of the rim)
     RECENTRE = True          # W25a planner rules (False: W23b's open-loop script, for comparison)
     MEASURE_BED = True
@@ -144,16 +149,26 @@ class Basket(Task):
             # planner rule (W25a, $0): position on the bed edge the head camera sees (σ 10 mm), not on the map: the base's
             # own drift (σ 2 cm) left the basket overhanging the mattress edge > 6 cm in W23b's MC (19/50)
             edge = R.measure(np.array([self.BED_X, R.true_base()[1], 0.55]), HEAD_SIGMA)
-            bed_target_x = float(edge[0]) - 0.275                    # 2.5 cm gap: the edge is known to σ 10 mm
+            bed_target_x = float(edge[0]) - 0.27                     # base front 2 cm off the measured edge
         z_over = 0.55 + z_seat + 0.025                               # basket bottom 25 mm over the mattress edge
         cb = RB.to_world(R.base, (0.42, 0.0, 0.0))
         R.line("raise over the bed height", {s: dict(t, p=np.array([t["p"][0], t["p"][1], z_over])) for s, t in self.handle_targets(cb, 0.0, z_over).items()}, n=6, tol=TIGHT)
         R.drive("over the bed", (bed_target_x, 0.0, 0.0))
-        cb = RB.to_world(R.base, (0.444, 0.0, 0.0))                  # 6 mm inside the 0.45 m face (the IK tolerance)
+        cb = RB.to_world(R.base, (self.REACH_X, 0.0, 0.0))           # the basket centre at the load box face
         tg = self.handle_targets(cb, 0.0, z_over)
         R.line("reach out over the bed", tg, n=4, tol=TIGHT)
         R.K.held["furniture"] = False                                  # the basket meets the mattress here
-        R.line("set down", self.handle_targets(cb, 0.0, 0.55 + z_seat - 0.002), n=4, tol=TIGHT)
+        if self.SOFT_LANDING:
+            # W23b lowered on the full 9 kg feed-forward 2 mm into the mattress: as the bed took the weight the arms pushed the
+            # basket up into the hooks, a 0.2 s spike of ≈ 170 N up / 100 N back on the hands (dynamic ZMP outside the octagon)
+            R.line("down to the mattress", self.handle_targets(cb, 0.0, 0.55 + z_seat + 0.004), n=3, tol=TIGHT)
+            m_ = sum(R.hold.values())
+            R.set_hold(m_ / 4, m_ / 4, mode="basket")
+            R.line("set down (half the weight on the bed)", self.handle_targets(cb, 0.0, 0.55 + z_seat - 0.002), n=3, tol=TIGHT)
+            R.set_hold(0.0, 0.0, payload=m_, mode="basket")
+            R.wait("the bed takes the weight", 0.4)
+        else:
+            R.line("set down", self.handle_targets(cb, 0.0, 0.55 + z_seat - 0.002), n=4, tol=TIGHT)
         R.set_hold(0.0, 0.0)
         R.K.held = None
         R.grip("open", ["r", "l"], False)
