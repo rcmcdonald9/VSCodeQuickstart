@@ -29,10 +29,18 @@ redesign: the default CAD (rnd/parts/hand.py) is not changed.
 - Report writer done (docs/rnd/hand_study.md, sections 1–7). MC run 2 (n 50, 5 grippers × 12 objects + vacuum) running:
   scratchpad hand_sim_run2.json.
 
-## Next (after run 2)
-1. cp the run-2 JSON to docs/rnd/hand_sim.json; `python -m rnd.hand_study` (report + rates figure + frames figure).
-2. Fill SIM_NOTES (mechanistic reading of the runs) in rnd/hand_study.py; re-generate; commit.
-3. `python -m rnd.check --since fdcc3c3`; hand back (benchmark, requirements, verdicts, sim, recommendation, RND_LOG lines).
+- Run 2 was killed by the 30-min background cap (no results). Run 3: the MC log is resumable (JSON lines, --log). Rigid
+  cells n 50, cloth 10, vacuum 25. The vacuum is pushed against 25 N drag with wrist moments logged, plus a collar case.
+  (a)/(a′) fingers got a root V-groove; (a′) stand-off is 10 mm. Result in docs/rnd/hand_sim.json: (a)/(a′) ≥ 94 % on every
+  rigid object and cloth; drawer by friction 0 % for every parallel jaw (needs the lip); vacuum (a) 0 % (5–9° turn in
+  the grip), (a′) 28 %, current 76 % (throat wedge); wrist pitch 3–4.5 N·m on the push.
+- Fable answer 2 (two fingers vs a dexterous hand) recorded (hand_fable_answer2.md, FABLE2_NOTES).
+- W23b findings folded in (the hook foot blocks 3 of 8 use cases; the basket elbow-rim clash): recommend (a′) with the hook
+  as a lip on the fixed finger. W24c harness items folded into the §5 CAD checks.
+
+## Next
+1. `python -m rnd.hand_study` (report from the cached hand_sim.json; frames figure only if missing); commit.
+2. `python -m rnd.check --since fdcc3c3`; hand back.
 
 ## Resume
 ```

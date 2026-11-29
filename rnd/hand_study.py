@@ -834,8 +834,9 @@ def report(res):
           f"task. A parallel jaw on the same STS3215 (rack and pinion, thin tips) reaches ≥ 80 % on **{npass('parallel_rack')}**; "
           f"the $3 fix of the pivoting jaw reaches it on **{npass('pivot_fixed')}**.")
     w("- **Recommendation: replace the jaw mechanism and keep the servo.**")
-    w("  - **The fix:** a parallel jaw on the existing STS3215, through a printed module-1 rack and pinion (Robonine-class, "
-      "0–100 mm in one pinion turn). It is either symmetric, (a), or one fixed finger plus one moving finger, (a′).")
+    w("  - **The fix:** a parallel jaw on the existing STS3215, through a printed module-1 rack and pinion (fork Robonine "
+      "or Pinc'Open). Opening ≥ 110 mm, single-turn. Preferred: one fixed finger plus one moving finger, (a′); the "
+      "symmetric (a) is the alternative.")
     w("  - **Grip:** capped at 25–30 N. Fingertips 2 mm, chamfered, with silicone/EPDM pads.")
     w("  - **Hook:** a rigid hook moved off the pinch line, as a lip on the back of the fixed finger of (a′). It stays out "
       "of the rack and keeps today's basket geometry.")
@@ -1160,13 +1161,22 @@ def report(res):
     w("| – | Multi-finger hand (LEAP, AmazingHand) | dexterity that no task here needs | strength, the basket hook | "
       "$200–2,000 | 0.4–0.6 kg | far worse | – | rejected |")
     w("")
-    w("**Recommendation: replace the jaw mechanism with a parallel rack jaw, (a) or (a′), and keep everything else**: the "
-      "wrist-roll spindle, the STS3215 and its cartridge, the tactile pad, the palm ToF, the wrist camera and a rigid hook. "
-      "Why:")
+    w("**Recommendation: replace the jaw mechanism with a parallel rack jaw and keep everything else**: the wrist-roll "
+      "spindle, the STS3215 and its cartridge, the tactile pad, the palm ToF, the wrist camera and a rigid hook. Make it "
+      "**(a′), one fixed finger plus one finger on a single rack** (≈ $20). (a), the symmetric version, is the "
+      "alternative if self-centring proves worth a second rack. Why:")
     w("- **The pivot cannot cover both ends of the list.** With a jaw long enough to meet the fixed tip (c), a 3 mm "
       "fingertip pinch works with the wrist tilted, but at Ø36–85 the faces open into a wedge that ejects the object, "
       "and the wet Ø75 glass has no other grasp. Fable reached the same conclusion independently (§7).")
-    w("- **A parallel rack on the same servo is the cheapest adequate option** for the whole task list, at ≈ $20–25.")
+    w("- **A parallel rack on the same servo is the cheapest adequate option** for the whole task list, at ≈ $20–25. In "
+      "simulation (a) and (a′) both hold every rigid object at ≥ 94 %, and both pinch cloth.")
+    w("- **Why (a′) over (a):**")
+    w("  - one rack and one rod set (cheaper, less to clog with lint);")
+    w("  - the tactile pad, its cable and the camera view stay on a static finger;")
+    w("  - the basket hook can be a lip on a finger that is part of the housing;")
+    w("  - the fixed finger takes pushes: the vacuum is held 28 % of the time against 0 % for (a).")
+    w("  Its cost is a touch-then-close grasp: the fixed finger has to stand off more than the pose error (10 mm here), "
+      "then the moving finger sweeps the object over.")
     w("- **(c) costs ≈ $3, and it is the right first print**, because it tests the cloth question cheaply (bench B4). If "
       "the bench shows (c) passes everything the owner needs (B4 and B5), keep the pivot with (c) and spend nothing more.")
     w("- **Whatever is chosen, the CAD has to change before printing**: as drawn the jaw does not close.")
@@ -1223,8 +1233,15 @@ def report(res):
       "whether a full mug or bottle stays held. A lead screw would trap a finger, which is why it is rejected.")
     w("- **Design checks for the CAD of (a)/(a′):**")
     w("  - the STS3215 encoder is absolute within one turn only (verify, B3), so keep the jaw single-turn;")
-    w("  - a high-flex loop (≥ 15 mm bend radius) for the tactile cable on a moving finger;")
-    w("  - the camera 30–40 mm out of the jaw plane, tilted ≈ 30°, so closed fingers don't hide the pinch;")
+    w("  - **the tactile-pad cable (Fable):** in (a′) the pad sits on the fixed finger, so its cable is static. In (a), or if "
+      "the moving finger gets a pad too, it needs a high-flex loop (≥ 15 mm bend radius, ± 50 mm per cycle) in a guarded "
+      "channel;")
+    w("  - **harness as built (W24c, docs/rnd/harness.md):**")
+    w("    - wrist-pitch clock spring r 31–46 × 24 mm round the J4310 can (1.1 m ribbon); wrist-roll cassette r 12–24 × 8 mm "
+      "under the servo;")
+    w("    - the wrist camera moves to the palm (a 16 mm CSI flat cable cannot wind under the servo). That suits (a′): the "
+      "camera sits on the static side, offset 30–40 mm out of the jaw plane and tilted ≈ 30° (Fable);")
+    w("    - lead grooves in the gripper base, the jaws, the fingers and the hook lip, for the servo lead and the pad lead;")
     w("  - mask the fingers in the palm ToF cone;")
     w("  - finger ≤ 10 mm thick over 30 mm of depth, for plates at 25–30 mm pitch in a rack;")
     w("  - detect grasps by current, not position (≈ 0.3–0.5 mm printed backlash);")
