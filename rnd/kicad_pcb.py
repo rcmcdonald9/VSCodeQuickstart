@@ -124,7 +124,7 @@ def zone_specs():
     add("BASE_OUT", "F.Cu", rect(29.5, 50.5, 38.0, 73.5), 5)
     add("DRN_B", "B.Cu", rect(32.0, 7.5, 54.7, 36), 6)
     # ---- base leg PGND region (Q10 S, C4-, R8, J21) joined to the main PGND plane under the channel's bottom
-    pg_ch = [(59.5, 50.5), (87.6, 50.5), (87.6, 60), (59.5, 60)]
+    pg_ch = [(59.5, 50.5), (87.6, 50.5), (87.6, 54.0), (59.5, 54.0)]   # W27a: 9.5 → 3.5 mm high (2.2 mm carries the base leg's 9.4 A rms): a B.Cu corridor y 55–60 for the channel ↔ logic runs
     add("PGND", "B.Cu", [(55.5, 1), (59.5, 1), (59.5, 60), (66, 60), (66, 75), (54.6, 75), (54.6, 37), (55.5, 37)], 0)
     add("PGND", "B.Cu", pg_ch, 0)
     add("PGND", "B.Cu", rect(87.6, 1, 239, 60), 0)
@@ -146,7 +146,7 @@ def zone_specs():
 
 
 ANCHORS = [  # (net, x, y): vias inside a zone's edge band, reachable by the router from the logic side
-    ("PGND", 56.0, 74.2), ("PGND", 62.0, 59.4), ("PGND", 75.0, 59.4), ("PGND", 87.0, 55.0), ("PGND", 219.4, 94.2), ("PGND", 211.0, 59.4),
+    ("PGND", 56.0, 74.2), ("PGND", 62.0, 53.4), ("PGND", 75.0, 53.4), ("PGND", 87.0, 53.4), ("PGND", 219.4, 94.2), ("PGND", 211.0, 59.4),
     ("VIN", 19.5, 59.3), ("VIN", 2.0, 59.3), ("VBUS", 100.0, 59.3), ("VBUS", 150.0, 59.3), ("VBUS", 186.0, 59.3),
     ("VBUS_B", 23.4, 59.3), ("VBUS_B", 60.3, 49.3), ("VBUS_B", 28.0, 26.0), ("BASE_OUT", 37.3, 72.8), ("ARM_LEAD", 189.3, 92.3), ("ARM_F", 191.7, 68.9),
 ]

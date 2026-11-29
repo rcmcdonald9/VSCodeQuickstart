@@ -1,21 +1,24 @@
-# Safety board in KiCad (netlist v5 → schematic + routed board, for review gate G-SB)
+# Safety board in KiCad (netlist v5 + the D32 board timers → schematic + routed board, for review gate G-SB)
 
 **What this is:** the electrical.md *Safety board* netlist (**v5**, rnd/electrical.py) drawn as a KiCad 7 project in
 [hardware/safety_board/](../../hardware/safety_board/), generated from the netlist source so the drawing cannot drift from the
 analysed design. It is the "board drawn in KiCad" that RND_PLAN §4 item 5 and the G-SB gate ([safety_board_tests.md](safety_board_tests.md))
 wait for. **W22b (owner, 2026-11-28: "Fix the safety board first, then we'll review"):** the 13 netlist issues the W20b drawing patched
 (N1–N13) are fixed in electrical.py itself, the open design values are chosen (*For the reviewers* below), and the board is routed.
-**Review revision: commit `065df47489693fcafbb91978c7e75757a177cf94`** (the commit after it only writes this hash into this page) (the reviewers are the owner and the owner's father, D30; nothing here is reviewed or signed). Not a certified safety function.
+**W27a:** D32's base OFF-delay is drawn as two independent board-level timers cross-checked at power-up (U20 = the board pair,
+`PIP_BASE_TIMER=board`; the G9SA stays the `omron` option), U21's sense taps are a true Kelvin connection, and the board is re-placed and
+re-routed (*W27a* below). **Review revision: commit `@@REVHASH@@`** (the commit after it only writes this hash into this page; W22b's
+`065df47` is superseded) (the reviewers are the owner and the owner's father, D30; nothing here is reviewed or signed). Not a certified safety function.
 
 | | Result |
 |---|---|
-| Schematic | 6 sheets (root + Power, Clamp, Logic, Base, Connectors), 304 parts (186 from netlist v5, 118 added by the drawing: pull / series resistors, decoupling, regulator capacitors, connectors, studs, test points, each with its reason), 153 nets, every IC pin connected or flagged |
+| Schematic | 6 sheets (root + Power, Clamp, Logic, Base, Connectors), **382 parts** (W22b: 304; + 78 for the D32 timer pair, NT3 and its flag, − U27 / R78 / J19 and SB1's second pole), **187 nets** (W22b 153), every IC pin connected or flagged. `PIP_BASE_TIMER=omron` regenerates W22b's 304-part G9SA drawing (0 differences) |
 | KiCad ERC (eeschema 7.0.11) | **0 errors, 0 warnings** ([safety_board_erc_kicad.rpt](../../hardware/safety_board/safety_board_erc_kicad.rpt)) |
 | Netlist ERC (KiCad pin matrix on the exported netlist) | 0 errors, 0 warnings ([safety_board_erc.txt](../../hardware/safety_board/safety_board_erc.txt)) |
-| Cross-check drawing ↔ model ↔ electrical.py | **0 differences**: 153/153 nets identical node-for-node; 51/51 netlist rows drawn, 186/186 net claims, 19/19 block-diagram chains ([safety_board_crosscheck.txt](../../hardware/safety_board/safety_board_crosscheck.txt)). **No generator patches left for N1–N13**: every part the W20b drawing added for them is now a netlist-v5 part (Origin `netlist v5`) |
-| Board sim (`python -m rnd.safety_board_sim`, ngspice) | re-run on v5: same verdicts as before (111 ✅ / 49 ❌ rows, the ❌ being the documented counter-examples and limits); see *Sim re-run* below |
-| PCB | 240 × 135 mm, 2 layers, 2 oz (70 µm), 290 footprints; power copper as zones; logic **autorouted with Freerouting 1.9.0**: 3070 track segments (14.2 m), 306 vias; **53 connections left unrouted** (listed under *Routing status*) |
-| KiCad DRC (pcbnew 7.0.11) | **0 clearance errors**; rule violations: none; unconnected: 53; warnings: 27 silk overlaps, 1 silk-to-edge, 1 silk clipped by mask, 0 dangling vias, 2 dangling track stubs (from the removed edge run), 199 "footprint not found in library" (headless library-table artefact, as in W20b) ([safety_board_drc.rpt](../../hardware/safety_board/safety_board_drc.rpt)) |
+| Cross-check drawing ↔ model ↔ electrical.py | **0 differences**: 187/187 nets identical node-for-node; 51/51 netlist rows drawn (U20 and U73–U81 are the timer pair's rows), 211/211 net claims, 20/20 block-diagram chains ([safety_board_crosscheck.txt](../../hardware/safety_board/safety_board_crosscheck.txt)). **No generator patches left for N1–N13**: every part the W20b drawing added for them is now a netlist-v5 part (Origin `netlist v5`) |
+| Board sim (`python -m rnd.safety_board_sim`, ngspice) | re-run on W27a: every earlier row keeps its verdict (the base rows at the pair's 1.85 / 2.25 s corners); 8 new board-timer rows, all ✅ (*W27a* below) |
+| PCB | **240 × 160 mm**, 2 layers, 2 oz (70 µm), 369 footprints; power copper as zones; logic **@@TRK@@ track segments (@@LEN@@ m), @@VIAS@@ vias** (clamp / stop-path nets pre-routed by the generator, the rest Freerouting 1.9.0 + the generator's leftover router); **@@UNR@@ connections left unrouted** (listed under *Routing status*) |
+| KiCad DRC (pcbnew 7.0.11, **net classes applied**) | **0 errors** other than the unconnected items (no clearance, hole, courtyard or edge error); unconnected: @@UNR@@; warnings: @@WARN@@, 199 "footprint not found in library" (headless library-table artefact, as in W20b) ([safety_board_drc.rpt](../../hardware/safety_board/safety_board_drc.rpt)). W22b's DRC ran with the classes lost (*W27a*, PCB) |
 | Fabrication outputs | [hardware/safety_board/fab/](../../hardware/safety_board/fab/): Gerbers (F/B copper, mask, paste, silk, edge), Excellon drill (PTH / NPTH) + drill map, PCB front / back PDFs, schematic PDF, BOM CSV, pick-and-place CSV |
 
 ## W27a: D32's board timer pair drawn, the U21 Kelvin tap, the board routed
@@ -180,20 +183,24 @@ placement had the power pins above their pours (499 unconnected pads) and the lo
   - *Base:* Q9's source feeds VBUS_B on **B.Cu** (8.5 mm), stitched to the VBUS_B **F.Cu** copper that covers the base leg (D7 cathode, J23, C4+, F4, R8); the base leg's drain is a **B.Cu island** (Q10 drain, both D7 anodes, J22) under it; Q10's source, C4− and R8 on a PGND region joined to the main plane along the channel's bottom; BASE_OUT (F4 → J20) on F.Cu.
   - *Arm branch:* U19's IP+ pins on a VBUS finger, ARM_F (U19 IP− → F3) and ARM_LEAD (F3 → J11, 29 mm wide) on F.Cu; J12 next to J11.
 - **Base switch Kelvin pocket:** R79 (1.5 mΩ 2512) stands vertically under Q9's drain; the copper reaches only the outer half of each pad, and U21 (LM5069) sits beside it. **W27a: a true Kelvin connection.** SENSE (U21-1) taps R79's pad 2 (Q9_D carries nothing else); U21's VIN pin is the net **VIN_SNS** (with U21's decoupling and the OVLO top R85, ≈ 1.5 mA in all), joined to VIN only by net tie **NT3** on the inner end of R79's pad 1, so no supply current shares either sense trace (W22b: its VIN tap also fed the logic VIN pads and touched the VIN zone 1–5 mm from the pad, ≈ 3 mV at 30 A). Q9_D is a 1.9 mm finger from Q9's drain to R79 (≈ 7 mm, ≈ 1 mΩ): fine for the 2.2 A sustained base current, ≈ 0.8 W for the seconds of a 30 A threshold climb (reviewer: acceptable, or widen with a B.Cu finger and vias).
-- **Gates:** every gate pin leaves upward into a copper-free strip along the top edge (the zones stop at y = 7.5) and runs to its driver in the **channel** (x 58–88: U9 + R11–R13 + R40–R42, U31 + R14 + R90, the LM5069 passives, U1 sits in the top strip next to Q6). The first ≈ 3 mm of each gate trace pass under the package's own body (solder mask + lead standoff; the drain tab is on the far side). Arm clamp gate runs are ≤ ≈ 95 mm over the PGND plane (≈ 60 nH ESTIMATE, damped by the 10 Ω R_G).
+- **Gates:** every gate pin leaves upward into a copper-free strip along the top edge (the zones stop at y = 7.5) and runs to its driver in the **channel** (x 58–88: U9 + R11–R13 + R40–R42, U31 + R14 + R90, the BEN_L divider; since W27a the LM5069 passives sit in its pocket; U1 sits in the top strip next to Q6). The first ≈ 3 mm of each gate trace pass under the package's own body (solder mask + lead standoff; the drain tab is on the far side). Arm clamp gate runs are ≤ ≈ 95 mm over the PGND plane (≈ 60 nH ESTIMATE, damped by the 10 Ω R_G).
 - **Clamp commutation loop** (checklist: ≤ 30 nH): film cap C2 → VBUS plane (F.Cu) → diode cathode … MOSFET source → PGND plane (B.Cu) → C2. The planes are 1.46 mm apart, ≥ 20 mm wide over ≈ 40 mm: ≈ 4 nH; with C2's lead / ESL (≈ 10 nH) and the TO-247 / TO-220 leads (≈ 5–7 nH each) the loop is **≈ 25–30 nH (ESTIMATE)**. C2 sits 35–40 mm below the row: a reviewer wanting margin can ask for a 1 µF / 100 V ceramic per leg at the row.
 - **Copper vs current (IPC-2221 external, 20 K rise, 70 µm):** supply 37.3 A sustained needs 14.5 mm (16 mm on each of F1_OUT and VIN ✓); the 52 A SE-1000 trip needs 23 mm (only until the supply's latch-off); arm branch 20 A needs 6.1 mm (ARM_F ≥ 8.6 mm, ARM_LEAD 29 mm ✓); a clamp leg's 9.4 A rms needs 2.2 mm (DRN islands 12.9 mm ✓); base branch 20 A fuse rating 6.1 mm (VBUS_B ≥ 8.5 mm ✓). The routed signal tracks are 0.2 mm (Default), 0.4 mm (GATE) and 0.6 mm (POWER taps: dividers, bleeders, sense lines and the solenoid).
 - **Creepage:** VBUS, VIN, VBUS_B, F1_OUT, BASE_OUT and the arm-branch zones keep **1.0 mm** from every other net (checklist: ≥ 1 mm VBUS ↔ logic), except at the pin fingers between two power nets (0.5 mm); PGND / DRN zones 0.5 mm.
 - **Grounds:** logic GND is a pour on both layers over the logic area (and the routed GND tracks); it meets PGND only at the net tie **NT2**, beside C1 (its PGND pad on an anchor via into the PGND plane ≈ 25 mm from C1−). NT1 ties VBUS_SNS to VBUS at the VBUS copper edge near J5. Both net ties have a no-pour / no-track area around their copper.
 
-**Routing status.** Freerouting 1.9.0 on the DSN, 6 passes (≈ 70 min wall on a shared 4-core machine), spread placement; the 3 routed segments it laid within 0.5 mm of the board edge (one VREF run) were removed, which reopened that connection. Two longer runs (a 12-pass continuation on the routed board, and a re-placement with the LM5069 passives in the pocket, 8 passes) did not finish inside this environment's 2 h limit for a background job.
+**Routing status (W27a).** @@ROUTEHIST@@
 
-**53 connections are not routed** (KiCad DRC 'unconnected items'; each is a ratsnest line in pcbnew). By net:
+**@@UNR@@ connections are not routed** (KiCad DRC 'unconnected items'; each is a ratsnest line in pcbnew):
 
-- supply / ground nets: +3V3 5, PGND 3, +12V 2, GND 2, VBUS_B 2, +24V_L 1, VBUS 1, VIN 1
-- logic nets (one connection each unless noted): ARM_RAW, AUX_DB (2), BCLAMP_CMD, BEN_L (2), CLAMP_CMD, DISC, DISCB_RC, DISCB_REF, DISC_N, FORCE (2), FORCE_B, GPIO24, G_B, HB_B, LATCH, OC_REF, OV, PRE_OK, PT_RC, RUN, RUN_N, U16_RC, U21_EN, U21_OV, U21_PWR, U24_C, U25_RC, U5_C, U6_CLRn, U8_OUT (2), VBUS_SNS, VREF
+@@UNRLIST@@
 
-**Safety-relevant among them (finish these first):** ARM_RAW, AUX_DB, BCLAMP_CMD, BEN_L, CLAMP_CMD, DISC, DISCB_RC, DISCB_REF, DISC_N, FORCE, FORCE_B, G_B, HB_B, LATCH, OC_REF, OV, PRE_OK, PT_RC, RUN, RUN_N, U16_RC, U21_EN, U21_OV, U21_PWR, U24_C, U25_RC, U5_C, U6_CLRn, U8_OUT, VBUS_SNS. Most are long logic runs across the board (the channel's drivers to the logic area, the Pi connector, the base-channel one-shots); the supply / ground ones are small taps (decoupling, dividers, a pull-down) to a rail or to the edge of a zone, not the high-current copper, which the zones carry. They are finished by another Freerouting pass on the routed board (`--continue`, then `--ses`) or by hand in pcbnew before ordering; the DRC has no clearance error with them open, and every routed connection is in the Gerbers.
+**What is left is the channel ↔ logic crossing and a few long logic runs.** Most of the open lines run between the drivers / LM5069
+parts in the power band (the channel x 58–88 and the pocket) and the logic area below y 63, through the corridor at y 50–62 (F.Cu x 61–88; W27a
+also opened B.Cu y 55–60 by narrowing the PGND link under the channel); the rest are long logic runs (timer block ↔ its switches, the Pi
+connector side). They are finished by another router pass (`--continue` → Freerouting → `--ses`; note: a continuation DSN with zero-length
+tracks made Freerouting 1.9 hang at load, the generator now drops them) or by hand in pcbnew before ordering. The DRC has no other error
+with them open, and every routed connection is in the Gerbers. **Not orderable until this list is empty.**
 
 ## Tooling and how to reproduce
 
