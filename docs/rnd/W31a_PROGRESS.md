@@ -24,8 +24,12 @@ Base commit: 92b20fd (W27a merged + logged; review revision then abac6de, 240 ×
   - logic run 1 (-mp 12, 9 min): 5 open → run 2 (-mp 40, 31 min): 1 open (BT_X, 100 mm) → `--patch` (leftover router, wide
     rip-up): **0 open, 0 DRC errors** (final: `--ses out/route/logic/safety_logic_run2.ses` then `--patch`).
   - power run 1: Freerouting placed no via (whole-board wire keep-outs on In1/In2) → the 4-layer board is now exported as a
-    2-layer DSN; run 2: 53 open; run 3: 31 open, 0 errors (LM5069 pocket had no B.Cu); run 4 (pocket B.Cu freed, Q4/Z1/D1 by
-    J30, regulators by VIN, wider bottom spacing) started 16:30 (-mp 20).
+    2-layer DSN; run 2: 53 open; run 3: 31 (LM5069 pocket had no B.Cu); run 4: 33 (+ continuation 30); run 5 (B.Cu corridors in
+    leg B, bottom spacing 2.6): 13; run 6 (U21 by R79, TP1 on VBUS, band-first packing): 3 → continuation: 2 (CASTER_REL from
+    the strip's corner, a GND island); run 7 (strip ↔ pocket B.Cu corridor, caster block right half): 12 → continuation 10;
+    run 8 (bottom parts kept out from under top power pours, regulators band-first) routing 20:25. All imports 0 DRC errors
+    except where noted. Freerouting 2.1.0 tried once: 273 unrouted after 6 passes, not used. A continuation got OOM-killed once
+    (shared machine): -Xmx900m–1200m now.
   - Import lessons: Freerouting's SES carries only part of the locked ("fix") wiring → `import_dsn_fixed` adds the routed DSN's
     fix wires / vias back (W27a's import had lost pieces of its pre-route: its open list held LATCH, U8_OUT, G_B); `--ses` no
     longer overwrites the routed DSN.
