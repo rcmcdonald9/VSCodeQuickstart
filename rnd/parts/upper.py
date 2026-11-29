@@ -150,6 +150,17 @@ def lift_drive():
     return out
 
 
+# W24a (build guide finding: the lift cover is a closed hood round the lift drive and clears it in no straight line, ≈ 1–1.5
+# mm from above, more from the sides). From above (its guide path) three things stood in the way, all $0 geometry, so the
+# cover stays one print with its 4 × M3 into the deck:
+# - the chimney's walls were the belt duct's own footprint, under the duct's foot: it now is a sleeve duct_gap round the
+#   duct, and the duct's foot comes duct_lap down into it (covers.belt_duct; the chimney top stays at LIFT_COVER_TOP);
+# - the bumps over the rear-cap lugs were closed below the lugs: they now run on down to the open foot as channels;
+# - the cuts round the ±40° ear towers were the towers + 1 mm, but a tower is wider lower down: each is now the tower's
+#   vertical prism (an 8 mm slot over wall A in the riser and the top, closed to the Ø12 probe, R17 ≤ 8 mm).
+LIFT_COVER_FIT = dict(duct_gap=1.0, duct_lap=2.0)
+
+
 def lift_cover() -> Part:
     """R17 v4: closed PETG cover round the lift stage, one print (≈ 117 × 99 × 89 mm), 3 mm off the deck and 3 mm round
     the mast coupling, 4 × M3 into deck inserts. C zone round the cartridge (behind wall A, top 3.7 mm over the can),
@@ -172,23 +183,28 @@ def lift_cover() -> Part:
     def box(x0, x1, y0_, y1_, z0, z1, r=10, re=6):
         return Pos((x0 + x1) / 2, (y0_ + y1_) / 2, (z0 + z1) / 2) * soft_box(x1 - x0, y1_ - y0_, z1 - z0, r, re)
 
+    g = LIFT_COVER_FIT["duct_gap"]
     outer = box(xc0, xc1, y0, y1, zb - 20, zc_top) + box(xp0, xp1, y0, y1, zb - 20, zp_top)
-    outer += Pos(xb, yb, zp_top - 4) * Box(ix, iy, LIFT_COVER_TOP - zp_top + 4, align=MIN)            # chimney
+    outer += Pos(xb, yb, zp_top - 4) * Box(ix + 2 * (g + t), iy + 2 * (g + t), LIFT_COVER_TOP - zp_top + 4, align=MIN)   # chimney (W24a: a sleeve g round the duct's foot)
     inner = (box(xc0 + t, xc1 - t, y0 + t, y1 - t, zb - 30, zc_top - t, 10 - t, 6 - t)
              + box(xp0 + t, xp1 - t, y0 + t, y1 - t, zb - 30, zp_top - t, 10 - t, 6 - t))
     for sy in (1, -1):        # C3 (D24 v2): a bump over each rear-cap lug (they stand 6.2 mm proud of the sleeve), 3 mm round it
         ya, yb_ = LIFT_Y + sy * (can_r + 1.0), LIFT_Y + sy * (lug_r + 3.0)
         lo, hi = min(ya, yb_), max(ya, yb_)
-        xl1 = can_back + lug_h + 3.0
-        outer += box(xc0, xl1 + t, lo - (t if sy < 0 else 0), hi + (t if sy > 0 else 0), LIFT_Z - lug_w / 2 - 3.0 - t, LIFT_Z + lug_w / 2 + 3.0 + t, 4, 2)
-        inner += box(xc0 + t, xl1, lo - (0 if sy < 0 else 1), hi + (1 if sy < 0 else 0), LIFT_Z - lug_w / 2 - 3.0, LIFT_Z + lug_w / 2 + 3.0, 3, 1.5)
+        xl1 = can_back + lug_h + 3.0                                                     # W24a: each bump runs on down to the open foot (a channel the lug and its
+        outer += box(xc0, xl1 + t, lo - (t if sy < 0 else 0), hi + (t if sy > 0 else 0), zb - 20, LIFT_Z + lug_w / 2 + 3.0 + t, 4, 2)   # cap screws pass up through as the cover comes down)
+        inner += box(xc0 + t, xl1, lo - (0 if sy < 0 else 1), hi + (1 if sy < 0 else 0), zb - 30, LIFT_Z + lug_w / 2 + 3.0, 3, 1.5)
     c = (outer - inner) & Pos((xc0 + xp1) / 2, 0, zb) * Box(xp1 - xc0 + 2, 400, 200, align=MIN)          # open below, 3 mm off the deck
     c -= Pos(xb, yb, LIFT_Z) * Box(wx + 6.4, ty + 6.4, 200, align=MIN)                                   # belt passage (≥ 3 mm round the belt)
+    c -= Pos(xb, yb, zb - 1.0) * Box(ix + 2 * g, iy + 2 * g, 400, align=MIN)                              # W24a: the duct's foot comes down into the chimney
     cb = coupling()[0].bounding_box()
     c -= Pos(cb.center().X, cb.center().Y, cb.center().Z) * Box(cb.size.X + 6, cb.size.Y + 6, cb.size.Z + 6)   # 3 mm round the coupling
     c -= Pos(LIFT_XF + 3.0, LIFT_Y, Z_BASE) * Box(8.0, 84.0, LIFT_WALL_TOP - Z_BASE + 1.0, align=MIN)    # wall A + 1 mm (the riser stands on it)
     from .belt_stage import ear_tower
-    c -= lift_stage_T() * ear_tower(None, EAR_SITE, (40.0, -40.0), grow=1.0)                      # W8b lift4: 1 mm round the ±40° ear towers
+    tw = lift_stage_T() * ear_tower(None, EAR_SITE, (40.0, -40.0), grow=1.0)                      # W8b lift4: 1 mm round the ±40° ear towers
+    for sy in (1, -1):                  # W24a: each tower's part above the walls as a vertical prism, so the cover comes down over it
+        b = (tw & Pos(0, LIFT_Y + sy * 100.0, LIFT_WALL_TOP - 1.0 + 100.0) * Box(1000, 200, 200)).bounding_box()
+        c -= Pos((b.min.X + b.max.X) / 2, (b.min.Y + b.max.Y) / 2, b.min.Z) * Box(b.max.X - b.min.X, b.max.Y - b.min.Y, 400, align=MIN)
     sols = c.solids()
     return max(sols, key=lambda q: q.volume) if len(sols) > 1 else c
 

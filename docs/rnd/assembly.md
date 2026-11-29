@@ -4,13 +4,13 @@
 
 | Piece | Best-fit size (mm) | Volume (cm³) | Fits |
 |---|---|---|---|
-| skirt quarter | 124 × 250 × 250 | 101 | ✅ |
-| deck quarter | 26 × 246 × 246 | 274 | ✅ |
-| upper bone | 98 × 136 × 233 | 298 | ✅ |
-| cover belly_1 | 10 × 232 × 232 | 93 | ✅ |
-| cover belly_2 | 10 × 232 × 232 | 93 | ✅ |
-| cover belly_3 | 10 × 232 × 232 | 94 | ✅ |
-| cover belly_0 | 10 × 232 × 232 | 93 | ✅ |
+| skirt quarter | 124 × 250 × 250 | 96 | ✅ |
+| deck quarter | 6 × 246 × 246 | 261 | ✅ |
+| cover belly_2 | 2 × 246 × 246 | 74 | ✅ |
+| cover belly_0 | 2 × 246 × 246 | 74 | ✅ |
+| cover belly_1 | 2 × 246 × 246 | 74 | ✅ |
+| cover belly_3 | 2 × 246 × 246 | 74 | ✅ |
+| upper bone | 98 × 136 × 231 | 308 | ✅ |
 | torso_shell [1] | 180 × 195 × 230 | 304 | ✅ |
 | torso_shell [2] | 180 × 195 × 230 | 304 | ✅ |
 | head_shell | 176 × 230 × 230 | 245 | ✅ |
@@ -18,21 +18,20 @@
 | cover forearm_r | 18 × 31 × 214 | 16 | ✅ |
 | dock_wing_l | 160 × 191 × 198 | 406 | ✅ |
 | clevis + yaw block | 92 × 130 × 192 | 230 | ✅ |
-| cover belt_duct [3/5] | 16 × 27 × 188 | 29 | ✅ |
-| cover belt_duct [1/5] | 16 × 27 × 188 | 29 | ✅ |
-| cover belt_duct [2/5] | 16 × 27 × 188 | 29 | ✅ |
-| cover belt_duct [4/5] | 16 × 27 × 188 | 29 | ✅ |
-| cover belt_duct [5/5] | 16 × 27 × 188 | 29 | ✅ |
+| cover belt_duct [1/5] | 16 × 27 × 189 | 29 | ✅ |
+| cover belt_duct [4/5] | 16 × 27 × 189 | 29 | ✅ |
+| cover belt_duct [2/5] | 16 × 27 × 189 | 29 | ✅ |
+| cover belt_duct [3/5] | 16 × 27 × 189 | 29 | ✅ |
+| cover belt_duct [5/5] | 16 × 27 × 189 | 29 | ✅ |
 | yaw plate bottom | 20 × 188 × 188 | 80 | ✅ |
 | cover spine_pod | 55 × 110 × 167 | 89 | ✅ |
 | visor | 120 × 166 × 166 | 82 | ✅ |
 | shoulder bracket body | 150 × 158 × 162 | 188 | ✅ |
 | carriage | 88 × 101 × 160 | 554 | ✅ |
-| cover belly_4 | 38 × 101 × 159 | 90 | ✅ |
-| cover liner_w270 | 120 × 158 × 158 | 65 | ✅ |
-| cover liner_w0 | 120 × 158 × 158 | 65 | ✅ |
-| cover liner_w90 | 120 × 158 × 158 | 65 | ✅ |
-| cover liner_w180 | 120 × 158 × 158 | 65 | ✅ |
+| cover liner_w90 | 124 × 158 × 158 | 66 | ✅ |
+| cover liner_w270 | 124 × 158 × 158 | 66 | ✅ |
+| cover liner_w180 | 124 × 158 × 158 | 66 | ✅ |
+| cover liner_w0 | 124 × 158 × 158 | 66 | ✅ |
 | shoulder bracket outer wall | 127 × 149 × 150 | 142 | ✅ |
 | dock_tower | 50 × 59 × 150 | 435 | ✅ |
 | yoke | 114 × 132 × 150 | 202 | ✅ |
@@ -40,21 +39,22 @@
 | cover collar_top | 2 × 110 × 148 | 23 | ✅ |
 | elbow cassette plate A | 6 × 84 × 146 | 30 | ✅ |
 | elbow pulley hub | 67 × 145 × 145 | 122 | ✅ |
-| cover mast_cap | 54 × 84 × 135 | 69 | ✅ |
 | elbow cassette plate | 5 × 81 × 129 | 19 | ✅ |
+| wheel pod | 26 × 80 × 124 | 114 | ✅ |
 | palm | 63 × 75 × 122 | 194 | ✅ |
-| wheel pod | 51 × 80 × 121 | 134 | ✅ |
-| roll link | 110 × 113 × 121 | 195 | ✅ |
-| lift cover | 89 × 109 × 118 | 95 | ✅ |
+| cover mast_cap_l | 54 × 122 × 122 | 36 | ✅ |
+| cover mast_cap_r | 54 × 122 × 122 | 35 | ✅ |
+| roll link | 110 × 113 × 121 | 193 | ✅ |
+| lift cover | 89 × 109 × 118 | 93 | ✅ |
 | pulley 72T | 16 × 113 × 113 | 155 | ✅ |
 | cover collar_bot | 2 × 110 × 110 | 15 | ✅ |
 | forearm (ends) [2] | 36 × 80 × 110 | 91 | ✅ |
 | forearm (ends) [1] | 72 × 80 × 108 | 44 | ✅ |
+| upper bone cap [1] | 26 × 98 × 103 | 14 | ✅ |
 | KX74 collar | 20 × 98 × 103 | 38 | ✅ |
 | cover yaw hood (inline roll) | 71 × 97 × 102 | 64 | ✅ |
-| upper bone cap [1] | 10 × 97 × 102 | 12 | ✅ |
 | cover elbow_bay | 98 × 98 × 101 | 34 | ✅ |
-| mast coupling | 40 × 100 × 100 | 247 | ✅ |
+| mast coupling | 40 × 100 × 100 | 253 | ✅ |
 | cover collar_door [1] | 3 × 27 × 98 | 7 | ✅ |
 | cartridge M can (bolted, D24) | 71 × 94 × 95 | 64 | ✅ |
 | pitch shaft (integral 60T) | 50 × 94 × 94 | 93 | ✅ |
@@ -72,7 +72,7 @@
 | roll arm rear | 18 × 71 × 88 | 32 | ✅ |
 | cartridge M can | 44 × 87 × 87 | 50 | ✅ |
 | KX56 collar | 19 × 78 × 85 | 28 | ✅ |
-| cover yaw hood TPU skirt (PIP_WEDGE_GUARD=skirt, TPU 95A) | 39 × 69 × 82 | 26 | ✅ |
+| cover yaw hood TPU skirt (PIP_WEDGE_GUARD=skirt, TPU 95A) | 39 × 69 × 82 | 25 | ✅ |
 | KX74 male | 8 × 80 × 80 | 29 | ✅ |
 | cartridge M adapter | 12 × 80 × 80 | 45 | ✅ |
 | cartridge M rear cap (D24) | 4 × 80 × 80 | 18 | ✅ |
@@ -86,12 +86,12 @@
 | yaw shaft | 43 × 62 × 62 | 65 | ✅ |
 | head_pivot_stub | 44 × 62 × 62 | 19 | ✅ |
 | KX56 male | 6 × 61 × 61 | 14 | ✅ |
-| wheel shaft | 39 × 60 × 60 | 48 | ✅ |
+| wheel shaft | 35 × 60 × 60 | 34 | ✅ |
 | KX44 hub | 13 × 56 × 56 | 24 | ✅ |
 | gripper jaw_moving | 33 × 40 × 51 | 9 | ✅ |
 | cartridge S sleeve | 30 × 38 × 51 | 16 | ✅ |
 | cartridge D adapter | 8 × 50 × 50 | 10 | ✅ |
-| torque hanger (wheel) | 30 × 48 × 50 | 28 | ✅ |
+| torque hanger (wheel) | 26 × 48 × 50 | 21 | ✅ |
 | gripper grip_servo_sleeve | 29 × 40 × 49 | 16 | ✅ |
 | KX44 male | 5 × 48 × 48 | 7 | ✅ |
 | cartridge S horn adapter | 9 × 48 × 48 | 11 | ✅ |

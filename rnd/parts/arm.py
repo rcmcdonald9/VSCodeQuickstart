@@ -59,7 +59,20 @@ BELT_Y = _y(_V2["belt_c"])                                         # 20.2
 CAS_A = (_y(_V2["jA"][1]) - 1.0, _y(_V2["jA"][0]))                  # 6 mm plate, bearing A flush on the pulley side (3.7 … 9.7; 0.5 mm to the pulley)
 CAS_B = (_y(_V2["jB"][1]), _y(_V2["jB"][0]) + 0.2)                  # bearing B flush on the pulley side; loop 40: 6 → 5.2 mm (the D15 hub moved it 0.8 mm toward the +Y corner skin)
 CAS_POST_X, CAS_POST_Z = 35.0, -ELBOW_Z + BELT_C - 10.0     # loop 38: 32 → 35, boss r 7 (R15: belt ≥ 3 mm); D24: plate B's bosses r 5.3 to clear the 98 mm housing's +Y corners
-CAP_Z = HOUSING["z0"] + 10.0          # housing / bottom-cap split
+CAP_Z = HOUSING["z0"] + 11.5          # housing / bottom-cap split (W24a: + 1.5, see CAS_NOTCH)
+# W24a (build guide finding: the elbow cassette caught the upper bone's bottom opening, ≈ 1.4–2 mm, 85–95 mm below its
+# seat). The opening is the cap split, CAP_Z, which sat inside the housing's r 26 bottom-edge fillet: there the skin's
+# inner face was at x ±41.96 while the cassette's Ø14 M5 spacers and plate A's r 7 post bosses reach x ±42.0 (no
+# clearance anywhere along y), and near the +Y corner, where the r 28 vertical corner fillet comes in as well, at only
+# x ±33.3 (y 43) while plate B's post bosses (r 5.3 at x ±35, y 37.7…42.9) reach ±40.3. No translation clears it (the
+# cassette is symmetric in x and the elbow shaft through both U-slots pins it in y). Two $0 geometry changes:
+# (1) the split moves up 1.5 mm, where the inner face is at ±43.0 (spacers and plate A 1.0 mm clear; the seat caps keep
+#     ≥ 6 mm under their screw heads, SEAT_SCREW);
+# (2) at each +Y bottom corner the bone is notched (CAS_NOTCH: |x| ≥ x0, y0…y1, from the split up to z_top, where the
+#     inner face is at ≥ ±41.6 at y 43) and the bone cap carries the same piece of skin as a tab, 0.3 mm split gaps
+#     round it: the shell is closed as before once the cap is on. The notches are below the +Y seat lugs (y ≥ 47) and the
+#     +Y face slab (y ≥ 48); they take the side stiffener's bottom 14 mm in front of the lugs (rnd/stiffness.py).
+CAS_NOTCH = dict(x0=30.0, y=(29.0, 46.5), dz=15.2, gap=0.3)
 STAGE = Pos(0, Y_E, -ELBOW_Z + BELT_C) * Rot(90, 0, 0) * Rot(0, 0, -90)   # elbow stage frame → housing frame (+Z → −Y, +X → −Z)
 WRIST_Y0, WRIST_Y1 = 43.0, 96.0   # wrist can span (holds the DM-J4310 cartridge; its KX56 face at y ≈ 33.6, hand centre at y = 0)
 
@@ -86,7 +99,11 @@ def housing_shell():
     return _housing_solid(0.0) - _housing_solid(WALL)
 
 
-STIFF_T = 4.3                # loop 40 (A8): inner layer on the +Y face and the top (1.2 + 2.8 = 4 mm); R2b last mile (2026-11-27): 5.5 mm
+STIFF_T = 5.0                # loop 40 (A8): inner layer on the +Y face and the top (1.2 + 2.8 = 4 mm); R2b last mile (2026-11-27): 5.5 mm
+# W24a: 4.3 → 5.0 (6.2 mm walls). The cassette notches (CAS_NOTCH) take the side liner's bottom 14 mm in front of the +Y
+# lugs and the split moved up 1.5 mm: P2 FEA hand term 1.90 → 2.23 mm (total 5.7 → 6.0, on the ≤ 6 limit). With the +Y
+# face and the top 0.7 mm thicker it is 1.85 mm (total ≈ 5.65). Tried: the +Y slab alone at 5.4 (2.01 mm); a thicker
+# side liner (SIDE_T 3.3) did not mesh. The +Y slab's inner face moves to y 47.8 (plate B 42.9, its 6001 bushing 45.7).
 SIDE_T = 0.0 if D20 else 2.8  # R2b last mile (2026-11-27): 2.8 mm inner layer on the ±X side faces (4 mm walls; the can r 43.3 keeps 1.7 mm). P2 FEA (housing case): hand term 3.37 → 2.12 (sides) → 1.42 mm (+ the 5.5 mm +Y face). D20: no room beside the Ø102.6 can
 
 
@@ -172,7 +189,21 @@ def upper_bone() -> Part:
     p += elbow_sleeve("top")                                                             # R17 (ELBOW_GAP)
     p -= bone_tie_holes()
     # bottom cap is a separate print (bone_cap()): the cassette goes in from below
-    return p - Pos(0, 0, CAP_Z) * Box(200, 200, 100, align=(Align.CENTER, Align.CENTER, Align.MAX))
+    p -= Pos(0, 0, CAP_Z) * Box(200, 200, 100, align=(Align.CENTER, Align.CENTER, Align.MAX))
+    return p - _cas_notch(0.0) if not D20 else p                                        # W24a: the cassette's way past the +Y bottom corners
+
+
+def _cas_notch(g: float) -> Part:
+    """W24a: the two +Y bottom-corner notches (|x| ≥ x0), from below the split up to CAS_NOTCH z top; g shrinks the y and top
+    faces (the bone cap's tab = the shell inside the notch shrunk by the split gap)."""
+    k = CAS_NOTCH
+    y0, y1 = k["y"][0] + g, k["y"][1] - g
+    z0, z1 = CAP_Z - 1.0, CAP_Z + k["dz"] - g
+    n = None
+    for s in (1, -1):
+        b = Pos(s * (k["x0"] + 30.0), (y0 + y1) / 2, (z0 + z1) / 2) * Box(60.0, y1 - y0, z1 - z0)
+        n = b if n is None else n + b
+    return n
 
 
 # W22a (R17, rnd/pinch.py yaw row arm_upper_bone × roll_yaw_stop_pin 7.9 … 9.2 mm, reopened after W21a/W21b merged): the
@@ -185,18 +216,25 @@ def upper_bone() -> Part:
 # surface of revolution about the yaw axis, so its gaps to the round skirt are the same at every yaw angle. The bosses'
 # lower 6 mm, the C45 ring and the nuts stay below the cup (z −29.5 … −41.6): the 5.5 mm spanner still reaches them from
 # the side (rnd/assembly_seq.py bone_tie_spanner). Inside the yaw skirt's bore (r 47.3) on assembly, 2.3 mm radial.
-NECK_CUP = dict(R=45.0, t=1.2, r_in=31.5, z_top=-6.0, z_cone=-16.0, z_bot=-29.5)
+# W24a (rnd/pinch.py yaw row arm_upper_bone × roll_yaw_stop_pin, back at 7.8 … 8.9 mm once the bone's mesh and the arm's
+# sampling seeds changed): the 8.4 mm annulus the cup left round the neck sleeve was only just too narrow for the Ø12
+# probe on the 4 mm lattice, so whether the flange's underside read as reachable depended on where the surface samples
+# fell. A 1.2 mm floor now closes the annulus at the cone's foot (floor_r_in: onto the neck sleeve, r 23; the six tie
+# bosses run through it, their sleeve holes cut through): the underside is enclosed, whatever the sampling. The C45 ring,
+# the nuts and the bosses' lower 6 mm stay below it, so the 5.5 mm spanner reaches the nuts from the side as before.
+NECK_CUP = dict(R=45.0, t=1.2, r_in=31.5, z_top=-6.0, z_cone=-16.0, z_bot=-29.5, floor_r_in=22.5)
 
 
 def neck_cup() -> Part:
-    """W22a: round cup under the bone flange (NECK_CUP above), one print with the upper bone."""
+    """W22a: round cup under the bone flange (NECK_CUP above), one print with the upper bone; W24a: closed at its foot."""
     from build123d import Cone
     k = NECK_CUP
     R, t, r_in = k["R"], k["t"], k["r_in"]
     h_cyl, h_cone = k["z_top"] - k["z_cone"] + 0.5, k["z_cone"] - k["z_bot"]
     outer = Pos(0, 0, k["z_cone"]) * Cylinder(R, h_cyl, align=MIN) + Pos(0, 0, k["z_bot"]) * Cone(r_in + t, R, h_cone, align=MIN)
     inner = Pos(0, 0, k["z_cone"]) * Cylinder(R - t, h_cyl + 0.1, align=MIN) + Pos(0, 0, k["z_bot"] - 0.01) * Cone(r_in, R - t, h_cone + 0.02, align=MIN)
-    return outer - inner
+    floor = Pos(0, 0, k["z_bot"]) * (Cylinder(r_in + t, t, align=MIN) - Cylinder(k["floor_r_in"], t, align=MIN))
+    return outer - inner + floor
 
 
 def bone_tie_column() -> Part:
@@ -227,7 +265,7 @@ SEAT_LUG_R, SEAT_LUG_H = 35.0, 20.0
 # cap screws: −Y 2 × M4 (the boss stands 4 mm proud of the −Y face); +Y 2 × M3 placed inside the housing's rounded +Y
 # corners (the forearm socket sweeps 3 mm outside them)
 SEAT_SCREW = {"-": dict(x=30.5, y=-HOUSING["y"] / 2, insert_d=5.6, clr_d=4.5, head_d=7.5, depth=8.0, head_z=0.0),
-              "+": dict(x=29.5, y=HOUSING["y"] / 2 - 4.5, insert_d=4.0, clr_d=3.4, head_d=6.0, depth=6.0, head_z=6.0)}
+              "+": dict(x=29.5, y=HOUSING["y"] / 2 - 4.5, insert_d=4.0, clr_d=3.4, head_d=6.0, depth=6.0, head_z=4.5)}   # W24a: 6 → 4.5 with CAP_Z + 1.5 (the head stays where it was, 1.5 mm under the lug)
 
 
 # R17 (ELBOW_GAP): a static round sleeve over the elbow shaft across the 25.5 mm gap to the forearm hub, from the +Y face
@@ -236,13 +274,23 @@ SEAT_SCREW = {"-": dict(x=30.5, y=-HOUSING["y"] / 2, insert_d=5.6, clr_d=4.5, he
 # angle (a spigot on the forearm instead read 17.0 … 19.2 mm: the housing's +Y face curls away into its bottom fillet
 # under it). Split at the axis plane like the seat: the top half is printed on the bone's boss, the bottom half on the +Y
 # seat cap, so the cassette still drops out downward with the cap.
-ELBOW_SLEEVE = dict(r_in=24.5, r_out=27.0, end_gap=2.0, split=0.2)
+# W22a/W24a (rnd/pinch.py elbow row cover_forearm_r × e_seat_cap_p, 18.1 … 19.1 mm, a 1.0 mm spread on SHEAR_TOL): the
+# fairing's nearest static feature over the whole fold is this sleeve's outer rim, a circle about the elbow axis, so the gap
+# is constant (15.03 mm, BRepExtrema, at every 15°); but a sharp rim is an edge, which the probe's surface samples only
+# straddle (nearest sample up to ≈ 0.5 mm off the edge, a different one at each step). A round of rim_r on the outer rim
+# makes the facing surface a smooth surface of revolution, which the samples resolve to ≈ 0.1 mm: the row reads as the
+# constant gap (a shear point) it is. The end face keeps 0.5 mm flat for the forearm hub's 2.0 mm gap.
+ELBOW_SLEEVE = dict(r_in=24.5, r_out=27.0, end_gap=2.0, split=0.2, rim_r=2.0)
 
 
 def elbow_sleeve(half: str) -> Part:
+    from build123d import GeomType, ShapeList
     c = ELBOW_SLEEVE
     y0, y1 = HOUSING["y"] / 2, FORE_Y - 11.0 - c["end_gap"]
-    t = Pos(0, y0, -ELBOW_Z) * Rot(-90, 0, 0) * (Cylinder(c["r_out"], y1 - y0, align=MIN) - Cylinder(c["r_in"], y1 - y0, align=MIN))
+    ring = Cylinder(c["r_out"], y1 - y0, align=MIN) - Cylinder(c["r_in"], y1 - y0, align=MIN)
+    rim = ShapeList([e for e in ring.edges().filter_by(GeomType.CIRCLE) if abs(e.radius - c["r_out"]) < 1e-3 and abs(e.center().Z - (y1 - y0)) < 1e-3])
+    ring = fillet(rim, c["rim_r"])                                                    # W24a: round outer rim (see above)
+    t = Pos(0, y0, -ELBOW_Z) * Rot(-90, 0, 0) * ring
     keep = Pos(0, 0, -ELBOW_Z + (c["split"] / 2 if half == "top" else -c["split"] / 2)) * Box(200, 400, 200, align=(Align.CENTER, Align.CENTER, Align.MIN if half == "top" else Align.MAX))
     return t & keep
 
@@ -302,7 +350,10 @@ def bone_cap() -> Part:
     cap = full & Pos(0, 0, CAP_Z) * Box(200, 200, 100, align=(Align.CENTER, Align.CENTER, Align.MAX))
     lx, ly = h["x"] - 2 * WALL - 12.6, h["y"] - 2 * WALL - 12.6                           # clears the soft bottom edge (r 26)
     lip = _rbox(lx, ly, 5, 26.5) - _rbox(lx - 3.2, ly - 3.2, 5, 24.9)                     # open 1.6 mm ring
-    return cap + Pos(0, 0, CAP_Z + 2.5) * lip
+    cap += Pos(0, 0, CAP_Z + 2.5) * lip
+    if not D20:                                                                          # W24a: the tabs that close the bone's corner notches
+        cap += full & _cas_notch(CAS_NOTCH["gap"]) & Pos(0, 0, CAP_Z - 0.01) * Box(200, 200, 100, align=MIN)
+    return cap
 
 
 def cassette_plate(side: str = "B") -> Part:
