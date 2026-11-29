@@ -1024,6 +1024,8 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
         return list(out.values())
 
     zone_ids = {id(z[2]): z[3] for z in zones}
+    protect = set()          # ids of objects a nested rip-up may not take (the path that ripped them)
+    journal = []             # committed rip-ups: (victims removed from the board, their router items), undone with their transaction
     holes = [(mm(t.GetPosition()), pcbnew.ToMM(t.GetDrillValue())) for t in board.GetTracks() if t.GetClass() == "PCB_VIA"]
     holes += [(mm(pd.GetPosition()), pcbnew.ToMM(pd.GetDrillSize().x)) for fp in board.GetFootprints() for pd in fp.Pads() if pd.GetDrillSize().x > 0]
     tree = {}
@@ -1045,7 +1047,7 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
                 continue
             c = max(own, cls(it[0])[0], zone_ids.get(id(it[2]), 0.0)) + 0.05
             if geom.distance(it[2]) < c + w_half:
-                if rip is not None and it[4] is not None and it[0] not in PREROUTE + LAY.get("preroute", []):
+                if rip is not None and it[4] is not None and id(it[4]) not in protect and it[0] not in PREROUTE + LAY.get("preroute", []):
                     rip.add(it[4])
                     continue
                 return False
@@ -1212,6 +1214,15 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
         for o in objs:
             board.Delete(o)
 
+    def undo(mark):
+        """put back the victims of the rip-ups committed since journal[mark] (their re-routes are dropped by the caller)"""
+        while len(journal) > mark:
+            objs, saved_items = journal.pop()
+            for o in objs:
+                board.Add(o)
+            items.extend(saved_items)
+        tree.clear()
+
     def join(net, allow_rip):
         """join the clusters of one net; returns (objects added, connections made, clusters left apart)"""
         added, n_made = [], 0
@@ -1246,25 +1257,38 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
                     n_made += 1
                     done = True
                     break
-                # rip-up as a transaction: the victims' nets must all re-join without ripping, else everything is undone
+                # rip-up as a transaction: the victims' nets must all re-join without ripping, else everything is undone.
+                # W31a: depth 2 — if they cannot, they may in turn rip others (whose nets must re-join without ripping);
+                # victims are only removed from the board (journal), so an outer failure puts every one of them back
                 saved = hide(victims)
                 new = add_path(net, segs, vias, w, vd, vdr)
-                re_objs, ok_all = [], True
-                for vn in sorted({o.GetNetname() for o in victims}):
-                    a2, m2, l2 = join(vn, False)
-                    re_objs += a2
-                    if l2:
-                        ok_all = False
+                mark = len(journal)
+                ok_all = False
+                for depth in ((0, 1) if int(allow_rip) >= 2 else (0,)):
+                    re_objs, ok_all = [], True
+                    protect.update(id(o) for o in new)
+                    for vn in sorted({o.GetNetname() for o in victims}):
+                        a2, m2, l2 = join(vn, depth)
+                        re_objs += a2
+                        protect.update(id(o) for o in a2)      # this transaction's own copper is never a nested victim
+                        if l2:
+                            ok_all = False
+                            break
+                    protect.difference_update(id(o) for o in new + re_objs)
+                    if ok_all:
                         break
+                    drop(re_objs)
+                    undo(mark)
                 if ok_all:
                     for o in victims:
-                        board.Delete(o)
+                        board.Remove(o)
+                    journal.append((list(victims), saved))
                     rip_count[0] += len(victims)
                     added += new + re_objs
                     n_made += 1
                     done = True
                     break
-                drop(new + re_objs)
+                drop(new)
                 items.extend(saved)
                 tree.clear()
             if not done:
@@ -1277,7 +1301,7 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
     nets = sorted({it[0] for it in items if it[0] and (it[0] != "GND" or use_fill) and not it[0].startswith("unconnected") and (only is None or it[0] in only)
                    and it[0] not in planes})
     for net in sorted(nets, key=lambda n: (n not in PREROUTE, n)):        # the clamp / stop-path nets first
-        _, m, l_ = join(net, rip_count[0] < rip_budget)
+        _, m, l_ = join(net, 2 if rip_count[0] < rip_budget else 0)
         made += m
         left += l_
     return made, left
