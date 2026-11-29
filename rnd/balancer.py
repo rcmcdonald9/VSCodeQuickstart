@@ -248,7 +248,8 @@ def report(d: Design = BASELINE) -> str:
         f"nominal row read {(W32A['a_drawn'] + W32A['b']) / TACKLE * 1000:.1f} mm = {(W32A['a_drawn'] + W32A['b']) / TACKLE / DIE['L0']:.1%} of L0 while the "
         f"K 5.4 spring really ran to {life_rows(a_for(W32A['K'], W32A['b']), W32A['b'])['hang'] * 1000:.1f} mm = "
         f"{life_rows(a_for(W32A['K'], W32A['b']), W32A['b'])['f_hang']:.1%} with the arm hanging.",
-        f"- **Life:** arm hanging {s['life']['hang'] * 1000:.1f} mm = **{s['life']['f_hang']:.1%}** of L0, horizontal {s['life']['f_horiz']:.1%}, arm up "
+        f"- **Life:** arm hanging {s['defl'] * 1000:.1f} mm = **{s['defl'] / DIE['L0']:.1%}** of L0 (the cable path round pulley A; the zero-free-length "
+        f"(a + b)/2 is {s['life']['hang'] * 1000:.1f} mm = {s['life']['f_hang']:.1%}, the basis of the rows below), horizontal {s['life']['f_horiz']:.1%}, arm up "
         f"{s['life']['f_up']:.1%}; at the slot end {s['life_end']['f_hang']:.1%} (ISO 40 % max ✅). The 30 % medium-life line is "
         f"{'met ✅' if s['life']['medium'] else '**not met ⚠️**'}: no (a, b) can meet it with this spring at this K. a·b = K/k is fixed, so a + b is least when a − b "
         f"is, and the tyre must clear the pin (a ≥ b + 18 mm) → at best {min_hang_frac(d.arm.spring_k_nm):.1%} (K 5.4: {min_hang_frac(W32A['K']):.1%}); a 3:1 tackle "
