@@ -134,7 +134,7 @@ assert JOINT_ENCODER in ("as5048a", "mt6701"), "PIP_JOINT_ENCODER must be as5048
 # A10 16/16, 35 mm; force 1.85× / 1.06× with a 55 N JF-1264B; release 31 / re-lock 22 ms, tip.md) = one central solenoid pulling
 # 4 Ø1 steel cables in PTFE liners (rnd/tip.py cable_release). caster_mass per caster: "cable" drops the 0.05 kg solenoid
 # and carries a quarter of the central solenoid + cables (ESTIMATE: JF-1264B ≈ 0.09 kg + 4 × 0.25 m cable/liner ≈ 0.03 kg).
-CASTER_RELEASE = os.environ.get("PIP_CASTER_RELEASE", "cable")
+CASTER_RELEASE = os.environ.get("PIP_CASTER_RELEASE", "four")   # D29 #9 not adopted (2026-11-29): its A10 real-state re-check fails on the current mass (8 vs 9/16) and one stuck plunger would release all four casters
 CASTER_RELEASES = {"four": dict(caster_mass=0.18), "cable": dict(caster_mass=0.18 - 0.05 + (0.09 + 0.03) / 4)}
 assert CASTER_RELEASE in CASTER_RELEASES, f"PIP_CASTER_RELEASE must be one of {list(CASTER_RELEASES)}"
 # #10 arm-detach clamp (KX-V ferrule, 3" sanitary profile): "dixon" = Dixon 13MHHM-Q300 quick-release squeeze clamp;
