@@ -812,7 +812,7 @@ def _wrist_boot():
 
 
 WRIST_RELIEF = dict(w=28.0, z=(-35.0, 27.0), depth=3.2)     # wrist-axis-relative z span; pocket depth past the back wall's inner face
-WRIST_RELIEF_D = dict(x=(10.0, 47.0), z=(-27.0, 11.0), depth=4.4)   # W33c (+X half): x span, wrist-axis-relative z span, depth
+WRIST_RELIEF_D = dict(x=(0.0, 58.0), z=(-27.0, 11.0), depth=4.4)   # W33c (+X half): x span from the split (no end wall the slide-on would drag over the drop), z, depth
 
 
 def forearm_frame():

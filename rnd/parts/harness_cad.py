@@ -714,7 +714,7 @@ ARM_VIA = {"roll_link": "roll link: internal ribbon channel 12 × 4 mm (ferrule 
 
 # W33c: the shoulder node's plug sites (roll-module frame = rollout at roll 0): each plug's front face on the node board (it lies
 # on the band's shelf, roll.NODE_SHELF, top z −52.4; board 1.6 mm), axis −z (pushed down into the board's socket from above)
-ELBOW_PLUGS = {"ELB": (-3.0, -62.0, -62.0), "EEN": (1.0, -62.0, -62.0)}   # W33c: plug front faces on the elbow node board (arm frame); ELB axis +X, EEN −X
+ELBOW_PLUGS = {"ELB": (-3.0, -60.5, -62.0), "EEN": (1.0, -60.5, -62.0)}   # W33c: plug front faces on the elbow node board (arm frame); ELB axis +X, EEN −X
 from .arm import WRP_PLUG          # W33c: the DM-J4310 plug's front face (forearm frame), axis −z, beside the wrist can's +X side
 NODE_PLUGS = {"YAW": (-145.0, 52.0, -50.4), "SND": (-145.0, 78.0, -50.4), "YEN": (-145.0, 104.0, -50.4)}
 
@@ -813,10 +813,10 @@ def arm_routes(s):
     # the neck through the W26a elbow-lead channel under the housing top (L-TRK-E)
     ex, nx = ELBOW_PLUGS["ELB"], ELBOW_PLUGS["EEN"]
     R.append(_mk(f"{S}-ELB", {"18e": 2, "26tp": 1}, [(f("arm"), p) for p in [(0.0, -66.0, -129.5), (0.0, -67.5, -125.0), (-22.0, -67.5, -104.0),
-                 (-25.0, -67.5, -92.0), (-33.0, -67.0, -83.0), (-40.0, -66.0, -74.0), (-40.0, ex[1], ex[2] - 6.0), (-32.0, ex[1], ex[2]), ex]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, ribbon=True,
+                 (-25.0, -67.5, -92.0), (-33.0, -66.0, -83.0), (-40.0, -65.0, -74.0), (-40.0, ex[1], ex[2] - 6.0), (-32.0, ex[1], ex[2]), ex]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, ribbon=True,
                  note="elbow cartridge: lead out of the rear cap, up the bay into the bay cover's pod and +X into the elbow node (W33c)"))
     R.append(_mk(f"{S}-EEN", {"sh4": 1}, [(f("arm"), p) for p in [(0.0, -70.0, -189.0), (12.0, -67.5, -175.0), (12.0, -67.5, -110.0),
-                 (24.0, -67.5, -94.0), (30.0, -67.0, -84.0), (36.0, -66.0, -74.0), (36.0, nx[1], nx[2] - 6.0), (28.0, nx[1], nx[2]), nx]], group="pigtail", skip=(6.0, 0.0), via=ARM_VIA,
+                 (24.0, -67.5, -94.0), (30.0, -66.0, -84.0), (36.0, -65.0, -74.0), (36.0, nx[1], nx[2] - 6.0), (28.0, nx[1], nx[2]), nx]], group="pigtail", skip=(6.0, 0.0), via=ARM_VIA,
                  note="elbow AS5048A: lead up the bay into the pod and −X into the elbow node (W33c)"))
     R.append(_mk(f"{S}-TRK-E", {"16e": 2, "26tp": 1, "sts3": 1, "sh4": 1}, [(f("arm"), p) for p in [(-1.0, -58.0, -66.0), (0.0, -61.0, -80.4),
                  (0.0, -44.0, -80.4), (0.0, -30.7, -80.0), (0.0, -13.6, -77.1), (0.0, 4.0, -74.0), (0.0, 7.0, -73.5)]], ribbon=True, group="arm trunk",
