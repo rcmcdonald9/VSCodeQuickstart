@@ -11,11 +11,11 @@
   "routes": 74,
   "static_fail": 0,
   "bend_fail": 0,
-  "features": 20,
+  "features": 0,
   "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 320,
-  "corners_under_10xOD_everywhere": 72
+  "corners": 333,
+  "corners_under_10xOD_everywhere": 90
  },
  "routes": {
   "B-RING": {
@@ -48,7 +48,7 @@
     "26c": 8,
     "26tp": 1
    },
-   "length_mm": 166.6,
+   "length_mm": 170.6,
    "r_env": 4.88,
    "bend_static": 10.2,
    "bend_flex": 34.0,
@@ -108,13 +108,13 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 91.6,
+   "length_mm": 104.6,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
    "bend_fan": 7.800000000000001,
    "corners_min": [
-    11.7,
+    11.1,
     7.800000000000001
    ],
    "bend_fail": [],
@@ -187,7 +187,7 @@
     "26tp": 1,
     "26c": 2
    },
-   "length_mm": 70.7,
+   "length_mm": 75.5,
    "r_env": 1.27,
    "bend_static": 5.4,
    "bend_flex": 18.0,
@@ -345,7 +345,7 @@
    "wires": {
     "26c": 4
    },
-   "length_mm": 205.7,
+   "length_mm": 206.1,
    "r_env": 1.03,
    "bend_static": 2.7,
    "bend_flex": 9.0,
@@ -775,7 +775,7 @@
     "sh4": 1,
     "usb2": 1
    },
-   "length_mm": 172.9,
+   "length_mm": 209.3,
    "r_env": 1.6,
    "bend_static": 11.0,
    "bend_flex": 22.0,
@@ -994,26 +994,26 @@
    "wires": {
     "sts3": 1
    },
-   "length_mm": 31.6,
+   "length_mm": 84.9,
    "r_env": 0.69,
    "bend_static": 6.0,
    "bend_flex": 12.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    10.0,
+    6.0,
     6.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": ""
+   "note": "plugs from +Y into the ribbon's TTL tail in front of the palm, below the wrist-pitch cassette"
   },
   "L-GRP": {
    "group": "pigtail",
    "wires": {
     "sts3": 1
    },
-   "length_mm": 181.8,
+   "length_mm": 185.3,
    "r_env": 0.69,
    "bend_static": 6.0,
    "bend_flex": 12.0,
@@ -1025,64 +1025,64 @@
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "rolling loop lying flat in the 6 mm layer under the plate (fixed run y \u221226, moving run y 0, R 13, \u00b155 mm): the one flexing lead of (a\u2032); drawn fully open"
+   "note": "plugged into the servo on the bench; rolling loop lying flat in the 6 mm layer under the plate (fixed run y \u221226, moving run y 0, R 13, \u00b155 mm; drawn fully open), up through the riser slot behind the palm and a service loop down into the bay's STS socket"
   },
   "L-TOF": {
    "group": "pigtail",
    "wires": {
     "sh4": 1
    },
-   "length_mm": 68.8,
+   "length_mm": 192.7,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    5.5,
+    5.0,
     4.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": ""
+   "note": "its own \u00d83.2 hole up through the end block, a plate-top groove to the +Y lane, a service loop down into the bay"
   },
   "L-TAC": {
    "group": "pigtail",
    "wires": {
     "sh4": 1
    },
-   "length_mm": 95.1,
+   "length_mm": 241.1,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    8.0,
+    5.0,
     4.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "static: the pad is on the fixed finger (a\u2032)"
+   "note": "static: the pad is on the fixed finger (a\u2032); up the finger's back channel beside the hook screws and through the end block, along the plate's +Y edge outboard of the ToF lane, a service loop into the bay"
   },
   "L-CAM": {
    "group": "pigtail",
    "wires": {
     "usb2": 1
    },
-   "length_mm": 66.7,
+   "length_mm": 165.8,
    "r_env": 1.26,
    "bend_static": 11.0,
    "bend_flex": 22.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    12.7,
+    11.1,
     11.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "USB UVC camera on the gripper's static side (gripper_rack.CAMS): its 4-core lead crosses the roll in the 10 mm cassette"
+   "note": "the hand ribbon's USB tail (it leaves the breakout bay), along the plate's open \u2212Y lane, up and over the camera into its back"
   },
   "R-TRK-T": {
    "group": "arm trunk",
@@ -1228,7 +1228,7 @@
     "sh4": 1,
     "usb2": 1
    },
-   "length_mm": 173.3,
+   "length_mm": 209.7,
    "r_env": 1.6,
    "bend_static": 11.0,
    "bend_flex": 22.0,
@@ -1447,26 +1447,26 @@
    "wires": {
     "sts3": 1
    },
-   "length_mm": 31.6,
+   "length_mm": 84.9,
    "r_env": 0.69,
    "bend_static": 6.0,
    "bend_flex": 12.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    10.0,
+    6.0,
     6.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": ""
+   "note": "plugs from +Y into the ribbon's TTL tail in front of the palm, below the wrist-pitch cassette"
   },
   "R-GRP": {
    "group": "pigtail",
    "wires": {
     "sts3": 1
    },
-   "length_mm": 181.8,
+   "length_mm": 185.3,
    "r_env": 0.69,
    "bend_static": 6.0,
    "bend_flex": 12.0,
@@ -1478,428 +1478,67 @@
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "rolling loop lying flat in the 6 mm layer under the plate (fixed run y \u221226, moving run y 0, R 13, \u00b155 mm): the one flexing lead of (a\u2032); drawn fully open"
+   "note": "plugged into the servo on the bench; rolling loop lying flat in the 6 mm layer under the plate (fixed run y \u221226, moving run y 0, R 13, \u00b155 mm; drawn fully open), up through the riser slot behind the palm and a service loop down into the bay's STS socket"
   },
   "R-TOF": {
    "group": "pigtail",
    "wires": {
     "sh4": 1
    },
-   "length_mm": 68.8,
+   "length_mm": 192.7,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    5.5,
+    5.0,
     4.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": ""
+   "note": "its own \u00d83.2 hole up through the end block, a plate-top groove to the +Y lane, a service loop down into the bay"
   },
   "R-TAC": {
    "group": "pigtail",
    "wires": {
     "sh4": 1
    },
-   "length_mm": 95.1,
+   "length_mm": 241.1,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    8.0,
+    5.0,
     4.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "static: the pad is on the fixed finger (a\u2032)"
+   "note": "static: the pad is on the fixed finger (a\u2032); up the finger's back channel beside the hook screws and through the end block, along the plate's +Y edge outboard of the ToF lane, a service loop into the bay"
   },
   "R-CAM": {
    "group": "pigtail",
    "wires": {
     "usb2": 1
    },
-   "length_mm": 66.7,
+   "length_mm": 165.8,
    "r_env": 1.26,
    "bend_static": 11.0,
    "bend_flex": 22.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    12.7,
+    11.1,
     11.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "USB UVC camera on the gripper's static side (gripper_rack.CAMS): its 4-core lead crosses the roll in the 10 mm cassette"
+   "note": "the hand ribbon's USB tail (it leaves the breakout bay), along the plate's open \u2212Y lane, up and over the camera into its back"
   }
  },
- "features": [
-  {
-   "route": "L-TRK-W",
-   "part": "l_arm_hand_palm",
-   "owner": "rnd/parts/hand.py",
-   "feature": "palm: wrist-roll cassette r 12\u201324 \u00d7 13 mm under the servo (not in the CAD)",
-   "depth": 3.4,
-   "at_world": [
-    481.7,
-    291.1,
-    460.4
-   ],
-   "at_part_frame": [
-    6.9,
-    21.1,
-    -69.3
-   ],
-   "frame": "l.hand"
-  },
-  {
-   "route": "L-TRK-W",
-   "part": "l_arm_hand_wr_dog",
-   "owner": "rnd/parts/hand.py",
-   "feature": "wrist-roll dog: \u00d88 bore",
-   "depth": 1.0,
-   "at_world": [
-    493.8,
-    270.4,
-    463.4
-   ],
-   "at_part_frame": [
-    6.7,
-    0.4,
-    -81.7
-   ],
-   "frame": "l.grip"
-  },
-  {
-   "route": "L-TRK-W",
-   "part": "l_arm_hand_wr_spindle",
-   "owner": "rnd/parts/hand.py",
-   "feature": "wrist-roll spindle: \u00d88 wire bore (exists) + side window at its top",
-   "depth": 2.8,
-   "at_world": [
-    495.2,
-    270.1,
-    462.4
-   ],
-   "at_part_frame": [
-    5.3,
-    0.1,
-    -82.8
-   ],
-   "frame": "l.grip"
-  },
-  {
-   "route": "L-WRR",
-   "part": "l_arm_hand_palm",
-   "owner": "rnd/parts/hand.py",
-   "feature": "palm: lead path from the servo pocket",
-   "depth": 2.4,
-   "at_world": [
-    450.2,
-    287.1,
-    458.2
-   ],
-   "at_part_frame": [
-    12.9,
-    17.1,
-    -38.3
-   ],
-   "frame": "l.hand"
-  },
-  {
-   "route": "L-WRR",
-   "part": "l_arm_hand_wr_sleeve",
-   "owner": "rnd/parts/hand.py",
-   "feature": "servo sleeve: lead exit",
-   "depth": 1.3,
-   "at_world": [
-    449.5,
-    283.3,
-    461.2
-   ],
-   "at_part_frame": [
-    16.0,
-    13.3,
-    -38.3
-   ],
-   "frame": "l.hand"
-  },
-  {
-   "route": "L-GRP",
-   "part": "l_arm_hand_grip_base",
-   "owner": "rnd/parts/hand.py",
-   "feature": "gripper base: plate-top groove, lead slot and the loop layer under the plate",
-   "depth": 0.6,
-   "at_world": [
-    523.0,
-    247.5,
-    441.7
-   ],
-   "at_part_frame": [
-    -21.8,
-    -22.5,
-    -104.3
-   ],
-   "frame": "l.grip"
-  },
-  {
-   "route": "L-TOF",
-   "part": "l_arm_hand_grip_base",
-   "owner": "rnd/parts/hand.py",
-   "feature": "gripper base: lead groove, \u00d84 channel and ToF groove",
-   "depth": 1.4,
-   "at_world": [
-    509.3,
-    270.0,
-    496.7
-   ],
-   "at_part_frame": [
-    34.8,
-    0.0,
-    -105.3
-   ],
-   "frame": "l.grip"
-  },
-  {
-   "route": "L-TAC",
-   "part": "l_arm_hand_grip_base",
-   "owner": "rnd/parts/hand.py",
-   "feature": "fixed finger: lead channel up its back + \u00d84 through the end block",
-   "depth": 1.5,
-   "at_world": [
-    509.4,
-    270.0,
-    496.9
-   ],
-   "at_part_frame": [
-    35.0,
-    0.0,
-    -105.5
-   ],
-   "frame": "l.grip"
-  },
-  {
-   "route": "L-TAC",
-   "part": "l_arm_hand_pad_fixed",
-   "owner": "rnd/parts/hand.py",
-   "feature": "tactile pad",
-   "depth": 0.9,
-   "at_world": [
-    556.3,
-    270.0,
-    508.4
-   ],
-   "at_part_frame": [
-    33.9,
-    0.0,
-    -153.7
-   ],
-   "frame": "l.grip"
-  },
-  {
-   "route": "L-CAM",
-   "part": "l_arm_hand_wr_spindle",
-   "owner": "rnd/parts/hand.py",
-   "feature": "spindle bore exit (1 x 45 deg chamfer): the lead turns into the plate groove",
-   "depth": 1.1,
-   "at_world": [
-    512.8,
-    266.3,
-    465.4
-   ],
-   "at_part_frame": [
-    3.7,
-    -3.7,
-    -100.6
-   ],
-   "frame": "l.grip"
-  },
-  {
-   "route": "R-TRK-W",
-   "part": "r_arm_hand_palm",
-   "owner": "rnd/parts/hand.py",
-   "feature": "palm: wrist-roll cassette r 12\u201324 \u00d7 13 mm under the servo (not in the CAD)",
-   "depth": 3.4,
-   "at_world": [
-    634.9,
-    -291.1,
-    823.3
-   ],
-   "at_part_frame": [
-    6.9,
-    21.1,
-    -69.3
-   ],
-   "frame": "r.hand"
-  },
-  {
-   "route": "R-TRK-W",
-   "part": "r_arm_hand_wr_dog",
-   "owner": "rnd/parts/hand.py",
-   "feature": "wrist-roll dog: \u00d88 bore",
-   "depth": 2.0,
-   "at_world": [
-    641.3,
-    -270.8,
-    832.8
-   ],
-   "at_part_frame": [
-    8.2,
-    0.8,
-    -80.7
-   ],
-   "frame": "r.grip"
-  },
-  {
-   "route": "R-TRK-W",
-   "part": "r_arm_hand_wr_spindle",
-   "owner": "rnd/parts/hand.py",
-   "feature": "wrist-roll spindle: \u00d88 wire bore (exists) + side window at its top",
-   "depth": 2.8,
-   "at_world": [
-    644.8,
-    -270.1,
-    832.6
-   ],
-   "at_part_frame": [
-    5.3,
-    0.1,
-    -82.8
-   ],
-   "frame": "r.grip"
-  },
-  {
-   "route": "R-WRR",
-   "part": "r_arm_hand_palm",
-   "owner": "rnd/parts/hand.py",
-   "feature": "palm: lead path from the servo pocket",
-   "depth": 2.4,
-   "at_world": [
-    610.4,
-    -287.1,
-    803.3
-   ],
-   "at_part_frame": [
-    12.9,
-    17.1,
-    -38.3
-   ],
-   "frame": "r.hand"
-  },
-  {
-   "route": "R-WRR",
-   "part": "r_arm_hand_wr_sleeve",
-   "owner": "rnd/parts/hand.py",
-   "feature": "servo sleeve: lead exit",
-   "depth": 1.3,
-   "at_world": [
-    608.0,
-    -283.3,
-    805.4
-   ],
-   "at_part_frame": [
-    16.0,
-    13.3,
-    -38.3
-   ],
-   "frame": "r.hand"
-  },
-  {
-   "route": "R-GRP",
-   "part": "r_arm_hand_grip_base",
-   "owner": "rnd/parts/hand.py",
-   "feature": "gripper base: plate-top groove, lead slot and the loop layer under the plate",
-   "depth": 0.6,
-   "at_world": [
-    679.4,
-    -247.5,
-    831.6
-   ],
-   "at_part_frame": [
-    -21.8,
-    -22.5,
-    -104.3
-   ],
-   "frame": "r.grip"
-  },
-  {
-   "route": "R-TOF",
-   "part": "r_arm_hand_grip_base",
-   "owner": "rnd/parts/hand.py",
-   "feature": "gripper base: lead groove, \u00d84 channel and ToF groove",
-   "depth": 1.4,
-   "at_world": [
-    636.7,
-    -270.0,
-    868.8
-   ],
-   "at_part_frame": [
-    34.8,
-    0.0,
-    -105.3
-   ],
-   "frame": "r.grip"
-  },
-  {
-   "route": "R-TAC",
-   "part": "r_arm_hand_grip_base",
-   "owner": "rnd/parts/hand.py",
-   "feature": "fixed finger: lead channel up its back + \u00d84 through the end block",
-   "depth": 1.5,
-   "at_world": [
-    636.7,
-    -270.0,
-    869.0
-   ],
-   "at_part_frame": [
-    35.0,
-    0.0,
-    -105.5
-   ],
-   "frame": "r.grip"
-  },
-  {
-   "route": "R-TAC",
-   "part": "r_arm_hand_pad_fixed",
-   "owner": "rnd/parts/hand.py",
-   "feature": "tactile pad",
-   "depth": 0.9,
-   "at_world": [
-    668.5,
-    -270.0,
-    905.3
-   ],
-   "at_part_frame": [
-    33.9,
-    0.0,
-    -153.7
-   ],
-   "frame": "r.grip"
-  },
-  {
-   "route": "R-CAM",
-   "part": "r_arm_hand_wr_spindle",
-   "owner": "rnd/parts/hand.py",
-   "feature": "spindle bore exit (1 x 45 deg chamfer): the lead turns into the plate groove",
-   "depth": 1.1,
-   "at_world": [
-    657.5,
-    -266.3,
-    845.2
-   ],
-   "at_part_frame": [
-    3.7,
-    -3.7,
-    -100.6
-   ],
-   "frame": "r.grip"
-  }
- ],
+ "features": [],
  "sweep": [
   {
    "joint": "lift",
@@ -1929,7 +1568,7 @@
    "joint": "l.pitch",
    "route": "L-GRP",
    "part": "deck0",
-   "clearance": 1.19,
+   "clearance": 1.16,
    "at": 40.0,
    "kind": "robot pose (the link itself meets that part)"
   },
@@ -1937,7 +1576,7 @@
    "joint": "l.pitch",
    "route": "L-GRP",
    "part": "skirt0",
-   "clearance": -0.14,
+   "clearance": -0.27,
    "at": 40.0,
    "kind": "robot pose (the link itself meets that part)"
   },
@@ -1945,7 +1584,7 @@
    "joint": "l.pitch",
    "route": "L-GRP",
    "part": "rim",
-   "clearance": -3.45,
+   "clearance": -3.51,
    "at": 40.0,
    "kind": "robot pose (the link itself meets that part)"
   },
@@ -1977,7 +1616,7 @@
    "joint": "l.yaw",
    "route": "L-TRK-W",
    "part": "mast",
-   "clearance": -2.52,
+   "clearance": -2.51,
    "at": -125.0,
    "kind": "robot pose (the link itself meets that part)"
   },
@@ -1993,7 +1632,7 @@
    "joint": "l.yaw",
    "route": "L-GRP",
    "part": "mast",
-   "clearance": -1.29,
+   "clearance": -1.62,
    "at": -125.0,
    "kind": "robot pose (the link itself meets that part)"
   },
@@ -2001,7 +1640,7 @@
    "joint": "l.yaw",
    "route": "L-TOF",
    "part": "mast",
-   "clearance": -1.21,
+   "clearance": -1.13,
    "at": -125.0,
    "kind": "robot pose (the link itself meets that part)"
   },
@@ -2009,7 +1648,7 @@
    "joint": "l.yaw",
    "route": "L-TAC",
    "part": "mast",
-   "clearance": -1.21,
+   "clearance": 0.89,
    "at": -125.0,
    "kind": "robot pose (the link itself meets that part)"
   },
@@ -2017,8 +1656,16 @@
    "joint": "l.yaw",
    "route": "L-CAM",
    "part": "mast",
-   "clearance": -1.16,
+   "clearance": -2.23,
    "at": -125.0,
+   "kind": "robot pose (the link itself meets that part)"
+  },
+  {
+   "joint": "l.wroll",
+   "route": "L-WRR",
+   "part": "l_arm_hand_wp_cassette_face",
+   "clearance": 0.11,
+   "at": -90.0,
    "kind": "robot pose (the link itself meets that part)"
   },
   {
@@ -2031,11 +1678,19 @@
   },
   {
    "joint": "l.wroll",
-   "route": "L-TRK-W",
+   "route": "L-CAM",
    "part": "l_arm_hand_palm",
-   "clearance": 1.15,
-   "at": 30.0,
-   "kind": "feature: palm: wrist-roll cassette r 12\u201324 \u00d7 13 mm under the servo (not in the CAD)"
+   "clearance": -3.73,
+   "at": 90.0,
+   "kind": "robot pose (the link itself meets that part)"
+  },
+  {
+   "joint": "l.wroll",
+   "route": "L-CAM",
+   "part": "l_arm_hand_wr_sleeve",
+   "clearance": -2.29,
+   "at": 90.0,
+   "kind": "robot pose (the link itself meets that part)"
   },
   {
    "joint": "r.pitch",
@@ -2048,8 +1703,24 @@
   {
    "joint": "r.pitch",
    "route": "R-CAM",
+   "part": "deck2",
+   "clearance": 1.44,
+   "at": 40.0,
+   "kind": "robot pose (the link itself meets that part)"
+  },
+  {
+   "joint": "r.pitch",
+   "route": "R-CAM",
+   "part": "skirt2",
+   "clearance": -0.38,
+   "at": 40.0,
+   "kind": "robot pose (the link itself meets that part)"
+  },
+  {
+   "joint": "r.pitch",
+   "route": "R-CAM",
    "part": "rim",
-   "clearance": -1.49,
+   "clearance": -5.01,
    "at": 40.0,
    "kind": "robot pose (the link itself meets that part)"
   },
@@ -2063,6 +1734,14 @@
   },
   {
    "joint": "r.wroll",
+   "route": "R-WRR",
+   "part": "r_arm_hand_wp_cassette_face",
+   "clearance": 0.11,
+   "at": -90.0,
+   "kind": "robot pose (the link itself meets that part)"
+  },
+  {
+   "joint": "r.wroll",
    "route": "R-TRK-W",
    "part": "r_arm_hand_wp_cassette_face",
    "clearance": 1.58,
@@ -2071,11 +1750,19 @@
   },
   {
    "joint": "r.wroll",
-   "route": "R-TRK-W",
+   "route": "R-CAM",
    "part": "r_arm_hand_palm",
-   "clearance": 1.15,
-   "at": 30.0,
-   "kind": "feature: palm: wrist-roll cassette r 12\u201324 \u00d7 13 mm under the servo (not in the CAD)"
+   "clearance": -3.73,
+   "at": 90.0,
+   "kind": "robot pose (the link itself meets that part)"
+  },
+  {
+   "joint": "r.wroll",
+   "route": "R-CAM",
+   "part": "r_arm_hand_wr_sleeve",
+   "clearance": -2.29,
+   "at": 90.0,
+   "kind": "robot pose (the link itself meets that part)"
   }
  ],
  "loops": {
