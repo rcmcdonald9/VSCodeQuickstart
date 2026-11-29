@@ -181,7 +181,7 @@ GRIPPER = os.environ.get("PIP_GRIPPER", "rack1")
 # docs/rnd/gripper_rack.md §1b has each option's mass, length and R2.
 GRIPPERS = {"pivot": dict(l_hand=0.156, gripper_dm=0.0),
             "rack1": dict(l_hand=0.156, gripper_dm=0.051),
-            "rack2": dict(l_hand=0.156, gripper_dm=0.066)}
+            "rack2": dict(l_hand=0.156, gripper_dm=0.067)}
 assert GRIPPER in GRIPPERS, f"PIP_GRIPPER must be one of {list(GRIPPERS)}"
 
 

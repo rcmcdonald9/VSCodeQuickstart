@@ -1403,21 +1403,21 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
           f"back in all (W25b {ho['proud']:.0f}), so {hp['seat'] + hp['stand_t']:.0f} mm past the plate. A 9 mm seat with the up-stand at its end "
           f"would put the up-stand under the 12 mm bar (the bar would sit on its top, not be captured), so the seat is the bar plus clearance.")
         w("")
-        w(f"- **Height:** seat z {hg['seat_z']:.0f}, {hg['seat_below_grasp']:.0f} mm under the grasp point (W25b's lip top z −158, 2 mm). Tried in the "
+        w(f"- **Height:** seat z {_mz(hg['seat_z'])}, {hg['seat_below_grasp']:.0f} mm under the grasp point (W25b's lip top z −158, 2 mm). Tried in the "
           "task sim with the lip patched in at runtime (read-only), seat z −154 … −164: the elbows' clearance to the basket at the raise to "
           "bed height does not change with it (the upper arm meets the basket's near face side-on, not its rim from above), so raising the "
           "lip toward the grasp point does not help the elbows, and lowering it does not either. The height is then set by the 2 mm tips "
           f"(the underside stays {hp['above_tip']:.0f} mm over the tip line at the plate, as W25b), the lip's depth for the Ø3 pin "
-          f"({hp['h']:.0f} mm at the root) and the bar's top ({BAR_H:.0f} mm up, z {hg['seat_z'] + BAR_H:.0f}) staying well under the camera cheeks and "
+          f"({hp['h']:.0f} mm at the root) and the bar's top ({BAR_H:.0f} mm up, z {_mz(hg['seat_z'] + BAR_H)}) staying well under the camera cheeks and "
           "the end block (z −118).")
-        w(f"- **Table / floor:** the underside rises {hp['rise']:.0f} mm from the plate to the lip end (z {hg['underside_z'][0]:.0f} → {hg['underside_z'][1]:.0f}), "
+        w(f"- **Table / floor:** the underside rises {hp['rise']:.0f} mm from the plate to the lip end (z {_mz(hg['underside_z'][0])} → {_mz(hg['underside_z'][1])}), "
           f"so the lip end clears a flat surface until the hand leans ≈ {math.degrees(math.atan((hg['underside_z'][1] - Z_TIP) / (hg['end_x'] - R1['F'] - FINGER['tip']))):.1f}° "
           f"toward the lip side about the jaw normal (W25b's lip end: {math.degrees(math.atan((Z_TIP + ho['above_tip'] - Z_TIP) / (R1['F'] + FINGER['t'] + ho['proud'] - R1['F'] - FINGER['tip']))):.1f}°); "
           "tilted about the jaw axis (the cloth pinch) the lip stays 2 mm over the finger corners as before.")
         mass_old = 0.0056
         w(f"- **Mass:** hook {r1['masses']['hook (PETG-CF 80 %) + Ø3 pin'] * 1000:.1f} g with its pin (W25b {mass_old * 1000:.1f} g): the longer lip (+1.2 g) is paid "
-          f"for by two lightening windows in the plate between the M3s (|y| {hp['win'][0][0]} … {hp['win'][0][1]}, z {hp['win'][1][0]:.0f} … {hp['win'][1][1]:.0f}), "
-          f"the plate's top trimmed 2 mm (z {hp['top']:.0f}) and the tapered underside; gripper {r1['mass_kg'] * 1000:.1f} g, params.GRIPPERS dm unchanged.")
+          f"for by two lightening windows in the plate between the M3s (|y| {hp['win'][0][0]} … {hp['win'][0][1]}, z {_mz(hp['win'][1][0])} … {_mz(hp['win'][1][1])}), "
+          f"the plate's top trimmed 2 mm (z {_mz(hp['top'])}) and the tapered underside; gripper {r1['mass_kg'] * 1000:.1f} g, params.GRIPPERS dm unchanged.")
         cap = [c for c in hk["capture"] if c["lip"] == "new"]
         cap0 = [c for c in hk["capture"] if c["lip"] == "old"]
         w(f"- **Capture under a 20 % side load** (`lip_capture()`, MuJoCo: one hand's 67 N on the bar, the bar free to translate as the rigid "
@@ -1522,7 +1522,7 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
     w("")
     w("## 7. Open, for the lead")
     w("")
-    w("- **Choose between rack1 and rack2 on width vs depth**: rack1 is 190 mm along the jaw (open or closed; the carriage needs the room) "
+    w(f"- **Choose between rack1 and rack2 on width vs depth**: rack1 is {e1['length_mm']:.0f} mm along the jaw (open or closed; the carriage needs the room; W29a: the hook lip to x 60) "
       f"with {e1['clear_depth_mm']:.0f} mm of clear finger depth and no flexing sensor lead; rack2 is 160 mm with 26 mm of depth, two moving fingers and a moving "
       f"pad lead. The wider rack1 sweeps a Ø{2 * e1['roll_swept_r_mm']:.0f} circle on the wrist roll (today Ø123): dishwasher racks and shelves (W23b) need a re-run "
       "of rnd/tasks_sim with the drawn hand (another track's file).")
@@ -1583,6 +1583,11 @@ def pole_roll():
     return rows
 
 
+def _mz(v, f=".0f"):
+    """A number with a typographic minus (the report's style)."""
+    return format(v, f).replace("-", "\u2212")
+
+
 def interface_lines():
     f, h, hg = FINGER, HOOK, hook_geom()
     g = r1_geom()
@@ -1595,9 +1600,9 @@ def interface_lines():
             f"(apex z −136; included angle ≈ 148°; rack2's is cut short to 7 mm by its 31 mm fingers).",
             f"Pull lip: {f['pull_lip']:.0f} mm proud, 4 mm tall, on the outer face of the moving finger, its top {f['chamfer'] + 6:.0f} mm above the tip (z −152 … −156).",
             f"Hook lip (D21, W29a): on the outer face of the fixed finger, {f['w']:.0f} mm wide, on a {h['plate_t']:.0f} mm plate (x {hg['back_x']:.0f} → {hg['plate_face_x']:.0f}, "
-            f"z {hg['underside_z'][0]:.0f} … {h['top']:.0f}); the bar's inner face bears on the plate face. Seat z {hg['seat_z']:.0f} ({hg['seat_below_grasp']:.0f} mm under the grasp point), "
+            f"z {_mz(hg['underside_z'][0])} … {_mz(h['top'])}); the bar's inner face bears on the plate face. Seat z {_mz(hg['seat_z'])} ({hg['seat_below_grasp']:.0f} mm under the grasp point), "
             f"clear from x {hg['seat_x'][0]:.0f} to {hg['seat_x'][1]:.1f} ({h['seat']} mm for a ≤ 13 mm bar); up-stand x {hg['seat_x'][1]:.1f} → {hg['end_x']:.0f}, "
-            f"top z {hg['stand_top_z']:.0f}; underside z {hg['underside_z'][0]:.0f} at the plate rising to {hg['underside_z'][1]:.0f} at the end; Ø{h['pin_d']:.0f} steel pin along "
+            f"top z {_mz(hg['stand_top_z'])}; underside z {_mz(hg['underside_z'][0])} at the plate rising to {_mz(hg['underside_z'][1])} at the end; Ø{h['pin_d']:.0f} steel pin along "
             f"the lip at x {hg['plate_face_x'] + 2.5:.1f}.",
             f"Opening ≥ {STROKE:.0f} mm at the tips; grip 25–30 N hold, ≤ 15 N while closing, ≈ 55 N at the 1 N·m firmware cap."]
 
