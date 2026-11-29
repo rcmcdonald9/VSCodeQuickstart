@@ -23,8 +23,10 @@ working while the arm CAD changes:
    two surfaces sliding past each other, nothing closes) is listed as a shear point, not counted. Gaps > 40 mm read
    as open.
    **Reachable samples only (W32a).** A cell's gap at a step is the distance from its nearest *reachable* sample to the
-   static part: a moving-surface sample counts when the probe touches it at one step or more of that joint's sweep, and
-   the reach flags and the static side come from those same samples. Until W32a the gap was the minimum over all of the
+   static part: a moving-surface sample counts when the probe touches it at one step or more of that joint's sweep
+   (every moving sample is probed at every step, wherever it is, not only where it is near a static part: a gap that
+   closes between two steps from open to below the probe still counts), and the reach flags and the static side come
+   from those same samples. Until W32a the gap was the minimum over all of the
    cell's samples while the cell was flagged reachable if any one sample was, so a 20 mm cell that straddles an outside
    surface and an enclosed one (W26a: the upper bone's tie columns, reachable below the neck cup's floor and closed
    inside the cup above it) reported the enclosed surface's gap under the outside surface's flag: a gap no finger can
@@ -536,12 +538,15 @@ def _cells(hist, b, keep=None):
 
 def _aggregate(tr, joint, buf, poses):
     """W32a (docstring item 3): a cell's gap at each step is taken over its **reachable samples** only: the moving-surface
-    samples the probe touches at one step or more of this sweep (sid ≥ 0: a sample index that is the same point at every
+    samples the probe touches at one step or more of this sweep, wherever the sample is at that step (b["touch"]: every
+    moving sample is probed, not only those near a static part; sid ≥ 0: a sample index that is the same point at every
     step; sid −1: the lift's resampled deformers, kept as before). Their reach flags and nearest static samples come from
     the same samples. The pre-W32a aggregation (every sample of the cell) goes to tr.legacy for the comparison."""
     hist, old = tr.gaps.setdefault(joint, {}), tr.legacy.setdefault(joint, {})
-    ever = np.unique(np.concatenate([b["sid"][b["am"] & (b["sid"] >= 0)] for b in buf])) if buf else np.zeros(0, int)
+    ever = np.unique(np.concatenate([b["touch"] for b in buf if "touch" in b] + [np.zeros(0, int)]))
     for b in buf:
+        if "k" not in b:
+            continue                                     # a touch-only record (run_lift)
         _cells(old, b)
         _cells(hist, b, (b["sid"] < 0) | np.isin(b["sid"], ever))
     for h in (hist, old):
@@ -578,7 +583,9 @@ def run_joint(rb, tr, joint, bodies, angles, quick):
         d, j = stree.query(P[midx], distance_upper_bound=BOUND)
         near = np.isfinite(d)
         sj = sidx[np.where(near, j, 0)]
-        test = np.unique(np.concatenate([midx[near], sj[near], eidx]))
+        # W32a: every moving sample is probed at every step (not only those within BOUND of a static part), so a surface a
+        # finger can touch while it is far from the static side counts as reachable for the steps where its gap closes
+        test = np.unique(np.concatenate([midx, sj[near], eidx]))
         acc_all, acc_soft = access2(rb, P, N, test)
         acc = dict(zip(test.tolist(), acc_all.tolist()))
         accs = dict(zip(test.tolist(), acc_soft.tolist()))
@@ -587,8 +594,9 @@ def run_joint(rb, tr, joint, bodies, angles, quick):
         as_ = np.array([acc.get(i, False) for i in sj[near]])
         ams = np.array([accs.get(i, False) for i in midx[near]])
         ass = np.array([accs.get(i, False) for i in sj[near]])
+        touch = midx[acc_all[np.searchsorted(test, midx)]]                 # moving samples the probe touches at this step
         buf.append(dict(pose=th, k=ckey[near], sid=midx[near], sp=rb.I[sj[near]], dd=d[near], am=am.astype(bool), as_=as_.astype(bool),
-                        ams=ams.astype(bool), ass=ass.astype(bool)))
+                        ams=ams.astype(bool), ass=ass.astype(bool), touch=touch))
         rb.log(f"    {joint} {th:7.1f}: {near.sum():,} moving samples within {BOUND:.0f} mm, {int(acc_all.sum()):,} accessible"
                + (f" ({int(acc_soft.sum()):,} with the soft guards)" if rb.gmask.any() else ""))
     _aggregate(tr, joint, buf, list(angles))
@@ -642,6 +650,8 @@ def run_lift(rb, tr, lifts, membership):
         pairs = [(movers, statm | dmask), (dmask, statm)]
         expo_ids = [rb.idx[n] for n in rb.names if not COVER.search(n) and any(rx.search(_strip(n)) for rx, _, _ in EXPOSE)]
         tests = [np.nonzero(np.isin(I, expo_ids))[0]]
+        mv_all = np.nonzero(movers & ~dmask & ~skip[I])[0]               # W32a: every rigid mover sample is probed (see run_joint)
+        tests.append(mv_all)
         recs = []
         for a, b in pairs:
             ai = np.nonzero(a & ~skip[I])[0]; bi = np.nonzero(b & ~soft[I])[0]
@@ -679,6 +689,7 @@ def run_lift(rb, tr, lifts, membership):
             # in the same order at every height); a deformer is resampled per height, so its samples get −1 (as before W32a)
             sid = np.where(dmask[ai], -1, ai)
             buf.append(dict(pose=L, k=k, sid=sid, sp=I[bj], dd=d, am=am.astype(bool), as_=as_.astype(bool), ams=ams.astype(bool), ass=ass.astype(bool)))
+        buf.append(dict(touch=mv_all[acc_all[np.searchsorted(test, mv_all)]]))   # W32a: this height's touched mover samples
         rb.log(f"    lift {L:.2f} m: {len(rigid)} parts ride the lift, deforming: {', '.join(deform) or 'none'}, {int(acc_all.sum()):,} accessible")
     _aggregate(tr, "lift", buf, list(lifts))
 
