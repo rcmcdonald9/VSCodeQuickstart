@@ -776,11 +776,7 @@
     @(28.0000 mm, 10.0000 mm): Line on Edge.Cuts
     @(56.5800 mm, 10.1000 mm): Reference 'J14'
 
-** Found 1 unconnected pads **
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(145.2250 mm, 61.5300 mm): Pad 3 [BT_X] of D25 on F.Cu
-    @(42.7125 mm, 67.8500 mm): Pad 4 [BT_X] of U73 on F.Cu
+** Found 0 unconnected pads **
 
 ** Found 0 Footprint errors **
 

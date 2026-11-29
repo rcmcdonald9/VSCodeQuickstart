@@ -602,6 +602,11 @@ def main(argv=None):
         fab_index()
         return
     names = argv[argv.index("--board") + 1].split(",") if "--board" in argv else ["power", "logic"]
+    if "--patch" in argv:                # W31a: the leftover router (with rip-up) on the saved, routed board, then fill, DRC, fab
+        for name in names:
+            select(name)
+            patch_only()
+        return
     if "--ses" in argv and len(names) != 1:
         raise SystemExit("--ses needs --board power|logic")
     for name in names:
@@ -741,6 +746,27 @@ def build(argv):
     fab()
     print(f"PCB {LAY['name']}: {BW:.0f} x {BH:.0f} mm bounding box ({summary['area_mm2']} mm²), {LAY['layers']} layers, {CU * 1000:.0f} µm copper, "
           f"{len(fps)} footprints; tracks {summary['tracks']} ({summary['track_m']:.2f} m), vias {summary['vias']}; DRC: {summary['drc']}; {summary['kinds']}")
+
+
+def patch_only():
+    board = pcbnew.LoadBoard(str(PCB))
+    netclasses(board)
+    n_fix, n_left = patch_open(board, rip_budget=int(os.environ.get("PIP_PCB_RIP", "60")))
+    tie_ends(board)
+    print(f"{LAY['name']}: open connections finished by the generator's own router: {n_fix} (left: {n_left})")
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    zn = sorted({z[0] for z in zone_specs()} | {"GND"})
+    patch_open(board, only=zn, use_fill=True)
+    tie_ends(board)
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    board.Save(str(PCB))
+    restore_pro()
+    summary = drc(board)
+    restore_pro()
+    summary.update(routed=True, patched=True)
+    (OUT / "out" / f"pcb_summary_{LAY['name']}.json").write_text(json.dumps(summary, indent=1) + "\n")
+    fab()
+    print(f"PCB {LAY['name']}: tracks {summary['tracks']} ({summary['track_m']:.2f} m), vias {summary['vias']}; DRC: {summary['drc']}; {summary['kinds']}")
 
 
 def import_dsn_fixed(board, dsn):
@@ -1174,6 +1200,7 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
             tries += [(x, 60.0, 0.5, 0.15, False) for x in pairs[:3]]      # W31a: a wide search (long runs)
             if allow_rip:
                 tries += [(x, 12.0, 0.4, 0.2, True) for x in pairs[:3]] + [(x, 25.0, 0.4, 0.15, True) for x in pairs[:3]]   # then rip-up
+                tries += [(x, 60.0, 0.5, 0.15, True) for x in pairs[:2]]                                                    # long runs
             done = False
             for (d, pa, la, pb, lb), box_pad, stp, mg, rp_ in tries:
                 r = try_path(net, pa, la, pb, lb, pad=box_pad, step=stp, margin=mg, rip=rp_)

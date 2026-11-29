@@ -40,7 +40,7 @@
    "DRC violations"
   ],
   [
-   "1",
+   "0",
    "unconnected pads"
   ],
   [
@@ -51,12 +51,11 @@
  "kinds": {
   "silk_overlap": 38,
   "lib_footprint_issues": 199,
-  "silk_edge_clearance": 6,
-  "unconnected_items": 1
+  "silk_edge_clearance": 6
  },
- "tracks": 2620,
- "track_m": 9.980698116476043,
- "vias": 242,
+ "tracks": 2648,
+ "track_m": 10.187408854557441,
+ "vias": 252,
  "ipc2221_width_mm_20K_one_layer": {
   "arm branch 20 A": 6.144414576058237,
   "clamp leg 9.4 A rms": 2.1687110590439205,
@@ -65,5 +64,5 @@
   "base 2.2 A sustained / 20 A fuse": 6.144414576058237
  },
  "routed": true,
- "dropped_pins": 0
+ "patched": true
 }
