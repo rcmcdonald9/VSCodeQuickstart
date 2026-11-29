@@ -309,9 +309,9 @@ def deck_sites():
 # no screw changes length except the coupling's (M5 × 60 into inserts → M5 × 50 into the plate). Fitted in step 3: laid on the
 # pod bridges + hanger flanges, then the bench-joined deck is lowered over it (its pocket locates the plate).
 CHASSIS = dict(t=3.0, clear=0.3, r_max=178.0, tap=4.2, density=2.70e-3,
-               keep=(("box", -60.0, 0.0, 124.0, 124.0, 0.0),        # under the coupling (x −110 … −10, |y| ≤ 50) + 12 mm round it
-                     ("arm", 0.0, -10.0, 150.0, 92.0), ("arm", 90.0, 0.0, 178.0, 92.0),
-                     ("arm", 180.0, 60.0, 178.0, 92.0), ("arm", 270.0, 0.0, 178.0, 92.0)))
+               keep=(("box", -60.0, 0.0, 120.0, 120.0, 0.0),        # under the coupling (x −110 … −10, |y| ≤ 50) + 10 mm round it
+                     ("box", -25.0, 0.0, 70.0, 300.0, 0.0)),        # the band to the w90 / w270 pods' inner bolts (x −34, y ±133)
+               cut=(("rbox", -60.0, 0.0, 44.0, 44.0, 8.0),))        # window under the mast foot (low stress: the coupling is rigid)
 #                                             keep: the plate's outline as a union of primitives (world mm): ("box", cx, cy, w, h, deg),
 #                                             ("arm", azimuth, r0, r1, width), ("disc", cx, cy, r), ("poly", ((x, y), …)); then the keep-outs
 #                                             (chassis_keepout) and the r_max circle trim it
