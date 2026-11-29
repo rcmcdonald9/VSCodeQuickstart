@@ -72,7 +72,7 @@ def power():
         "K2": (109.5, 36.0, 0), "J6": (136.0, 57.0, 0),
         # arm clamp loop and bulk: C2, R6, D3, C1, J10 (VBUS to the NH-50 common), NT2 (PGND / GND star) at C1-
         "C2": (140.5, 33.3, 0, "tl"), "R6": (145.0, 46.0, 0, "tl"), "D3": (145.0, 54.0, 0, "tl"), "C1": (178.5, 33.3, 0, "tl"),
-        "J10": (215.8, 40.0, 0), "NT2": (213.5, 58.0, 0),
+        "J10": (215.8, 40.0, 0), "NT2": (213.5, 58.0, 0), "NT1": (166.0, 59.0, 0),   # NT1: VBUS_SNS Kelvin tie at the VBUS plane
         # leg B left: base clamp C4, bleeder R8, base fuse F4 → J20 (base +), J21 (base -)
         "C4": (101.0, 65.0, 90, "tl"), "R8": (114.0, 65.0, 90, "tl"), "F4": (101.0, 98.0, 0, "tl"), "J20": (106.0, 110.5, 0), "J21": (117.0, 110.5, 0),
         # leg B right: J5 (VBUS from K1), U19 → F3 → J11 (arm +), J12 (arm -), J3 (battery -)

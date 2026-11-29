@@ -454,11 +454,12 @@ def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
     for z in list(b.Zones()):            # a routed board (--continue): the router sees keepouts, not the filled copper
         b.Delete(z)
     edge = LAY.get("edge_band", 0.9)     # board-edge band the router must keep out of (DRC edge clearance 0.5 mm)
-    from shapely.geometry import box as _box
     inner = outline_poly(edge)
-    for tr in list(b.GetTracks()):       # earlier routes inside it are dropped and routed again
-        bb = tr.GetBoundingBox()
-        g = _box(pcbnew.ToMM(bb.GetX()) - OX, pcbnew.ToMM(bb.GetY()) - OY, pcbnew.ToMM(bb.GetRight()) - OX, pcbnew.ToMM(bb.GetBottom()) - OY)
+    from shapely.geometry import LineString as _ls, Point as _pt
+    for tr in list(b.GetTracks()):       # earlier routes inside it are dropped and routed again (by the track's own shape)
+        a = (pcbnew.ToMM(tr.GetStart().x) - OX, pcbnew.ToMM(tr.GetStart().y) - OY)
+        e = (pcbnew.ToMM(tr.GetEnd().x) - OX, pcbnew.ToMM(tr.GetEnd().y) - OY)
+        g = (_ls([a, e]) if a != e else _pt(a)).buffer(pcbnew.ToMM(tr.GetWidth()) / 2)
         if not inner.contains(g):
             b.Delete(tr)
     pts = LAY["outline"]
@@ -499,13 +500,8 @@ def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
                 r = next(r for r in ROW if abs(pcbnew.ToMM(pos.y) - OY - r) < 0.5)
                 for (a, c) in ((x - 1.6, r - 9.0), (x + 1.6, r - 9.0), (x + 1.6, r + 1.8), (x - 1.6, r + 1.8)):
                     esc.Append(MM(OX + a), MM(OY + c))
-    if LAY["layers"] == 4:              # W31a: the inner layers are planes; the router may only drop vias through them
-        for layer in ("In1.Cu", "In2.Cu"):
-            sp = pcbnew.SHAPE_POLY_SET()
-            sp.NewOutline()
-            for x, y in LAY["outline"]:
-                sp.Append(MM(OX + x), MM(OY + y))
-            add_keepout(b, layer, sp, vias=True)
+    if LAY["layers"] == 4:              # W31a: the inner layers are planes: the router gets a 2-layer board (with keep-outs on
+        b.SetCopperLayerCount(2)        # In1 / In2, Freerouting 1.9 placed no via at all); its through vias come back through
     for net, layer, pts, prio, clr in specs:
         if layer.startswith("In"):
             continue
@@ -529,6 +525,8 @@ def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
             sp.Append(int(x), int(y))
         add_keepout(b, "F.Cu", sp)
     dsn, ses = WORK / f"{LAY['file']}.dsn", WORK / f"{LAY['file']}.ses"
+    if ses_in:                       # W31a: importing a session: keep the DSN it was routed from (with its locked wiring)
+        return Path(ses_in), len(drop)
     if not pcbnew.ExportSpecctraDSN(b, str(dsn)):
         raise SystemExit("DSN export failed")
     t = dsn.read_text()
@@ -1110,8 +1108,7 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
             pairs.sort()
             tries = ([(x, 12.0, 0.4, 0.2, False) for x in pairs[:6]] + [(x, 6.0, 0.2, 0.05, False) for x in pairs[:4]]   # then a fine grid,
                      + [(x, 30.0, 0.4, 0.2, False) for x in pairs[:2]])                                        # then a wider box
-            if net in PREROUTE:                         # W31a: the stop path gets a wide search (long LATCH / FORCE runs)
-                tries += [(x, 60.0, 0.5, 0.15, False) for x in pairs[:3]]
+            tries += [(x, 60.0, 0.5, 0.15, False) for x in pairs[:3]]      # W31a: a wide search (long runs)
             if allow_rip:
                 tries += [(x, 12.0, 0.4, 0.2, True) for x in pairs[:3]] + [(x, 25.0, 0.4, 0.15, True) for x in pairs[:3]]   # then rip-up
             done = False
@@ -1156,7 +1153,7 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
     nets = sorted({it[0] for it in items if it[0] and (it[0] != "GND" or use_fill) and not it[0].startswith("unconnected") and (only is None or it[0] in only)
                    and it[0] not in planes})
     for net in sorted(nets, key=lambda n: (n not in PREROUTE, n)):        # the clamp / stop-path nets first
-        _, m, l_ = join(net, rip_count[0] < rip_budget and net in PREROUTE)
+        _, m, l_ = join(net, rip_count[0] < rip_budget)
         made += m
         left += l_
     return made, left
@@ -1301,21 +1298,7 @@ def kelvin_link(board):
     tr.SetLayer(pcbnew.F_Cu)
     tr.SetNet(p1.GetNet())
     board.Add(tr)
-    # the sense side: NT3 pad 2 straight up to U21 pin 2's row, then along it into the pin (VIN_SNS)
-    p2 = next(pd for pd in nt.Pads() if pd.GetNumber() == "2")
-    u = board.FindFootprintByReference("U21")
-    u2 = next(pd for pd in u.Pads() if pd.GetNumber() == "2") if u else None
-    if u2 is not None and u2.GetNetCode() == p2.GetNetCode():
-        a2, b2 = p2.GetPosition(), u2.GetPosition()
-        mid = pcbnew.VECTOR2I(a2.x, b2.y)
-        for s, e in ((a2, mid), (mid, b2)):
-            t2 = pcbnew.PCB_TRACK(board)
-            t2.SetStart(s)
-            t2.SetEnd(e)
-            t2.SetWidth(MM(0.25))
-            t2.SetLayer(pcbnew.F_Cu)
-            t2.SetNet(p2.GetNet())
-            board.Add(t2)
+    # W31a: the sense side (NT3 pad 2 → U21 pin 2, VIN_SNS) is routed like any net (a fixed L stub assumed W27a's U21 position)
     return 1
 
 
