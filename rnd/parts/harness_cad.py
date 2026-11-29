@@ -668,6 +668,7 @@ ARM_VIA = {"roll_link": "roll link: internal ribbon channel 12 × 4 mm (ferrule 
 
 # W33c: the shoulder node's plug sites (roll-module frame = rollout at roll 0): each plug's front face on the node board (it lies
 # on the band's shelf, roll.NODE_SHELF, top z −52.4; board 1.6 mm), axis −z (pushed down into the board's socket from above)
+WRP_PLUG = (44.0, 88.0, -283.0)   # W33c: the DM-J4310 plug's front face (forearm frame), axis −z, beside the wrist can's +X side
 NODE_PLUGS = {"YAW": (-145.0, 52.0, -50.4), "SND": (-145.0, 78.0, -50.4), "YEN": (-145.0, 104.0, -50.4)}
 
 
@@ -703,8 +704,12 @@ def arm_routes(s):
     R.append(_mk(f"{S}-TRK-A", {**ARM_RIBBON, "sts3": 1, "sh4": 1}, [(f("arm"), p) for p in up], ribbon=True, group="arm trunk",
                  skip=(0.0, 1.0), via=ARM_VIA, note="below the elbow node the ribbon also carries 12 V + TTL (servos) and the I²C pair (tactile, ToF)"))
     # elbow crossing → forearm's elbow end → CF tube → wrist end (DM-J4310 drop, CSI bridge)
+    # W33c: the ribbon's tail (24 V + CAN B2, the DM-J4310 drop) runs on past the CSI bridge's tap round the can's +X side to the
+    # wrist-pitch plug's socket (WRP_PLUG), clear of the can's x ±40 footprint as it slides in from −Y (guide 12.4)
+    wx, wy, wz = WRP_PLUG
     fore = [(f("arm"), (0.0, 49.0, -146.0)), (f("fore"), (0.0, 80.0, -30.0)), (f("fore"), (0.0, 97.5, -46.0)), (f("fore"), (0.0, 97.5, -236.0)),
-            (f("fore"), (0.0, 96.0, -250.0)), (f("fore"), (0.0, 96.5, -262.0))]
+            (f("fore"), (0.0, 96.0, -250.0)), (f("fore"), (0.0, 96.5, -262.0)), (f("fore"), (22.0, 97.0, -284.0)), (f("fore"), (wx, wy + 4.0, wz - 14.0)),
+            (f("fore"), (wx, wy, wz - 10.0)), (f("fore"), (wx, wy, wz - 1.2))]
     R.append(_mk(f"{S}-TRK-F", {**ARM_RIBBON, "sts3": 1, "sh4": 1}, fore, ribbon=True, group="arm trunk", cross={0: "spring:elbow"},
                  skip=(0.0, 1.0), via=ARM_VIA))
     # wrist: from the bridge (CSI FFC, 12 V/TTL, I²C) across wrist pitch into the palm, wrist-roll servo, across wrist roll
@@ -755,8 +760,11 @@ def arm_routes(s):
                  (0.0, -45.0, -80.4), (0.0, -30.0, -80.0), (0.0, 4.0, -74.0)]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, ribbon=True))
     R.append(_mk(f"{S}-EEN", {"sh4": 1}, [(f("arm"), p) for p in [(0.0, -70.0, -189.0), (12.0, -67.5, -175.0), (12.0, -67.5, -83.0),
                  (12.0, -50.0, -80.5), (4.0, -20.0, -79.0), (2.0, 4.0, -74.0)]], group="pigtail", skip=(6.0, 0.0), via=ARM_VIA))
-    R.append(_mk(f"{S}-WRP", {"16e": 2, "26tp": 1}, [(f("fore"), p) for p in [(0.0, 93.5, -280.0), (0.0, 95.5, -270.0), (0.0, 96.5, -262.0)]],
-                 group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, note="DM-J4310: end of CAN B2 (120 Ω in its plug)"))
+    R.append(_mk(f"{S}-WRP", {"16e": 2, "26tp": 1}, [(f("fore"), p) for p in [(0.0, 93.5, -280.0), (0.0, 95.5, -270.0), (24.0, 96.0, -252.0),
+                 (wx, wy + 2.0, wz + 36.0), (wx, wy, wz + 26.0), WRP_PLUG]],
+                 group="pigtail", skip=(2.0, 0.0), via=ARM_VIA,
+                 note="DM-J4310: end of CAN B2 (120 Ω in its plug); W33c: lead from the can's rear over to its +X side, its XT30 pushed down "
+                      "into the forearm ribbon's tail socket beside the can (plugged at once, the forearm open; the wrist covers close over it)"))
     R.append(_mk(f"{S}-WRR", {"sts3": 1}, [(f("hand"), p) for p in [(26.0, 0.0, -40.0), (14.0, 16.0, -38.0), (6.0, 24.0, -40.0)]],
                  group="pigtail", skip=(2.0, 0.0), via={"palm": "palm: lead path from the servo pocket", "wr_sleeve": "servo sleeve: lead exit"}))
     if GRIPPER == "rack1":
