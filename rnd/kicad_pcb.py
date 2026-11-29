@@ -430,12 +430,12 @@ def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
     (WORK / "dropped_pins.txt").write_text("\n".join(sorted(drop)) + "\n")
     if ses_in:                       # a SES routed earlier from this same DSN (long runs go in the background)
         return Path(ses_in), len(drop)
-    if ses.exists():
-        ses.unlink()
     cmd = ["xvfb-run", "-a", "java", "-jar", str(jar()), "-de", str(dsn), "-do", str(ses), "-mp", str(passes), "-mt", "1", "-oit", "100"]
     if dsn_only:
         print("DSN written; route it with:", " ".join(cmd), f"(cwd {WORK}), then /usr/bin/python3 -m rnd.kicad_pcb --ses {ses}")
         raise SystemExit(0)
+    if ses.exists():
+        ses.unlink()
     print("freerouting:", " ".join(cmd[3:]))
     log = WORK / "freerouting.log"
     with open(log, "w") as fh:
