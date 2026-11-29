@@ -1084,7 +1084,9 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
             for di, dj, c in moves:
                 ii, jj = i + di, j + dj
                 if 0 <= ii < nx and 0 <= jj < ny:
-                    x_ = 0.0 if (ii, jj) in ((si, sj), (ti, tj)) else ok(ii, jj, L, rt)
+                    near = min(math.hypot(ii - si, jj - sj), math.hypot(ii - ti, jj - tj)) * step < 1.5
+                    x_ = 0.0 if (ii, jj) in ((si, sj), (ti, tj)) else ok(ii, jj, L, w / 2 + 0.02 if near else rt)   # W31a: no grid
+                    # margin within 1.5 mm of the ends (fine-pitch pads); the exact check below still holds every segment
                     if x_ is not None:
                         nbrs.append(((ii, jj, L), c + x_))
             OL = "B" if L == "F" else "F"
@@ -1207,6 +1209,8 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
             done = False
             for (d, pa, la, pb, lb), box_pad, stp, mg, rp_ in tries:
                 r = try_path(net, pa, la, pb, lb, pad=box_pad, step=stp, margin=mg, rip=rp_)
+                if os.environ.get("PIP_PCB_DEBUG"):
+                    print(f"  join {net}: {len(gl)} clusters, try {pa} {la} → {pb} {lb} (d {d:.1f}, box {box_pad}, rip {rp_}): {'ok' if r else 'no path'}")
                 if not r:
                     continue
                 segs, vias, w, vd, vdr, victims = r
