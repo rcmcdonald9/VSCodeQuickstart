@@ -32,24 +32,23 @@ docs/rnd/gripper_rack.md/json. tasks_sim / hand_sim were run read-only with a ru
 - Generated files the checks / an auto-snapshot committed (SCORECARD, assembly.md, harness_cad.json, basket.md,
   hand_sim/xml) restored to 7a80e39: not this track's files.
 
-## W29b follow-ups (coordinator, after W29a merged; main head merged: 133a8e0)
-1. ToF groove vs rod 0: groove moved to x 39.6 … 42 (off rod 0's end at x 38; rods keep their 8 mm seat, stroke and
-   carriage support untouched); hook plate top −124 → −118.6 closes it from below (+0.4 g, dm still 0.051);
-   harness_cad L/R-TOF waypoints (F + 10.8). (commit WIP ToF) — harness_cad re-run: RUNNING (rnd/out/web/parts.txt
-   deleted to force a fresh CAD export), log <scratchpad>/hcad.log.
-2. tasks_sim: robot.R1 hook constants + up-stand / outer-lip boxes, check_r1 covers the hook (consistent);
-   tasks.Basket.lip_extra() = +0.011 m on the approach / release offsets. (commit a617423) — full
-   `python -m rnd.tasks_sim --jobs 2 --check-cad`: RUNNING, log <scratchpad>/tasks_full.log; then
-   `python -m rnd.tasks_sim.report` and the basket prose in rnd/tasks_sim/task_sim_findings.md.
-3. hand_sim: cad_rack1 hook_plate / hook_lip / hook_lip2 / hook_stand boxes (grippers.py) — RUNNING
-   `python -m rnd.hand_sim.trials --n 50 --n-cloth 10 --only cad_rack1` → <scratchpad>/hs_r1.json, then merge its
-   cad_rack1 summary into docs/rnd/hand_sim_cad.json (cad_rack2 kept) and `python -m rnd.parts.gripper_rack --report`.
-4. Then `python -m rnd.check --since 133a8e0`.
+## W29b follow-ups (coordinator, after W29a merged; main head merged: 133a8e0) — DONE but the final check
+1. ToF groove vs rod 0 (commit WIP ToF + f0c9ad4): the groove moved to x 39.6 … 42 under the end block (off rod 0's end at
+   x 38; the rods keep their 8 mm seat, so stroke and carriage support are untouched); the hook plate top −124 → −118.6
+   closes it from below (+0.4 g: gripper 159.3 g, dm still 0.051, R2 1.505× (1.5045 exact)); harness_cad L/R-TOF
+   waypoints at F + 10.8. harness_cad (fresh CAD export): **0 routes through solids** (was 2 on main + the 2 TOF),
+   0 under bend radius; sweep 1 hard = l.pitch L-GRP vs the base rim (−3.45 mm, pre-existing, base owner).
+2. tasks_sim (a617423, 8731931): robot.R1 hook constants + lip2 / up-stand boxes, check_r1 covers the hook
+   (consistent); tasks.Basket.lip_extra() = +0.011 m on the approach / release offsets. Full run + report: basket (b)
+   30 → 32/50, (c) tilt-in now passes the capture check and fails at the raise; d20 / a / lift / lift+a unchanged;
+   fetch 45 → 46, can 45 → 47, vacuum 10 → 12, push+pull 14 → 13, kitchen 14, floor 31, shelf 20 unchanged. Prose
+   updated (head, findings R2b, rows).
+3. hand_sim (e7a4d91): cad_rack1 hook boxes; n 50 / cloth 10: 11/14 ≥ 80 %, every rate unchanged; merged into
+   docs/rnd/hand_sim_cad.json (cad_rack2 kept, its hand_sim lip still W25b's); gripper_rack.md regenerated.
+4. NEXT: `python -m rnd.check --since 133a8e0` (log <scratchpad>/check2.log).
 
 ## Next (other tracks)
-- tasks_sim owner: robot.R1 hook_proud 20, hook_h 7, hook_above 2 + an up-stand box; Basket approach / release
-  `inward` +0.011 m. hand_sim owner: cad_rack1 hook_lip boxes (see <scratchpad>/hsim.py for the exact boxes).
-- harness_cad / gripper: the ToF groove vs rod 0 end (above).
+- base owner: harness_cad l.pitch L-GRP vs the rim (−3.45 mm, pre-existing).
 
 ## Resume
     git log --oneline 7a80e39..HEAD
