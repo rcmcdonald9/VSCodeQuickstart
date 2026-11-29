@@ -304,6 +304,78 @@ def f10_lines():
     return L
 
 
+# =====================================================================================================================
+# W24c (2026-11-28, RND_PLAN §4 item 10b): the harness as built. Every powered module gets its pigtail (lead + labelled
+# connector) when it is assembled; pre-made trunks then plug into them in the final hook-up. Geometry, lengths and the
+# CAD checks: rnd/parts/harness_cad.py (docs/rnd/harness_cad.json); build sequence: docs/rnd/harness_build.md.
+# Prices are ESTIMATE (2026-11 catalogue / marketplace levels, quantity ≈ 10–100), to be replaced by quotes.
+# ---------------------------------------------------------------------------------------------------------------------
+# wire key: (description, OD mm, kind, $ per m). kind sets the fixed-run bend rule: single 3 × OD, multi / shielded 5 × OD
+# (IPC/WHMA-A-620 practice, ESTIMATE); every flexing run 10 × OD (R15, BEND_K). ETFE ODs: M22759/16 class + 0.2 mm for
+# the high-flex stranding (as the 16 AWG above); silicone ODs: hobby-grade listings (ESTIMATE).
+WIRES = {
+    "10s": ("10 AWG silicone (pack ↔ power board)", 5.0, "single", 1.60),
+    "14s": ("14 AWG silicone (base: power board ↔ plug arm feeds, base ring)", 3.4, "single", 0.70),
+    "16s": ("16 AWG silicone (24 V motor drops in the base)", 2.6, "single", 0.50),
+    "16e": ("16 AWG high-flex ETFE/FEP (arm 24 V, umbilical arm feeds)", 1.9, "single", 0.90),
+    "18e": ("18 AWG high-flex ETFE (umbilical 12 V-input and logic pairs, head 12 V)", 1.5, "single", 0.60),
+    "18s": ("18 AWG silicone (torso 12 V / 5 V runs, pawl, caster solenoid)", 2.0, "single", 0.35),
+    "22e": ("22 AWG ETFE (head logic 24 V, e-stop loops)", 1.0, "single", 0.25),
+    "26tp": ("26 AWG twisted pair, 120 Ω class (CAN), unjacketed", 1.8, "single", 0.30),
+    "26c": ("26 AWG single core ETFE (signals: heartbeat, sense, UART, TTL data)", 0.9, "single", 0.12),
+    "usb2": ("slim shielded USB 2.0 high-flex, 4-core (D12)", 2.2, "shielded", 3.00),
+    "usb3f": ("USB 3.0 flat FPC cable, shielded (head RGB-D across the lift and the neck), 0.4 × 12 mm", 0.4, "ffc", 18.0),
+    "csi": ("CSI-2 FFC 15-way 1.0 mm pitch, 0.3 × 16 mm (wrist camera)", 0.3, "ffc", 4.0),
+    "sh4": ("JST-SH 4-core (Qwiic / STEMMA QT) 28 AWG flat, 4.0 × 0.8 mm", 0.8, "multi", 2.50),
+    "sts3": ("STS3215 servo lead, 3-core 24 AWG flat (Molex 5264), 3.6 × 1.2 mm", 1.2, "multi", 1.50),
+}
+FLEX_K, SHIELD_K, SINGLE_K = 10.0, 5.0, 3.0
+
+
+def bend_min(wires, flex):
+    """Minimum bend radius (mm) of a bundle: the stiffest member's rule."""
+    out = 0.0
+    for k in wires:
+        _, od, kind, _ = WIRES[k]
+        f = FLEX_K if flex else (SINGLE_K if kind == "single" else SHIELD_K)
+        out = max(out, f * (od if kind != "ffc" else max(od, 0.4)))
+    return out
+
+
+def bundle_r(wires, ribbon=False):
+    """Envelope radius (mm) for the CAD check: a round bundle packs at ≈ 0.75 of its cores' area (r = ½·√(Σ n·od²)/0.87);
+    a flat ribbon is checked as a round tube of its thickness + 1 mm a side (its width lies in the slot planned for it)."""
+    if ribbon:
+        return max(WIRES[k][1] for k in wires) / 2 + 1.0
+    s = sum(n * (WIRES[k][1] if WIRES[k][2] != "ffc" else 2.0) ** 2 for k, n in wires.items())
+    return round(0.5 * math.sqrt(s) / 0.87, 2)
+
+
+# connector key: (description, mated body L × W × H mm for the CAD, rating, $ per mated pair incl. crimps, where it is used)
+CONNECTORS = {
+    "XT90": ("Amass XT90 (pack, keyed)", (39.0, 21.5, 10.8), "40 A cont. / 90 A burst", 1.20, "battery ↔ power board"),
+    "XT60": ("Amass XT60", (27.0, 15.7, 8.2), "30 A cont. / 60 A burst", 0.80, "arm feeds at the torso, coupling, arm detach"),
+    "XT30-22": ("Amass XT30(2+2): 2 power pins + 2 signal pins in one housing", (22.0, 14.5, 6.8), "15 A power / 3 A signal (ESTIMATE)", 1.00,
+                "every GIM / DM motor drop: 24 V + CAN H/L in one plug"),
+    "SM2": ("JST-SM 2-pin wire-to-wire (latched)", (24.0, 8.0, 5.8), "3 A", 0.20, "solenoids, LED strips, small 24 V / 12 V feeds"),
+    "SM3": ("JST-SM 3-pin wire-to-wire (latched)", (24.0, 10.5, 5.8), "3 A", 0.22, "TTL servo bus breaks, LED data"),
+    "SM4": ("JST-SM 4-pin wire-to-wire (latched)", (24.0, 13.0, 5.8), "3 A", 0.25, "CAN + 24 V logic drops, e-stop channels, UART"),
+    "SM6": ("JST-SM 6-pin wire-to-wire (latched)", (24.0, 18.0, 5.8), "3 A", 0.35, "e-stop + safety signals at the torso"),
+    "GH4": ("JST-GH 4-pin (board side: drives, nodes, adapters)", (9.5, 7.0, 4.3), "1 A", 0.30, "CAN at a board header"),
+    "XH2": ("JST-XH 2-pin (board side)", (12.0, 6.0, 7.5), "3 A", 0.08, "board power taps"),
+    "XH4": ("JST-XH 4-pin (board side)", (12.0, 11.0, 7.5), "3 A", 0.10, "board signal headers"),
+    "VH2": ("JST-VH 2-pin (board side)", (17.0, 9.8, 9.6), "10 A (16 AWG)", 0.15, "power board 24 V outputs ≤ 7.5 A"),
+    "SH4": ("JST-SH 4-pin Qwiic (board side, both ends)", (6.0, 5.0, 3.0), "1 A", 0.00, "I²C sensors (cable priced as wire)"),
+    "STS": ("Molex 5264 3-pin servo plug (stock STS3215 lead)", (8.0, 8.5, 4.5), "3 A", 0.00, "TTL servo bus (servo ports daisy-chain)"),
+    "FFC": ("FFC/ZIF 15-way (camera, bridge)", (3.0, 17.0, 2.0), "–", 0.00, "CSI FFC ends"),
+    "USBA": ("USB-A plug (stock or over-moulded)", (30.0, 12.0, 4.5), "–", 0.00, "USB 2.0 into the hub"),
+    "USBC": ("USB-C plug (stock FPC end)", (20.0, 8.3, 2.6), "–", 0.00, "head RGB-D USB 3.0"),
+    "RING": ("M5 ring terminal (power-board studs)", (14.0, 9.0, 2.0), "–", 0.05, "power board"),
+    "POGO10": ("10-pin 2 mm pogo block (arm detach)", (16.0, 22.0, 6.0), "2 A/pin", 0.00, "already in the BOM connector line"),
+    "POGO12": ("12-pin 2 mm pogo block (upper ↔ base)", (16.0, 26.0, 6.0), "2 A/pin", 0.00, "already in the BOM connector line"),
+}
+
+
 def main():
     rows = analyse()
     n_ok = sum(r["torsion_ok"] or r["spiral_ok"] for r in rows)

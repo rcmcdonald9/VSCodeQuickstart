@@ -103,9 +103,12 @@ class Kin:
         D, arm, roll, shoulder, Pos, Rot = self.D, self.arm, self.roll, self.shoulder, self.Pos, self.Rot
         F = {"world": np.eye(4), "base": np.eye(4)}
         F["lift"] = _tr(0, 0, (st["lift"] - LIFT) * 1000)
+        F["lift~0.5"] = _tr(0, 0, 0.5 * (st["lift"] - LIFT) * 1000)            # a rolling loop's U moves at half the lift speed
         o, a = self.pan_axis
         F["head"] = np.eye(4)
         F["pan"] = _rot(a, st["pan"], o)
+        for f in (0.25, 0.5, 0.75):                                              # points along a free service loop round the pan axis
+            F[f"pan~{f}"] = _rot(a, f * st["pan"], o)
         o2, a2 = self.tilt_axis
         F["tilt"] = F["pan"] @ _rot(a2, st["tilt"], o2)
         for s in ("l", "r"):
@@ -252,7 +255,7 @@ def fillet_path(P, r_want):
         t = math.tan(th / 2)
         d = min(r_want * t, lim_in, lim_out)
         r = d / t
-        radii.append(r)
+        radii.append((i, r))
         p0, p1 = P[i] - a * d, P[i] + b * d
         n = b - a
         n /= np.linalg.norm(n)
@@ -331,7 +334,8 @@ def box_mesh(c, axis, dims):
 
 
 # ------------------------------------------------------------------------------------------------------------- routes
-TREE = {"world": None, "base": "world", "lift": "world", "head": "world", "pan": "head", "tilt": "pan"}
+TREE = {"world": None, "base": "world", "lift": "world", "head": "world", "pan": "head", "tilt": "pan", "lift~0.5": "world",
+        "pan~0.25": "head", "pan~0.5": "head", "pan~0.75": "head"}
 for _s in ("l", "r"):
     TREE.update({f"{_s}.sh": "lift", f"{_s}.pitch": f"{_s}.sh", f"{_s}.rollout": f"{_s}.pitch", f"{_s}.yawout": f"{_s}.rollout",
                  f"{_s}.arm": f"{_s}.yawout", f"{_s}.fore": f"{_s}.arm", f"{_s}.hand": f"{_s}.fore", f"{_s}.grip": f"{_s}.hand"})
@@ -372,10 +376,23 @@ class Route:
     skip: (mm at the start, mm at the end) not checked (the lead leaves a board or a connector inside its own part)."""
 
     def __init__(self, rid, cable, pts, r, bend, flex=False, via=None, skip=(4.0, 4.0), ties=(), cross=None, note="",
-                 group=None):
-        self.id, self.cable, self.pts, self.r, self.bend, self.flex = rid, cable, pts, r, bend, flex
+                 group=None, bend_static=None):
+        self.id, self.cable, self.pts, self.r = rid, cable, pts, r
         self.via, self.skip, self.ties, self.cross, self.note = via or {}, skip, list(ties), cross or {}, note
         self.group = group
+        n = len(pts) - 1
+        self.flexset = set(range(n)) if flex is True else set() if not flex else set(flex)
+        self.flexset |= set(self.cross)
+        self.bend_f, self.bend_s = bend, (bend_static if bend_static is not None else bend)
+        self.bend = self.bend_f if self.flexset else self.bend_s
+
+    def corner_need(self, i):
+        """Required radius at waypoint i: the flexing rule if both neighbouring segments flex."""
+        return self.bend_f if (i - 1) in self.flexset and i in self.flexset else self.bend_s     # a corner at a clamp is fixed
+
+    def corners(self, radii):
+        """[(waypoint, achieved r, needed r)] for every corner of the centreline."""
+        return [(i, round(r, 1), self.corner_need(i)) for i, r in radii]
 
     def polyline(self, F):
         return np.array([(F[f] @ np.r_[np.asarray(p, float), 1.0])[:3] for f, p in self.pts])
@@ -396,6 +413,161 @@ class Route:
         return C, lab, radii
 
 
+def _arc(c, r, z, a0, a1, n=None):
+    """Points on a horizontal circle (world) from angle a0 to a1 (deg)."""
+    n = n or max(2, int(abs(a1 - a0) / 15) + 1)
+    return [(c[0] + r * math.cos(math.radians(a)), c[1] + r * math.sin(math.radians(a)), z) for a in np.linspace(a0, a1, n)]
+
+
+def _rz(p, deg):
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    return (c * p[0] - s * p[1], s * p[0] + c * p[1], p[2])
+
+
+def _mk(rid, wires, pts, flex=False, ribbon=False, frame="world", **kw):
+    from .. import harness as H
+    pts = [(frame, p) if not (isinstance(p, tuple) and isinstance(p[0], str)) else p for p in pts]
+    return Route(rid, wires, pts, H.bundle_r(wires, ribbon), H.bend_min(wires, True), flex=flex,
+                 bend_static=H.bend_min(wires, False), **kw)
+
+
+RING_R, RING_Z = 60.0, 140.0       # base trunk ring under the deck (deck underside z 149; battery top z 98; hangers r ≥ 73)
+
+
+def base_routes():
+    """Base (world frame). The ring trunk runs r 60 at z 140 under the deck, tied to printed tie bars on the deck ribs."""
+    R = []
+    ring = _arc((0, 0), RING_R, RING_Z, -45, -320, 20)
+    R.append(_mk("B-RING", {"14s": 2, "26tp": 1}, [(95.0, -62.0, 76.0), (60.0, -48.0, 118.0)] + ring, group="base trunk",
+                 skip=(3.0, 2.0), note="VBUS_B pair (F 20 A, category-1 base channel) + CAN A, T-spliced drops"))
+    R.append(_mk("B-PLUG", {"14s": 4, "18s": 4, "26c": 8, "26tp": 1}, [(97.0, -60.0, 76.0), (70.0, -38.0, 112.0), (20.0, -12.0, 126.0),
+                 (-20.0, 0.0, 124.0), (-20.0, 0.0, 140.0)], group="base trunk", skip=(6.0, 12.0),
+                 note="power board → mast-foot plug (base half): arm feeds, 12 V-input, logic, e-stop loop, safety signals, CAN A"))
+    for k, ang in enumerate((0, 90, 180, 270)):
+        a = ang + 25.0
+        end = (RING_R * math.cos(math.radians(a)) * 0.92, RING_R * math.sin(math.radians(a)) * 0.92, RING_Z - 6)
+        pts = [_rz((83.0, 0.0, 80.0), ang), _rz((78.0, 4.0, 84.0), ang), _rz((78.0, 32.0, 96.0), ang), _rz((70.0, 40.0, 122.0), ang), end]
+        R.append(_mk(f"B-W{ang:03d}", {"16s": 2, "26tp": 1}, pts, group="pigtail", skip=(3.0, 0.0)))
+    R.append(_mk("B-LIFT", {"16s": 2, "26tp": 1}, [(-217.0, -18.0, 199.5), (-231.0, -18.0, 199.5), (-232.0, -45.0, 162.0),
+                 (-205.0, -58.0, 159.0), (-170.0, -60.0, 160.0), (-170.0, -60.0, 136.0), (-120.0, -50.0, 137.0),
+                 (-70.0, -42.0, 138.0)], group="pigtail", skip=(2.0, 0.0),
+                 via={"lift_cover": "lift cover: rear pocket for the lift pigtail's bend", "deck": "deck quarter: Ø12 grommet hole for the lift pigtail"}))
+    R.append(_mk("B-SOL", {"18s": 2}, [(0.0, 52.0, 118.0), (40.0, 10.0, 116.0), (75.0, -40.0, 102.0), (100.0, -58.0, 78.0)],
+                 group="pigtail", note="caster-release solenoid (one JF-1264B, D29 #9): its position is not in the CAD; drawn at the base centre"))
+    R.append(_mk("B-BMS", {"26tp": 1, "26c": 2}, [(55.0, 20.0, 99.5), (56.0, 22.0, 120.0), (52.0, 26.0, RING_Z - 5)], group="pigtail"))
+    R.append(_mk("B-BAT", {"10s": 2}, [(62.0, -36.0, 90.0), (62.0, -43.0, 92.0), (70.0, -62.0, 84.0), (100.0, -70.0, 82.0)], group="pigtail", skip=(6.0, 0.0),
+                 note="pack lead leaves the battery's −y face near its front (7 mm to the w0 can at the front face)"))
+    R.append(_mk("B-NODE", {"26tp": 1, "18s": 2}, [(85.0, 85.0, 66.0), (60.0, 62.0, 100.0), (44.0, 44.0, RING_Z - 5)], group="pigtail"))
+    for k, a in enumerate((25.0, -25.0, 155.0, 205.0)):
+        p0 = (215 * math.cos(math.radians(a)), 215 * math.sin(math.radians(a)), 33.0)
+        sx, sy = (1 if abs(a) < 90 else -1), (1 if math.sin(math.radians(a)) > 0 else -1)
+        p1 = (185.0 * sx, 95.0 * sy, 125.0)
+        tgt = (95.0, 95.0, 68.0)
+        mid = [(130.0, 100.0, 128.0)] if a == 25.0 else [(150.0, -70.0, 128.0), (110.0, 30.0, 128.0)] if a == -25.0 else \
+            [(-175.0, 92.0 * sy, 136.0), (-165.0, 50.0 * sy, 138.0), (-40.0, 45.0 * sy, 128.0), (40.0, 70.0, 125.0)]
+        R.append(_mk(f"B-CLF{k + 1}", {"sh4": 1, "26c": 1}, [p0, p1] + mid + [tgt], group="pigtail",
+                     via={"belly": "belly pan: 10 × 10 window under the cliff ToF"}))
+    R.append(_mk("B-DOCK", {"18s": 2, "26c": 1}, [(176.0, 168.0, 70.0), (205.0, 118.0, 72.0), (160.0, 92.0, 128.0), (105.0, 30.0, 128.0),
+                 (108.0, -52.0, 126.0), (104.0, -62.0, 80.0)], group="pigtail", skip=(12.0, 1.0),
+                 note="dock pads (+, −, ID) → ideal-diode guard / F 7.5 A on the power board; ID → base node"))
+    R.append(_mk("B-LDR", {"26c": 4}, [(160.0, 0.0, 158.0), (147.0, 0.0, 155.0), (140.0, 0.0, 138.0), (112.0, 30.0, 136.0), (70.0, 32.0, 136.0)]
+                 + _arc((0, 0), RING_R - 7, RING_Z - 4, 40, 170, 10) + [(-38.0, 8.0, 128.0), (-20.0, 8.0, 128.0), (-20.0, 8.0, 138.0)], group="pigtail",
+                 via={"deck": "deck quarter: Ø8 grommet hole behind the lidar", "lidar": "lidar: cable exit"}, skip=(2.0, 4.0),
+                 note="RPLIDAR C1 UART (5 V, GND, TX, RX) to the plug; the USB-UART adapter moves to the torso"))
+    R.append(_mk("B-BLT", {"26c": 3}, [(126.0, 220.0, 48.0), (112.0, 196.0, 50.0), (100.0, 150.0, 68.0), (92.0, 112.0, 70.0)],
+                 group="pigtail", via={"skirt": "skirt quarter: Ø5 hole for the light-ring lead", "bumper_light": "light ring: lead exit"},
+                 skip=(1.0, 1.0)))
+    R.append(_mk("B-ESB", {"22e": 4, "26c": 1}, [(-205.0, 100.0, 158.0), (-205.0, 100.0, 136.0), (-175.0, 92.0, 138.0), (-165.0, 50.0, 138.0), (-120.0, 48.0, 138.0),
+                 (-40.0, 30.0, 126.0), (40.0, -30.0, 124.0), (90.0, -56.0, 80.0)], group="pigtail",
+                 via={"deck": "deck quarter: Ø10 hole under the base e-stop"}, skip=(3.0, 1.0),
+                 note="base mushroom: not in the CAD; drawn on the deck at the rear left"))
+    return R
+
+
+# Lift crossing: two flat-ribbon rolling loops beside the static belt duct (covers.belt_duct, x −148.2 … −120.8, y −10 … 6),
+# the umbilical on its +y face and the head lead on its −y face, the moving runs on the spine pod's side walls (which ride
+# the lift). A hanging U moves at half the lift speed ("lift~0.5"). Umbilical: fixed end at mid-stroke (fold former at
+# UMB_FOLD), Lr = run length between the ends; head lead: fixed end at the duct top.
+DUCT_X = -135.0                       # ribbon centre line (x) on the duct faces (face x −148 … −121)
+POD_BOT = -62.0                       # spine pod floor relative to the lift (covers.torso_frame zp = lift − 62)
+UMB = dict(y_feed=8.1, y_fixed=20.1, y_move=58.8, fold=660.0, Lr=400.0)        # fold former r 6 → fixed run at y 20.1; pod wall |y| 63
+HEADL = dict(y_fixed=-12.1, y_move=-58.8, top=1160.0, Lr=920.0)
+
+
+def _u_bottom(z_fix, Lr, lift=LIFT):
+    """z of the U's tangent level for a hanging loop: fixed end z_fix, moving end at the pod floor."""
+    z_m = lift * 1000 + POD_BOT
+    return (z_fix + z_m - Lr) / 2
+
+
+def torso_routes():
+    R = []
+    zU = _u_bottom(UMB["fold"], UMB["Lr"])
+    yc = (UMB["y_fixed"] + UMB["y_move"]) / 2
+    rU = (UMB["y_move"] - UMB["y_fixed"]) / 2
+    zp = LIFT * 1000 + POD_BOT
+    umb = [("world", (-20.0, 0.0, 178.0)), ("world", (-20.0, 0.0, 200.0)), ("world", (-22.0, 45.0, 252.0)), ("world", (-100.0, 62.0, 252.0)),
+           ("world", (-160.0, 30.0, 252.0)), ("world", (-147.0, UMB["y_feed"], 258.0)), ("world", (DUCT_X, UMB["y_feed"], 300.0)),
+           ("world", (DUCT_X, UMB["y_feed"], UMB["fold"] + 6)), ("world", (DUCT_X, UMB["y_fixed"], UMB["fold"] + 6)),
+           ("lift~0.5", (DUCT_X, UMB["y_fixed"], zU - rU)), ("lift~0.5", (DUCT_X, UMB["y_move"], zU - rU)),
+           ("lift", (DUCT_X, UMB["y_move"], zp)), ("lift", (DUCT_X, UMB["y_move"], zp + 24)), ("lift", (-112.0, 52.0, zp + 28)),
+           ("lift", (-98.0, 50.0, zp + 28)), ("lift", (-30.0, 50.0, zp + 28)), ("lift", (-8.0, 50.0, zp + 29)), ("lift", (-4.0, 42.0, zp + 30))]
+    R.append(_mk("U-UMB", {"16e": 4, "18e": 4, "26tp": 1, "26c": 12}, umb, ribbon=True, group="lift umbilical",
+                 cross={8: "loop:lift", 10: "loop:lift"}, flex=range(8, 11), skip=(8.0, 2.0),
+                 via={"coupling": "coupling block: pocket for the upper plug half + ribbon exit", "spine_pod": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on ±y",
+                      "collar": "torso collars: duct hole +4 mm on ±y for the fixed runs",
+                      "torso_shell": "torso back wall: ribbon slot", "back_plate": "back plate: ribbon slot"},
+                 note="flat ribbon (PET carrier): 4 × 16 AWG (arm feeds), 4 × 18 AWG (12 V-input, logic), CAN A, 12 signal cores; rolling loop R "
+                      f"{rU:.1f} beside the belt duct, fold former at z {UMB['fold']:.0f}"))
+    zH = _u_bottom(HEADL["top"], HEADL["Lr"])
+    ycH = (HEADL["y_fixed"] + HEADL["y_move"]) / 2
+    rH = (HEADL["y_fixed"] - HEADL["y_move"]) / 2
+    head = [("lift", (-4.0, -42.0, zp + 30)), ("lift", (-8.0, -50.0, zp + 29)), ("lift", (-30.0, -50.0, zp + 28)), ("lift", (-98.0, -50.0, zp + 28)), ("lift", (-112.0, -54.0, zp + 26)),
+            ("lift", (DUCT_X, HEADL["y_move"], zp + 24)), ("lift", (DUCT_X, HEADL["y_move"], zp)),
+            ("lift~0.5", (DUCT_X, HEADL["y_move"], zH - rH)), ("lift~0.5", (DUCT_X, HEADL["y_fixed"], zH - rH)),
+            ("world", (DUCT_X, HEADL["y_fixed"], HEADL["top"])), ("world", (DUCT_X, -36.0, 1185.0)), ("world", (-128.0, -36.0, 1228.0)),
+            ("world", (-110.0, -34.0, 1236.0)), ("world", (-110.0, -34.0, 1244.0))]
+    R.append(_mk("H-LIFT", {"18e": 2, "22e": 2, "26tp": 1, "26c": 1, "usb3f": 1}, head, ribbon=True, group="head lead",
+                 cross={6: "loop:lift", 8: "loop:lift"}, flex=range(6, 9), skip=(2.0, 2.0),
+                 via={"spine_pod": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on ±y",
+                      "collar": "torso collars: duct hole +4 mm on ±y for the fixed runs", "torso_shell": "torso back wall: ribbon slot",
+                      "back_plate": "back plate: ribbon slot", "mast_cap": "mast cap: floor opening beside the duct (−y) + 6 × 24 ribbon slot in its top beside the head bracket"},
+                 note=f"head lead across the lift: rolling loop R {rH:.1f} on the duct's −y face, fixed end at z {HEADL['top']:.0f}"))
+    # torso pigtails (lift frame = robot coordinates at lift 0.75)
+    R.append(_mk("T-EST", {"22e": 4, "26c": 2}, [("lift", (-30.0, 80.0, 856.0)), ("lift", (-30.0, 80.0, 846.0)), ("lift", (18.0, 70.0, 842.0)),
+                 ("lift", (30.0, 54.0, 800.0)), ("lift", (30.0, 50.0, 770.0)), ("lift", (30.0, 46.0, 760.0))], group="pigtail", skip=(3.0, 1.0)))
+    R.append(_mk("T-CHL", {"26c": 3}, [("lift", (128.0, -60.0, 720.0)), ("lift", (112.0, -68.0, 730.0)), ("lift", (100.0, -68.0, 746.0)),
+                 ("lift", (50.0, -60.0, 752.0)), ("lift", (40.0, -40.0, 752.0))], group="pigtail", skip=(1.0, 1.0)))
+    R.append(_mk("T-SPK", {"22e": 2}, [("lift", (110.0, 50.0, 690.0)), ("lift", (110.0, 82.0, 700.0)), ("lift", (60.0, 82.0, 742.0)), ("lift", (40.0, 46.0, 746.0))],
+                 group="pigtail", note="speaker (3 W, Ø40): not in the CAD; drawn behind the chest at the lower front"))
+    R.append(_mk("T-MIC", {"usb2": 1}, [("lift", (100.0, 0.0, 851.0)), ("lift", (100.0, 52.0, 845.0)), ("lift", (62.0, 52.0, 790.0)),
+                 ("lift", (44.0, 30.0, 765.0))], group="pigtail", note="USB mic array: not in the CAD; drawn under the torso top at the front"))
+    R.append(_mk("T-PWL", {"18s": 2}, [("lift", (-110.0, 23.0, 741.0)), ("lift", (-108.0, 47.0, 744.0)), ("lift", (-98.0, 49.0, 744.0)),
+                 ("lift", (-20.0, 49.0, 740.0)), ("lift", (-4.0, 44.0, 738.0))], group="pigtail", skip=(4.0, 1.0),
+                 via={"torso_shell": "torso back wall: ribbon slot", "back_plate": "back plate: ribbon slot"}))
+    return R
+
+
+def head_routes():
+    """Head lead past the pan joint (free loop, rebuilt at every pan angle) and through the neck to the head."""
+    R = []
+    pts = [("world", (-110.0, -34.0, 1244.0)), ("pan~0.25", (-100.0, -44.0, 1256.0)), ("pan~0.5", (-82.0, -42.0, 1268.0)),
+           ("pan~0.75", (-66.0, -32.0, 1282.0)), ("pan", (-58.0, -21.0, 1296.0)), ("pan", (-40.0, 0.0, 1312.0)),
+           ("pan", (25.0, 0.0, 1353.0)), ("pan", (47.5, -20.0, 1367.4)), ("pan", (47.5, -62.0, 1367.4)),
+           ("tilt", (47.5, -104.0, 1367.4)), ("tilt", (47.5, -112.0, 1385.0)), ("tilt", (60.0, -100.0, 1398.0)), ("tilt", (68.0, -70.0, 1400.0))]
+    R.append(_mk("H-NECK", {"18e": 2, "22e": 2, "26tp": 1, "26c": 1, "usb3f": 1}, pts, ribbon=True, group="head lead",
+                 cross={0: "loop:pan", 1: "loop:pan", 2: "loop:pan", 3: "loop:pan", 8: "loop:tilt"}, flex=range(0, 9), skip=(2.0, 2.0),
+                 via={"yoke": "yoke: Ø10 cable bore along the neck bar + its entry at the riser hub", "head_pivot_stub": "−Y pivot stub: Ø17 bore (exists) + Ø8 side exit 12 mm inboard of its flange"},
+                 note="pan ±90°: free loop ≈ 120 mm; tilt −10…+15°: torsion on the −Y pivot axis"))
+    R.append(_mk("H-CAM", {"usb3f": 1}, [("tilt", (60.0, -100.0, 1398.0)), ("tilt", (64.0, -80.0, 1350.0)), ("tilt", (62.0, -48.0, 1318.0))],
+                 group="pigtail", skip=(1.0, 4.0), note="Gemini 2 USB 3.0 on the flat FPC (USB-C at the camera)"))
+    R.append(_mk("H-TLT", {"sts3": 1}, [("pan", (47.5, 30.0, 1367.4)), ("pan", (47.5, 55.0, 1367.4)), ("pan", (38.0, 70.0, 1372.0))],
+                 group="pigtail", skip=(1.0, 5.0), via={"yoke": "yoke: Ø8 hole from the cross-tube bore into the +Y boss for the tilt servo lead"}))
+    R.append(_mk("H-PAN", {"sts3": 1}, [("world", (-60.0, -14.0, 1262.0)), ("world", (-80.0, -30.0, 1250.0)), ("world", (-104.0, -34.0, 1246.0))],
+                 group="pigtail", skip=(1.0, 2.0)))
+    return R
+
+
 def check_route(R, rt, st=None, joint=None):
     """Clashes of route rt with the robot at state st: {part: (min clearance mm, sample index, kind)}, kind 'fail' or
     the via feature text. With `joint`, only sample/part pairs in relative motion under that joint (≥ MOVE_HARD)."""
@@ -412,7 +584,7 @@ def check_route(R, rt, st=None, joint=None):
     for n in R.near(P, rt.r + 6.0):
         if joint:
             pf = R.frame[n]
-            sel = np.array([l.startswith("x:") or downstream(l, joint) != downstream(pf, joint) for l in labs])
+            sel = np.array([l.startswith("x:") or "~" in l or downstream(l, joint) != downstream(pf, joint) for l in labs])
         else:
             sel = np.ones(len(idx), bool)
         a, b = R.aabb[n]
