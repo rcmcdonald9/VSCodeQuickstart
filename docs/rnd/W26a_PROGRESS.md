@@ -2,30 +2,31 @@
 
 Track files: rnd/parts/roll.py, shoulder.py, arm.py, upper.py; covers.py (non-base functions only); rnd/assembly_seq.py
 (non-base entries); docs; rnd/fastener_audit.py (new); rnd/check.py (CAD set). Small additive edits outside the list,
-needed by the new parts: rnd/spacing.py (MATE / RUNNING rows), rnd/parts/collision.py (the clamp in the ferrule hull).
-Base commit: 54932aa. Main merged in twice (guide v4 W26b; W25b gripper).
+needed by the new parts or asked by the coordinator: rnd/spacing.py (MATE / RUNNING rows), rnd/parts/collision.py (the
+clamp in the ferrule hull), rnd/parts/harness_cad.py (pose rule: the link's convex hull), rnd/pinch.py (tessellate retry
+for the W25b palm). Base commit: 54932aa. Main merged in four times (guide v4 W26b, W25b gripper, rack1, W25d base).
 
 ## Done
-- Harness features cut (docs/rnd/W26a_features.md §1). harness_cad: 0 through solids and 0 feature crossings in the
-  track's files; the 2 static fails left are the base's (B-RING × deck0/2/3, B-LDR × w0_pod).
-- rnd/fastener_audit.py + JOINTS tables; 0 track gaps; structural fixes (shoulder tie, torso halves, e-deck, head bracket,
-  belt duct); D33 trims (census in docs/rnd/fastener_audit.md).
-- Coordinator items: V-band clamp own part `<side>_roll_vband_clamp`; torso port from |y| 172 (pitch spring ring 2.6 mm
-  clear); wrist-pitch cassette behind the rim (arm.WRIST_CASS) + boot round it; guide 7.3 tie fix (tie 1 mm inside the
-  torso's rounded edges).
-- Guide check 7, 8 (with a scratch steps file adding arm_e_spring_ring to step 9): 7.3 had 2 contacts (tie × shell edge)
-  → fixed, re-running.
+- Harness features (docs/rnd/W26a_features.md §1): 0 through solids / 0 feature crossings in the track's files; sweep
+  0 hard / 0 soft (L-GRP × base rows settled by the convex-hull pose rule). Left: B-RING, B-LDR (base, W25d), L/R-TOF ×
+  grip_rod_0 (hand, W25b).
+- Fastener audit + JOINTS: 0 track gaps; structural fixes (shoulder tie, torso halves, e-deck, head bracket, belt duct);
+  D33 census 435 → 380 screws (both arms).
+- Coordinator items: V-band clamp own part `<side>_roll_vband_clamp`; port from |y| 172; wrist cassette behind the rim
+  (arm.WRIST_CASS) + boot; guide steps 7, 8: 0 interferences; elbow cassette ring stands off 2.5 mm (seat-cap M3 tool access).
+- rnd.check --since 54932aa (100 min): all ✅ except harness_cad (owners' static rows), pinch (crash on the W25b palm →
+  fixed in pinch._sample; re-run), stiffness (OOM in the shared run → re-run alone: 5.89 mm ✅).
 
 ## Next
-1. Guide 7, 8 re-check; harness_cad; fastener_audit.
-2. `python -m rnd.check --since 54932aa`.
-3. Report (features, harness, audit, counts, BOM / mass, guide changes, RND_LOG lines).
+1. Final pinch re-run (running): expect 7 joint-nip rows (main's 5, two of them split by the separate clamp part) and 0
+   exposed; stop-pin row pre-existing; elbow hand rows are tier 2.
+2. Report.
 
 ## Resume
 ```bash
 python -m rnd.video.web_export_cad              # ≈ 10 min: rnd/out/web/*.stl + fasteners.json
-python rnd/video/web_assembly_check.py --steps <web_steps with arm_e_spring_ring in step 9> --only 7,8 --jobs 2
 python -m rnd.parts.harness_cad                 # ≈ 2.5 min
 python -m rnd.fastener_audit                    # seconds when the meshes are fresh (re-exports if stale)
+python -m rnd.pinch                             # ≈ 25 min
 python -m rnd.check --since 54932aa
 ```
