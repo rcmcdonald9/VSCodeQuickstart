@@ -390,6 +390,7 @@ def r1_harness_cuts(g=None):
     t = H["trk"]
     hw, sw = t["w"] / 2, t["w_slot"] / 2
     c = B(-18.01, 4.0, -hw, hw, t["floor"], zb + 0.01)                              # ribbon: groove from the wire pass under the spindle face and the cap (6 mm hub)
+    c += B(-12.5, -8.5, -hw, hw, zb - 0.01, zb + 2.5)                                # … and a gap in the spacer boss over it (the plate goes up round the laid ribbon)
     c += B(t["x_end"], -17.99, -sw, sw, zp - 0.01, zb + 0.01)                        # … through-slot (4 mm plate) into the bay, its floor cut under the ribbon's end
     lp = LOOP
     rx0, rx1 = H["riser"]
