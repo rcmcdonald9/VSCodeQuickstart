@@ -31,18 +31,18 @@ twin's IK arm); the tip check carries both hands' loads. Run for D20 (B1) and B1
 
 | Pose | Basket centre x (m) | Handles z (m) | Rule | Shoulder pitch N·m (peak×, 2-min rise) | Roll | Yaw | Elbow | Wrist pitch | Tip, load toward a wheel |
 |---|---|---|---|---|---|---|---|---|---|
-| floor pick | 0.40 | 0.25 | peak ≥ 1.5× | 17.3 (3.6×, 7 K) | 0.9 (113.8×, 0 K) | 0.9 (22.2×, 0 K) | 7.3 (8.6×, 1 K) | 0.1 (117.9×, 0 K) | 77 mm ✅ |
-| floor pick | 0.45 | 0.25 | peak ≥ 1.5× | 20.0 (3.1×, 10 K) | 1.9 (54.0×, 0 K) | 1.1 (19.4×, 0 K) | 9.0 (6.9×, 2 K) | 0.1 (75.9×, 0 K) | 67 mm ✅ |
-| floor pick | 0.50 | 0.25 | peak ≥ 1.5× | 22.6 (2.8×, 12 K) | 1.8 (57.7×, 0 K) | 1.4 (14.8×, 0 K) | 10.1 (6.2×, 2 K) | 0.1 (47.3×, 0 K) | 58 mm ✅ |
-| carry | 0.35 | 0.70 | peak ≥ 2×, rise ≤ 15 K | 14.9 (4.2×, 5 K) | 1.7 (62.1×, 0 K) | 0.0 (999.0×, 0 K) | 13.0 (4.8×, 4 K) | 0.0 (999.0×, 0 K) | 87 mm ✅ |
-| carry | 0.40 | 0.70 | peak ≥ 2×, rise ≤ 15 K | 17.6 (3.6×, 7 K) | 1.6 (62.9×, 0 K) | 0.0 (999.0×, 0 K) | 13.0 (4.8×, 4 K) | 0.0 (999.0×, 0 K) | 78 mm ✅ |
-| carry | 0.45 | 0.70 | peak ≥ 2×, rise ≤ 15 K | 20.3 (3.1×, 10 K) | 1.6 (65.7×, 0 K) | 0.0 (999.0×, 0 K) | 13.6 (4.6×, 4 K) | 0.0 (999.0×, 0 K) | 69 mm ✅ |
+| floor pick | 0.40 | 0.25 | peak ≥ 1.5× | 17.3 (3.6×, 7 K) | 0.9 (113.8×, 0 K) | 0.9 (22.2×, 0 K) | 7.3 (8.6×, 1 K) | 0.1 (117.9×, 0 K) | 79 mm ✅ |
+| floor pick | 0.45 | 0.25 | peak ≥ 1.5× | 20.0 (3.1×, 10 K) | 1.9 (54.0×, 0 K) | 1.1 (19.4×, 0 K) | 9.0 (6.9×, 2 K) | 0.1 (75.9×, 0 K) | 69 mm ✅ |
+| floor pick | 0.50 | 0.25 | peak ≥ 1.5× | 22.6 (2.8×, 12 K) | 1.8 (57.7×, 0 K) | 1.4 (14.8×, 0 K) | 10.1 (6.2×, 2 K) | 0.1 (47.3×, 0 K) | 60 mm ✅ |
+| carry | 0.35 | 0.70 | peak ≥ 2×, rise ≤ 15 K | 14.9 (4.2×, 5 K) | 1.7 (62.1×, 0 K) | 0.0 (999.0×, 0 K) | 13.0 (4.8×, 4 K) | 0.0 (999.0×, 0 K) | 89 mm ✅ |
+| carry | 0.40 | 0.70 | peak ≥ 2×, rise ≤ 15 K | 17.6 (3.6×, 7 K) | 1.6 (62.9×, 0 K) | 0.0 (999.0×, 0 K) | 13.0 (4.8×, 4 K) | 0.0 (999.0×, 0 K) | 80 mm ✅ |
+| carry | 0.45 | 0.70 | peak ≥ 2×, rise ≤ 15 K | 20.3 (3.1×, 10 K) | 1.6 (65.7×, 0 K) | 0.0 (999.0×, 0 K) | 13.6 (4.6×, 4 K) | 0.0 (999.0×, 0 K) | 70 mm ✅ |
 | carry, handles at 0.80 | 0.35 | 0.80 | carry | no collision-free IK | | | | | |
-| carry, handles at 0.80 | 0.40 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 17.6 (3.6×, 7 K) | 1.6 (63.0×, 0 K) | 0.0 (999.0×, 0 K) | 12.8 (4.9×, 4 K) | 1.2 (6.0×, 2 K) | 77 mm ✅ |
-| carry, handles at 0.80 | 0.45 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 20.3 (3.1×, 10 K) | 1.5 (67.0×, 0 K) | 0.0 (999.0×, 0 K) | 12.9 (4.9×, 4 K) | 0.6 (11.5×, 0 K) | 68 mm ✅ |
-| set on a bed (0.55 m) | 0.40 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 17.6 (3.6×, 7 K) | 1.6 (63.0×, 0 K) | 0.0 (999.0×, 0 K) | 12.8 (4.9×, 4 K) | 1.2 (6.0×, 2 K) | 77 mm ✅ |
-| set on a bed (0.55 m) | 0.45 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 20.3 (3.1×, 10 K) | 1.5 (67.0×, 0 K) | 0.0 (999.0×, 0 K) | 12.9 (4.9×, 4 K) | 0.6 (11.5×, 0 K) | 68 mm ✅ |
-| set on a bed (0.55 m) | 0.50 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 23.0 (2.7×, 13 K) | 1.4 (75.4×, 0 K) | 0.0 (999.0×, 0 K) | 13.2 (4.8×, 4 K) | 0.0 (999.0×, 0 K) | 59 mm ✅ |
+| carry, handles at 0.80 | 0.40 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 17.6 (3.6×, 7 K) | 1.6 (63.0×, 0 K) | 0.0 (999.0×, 0 K) | 12.8 (4.9×, 4 K) | 1.2 (6.0×, 2 K) | 79 mm ✅ |
+| carry, handles at 0.80 | 0.45 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 20.3 (3.1×, 10 K) | 1.5 (67.0×, 0 K) | 0.0 (999.0×, 0 K) | 12.9 (4.9×, 4 K) | 0.6 (11.5×, 0 K) | 70 mm ✅ |
+| set on a bed (0.55 m) | 0.40 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 17.6 (3.6×, 7 K) | 1.6 (63.0×, 0 K) | 0.0 (999.0×, 0 K) | 12.8 (4.9×, 4 K) | 1.2 (6.0×, 2 K) | 79 mm ✅ |
+| set on a bed (0.55 m) | 0.45 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 20.3 (3.1×, 10 K) | 1.5 (67.0×, 0 K) | 0.0 (999.0×, 0 K) | 12.9 (4.9×, 4 K) | 0.6 (11.5×, 0 K) | 70 mm ✅ |
+| set on a bed (0.55 m) | 0.50 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 23.0 (2.7×, 13 K) | 1.4 (75.4×, 0 K) | 0.0 (999.0×, 0 K) | 13.2 (4.8×, 4 K) | 0.0 (999.0×, 0 K) | 61 mm ✅ |
 | set on a washer / counter (0.90 m) | 0.40 | 1.15 | carry | no collision-free IK | | | | | |
 | set on a washer / counter (0.90 m) | 0.45 | 1.15 | carry | no collision-free IK | | | | | |
 | set on a washer / counter (0.90 m) | 0.50 | 1.15 | carry | no collision-free IK | | | | | |
@@ -51,18 +51,18 @@ twin's IK arm); the tip check carries both hands' loads. Run for D20 (B1) and B1
 
 | Pose | Basket centre x (m) | Handles z (m) | Rule | Shoulder pitch N·m (peak×, 2-min rise) | Roll | Yaw | Elbow | Wrist pitch | Tip, load toward a wheel |
 |---|---|---|---|---|---|---|---|---|---|
-| floor pick | 0.40 | 0.25 | peak ≥ 1.5× | 17.6 (3.6×, 7 K) | 0.9 (113.9×, 0 K) | 0.9 (28.7×, 0 K) | 7.3 (8.6×, 1 K) | 0.1 (117.8×, 0 K) | 75 mm ✅ |
-| floor pick | 0.45 | 0.25 | peak ≥ 1.5× | 20.3 (3.1×, 10 K) | 1.9 (53.9×, 0 K) | 1.1 (25.1×, 0 K) | 9.0 (6.9×, 2 K) | 0.1 (75.9×, 0 K) | 65 mm ✅ |
-| floor pick | 0.50 | 0.25 | peak ≥ 1.5× | 22.9 (2.7×, 12 K) | 1.8 (57.6×, 0 K) | 1.4 (19.1×, 0 K) | 10.1 (6.2×, 2 K) | 0.1 (47.3×, 0 K) | 56 mm ✅ |
-| carry | 0.35 | 0.70 | peak ≥ 2×, rise ≤ 15 K | 15.3 (4.1×, 6 K) | 1.7 (62.1×, 0 K) | 0.0 (999.0×, 0 K) | 13.0 (4.8×, 4 K) | 0.0 (999.0×, 0 K) | 86 mm ✅ |
-| carry | 0.40 | 0.70 | peak ≥ 2×, rise ≤ 15 K | 17.9 (3.5×, 8 K) | 1.6 (62.9×, 0 K) | 0.0 (999.0×, 0 K) | 13.0 (4.8×, 4 K) | 0.0 (999.0×, 0 K) | 76 mm ✅ |
-| carry | 0.45 | 0.70 | peak ≥ 2×, rise ≤ 15 K | 20.6 (3.0×, 10 K) | 1.5 (66.9×, 0 K) | 0.0 (999.0×, 0 K) | 13.0 (4.8×, 4 K) | 0.0 (999.0×, 0 K) | 66 mm ✅ |
+| floor pick | 0.40 | 0.25 | peak ≥ 1.5× | 17.6 (3.6×, 7 K) | 0.9 (113.9×, 0 K) | 0.9 (28.7×, 0 K) | 7.3 (8.6×, 1 K) | 0.1 (117.8×, 0 K) | 77 mm ✅ |
+| floor pick | 0.45 | 0.25 | peak ≥ 1.5× | 20.3 (3.1×, 10 K) | 1.9 (53.9×, 0 K) | 1.1 (25.1×, 0 K) | 9.0 (6.9×, 2 K) | 0.1 (75.9×, 0 K) | 67 mm ✅ |
+| floor pick | 0.50 | 0.25 | peak ≥ 1.5× | 22.9 (2.7×, 12 K) | 1.8 (57.6×, 0 K) | 1.4 (19.1×, 0 K) | 10.1 (6.2×, 2 K) | 0.1 (47.3×, 0 K) | 58 mm ✅ |
+| carry | 0.35 | 0.70 | peak ≥ 2×, rise ≤ 15 K | 15.3 (4.1×, 6 K) | 1.7 (62.1×, 0 K) | 0.0 (999.0×, 0 K) | 13.0 (4.8×, 4 K) | 0.0 (999.0×, 0 K) | 88 mm ✅ |
+| carry | 0.40 | 0.70 | peak ≥ 2×, rise ≤ 15 K | 17.9 (3.5×, 8 K) | 1.6 (62.9×, 0 K) | 0.0 (999.0×, 0 K) | 13.0 (4.8×, 4 K) | 0.0 (999.0×, 0 K) | 78 mm ✅ |
+| carry | 0.45 | 0.70 | peak ≥ 2×, rise ≤ 15 K | 20.6 (3.0×, 10 K) | 1.5 (66.9×, 0 K) | 0.0 (999.0×, 0 K) | 13.0 (4.8×, 4 K) | 0.0 (999.0×, 0 K) | 69 mm ✅ |
 | carry, handles at 0.80 | 0.35 | 0.80 | carry | no collision-free IK | | | | | |
-| carry, handles at 0.80 | 0.40 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 17.9 (3.5×, 8 K) | 1.6 (63.0×, 0 K) | 0.0 (999.0×, 0 K) | 12.8 (4.9×, 4 K) | 1.2 (6.0×, 2 K) | 76 mm ✅ |
-| carry, handles at 0.80 | 0.45 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 20.6 (3.0×, 10 K) | 1.5 (66.9×, 0 K) | 0.0 (999.0×, 0 K) | 12.9 (4.9×, 4 K) | 0.6 (11.5×, 0 K) | 66 mm ✅ |
-| set on a bed (0.55 m) | 0.40 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 17.9 (3.5×, 8 K) | 1.6 (63.0×, 0 K) | 0.0 (999.0×, 0 K) | 12.8 (4.9×, 4 K) | 1.2 (6.0×, 2 K) | 76 mm ✅ |
-| set on a bed (0.55 m) | 0.45 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 20.6 (3.0×, 10 K) | 1.5 (66.9×, 0 K) | 0.0 (999.0×, 0 K) | 12.9 (4.9×, 4 K) | 0.6 (11.5×, 0 K) | 66 mm ✅ |
-| set on a bed (0.55 m) | 0.50 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 23.2 (2.7×, 13 K) | 1.4 (75.8×, 0 K) | 0.0 (999.0×, 0 K) | 13.0 (4.8×, 4 K) | 0.0 (999.0×, 0 K) | 57 mm ✅ |
+| carry, handles at 0.80 | 0.40 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 17.9 (3.5×, 8 K) | 1.6 (63.0×, 0 K) | 0.0 (999.0×, 0 K) | 12.8 (4.9×, 4 K) | 1.2 (6.0×, 2 K) | 78 mm ✅ |
+| carry, handles at 0.80 | 0.45 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 20.6 (3.0×, 10 K) | 1.5 (66.9×, 0 K) | 0.0 (999.0×, 0 K) | 12.9 (4.9×, 4 K) | 0.6 (11.5×, 0 K) | 68 mm ✅ |
+| set on a bed (0.55 m) | 0.40 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 17.9 (3.5×, 8 K) | 1.6 (63.0×, 0 K) | 0.0 (999.0×, 0 K) | 12.8 (4.9×, 4 K) | 1.2 (6.0×, 2 K) | 78 mm ✅ |
+| set on a bed (0.55 m) | 0.45 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 20.6 (3.0×, 10 K) | 1.5 (66.9×, 0 K) | 0.0 (999.0×, 0 K) | 12.9 (4.9×, 4 K) | 0.6 (11.5×, 0 K) | 68 mm ✅ |
+| set on a bed (0.55 m) | 0.50 | 0.80 | peak ≥ 2×, rise ≤ 15 K | 23.2 (2.7×, 13 K) | 1.4 (75.8×, 0 K) | 0.0 (999.0×, 0 K) | 13.0 (4.8×, 4 K) | 0.0 (999.0×, 0 K) | 59 mm ✅ |
 | set on a washer / counter (0.90 m) | 0.40 | 1.15 | carry | no collision-free IK | | | | | |
 | set on a washer / counter (0.90 m) | 0.45 | 1.15 | carry | no collision-free IK | | | | | |
 | set on a washer / counter (0.90 m) | 0.50 | 1.15 | carry | no collision-free IK | | | | | |
@@ -73,14 +73,14 @@ Heavier hand at the share of 9.07 kg shown, the other hand the rest; floor pick 
 
 | Variant | Heavier hand | Load (kg) | Shoulder pitch | Roll | Yaw | Elbow | Wrist pitch | Worst | Tip (mm) | Joints that fail |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B1 | 50 % | 4.54 / 4.54 | 1.52 ✅ (set on a bed (0.55 m) x 0.45) | 9.00 ✅ (floor pick x 0.40) | 9.00 ✅ (floor pick x 0.40) | 2.30 ✅ (carry x 0.45) | 3.01 ✅ (set on a bed (0.55 m) x 0.40) | **1.52** | 67 | none |
-| B1 | 60 % | 5.44 / 3.63 | 1.11 ✅ (set on a bed (0.55 m) x 0.45) | 9.00 ✅ (floor pick x 0.40) | 8.45 ✅ (floor pick x 0.45) | 1.97 ✅ (carry x 0.45) | 2.53 ✅ (set on a bed (0.55 m) x 0.40) | **1.11** | 51 | none |
-| B1 | 70 % | 6.35 / 2.72 | 0.84 ❌ (set on a bed (0.55 m) x 0.45) | 9.00 ✅ (floor pick x 0.40) | 7.28 ✅ (floor pick x 0.45) | 1.72 ✅ (carry x 0.45) | 2.18 ✅ (set on a bed (0.55 m) x 0.40) | **0.84** | 37 | pitch |
-| B1 | 100 % | 9.07 / 0.00 | 0.44 ❌ (set on a bed (0.55 m) x 0.45) | 9.00 ✅ (floor pick x 0.40) | 5.14 ✅ (floor pick x 0.45) | 1.01 ✅ (carry x 0.45) | 1.55 ✅ (set on a bed (0.55 m) x 0.40) | **0.44** | -10 | pitch |
-| B1y | 50 % | 4.54 / 4.54 | 1.48 ✅ (set on a bed (0.55 m) x 0.45) | 9.00 ✅ (floor pick x 0.40) | 9.00 ✅ (floor pick x 0.40) | 2.41 ✅ (carry x 0.35) | 3.01 ✅ (set on a bed (0.55 m) x 0.40) | **1.48** | 65 | none |
-| B1y | 60 % | 5.44 / 3.63 | 1.08 ✅ (set on a bed (0.55 m) x 0.45) | 9.00 ✅ (floor pick x 0.40) | 9.00 ✅ (floor pick x 0.40) | 2.07 ✅ (carry x 0.35) | 2.53 ✅ (set on a bed (0.55 m) x 0.40) | **1.08** | 49 | none |
-| B1y | 70 % | 6.35 / 2.72 | 0.83 ❌ (set on a bed (0.55 m) x 0.45) | 9.00 ✅ (floor pick x 0.40) | 9.00 ✅ (floor pick x 0.40) | 1.81 ✅ (carry x 0.35) | 2.18 ✅ (set on a bed (0.55 m) x 0.40) | **0.83** | 35 | pitch |
-| B1y | 100 % | 9.07 / 0.00 | 0.43 ❌ (set on a bed (0.55 m) x 0.45) | 9.00 ✅ (floor pick x 0.40) | 6.64 ✅ (floor pick x 0.45) | 1.11 ✅ (carry x 0.35) | 1.55 ✅ (set on a bed (0.55 m) x 0.40) | **0.43** | -13 | pitch |
+| B1 | 50 % | 4.54 / 4.54 | 1.52 ✅ (set on a bed (0.55 m) x 0.45) | 9.00 ✅ (floor pick x 0.40) | 9.00 ✅ (floor pick x 0.40) | 2.30 ✅ (carry x 0.45) | 3.01 ✅ (set on a bed (0.55 m) x 0.40) | **1.52** | 69 | none |
+| B1 | 60 % | 5.44 / 3.63 | 1.11 ✅ (set on a bed (0.55 m) x 0.45) | 9.00 ✅ (floor pick x 0.40) | 8.45 ✅ (floor pick x 0.45) | 1.97 ✅ (carry x 0.45) | 2.53 ✅ (set on a bed (0.55 m) x 0.40) | **1.11** | 53 | none |
+| B1 | 70 % | 6.35 / 2.72 | 0.84 ❌ (set on a bed (0.55 m) x 0.45) | 9.00 ✅ (floor pick x 0.40) | 7.28 ✅ (floor pick x 0.45) | 1.72 ✅ (carry x 0.45) | 2.18 ✅ (set on a bed (0.55 m) x 0.40) | **0.84** | 40 | pitch |
+| B1 | 100 % | 9.07 / 0.00 | 0.44 ❌ (set on a bed (0.55 m) x 0.45) | 9.00 ✅ (floor pick x 0.40) | 5.14 ✅ (floor pick x 0.45) | 1.01 ✅ (carry x 0.45) | 1.55 ✅ (set on a bed (0.55 m) x 0.40) | **0.44** | -5 | pitch |
+| B1y | 50 % | 4.54 / 4.54 | 1.48 ✅ (set on a bed (0.55 m) x 0.45) | 9.00 ✅ (floor pick x 0.40) | 9.00 ✅ (floor pick x 0.40) | 2.41 ✅ (carry x 0.35) | 3.01 ✅ (set on a bed (0.55 m) x 0.40) | **1.48** | 67 | none |
+| B1y | 60 % | 5.44 / 3.63 | 1.08 ✅ (set on a bed (0.55 m) x 0.45) | 9.00 ✅ (floor pick x 0.40) | 9.00 ✅ (floor pick x 0.40) | 2.07 ✅ (carry x 0.35) | 2.53 ✅ (set on a bed (0.55 m) x 0.40) | **1.08** | 51 | none |
+| B1y | 70 % | 6.35 / 2.72 | 0.83 ❌ (set on a bed (0.55 m) x 0.45) | 9.00 ✅ (floor pick x 0.40) | 9.00 ✅ (floor pick x 0.40) | 1.81 ✅ (carry x 0.35) | 2.18 ✅ (set on a bed (0.55 m) x 0.40) | **0.83** | 38 | pitch |
+| B1y | 100 % | 9.07 / 0.00 | 0.43 ❌ (set on a bed (0.55 m) x 0.45) | 9.00 ✅ (floor pick x 0.40) | 6.64 ✅ (floor pick x 0.45) | 1.11 ✅ (carry x 0.35) | 1.55 ✅ (set on a bed (0.55 m) x 0.40) | **0.43** | -8 | pitch |
 
 Largest heavier-hand share with every joint passing (interpolated on the 50, 55, 60, 65, 70, 100 % grid): **B1 64 %**; **B1y 63 %**. The limiting rule is the shoulder pitch's 2-minute rise on the carry (rnd/thermal.md's open-air 60 K model; the D20 pitch carries ≈ its rated torque at 0.45 m with equal shares) and then its peak margin on the pick with the seating factor; the elbow and the B1y yaw keep margin. A rule on the 2-min rise is a thermal rule: thermal.md section 3 has the same carry in the capped mount.
 
@@ -99,4 +99,4 @@ The 100 % row is the case the rule must catch in the air (one hook released or s
 
 ## Travel with the basket (rnd/tip.py *Snag at the locked cap*, W17)
 
-The carry poses above (handles 0.70 / 0.80 m, basket centre 0.35–0.45 m out, every IK solution, the basket COM 0.12 m below the handles, the 62 % abort share) travel with the casters locked. A locked caster meeting a step edge at its SW-T8 cap (0.15 m/s) uses 6–14 % of the tip energy (limit 25 %) and 224–260 N per foot (limit 440 N). Allowed: **0.19 m/s → locked cap 0.15 m/s with the basket** (SW-T8, in sw/safety.py). The floor pick and the bed set-down (centre 0.50 m out) are done with the base stopped. D28 / SW-T7 (nobody within BASKET_CLEAR_R while the base moves) still holds: 8.2 m needed at 0.15 m/s, 9.5 m set.
+The carry poses above (handles 0.70 / 0.80 m, basket centre 0.35–0.45 m out, every IK solution, the basket COM 0.12 m below the handles, the 62 % abort share) travel with the casters locked. A locked caster meeting a step edge at its SW-T8 cap (0.15 m/s) uses 6–14 % of the tip energy (limit 25 %) and 225–262 N per foot (limit 440 N). Allowed: **0.19 m/s → locked cap 0.15 m/s with the basket** (SW-T8, in sw/safety.py). The floor pick and the bed set-down (centre 0.50 m out) are done with the base stopped. D28 / SW-T7 (nobody within BASKET_CLEAR_R while the base moves) still holds: 8.2 m needed at 0.15 m/s, 9.5 m set.

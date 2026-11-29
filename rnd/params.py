@@ -134,7 +134,7 @@ assert JOINT_ENCODER in ("as5048a", "mt6701"), "PIP_JOINT_ENCODER must be as5048
 # A10 16/16, 35 mm; force 1.85× / 1.06× with a 55 N JF-1264B; release 31 / re-lock 22 ms, tip.md) = one central solenoid pulling
 # 4 Ø1 steel cables in PTFE liners (rnd/tip.py cable_release). caster_mass per caster: "cable" drops the 0.05 kg solenoid
 # and carries a quarter of the central solenoid + cables (ESTIMATE: JF-1264B ≈ 0.09 kg + 4 × 0.25 m cable/liner ≈ 0.03 kg).
-CASTER_RELEASE = os.environ.get("PIP_CASTER_RELEASE", "cable")
+CASTER_RELEASE = os.environ.get("PIP_CASTER_RELEASE", "four")   # D29 #9 not adopted (2026-11-29): its A10 real-state re-check fails on the current mass (8 vs 9/16) and one stuck plunger would release all four casters
 CASTER_RELEASES = {"four": dict(caster_mass=0.18), "cable": dict(caster_mass=0.18 - 0.05 + (0.09 + 0.03) / 4)}
 assert CASTER_RELEASE in CASTER_RELEASES, f"PIP_CASTER_RELEASE must be one of {list(CASTER_RELEASES)}"
 # #10 arm-detach clamp (KX-V ferrule, 3" sanitary profile): "dixon" = Dixon 13MHHM-Q300 quick-release squeeze clamp;
@@ -181,7 +181,7 @@ GRIPPER = os.environ.get("PIP_GRIPPER", "rack1")
 # docs/rnd/gripper_rack.md §1b has each option's mass, length and R2.
 GRIPPERS = {"pivot": dict(l_hand=0.156, gripper_dm=0.0),
             "rack1": dict(l_hand=0.156, gripper_dm=0.051),
-            "rack2": dict(l_hand=0.156, gripper_dm=0.066)}
+            "rack2": dict(l_hand=0.156, gripper_dm=0.067)}
 assert GRIPPER in GRIPPERS, f"PIP_GRIPPER must be one of {list(GRIPPERS)}"
 
 
@@ -245,7 +245,7 @@ class Base:
     wheel_motor: str = "GIM6010-8"
     clearance: float = 0.025
     height: float = 0.13
-    struct_mass: float = 3.09      # W24b (2026-11-29): + 0.88 kg base.masses() 2.51 → 3.39 (fasteners 0.84 kg replace the 0.12 estimate; pods, shafts, deck lugs/bosses) + 0.21 kg 3 mm belly + battery tray (0.71 → 0.92). Was 2.0: FROM CAD (build-out, rnd/parts/base.py): pods, wheel shafts, hubs, ribbed deck, cans, 8×61808 (was 1.4)
+    struct_mass: float = 4.07      # W25d (2026-11-29) sliced audit: all printed base parts 3.76 kg (≈ 1.27 kg had been missing: belly + liners, caster guides, rim, hangers, cradles + lids) + fasteners 0.55 kg (D33 cut 237 → 153 screws) + metal; honest base ≈ 9.8 kg ≤ 10 (D33). Was 3.09 (W24b), 2.0 before
     shell_mass: float = 0.33       # FROM CAD: four skirt quarters
     electronics_mass: float = 0.35 # DC-DC, CAN, flow sensor, wiring, e-stop
     lidar_mass: float = 0.15

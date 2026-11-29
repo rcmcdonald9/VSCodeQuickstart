@@ -95,7 +95,7 @@ def cases():
     C.append(("D16 wrist-roll spindle (loop 43: from above, shoulder on the upper bearing; bearings from below, end cap)", sp,
               [(zf - 10.0, zf - 3.0, hand.BRG_WR["d"]), (zf - 17.0, zf - 10.0, hand.BRG_WR["d"])], None))
     ws = base.wheel_shaft()
-    C.append(("wheel shaft + flange (×4; W24b: plates 4 mm inboard, tied to the hub by 4 × M4)", ws,
+    C.append(("wheel shaft + flange (×4; W24b: plates 4 mm inboard, tied to the hub by 2 × M4 (W25d, was 4))", ws,
               [(z0 + 0.5, z0 + 7.5, 40.0) for z0 in base.POD_PLATES], None))
     return C
 
@@ -470,25 +470,41 @@ BASE_GUIDE_CHANGES = [
     "Step 1 (pods, belly, battery): the belly now goes in FIRST as the build plate (1.1: `belly_*` from below, incl. the new `belly_4` battery tray); then the "
     "pods are set on it and screwed from below (`fx_base_pod_belly_*`, `fx_base_pod_deck_*` inserts are pre-set: show `insert` entries in the pod sub-step); "
     "the hubs (`w*_hub`) move to step 2 with the motors (they are bolted to the GIM output on the bench: `fx_base_hub_motor_*`), and the shafts go into the "
-    "pod bearings from outboard (radial, as now). Electronics on standoffs (`fx_base_electronics_*`), power board (`fx_base_power_board_*`) from below.",
-    "Step 1.4 battery: lowered into the tray from above as now (initial build); add a caption/note for the service path: base tipped on its side, 4 × M3 "
-    "countersunk (`fx_base_battery_*`), tray + pack out downward. Replace the note that the battery cannot come out with this procedure.",
+    "pod bearings from outboard (radial, as now); W25d: 2 × M3 per pod from below (was 4). Electronics tray on 4 printed belly posts, 2 × M3 × 8 from "
+    "the tray top (`fx_base_electronics_*`; no standoffs); power board (`fx_base_power_board_*`, 2 × M3 from below, was 4).",
+    "Step 1.4 battery: lowered into the tray from above as now (initial build); add a caption/note for the service path: base tipped on its side, 2 × M3 "
+    "countersunk (`fx_base_battery_*`, W25d: was 4), tray + pack out downward. Replace the note that the battery cannot come out with this procedure.",
     "Step 2 (motors, casters): 2.1 bench: motor into its can (`fx_base_motor_can_*`, 3 × DIN 7984 M3 × 8, drawn now), hub onto the output "
-    "(`fx_base_hub_motor_*`, 4 × M3 × 12 through the boss counterbores); 2.2: cartridge (can + motor + hub + hanger) lowered in, the hub meets the shaft; "
-    "then the 4 shaft ties from the wheel side (`fx_base_tie_*`, M4 × 55, along the axis, inward). Caster units: bench foot + rods "
-    "(`fx_base_caster_foot_*`, `fx_base_caster_rod_*`), solenoid on the guide (`fx_base_solenoid_*`); guides now stand on the belly.",
-    "Step 3 (liners, wheels, skirt, deck): liners screwed to the pods (`fx_base_liner_*`) before the wheels; wheels (`fx_base_wheel_*`, 6 × M5 × 55); skirt "
-    "quarters' bottom tabs from below (`fx_base_skirt_bot_*`); the DECK is a bench sub-assembly: the 4 quarters joined upside down (`fx_base_seam_*`, "
-    "M4 × 20 + nuts, horizontal), then lowered as one piece; then from the deck top: pods (`fx_base_pod_deck_*`), hangers (`fx_base_hanger_*`, except "
-    "w180's two, which are coupling bolts in step 5.1), caster guides (`fx_base_caster_deck_*` + square nuts), cradles (`fx_base_cradle_*`), skirt top tabs "
-    "(`fx_base_skirt_top_*`); then the rim (`fx_base_rim_*`, drawn as one ring, printed as 8 arcs).",
+    "(`fx_base_hub_motor_*`, W25d: 2 × M3 × 12 through the boss counterbores, was 4; web_steps_build's \"Hub adapter: 4 screws\" → 2); 2.2: cartridge "
+    "(can + motor + hub + hanger) lowered in, the hub meets the shaft; then the 2 shaft ties from the wheel side (`fx_base_tie_*`, M4 × 55, along the "
+    "axis, inward; was 4). Caster units: bench foot (2 × M4 × 12, was 4) + rods (`fx_base_caster_foot_*`, `fx_base_caster_rod_*`), solenoid on the "
+    "guide (`fx_base_solenoid_*`); guides now stand on the belly.",
+    "Step 3 (liners, wheels, skirt, deck): liners slid in as now, no screws (W25d: captured by the pod bosses, skirt, belly and deck; the old "
+    "`fx_base_liner_*` are gone); wheels (`fx_base_wheel_*`, 3 × M5 × 55, was 6); skirt quarters lowered as now, their bottom-tab pegs drop into the "
+    "belly holes (no screws: `fx_base_skirt_bot_*` gone); the DECK is a bench sub-assembly: the 4 quarters joined upside down (`fx_base_seam_*`, "
+    "M4 × 20 + nuts, horizontal), then lowered as one piece; then from the deck top: pods (`fx_base_pod_deck_*`, 3 per pod: w0's outer one before the "
+    "lidar), hangers (`fx_base_hanger_*`, except w180's two, which are coupling bolts in step 5.1), caster guides (`fx_base_caster_deck_*` + square "
+    "nuts), cradles (`fx_base_cradle_*`); then the rim, and its 16 × M3 × 20 (`fx_base_rim_*`) clamp rim + deck + skirt top tabs (the "
+    "`fx_base_skirt_top_*` are gone).",
     "Step 4: ballast caption: the D26 ballast is one saw-cut steel bar per side, not a bolted stack (\"Bolt up the two removable steel ballast stacks\" is "
     "stale): it drops into the cradle, no fastener; lid snaps. Lidar on its adapter (`fx_base_lidar_*`, 3 × M3 button); bumper ring clips "
     "(`fx_base_clip_*`, 8 × M3 button, radial).",
     "Step 5.1 coupling: 6 × M5 × 60 from the coupling top (`fx_base_coupling_*` + the two `fx_base_hanger_*` at w180), straight down.",
     "Findings to drop from web_steps.json: belly × pod plates (fixed: the pods stand on the belly), liner × belly (0.5 mm clear now), and the battery "
     "note (service path through belly_4).",
+    "W25d caption text: step 2b \"Slide a liner into each wheel well\" (no screw); \"Fit the four skirt quarters around the sides\" → \"… their bottom pegs "
+    "drop into the belly\"; \"Lay the four ribbed deck quarters on top and fit the rim around them\" → \"… the rim's 16 screws also hold the skirt\".",
 ]
+
+# W24b → W25d per-joint counts (owner D33, 2026-11-29: as few fasteners as possible): (screws, inserts / nuts) in W24b
+W24B_COUNTS = dict(pod_deck=(16, 16), pod_belly=(16, 16), liner=(8, 8), motor_can=(12, 0), hub_motor=(16, 0), tie=(16, 16), wheel=(24, 24),
+                   hanger=(8, 8), coupling=(4, 4), caster_deck=(16, 16), caster_foot=(16, 16), caster_rod=(8, 0), solenoid=(8, 0), cradle=(4, 4),
+                   rim=(24, 24), skirt_bot=(8, 8), lidar=(3, 3), clip=(8, 8), seam=(6, 6), battery=(4, 4), electronics=(8, 0), power_board=(4, 0))
+PRINTED_ROWS = dict(skirt_peg=("skirt bottom tab → belly pan", "— (pegs drop in with the skirt)"),
+                    coupling_wall=("mast coupling socket, front wall (W24c plug pocket)", "—"),
+                    caster_ring=("caster guide → belly (locating ring)", "— (the guide drops into it)"))
+W24B_NOTE = dict(rim="rim 16 + skirt top tabs 8", electronics="+ 4 brass standoffs", skirt_bot="bottom tabs on Ø5 printed pegs",
+                 liner="captured by the pod bosses, skirt, belly, deck")
 
 
 def write_base_report(ba=None):
@@ -516,13 +532,42 @@ def write_base_report(ba=None):
         first.setdefault(e["group"], e)
         sizes.setdefault(e["group"], Counter())[e["size"].split(" (")[0]] += 1
     nfx = {g: " + ".join(f"{n} × {s}" for s, n in sizes[g].items()) for g in first}
-    L = ["# Base fasteners, W24b (generated by `python -m rnd.assembly_seq`; data in rnd/parts/base.py)", "",
+    from collections import Counter as _C
+    n_s = _C(e["group"] for e in screws)
+    n_i = _C(e["group"] for e in fx if e["kind"] in ("insert", "nut"))
+    L = ["# Base fasteners, W24b + W25d (generated by `python -m rnd.assembly_seq`; data in rnd/parts/base.py)", "",
+         "**W25d (owner D33, 2026-11-29: \"the fewer things I have to screw in, the easier it will be to assemble\"; base ≤ 10 kg):** "
+         f"{sum(v[0] for v in W24B_COUNTS.values())} → **{len(screws)} screws**, {sum(v[1] for v in W24B_COUNTS.values())} → "
+         f"**{len(fx) - len(screws)} inserts / nuts** (and the 4 brass standoffs gone), every margin at its target (≥ 2 printed / insert, ≥ 1.5 steel; "
+         "table below). How: fewer screws where the hand calc had room (wheel 6 → 3, shaft ties 4 → 2, hub 4 → 2, pod → deck 4 → 3, pod → belly 4 → 2, "
+         "caster foot 4 → 2, power board / battery tray 4 → 2); parts that clamp each other (the 16 rim screws now pass the deck into the skirt's top tabs: "
+         "the 8 skirt-top screws go); printed locating features where the load is low (skirt bottom tabs on pegs, the liners captured, the electronics "
+         "tray on printed posts). The joined-deck FEA ([fea_deck.md](fea_deck.md)) checked the deck splices under the mast, bump and snag cases.", "",
+         "| Joint | W24b screws / inserts+nuts | W25d | Governing margin W25d |", "|---|---|---|---|"]
+    mrg = {}
+    for r in loads:
+        mrg[r["group"]] = min(mrg.get(r["group"], 1e9), r["margin"])
+    for g, (s0, i0) in W24B_COUNTS.items():
+        g2 = "skirt_peg" if g == "skirt_bot" else g
+        jn = first[g]["joint"] if g in first else {"liner": "wheel-well liner → pod", "skirt_bot": "skirt bottom tab → belly pan"}.get(g, g)
+        m = mrg.get(g2)
+        L.append(f"| {jn} | {s0} / {i0}{(' (' + W24B_NOTE[g] + ')') if g in W24B_NOTE and g != 'liner' and g != 'skirt_bot' else ''} | {n_s.get(g, 0)} / {n_i.get(g, 0)}"
+                 f"{(' (' + W24B_NOTE[g] + ')') if g in ('liner', 'skirt_bot') else ''} | {f"{m}×" if m is not None else "— (captured, no load on a fastener)"} |")
+    L += [f"| **total** | **{sum(v[0] for v in W24B_COUNTS.values())} / {sum(v[1] for v in W24B_COUNTS.values())}** | **{len(screws)} / {len(fx) - len(screws)}** | |", "",
+          "**W24c harness features, cut in the same pass** (docs/rnd/harness.md \"Harness as built\"; `python -m rnd.parts.harness_cad`: every base "
+          "crossing now clear, 0 static fails): deck holes Ø12 (lift pigtail), Ø10 (base e-stop), Ø10 (lidar lead, W24c's Ø8 grazed; the lidar's rear "
+          "ear moved 180° → 160° off that hole); a 15 × 4 tie tab with 2 slots on each torque hanger, r 56 … 73 at z 145 … 149 (the base ring at r 60, "
+          "z 140); the plug pocket through the coupling's front wall (x −30 … −10, |y| ≤ 22: the upper plug half and the umbilical's exit; 14-pin pogo); "
+          "the lidar lead notch; Ø5 light-ring lead hole through skirt0 and 3.5 mm into the ring; 4 belly windows 10 × 10 under the cliff ToFs (r 215 at "
+          "±25°, 155°, 205°); and two W24b-vs-W24c clashes the merge left: the r 45 seam lugs stood in the ring trunk (that bolt pair is gone, D33) and "
+          "the lidar lead passed through the w0 pod bridge (Ø10 hole + a 4 mm groove under the bridge, cut in all 4 pods).", "",
+          "## W24b fastener design (as updated by W25d)", "",
          "RND_PLAN §4 item 10a / §1 rule 7a: the base had no fastener design (the build guide's base steps showed no screws). Every base joint now has "
          "a real fastener at a defined position and axis, in the CAD (holes, bosses, insert bores, nut pockets, counterbores) and in "
          "`rnd.assembly_seq.base_fasteners()` (the build guide's fasteners.json format). Structure, bottom up: the 3 mm belly pan is the build plate (pods "
          "stand on it, screwed from below); the deck is joined on the bench and goes on as one piece; everything below it hangs on screws driven from the "
          "deck top into inserts set from below, so each screw pulls its insert into its own shoulder; the wheel train is hub → GIM output (bench), shaft → hub "
-         "(4 ties from the wheel side), wheel → flange.", "",
+         "(2 ties from the wheel side; W24b had 4), wheel → flange.", "",
          "**Load cases** (hand calcs, `base.fastener_loads()`): robot " + f"{base.LOADS['m_robot']} kg + the {base.LOADS['m_basket']} kg basket; worst wheel "
          f"{base.LOADS['wheel_share']:.3f} of the weight (COM 86 mm toward it, tip.md) × {base.LOADS['bump']:.0f} for the 15 mm threshold (planner speed: no free "
          f"fall off the edge below ≈ 0.86 m/s); GIM peak {base.LOADS['tau']} N·m at every wheel joint and its {base.LOADS['tau'] / base.LOADS['r_wheel']:.0f} N at the rim, "
@@ -539,6 +584,10 @@ def write_base_report(ba=None):
     for r in loads:
         g = r["group"]
         e = first.get(g)
+        if e is None and g in PRINTED_ROWS:                     # W25d: printed features, no fastener
+            L.append(f"| {PRINTED_ROWS[g][0]} | {r['fastener']} | printed | {r['case']} | {r['load']} / {r['cap']} ({r['basis']}) | "
+                     f"{r['margin']}× {'✅' if r['margin'] >= 2.0 else '⚠️'} | {PRINTED_ROWS[g][1]} |")
+            continue
         if e is None:
             continue
         a = acc.get(g, dict(ok=0, n=0, how=set(), bad=[]))
@@ -550,7 +599,9 @@ def write_base_report(ba=None):
         seen.add(g)
     L += ["", "Not fasteners: the 61808 pairs are pressed into the pod seats; the torque pins pressed into the can floors (Loctite 638); the PTFE glides "
           "self-adhesive; the ballast (D26: one saw-cut bar per side) drops into its cradle under a snap lid; the mast is clamped by the coupling's cam "
-          "lever; the battery pack sits in the tray under one hook-and-loop strap.", "",
+          "lever; the battery pack sits in the tray under one hook-and-loop strap. W25d: the wheel-well liners are captured (pod bosses inboard, the "
+          "skirt outboard, belly and deck below / above, the shaft hole tangentially, ≤ 3 mm play); the skirt's bottom tabs locate on Ø5 printed pegs in "
+          "the belly; the electronics tray sits on 4 printed belly posts (2 with inserts).", "",
           "## BOM (owner cost rule: the base had no fastener line; ESTIMATE prices, bulk kits)", "",
           "Need: RND_PLAN §4 item 10a (base fasteners) / rule 7a, every row above. $0 alternatives tried first: snap fits and press fits where the load "
           "allows (above), the D26 ballast with no bolts, the deck splice by parts already there (coupling, caster guides). Nothing here waits on a bench "
@@ -558,8 +609,8 @@ def write_base_report(ba=None):
           "| Item | Qty | $ each | $ | g | Used by |", "|---|---|---|---|---|---|"]
     L += [f"| {it} | {q} | {p:.2f} | {t:.2f} | {gm:.0f} | {u} |" for it, q, p, t, gm, u in bom]
     L += [f"| **total** | **{sum(r[1] for r in bom)}** | | **{sum(r[3] for r in bom):.2f}** | **{sum(r[4] for r in bom):.0f}** | |", "",
-          f"Mass: {base.fastener_mass():.2f} kg of fasteners against the 0.12 kg \"screws, inserts, cam, connector\" line base.masses() carried "
-          f"(now 0.05 for the cam and connector): **+{base.fastener_mass() + 0.05 - 0.12:.2f} kg** from fasteners; with the redrawn printed parts (base.masses() 2.51 → 3.39 kg in all: pods, shafts, deck lugs and bosses up, hubs down) and the 3 mm belly + battery tray (base covers 0.71 → 0.92 kg) the base gains ≈ 1.1 kg (W24b, 2026-11-29; params Base.struct_mass is the lead's to update).", "",
+          f"Mass: {base.fastener_mass():.2f} kg of fasteners (W24b 0.84; W25d −{0.836 - base.fastener_mass():.2f} kg) against the 0.12 kg \"screws, inserts, cam, connector\" line base.masses() carried "
+          f"(now 0.05 for the cam and connector). W24b: with the redrawn printed parts (base.masses() 2.51 → 3.39 kg in all: pods, shafts, deck lugs and bosses up, hubs down) and the 3 mm belly + battery tray (base covers 0.71 → 0.92 kg) the base gained ≈ 1.1 kg. W25d: base.masses() {sum(base.masses().values()):.2f} kg (params Base.struct_mass is the lead's to update; see W25d_PROGRESS.md for the sliced mass audit).", "",
           "## Base findings (build guide check, docs/video/assembly_check.md)", "",
           "- **Belly pan × wheel-pod plates (≈ 1 mm lip):** fixed by structure, not by a clearance cut: the plates stop on the pan's top face and are screwed "
           "to it from below, so the pan never has to pass them. The pan is split on the wheel axes, so each pod splices two quarters.",
@@ -576,9 +627,14 @@ def write_base_report(ba=None):
     L += ["", "## Open (ESTIMATE until measured)", "",
           "- GIM6010-8 output pattern (PCD 34, 8 holes, 4 used) and rear pattern (PCD 57): read them with cartridge_m.coupon_motor() when the motor arrives.",
           "- DuraOmni hub web width (the M5 × 55 length) and hole size (#10 clearance taken as Ø5.5).",
-          "- Heat-set insert pull-out in PETG / PETG-CF (sets the pod, wheel and tie margins, 2.1× / 2.1× / 2.2× on the estimate).",
-          "- The deck as a plate: drawn 6 mm flat (its mass carries a ribbed infill); the seam-lug row is sized by a crude moment split, so an FEA of the "
-          "joined deck under the mast moment is the next structural check if the deck is ever made thinner.",
+          "- Heat-set insert pull-out in PETG / PETG-CF (sets the pod, wheel, tie and caster-foot margins, 2.1× each on the estimate since W25d: the "
+          "C-coupon pull test is now the one bench number the reduced counts lean on; if it comes in under the estimate, the wheel goes back to 6 bolts "
+          "and the ties to 4, nothing else changes).",
+          "- **The deck as a plate (W25d joined-deck FEA, fea_deck.md): the bolts pass, the 6 mm flat plate does not.** Under the mast case the "
+          "deck reads ≈ 2.4× over the 12 MPa allowable round the coupling (≈ 8.6 mm sag): it needs a load path from the coupling to the pods "
+          "(a deep printed frame round the battery bay, or a 6061 flat bar pod-to-pod, ≈ $8, owner / lead decision). The caster snag, as W24b "
+          "drew it, also overloaded the plate; W25d's belly rings (covers.CASTER_RING) put that moment into a belly–deck couple. Seam bolts: "
+          "≈ 0.1 kN in the mast case (hand calc 0.57 kN).",
           "- JF-1264B solenoid mounting thread (2 × M3 taken).",
           "- Lidar adapter: the lidar's own bottom pattern (M2.5 ×4 typical) is not drawn."]
     (DOCS / "base_fasteners.md").write_text("\n".join(L) + "\n")

@@ -978,6 +978,10 @@ def _csk_from_below(x, y, z0, t, d=3):
     return [Pos(x, y, z0) * Cylinder(base.CLR[d] / 2, t, align=MIN), Pos(x, y, z0) * Cone(dk / 2, base.CLR[d] / 2, k, align=MIN)]
 
 
+CASTER_RING = (34.3, 36.5, 4.0)  # W25d: belly ring round each caster guide's tube foot (r in, r out, height; the tube is r 34; r 36.5 clears the ballast cradles by 1 mm)
+CLIFF_AZ, CLIFF_R = (25.0, -25.0, 155.0, 205.0), 215.0   # W24c cliff ToFs (rnd/parts/harness_cad.py B-CLF1…4): the belly's windows
+
+
 def base_frame():
     """Static: belly pan under the deck (closes the wheel cartridges to a finger through the 25 mm floor gap) and a
     liner round each wheel well (wheel + 6 mm), its inner wall with a hole for the wheel shaft (+3 mm). Sized from
@@ -989,7 +993,12 @@ def base_frame():
     standoffs and the power board's clamp plate screw to it from below (all flush countersunk). The centre is a 5th
     piece, belly_4: the battery tray, which drops out downward on 4 × M3 countersunk (the battery service path; the rear
     wheel module blocks the old slide-out-the-back path). The liners stand 0.5 mm clear of the pan (they sat 0.8 mm into
-    it) and hang on 2 × M3 each from the pod's outer plate."""
+    it) and hang on 2 × M3 each from the pod's outer plate.
+
+    W25d (owner D33: fewer fasteners): the liners have no screws (captured by the pod bosses, skirt, belly and deck); the
+    pods take 2 × M3 from below (was 4); the skirt's bottom tabs locate on Ø5 pegs in holes here (no screws); the
+    electronics tray sits on 4 printed posts, 2 with inserts (was 4 brass standoffs on countersunk screws); the power
+    board and the battery tray take 2 screws each (was 4)."""
     from . import base
     parts = {n: p for n, p, _ in base.module()}
     zf = base.D.base.clearance * 1000
@@ -1022,10 +1031,7 @@ def base_frame():
             ang = math.degrees(math.atan2((y0 + y1) / 2, (x0 + x1) / 2))
             wy = (y1 - y0) if ax == "x" else (x1 - x0)                                  # wheel diameter (tangential)
             liner -= Rot(0, 0, ang) * Pos(base.R_SHELL, 0, zf + (z1 - zf) / 2) * Box(40, wy + 12, z1 - zf)   # window where the wheel leaves the skirt
-            a = int(n[1:-6])
-            for sx, sy in base.LINER_SCREWS:                                            # W24b: 2 × M3 to the pod's liner bosses
-                pt = base._stage_pt(a, sx, sy, base.HUB_R - (base.LINER_X + WALL))
-                liner -= base._bore(pt, base._stage_ax(a, (0, 0, -1)), base.CLR[3] / 2, WALL + 0.4, start=-0.2)
+            # W25d: no liner screws: the pod's two bosses stop it inboard, the skirt outboard, the belly and the deck below / above
             for m, q in parts.items():
                 if m.startswith(("skirt", "bumper", n[:-6] + "_pod")):
                     liner -= q
@@ -1039,12 +1045,29 @@ def base_frame():
     adds, cuts = [], list(wells) + list(base.caster_wells())                        # A10 v2 D18b casters: the cup passes the pan, 2 mm a side
     for s in (1, -1):                                                                  # battery tray: frame ring + screw pads round the opening
         adds.append(Pos(0, s * (oy + ry) / 2, zf + bt) * Box(2 * rx, ry - oy, rh, align=MIN))
-    for x, y in bt_["screws"]:
+    for x, y in bt_["pads"]:
         adds.append(Pos(x, y, zf + bt) * Cylinder(bt_["pad_r"], bt_["pad_z"] - zf - bt, align=MIN))
+    for x, y in bt_["screws"]:                                                         # W25d: 2 of the 4 pads take the tray's screws
         cuts.append(Pos(x, y, bt_["pad_z"] - base.INS[3][1]) * Cylinder(base.INS[3][0] / 2, base.INS[3][1], align=MIN))
         cuts.append(Pos(x, y, zf) * Cylinder(base.CLR[3] / 2, bt_["pad_z"] - zf, align=MIN))
-    for x, y in base.PB_SCREWS:                                                         # power board pads (its plate sits 2 mm up)
+    for x, y in base.PB_PADS:                                                          # power board pads (its plate sits 2 mm up)
         adds.append(Pos(x, y, zf + bt) * Cylinder(4.0, base.PB_Z[0] - zf - bt, align=MIN))
+    eb = base.EB                                                                       # W25d: printed posts for the electronics tray
+    for k, (er, et) in enumerate(base.EB_SCREWS):                                     # (were brass standoffs on countersunk screws)
+        x, y = base._rz(45.0, er, et)
+        adds.append(Pos(x, y, zf + bt) * Cylinder(3.5, eb["z"][0] - zf - bt, align=MIN))
+        if k < 2:
+            cuts.append(Pos(x, y, eb["z"][0] - base.INS[3][1]) * Cylinder(base.INS[3][0] / 2, base.INS[3][1], align=MIN))
+    for az in base.CASTER_AZ:                                                          # W25d (fea_deck.md): a locating ring round each caster
+        r0, r1, h = CASTER_RING                                                        # guide's tube foot, so the snag is a couple between the
+        adds.append(base._at(az) * Pos(0, 0, zf + bt) * (Cylinder(r1, h, align=MIN) - Cylinder(r0, h, align=MIN)))   # belly and the deck
+    for a in CLIFF_AZ:                                                                 # W25d (W24c): 10 × 10 windows under the cliff ToFs
+        cuts.append(Rot(0, 0, a) * Pos(CLIFF_R, 0, zf - 1) * Box(10.0, 10.0, bt + 2, align=MIN))
+    st = base.SKIRT_TABS                                                               # W25d: holes for the skirt's bottom-tab pegs
+    for q in range(4):
+        for a in st["az_bot"]:
+            x, y = base._polar(st["screw_r"], 90 * q + a)
+            cuts.append(Pos(x, y, zf) * Cylinder(st["peg"][0] + 0.15, bt, align=MIN))
     pan = pan + adds
     cuts.append(Pos(0, 0, zf) * Box(2 * ox, 2 * oy, 20, align=MIN))                    # the battery opening
     for s in (1, -1):                                                                  # rebate for the tray's lips (from below)

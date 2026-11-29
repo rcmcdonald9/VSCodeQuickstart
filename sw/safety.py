@@ -25,6 +25,10 @@ it also accepted NaN or stale feedback and released most faults on the next cycl
    (the R2d bed set-down, ≤ 10 kg: hands to z ≤ 0.85 m). Over its max_kg a mode is refused ("load mode refused", LOAD_WS
    applies); it ends at the next set_payload() that does not declare it, and at or under LOAD_KG. The accel cap, SW-T8 caps
    and the people-near / approach boxes are unchanged (they still intersect). Tip re-check: rnd/tasks_sim/tipcheck.py.
+   **6c. Set-down mode (W28b):** "basket_setdown" (≤ 10 kg: hands to x ≤ 0.50 m, z ≤ 0.85 m) is valid only with the base
+   stopped: declared while the base moves (> V_STOPPED) it is refused (counted "load mode refused", its fallback "basket"
+   box applies), and while it is in force base_speed_limit() is 0 (the base may not move until the payload is declared
+   again without it). Its tip re-check passes the A10 gate only with the base stopped (no braking case exists).
 5. **Heartbeat:** `heartbeat_ok()` is true only after a complete healthy cycle; the loop toggles the hardware watchdog line
    only then (electrical.md A5; the A5 v2 watchdog times out after 8 ms, four missed cycles).
 7. **Collision detection (D23 / R17, loop 47):** with a `collision=CollisionDetector(...)` (sw/collision.py) and the measured
@@ -160,6 +164,10 @@ LOAD_MODES = {
     # the R2d basket's bed set-down: hands up to 0.85 m high, ≤ 10 kg (SW-T8's last travel band). Re-check: 9.07 / 10 kg at
     # the far face, A_LOAD braking ≥ 37 mm; snag at the 0.15 m/s basket cap passes (≤ 18 % of the tip energy, ≤ 285 N)
     "basket": dict(box=((0.10, -0.45, 0.20), (0.45, 0.45, 0.85)), max_kg=10.0),
+    # 6c. (W28b) the bed set-down with the base stopped: hands up to 0.50 m out (the basket 4.5–6 cm further onto the
+    # mattress than "basket" allows). Re-check (rnd/tasks_sim/tipcheck.py, 3.09 kg base, base stopped, 0° / 45°): ZMP
+    # reserve ≥ 30 mm; it fails the gate with braking (24 mm at 10 kg), so the base may not move while it is in force
+    "basket_setdown": dict(box=((0.10, -0.45, 0.20), (0.50, 0.45, 0.85)), max_kg=10.0, base_stopped=True, fallback="basket"),
 }
 PN_EXIT_SPEED = 0.2               # rad/s: how fast entering people-near mode walks a joint out of its restricted zone (D25)
 PN_RADIUS, PN_RELEASE, PN_HOLD_S, PN_STALE_S = 1.5, 1.8, 2.0, 0.5   # people-near trigger: on within 1.5 m, off beyond 1.8 m for 2 s
@@ -421,6 +429,9 @@ class Supervisor:
         if mode != "carry" and self.payload > LOAD_MODES[mode]["max_kg"] + 1e-9:
             self._count("load mode refused")
             mode = "carry"
+        if LOAD_MODES[mode].get("base_stopped") and self._caster_speed() > V_STOPPED:
+            self._count("load mode refused")                       # 6c.: a base-stopped mode is never entered while moving
+            mode = LOAD_MODES[mode].get("fallback", "carry")
         self.load_mode = mode if self.payload > LOAD_KG else "carry"
         self._load_box = tuple(map(np.array, box or LOAD_MODES[self.load_mode]["box"])) if self.payload > LOAD_KG else None
         self._update_ws()
@@ -584,6 +595,8 @@ class Supervisor:
         self._caster_tick()
         if self.latched or (self.payload > PERSON_MAX_KG and (self.approaching() or not self.area_clear)):
             return 0.0                                              # SW-T1 / SW-T7: no basket travel with anyone about
+        if LOAD_MODES.get(getattr(self, "load_mode", "carry"), {}).get("base_stopped"):
+            return 0.0                                              # 6c.: a base-stopped load mode (the basket set-down)
         v = self.caster_locked_v_for(self.payload)                  # SW-T8: the snag-limited locked cap for this load
         if self._caster == "released":
             v = THRESHOLD_SPEED if self._caster_reason == "threshold" else BASE_V_MAX

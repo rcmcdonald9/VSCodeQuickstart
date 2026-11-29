@@ -433,7 +433,8 @@ PIGTAILS = [
     dict(route="B-LDR", module="Lidar (RPLIDAR C1, UART)", label="B-LDR-S", circ="5 V, GND, TX, RX", conn="SM4", mate="deck-top drop SM4 behind the lidar",
          park="under the lidar, on the deck", trunk="base ring → plug", step=3, sub=1, test="TX ↔ RX not swapped (loop-back at the torso adapter)"),
     dict(route="B-BLT", module="Bumper light ring (LED strip)", label="B-BLT-S", circ="5 V, GND, DIN", conn="SM3", mate="base-node header (SM3 lead)",
-         park="inside the skirt at 60°", trunk="base node", step=3, sub=2, test="LED test pattern from the node"),
+         park="W25d: fed lead-first through the skirt's Ø5 hole at 60° as the skirt goes on, SM3 plugged at the base hook-up; the ring taped to the "
+              "skirt until it is clipped on (step 3)", trunk="base node", step=2, sub=2, test="LED test pattern from the node"),
     dict(route="B-ESB", module="Base e-stop mushroom (2 × NC + sense; not in the CAD)", label="B-ESB-E", circ="ch1 loop, ch2 loop, sense", conn="XH6",
          mate="safety-board e-stop header", park="lead up through its deck hole as the deck goes on", trunk="power board", step=2, sub=2,
          test="each NC loop < 1 Ω released, open when pressed"),

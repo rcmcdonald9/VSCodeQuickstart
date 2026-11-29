@@ -24,55 +24,54 @@ OUT = ROOT / "rnd" / "out" / "tasks_sim"
 DOCS = ROOT / "docs" / "rnd"
 NOISE = dict(base_xy=0.02, base_yaw_deg=2.0, calib_deg=0.2)
 
-# (task, variant key, label, config, Monte Carlo trials)
 # (task, variant key, label, config, Monte Carlo trials: run only when the nominal run passes)
-# W25a: every task runs with the planner rules (runner.py / tasks.py) and its supervisor load-box mode (sw/safety.py
-# LOAD_MODES) as designed; the study switches are the D21 hook foot off (robot.HOOK_FITTED) and the lift / mast +0.10 m.
+# W28b: every task runs with the drawn rack1 gripper (robot.GRIPPER, the default; cfg gripper="pivot" restores W25a's model),
+# the W25a planner rules and the supervisor load-box modes. W25a's results: docs/rnd/task_sim_w25a.json (the "before").
 MC = 50
+_D20 = dict(motors="d20")
 RUNS = [
-    ("basket", "d20", "as designed (basket mode z ≤ 0.85), D20 motors", dict(motors="d20"), MC),
-    ("basket", "default", "as designed (basket mode z ≤ 0.85), default motors (GIM6010-8)", dict(motors="gim6010"), MC),
-    ("basket", "d20_lift", "D20 + lift and mast +0.10 m (study)", dict(motors="d20", lift_plus=0.10), MC),
-    ("basket", "default_lift", "default motors + lift and mast +0.10 m (study)", dict(motors="gim6010", lift_plus=0.10), 0),
+    ("basket", "d20", "as designed (rack1 hook lip, basket mode z ≤ 0.85), D20 motors", dict(_D20), MC),
+    ("basket", "default", "as designed (rack1 hook lip, basket mode z ≤ 0.85), default motors (GIM6010-8)", dict(motors="gim6010"), MC),
+    ("basket", "a_setdown", "(a) set-down box x ≤ 0.50 with the base stopped + ramped capture check, D20",
+     dict(_D20, attrs=dict(SETDOWN_MODE="basket_setdown", REACH_X=0.50, CAPTURE=True)), MC),
+    ("basket", "b_floor", "(b) on the floor by the bed (fallback task definition) + (a), D20",
+     dict(_D20, attrs=dict(FLOOR_BY_BED=True, CAPTURE=True, SETDOWN_MODE="basket_setdown", REACH_X=0.50, carry_z=0.65)), MC),
+    ("basket", "c_elbows", "(c) elbows out: shoulder roll ≥ 4° (abducted) from the carry on + (a), D20",
+     dict(_D20, attrs=dict(ELBOWS_OUT=4.0, SETDOWN_MODE="basket_setdown", REACH_X=0.50, CAPTURE=True)), MC),
+    ("basket", "c_tilt_in", "(c) wrists pitched 10° (fingertips toward the basket centre, forearms out over the rim) + (a), D20",
+     dict(_D20, attrs=dict(TILT_OUT=10.0, SETDOWN_MODE="basket_setdown", REACH_X=0.50, CAPTURE=True)), MC),
+    ("basket", "c_tilt_out", "(c) wrists pitched 10° the other way (fingertips toward the end walls) + (a), D20",
+     dict(_D20, attrs=dict(TILT_OUT=-10.0, SETDOWN_MODE="basket_setdown", REACH_X=0.50, CAPTURE=True)), MC),
+    ("basket", "c_bar20", "(c) W25a's 20° tilt along the bar (wrist flexion saved) + (a), D20",
+     dict(_D20, attrs=dict(tilt=20.0, SETDOWN_MODE="basket_setdown", REACH_X=0.50, CAPTURE=True)), MC),
+    ("basket", "lift", "D20 + lift and mast +0.10 m (comparison only)", dict(_D20, lift_plus=0.10), MC),
+    ("basket", "lift_a", "D20 + lift +0.10 m + (a) (comparison only)",
+     dict(_D20, lift_plus=0.10, attrs=dict(SETDOWN_MODE="basket_setdown", REACH_X=0.50, CAPTURE=True)), MC),
     ("fetch", "as", "as designed (45° grasp, place 8 cm into the counter)", dict(), MC),
-    ("fetch", "nohook", "without the D21 hook foot (study)", dict(hook=False), MC),
-    ("fetch", "lift10", "lift and mast +0.10 m (study)", dict(lift_plus=0.10), MC),
-    ("fetch", "can66", "355 ml can Ø66 mm (side grasp)", dict(attrs=dict(W_OBJ=0.066, H_OBJ=0.122, M_OBJ=0.37)), 0),
-    ("floor", "as", "as designed (the remote clamped on the D21 hook foot)", dict(), MC),
-    ("floor", "nohook", "without the D21 hook foot (study)", dict(hook=False), MC),
-    ("floor", "lift10", "lift and mast +0.10 m (study)", dict(lift_plus=0.10), MC),
-    ("kitchen", "as", "as designed", dict(), MC),
-    ("kitchen", "nohook", "without the D21 hook foot (study)", dict(hook=False), MC),
-    ("kitchen", "lift10", "lift and mast +0.10 m (study)", dict(lift_plus=0.10), MC),
-    ("shelf", "as", "as designed (D21 hook fitted)", dict(), MC),
-    ("shelf", "nohook", "without the D21 hook foot (study)", dict(hook=False), MC),
-    ("shelf", "lift10", "lift and mast +0.10 m (study)", dict(lift_plus=0.10), MC),
-    ("vacuum", "as", "as designed (floor_tool mode: hands to x ≤ 0.65 m, head 0.95 m out)", dict(), MC),
-    ("vacuum", "carry", "default carry box (x ≤ 0.45 m with > 1 kg declared, head 0.80 m out: W23b)", dict(attrs=dict(MODE="carry", head_x=0.80)), 0),
-    ("vacuum", "d20", "floor_tool mode, D20 motors", dict(motors="d20"), 0),
-    ("vacuum", "pushonly", "push-only strokes, head lifted for the return (W25c rule)", dict(attrs=dict(PUSH_ONLY=True)), MC),
-    ("vacuum", "under", "'under' posture, both hands (W25c rule)", dict(attrs=dict(POSTURE="under")), MC),
-    ("vacuum", "under_handle", "'under' posture on the handle only (from below)", dict(attrs=dict(POSTURE="under_up@vac_handle")), MC),
-    ("vacuum", "nohook", "without the D21 hook foot (study)", dict(hook=False), MC),
-    ("vacuum", "lift10", "lift and mast +0.10 m (study)", dict(lift_plus=0.10), MC),
-    ("towel", "as", "as designed (D21 hook fitted)", dict(), MC),
-    ("towel", "nohook", "without the D21 hook foot (study)", dict(hook=False), MC),
-    ("towel", "nohook_lift10", "no hook foot + lift and mast +0.10 m (study)", dict(hook=False, lift_plus=0.10), MC),
-    ("towel", "nohook_lift20", "no hook foot + lift and mast +0.20 m (study)", dict(hook=False, lift_plus=0.20), 0),
-    ("tshirt", "as", "as designed (D21 hook fitted)", dict(), MC),
-    ("tshirt", "nohook", "without the D21 hook foot (study)", dict(hook=False), MC),
-    ("tshirt", "nohook_lift20", "no hook foot + lift and mast +0.20 m (study)", dict(hook=False, lift_plus=0.20), 0),
+    ("fetch", "can66", "355 ml can Ø66 mm (45° grasp)", dict(attrs=dict(W_OBJ=0.066, H_OBJ=0.122, M_OBJ=0.37)), MC),
+    ("floor", "as", "as designed (top-down, the remote between the 2 mm tips)", dict(), MC),
+    ("kitchen", "as", "as designed (45° pinch of the rim, top-down into the rack)", dict(), MC),
+    ("shelf", "as", "as designed (side grasp at 1.45 m)", dict(), MC),
+    ("vacuum", "as", "as designed (W25b pole rule: across the jaw, side posture, push-only strokes; 5 lanes × 0.15 m)",
+     dict(attrs=dict(LANES=5, SHIFT=0.15)), MC),
+    ("vacuum", "push4", "push-only, W25a's 4 lanes × 0.20 m", dict(), 0),
+    ("vacuum", "pushpull", "side posture, push + pull strokes, 4 lanes (W25a; breaks W25b's pull rule: comparison)", dict(attrs=dict(PUSH_ONLY=False)), MC),
+    ("vacuum", "under", "'under' posture both hands, push + pull (the posture W25b allows pulls in)",
+     dict(attrs=dict(POSTURE="under", PUSH_ONLY=False)), MC),
+    ("towel", "as", "as designed", dict(), MC),
+    ("tshirt", "as", "as designed", dict(), MC),
 ]
 
 
 def run_one(task_key, cfg, seed=0, noisy=False, video=False):
     task = T.TASKS[task_key]
     saved = {k: getattr(task, k) for k in cfg.get("attrs", {})}
-    hook0 = RB.HOOK_FITTED
+    hook0, grip0 = RB.HOOK_FITTED, RB.GRIPPER
     try:
         for k, v in cfg.get("attrs", {}).items():
             setattr(task, k, v)
         RB.HOOK_FITTED = cfg.get("hook", True)
+        RB.set_gripper(cfg.get("gripper", "rack1"))
         d = RB.design(cfg.get("motors", "gim6010"), cfg.get("lift_plus", 0.0))
         rng = np.random.default_rng(seed)
         sc = task.scene(rng, noisy)
@@ -108,21 +107,26 @@ def run_one(task_key, cfg, seed=0, noisy=False, video=False):
         elif not ok:
             fail = ("task outcome", why)
         res = dict(task=task_key, ok=fail is None, fail=fail, check=why, metrics=mt, events=R.events,
-                   extra={k: sc[k] for k in ("coverage", "on_floor", "s_per_m2", "stroke_time", "fold_err_cm", "area_ratio") if k in sc})
+                   extra={k: sc[k] for k in ("coverage", "on_floor", "s_per_m2", "stroke_time", "fold_err_cm", "area_ratio", "recaptures") if k in sc})
         return res, R
     finally:
         for k, v in saved.items():
             setattr(task, k, v)
         RB.HOOK_FITTED = hook0
+        RB.set_gripper(grip0)
 
 
 def mc_trial(job):
     task_key, cfg, seed = job
     try:
         r, _ = run_one(task_key, cfg, seed=seed, noisy=True, video=False)
+        jt = r["metrics"]["joints"]
+        wrist = {j: dict(peak=round(max(jt.get(f"{j}_{s}", {}).get("peak", 0.0) for s in "rl"), 3),
+                         p90=round(max(jt.get(f"{j}_{s}", {}).get("p90", 0.0) for s in "rl"), 3)) for j in ("wpitch", "wroll")}
         return dict(ok=r["ok"], fail=r["fail"][0] if r["fail"] else None, why=(r["fail"][1][:160] if r["fail"] else ""),
                     cycle=round(r["metrics"]["cycle"], 1), zmp=r["metrics"]["zmp_oct_mm"], track=round(r["metrics"]["track_max_deg"], 1),
-                    peak=max((v["peak_use"] for v in r["metrics"]["joints"].values()), default=0), extra=r.get("extra", {}))
+                    peak=max((v["peak_use"] for v in jt.values()), default=0), extra=r.get("extra", {}), wrist=wrist,
+                    out_pws_s=round(r["metrics"].get("out_pws_s", 0.0), 1))
     except Exception as e:
         return dict(ok=False, fail="simulation", why=str(e)[:160])
 
@@ -140,6 +144,8 @@ def slim(res):
     return dict(ok=res["ok"], fail=res["fail"], check=res["check"], cycle=round(mt["cycle"], 1),
                 worst_joint=worst[0], worst_peak_use=round(worst[1].get("peak_use", 0), 2), worst_rated_use=round(worst[1].get("rated_use", 0), 2),
                 over_rated_s=over, hottest_winding_C=round(hot, 1), lift_use=round(mt["lift_use"], 2), track_max_deg=round(mt["track_max_deg"], 1), track_at=mt.get("track_at"),
+                out_pws_s=round(mt.get("out_pws_s", 0.0), 1), base_fast_s=round(mt.get("base_fast_s", 0.0), 1), carry_heavy_s=round(mt.get("carry_heavy_s", 0.0), 1),
+                people_iv=dict(out_pws=mt.get("out_pws_iv", []), base_fast=mt.get("base_fast_iv", []), heavy=mt.get("heavy_iv", [])),
                 zmp_dia_mm=round(mt["zmp_dia_mm"], 0) if not math.isnan(mt["zmp_dia_mm"]) else None,
                 zmp_oct_mm=round(mt["zmp_oct_mm"], 0) if not math.isnan(mt["zmp_oct_mm"]) else None,
                 fcontacts=mt["fcontacts"][:3], ocontacts=mt["ocontacts"][:3], ws_walkin=len(mt["ws_walkin"]),
@@ -159,6 +165,9 @@ def main(argv):
     jf = DOCS / (argv[argv.index("--json") + 1] if "--json" in argv else "task_sim.json")
     data = json.loads(jf.read_text()) if jf.exists() else {}
     data.setdefault("runs", {})
+    if "--check-cad" in argv:                                        # the rack1 constants against the CAD (build123d; slow)
+        data["r1_cad_check"] = RB.check_r1()
+        print("rack1 constants vs CAD:", data["r1_cad_check"] or "consistent")
     for task_key, var, label, cfg, n_mc in ([] if "--dexmap-only" in argv else RUNS):
         if only and task_key not in only:
             continue
@@ -199,7 +208,8 @@ def main(argv):
             row["mc"] = dict(n=n, ok=sum(t["ok"] for t in trials), fails=fails, cycle_med=float(np.median(cyc)) if cyc else None,
                              cycle_p90=float(np.percentile(cyc, 90)) if cyc else None,
                              examples=[t for t in trials if not t["ok"]][:4],
-                             trials=[dict(ok=t["ok"], fail=t["fail"], why=t["why"][:110], track=t.get("track"), cycle=t.get("cycle")) for t in trials])
+                             trials=[dict(ok=t["ok"], fail=t["fail"], why=t["why"][:110], track=t.get("track"), cycle=t.get("cycle"), wrist=t.get("wrist"),
+                                          out_pws_s=t.get("out_pws_s")) for t in trials])
         data["runs"][key] = row
         jf.write_text(json.dumps(data, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
     if "--dexmap-only" in argv or ("--no-dexmap" not in argv and not only):

@@ -1,43 +1,43 @@
 {
- "screws": 237,
- "items": 423,
- "cost": 32.88,
- "mass_kg": 0.836,
- "tool_ok": 237,
- "tool_n": 237,
+ "screws": 153,
+ "items": 269,
+ "cost": 20.94,
+ "mass_kg": 0.551,
+ "tool_ok": 153,
+ "tool_n": 153,
  "min_margin": 2.1,
  "rows": [
   {
    "group": "pod_deck",
-   "n": 16,
-   "fastener": "M5 \u00d7 20 into M5 inserts (4 per pod)",
+   "n": 12,
+   "fastener": "M5 \u00d7 20 into M5 inserts (2 inner + 1 outer per pod)",
    "load": 772,
    "cap": 1600,
    "margin": 2.1
   },
   {
    "group": "pod_deck",
-   "n": 16,
-   "fastener": "(same, tangential)",
-   "load": 158,
+   "n": 12,
+   "fastener": "(same, reversed moment)",
+   "load": 341,
    "cap": 1600,
-   "margin": 10.1
+   "margin": 4.7
+  },
+  {
+   "group": "pod_deck",
+   "n": 12,
+   "fastener": "(same, tangential)",
+   "load": 316,
+   "cap": 1600,
+   "margin": 5.1
   },
   {
    "group": "pod_belly",
-   "n": 16,
-   "fastener": "M3 \u00d7 8 countersunk into M3 inserts",
-   "load": 26,
-   "cap": 270,
-   "margin": 10.6
-  },
-  {
-   "group": "liner",
    "n": 8,
-   "fastener": "M3 \u00d7 8 button into M3 inserts",
-   "load": 25,
-   "cap": 800,
-   "margin": 32.0
+   "fastener": "M3 \u00d7 8 countersunk into M3 inserts (2 per pod)",
+   "load": 51,
+   "cap": 270,
+   "margin": 5.3
   },
   {
    "group": "motor_can",
@@ -49,27 +49,43 @@
   },
   {
    "group": "hub_motor",
-   "n": 16,
+   "n": 8,
    "fastener": "M3 \u00d7 12 into the GIM output (PCD 34 ESTIMATE)",
-   "load": 162,
+   "load": 324,
    "cap": 720,
-   "margin": 4.5
-  },
-  {
-   "group": "tie",
-   "n": 16,
-   "fastener": "M4 \u00d7 55 into M4 inserts (0.4 N\u00b7m)",
-   "load": 536,
-   "cap": 1200,
    "margin": 2.2
   },
   {
+   "group": "tie",
+   "n": 8,
+   "fastener": "M4 \u00d7 55 into M4 inserts (0.4 N\u00b7m)",
+   "load": 572,
+   "cap": 1200,
+   "margin": 2.1
+  },
+  {
+   "group": "tie",
+   "n": 8,
+   "fastener": "(same, torque)",
+   "load": 344,
+   "cap": 1200,
+   "margin": 3.5
+  },
+  {
    "group": "wheel",
-   "n": 24,
-   "fastener": "M5 \u00d7 55 into M5 inserts (0.6 N\u00b7m)",
-   "load": 754,
+   "n": 12,
+   "fastener": "M5 \u00d7 55 into M5 inserts (0.4 N\u00b7m)",
+   "load": 756,
    "cap": 1600,
    "margin": 2.1
+  },
+  {
+   "group": "wheel",
+   "n": 12,
+   "fastener": "(same, torque)",
+   "load": 154,
+   "cap": 1824,
+   "margin": 11.8
   },
   {
    "group": "hanger",
@@ -88,6 +104,14 @@
    "margin": 2.5
   },
   {
+   "group": "coupling_wall",
+   "n": 0,
+   "fastener": "printed socket front wall: 2 stubs 8.3 mm wide either side of the plug pocket (|y| \u2264 22)",
+   "load": 2176,
+   "cap": 6640,
+   "margin": 3.1
+  },
+  {
    "group": "caster_deck",
    "n": 16,
    "fastener": "M4 \u00d7 20 into DIN 562 square nuts",
@@ -96,12 +120,20 @@
    "margin": 3.4
   },
   {
+   "group": "caster_ring",
+   "n": 0,
+   "fastener": "printed ring on the belly round the guide's tube foot (r 34.3 \u2026 36.5, 4 high; W25d)",
+   "load": 505,
+   "cap": 2018,
+   "margin": 4.0
+  },
+  {
    "group": "caster_foot",
-   "n": 16,
-   "fastener": "M4 \u00d7 12 into M4 inserts (4 per foot)",
-   "load": 345,
+   "n": 8,
+   "fastener": "M4 \u00d7 12 into M4 inserts (2 per foot, at x 0, y \u00b18)",
+   "load": 574,
    "cap": 1200,
-   "margin": 3.5
+   "margin": 2.1
   },
   {
    "group": "caster_rod",
@@ -128,28 +160,20 @@
    "margin": 3.4
   },
   {
-   "group": "skirt_top",
-   "n": 8,
-   "fastener": "M3 \u00d7 12 countersunk into M3 inserts",
-   "load": 50,
-   "cap": 800,
-   "margin": 16.0
-  },
-  {
-   "group": "skirt_bot",
-   "n": 8,
-   "fastener": "M3 \u00d7 10 countersunk into M3 inserts",
-   "load": 50,
-   "cap": 800,
-   "margin": 16.0
-  },
-  {
    "group": "rim",
    "n": 16,
-   "fastener": "M3 \u00d7 12 countersunk into M3 inserts",
-   "load": 50,
+   "fastener": "M3 \u00d7 20 countersunk (rim + deck) into M3 inserts in the skirt top tabs",
+   "load": 75,
    "cap": 800,
-   "margin": 16.0
+   "margin": 10.7
+  },
+  {
+   "group": "skirt_peg",
+   "n": 0,
+   "fastener": "\u00d85 \u00d7 3 printed peg on each bottom tab, into the belly (2 per quarter, no screw)",
+   "load": 50,
+   "cap": 236,
+   "margin": 4.7
   },
   {
    "group": "lidar",
@@ -169,35 +193,35 @@
   },
   {
    "group": "seam",
-   "n": 6,
-   "fastener": "M4 \u00d7 20 + nuts (3 per front seam)",
-   "load": 382,
+   "n": 4,
+   "fastener": "M4 \u00d7 20 + nuts (2 per front seam)",
+   "load": 574,
    "cap": 1192,
-   "margin": 3.1
+   "margin": 2.1
   },
   {
    "group": "battery",
-   "n": 4,
-   "fastener": "M3 \u00d7 8 countersunk into M3 inserts",
-   "load": 9,
+   "n": 2,
+   "fastener": "M3 \u00d7 8 countersunk into M3 inserts (2 diagonal; the lips sit in the rebates all round)",
+   "load": 18,
    "cap": 800,
-   "margin": 90.6
+   "margin": 45.3
   },
   {
    "group": "electronics",
-   "n": 4,
-   "fastener": "M3 standoffs",
-   "load": 3,
+   "n": 2,
+   "fastener": "M3 \u00d7 8 into inserts in 2 of the 4 printed belly posts",
+   "load": 5,
    "cap": 800,
-   "margin": 310.7
+   "margin": 155.3
   },
   {
    "group": "power_board",
-   "n": 4,
-   "fastener": "M3 \u00d7 8 countersunk into the tapped Al plate",
-   "load": 6,
+   "n": 2,
+   "fastener": "M3 \u00d7 8 countersunk into the tapped Al plate (2 diagonal)",
+   "load": 11,
    "cap": 270,
-   "margin": 48.9
+   "margin": 24.5
   }
  ]
 }

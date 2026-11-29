@@ -146,7 +146,7 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 | B-CLF4-S | Cliff ToF 4 (VL53L1X, belly window) | 3V3, GND, SDA, SCL, XSHUT | 1 × JST-SH 4-core, 1 × 26 AWG single core ETFE | 0.49 / 0.60 | GH5 → base-node header | tied on the path to the node | 0 Wheel pods, belly and battery / 1 |
 | B-DCK-P | Dock contacts (+, −, ID; skirt at 45°) | charge + / − (5 A), ID | 2 × 18 AWG silicone, 1 × 26 AWG single core ETFE | 0.34 / 0.43 | VH2 + XH2 → power-board charge input (VH2); ID to the base node (XH2) | pad carrier | 2 Wheels, skirt and deck / 2 |
 | B-LDR-S | Lidar (RPLIDAR C1, UART) | 5 V, GND, TX, RX | 4 × 26 AWG single core ETFE | 0.30 / 0.39 | SM4 → deck-top drop SM4 behind the lidar | under the lidar, on the deck | 3 Ballast, lidar and light ring / 1 |
-| B-BLT-S | Bumper light ring (LED strip) | 5 V, GND, DIN | 3 × 26 AWG single core ETFE | 0.12 / 0.19 | SM3 → base-node header (SM3 lead) | inside the skirt at 60° | 3 Ballast, lidar and light ring / 2 |
+| B-BLT-S | Bumper light ring (LED strip) | 5 V, GND, DIN | 3 × 26 AWG single core ETFE | 0.12 / 0.19 | SM3 → base-node header (SM3 lead) | W25d: fed lead-first through the skirt's Ø5 hole at 60° as the skirt goes on, SM3 plugged at the base hook-up; the ring taped to the skirt until it is clipped on (step 3) | 2 Wheels, skirt and deck / 2 |
 | B-ESB-E | Base e-stop mushroom (2 × NC + sense; not in the CAD) | ch1 loop, ch2 loop, sense | 4 × 22 AWG ETFE, 1 × 26 AWG single core ETFE | 0.39 / 0.49 | XH6 → safety-board e-stop header | lead up through its deck hole as the deck goes on | 2 Wheels, skirt and deck / 2 |
 | L-PIT-PC B1:0x01 | Left shoulder-pitch cartridge (GIM6010-8, B1 0x01) | 24 V (arm branch) + CAN B1 | 2 × 16 AWG silicone, 1 × 26 AWG twisted pair, 120 Ω class | 0.06 / 0.13 | XT30-22 → pitch drop on the torso run of the pitch ribbon | clip on the bracket's inboard face, toward the hub tray | 5 Shoulder pitch modules / 4 |
 | R-PIT-PC C1:0x01 | Right shoulder-pitch cartridge (GIM6010-8, C1 0x01) | 24 V (arm branch) + CAN C1 | 2 × 16 AWG silicone, 1 × 26 AWG twisted pair, 120 Ω class | 0.06 / 0.13 | XT30-22 → pitch drop on the torso run of the pitch ribbon | clip on the bracket's inboard face, toward the hub tray | 5 Shoulder pitch modules / 4 |
@@ -223,18 +223,12 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 ### CAD checks (`python -m rnd.parts.harness_cad`)
 
 - **74 routes** (base, torso, umbilical, head, both arms) as swept tubes; 65 connector bodies; 285 tie points; 12 clock-spring spirals.
-- **Through a solid part: 4** (every crossing that remains is a declared feature the part's owner cuts: 28 crossings, listed below).
+- **Through a solid part: 2** (every crossing that remains is a declared feature the part's owner cuts: 76 crossings, listed below).
 - **Bend radius: 0 below the minimum** (fixed runs 5 × OD shielded / multi-core, 3 × OD single wires; 10 × OD on every flexing run (R15); 3 × the thickest core inside a connector's fan-out).
-- **Moving joints over their range** (twin JR, head limits, lift 0.35–1.05 m): **0 pairs under 1 mm, 0 between 1 and 2 mm** (R15 moving ≥ 2 mm); U-UMB: bend ≥ 1.02 × the minimum, length 1.28–1.28 m, H-LIFT: bend ≥ 1.30 × the minimum, length 1.25–1.25 m, H-NECK: bend ≥ 1.03 × the minimum, length 0.36–0.42 m.
+- **Moving joints over their range** (twin JR, head limits, lift 0.35–1.05 m): **3 pairs under 1 mm, 1 between 1 and 2 mm** (R15 moving ≥ 2 mm); U-UMB: bend ≥ 1.02 × the minimum, length 1.28–1.28 m, H-LIFT: bend ≥ 1.30 × the minimum, length 1.25–1.25 m, H-NECK: bend ≥ 1.03 × the minimum, length 0.36–0.42 m.
 - **Question for the lead (R15 reading):** R15 says 'cable bend radius ≥ 10 × OD'. Applied to flexing runs it passes; applied to every fixed bend too, 66 of 293 corners fail (fold former, motor-lead exits, connector fan-outs). This harness reads R15 as the flexing rule.
 - Not checked here: the spirals inside their cassettes (capacity above; C11 coupon), the arm links in the lift sweep (they keep the guide pose, which meets the base at 0.35 m).
-- Robot pose, not harness: L-GRP × deck0 at l.pitch 40°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
-- Robot pose, not harness: L-GRP × skirt0 at l.pitch 40°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
-- Robot pose, not harness: L-GRP × rim at l.pitch 40°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
-- Robot pose, not harness: B-CLF3 × l_arm_hand_grip_base at l.yaw -150°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
-- Robot pose, not harness: B-ESB × l_arm_hand_grip_base at l.yaw -150°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
 - Robot pose, not harness: L-TRK-W × mast at l.yaw -125°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
-- Robot pose, not harness: L-GRP × coupling at l.yaw -125°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
 - Robot pose, not harness: L-GRP × mast at l.yaw -125°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
 - Robot pose, not harness: L-TOF × mast at l.yaw -125°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
 - Robot pose, not harness: L-TAC × mast at l.yaw -125°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
@@ -245,6 +239,9 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 
 | Owner file | Part | Feature | Where (part frame, mm) | Routes |
 |---|---|---|---|---|
+| rnd/parts/arm.py | arm_cf_neck | neck tube: the elbow node and the ribbon ride inside it (Ø38 bore); slot at its bottom end | (-0.0, 19.6, -75.3) (l.arm), 1.0 mm deep | L-TRK-A, R-TRK-A |
+| rnd/parts/arm.py | arm_forearm | forearm ends: ribbon channel into / out of the CF tube | (0.2, 85.1, -34.5) (r.fore), 7.1 mm deep | L-TRK-F, L-WRP, R-TRK-F, R-WRP |
+| rnd/parts/arm.py | arm_upper_bone | upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette | (-0.0, 24.9, -77.7) (l.arm), 4.6 mm deep | L-EEN, L-ELB, L-TRK-A, L-TRK-Y, R-EEN, R-ELB, R-TRK-A, R-TRK-Y |
 | rnd/parts/base.py | bumper_light | light ring: lead exit | (125.0, 218.3, 48.1) (world), 2.2 mm deep | B-BLT |
 | rnd/parts/base.py | coupling | coupling block: pocket for the upper plug half + ribbon exit | (-20.0, 0.0, 187.5) (world), 9.0 mm deep | U-UMB |
 | rnd/parts/base.py | deck0 | deck quarter: Ø8 grommet hole behind the lidar | (34.3, 39.9, 136.0) (world), 4.9 mm deep | B-LDR |
@@ -253,16 +250,31 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 | rnd/parts/base.py | deck3 | deck quarter: Ø8 grommet hole behind the lidar | (40.8, 34.6, 136.0) (world), 4.8 mm deep | B-LDR |
 | rnd/parts/base.py | lidar | lidar: cable exit | (156.8, 0.0, 157.3) (world), 3.3 mm deep | B-LDR |
 | rnd/parts/base.py | skirt0 | skirt quarter: Ø5 hole for the light-ring lead | (124.0, 216.6, 48.3) (world), 1.0 mm deep | B-BLT |
-| rnd/parts/hand.py | arm_hand_grip_base | fixed finger: lead channel up its back + Ø4 through the end block | (35.0, 0.0, -105.5) (l.grip), 1.5 mm deep | L-TAC, R-TAC |
-| rnd/parts/hand.py | arm_hand_grip_base | gripper base: lead groove, Ø4 channel and ToF groove | (38.0, -4.1, -114.1) (l.grip), 2.5 mm deep | L-TOF, R-TOF |
-| rnd/parts/hand.py | arm_hand_grip_base | gripper base: plate-top groove, lead slot and the loop layer under the plate | (-21.8, -22.5, -104.3) (l.grip), 0.6 mm deep | L-GRP, R-GRP |
-| rnd/parts/hand.py | arm_hand_pad_fixed | tactile pad | (33.9, 0.0, -153.7) (l.grip), 0.9 mm deep | L-TAC, R-TAC |
+| rnd/parts/covers.py | arm_cover_wrist_f | wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge | (0.0, 96.5, -262.0) (l.fore), 0.3 mm deep | L-WRP, R-WRP |
+| rnd/parts/covers.py | arm_cover_wrist_r | wrist covers: 3 mm relief over the DM-J4310 rear and the CSI bridge | (0.0, 96.5, -262.0) (l.fore), 0.3 mm deep | L-WRP, R-WRP |
+| rnd/parts/covers.py | collar_top | torso collars: duct hole +4 mm on ±y for the fixed runs | (-135.0, -12.1, 855.5) (lift), 0.5 mm deep | H-LIFT |
+| rnd/parts/covers.py | lift_cover | lift cover: rear pocket for the lift pigtail's bend | (-224.8, -18.7, 198.5) (world), 3.4 mm deep | B-LIFT |
+| rnd/parts/covers.py | mast_cap_r | mast cap: floor opening beside the duct (−y) + 6 × 24 ribbon slot in its top beside the head bracket | (-134.5, -34.4, 1186.6) (world), 2.0 mm deep | H-LIFT |
+| rnd/parts/covers.py | roll_cover_yaw | yaw hood: 8 mm raised boss over the yaw cartridge's rear-cap hole (the pigtail's exit bend) | (-80.0, 72.2, 21.4) (l.rollout), 2.8 mm deep | L-YAW, R-YAW |
+| rnd/parts/covers.py | spine_pod | spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on ±y | (-118.4, 53.9, 714.9) (lift), 2.5 mm deep | H-LIFT, U-UMB |
+| rnd/parts/hand.py | arm_hand_grip_base | fixed finger: lead channel up its back + Ø4 through the end block | (34.8, 0.0, -105.3) (l.grip), 5.4 mm deep | L-TAC, R-TAC |
+| rnd/parts/hand.py | arm_hand_grip_base | gripper base: lead groove, Ø4 channel and ToF groove | (34.8, 0.0, -105.3) (l.grip), 5.4 mm deep | L-TOF, R-TOF |
+| rnd/parts/hand.py | arm_hand_grip_base | gripper base: plate-top groove to the camera cheeks | (14.9, -14.9, -103.0) (l.grip), 3.9 mm deep | L-CAM, R-CAM |
+| rnd/parts/hand.py | arm_hand_grip_base | gripper base: plate-top groove, lead slot and the loop layer under the plate | (-17.6, -19.0, -103.6) (l.grip), 3.9 mm deep | L-GRP, R-GRP |
 | rnd/parts/hand.py | arm_hand_palm | palm: lead path from the servo pocket | (12.9, 17.1, -38.3) (l.hand), 2.4 mm deep | L-WRR, R-WRR |
-| rnd/parts/hand.py | arm_hand_palm | palm: wrist-roll cassette r 12–24 × 13 mm under the servo (not in the CAD) | (6.9, 21.1, -69.3) (l.hand), 3.4 mm deep | L-TRK-W, R-TRK-W |
+| rnd/parts/hand.py | arm_hand_palm | palm: wrist-roll cassette r 12–24 × 13 mm under the servo (not in the CAD) | (16.6, 8.3, -77.1) (r.hand), 2.0 mm deep | L-TRK-W, R-TRK-W |
 | rnd/parts/hand.py | arm_hand_wr_dog | wrist-roll dog: Ø8 bore | (8.2, 0.8, -80.7) (r.grip), 2.0 mm deep | L-TRK-W, R-TRK-W |
 | rnd/parts/hand.py | arm_hand_wr_sleeve | servo sleeve: lead exit | (16.0, 13.3, -38.3) (l.hand), 1.3 mm deep | L-WRR, R-WRR |
 | rnd/parts/hand.py | arm_hand_wr_spindle | spindle bore exit (1 x 45 deg chamfer): the lead turns into the plate groove | (3.7, -3.7, -100.6) (l.grip), 1.1 mm deep | L-CAM, R-CAM |
 | rnd/parts/hand.py | arm_hand_wr_spindle | wrist-roll spindle: Ø8 wire bore (exists) + side window at its top | (5.3, 0.1, -82.8) (l.grip), 2.8 mm deep | L-TRK-W, R-TRK-W |
+| rnd/parts/roll.py | roll_roll_link | roll link: internal ribbon channel 12 × 4 mm (ferrule bore → neck → along the spring bar) | (-12.9, 44.5, 48.8) (l.pitch), 12.9 mm deep | L-ROL, L-TRK-R, R-ROL, R-TRK-R |
+| rnd/parts/roll.py | roll_roll_spring_hub | roll spring hub: ribbon slot through its disc (the spiral's inner end) into the clevis channel | (63.2, 70.6, -26.1) (l.rollout), 2.3 mm deep | L-TRK-Y, R-TRK-Y |
+| rnd/parts/roll.py | roll_roll_spring_ring | roll clock-spring ring: move the ribbon exit window to the −y side at the bar (y 30, z 0) | (74.0, 31.3, 5.3) (l.pitch), 1.5 mm deep | L-REN, R-REN |
+| rnd/parts/roll.py | roll_yaw_block | yaw block: ribbon channel 12 × 4 mm down the +X clevis arm to the yaw band | (54.8, 91.0, -63.2) (l.rollout), 9.5 mm deep | L-SND, L-TRK-Y, L-YAW, L-YEN, R-SND, R-TRK-Y, R-YAW, R-YEN |
+| rnd/parts/roll.py | roll_yaw_shaft | yaw shaft: side window at the hub level into its Ø16 bore (the ribbon's inner end, harness.md) | (16.5, 70.0, -82.0) (l.yawout), 7.6 mm deep | L-TRK-Y, R-TRK-Y |
+| rnd/parts/upper.py | head_pivot_stub | −Y pivot stub: Ø17 bore (exists) + Ø8 side exit 12 mm inboard of its flange | (47.6, -108.7, 1377.9) (tilt), 3.4 mm deep | H-NECK |
+| rnd/parts/upper.py | torso_shell | torso back wall: ribbon slot | (-99.0, 48.8, 744.0) (lift), 2.6 mm deep | H-LIFT, T-PWL, U-UMB |
+| rnd/parts/upper.py | yoke | yoke: Ø10 cable bore along the neck bar + its entry at the riser hub | (26.9, -2.4, 1354.2) (pan), 11.8 mm deep | H-NECK |
 | rnd/parts/base.py | torque hangers (4) | 15 × 8 mm tab with 2 tie slots reaching r 60 mm at z 140 (the base ring's tie points) | inboard face of each hanger's deck flange | the base ring is laid and plugged before the deck closes the base |
 | rnd/parts/base.py | coupling / plug | 14-pin pogo block instead of 12 (+ LIDAR_TX, LIDAR_RX) and a pocket for the plug's upper half in the coupling's front wall | x −30 … −10, |y| ≤ 22, z 155 … 195 | the lidar's data had no path across the coupling (electrical.md pin list) |
 | rnd/parts/upper.py | hub tray (new printed tray) | ≈ 58 × 96 × 70 mm tray: torso node, 5 USB-CAN adapters, powered USB 3 hub, 12 V 10 A DC-DC, the umbilical / ribbon terminations | x −14 … 44, |y| ≤ 48, z lift − 35 … + 35 (between the pitch cans, in front of the carriage) | the e-tray (60 × 150) is full with the Pi and the 5 V DC-DC |

@@ -28,6 +28,7 @@ Owner request (RND_PLAN §4 item 10b): each module gets its leads, connectors an
 ## Step 2: Wheels, skirt and deck
 
 - **after sub-step 2 — pre-wire B-DCK-P** (Dock contacts (+, −, ID; skirt at 45°)): 2 × 18 AWG silicone, 1 × 26 AWG single core ETFE, cut 433 mm; **VH2 + XH2** parked at: pad carrier. *Test:* + pad → charge input, − → GND, ID → node pin; ideal-diode orientation. *Plugged:* base hook-up, before the deck (step 2, before sub-step 3).
+- **after sub-step 2 — pre-wire B-BLT-S** (Bumper light ring (LED strip)): 3 × 26 AWG single core ETFE, cut 189 mm; **SM3** parked at: W25d: fed lead-first through the skirt's Ø5 hole at 60° as the skirt goes on, SM3 plugged at the base hook-up; the ring taped to the skirt until it is clipped on (step 3). *Test:* LED test pattern from the node. *Plugged:* base hook-up, before the deck (step 2, before sub-step 3).
 - **after sub-step 2 — pre-wire B-ESB-E** (Base e-stop mushroom (2 × NC + sense; not in the CAD)): 4 × 22 AWG ETFE, 1 × 26 AWG single core ETFE, cut 486 mm; **XH6** parked at: lead up through its deck hole as the deck goes on. *Test:* each NC loop < 1 Ω released, open when pressed. *Plugged:* base hook-up, before the deck (step 2, before sub-step 3).
 - **after sub-step 2 — trunk B-RNG** (Base ring trunk), 467 mm: laid and plugged in the base hook-up, before the deck goes on (the base is closed after it). Ends: power board (VH2 VBUS_B, XH4 CAN A + logic) → drops: 4 × XT30(2+2) wheels, XT30(2+2) lift (up through the deck), SM4 BMS, SM4 lidar (up through the deck), SM4 base node (end).
 
@@ -47,7 +48,6 @@ Owner request (RND_PLAN §4 item 10b): each module gets its leads, connectors an
 ## Step 3: Ballast, lidar and light ring
 
 - **after sub-step 1 — pre-wire B-LDR-S** (Lidar (RPLIDAR C1, UART)): 4 × 26 AWG single core ETFE, cut 387 mm; **SM4** parked at: under the lidar, on the deck. *Test:* TX ↔ RX not swapped (loop-back at the torso adapter). *Plugged:* hook-up 13 (lift, lidar, coupling, umbilical).
-- **after sub-step 2 — pre-wire B-BLT-S** (Bumper light ring (LED strip)): 3 × 26 AWG single core ETFE, cut 189 mm; **SM3** parked at: inside the skirt at 60°. *Test:* LED test pattern from the node. *Plugged:* base hook-up, before the deck (step 2, before sub-step 3).
 
 ## Step 4: Mast, lift drive and carriage
 

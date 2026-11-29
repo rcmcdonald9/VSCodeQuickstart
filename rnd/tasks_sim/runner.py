@@ -85,6 +85,7 @@ class Run:
         self.a = {n: A(n) for n in [f"a_{x}" for x in ("base_x", "base_y", "base_yaw", "lift")] + [f"a_{j}_{s}" for s in RB.SIDES for j in RB.ARM] +
                   [f"a_jaw_{s}" for s in RB.SIDES]}
         self.torque_j = [(s, j) for s in RB.SIDES for j in RB.ARM if j != "wroll"]
+        self.roll_j = [(s, "wroll") for s in RB.SIDES]           # W28b: the wrist roll (STS3215 position servo) logged too
         self.site = {s: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SITE, f"grasp_{s}") for s in RB.SIDES}
         self.robot = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "robot")
         self.robot_bodies = {b for b in range(m.nbody) if self._under(b, self.robot)}
@@ -107,8 +108,9 @@ class Run:
         D.qpos[self.badr] = b_true
         D.qpos[self.qadr] = self.q + self.calib
         for s in RB.SIDES:
-            D.qpos[self.jaw_adr[s]] = RB.JAW_OPEN
-        self.jaw = {s: RB.JAW_OPEN for s in RB.SIDES}
+            D.qpos[self.jaw_adr[s]] = RB.jaw_open()
+        self.jaw = {s: RB.jaw_open() for s in RB.SIDES}
+        self.jaw_planned = {s: RB.jaw_open() for s in RB.SIDES}     # rack1: the opening the planner models (Kin.jaw_q)
         self.hold = {s: 0.0 for s in RB.SIDES}               # planner's payload estimate per hand (feed-forward)
         self.payload = 0.0                                   # declared to the supervisor (sum, kg)
         self.transit = False
@@ -117,8 +119,8 @@ class Run:
         mujoco.mj_forward(m, D)
         self.t = 0.0
         self.segs = []
-        self.log = dict(t=[], tau={k: [] for k in self.torque_j}, bound={k: [] for k in self.torque_j}, lift=[], track=[], zmp_d=[], zmp_o=[],
-                        payload=[], seg=[])
+        self.log = dict(t=[], tau={k: [] for k in self.torque_j + self.roll_j}, bound={k: [] for k in self.torque_j + self.roll_j}, lift=[], track=[], zmp_d=[], zmp_o=[],
+                        payload=[], seg=[], out_pws=[], base_v=[])
         self.fcontacts = []
         self.ocontacts = []                                  # arm (not hand) against an object: e.g. the elbow on the basket
         self.ws_viol = []
@@ -140,6 +142,7 @@ class Run:
         self.relocalize = True                               # localize() after each drive (False: e.g. vacuum strokes)
         self.probe = None                                    # callable(R) at the log rate (task metrics)
         self.K.set_base(self.base)
+        self._sync_jaw()
         self._eq_off()
         self.localize()
 
@@ -177,6 +180,19 @@ class Run:
             D.ctrl[self.a[f"a_{n}"]] = self.base_ref[k]
         for s in RB.SIDES:
             D.ctrl[self.a[f"a_jaw_{s}"]] = self.jaw[s]
+
+    def _sync_jaw(self):
+        """rack1: the planner's model of each moving finger (Kin.jaw_q): the commanded opening when opening, the measured
+        one when closed (the object's width, or 0)."""
+        if not getattr(self.K, "jaw_adr", None):
+            return
+        for s in RB.SIDES:
+            q = float(self.data.qpos[self.jaw_adr[s]])
+            self.K.jaw_q[s] = max(q, self.jaw[s]) if self.jaw[s] > 0 else max(q, 0.0)
+
+    def jaw_opening(self, s):
+        """Measured opening (m) of a rack1 jaw."""
+        return float(self.data.qpos[self.jaw_adr[s]])
 
     def body_pos(self, name):
         return self.data.xpos[mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_BODY, name)].copy()
@@ -467,8 +483,36 @@ class Run:
         if self.relocalize:
             self.localize()
 
-    def grip(self, name, sides, close=True, T=0.8, tau=None):
-        """Close (to the closed stop: the force-limited servo squeezes) or open the jaws."""
+    def grip(self, name, sides, close=True, T=0.8, tau=None, width=None):
+        """Close (to the closed stop: the force-limited servo squeezes) or open the jaws. rack1 (W28b): width = the object's
+        expected width (m, None: unknown, 0). Closing follows hand_study §5's R17 rule: fast to width + 25 mm, then
+        ≤ 50 mm/s at ≤ 15 N until the object is met, then the 30 N hold (tau: another hold force, N). Opening goes to
+        width + 40 mm (RB.jaw_open), or fully."""
+        if RB.GRIPPER == "rack1":
+            q = self.q.copy()
+            if close:
+                w = 0.0 if width is None else float(width)
+                now = max(self.jaw_opening(s) for s in sides)
+                if now > w + RB.R1_SLOW + 0.003:
+                    for s in sides:
+                        self.jaw[s] = w + RB.R1_SLOW
+                    self._exec(f"{name} (fast to +25 mm)", [q, q], None, None, None, 0.0, T_min=max(0.2, (now - w - RB.R1_SLOW) / 0.15))
+                for s in sides:
+                    self.m.actuator_forcerange[self.a[f"a_jaw_{s}"]] = (-RB.R1_F_CLOSE, RB.R1_F_CLOSE)
+                    self.jaw[s] = max(w - 0.004, -0.004)
+                self._exec(f"{name} (≤ 50 mm/s, ≤ 15 N)", [q, q], None, None, None, 0.0, T_min=(RB.R1_SLOW + 0.004) / RB.R1_V_CLOSE)
+                f = RB.R1_F_HOLD if tau is None else tau
+                for s in sides:
+                    self.m.actuator_forcerange[self.a[f"a_jaw_{s}"]] = (-f, f)
+                    self.jaw[s] = RB.jaw_closed()
+                self._exec(name, [q, q], None, None, None, 0.0, T_min=0.3)
+            else:
+                now = min(self.jaw_opening(s) for s in sides)
+                for s in sides:
+                    self.jaw[s] = RB.jaw_open(width)
+                self._exec(name, [q, q], None, None, None, 0.0, T_min=max(0.4, (RB.jaw_open(width) - now) / 0.2))
+            self._sync_jaw()
+            return
         for s in sides:
             self.jaw[s] = RB.JAW_CLOSED if close else RB.JAW_OPEN
             if tau is not None:
@@ -479,9 +523,11 @@ class Run:
         self._exec(name, [self.q.copy(), self.q.copy()], None, None, None, 0.0, T_min=T)
 
     def fingertip(self, s):
-        """World point between the closed fingertips (fixed face − 6 mm, 6 mm above the fin-ray tip)."""
+        """World point between the closed fingertips (pivot: fixed face − 6 mm, 6 mm above the fin-ray tip; rack1: on the
+        fixed pad face, where the closed tips meet, 6 mm above the tip edge)."""
         hb = mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_BODY, f"hand_{s}")
-        return self.data.xpos[hb] + self.data.xmat[hb].reshape(3, 3) @ np.array([RB.FACE_X - 0.006, 0, -0.122]), hb
+        dx = 0.0 if RB.GRIPPER == "rack1" else -0.006
+        return self.data.xpos[hb] + self.data.xmat[hb].reshape(3, 3) @ np.array([RB.FACE_X + dx, 0, RB.tip_z() + 0.006]), hb
 
     def pinch(self, s, flex, n=3, r_xy=0.02, r_z=0.012):
         """Cloth pinch (simplified grasp model, task_sim.md): with the jaws closed at the cloth, weld the n cloth nodes
@@ -633,8 +679,21 @@ class Run:
                 continue
             L["tau"][(sd_, j)].append(float(D.actuator_force[self.a[f"a_{j}_{sd_}"]]))
             L["bound"][(sd_, j)].append(float(abs(RB.KP * e[k_]) + abs(RB.KD * ev[k_]) + abs(ff[k_])))
+        for sd_, j in self.roll_j:                                # the roll servo's own torque (its position loop)
+            v = float(D.actuator_force[self.a[f"a_{j}_{sd_}"]])
+            L["tau"][(sd_, j)].append(v); L["bound"][(sd_, j)].append(abs(v))
         L["lift"].append(float(D.actuator_force[self.a["a_lift"]]))
         L["track"].append(float(np.max(np.abs(e))))
+        # W28b (people-near question, rules unchanged): would SW-T6's PERSON_WS box (x ≤ 0.35, z ≤ 0.60) stop this sample?
+        bt = self.true_base()
+        lo, hi = self.caps.S.PERSON_WS
+        out = False
+        for sd_ in RB.SIDES:
+            ph = RB.to_robot(bt, D.site_xpos[self.site[sd_]])
+            if np.any(ph < np.asarray(lo) - 0.005) or np.any(ph > np.asarray(hi) + 0.005):
+                out = True
+        L["out_pws"].append(out)
+        L["base_v"].append(float(np.hypot(*D.qvel[self.bvadr[:2]])))
         if L["track"][-1] >= max(L["track"]):
             j = int(np.argmax(np.abs(e)))
             self._track_at = (f"{RB.ARM[j % 6]}_{RB.SIDES[j // 6]}", name)
@@ -712,12 +771,12 @@ class Run:
             bnd = np.array(L["bound"][(s, j)])
             rms = float(np.sqrt(np.mean(v ** 2)))
             name, ratio = self.d_.arm.joints[RB.FULL[j]]
-            mount, cap = thermal.mount_of(self.d_, RB.FULL[j])
             try:
+                mount, cap = thermal.mount_of(self.d_, RB.FULL[j])
                 Tw = thermal.winding(name, (rms / rated) ** 2, mount=mount, cap=cap, duration=T)
             except Exception:
                 Tw = float("nan")
-            out["joints"][f"{j}_{s}"] = dict(peak=float(v.max()), peak_use=float(v.max() / peak), rated_use=float(v.max() / rated), rms=rms,
+            out["joints"][f"{j}_{s}"] = dict(peak=float(v.max()), p90=float(np.percentile(v, 90)), peak_use=float(v.max() / peak), rated_use=float(v.max() / rated), rms=rms,
                                              rms_use=rms / rated, sat=float(np.mean(v > 0.98 * peak)), over_rated_s=float(np.sum(bnd > rated) * 10 * self.dt),
                                              winding_C=float(Tw))
         lift = np.abs(np.array(L["lift"]))
@@ -733,6 +792,25 @@ class Run:
         out["ws_viol"] = [v for v in self.ws_viol if not v.get("walkin")]
         out["ws_walkin"] = [v for v in self.ws_viol if v.get("walkin")]
         out["segs"] = [(s["name"], round(s["T"], 2), s["payload"]) for s in self.segs]
+        h = 10 * self.dt
+        out["out_pws_s"] = float(np.sum(L["out_pws"]) * h)                 # hands outside PERSON_WS (a person approaching: pause)
+        out["base_fast_s"] = float(np.sum(np.array(L["base_v"]) > self.caps.S.PERSON_V + 0.005) * h)   # base over SW-T1's 0.1 m/s
+        out["carry_heavy_s"] = float(np.sum((np.array(L["payload"]) > self.caps.S.PERSON_MAX_KG) & (np.array(L["base_v"]) > 0.005)) * h)
+
+        def runs(mask):
+            """[(t0, t1)] where mask holds (the log's 50 Hz samples)."""
+            iv, t0 = [], None
+            for t, f in zip(L["t"], mask):
+                if f and t0 is None:
+                    t0 = t
+                elif not f and t0 is not None:
+                    iv.append((round(t0, 2), round(t, 2))); t0 = None
+            if t0 is not None:
+                iv.append((round(t0, 2), round(L["t"][-1], 2)))
+            return iv
+        out["out_pws_iv"] = runs(L["out_pws"])
+        out["base_fast_iv"] = runs(np.array(L["base_v"]) > self.caps.S.PERSON_V + 0.005)
+        out["heavy_iv"] = runs(np.array(L["payload"]) > self.caps.S.PERSON_MAX_KG)
         return out
 
     def filmstrip(self, path, title, n=8, picks=None):

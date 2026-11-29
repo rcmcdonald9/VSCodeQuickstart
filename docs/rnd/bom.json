@@ -1,19 +1,19 @@
 {
- "total": 6851.46,
- "with_d20": 7118.26,
- "with_d20_inline": 7118.26,
+ "total": 6868.8,
+ "with_d20": 7135.6,
+ "with_d20_inline": 7135.6,
  "base_timer": {
   "selected": "board",
   "status": "D32 (owner 2026-11-28): board timers for now; G9SA kept as an option",
   "totals": {
    "board": {
-    "total": 6851.46,
-    "with_d20": 7118.26,
+    "total": 6868.8,
+    "with_d20": 7135.6,
     "unit": 8.0
    },
    "g9sa": {
-    "total": 7418.84,
-    "with_d20": 7685.64,
+    "total": 7436.18,
+    "with_d20": 7702.9800000000005,
     "unit": 501.38
    }
   }
@@ -117,8 +117,8 @@
  },
  "ledger_since_d29": {
   "d29": 6366.16,
-  "now": 6851.46,
-  "delta": 485.3
+  "now": 6868.8,
+  "delta": 502.64
  },
  "options": {
   "**Roll latch** (PIP_ROLL_GUARD=latch, default off; power_off": 32.199999999999996
@@ -126,10 +126,10 @@
  "subsystems": {
   "Arms \u00d72: actuators": 1412.2,
   "Arms \u00d72: drive, joints, bones": 1644.04,
-  "Base: wheels, tip, ballast": 694.63,
+  "Base: wheels, tip, ballast": 683.13,
   "Lift + mast": 250.4,
   "Head + face": 214.0,
-  "Power + safety electronics": 1133.92,
+  "Power + safety electronics": 1163.06,
   "Compute, sensing, comms": 992.45,
   "Printing + covers + misc. fasteners": 425.48,
   "Dock": 83.95

@@ -2,22 +2,22 @@
 
 | Module | Mass (kg) | Target (R3) | Status |
 |---|---|---|---|
-| base | 8.79 | ≤ 10 | ✅ |
+| base | 9.85 | ≤ 10 | ✅ |
 | battery | 1.10 | ≤ 3 | ✅ |
 | ballast (2 removable blocks) | 4.90 | ≤ 10 | ✅ |
 | upper | 8.92 | ≤ 10 | ✅ |
-| arm (each, detachable) | 5.01 | ≤ 10 | ✅ |
-| **total robot** | **33.72** | | |
+| arm (each, detachable) | 5.06 | ≤ 10 | ✅ |
+| **total robot** | **34.88** | | |
 
 **base detail**
 
 | Item | kg |
 |---|---|
-| chassis | 3.090 |
+| chassis | 4.070 |
 | omni wheels | 1.800 |
 | wheel cartridges | 1.552 |
 | power board (A5 v2 contactor, pre-charge, clamp plate; A10 v2: in the base) | 0.750 |
-| anti-tip casters D18b (4 × lockable skid feet) | 0.640 |
+| anti-tip casters D18b (4 × lockable skid feet) | 0.720 |
 | electronics | 0.350 |
 | shell | 0.330 |
 | lidar | 0.150 |
@@ -56,8 +56,8 @@
 | roll stage | 0.450 |
 | arm upper_yaw | 0.388 |
 | arm elbow | 0.388 |
+| gripper mechanism | 0.342 |
 | arm wrist_pitch | 0.300 |
-| gripper mechanism | 0.291 |
 | arm wrist_roll | 0.055 |
 | arm gripper | 0.055 |
 | wrist camera | 0.050 |

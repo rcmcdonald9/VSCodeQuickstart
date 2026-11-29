@@ -7,17 +7,17 @@
    "clear_depth_mm": 47.6,
    "x_open": [
     -144.6,
-    49.0
+    60.0
    ],
    "x_closed": [
     -144.6,
-    49.0
+    60.0
    ],
    "y": [
     -66.1,
     32.0
    ],
-   "length_mm": 193.6,
+   "length_mm": 204.6,
    "roll_swept_r_mm": 159.0
   },
   "mesh": {
@@ -39,7 +39,7 @@
   "masses": {
    "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.11527925566827031,
    "\u00d86 pultruded CF rods": 0.015961144219901767,
-   "hook (PETG-CF 80 %) + \u00d83 pin": 0.005619880741597593,
+   "hook (PETG-CF 80 %) + \u00d83 pin": 0.005722632741597592,
    "silicone pads": 0.001152,
    "screws, inserts, set screws (ESTIMATE)": 0.0148,
    "tactile board + ToF board (ESTIMATE, as today)": 0.006
@@ -98,15 +98,15 @@
    {
     "part": "finger_hook",
     "dims": [
-     44.0,
+     42.0,
      22.0,
-     9.0
+     20.0
     ],
     "fits": true,
     "orientation": "on its side (lip and pin bore in-layer), PETG-CF"
    }
   ],
-  "mass_kg": 0.1588,
+  "mass_kg": 0.1589,
   "sweep": [
    {
     "opening": 110.0,
@@ -1343,9 +1343,9 @@
     "d": 3.0,
     "L": 22.0,
     "head": [
-     46.0,
+     46.5,
      11.0,
-     -162.0
+     -162.19
     ],
     "axis": [
      0,
@@ -1547,6 +1547,46 @@
     ],
     "blocked_by": []
    }
+  ],
+  "camera_seat": [
+   {
+    "target": "seat by the plate",
+    "at": [
+     46.0,
+     0.0,
+     -158.0
+    ],
+    "blocked_by": [
+     "finger_hook"
+    ]
+   },
+   {
+    "target": "mid-seat",
+    "at": [
+     50.8,
+     0.0,
+     -158.0
+    ],
+    "blocked_by": []
+   },
+   {
+    "target": "seat at the up-stand",
+    "at": [
+     56.5,
+     0.0,
+     -158.0
+    ],
+    "blocked_by": []
+   },
+   {
+    "target": "up-stand top",
+    "at": [
+     59.0,
+     0.0,
+     -156.5
+    ],
+    "blocked_by": []
+   }
   ]
  },
  "rack2": {
@@ -1557,7 +1597,7 @@
    "clear_depth_mm": 26.4,
    "x_open": [
     -81.0,
-    81.0
+    85.0
    ],
    "x_closed": [
     -81.0,
@@ -1567,8 +1607,8 @@
     -77.5,
     35.5
    ],
-   "length_mm": 162.0,
-   "roll_swept_r_mm": 112.1
+   "length_mm": 166.0,
+   "roll_swept_r_mm": 115.0
   },
   "mesh": {
    "n": 18,
@@ -1589,7 +1629,7 @@
   "masses": {
    "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.13546746365762327,
    "\u00d86 pultruded CF rods": 0.014111720040659989,
-   "hook (PETG-CF 80 %) + \u00d83 pin": 0.004144692831708707,
+   "hook (PETG-CF 80 %) + \u00d83 pin": 0.0051742928317087085,
    "silicone pads": 0.001152,
    "screws, inserts, set screws (ESTIMATE)": 0.0132,
    "tactile board + ToF board (ESTIMATE, as today)": 0.006
@@ -1670,13 +1710,13 @@
     "dims": [
      26.4,
      22.0,
-     9.0
+     20.0
     ],
     "fits": true,
     "orientation": "on its side (lip and pin bore in-layer), PETG-CF"
    }
   ],
-  "mass_kg": 0.1741,
+  "mass_kg": 0.1751,
   "sweep": [
    {
     "opening": 110.0,
@@ -2383,8 +2423,8 @@
     "static": "grip_base",
     "gaps": [
      8.0,
-     22.4,
-     33.2,
+     14.2,
+     25.2,
      33.2,
      33.2,
      33.2,
@@ -3225,9 +3265,9 @@
     "d": 3.0,
     "L": 22.0,
     "head": [
-     71.0,
+     71.5,
      11.0,
-     -162.0
+     -162.19
     ],
     "axis": [
      0,
@@ -3406,7 +3446,8 @@
      "jaw_b"
     ]
    }
-  ]
+  ],
+  "camera_seat": []
  },
  "pivot": {
   "envelope": {
@@ -3451,26 +3492,49 @@
    "note": "contact pressure on the 1 \u00d7 22 mm land 1.4 MPa"
   },
   {
-   "case": "hook lip: 100 N static (B7), at mid-reach, root section 22 \u00d7 8",
-   "M_Nmm": 450,
-   "sigma_MPa": 1.92,
-   "SF": 23.5,
+   "case": "hook lip: 100 N static (B7) at the bar centre against the up-stand, section root at the plate face, 22 \u00d7 7.0",
+   "M_Nmm": 750,
+   "sigma_MPa": 4.17,
+   "SF": 10.8,
    "deflection_mm": null,
-   "note": "the \u00d83 pin is not counted (it carries most of it, D21)"
+   "note": "the \u00d83 pin is not counted (it stiffens the lip)"
   },
   {
-   "case": "fixed finger root (rack1) under the 100 N hook load: bending at e = 13.5 mm + axial",
-   "M_Nmm": 1350,
-   "sigma_MPa": 4.14,
-   "SF": 10.9,
+   "case": "hook lip: 100 N static (B7) at the bar centre against the up-stand, section through the \u00d83 pin bore (bore not counted as material), 22 \u00d7 6.4",
+   "M_Nmm": 500,
+   "sigma_MPa": 3.84,
+   "SF": 11.7,
+   "deflection_mm": null,
+   "note": "the \u00d83 pin is not counted (it stiffens the lip)"
+  },
+  {
+   "case": "hook up-stand: 20 % side load (20 N) at mid-height, root section 22 \u00d7 2.5",
+   "M_Nmm": 20,
+   "sigma_MPa": 0.87,
+   "SF": 51.6,
+   "deflection_mm": null
+  },
+  {
+   "case": "fixed finger root (rack1) under the 100 N hook load: bending at e = 16.5 mm + axial",
+   "M_Nmm": 1650,
+   "sigma_MPa": 4.95,
+   "SF": 9.1,
    "deflection_mm": null,
    "note": "load path hook \u2192 finger \u2192 end block \u2192 plate \u2192 spindle; the rack, rods and carriage carry none of it"
   },
   {
-   "case": "rack1 plate at the hub edge (x 16) under the 100 N hook load (lever to the lip \u2248 33 mm)",
-   "M_Nmm": 3250,
-   "sigma_MPa": 11.9,
-   "SF": 3.8,
+   "case": "hook screws in tension (the lip's moment about the plate's bearing at z \u2212158)",
+   "M_Nmm": 1150,
+   "sigma_MPa": 6.9,
+   "SF": 56.0,
+   "deflection_mm": null,
+   "note": "top screw 34 N against \u2248 700 N insert pull-out (ESTIMATE)"
+  },
+  {
+   "case": "rack1 plate at the hub edge (x 16) under the 100 N hook load (lever to the bar centre 35.5 mm)",
+   "M_Nmm": 3550,
+   "sigma_MPa": 13.0,
+   "SF": 3.5,
    "deflection_mm": null,
    "note": "6 mm from the hub to the end block, 4 mm flanks"
   },
@@ -3490,5 +3554,437 @@
    "deflection_mm": null,
    "note": "8.8 steel \u03c4_allow \u2248 0.6 \u00d7 640; the inserts see 50 N each (pull-out \u2248 700 N, ESTIMATE)"
   }
- ]
+ ],
+ "hook": {
+  "geom": {
+   "back_x": 40.0,
+   "plate_face_x": 44.0,
+   "seat_x": [
+    44.0,
+    57.5
+   ],
+   "end_x": 60.0,
+   "underside_z": [
+    -166.0,
+    -162.0
+   ],
+   "seat_z": -159.0,
+   "stand_top_z": -157.0,
+   "seat_below_grasp": 3.0
+  },
+  "params": {
+   "h": 7.0,
+   "above_tip": 2.0,
+   "plate_t": 4.0,
+   "pin_d": 3.0,
+   "seat": 13.5,
+   "stand_t": 2.5,
+   "stand_h": 2.0,
+   "rise": 4.0,
+   "top": -124.0,
+   "win": [
+    [
+     3.0,
+     9.5
+    ],
+    [
+     -145.0,
+     -131.0
+    ]
+   ],
+   "proud": 20.0
+  },
+  "old": {
+   "proud": 9.0,
+   "h": 8.0,
+   "above_tip": 2.0,
+   "plate_t": 4.0
+  },
+  "capture": [
+   {
+    "lip": "new",
+    "bar": "box",
+    "mu": 0.15,
+    "load": "outward",
+    "side_N": 13.4,
+    "dx_mm": 1.45,
+    "dy_mm": 0.0,
+    "dz_mm": -0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "new",
+    "bar": "box",
+    "mu": 0.15,
+    "load": "inward",
+    "side_N": 13.4,
+    "dx_mm": -0.05,
+    "dy_mm": 0.0,
+    "dz_mm": 0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "new",
+    "bar": "box",
+    "mu": 0.15,
+    "load": "along the bar",
+    "side_N": 13.4,
+    "dx_mm": 0.0,
+    "dy_mm": 123.3,
+    "dz_mm": 0.01,
+    "captured": true,
+    "slides": true
+   },
+   {
+    "lip": "new",
+    "bar": "box",
+    "mu": 0.15,
+    "load": "outward, hand tilted 5\u00b0",
+    "side_N": 13.4,
+    "dx_mm": 1.44,
+    "dy_mm": 0.0,
+    "dz_mm": -0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "new",
+    "bar": "box",
+    "mu": 0.3,
+    "load": "outward",
+    "side_N": 13.4,
+    "dx_mm": 0.0,
+    "dy_mm": 0.0,
+    "dz_mm": -0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "new",
+    "bar": "box",
+    "mu": 0.3,
+    "load": "inward",
+    "side_N": 13.4,
+    "dx_mm": -0.0,
+    "dy_mm": 0.0,
+    "dz_mm": -0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "new",
+    "bar": "box",
+    "mu": 0.3,
+    "load": "along the bar",
+    "side_N": 13.4,
+    "dx_mm": 0.0,
+    "dy_mm": 0.0,
+    "dz_mm": -0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "new",
+    "bar": "box",
+    "mu": 0.3,
+    "load": "outward, hand tilted 5\u00b0",
+    "side_N": 13.4,
+    "dx_mm": 0.0,
+    "dy_mm": 0.0,
+    "dz_mm": 0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "new",
+    "bar": "round",
+    "mu": 0.15,
+    "load": "outward",
+    "side_N": 13.4,
+    "dx_mm": 2.98,
+    "dy_mm": 0.0,
+    "dz_mm": 0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "new",
+    "bar": "round",
+    "mu": 0.15,
+    "load": "inward",
+    "side_N": 13.4,
+    "dx_mm": -0.05,
+    "dy_mm": 0.0,
+    "dz_mm": 0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "new",
+    "bar": "round",
+    "mu": 0.15,
+    "load": "along the bar",
+    "side_N": 13.4,
+    "dx_mm": 0.0,
+    "dy_mm": 123.3,
+    "dz_mm": 0.0,
+    "captured": true,
+    "slides": true
+   },
+   {
+    "lip": "new",
+    "bar": "round",
+    "mu": 0.15,
+    "load": "outward, hand tilted 5\u00b0",
+    "side_N": 13.4,
+    "dx_mm": 2.97,
+    "dy_mm": 0.0,
+    "dz_mm": 0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "new",
+    "bar": "round",
+    "mu": 0.3,
+    "load": "outward",
+    "side_N": 13.4,
+    "dx_mm": 0.01,
+    "dy_mm": 0.0,
+    "dz_mm": -0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "new",
+    "bar": "round",
+    "mu": 0.3,
+    "load": "inward",
+    "side_N": 13.4,
+    "dx_mm": -0.01,
+    "dy_mm": 0.0,
+    "dz_mm": -0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "new",
+    "bar": "round",
+    "mu": 0.3,
+    "load": "along the bar",
+    "side_N": 13.4,
+    "dx_mm": 0.0,
+    "dy_mm": 0.01,
+    "dz_mm": -0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "new",
+    "bar": "round",
+    "mu": 0.3,
+    "load": "outward, hand tilted 5\u00b0",
+    "side_N": 13.4,
+    "dx_mm": 0.02,
+    "dy_mm": 0.0,
+    "dz_mm": -0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "old",
+    "bar": "box",
+    "mu": 0.15,
+    "load": "outward",
+    "side_N": 13.4,
+    "dx_mm": 422.74,
+    "dy_mm": 0.0,
+    "dz_mm": -1996.25,
+    "captured": false,
+    "slides": true
+   },
+   {
+    "lip": "old",
+    "bar": "box",
+    "mu": 0.15,
+    "load": "inward",
+    "side_N": 13.4,
+    "dx_mm": -0.05,
+    "dy_mm": 0.0,
+    "dz_mm": 0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "old",
+    "bar": "box",
+    "mu": 0.15,
+    "load": "along the bar",
+    "side_N": 13.4,
+    "dx_mm": 0.0,
+    "dy_mm": 123.3,
+    "dz_mm": 0.01,
+    "captured": true,
+    "slides": true
+   },
+   {
+    "lip": "old",
+    "bar": "box",
+    "mu": 0.15,
+    "load": "outward, hand tilted 5\u00b0",
+    "side_N": 13.4,
+    "dx_mm": 793.49,
+    "dy_mm": 0.0,
+    "dz_mm": -2700.16,
+    "captured": false,
+    "slides": true
+   },
+   {
+    "lip": "old",
+    "bar": "box",
+    "mu": 0.3,
+    "load": "outward",
+    "side_N": 13.4,
+    "dx_mm": 0.0,
+    "dy_mm": 0.0,
+    "dz_mm": -0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "old",
+    "bar": "box",
+    "mu": 0.3,
+    "load": "inward",
+    "side_N": 13.4,
+    "dx_mm": -0.0,
+    "dy_mm": 0.0,
+    "dz_mm": -0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "old",
+    "bar": "box",
+    "mu": 0.3,
+    "load": "along the bar",
+    "side_N": 13.4,
+    "dx_mm": 0.0,
+    "dy_mm": 0.0,
+    "dz_mm": -0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "old",
+    "bar": "box",
+    "mu": 0.3,
+    "load": "outward, hand tilted 5\u00b0",
+    "side_N": 13.4,
+    "dx_mm": 0.0,
+    "dy_mm": 0.0,
+    "dz_mm": -0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "old",
+    "bar": "round",
+    "mu": 0.15,
+    "load": "outward",
+    "side_N": 13.4,
+    "dx_mm": 643.95,
+    "dy_mm": 0.0,
+    "dz_mm": -4212.85,
+    "captured": false,
+    "slides": true
+   },
+   {
+    "lip": "old",
+    "bar": "round",
+    "mu": 0.15,
+    "load": "inward",
+    "side_N": 13.4,
+    "dx_mm": -586.02,
+    "dy_mm": 0.0,
+    "dz_mm": -4212.85,
+    "captured": false,
+    "slides": true
+   },
+   {
+    "lip": "old",
+    "bar": "round",
+    "mu": 0.15,
+    "load": "along the bar",
+    "side_N": 13.4,
+    "dx_mm": 28.97,
+    "dy_mm": 614.98,
+    "dz_mm": -4212.85,
+    "captured": false,
+    "slides": true
+   },
+   {
+    "lip": "old",
+    "bar": "round",
+    "mu": 0.15,
+    "load": "outward, hand tilted 5\u00b0",
+    "side_N": 13.4,
+    "dx_mm": 1015.91,
+    "dy_mm": 0.0,
+    "dz_mm": -4276.09,
+    "captured": false,
+    "slides": true
+   },
+   {
+    "lip": "old",
+    "bar": "round",
+    "mu": 0.3,
+    "load": "outward",
+    "side_N": 13.4,
+    "dx_mm": 550.84,
+    "dy_mm": 0.0,
+    "dz_mm": -2602.45,
+    "captured": false,
+    "slides": true
+   },
+   {
+    "lip": "old",
+    "bar": "round",
+    "mu": 0.3,
+    "load": "inward",
+    "side_N": 13.4,
+    "dx_mm": 0.0,
+    "dy_mm": 0.0,
+    "dz_mm": -0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "old",
+    "bar": "round",
+    "mu": 0.3,
+    "load": "along the bar",
+    "side_N": 13.4,
+    "dx_mm": 0.01,
+    "dy_mm": 0.01,
+    "dz_mm": -0.0,
+    "captured": true,
+    "slides": false
+   },
+   {
+    "lip": "old",
+    "bar": "round",
+    "mu": 0.3,
+    "load": "outward, hand tilted 5\u00b0",
+    "side_N": 13.4,
+    "dx_mm": 923.96,
+    "dy_mm": 0.0,
+    "dz_mm": -3324.37,
+    "captured": false,
+    "slides": true
+   }
+  ]
+ }
 }
