@@ -731,6 +731,7 @@ class Vacuum(Task):
     # coverage 80–84 % in MC): overshoot the strokes (far, near) and run the outer lanes EDGE_OUT beyond the patch edge
     OVERSHOOT, EDGE_OUT = (0.06, 0.03), 0.02
     POSTURE = "side"         # "side" (W23b) | "under" (W25c pole_adapter.md); variants in __main__.RUNS
+    HEAD_LOOP = True         # W28b planner rule: lane shifts with the head lifted 3 cm and each lane aimed on the head camera's fix
     PUSH_ONLY = True         # W28b: W25b's pole rule (pull strokes only in the 'under' posture): push-only strokes in the side posture, the head lifted for the return
 
     def scene(self, rng, noisy):
@@ -813,26 +814,52 @@ class Vacuum(Task):
         t0 = R.t
         fx, nx = self.OVERSHOOT
         ys = [-k * self.SHIFT + self.EDGE_OUT * (1 - 2 * k / max(self.LANES - 1, 1)) for k in range(self.LANES)]
+        h_y0 = float(R.measure(R.body_pos("vac"), HEAD_SIGMA)[1])     # the head on the head camera (lane 1 is aimed from it)
+        up = [False]
+
+        def head_lift(lift, label):
+            if up[0] == lift:
+                return
+            q_ = R.q.copy(); q_[0] += 0.03 if lift else -0.03
+            R.goto(label, q=q_)
+            up[0] = lift
+            sc["stroking"] = not lift
+
+        def aim(k):
+            """Planner rule (W28b, $0): re-aim the base on the head camera's fix of the floor head (σ 10 mm) until the head is
+            within 15 mm of lane k's centre (≤ 2 corrections): the swivel neck lets the dragged head lag a sideways shift (at
+            the rack1 grasp the head trailed the lanes by 5–8 cm, coverage 70–78 %)."""
+            for it in range(2):
+                err = (h_y0 + ys[k] - ys[0]) - float(R.measure(R.body_pos("vac"), HEAD_SIGMA)[1])
+                if abs(err) < 0.015:
+                    return
+                R.drive(f"lane {k + 1}: re-aim on the head ({it + 1})", np.asarray(R.base, float) + np.array([0, err, 0]))
+
         R.drive("to lane 1", b0 + np.array([0, ys[0], 0]))
+        if self.HEAD_LOOP:
+            head_lift(True, "lane 1: lift the head")
+            aim(0)
+            head_lift(False, "lane 1: head down")
         for k in range(self.LANES):
-            b = b0 + np.array([0, ys[k], 0])
+            b = np.asarray(R.base, float).copy()
             sc["cleaning"] = True
             R.drive(f"lane {k + 1}: push", b + np.array([self.STROKE + fx, 0, 0]))
             if self.PUSH_ONLY:
                 # W25c planner rule: push-only strokes; the return runs with the head lifted 3 cm on the lift (no drag, no
                 # pull couple on the lower hand), and only the pushes clean
-                sc["cleaning"] = sc["stroking"] = False
-                q_up = R.q.copy(); q_up[0] += 0.03
-                R.goto(f"lane {k + 1}: lift the head", q=q_up)
+                sc["cleaning"] = False
+                head_lift(True, f"lane {k + 1}: lift the head")
                 R.drive(f"lane {k + 1}: return (head up)", b + np.array([-nx, 0, 0]))
-                q_dn = R.q.copy(); q_dn[0] -= 0.03
-                R.goto(f"lane {k + 1}: head down", q=q_dn)
-                sc["stroking"] = True
             else:
                 R.drive(f"lane {k + 1}: pull", b + np.array([-nx, 0, 0]))
             sc["cleaning"] = False
             if k < self.LANES - 1:
-                R.drive(f"shift to lane {k + 2}", b0 + np.array([-nx, ys[k + 1], 0]))
+                if self.HEAD_LOOP:
+                    head_lift(True, f"lane {k + 1}: lift the head for the shift")
+                R.drive(f"shift to lane {k + 2}", np.asarray(R.base, float) + np.array([0, ys[k + 1] - ys[k], 0]))
+                if self.HEAD_LOOP:
+                    aim(k + 1)
+            head_lift(False, f"lane {k + 1}: head down")
         sc["stroking"] = False
         sc["stroke_time"] = R.t - t0
         sc["cells"] = cells

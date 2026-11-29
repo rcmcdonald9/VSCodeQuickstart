@@ -1,0 +1,449 @@
+{
+ "runs": {
+  "towel/as": {
+   "label": "as designed",
+   "cfg": {},
+   "nominal": {
+    "ok": false,
+    "fail": [
+     "furniture clearance",
+     "collision: furniture upper_r\u00d7table_top -32 mm; furniture upper_r\u00d7table_top -32 mm; furniture upper_r\u00d7table_top -32 mm"
+    ],
+    "check": "corners within 60.1 cm of the target corner, footprint 35 \u00d7 49 cm (100% of flat)",
+    "cycle": 16.3,
+    "worst_joint": "wroll_l",
+    "worst_peak_use": 0.25,
+    "worst_rated_use": 0.76,
+    "over_rated_s": {},
+    "hottest_winding_C": 35.1,
+    "lift_use": 0.22,
+    "track_max_deg": 3.0,
+    "track_at": [
+     "wroll_l",
+     "fold 1: lift"
+    ],
+    "out_pws_s": 16.4,
+    "base_fast_s": 0.0,
+    "carry_heavy_s": 0.0,
+    "zmp_dia_mm": 105.0,
+    "zmp_oct_mm": 137.0,
+    "fcontacts": [],
+    "ocontacts": [],
+    "ws_walkin": 0,
+    "segs": [
+     [
+      "fold 1: base to the grasp",
+      0.4,
+      0.0
+     ],
+     [
+      "fold 1: open the jaws to 40 mm",
+      0.4,
+      0.0
+     ],
+     [
+      "fold 1: over the corners",
+      7.2,
+      0.0
+     ],
+     [
+      "fold 1: down to the cloth",
+      0.91,
+      0.0
+     ],
+     [
+      "fold 1: pinch (fast to +25 mm)",
+      0.4,
+      0.0
+     ],
+     [
+      "fold 1: pinch (\u2264 50 mm/s, \u2264 15 N)",
+      0.58,
+      0.0
+     ],
+     [
+      "fold 1: pinch",
+      0.4,
+      0.0
+     ],
+     [
+      "fold 1: lift",
+      6.05,
+      0.0
+     ]
+    ],
+    "joints": {
+     "pitch_r": {
+      "peak": 4.97,
+      "p90": 4.63,
+      "peak_use": 0.16,
+      "rated_use": 0.35,
+      "rms": 3.15,
+      "rms_use": 0.22,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.07
+     },
+     "roll_r": {
+      "peak": 1.05,
+      "p90": 0.91,
+      "peak_use": 0.01,
+      "rated_use": 0.03,
+      "rms": 0.48,
+      "rms_use": 0.01,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_r": {
+      "peak": 0.42,
+      "p90": 0.37,
+      "peak_use": 0.02,
+      "rated_use": 0.04,
+      "rms": 0.19,
+      "rms_use": 0.02,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_r": {
+      "peak": 3.12,
+      "p90": 2.88,
+      "peak_use": 0.15,
+      "rated_use": 0.33,
+      "rms": 1.75,
+      "rms_use": 0.18,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.05
+     },
+     "wpitch_r": {
+      "peak": 0.88,
+      "p90": 0.38,
+      "peak_use": 0.13,
+      "rated_use": 0.29,
+      "rms": 0.29,
+      "rms_use": 0.1,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.04
+     },
+     "pitch_l": {
+      "peak": 5.18,
+      "p90": 4.45,
+      "peak_use": 0.17,
+      "rated_use": 0.36,
+      "rms": 3.02,
+      "rms_use": 0.21,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.07
+     },
+     "roll_l": {
+      "peak": 2.73,
+      "p90": 1.04,
+      "peak_use": 0.03,
+      "rated_use": 0.08,
+      "rms": 0.78,
+      "rms_use": 0.02,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_l": {
+      "peak": 0.43,
+      "p90": 0.38,
+      "peak_use": 0.02,
+      "rated_use": 0.04,
+      "rms": 0.23,
+      "rms_use": 0.02,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_l": {
+      "peak": 3.12,
+      "p90": 2.88,
+      "peak_use": 0.15,
+      "rated_use": 0.33,
+      "rms": 1.72,
+      "rms_use": 0.18,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.05
+     },
+     "wpitch_l": {
+      "peak": 1.17,
+      "p90": 0.4,
+      "peak_use": 0.17,
+      "rated_use": 0.39,
+      "rms": 0.36,
+      "rms_use": 0.12,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.06
+     },
+     "wroll_r": {
+      "peak": 0.17,
+      "p90": 0.08,
+      "peak_use": 0.06,
+      "rated_use": 0.18,
+      "rms": 0.05,
+      "rms_use": 0.05,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     },
+     "wroll_l": {
+      "peak": 0.74,
+      "p90": 0.09,
+      "peak_use": 0.25,
+      "rated_use": 0.76,
+      "rms": 0.12,
+      "rms_use": 0.12,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.06
+     }
+    },
+    "extra": {
+     "fold_err_cm": 60.12841941005088,
+     "area_ratio": 1.0041923786898121
+    },
+    "events": [
+     [
+      10.29,
+      "pinch r: 2 nodes (nearest node 16 mm sideways, -14 mm vertically)"
+     ],
+     [
+      10.29,
+      "pinch l: 2 nodes (nearest node 16 mm sideways, -14 mm vertically)"
+     ]
+    ]
+   },
+   "png": "rnd/out/tasks_sim/towel__as.png"
+  },
+  "tshirt/as": {
+   "label": "as designed",
+   "cfg": {},
+   "nominal": {
+    "ok": false,
+    "fail": [
+     "reach / joint limits",
+     "no IK solution within tolerance (closest 118 mm / 19\u00b0, 118 mm / 19\u00b0)"
+    ],
+    "check": "footprint 68 \u00d7 80 cm (100% of flat; folded target \u2248 25 %)",
+    "cycle": 18.1,
+    "worst_joint": "wroll_l",
+    "worst_peak_use": 0.28,
+    "worst_rated_use": 0.85,
+    "over_rated_s": {},
+    "hottest_winding_C": 35.1,
+    "lift_use": 0.22,
+    "track_max_deg": 3.3,
+    "track_at": [
+     "wroll_l",
+     "fold 1 (bottom up): lift"
+    ],
+    "out_pws_s": 18.2,
+    "base_fast_s": 1.2,
+    "carry_heavy_s": 0.0,
+    "zmp_dia_mm": 105.0,
+    "zmp_oct_mm": 137.0,
+    "fcontacts": [],
+    "ocontacts": [],
+    "ws_walkin": 0,
+    "segs": [
+     [
+      "fold 1 (bottom up): base to the grasp",
+      2.25,
+      0.0
+     ],
+     [
+      "fold 1 (bottom up): open the jaws to 40 mm",
+      0.4,
+      0.0
+     ],
+     [
+      "fold 1 (bottom up): over the corners",
+      7.2,
+      0.0
+     ],
+     [
+      "fold 1 (bottom up): down to the cloth",
+      0.91,
+      0.0
+     ],
+     [
+      "fold 1 (bottom up): pinch (fast to +25 mm)",
+      0.4,
+      0.0
+     ],
+     [
+      "fold 1 (bottom up): pinch (\u2264 50 mm/s, \u2264 15 N)",
+      0.58,
+      0.0
+     ],
+     [
+      "fold 1 (bottom up): pinch",
+      0.4,
+      0.0
+     ],
+     [
+      "fold 1 (bottom up): lift",
+      5.99,
+      0.0
+     ]
+    ],
+    "joints": {
+     "pitch_r": {
+      "peak": 4.98,
+      "p90": 4.56,
+      "peak_use": 0.16,
+      "rated_use": 0.35,
+      "rms": 2.99,
+      "rms_use": 0.21,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.07
+     },
+     "roll_r": {
+      "peak": 1.05,
+      "p90": 0.89,
+      "peak_use": 0.01,
+      "rated_use": 0.03,
+      "rms": 0.55,
+      "rms_use": 0.02,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_r": {
+      "peak": 0.42,
+      "p90": 0.37,
+      "peak_use": 0.02,
+      "rated_use": 0.04,
+      "rms": 0.26,
+      "rms_use": 0.03,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_r": {
+      "peak": 3.12,
+      "p90": 2.82,
+      "peak_use": 0.15,
+      "rated_use": 0.33,
+      "rms": 1.87,
+      "rms_use": 0.2,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.06
+     },
+     "wpitch_r": {
+      "peak": 0.88,
+      "p90": 0.38,
+      "peak_use": 0.13,
+      "rated_use": 0.29,
+      "rms": 0.29,
+      "rms_use": 0.1,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.04
+     },
+     "pitch_l": {
+      "peak": 5.21,
+      "p90": 4.26,
+      "peak_use": 0.17,
+      "rated_use": 0.37,
+      "rms": 2.85,
+      "rms_use": 0.2,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.07
+     },
+     "roll_l": {
+      "peak": 2.9,
+      "p90": 1.03,
+      "peak_use": 0.03,
+      "rated_use": 0.08,
+      "rms": 0.83,
+      "rms_use": 0.02,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_l": {
+      "peak": 0.42,
+      "p90": 0.37,
+      "peak_use": 0.02,
+      "rated_use": 0.04,
+      "rms": 0.25,
+      "rms_use": 0.03,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_l": {
+      "peak": 3.12,
+      "p90": 2.82,
+      "peak_use": 0.15,
+      "rated_use": 0.33,
+      "rms": 1.85,
+      "rms_use": 0.19,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.06
+     },
+     "wpitch_l": {
+      "peak": 1.36,
+      "p90": 0.39,
+      "peak_use": 0.19,
+      "rated_use": 0.45,
+      "rms": 0.38,
+      "rms_use": 0.13,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.07
+     },
+     "wroll_r": {
+      "peak": 0.17,
+      "p90": 0.08,
+      "peak_use": 0.06,
+      "rated_use": 0.17,
+      "rms": 0.05,
+      "rms_use": 0.05,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     },
+     "wroll_l": {
+      "peak": 0.83,
+      "p90": 0.09,
+      "peak_use": 0.28,
+      "rated_use": 0.85,
+      "rms": 0.12,
+      "rms_use": 0.13,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.07
+     }
+    },
+    "extra": {
+     "area_ratio": 1.000001215716558
+    },
+    "events": [
+     [
+      12.14,
+      "pinch r: 2 nodes (nearest node 21 mm sideways, -14 mm vertically)"
+     ],
+     [
+      12.14,
+      "pinch l: 1 nodes (nearest node 21 mm sideways, -14 mm vertically)"
+     ]
+    ]
+   },
+   "png": "rnd/out/tasks_sim/tshirt__as.png"
+  }
+ }
+}
