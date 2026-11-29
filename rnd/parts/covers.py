@@ -258,6 +258,12 @@ YAW_LEAD_PATH = [(-81.5, 70.0, 15.0), (-81.1, 70.6, 18.4), (-79.2, 73.3, 22.5), 
                  (-44.8, 110.6, 10.8), (-41.0, 112.5, 7.0), (-38.5, 113.8, 2.8), (-38.0, 114.0, -2.5), (-38.0, 114.0, -16.5), (-38.0, 114.0, -32.4),
                  (-38.0, 114.0, -42.4), (-36.8, 113.7, -47.2), (-34.4, 113.1, -51.8), (-33.5, 112.9, -53.4)]
 YAW_LEAD_D = 5.4
+# W33b (guide v5 checker 9.12, 5 CAD rows): the boss's lower end (down to z ≈ −58) stood in the yaw block's raised +Y wall and
+# inner rib (W26a: x −40 … −26, y 106.7 … 116, up to z −52; 245 mm³ at the seated pose) and touched the band (y 118 … 119), and
+# the hood's path (lowered 8 mm behind its seat, then slid 8 mm forward, web_steps 9.7) dragged it through them. The boss now
+# stops 0.6 mm over that zone, swept over the slide (x + 8): the lead's last ≈ 7 mm before the block's channel run inside the
+# hood's own cavity (no motion between them: both ride the roll output).
+YAW_BOSS_KEEPOUT = (-40.3 - 0.6, -26.0 + 8.0 + 0.6, 106.1, 119.6, -70.0, -52.0 + 0.6)   # x0, x1, y0, y1, z0, z1 (roll-module frame)
 
 
 def _yaw_lead_boss(h, box, t):
@@ -266,6 +272,8 @@ def _yaw_lead_boss(h, box, t):
     inner = Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * soft_box(x1 - x0 - 2 * t, y1 - y0 - 2 * t, z1 - z0 - 2 * t, 14 - t, 8 - t)
     inner += Pos((x0 + x1) / 2, (y0 + y1) / 2, z0) * Box(x1 - x0 - 2 * t, y1 - y0 - 2 * t, 2 * t + 1)          # the open foot
     boss = wire_channel(YAW_LEAD_PATH, YAW_LEAD_D + 2 * t) - inner
+    kx0, kx1, ky0, ky1, kz0, kz1 = YAW_BOSS_KEEPOUT
+    boss -= Pos((kx0 + kx1) / 2, (ky0 + ky1) / 2, (kz0 + kz1) / 2) * Box(kx1 - kx0, ky1 - ky0, kz1 - kz0)   # W33b: the boss stops over the yaw block
     h = _cut_main(h + boss, wire_channel(YAW_LEAD_PATH, YAW_LEAD_D, ext=YAW_LEAD_D / 2 + WALL + 1.0))   # the channel runs out of the boss's ends
     return h
 
@@ -876,7 +884,7 @@ def _duct_hole(z):
     return Pos(xb, yb + (dp - dm) / 2, z) * Box(tb + 8 + 2 * WALL + 6, wb + 8 + 2 * WALL + 6 + dm + dp, 40)     # duct + 3 mm a side (W26a: + DUCT_HOLE_DY)
 
 
-POD = dict(y_wall=63.0, slot_x=-135.0, slot_l=32.0, slot_y=(55.0, 61.0), clip_x=(-152.0, -118.0), clip=(3.0, 3.0, 6.0), clip_z=8.0)
+POD = dict(y_wall=63.0, slot_x=-135.0, slot_l=32.0, slot_y=(55.0, 61.0), clip_x=(-152.0,), clip=(3.0, 3.0, 6.0), clip_z=8.0)   # W33b: rear clips only (was −152, −118)
 DUCT_HOLE_DY = (4.0, 14.0)       # W26a (−y, +y) beyond the duct + 3 mm: −y 7 mm off the duct face (closed to the probe, the head lead's
                                  # fixed leg at y −12.1); +y 17 mm (to y 22.8): the umbilical's fold (z 660 … 672, y 8.1 … 20.1 + the
                                  # ribbon) and its fixed leg (y 20.1) pass through the top collar and the pod floor at lift < 0.72 m
@@ -885,7 +893,10 @@ DUCT_HOLE_DY = (4.0, 14.0)       # W26a (−y, +y) beyond the duct + 3 mm: −y 
 # opening's edge, +x wall from just above the clamp slot (y 2) to it. Inside the well the probe meets only the static duct
 # face (17 mm, constant along the lift: a shear point, listed, not counted) and the ribbon; the pod interior (carriage,
 # pawl, belt clamp) stays behind a ≤ 8 mm opening. ≈ 22 cm³ PETG on the lift (params W26A_DM torso).
-FOLD_WELL = dict(x1=-117.8, y0=2.0)
+FOLD_WELL = dict(x1=-117.8, y0=9.0)   # W33b: +x wall from y 9 (was 2: in the duct's path as the pod slides on; 3 mm past its +y face)
+POD_MOUTH = (-15.0, 9.0)              # W33b: y span of the floor's opening forward of the duct passage (duct y −10 … 6 + 3 mm; on −y the head
+                                      # lead's fixed leg on the duct face, y −13.5 … −10.7, + 1.5)
+POD_TONGUE = dict(gap=0.3, lap=2.0)   # W33b: the back plate's tongue under the mouth: 0.3 under the pod floor, 2 mm past the mouth's sides
 def _torso_box():
     from . import upper
     return _bb([p for n, p, _ in upper.torso(750.0) if n == "torso_shell"][0])
@@ -920,23 +931,37 @@ def torso_frame(lift_mm):
         out.append((n, c, "white"))
     zp = lift_mm - 30 - 20 - 12                                                          # under the pawl (upper.carriage: pawl at lift − 30, 40 tall)
     yp = 2 * POD["y_wall"]                                                               # W26a: side walls out to |y| 63 (the rolling loops' moving runs)
-    pod = Pos((xr + xt + 2) / 2, 0, (zp + zt) / 2) * Box(xt + 2 - xr, yp, zt - zp)
-    pod -= Pos((xr + WALL + xt + 2) / 2, 0, (zp + WALL + zt) / 2 + 1) * Box(xt + 2 - xr - WALL, yp - 2 * WALL, zt - zp - WALL + 2)
+    xfront = xt                                                                          # W33b: the pod stands ON the back wall's face (it ran 2 mm into the wall)
+    pod = Pos((xr + xfront) / 2, 0, (zp + zt) / 2) * Box(xfront - xr, yp, zt - zp)
+    pod -= Pos((xr + WALL + xfront) / 2, 0, (zp + WALL + zt) / 2 + 1) * Box(xfront - xr - WALL, yp - 2 * WALL, zt - zp - WALL + 2)
     pod -= _duct_hole(zp)
     hx0, hx1, hy0, hy1 = _duct_hole_xy()                                                 # W26a: fold well walls (FOLD_WELL)
     w = FOLD_WELL
+    # W33b (guide v5 checker 16.1: the pod slides on along +x, behind the torso, over the static belt duct and the two ribbons'
+    # moving runs, which stand up through its floor): its floor is open forward of the duct passage (POD_MOUTH: the duct + 3 mm
+    # a side) and of each ribbon slot, so the duct and the runs come in through the floor as the pod goes on; the well's +x wall
+    # starts past the duct's +y face (it stood in the duct's path, y 2 … 6) and the ribbon clips are only behind the runs (the
+    # front ones met the runs).
+    m = POD_MOUTH
+    pod -= Pos((hx1 - 1.0 + xfront + 1.0) / 2, (m[0] + m[1]) / 2, zp) * Box(xfront - hx1 + 2.0, m[1] - m[0], 3 * WALL)
     pod += Pos((xr + hx1 + WALL) / 2, hy1 + WALL / 2, (zp + zt) / 2) * Box(hx1 + WALL - xr, WALL, zt - zp)
     pod += Pos(hx1 + WALL / 2, (w["y0"] + hy1 + WALL) / 2, (zp + zt) / 2) * Box(WALL, hy1 + WALL - w["y0"], zt - zp)
     k = POD
-    for sy in (1, -1):                                                                   # W26a: floor slots where the moving runs come up
-        pod -= Pos(k["slot_x"], sy * sum(k["slot_y"]) / 2, zp) * Box(k["slot_l"], k["slot_y"][1] - k["slot_y"][0], 3 * WALL)
-        for xx in k["clip_x"]:                                                           # ribbon clips on the inner side walls (the run's edges)
+    for sy in (1, -1):                                                                   # W26a: floor slots where the moving runs come up (W33b: open to the front)
+        x0s = k["slot_x"] - k["slot_l"] / 2
+        pod -= Pos((x0s + xfront + 1.0) / 2, sy * sum(k["slot_y"]) / 2, zp) * Box(xfront + 1.0 - x0s, k["slot_y"][1] - k["slot_y"][0], 3 * WALL)
+        for xx in k["clip_x"]:                                                           # ribbon clips on the inner side walls (the run's rear edge)
             pod += Pos(xx, sy * (k["y_wall"] - WALL - k["clip"][1] / 2 + 0.01), zp + WALL + k["clip_z"]) * Box(k["clip"][0], k["clip"][1], k["clip"][2])
     car = upper.carriage(lift_mm)
     rack = Pos(upper.MAST_X - upper.W / 2 - 5, upper.RACK["y"], (zb + zt) / 2) * Box(20, upper.RACK["w"] + 10, zt - zb + 40)   # rack + 5 mm
     out.append(("spine_pod", _main(pod - car - rack), "white"))
     # the mast passage also cuts the torso's back wall: close that slot below the pod
-    bp = Pos(xt - WALL / 2, 0, (zb + zp + WALL) / 2) * Box(WALL, pas + 4, zp + WALL - zb)
+    ztop = zp - POD_TONGUE["gap"]                                                        # W33b: up to under the pod floor (it ran 2.2 mm into it: "fused")
+    bp = Pos(xt - WALL / 2, 0, (zb + ztop) / 2) * Box(WALL, pas + 4, ztop - zb)
+    # W33b: a tongue off the plate's top closes the pod floor's mouth from below once the pod is on (the plate goes on after it,
+    # along +y, under the pod floor): with the mouth open the Ø12 probe reached the pitch cans through the back wall's ribbon slots
+    tx0, ty0, ty1 = hx1 - 1.0, -(pas + 4) / 2, m[1] + POD_TONGUE["lap"]          # on −y it runs out to the plate's side strip (the carriage
+    bp += Pos((tx0 + xt) / 2, (ty0 + ty1) / 2, zp - POD_TONGUE["gap"] - WALL / 2) * Box(xt - tx0, ty1 - ty0, WALL)   # cut leaves only those above z 680)
     out.append(("back_plate", _main(bp - car - rack), "white"))
     return out
 
@@ -1206,7 +1231,8 @@ JOINTS = [
     ("collar_top", "spine_pod", "captured", "the pod's top edge under the top collar (it hooks under it)"),
     ("collar_bot", "back_plate", "captured", "the back plate's foot over the bottom collar"),
     ("spine_pod", "torso_shell", "screw", "2 × M3 × 8 into the back wall's inserts + 2 hooks under the top collar (W26a, D33: was 4 × M3; not drawn)"),
-    ("spine_pod", "back_plate", "fused", "W26a (D33): printed with the pod (one part, drawn as two)"),
+    ("spine_pod", "back_plate", "clip", "W33b: a separate print again (W26a had it fused with the pod): its floor tongue closes the pod's "
+     "floor mouth from below, so it goes on after the pod (along +y, as the guide fits it); 2 snap hooks over the pod floor's edge (not drawn)"),
     ("spine_pod", "carriage", "clear", "cut round the carriage's pawl box (touching at the cut)"),
     ("back_plate", "carriage", "clear", "cut round the carriage"),
     ("mast_cap_l", "mast_cap_r", "screw", "1 × M3 × 16 across the split (rear boss) + 1 snap hook under the top plate (W26a, D33: was 2 × M3; hook not drawn)"),
