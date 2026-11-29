@@ -49,9 +49,16 @@ python rnd/video/web_assembly_check.py --only 1,2.3 --jobs 2                # so
   the remaining torso × spring-ring contact (0.34 mm) is a CAD overlap in the seated model (47.8 mm³ a side): reported.
 - Page: <scratchpad>/gv4/asm_page, 14.85 MB, 17 steps / 119 sub-steps.
 
-## Next
+- Full check (2026-11-29, --jobs 2, 21 min): **1 interference, 0 findings** (findings list empty): 7.3 torso_shell_l ×
+  l_sh_bracket_wall_spring_ring +0.34 mm, a seated CAD overlap (see above). docs/video/assembly_check.md committed.
+- Page <scratchpad>/gv4/asm_page (14.85 MB: index.html, steps.json, models/s01–s16.txt); renders in Chromium at
+  1440 × 900 and 390 × 844, no console errors, no horizontal scroll; shots in <scratchpad>/gv4/shots/{desk,phone}.
+  Shoot: `cd <scratchpad>/gv4/tools && NODE_PATH=$(npm root -g) node shoot.js ../asm_page ../shots/desk 1440 900 0 0 s03_6:#step-3-6:50`
 
-1. Full check (running, --jobs 2, stream gv4/full.jsonl) → docs/video/assembly_check.md; commit it.
-2. Screenshots desktop + phone (gv4/tools/shoot.js) → gv4/shots/.
+## Next (owners / lead)
+
+1. Lead: publish <scratchpad>/gv4/asm_page.
+2. Re-export + rebuild after each CAD merge (hand W23a, W25d fastener count, W24c harness features): no step edits needed
+   unless a part is renamed; the counts in the texts follow fasteners.json, the harness follows harness_guide.json.
 3. Open for owners: spring-ring × torso overlap (7.3), ferrule_m bundles the V-band, base_electronics solid with its
    screws inside, B-BLT plug listed before its pre-wire, the 40 W24c harness features (cables cross solids until cut).
