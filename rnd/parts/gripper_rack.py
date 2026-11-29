@@ -55,7 +55,7 @@ FINGER = dict(t=10.0, w=22.0, chamfer=10.0, tip=2.0, pad_t=1.5, pad_gap=1.0, toe
 # W29a (task_sim.md W28b R2: only 5 mm of the 9 mm lip sat under the 12 mm bar, the 4 mm plate took the rest; no stop at
 # its end): a clear seat of `seat` mm from the plate face (bar 12 + 1.5), an up-stand stand_t × stand_h at its end, the
 # underside rising `rise` mm from the plate face to the end (table / floor clearance, mass). proud = from the finger back.
-HOOK = dict(h=7.0, above_tip=2.0, plate_t=4.0, pin_d=3.0, seat=13.5, stand_t=2.5, stand_h=2.0, rise=4.0, top=-124.0,
+HOOK = dict(h=7.0, above_tip=2.0, plate_t=4.0, pin_d=3.0, seat=13.5, stand_t=2.5, stand_h=2.0, rise=4.0, top=-118.6,
             win=((3.0, 9.5), (-145.0, -131.0)))       # lightening windows in the plate, |y| and z between the two M3s (rack1)
 HOOK["proud"] = HOOK["plate_t"] + HOOK["seat"] + HOOK["stand_t"]        # 20 mm (W25b: 9)
 HOOK_OLD = dict(proud=9.0, h=8.0, above_tip=2.0, plate_t=4.0)          # W25b's lip, for the comparison rows
@@ -305,7 +305,7 @@ def r1_parts(opening=STROKE, cam=True):
         for q0, q1 in zip(pts[:-1], pts[1:]):
             base -= groove(q0, q1, zb)
     base -= B(F + 2.0, F + 13.0, -22.0, -16.0, -118.5, -116.4)                                      # ToF board pocket in the end block (flush)
-    base -= B(F + 6.0, F + 8.0, -16.0, 1.0, -118.5, -116.5)                                         # ToF lead groove to the tactile channel
+    base -= B(F + 9.6, F + 12.0, -16.0, 1.0, -118.5, -116.5)                                        # ToF lead groove to the tactile channel (W29a: x 39.6 … 42, past rod 0's end at x 38; at x 36 … 38 it crossed the rod)
     out.append(("grip_base", base, "white"))
     # ---- fixed rack (printed on its side, 3 × M3 from the plate top into heat-set inserts)
     rk = rack(g["rack_x"][0], g["rack_x"][1], g["z_pitch"], True, g["y_pin"][0], g["y_pin"][1], back=g["rack_back"] + (zt - zp), phase=0.0)
@@ -1417,7 +1417,9 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
         mass_old = 0.0056
         w(f"- **Mass:** hook {r1['masses']['hook (PETG-CF 80 %) + Ø3 pin'] * 1000:.1f} g with its pin (W25b {mass_old * 1000:.1f} g): the longer lip (+1.2 g) is paid "
           f"for by two lightening windows in the plate between the M3s (|y| {hp['win'][0][0]} … {hp['win'][0][1]}, z {_mz(hp['win'][1][0])} … {_mz(hp['win'][1][1])}), "
-          f"the plate's top trimmed 2 mm (z {_mz(hp['top'])}) and the tapered underside; gripper {r1['mass_kg'] * 1000:.1f} g, params.GRIPPERS dm unchanged.")
+          f"and the tapered underside; the plate's top is at z {_mz(hp['top'])}, 0.6 mm under the end block, so it closes the ToF lead groove "
+          f"(x 39.6 … 42 under the end block, moved off rod 0's end at x 38: harness_cad L/R-TOF ran 1.1 mm into the rod) from below "
+          f"(+0.4 g; the lead is laid in before the hook goes on); gripper {r1['mass_kg'] * 1000:.1f} g, params.GRIPPERS dm unchanged (0.051).")
         cap = [c for c in hk["capture"] if c["lip"] == "new"]
         cap0 = [c for c in hk["capture"] if c["lip"] == "old"]
         w(f"- **Capture under a 20 % side load** (`lip_capture()`, MuJoCo: one hand's 67 N on the bar, the bar free to translate as the rigid "
