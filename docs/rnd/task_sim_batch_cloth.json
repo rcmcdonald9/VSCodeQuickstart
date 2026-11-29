@@ -1129,6 +1129,181 @@
     ]
    },
    "png": "rnd/out/tasks_sim/tshirt__nohook.png"
+  },
+  "tshirt/nohook_lift20": {
+   "label": "no hook foot + lift and mast +0.20 m (study)",
+   "cfg": {
+    "hook": false,
+    "lift_plus": 0.2
+   },
+   "nominal": {
+    "ok": false,
+    "fail": [
+     "reach / joint limits",
+     "no IK solution within tolerance (closest 119 mm / 19\u00b0, 119 mm / 19\u00b0)"
+    ],
+    "check": "footprint 68 \u00d7 80 cm (100% of flat; folded target \u2248 25 %)",
+    "cycle": 12.5,
+    "worst_joint": "elbow_l",
+    "worst_peak_use": 0.14,
+    "worst_rated_use": 0.3,
+    "over_rated_s": {},
+    "hottest_winding_C": 35.1,
+    "lift_use": 0.22,
+    "track_max_deg": 1.9,
+    "track_at": [
+     "wroll_r",
+     "fold 1 (bottom up): over the corners"
+    ],
+    "zmp_dia_mm": 117.0,
+    "zmp_oct_mm": 152.0,
+    "fcontacts": [],
+    "ocontacts": [],
+    "ws_walkin": 0,
+    "segs": [
+     [
+      "fold 1 (bottom up): base to the grasp",
+      2.25,
+      0.0
+     ],
+     [
+      "fold 1 (bottom up): over the corners",
+      2.67,
+      0.0
+     ],
+     [
+      "fold 1 (bottom up): down to the cloth",
+      0.92,
+      0.0
+     ],
+     [
+      "fold 1 (bottom up): pinch",
+      0.6,
+      0.0
+     ],
+     [
+      "fold 1 (bottom up): lift",
+      6.02,
+      0.0
+     ]
+    ],
+    "joints": {
+     "pitch_r": {
+      "peak": 3.57,
+      "peak_use": 0.11,
+      "rated_use": 0.25,
+      "rms": 2.85,
+      "rms_use": 0.2,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.05
+     },
+     "roll_r": {
+      "peak": 0.84,
+      "peak_use": 0.01,
+      "rated_use": 0.02,
+      "rms": 0.46,
+      "rms_use": 0.01,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_r": {
+      "peak": 0.44,
+      "peak_use": 0.02,
+      "rated_use": 0.05,
+      "rms": 0.28,
+      "rms_use": 0.03,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_r": {
+      "peak": 2.89,
+      "peak_use": 0.14,
+      "rated_use": 0.3,
+      "rms": 2.52,
+      "rms_use": 0.27,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.08
+     },
+     "wpitch_r": {
+      "peak": 0.32,
+      "peak_use": 0.05,
+      "rated_use": 0.11,
+      "rms": 0.19,
+      "rms_use": 0.06,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     },
+     "pitch_l": {
+      "peak": 3.57,
+      "peak_use": 0.11,
+      "rated_use": 0.25,
+      "rms": 2.87,
+      "rms_use": 0.2,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.05
+     },
+     "roll_l": {
+      "peak": 0.84,
+      "peak_use": 0.01,
+      "rated_use": 0.02,
+      "rms": 0.5,
+      "rms_use": 0.01,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "yaw_l": {
+      "peak": 0.34,
+      "peak_use": 0.02,
+      "rated_use": 0.04,
+      "rms": 0.17,
+      "rms_use": 0.02,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.0
+     },
+     "elbow_l": {
+      "peak": 2.89,
+      "peak_use": 0.14,
+      "rated_use": 0.3,
+      "rms": 2.52,
+      "rms_use": 0.27,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.08
+     },
+     "wpitch_l": {
+      "peak": 0.28,
+      "peak_use": 0.04,
+      "rated_use": 0.09,
+      "rms": 0.19,
+      "rms_use": 0.06,
+      "sat": 0.0,
+      "over_rated_s": 0.0,
+      "winding_C": 35.01
+     }
+    },
+    "extra": {
+     "area_ratio": 1.0033273606442656
+    },
+    "events": [
+     [
+      6.43,
+      "pinch r: 2 nodes (nearest node 17 mm sideways, -15 mm vertically)"
+     ],
+     [
+      6.43,
+      "pinch l: 1 nodes (nearest node 19 mm sideways, -15 mm vertically)"
+     ]
+    ]
+   },
+   "png": "rnd/out/tasks_sim/tshirt__nohook_lift20.png"
   }
  }
 }
