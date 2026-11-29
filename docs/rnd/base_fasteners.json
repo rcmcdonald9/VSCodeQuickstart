@@ -2,7 +2,7 @@
  "screws": 237,
  "items": 423,
  "cost": 32.88,
- "mass_kg": 0.838,
+ "mass_kg": 0.836,
  "tool_ok": 237,
  "tool_n": 237,
  "min_margin": 2.1,
@@ -26,7 +26,7 @@
   {
    "group": "pod_belly",
    "n": 16,
-   "fastener": "M3 \u00d7 10 countersunk into M3 inserts",
+   "fastener": "M3 \u00d7 8 countersunk into M3 inserts",
    "load": 26,
    "cap": 270,
    "margin": 10.6
@@ -122,7 +122,7 @@
   {
    "group": "cradle",
    "n": 4,
-   "fastener": "M3 \u00d7 12 into M3 inserts",
+   "fastener": "M3 \u00d7 10 into M3 inserts",
    "load": 237,
    "cap": 800,
    "margin": 3.4
@@ -162,7 +162,7 @@
   {
    "group": "clip",
    "n": 8,
-   "fastener": "M3 \u00d7 8 button into M3 inserts",
+   "fastener": "M3 \u00d7 6 button into M3 inserts",
    "load": 100,
    "cap": 480,
    "margin": 4.8

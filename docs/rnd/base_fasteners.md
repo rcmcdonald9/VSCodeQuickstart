@@ -8,30 +8,30 @@ RND_PLAN §4 item 10a / §1 rule 7a: the base had no fastener design (the build 
 
 | Joint | Fastener | Retained by | Governing case | Load / capacity (N) | Margin | Tool access |
 |---|---|---|---|---|---|---|
-| wheel pod → deck | 16 × M5 × 20 ISO 4762 + ISO 7089 washer | M5 insert set from the bridge underside (pulled into its shoulder) | wheel 372 N up at r 210 + 144 N radial at the floor (threshold edge): M 44.8 N·m on rows 29 mm apart | 772 / 1600 (insert pull-out (ESTIMATE); belly tie and the bridge edge not counted) | 2.1× ✅ | 16/16 ✅ (upper core lifted off); straight Ø12 × 50 |
+| wheel pod → deck | 16 × M5 × 20 ISO 4762 + ISO 7089 washer | M5 insert set from the bridge underside (pulled into its shoulder) | wheel 372 N up at r 210 + 144 N radial at the floor (threshold edge): M 44.8 N·m on rows 29 mm apart | 772 / 1600 (insert pull-out (ESTIMATE); belly tie and the bridge edge not counted) | 2.1× ✅ | 16/16 ✅: 15 straight; 1 straight (upper core lifted off) |
 | ″ | (same, tangential) | M5 insert set from the bridge underside (pulled into its shoulder) | drive force 144 N tangential at the floor: M 21.5 N·m on bolts 68 mm apart | 158 / 1600 (insert pull-out (ESTIMATE)) | 10.1× ✅ | ″ |
-| wheel pod → belly pan | 16 × M3 × 10 ISO 10642 | M3 insert in the plate foot | half the floor forces (144 N radial + 144 N tangential) into the belly, 4 screws | 26 / 270 (bearing in the 3 mm belly (ESTIMATE)) | 10.6× ✅ | 16/16 ✅ straight Ø12 × 50 |
-| wheel-well liner → pod | 8 × M3 × 8 ISO 7380 button | M3 insert in the pod's liner boss | liner 0.08 kg + a 50 N push, 2 screws | 25 / 800 (insert pull-out) | 32.0× ✅ | 8/8 ✅ (w0_wheel off); (w180_wheel off); (w270_wheel off); (w90_wheel off); straight Ø12 × 50 |
-| wheel motor → can | 12 × M3 × 8 DIN 7984 | GIM6010 housing thread (rear pattern, PCD ESTIMATE) | reaction torque 11.0 N·m on 3 screws at r 28.5 | 129 / 360 (bearing in the 4 mm can floor (ASA; friction not counted)) | 2.8× ✅ | 12/12 ✅ (bench: w0_can, w0_motor, w0_hub); (bench: w180_can, w180_motor, w180_hub); (bench: w270_can, w270_motor, w270_hub); (bench: w90_can, w90_motor, w90_hub); straight Ø12 × 50 |
-| wheel hub → GIM output | 16 × M3 × 12 ISO 4762 (Loctite 243) | GIM6010 output thread (4 of 8, PCD 34 ESTIMATE until measured) | 11.0 N·m on 4 screws at r 17 | 162 / 720 (bearing in the 8 mm printed hub flange) | 4.5× ✅ | 16/16 ✅ (bench: w0_can, w0_motor, w0_hub); (bench: w180_can, w180_motor, w180_hub); (bench: w270_can, w270_motor, w270_hub); (bench: w90_can, w90_motor, w90_hub); straight Ø12 × 50 |
-| wheel shaft → hub | 16 × M4 × 55 ISO 4762 (0.4 N·m, Loctite 243) | M4 insert set from the hub's motor face (pulled into its shoulder) | preload 500 N + 144 N axial / 4; torque 11.0 N·m at r 16 → 172 N shear | 536 / 1200 (insert pull-out (ESTIMATE); shear in the 29 mm wall bore ≫) | 2.2× ✅ | 16/16 ✅ (w0_wheel off); (w180_wheel off); (w270_wheel off); (w90_wheel off); straight Ø12 × 50 |
-| omni wheel → shaft flange | 24 × M5 × 55 ISO 4762 (0.6 N·m; length set on the wheel in hand) | M5 insert set from the flange face | preload 600 N + 144 N axial at the rim (M 11.0 N·m on the 6-bolt circle → 154 N) | 754 / 1600 (insert pull-out (ESTIMATE); no separation (preload > external)) | 2.1× ✅ | 24/24 ✅ straight Ø12 × 50; straight, turning the wheel |
-| torque hanger → deck | 8 × M5 × 20 ISO 4762 + washer | M5 insert set from the hanger flange's underside | GIM peak 11.0 N·m → 367 N at the pin, 43 mm under the deck: bolts 32 mm apart | 490 / 1600 (insert pull-out (ESTIMATE); the w180 pair adds its coupling share (below)) | 3.3× ✅ | 8/8 ✅ (upper core lifted off); straight Ø12 × 50 |
-| mast coupling → deck | 4 × M5 × 60 ISO 4762 + washer | M5 insert set from below into a boss under the deck | basket at the load-box face + a 1.0 m/s² stop: M 58 N·m, 4 rear bolts, 90 mm lever | 652 / 1600 (insert pull-out (ESTIMATE); worst bolt = w180 hanger pair (hanger + coupling share)) | 2.5× ✅ | 4/4 ✅ straight Ø12 × 50 |
-| caster guide → deck | 16 × M4 × 20 ISO 4762 + washer | DIN 562 M4 square nut in a side slot of the guide block | snag limit 440 N at the foot (real peak 252 N): M 61 N·m, pair 46 mm from the far edge | 665 / 2250 (deck under the Ø9 washer (45 MPa × 50 mm²); square-nut shear-out ≈ 6.7 kN; M4 proof 5 kN) | 3.4× ✅ | 16/16 ✅ straight Ø12 × 50 |
-| caster foot → top plate (bench) | 16 × M4 × 12 ISO 4762 | M4 insert in the printed foot | snag 440 N at the glide, 47 mm under the plate; pair 30 mm from the plate edge (the tube takes it first) | 345 / 1200 (insert pull-out (ESTIMATE)) | 3.5× ✅ | 16/16 ✅ (bench: caster135_unit); (bench: caster225_unit); (bench: caster315_unit); (bench: caster45_unit); straight Ø12 × 50 |
-| caster guide rod → top plate (bench) | 8 × M4 × 10 ISO 4762 (3 N·m) | tapped M4 end of the Ø8 shaft (commercial tapped-end shaft) | rod end moment ≈ 220 N × 30 mm = 6.6 N·m vs preload 3.75 kN × r 4 | 7 / 15 (gapping moment (N·m), steel) | 2.3× ✅ | 8/8 ✅ (unit drawn as one solid, not probed); bench, before the foot goes on: the plate's underside is open |
-| lock solenoid → caster guide (bench) | 8 × M3 × 6 ISO 4762 | JF-1264B frame thread (ESTIMATE) | solenoid 0.05 kg × 3 g + 10 N pull | 12 / 870 (thread in the frame (ESTIMATE)) | 72.5× ✅ | 8/8 ✅ (bench: caster135_guide); (bench: caster225_guide); (bench: caster315_guide); (bench: caster45_guide); straight Ø12 × 50 |
-| ballast cradle → deck | 4 × M3 × 12 ISO 4762 | M3 insert set from the flange top | ballast 2.45 kg × 3.0 g, 32 mm outboard of a 5.75 mm flange lever, 2 screws | 237 / 800 (insert pull-out (ESTIMATE)) | 3.4× ✅ | 4/4 ✅ (upper core lifted off); straight Ø12 × 50 |
-| skirt top tab → deck | 8 × M3 × 12 ISO 10642 | M3 insert set from the tab underside | 200 N kick on a skirt quarter, 2 top + 2 bottom tabs | 50 / 800 (insert pull-out) | 16.0× ✅ | 8/8 ✅ (rim off); straight Ø12 × 50 |
-| skirt bottom tab → belly pan | 8 × M3 × 10 ISO 10642 | M3 insert set from the tab top | (as above) | 50 / 800 (insert pull-out) | 16.0× ✅ | 8/8 ✅ straight Ø12 × 50 |
-| rim arcs → deck | 16 × M3 × 12 ISO 10642 | M3 insert set in the deck top | 100 N lift on one 45° arc, 2 screws | 50 / 800 (insert pull-out) | 16.0× ✅ | 16/16 ✅ straight Ø12 × 50 |
-| lidar adapter → deck | 3 × M3 × 8 ISO 7380 button | M3 insert set in the deck top | lidar 0.15 kg × 5 g + 20 N cable pull | 27 / 800 (insert pull-out) | 29.2× ✅ | 3/3 ✅ straight Ø12 × 50 |
-| bumper light ring clips → skirt | 8 × M3 × 8 ISO 7380 button (clip from the LED-strip kit) | M3 insert set from outside into the skirt boss | 100 N scrape on one clip (impacts press the ring onto the skirt) | 100 / 480 (bearing in the skirt + boss) | 4.8× ✅ | 8/8 ✅ straight Ø12 × 50 |
-| deck quarter seams (bench, deck upside down) | 6 × M4 × 20 ISO 4762 | ISO 4032 M4 nut in a hex pocket of the other lug | mast moment 58 N·m as a couple on the w0 / w180 pods, half per front seam × 2 (indeterminate deck), 18 mm lever | 382 / 1192 (printed lug under the nut (45 MPa × 26.5 mm²); lug bending 30 × 8 mm ≈ same margin (ESTIMATE)) | 3.1× ✅ | 6/6 ✅ (bench: deck); straight Ø12 × 50 |
-| battery tray (belly_4) → belly pan | 4 × M3 × 8 ISO 10642 | M3 insert set in the belly quarter's pad | battery 1.1 kg + tray 0.1 kg × 3 g, 4 screws | 9 / 800 (insert pull-out) | 90.6× ✅ | 4/4 ✅ straight Ø12 × 50 |
-| electronics bay → belly pan (standoffs) | 8 × M3 × 6 ISO 10642 + M3 × 8 F-F standoff | brass standoff | 0.35 kg × 3 g | 3 / 800 (standoff thread) | 310.7× ✅ | 8/8 ✅ (upper core and deck off); straight Ø12 × 50 |
-| power board (Al clamp plate) → belly pan | 4 × M3 × 8 ISO 10642 | M3 tapped in the 5 mm Al clamp plate | 0.75 kg × 3 g, 4 screws | 6 / 270 (csk in the 3 mm belly) | 48.9× ✅ | 4/4 ✅ straight Ø12 × 50 |
+| wheel pod → belly pan | 16 × M3 × 8 ISO 10642 | M3 insert in the plate foot | half the floor forces (144 N radial + 144 N tangential) into the belly, 4 screws | 26 / 270 (bearing in the 3 mm belly (ESTIMATE)) | 10.6× ✅ | 16/16 ✅: 16 straight |
+| wheel-well liner → pod | 8 × M3 × 8 ISO 7380 button | M3 insert in the pod's liner boss | liner 0.08 kg + a 50 N push, 2 screws | 25 / 800 (insert pull-out) | 32.0× ✅ | 8/8 ✅: 8 straight (w*_wheel off) |
+| wheel motor → can | 12 × M3 × 8 DIN 7984 | GIM6010 housing thread (rear pattern, PCD ESTIMATE) | reaction torque 11.0 N·m on 3 screws at r 28.5 | 129 / 360 (bearing in the 4 mm can floor (ASA; friction not counted)) | 2.8× ✅ | 12/12 ✅: 12 straight (bench: cartridge) |
+| wheel hub → GIM output | 16 × M3 × 12 ISO 4762 | GIM6010 output thread (4 of 8, PCD 34 ESTIMATE until measured) | 11.0 N·m on 4 screws at r 17 | 162 / 720 (bearing in the 8 mm printed hub flange) | 4.5× ✅ | 16/16 ✅: 16 straight (bench: cartridge) |
+| wheel shaft → hub | 16 × M4 × 55 ISO 4762 | M4 insert set from the hub's motor face (pulled into its shoulder) | preload 500 N + 144 N axial / 4; torque 11.0 N·m at r 16 → 172 N shear | 536 / 1200 (insert pull-out (ESTIMATE); shear in the 29 mm wall bore ≫) | 2.2× ✅ | 16/16 ✅: 16 straight (w*_wheel off) |
+| omni wheel → shaft flange | 24 × M5 × 55 ISO 4762 | M5 insert set from the flange face | preload 600 N + 144 N axial at the rim (M 11.0 N·m on the 6-bolt circle → 154 N) | 754 / 1600 (insert pull-out (ESTIMATE); no separation (preload > external)) | 2.1× ✅ | 24/24 ✅: 20 straight; 4 straight after turning the wheel to the next bolt position |
+| torque hanger → deck | 6 × M5 × 20 ISO 4762 + washer + 2 × M5 × 60 ISO 4762 + washer | M5 insert set from the hanger flange's underside | GIM peak 11.0 N·m → 367 N at the pin, 43 mm under the deck: bolts 32 mm apart | 490 / 1600 (insert pull-out (ESTIMATE); the w180 pair adds its coupling share (below)) | 3.3× ✅ | 8/8 ✅: 7 straight; 1 straight (upper core lifted off) |
+| mast coupling → deck | 4 × M5 × 60 ISO 4762 + washer | M5 insert set from below into a boss under the deck | basket at the load-box face + a 1.0 m/s² stop: M 58 N·m, 4 rear bolts, 90 mm lever | 652 / 1600 (insert pull-out (ESTIMATE); worst bolt = w180 hanger pair (hanger + coupling share)) | 2.5× ✅ | 4/4 ✅: 4 straight |
+| caster guide → deck | 16 × M4 × 20 ISO 4762 + washer | DIN 562 M4 square nut in a side slot of the guide block | snag limit 440 N at the foot (real peak 252 N): M 61 N·m, pair 46 mm from the far edge | 665 / 2250 (deck under the Ø9 washer (45 MPa × 50 mm²); square-nut shear-out ≈ 6.7 kN; M4 proof 5 kN) | 3.4× ✅ | 16/16 ✅: 16 straight |
+| caster foot → top plate (bench) | 16 × M4 × 12 ISO 4762 | M4 insert in the printed foot | snag 440 N at the glide, 47 mm under the plate; pair 30 mm from the plate edge (the tube takes it first) | 345 / 1200 (insert pull-out (ESTIMATE)) | 3.5× ✅ | 16/16 ✅: 16 straight (bench: caster*_unit) |
+| caster guide rod → top plate (bench) | 8 × M4 × 10 ISO 4762 | tapped M4 end of the Ø8 shaft (commercial tapped-end shaft) | rod end moment ≈ 220 N × 30 mm = 6.6 N·m vs preload 3.75 kN × r 4 | 7 / 15 (gapping moment (N·m), steel) | 2.3× ✅ | 8/8 ✅: 8 bench, before the foot goes on: the plate's underside is open (unit drawn as one solid, not probed) |
+| lock solenoid → caster guide (bench) | 8 × M3 × 6 ISO 4762 | JF-1264B frame thread (ESTIMATE) | solenoid 0.05 kg × 3 g + 10 N pull | 12 / 870 (thread in the frame (ESTIMATE)) | 72.5× ✅ | 8/8 ✅: 8 straight (bench: caster*_guide) |
+| ballast cradle → deck | 4 × M3 × 10 ISO 4762 | M3 insert set from the flange top | ballast 2.45 kg × 3.0 g, 32 mm outboard of a 5.75 mm flange lever, 2 screws | 237 / 800 (insert pull-out (ESTIMATE)) | 3.4× ✅ | 4/4 ✅: 2 straight; 2 straight (upper core lifted off) |
+| skirt top tab → deck | 8 × M3 × 12 ISO 10642 | M3 insert set from the tab underside | 200 N kick on a skirt quarter, 2 top + 2 bottom tabs | 50 / 800 (insert pull-out) | 16.0× ✅ | 8/8 ✅: 8 straight (rim off) |
+| skirt bottom tab → belly pan | 8 × M3 × 10 ISO 10642 | M3 insert set from the tab top | (as above) | 50 / 800 (insert pull-out) | 16.0× ✅ | 8/8 ✅: 8 straight |
+| rim arcs → deck | 16 × M3 × 12 ISO 10642 | M3 insert set in the deck top | 100 N lift on one 45° arc, 2 screws | 50 / 800 (insert pull-out) | 16.0× ✅ | 16/16 ✅: 16 straight |
+| lidar adapter → deck | 3 × M3 × 8 ISO 7380 button | M3 insert set in the deck top | lidar 0.15 kg × 5 g + 20 N cable pull | 27 / 800 (insert pull-out) | 29.2× ✅ | 3/3 ✅: 3 straight |
+| bumper light ring clips → skirt | 8 × M3 × 6 ISO 7380 button | M3 insert set from outside into the skirt boss | 100 N scrape on one clip (impacts press the ring onto the skirt) | 100 / 480 (bearing in the skirt + boss) | 4.8× ✅ | 8/8 ✅: 8 straight |
+| deck quarter seams (bench, deck upside down) | 6 × M4 × 20 ISO 4762 | ISO 4032 M4 nut in a hex pocket of the other lug | mast moment 58 N·m as a couple on the w0 / w180 pods, half per front seam × 2 (indeterminate deck), 18 mm lever | 382 / 1192 (printed lug under the nut (45 MPa × 26.5 mm²); lug bending 30 × 8 mm ≈ same margin (ESTIMATE)) | 3.1× ✅ | 6/6 ✅: 6 straight (bench: deck) |
+| battery tray (belly_4) → belly pan | 4 × M3 × 8 ISO 10642 | M3 insert set in the belly quarter's pad | battery 1.1 kg + tray 0.1 kg × 3 g, 4 screws | 9 / 800 (insert pull-out) | 90.6× ✅ | 4/4 ✅: 4 straight |
+| electronics bay → belly pan (standoffs) | 4 × M3 × 6 ISO 10642 + M3 × 8 F-F standoff + 4 × M3 × 6 ISO 4762 | brass standoff | 0.35 kg × 3 g | 3 / 800 (standoff thread) | 310.7× ✅ | 8/8 ✅: 4 straight; 4 straight (upper core and deck off) |
+| power board (Al clamp plate) → belly pan | 4 × M3 × 8 ISO 10642 | M3 tapped in the 5 mm Al clamp plate | 0.75 kg × 3 g, 4 screws | 6 / 270 (csk in the 3 mm belly) | 48.9× ✅ | 4/4 ✅: 4 straight |
 
 Not fasteners: the 61808 pairs are pressed into the pod seats; the torque pins pressed into the can floors (Loctite 638); the PTFE glides self-adhesive; the ballast (D26: one saw-cut bar per side) drops into its cradle under a snap lid; the mast is clamped by the coupling's cam lever; the battery pack sits in the tray under one hook-and-loop strap.
 
@@ -43,11 +43,11 @@ Need: RND_PLAN §4 item 10a (base fasteners) / rule 7a, every row above. $0 alte
 |---|---|---|---|---|---|
 | M5 × 20 ISO 4762 + washer | 22 | 0.10 | 2.20 | 104 | hanger, pod_deck |
 | M5 heat-set insert Ø6.4 × 9.5 | 52 | 0.12 | 6.24 | 66 | coupling, hanger, pod_deck, wheel |
-| M3 × 10 ISO 10642 | 24 | 0.04 | 0.96 | 18 | pod_belly, skirt_bot |
+| M3 × 8 ISO 10642 | 24 | 0.04 | 0.96 | 16 | battery, pod_belly, power_board |
 | M3 heat-set insert Ø4.0 × 5.7 | 75 | 0.06 | 4.50 | 25 | battery, clip, cradle, lidar, liner, pod_belly, rim, skirt_bot, skirt_top |
-| M3 × 8 ISO 7380 button | 19 | 0.04 | 0.76 | 13 | clip, lidar, liner |
+| M3 × 8 ISO 7380 button | 11 | 0.04 | 0.44 | 8 | lidar, liner |
 | M3 × 8 DIN 7984 | 12 | 0.04 | 0.48 | 8 | motor_can |
-| M3 × 12 ISO 4762 | 20 | 0.04 | 0.80 | 20 | cradle, hub_motor |
+| M3 × 12 ISO 4762 | 16 | 0.04 | 0.64 | 16 | hub_motor |
 | M4 × 55 ISO 4762 | 16 | 0.15 | 2.40 | 89 | tie |
 | M4 heat-set insert Ø5.6 × 8.1 | 32 | 0.09 | 2.88 | 32 | caster_foot, tie |
 | M5 × 55 ISO 4762 | 24 | 0.15 | 3.60 | 216 | wheel |
@@ -57,14 +57,16 @@ Need: RND_PLAN §4 item 10a (base fasteners) / rule 7a, every row above. $0 alte
 | M4 × 12 ISO 4762 | 16 | 0.06 | 0.96 | 32 | caster_foot |
 | M4 × 10 ISO 4762 | 8 | 0.06 | 0.48 | 14 | caster_rod |
 | M3 × 6 ISO 4762 | 12 | 0.04 | 0.48 | 9 | electronics, solenoid |
+| M3 × 10 ISO 4762 | 4 | 0.04 | 0.16 | 4 | cradle |
 | M3 × 12 ISO 10642 | 24 | 0.04 | 0.96 | 20 | rim, skirt_top |
+| M3 × 10 ISO 10642 | 8 | 0.04 | 0.32 | 6 | skirt_bot |
+| M3 × 6 ISO 7380 button | 8 | 0.04 | 0.32 | 5 | clip |
 | M4 × 20 ISO 4762 | 6 | 0.06 | 0.36 | 16 | seam |
 | M4 ISO 4032 nut | 6 | 0.03 | 0.18 | 5 | seam |
-| M3 × 8 ISO 10642 | 8 | 0.04 | 0.32 | 5 | battery, power_board |
 | M3 × 6 ISO 10642 | 4 | 0.04 | 0.16 | 2 | electronics |
 | M3 × 8 F-F brass hex standoff | 4 | 0.15 | 0.60 | 12 | electronics |
 | 25 mm hook-and-loop battery strap, 300 mm | 1 | 1.00 | 1.00 | 15 | battery |
-| **total** | **423** | | **32.88** | **838** | |
+| **total** | **423** | | **32.88** | **836** | |
 
 Mass: 0.84 kg of fasteners against the 0.12 kg "screws, inserts, cam, connector" line base.masses() carried (now 0.05 for the cam and connector): **+0.77 kg** on the base (params Base.struct_mass is the lead's to update).
 
