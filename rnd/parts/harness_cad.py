@@ -713,17 +713,24 @@ def arm_routes(s):
     R.append(_mk(f"{S}-TRK-F", {**ARM_RIBBON, "sts3": 1, "sh4": 1}, fore, ribbon=True, group="arm trunk", cross={0: "spring:elbow"},
                  skip=(0.0, 1.0), via=ARM_VIA))
     # wrist: from the bridge (CSI FFC, 12 V/TTL, I²C) across wrist pitch into the palm, wrist-roll servo, across wrist roll
-    wr = [(f("fore"), (0.0, 96.5, -300.0)), (f("hand"), (6.0, 26.0, -28.0)), (f("hand"), (6.0, 22.0, -40.0)), (f("hand"), (6.0, 22.0, -74.0)),
-          (f("hand"), (20.0, 8.0, -77.0)),
-          (f("grip"), (8.0, 0.0, -80.0)), (f("grip"), (0.0, 0.0, -88.0)), (f("grip"), (0.0, 0.0, -106.0))]
     from ..params import GRIPPER
     rackg = GRIPPER != "pivot"                    # W25b: with a rack gripper the camera is a USB board on the gripper (gripper_rack.CAMS): its lead replaces the CSI FFC in the roll trunk
+    wr = [(f("fore"), (0.0, 96.5, -300.0)), (f("hand"), (6.0, 26.0, -28.0)), (f("hand"), (6.0, 22.0, -40.0)), (f("hand"), (6.0, 22.0, -74.0)),
+          (f("hand"), (20.0, 8.0, -77.0))]
+    if GRIPPER == "rack1":                        # W33a: the spring's inner end turns straight down the dog / spindle bore (1.5 mm off the axis, so
+        from .gripper_rack import HARNESS_R1     # the R 12 turn into the plate groove clears the bore's exit chamfer), then the groove under the
+        t = HARNESS_R1["trk"]                    # spindle face and the cap, the through-slot, and its end in the breakout bay
+        wr += [(f("grip"), (1.5, 0.0, -77.0)), (f("grip"), (1.5, 0.0, -79.5)), (f("grip"), (1.5, 0.0, t["z"])), (f("grip"), (t["x_end"] + 2.0, 0.0, t["z"]))]
+        wvia = {"wp_cassette_face": "wrist-pitch cassette face: ribbon window (hand.wp_cassette_face)"}
+    else:
+        wr += [(f("grip"), (8.0, 0.0, -80.0)), (f("grip"), (0.0, 0.0, -88.0)), (f("grip"), (0.0, 0.0, -106.0))]
+        wvia = {"palm": "palm: wrist-roll cassette r 12–24 × 13 mm under the servo (not in the CAD)",
+                "wr_spindle": "wrist-roll spindle: Ø8 wire bore (exists) + side window at its top",
+                "wr_dog": "wrist-roll dog: Ø8 bore", "grip_base": "gripper base: Ø8 wire pass (exists)",
+                "wr_cap": "wrist-roll cap: centre hole",
+                "wp_cassette_face": "wrist-pitch cassette face: ribbon window (hand.wp_cassette_face)"}
     R.append(_mk(f"{S}-TRK-W", {"sts3": 1, "sh4": 1, "usb2": 1} if rackg else {"sts3": 1, "sh4": 1, "csi": 1}, wr, ribbon=True, group="arm trunk", cross={0: "spring:wrist", 4: "spring:wroll"},
-                 skip=(0.0, 1.0), via={"palm": "palm: wrist-roll cassette r 12–24 × 13 mm under the servo (not in the CAD)",
-                                       "wr_spindle": "wrist-roll spindle: Ø8 wire bore (exists) + side window at its top",
-                                       "wr_dog": "wrist-roll dog: Ø8 bore", "grip_base": "gripper base: Ø8 wire pass (exists)",
-                                       "wr_cap": "wrist-roll cap: centre hole",
-                                       "wp_cassette_face": "wrist-pitch cassette face: ribbon window (hand.wp_cassette_face)"}))
+                 skip=(0.0, 1.0), via=wvia))
     # motor and sensor pigtails
     R.append(_mk(f"{S}-PIT", {"16s": 2, "26tp": 1}, [(f("sh"), p) for p in [(-70.0, -144.0, 0.0), (-70.0, -150.0, 0.0), (-62.0, -158.0, -4.0),
                  _hub_sh("PIT", app=True), _hub_sh("PIT")]], group="pigtail", skip=(2.0, 0.0)))
@@ -749,8 +756,13 @@ def arm_routes(s):
                  (12.0, -50.0, -80.5), (4.0, -20.0, -79.0), (2.0, 4.0, -74.0)]], group="pigtail", skip=(6.0, 0.0), via=ARM_VIA))
     R.append(_mk(f"{S}-WRP", {"16e": 2, "26tp": 1}, [(f("fore"), p) for p in [(0.0, 93.5, -280.0), (0.0, 95.5, -270.0), (0.0, 96.5, -262.0)]],
                  group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, note="DM-J4310: end of CAN B2 (120 Ω in its plug)"))
-    R.append(_mk(f"{S}-WRR", {"sts3": 1}, [(f("hand"), p) for p in [(26.0, 0.0, -40.0), (14.0, 16.0, -38.0), (6.0, 24.0, -40.0)]],
-                 group="pigtail", skip=(2.0, 0.0), via={"palm": "palm: lead path from the servo pocket", "wr_sleeve": "servo sleeve: lead exit"}))
+    if GRIPPER == "rack1":                        # W33a: out of the sleeve's bus window through the palm's +Y wall (hand.WRR_SLOT), down its face,
+        R.append(_mk(f"{S}-WRR", {"sts3": 1}, [(f("hand"), p) for p in [(30.0, 12.5, -44.5), (30.0, 23.0, -44.5), (24.0, 24.5, -67.5), (11.0, 25.5, -67.5),  # a service loop
+                     (11.0, 46.0, -67.5), (-1.0, 46.0, -67.5), (-1.0, 27.5, -67.5)]],                                                     # out and back in (under the wrist cover's path)
+                     group="pigtail", skip=(2.0, 2.0), note="plugs from +Y into the ribbon's TTL tail in front of the palm, below the wrist-pitch cassette"))
+    else:
+        R.append(_mk(f"{S}-WRR", {"sts3": 1}, [(f("hand"), p) for p in [(26.0, 0.0, -40.0), (14.0, 16.0, -38.0), (6.0, 24.0, -40.0)]],
+                     group="pigtail", skip=(2.0, 0.0), via={"palm": "palm: lead path from the servo pocket", "wr_sleeve": "servo sleeve: lead exit"}))
     if GRIPPER == "rack1":
         R += _hand_routes_rack(S, f)
         return R
@@ -769,37 +781,54 @@ def arm_routes(s):
 
 
 def _hand_routes_rack(S, f):
-    """W25b (rnd/parts/gripper_rack.py, rack1 drawn fully open as in arm.assembly): the gripper servo's lead runs in a
-    plate-top groove to a slot and a guarded rolling loop under the plate (the servo rides the carriage); the ToF and the
-    tactile pad are static on the fixed finger's end block; the USB camera sits on the plate's −Y edge (static side)."""
-    from .gripper_rack import r1_geom
+    """W33a (rnd/parts/gripper_rack.py HARNESS_R1, rack1 drawn fully open as in arm.assembly): one lane per lead, every plug
+    where a Ø20 finger reaches it. The servo, ToF and tactile leads start at their part (plugged or soldered there on the
+    bench) and plug DOWN into the hand ribbon's breakout bay behind the palm from above, each through a service loop; the
+    camera lead is the ribbon's USB tail and plugs into the camera's back. (W25b's routes shared one lane from the wire pass
+    (ToF, tactile, camera) and ran through the plate's uncut material.)"""
+    from .gripper_rack import r1_geom, HARNESS_R1, LOOP, TAC_CH, camera_back
     g = r1_geom()
-    F = g["F"]
-    xw = g["F"] - STROKE_R1 - FINGER_T - g["c_len"] + 8.0   # carriage lead window (open pose)
-    out = []
-    Z = g["zb"] - 2.6                                    # plate-top groove (gripper_rack.LEAD_GROOVES, 4 deep): lead centre 2.6 under the plate top
+    H = HARNESS_R1
+    F, zb = g["F"], g["zb"]
+    zbay = zb - g["plate_thin"] + 1.2                    # bay floor (the lightening pocket's 1.2 mm floor)
+    zs = zbay + 0.25                                     # socket faces on the bay floor
+    gw, gd = H["groove"]
+    zg = zb - gd + 1.2                                   # the ToF lead's centre in its lane groove (drawn r 0.8 by the guide)
+    zt_ = zb + 1.0                                       # the tactile lead lying on the plate top
     L = g["zp"] - g["loop"] / 2                          # loop layer centre (z −109.4)
-    xm = F - STROKE_R1 - 14.0                            # the loop's moving end on the carriage (drawn fully open)
-    out.append(_mk(f"{S}-GRP", {"sts3": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -94.0), (0.0, 0.0, Z), (-14.0, -16.0, Z), (-26.0, -26.0, -105.0),
-                   (-40.0, -26.0, L), (-105.0, -26.0, L), (-115.0, -23.0, L), (-120.0, -13.0, L), (-115.0, -3.0, L), (-108.0, 0.0, L), (xm, 0.0, L),
-                   (xm, 0.0, -120.0)]],
-                   group="pigtail", skip=(0.0, 3.0), via={"wr_spindle": "spindle bore exit (1 x 45 deg chamfer): the lead turns into the plate groove",
-                                                          "grip_base": "gripper base: plate-top groove, lead slot and the loop layer under the plate",
-                                                          "jaw_moving": "carriage: lead hole into the servo pocket", "grip_servo": "servo lead exit"},
-                   note="rolling loop lying flat in the 6 mm layer under the plate (fixed run y −26, moving run y 0, R 13, ±55 mm): the one flexing lead of (a′); drawn fully open"))
-    out.append(_mk(f"{S}-TOF", {"sh4": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -94.0), (0.0, 0.0, Z), (16.0, 0.0, Z), (32.0, 0.0, Z),
-                   (F + 8.0, 0.0, -108.0), (F + 10.8, -1.0, -117.4), (F + 10.8, -17.0, -117.4)]],
-                   group="pigtail", skip=(0.0, 2.0), via={"grip_base": "gripper base: lead groove, Ø4 channel and ToF groove", "palm_tof": "ToF board"}))
-    out.append(_mk(f"{S}-TAC", {"sh4": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -94.0), (0.0, 0.0, Z), (16.0, 0.0, Z), (32.0, 0.0, Z),
-                   (F + 8.0, 0.0, -108.0), (F + 9.2, 0.0, -126.0), (F + 9.2, 0.0, -145.0), (F + 5.0, 0.0, -150.0), (F + 3.0, 0.0, -157.0)]],
-                   group="pigtail", skip=(0.0, 3.0),
-                   via={"grip_base": "fixed finger: lead channel up its back + Ø4 through the end block", "finger_hook": "finger hook: matching groove",
-                        "pad_fixed": "tactile pad", "finray_fixed": "tactile pad"},
-                   note="static: the pad is on the fixed finger (a′)"))
-    out.append(_mk(f"{S}-CAM", {"usb2": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -88.0), (0.0, 0.0, Z), (18.0, -18.0, Z), (25.0, -32.0, Z),
-                   (26.0, -40.0, -98.0), (28.0, -46.0, -95.0)]],
-                   group="pigtail", skip=(0.0, 3.0), via={"wr_spindle": "spindle bore exit (1 x 45 deg chamfer): the lead turns into the plate groove", "grip_base": "gripper base: plate-top groove to the camera cheeks", "wrist_cam": "camera USB socket"},
-                   note="USB UVC camera on the gripper's static side (gripper_rack.CAMS): its 4-core lead crosses the roll in the 10 mm cassette"))
+    xm = F - STROKE_R1 - LOOP["mov_in"]                  # the loop's moving end on the carriage (drawn fully open)
+    xf, yf = LOOP["x_fix"], LOOP["y_fix"]
+    out = []
+    sx, sy = H["sock"]["GRP"]
+    out.append(_mk(f"{S}-GRP", {"sts3": 1}, [(f("grip"), p) for p in [(xm, 0.0, -120.0), (xm, 0.0, L), (-108.0, 0.0, L), (-115.0, -3.0, L), (-120.0, -13.0, L),
+                   (-115.0, -23.0, L), (-105.0, yf, L), (xf, yf, L), (xf, yf, -73.0), (sx, sy, -73.0), (sx, sy, zs)]],
+                   group="pigtail", skip=(3.0, 2.0), via={"grip_servo": "servo lead exit"},
+                   note="plugged into the servo on the bench; rolling loop lying flat in the 6 mm layer under the plate (fixed run y −26, moving run y 0, R 13, "
+                        "±55 mm; drawn fully open), up through the riser slot behind the palm and a service loop down into the bay's STS socket"))
+    (hx, hy) = H["tof"]["hole"]
+    ty = H["tof"]
+    sx, sy = H["sock"]["TOF"]
+    out.append(_mk(f"{S}-TOF", {"sh4": 1}, [(f("grip"), p) for p in [(hx, hy, -116.8), (hx, hy, zg - 10.0), (hx, hy, zg), (hx, hy + 10.0, zg), (hx, ty["y"], zg), (sx, ty["y"], zg),
+                   (sx, ty["y"], -78.0), (sx, sy, -78.0), (sx, sy, zs)]],
+                   group="pigtail", skip=(2.0, 2.0), via={"palm_tof": "ToF board"},
+                   note="its own Ø3.2 hole up through the end block, a plate-top groove to the +Y lane, a service loop down into the bay"))
+    tx = H["tac"]
+    sx, sy = H["sock"]["TAC"]
+    yc = sum(TAC_CH) / 2
+    out.append(_mk(f"{S}-TAC", {"sh4": 1}, [(f("grip"), p) for p in [(F + 5.4, yc, -158.0), (F + 5.4, yc, -153.5), (tx["x"], yc, -147.0), (tx["x"], yc, zt_ - 10.0),
+                   (tx["x"], yc, zt_), (tx["x"], yc + 10.0, zt_), (tx["x"], tx["y"], zt_), (sx, tx["y"], zt_), (sx, tx["y"], -78.0), (sx, sy, -78.0), (sx, sy, zs)]],
+                   group="pigtail", skip=(6.0, 2.0), via={"pad_fixed": "tactile pad", "finray_fixed": "tactile pad"},
+                   note="static: the pad is on the fixed finger (a′); up the finger's back channel beside the hook screws and through the end block, along "
+                        "the plate's +Y edge outboard of the ToF lane, a service loop into the bay"))
+    back, n = camera_back("rack1")                        # its USB header on the camera's back face (outward normal n)
+    back, v = np.array(back, float), -np.array(n, float)
+    cy, xu = H["cam"]["y"], H["cam"]["x_up"]
+    zc = zb + 1.26 + 0.15                                # the camera lead (r 1.26) on the plate top
+    pts = [(H["trk"]["x_end"] - 1.0, -4.0, zbay + 1.5), (-40.5, -14.5, zc), (-33.0, cy, zc), (xu, cy, zc), (xu, cy - 10.8, -52.0),
+           tuple(back - v * 40.0), tuple(back - v * 0.3)]
+    out.append(_mk(f"{S}-CAM", {"usb2": 1}, [(f("grip"), tuple(float(x) for x in p)) for p in pts],
+                   group="pigtail", skip=(3.0, 2.0), via={"wrist_cam": "camera USB header"},
+                   note="the hand ribbon's USB tail (it leaves the breakout bay), along the plate's open −Y lane, up and over the camera into its back"))
     return out
 
 

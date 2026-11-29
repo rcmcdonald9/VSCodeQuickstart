@@ -93,7 +93,7 @@ From the JOINTS tables (screws, bolts, studs and set screws; inserts and nuts ar
 | rnd/parts/hand.py | arm_hand_grip_base | arm_hand_wrist_cam | 0.0 |
 | rnd/parts/hand.py | arm_hand_grip_rack | arm_hand_grip_pinion | 0.0 |
 | rnd/parts/hand.py | arm_hand_grip_rod_0 | arm_hand_jaw_moving | 0.3 |
-| rnd/parts/hand.py | arm_hand_grip_rod_1 | arm_hand_jaw_moving | 0.3 |
+| rnd/parts/hand.py | arm_hand_grip_rod_1 | arm_hand_jaw_moving | 0.29 |
 | rnd/parts/hand.py | arm_hand_grip_servo | arm_hand_grip_pinion | 0.0 |
 | rnd/parts/hand.py | arm_hand_grip_shroud | arm_hand_grip_servo | 0.0 |
 | rnd/parts/hand.py | arm_hand_jaw_moving | arm_hand_grip_shroud | 0.0 |
@@ -334,7 +334,7 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | arm_hand_grip_base | arm_hand_wrist_cam | 0.0 | ❌ | — | — |
 | arm_hand_grip_rack | arm_hand_grip_pinion | 0.0 | ❌ | — | — |
 | arm_hand_grip_rod_0 | arm_hand_jaw_moving | 0.3 | ❌ | — | — |
-| arm_hand_grip_rod_1 | arm_hand_jaw_moving | 0.3 | ❌ | — | — |
+| arm_hand_grip_rod_1 | arm_hand_jaw_moving | 0.29 | ❌ | — | — |
 | arm_hand_grip_servo | arm_hand_grip_pinion | 0.0 | ❌ | — | — |
 | arm_hand_grip_shroud | arm_hand_grip_servo | 0.0 | ❌ | — | — |
 | arm_hand_jaw_moving | arm_hand_grip_shroud | 0.0 | ❌ | — | — |

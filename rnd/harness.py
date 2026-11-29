@@ -375,6 +375,7 @@ CONNECTORS = {
     "SH4": ("JST-SH 4-pin Qwiic (board side, both ends)", (6.0, 5.0, 3.0), "1 A", 0.00, "I²C sensors (cable priced as wire)"),
     "STS": ("Molex 5264 3-pin servo plug (stock STS3215 lead)", (8.0, 8.5, 4.5), "3 A", 0.00, "TTL servo bus (servo ports daisy-chain)"),
     "FFC": ("FFC/ZIF 15-way (camera, bridge)", (3.0, 17.0, 2.0), "–", 0.00, "CSI FFC ends"),
+    "USB4": ("4-pin 1.25 mm USB 2.0 header plug (UVC camera board, its stock lead's end)", (6.0, 5.0, 3.0), "–", 0.00, "wrist camera USB (W25b / W33a)"),
     "USBA": ("USB-A plug (stock or over-moulded)", (30.0, 12.0, 4.5), "–", 0.00, "USB 2.0 into the hub"),
     "USBC": ("USB-C plug (stock FPC end)", (20.0, 8.3, 2.6), "–", 0.00, "head RGB-D USB 3.0"),
     "RING": ("M5 ring terminal (power-board studs)", (14.0, 9.0, 2.0), "–", 0.05, "power board"),
@@ -489,16 +490,24 @@ PIGTAILS = [
         dict(route=f"{S}-WRP", module=f"{nm.capitalize()} wrist-pitch motor (DM-J4310, {c}2 0x05, bus end)", label=f"{S}-WRP-PC {c}2:0x05", circ=f"24 V + CAN {c}2 (120 Ω in the plug)",
              conn="XT30-22", mate="forearm-ribbon drop at the wrist end", park="can rear, under the wrist cover", trunk=f"{S} forearm ribbon", step=11, sub=1,
              test="120 Ω across H–L at the plug"),
+        # W33a (guide v5 harness sweep): the hand leads plug where a Ø20 finger reaches them. WRR: out of the palm's +Y wall into
+        # the ribbon's TTL tail in front of the palm; GRP / TOF / TAC: plugged (or soldered) at their part on the bench, laid in
+        # their own lanes and plugged down into the ribbon's breakout bay behind the palm; CAM: the ribbon's USB tail into the
+        # camera's back (rnd/parts/gripper_rack.py HARNESS_R1, harness_cad.py rack1 routes).
         dict(route=f"{S}-WRR", module=f"{nm.capitalize()} wrist-roll servo (STS3215, TTL id 1)", label=f"{S}-WRR-T", circ="12 V, GND, TTL", conn="STS",
-             mate="hand ribbon TTL", park="palm", trunk=f"{S} hand ribbon", step=11, sub=2, test="servo ping"),
+             mate="hand ribbon's TTL tail, in front of the palm's +Y face", park="service loop in front of the palm's +Y face",
+             trunk=f"{S} hand ribbon", step=11, sub=2, test="servo ping"),
         dict(route=f"{S}-GRP", module=f"{nm.capitalize()} gripper servo (STS3215, TTL id 2)", label=f"{S}-GRP-T", circ="12 V, GND, TTL", conn="STS",
-             mate="wrist-roll servo's second port (daisy chain)", park="gripper base", trunk=f"{S} hand ribbon", step=11, sub=3, test="servo ping"),
-        dict(route=f"{S}-TOF", module=f"{nm.capitalize()} palm ToF (VL53L4CD)", label=f"{S}-TOF-S", circ="I²C (Qwiic)", conn="SH4", mate="hand-ribbon I²C (Qwiic chain)",
-             park="gripper base", trunk=f"{S} hand ribbon", step=11, sub=3, test="I²C scan 0x29"),
+             mate="hand ribbon's breakout bay, STS socket (TTL daisy chain)", park="service loop over the breakout bay (the servo end plugged on the bench)",
+             trunk=f"{S} hand ribbon", step=11, sub=3, test="servo ping"),
+        dict(route=f"{S}-TOF", module=f"{nm.capitalize()} palm ToF (VL53L4CD)", label=f"{S}-TOF-S", circ="I²C (Qwiic)", conn="SH4", mate="hand ribbon's breakout bay, Qwiic socket 1",
+             park="service loop over the breakout bay (the board end plugged on the bench)", trunk=f"{S} hand ribbon", step=11, sub=3, test="I²C scan 0x29"),
         dict(route=f"{S}-TAC", module=f"{nm.capitalize()} fingertip tactile pads (2 × MLX90393)", label=f"{S}-TAC-S", circ="I²C (Qwiic chain)", conn="SH4",
-             mate="ToF board's second Qwiic port", park="finger channels", trunk=f"{S} hand ribbon", step=11, sub=3, test="I²C scan 0x0C / 0x0D"),
-        dict(route=f"{S}-CAM", module=f"{nm.capitalize()} wrist camera (OV9281 MIPI-CSI)", label=f"{S}-CAM-S", circ="CSI-2 FFC 15-way", conn="FFC",
-             mate="hand-ribbon FFC → CSI bridge", park="camera socket", trunk=f"{S} hand ribbon", step=11, sub=3, test="bridge enumerates as UVC; 60 fps stream"),
+             mate="hand ribbon's breakout bay, Qwiic socket 2", park="service loop over the breakout bay (soldered to the pad board)", trunk=f"{S} hand ribbon",
+             step=11, sub=3, test="I²C scan 0x0C / 0x0D"),
+        dict(route=f"{S}-CAM", module=f"{nm.capitalize()} wrist camera (OV9281 USB UVC board, W25b)", label=f"{S}-CAM-U", circ="USB 2.0 (UVC)", conn="USB4",
+             mate="camera board's USB header (the lead is the hand ribbon's USB tail)", park="over the camera's back", trunk=f"{S} hand ribbon",
+             step=11, sub=3, test="camera enumerates as UVC; 60 fps stream"),
     )],
 ]
 
