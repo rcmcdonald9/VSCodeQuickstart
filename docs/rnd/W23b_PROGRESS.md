@@ -25,9 +25,12 @@ Base commit: 9f03998 (branch worktree-agent-a520cf5d7adc0f4fd). Deliverable: doc
   dishwasher rack: elbow hits the rack front, towel far edge: elbow over the table top.
 - vacuum: LOAD_WS x ≤ 0.45 forces the stick against the torso → fails; a 0.65 m box for a floor-supported tool → passes.
 
-## Next
-- batch 1 (rigid tasks + vacuum, MC) running; then cloth runs (towel/T-shirt incl. lift +0.10/+0.20 variants), dexmap,
-  docs/rnd/task_sim.md, rnd.check.
+## Status (2026-11-29)
+- all runs done: docs/rnd/task_sim.json + task_sim.md generated; filmstrips in rnd/out/tasks_sim/
+
+## Next (if resumed)
+- better cloth strategy (multi-node pinch, closed-loop fold, drag toward the robot); dishwasher approach from the side;
+  re-run with planner rules (implication 1) to separate planner fragility from geometry.
 
 ## Resume
 ```

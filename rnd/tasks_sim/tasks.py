@@ -250,7 +250,7 @@ class Floor(Task):
                         W.box("bin_w4", (bx, by - 0.148, 0.15), (0.20, 0.003, 0.15), ".2 .6 .3 1")])
         objs = W.obj_box("obj", (ox, oy, self.DIM[2] / 2 + 0.001), self.DIM, self.M_OBJ * F(rng, 0.8, 1.2, noisy), rgba=".15 .15 .18 1",
                          mu=0.7 * F(rng, 0.75, 1.1, noisy), euler=(0, 0, yaw))
-        return dict(furn=bin_, objs=objs, base0=(0.0, 0.0, 0.0), yaw=yaw, bin=(bx, by))
+        return dict(furn=bin_, objs=objs, base0=(0.0, 0.0, 0.0), yaw=yaw, bin=(bx, by), q0=tuck_q(0.70, 2))   # arms parked up (TUCKS[2]): a low lift does not fold them into the base
 
     def target(self, p, yaw_deg, z):
         """Top-down, jaws across the remote's width. With the D21 hook the 22 mm-tall remote cannot sit against the fixed
@@ -258,7 +258,14 @@ class Floor(Task):
         (x = 12 mm) and the moving jaw, hook foot 2 mm off the floor."""
         jaw = (math.cos(math.radians(yaw_deg + 90)), math.sin(math.radians(yaw_deg + 90)), 0.0)
         xc = (RB.HOOK["x"][0] if RB.HOOK_FITTED else RB.FACE_X) - self.DIM[1] / 2 - CLEAR
-        return dict(p=np.asarray(p, float) + np.array([0, 0, 0]), a=DOWN, x=np.asarray(jaw), off=(xc, 0, 0)), z
+        a = np.array(DOWN)
+        if self.TILT:                                        # tilted along the remote's long axis, fingertips away from the robot
+            lg = np.array([math.cos(math.radians(yaw_deg)), math.sin(math.radians(yaw_deg)), 0.0])
+            lg = lg if lg[0] >= 0 else -lg
+            a = math.sin(math.radians(self.TILT)) * lg + math.cos(math.radians(self.TILT)) * a
+        return dict(p=np.asarray(p, float) + np.array([0, 0, 0]), a=a, x=np.asarray(jaw), off=(xc, 0, 0)), z
+
+    TILT = 0.0     # floor grasp tilt (deg): 0 = top-down; the variant "45" tilts it along the object
 
     def script(self, R, sc):
         p0 = R.measure(R.body_pos("obj"), HEAD_SIGMA)
@@ -268,13 +275,31 @@ class Floor(Task):
         p = R.measure(R.body_pos("obj"), HEAD_SIGMA)
         yaw = sc["yaw"] + (float(R.rng.normal(0, 3.0)) if R.noise else 0.0)
         z_site = (0.002 - RB.HOOK["z"][1] + (-0.116)) if RB.HOOK_FITTED else (0.002 - RB.FIXED["z"][1] - 0.116)
+        if self.TILT:                                        # tilted: the lowest finger corner (28–44 mm wide fingers) sets the height
+            tb = -(RB.HOOK["z"][1] if RB.HOOK_FITTED else RB.FIXED["z"][1]) - 0.116
+            z_site = 0.002 + tb * math.cos(math.radians(self.TILT)) + 0.022 * math.sin(math.radians(self.TILT))
         z_site = max(z_site, 0.0)
         t, _ = self.target((p[0], p[1], z_site), yaw, 0)
-        R.approach("reach above", t, back=(0, 0, -0.12), n=8, go_in=False)
+        # the holonomic base re-positions if the top-down floor reach fails from here (a planner rule, $0)
+        last = None
+        for k, (dx, dy) in enumerate(((0, 0), (0.04, 0), (-0.04, 0), (0, 0.05), (0, -0.05), (0.06, 0.05))):
+            try:
+                if k:
+                    R.drive(f"re-position the base ({k})", (p[0] - 0.56 + dx, p[1] + 0.15 + dy, 0.0))
+                R.approach("reach above", t, back=(0, 0, -0.12), n=8, go_in=False)
+                last = None
+                break
+            except PlanFail as e:
+                last = e
+        if last is not None:
+            raise last
 
         p = R.measure(R.body_pos("obj"), WRIST_SIGMA)
         t, _ = self.target((p[0], p[1], z_site), yaw, 0)
-        R.line("descend", {"r": t}, n=8)
+        try:
+            R.line("descend", {"r": t}, n=8)
+        except PlanFail:                                     # the corrected target is off this IK branch: re-plan the approach
+            R.approach("re-plan the descent", t, back=(0, 0, -0.12), n=8, go_in=True)
         R.grip("close", ["r"], True)
         R.set_hold(self.M_OBJ)
         t, _ = self.target((p[0], p[1], 0.30), yaw, 0)

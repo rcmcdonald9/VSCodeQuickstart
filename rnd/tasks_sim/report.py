@@ -44,14 +44,69 @@ def row_for(key, r):
     return f"| {r.get('label', key)} | {'✅ pass' if n.get('ok') else '❌ fail'} | {fmt_fail(n.get('fail'))} | {mc_s} | {cyc} | {tq} | {tip} |"
 
 
+# task: (hands, as-designed run, limiting factor in words, (variant run, what it changes) or None, human time s ESTIMATE)
+SUMMARY = {
+    "basket": (2, "basket/d20", "reach: with the hands down on the end bars, the elbows meet the basket rim at handles ≈ 0.74–0.77 m (lift at its 1.05 m top); a 0.55 m bed needs ≥ 0.83 m; LOAD_WS z ≤ 0.80 also blocks it",
+               ("basket/d20_lift", "lift + mast +0.10 m, load box z ≤ 0.85 m"), 15),
+    "fetch": (1, "fetch/as", "gripper opening for ≥ 50 mm objects (a Ø66 can is knocked over); counter placement only ≈ 8 cm deep (elbow vs counter edge)",
+              None, 8),
+    "floor": (1, "floor/as", "top-down floor reach has ≈ 1 cm to spare at the lift's 0.35 m bottom; the D21 hook foot sets the grasp height",
+              ("floor/nohook", "without the hook foot"), 5),
+    "kitchen": (1, "kitchen/as", "the elbow hits the lower rack's front when the plate goes down into it from beyond the open door",
+                ("kitchen/nohook", "without the hook foot"), 6),
+    "shelf": (1, "shelf/as", "the D21 hook foot (9 mm proud at the fingertip) stops the fingers closing on the box; 1.45 m is at the edge of reach",
+              ("shelf/nohook", "without the hook foot"), 5),
+    "vacuum": (2, "vacuum/as", "LOAD_WS x ≤ 0.45 m (> 1 kg declared) puts the handle 0.19 m out, against the torso: the right hand cannot reach it",
+               ("vacuum/wide", "load box x ≤ 0.65 m for a floor-supported tool"), 20),
+    "towel": (2, "towel/as", "reach: laying the far half at 0.35 m into a 0.75 m table puts the elbow on the table top; with the lift raised the open-loop fold drags the towel",
+              ("towel/nohook_lift20", "no hook foot, lift + mast +0.20 m"), 10),
+    "tshirt": (2, "tshirt/nohook", "reach: the bottom-up fold carries the hem 0.62 m away from the robot; 0.12 m short even with the lift +0.20 m",
+               ("tshirt/nohook_lift20", "no hook foot, lift + mast +0.20 m"), 15),
+}
+
+
+def summary(runs):
+    L = ["## Summary", "",
+         "| Task | Hands | As designed | Limiting factor | Cheapest fix simulated | With the fix | Monte Carlo (noise) | Cycle (s) / human (ESTIMATE) |",
+         "|---|---|---|---|---|---|---|---|"]
+    for t in TASK_ORDER:
+        if t not in SUMMARY:
+            continue
+        h, k0, why, fix, hum = SUMMARY[t]
+        r0 = runs.get(k0, {}).get("nominal", {})
+        as_ok = "✅ feasible" if r0.get("ok") else "❌ not feasible"
+        fx, fx_ok, mc_s, cyc = "—", "—", "—", "—"
+        best = runs.get(k0, {})
+        if fix:
+            k1, what = fix
+            r1 = runs.get(k1, {})
+            fx = what
+            fx_ok = ("✅ pass" if r1.get("nominal", {}).get("ok") else "❌ still fails: " + (r1.get("nominal", {}).get("fail") or ["?"])[0]) if r1 else "not run"
+            if r1.get("nominal", {}).get("ok"):
+                best = r1
+        if best.get("nominal", {}).get("ok"):
+            cyc = f"{best['nominal']['cycle']:.0f} / {hum}"
+        mc = best.get("mc") or runs.get(k0, {}).get("mc")
+        if mc:
+            mc_s = f"{mc['ok']}/{mc['n']}"
+        L.append(f"| {TITLES[t]} | {h} | {as_ok} | {why} | {fx} | {fx_ok} | {mc_s} | {cyc} |")
+    return L
+
+
 def main():
     data = json.loads((DOCS / "task_sim.json").read_text())
-    extra = DOCS / "task_sim_cloth.json"
-    if extra.exists():                                   # a second batch run in parallel (cloth): merged here
-        data["runs"].update(json.loads(extra.read_text()).get("runs", {}))
+    for extra in sorted(DOCS.glob("task_sim_*.json")):    # batches run in parallel (cloth, dexterity map): merged into one
+        e = json.loads(extra.read_text())
+        data["runs"].update(e.get("runs", {}))
+        if e.get("dexmap"):
+            data["dexmap"] = e["dexmap"]
+        extra.unlink()
+    (DOCS / "task_sim.json").write_text(json.dumps(data, indent=1))
     runs = data["runs"]
     L = []
     L.append(Path(__file__).with_name("task_sim_head.md").read_text().rstrip())
+    L += [""] + summary(runs)
+    L.append(Path(__file__).with_name("task_sim_findings.md").read_text().rstrip())
     L += ["", "## Results by task (generated from docs/rnd/task_sim.json)", "",
           "Columns: nominal run (no noise) pass / fail and the first limiting factor; Monte Carlo success (pose, object, mass, "
           "friction, base start and joint-zero noise; perception σ 10 mm head / 3 mm wrist); cycle time of the scripted run "

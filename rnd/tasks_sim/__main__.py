@@ -125,7 +125,7 @@ def main(argv):
     jf = DOCS / (argv[argv.index("--json") + 1] if "--json" in argv else "task_sim.json")
     data = json.loads(jf.read_text()) if jf.exists() else {}
     data.setdefault("runs", {})
-    for task_key, var, label, cfg, n_mc in RUNS:
+    for task_key, var, label, cfg, n_mc in ([] if "--dexmap-only" in argv else RUNS):
         if only and task_key not in only:
             continue
         key = f"{task_key}/{var}"
@@ -163,7 +163,7 @@ def main(argv):
                              examples=[t for t in trials if not t["ok"]][:4])
         data["runs"][key] = row
         jf.write_text(json.dumps(data, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
-    if "--no-dexmap" not in argv and not only:
+    if "--dexmap-only" in argv or ("--no-dexmap" not in argv and not only):
         from . import dexmap
         dm = dexmap.run()
         dexmap.figure(dm, OUT / "dexterity_map.png")
