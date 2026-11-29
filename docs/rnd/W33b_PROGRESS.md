@@ -33,8 +33,13 @@ Baseline re-run here (fresh export + harness_cad at 12790d8, `--only 5,6,7,9.12,
    The cover's lead duct is open below (a "curtain"), so the cover comes down over the lead; a notch lets the drop in from its
    deck hole. +4.3 cm³ (+5.4 g).
 3. **Spine pod** (covers.py torso_frame): it slides on along +x over the static duct and the ribbons' moving runs, so its floor
-   is open forward of the duct passage (POD_MOUTH y −13 … 9) and of each ribbon slot; the fold well's +x wall starts at y 9
-   (was 2, in the duct's path); rear ribbon clips only. −3.9 cm³ (−4.9 g). **Pinch to re-check** (floor mouth 22 mm wide).
+   is open forward of the duct passage (POD_MOUTH y −15 … 9) and of each ribbon slot; the fold well's +x wall starts at y 9
+   (was 2, in the duct's path); rear ribbon clips only; the pod stands on the back wall's face (it ran 2 mm into it).
+   **Pinch caught the mouth** (rnd.check: 0 → 14 exposed parts, both pitch cans / motors / pulleys: probe up through the mouth,
+   across the pod, through the back wall's 12 mm ribbon slots). Fix: the back plate (fitted right after the pod, along +y)
+   carries a tongue that closes the mouth from below, 0.3 mm under the pod floor, and stops 0.3 under the floor itself (it ran
+   2.2 mm into it as a "fused" part); covers.JOINTS: pod ↔ back plate "clip" (2 snap hooks, not drawn) instead of "fused".
+   Targeted pinch (`--joints lift,roll`): 0 exposed. Pod −5.5 cm³ (−7.0 g), back plate +2.0 cm³ (+2.5 g).
 4. **Lift cover × umbilical (2 rows)**: not fixable in geometry: the cover's chimney sleeves the duct's foot, and the duct's top is
    clamped in the mast cap, so the cover cannot come down over a fitted duct at all (the guide lowers it at 16.1, after the
    duct (5.5) and the umbilical). Sequence for the guide owner: fit the lift cover right after the lift cartridge's ear bolts
@@ -67,7 +72,7 @@ Baseline re-run here (fresh export + harness_cad at 12790d8, `--only 5,6,7,9.12,
   rows, 16.1 0. So the last 2 rows go with that guide edit (rnd/video owner).
 - Masses (PETG 1.27): lift cover +4.3 cm³ (+5.4 g, Upper.lift_motor_mass, static), spine pod −5.5 cm³ (−7.0 g) and torso
   shell −0.3 cm³ (−0.4 g) (Upper.torso_struct_mass, on the lift), yoke −0.2 cm³ (−0.3 g, head), yaw hood −0.4 cm³ (−0.5 g per
-  arm, yaw stage). Harness +357 mm of lead, ≈ +$2 (harness.md was stale since W26a: $237 → $241 on the v5 data alone, $243 now).
+  arm, yaw stage), back plate +2.0 cm³ (+2.5 g, torso: net on the lift −4.9 g). Harness +357 mm of lead, ≈ +$2 (harness.md was stale since W26a: $237 → $241 on the v5 data alone, $243 now).
 
 ## Resume
 
