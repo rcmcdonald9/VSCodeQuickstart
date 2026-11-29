@@ -294,7 +294,8 @@ prepreg 0.21 / In1 35 µm / core 1.0 / In2 35 µm / prepreg 0.21 / B.Cu 70 µm),
 - **Base switch Kelvin pocket** (as W27a): R79 (1.5 mΩ 2512) stands under Q9's drain, the Q9_D finger reaches only pad 2's outer half,
   NT3 sits on the inner end of pad 1 (VIN_SNS), U21 and all its passives in the pocket beside it.
 - **Clamp legs:** each drain island is F.Cu + B.Cu (Q drain, both anodes, the M4 stud J7 / J8 / J9; 22.6 mm wide), the base leg's
-  DRN_B island B.Cu only (the LM5069 pocket is on F.Cu over it). **Commutation loop:** C2 → In2 VBUS → diode cathode … MOSFET source →
+  DRN_B island is B.Cu only, a band along its pins and a block round J22, so the B.Cu under the LM5069 pocket stays free for its
+  routing (the first layout without that left the pocket single-layer and 9 of its connections open). **Commutation loop:** C2 → In2 VBUS → diode cathode … MOSFET source →
   In1 PGND → C2: a plane pair 1.0 mm apart, ≥ 27 mm wide, ≤ 40 mm long: ≈ 2 nH; with C2's ESL (≈ 10 nH) and the TO-247 / TO-220 leads
   (≈ 5–7 nH each) **≈ 22–25 nH (ESTIMATE)**, under the checklist's 30 nH (W27a: 25–30 nH on its 1.46 mm plate pair).
 - **Pre-charge:** K2 (pin 1 on the VIN copper) under the base leg, K2_C on an F.Cu strip to J6 pin 1, J6 pin 2 on the VBUS plane.
