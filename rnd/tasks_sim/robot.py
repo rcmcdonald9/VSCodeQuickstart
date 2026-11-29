@@ -409,11 +409,15 @@ class Kin:
             for s in targets_to:
                 a, b = targets_from[s], targets_to[s]
                 tg[s] = dict(b, p=np.asarray(a["p"]) + t * (np.asarray(b["p"]) - np.asarray(a["p"])))
-            qn, info = self.solve(tg, q, seeds=False, **kw)
+            qn, info = self.solve(tg, q, seeds=False, flip=False, **kw)
             if qn is None:
-                qn, info = self.solve(tg, q, seeds=True, **kw)
+                qn, info = self.solve(tg, q, seeds=True, flip=False, **kw)
                 if qn is None:
                     return qs, dict(info, at=float(t), ok=False)
+                step = float(np.max(np.abs(qn[1:] - q[1:])))
+                if step > 0.6:                                     # a jump to another IK branch: the line is not continuous
+                    return qs, dict(ok=False, at=float(t), why=f"no continuous IK along the line (the arm would have to swing "
+                                                               f"{math.degrees(step):.0f}° to another configuration; closest on this branch: {info.get('why', '')})")
             q = qn
             qs.append(q.copy())
         return qs, dict(ok=True)

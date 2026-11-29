@@ -264,7 +264,75 @@ class Run:
         Q = [self.q.copy()] + ([np.asarray(v, float) for v in via] if via else []) + [np.asarray(q, float)]
         bp = [self.base.copy(), np.asarray(base, float)] if base is not None else None
         if check:
-            self._check_path(Q, bp or [self.base, self.base], what=name)
+            try:
+                self._check_path(Q, bp or [self.base, self.base], what=name)
+            except PlanFail as e0:
+                # a collision-free joint path through a via pose: raise the lift first / move the arm high, then lower
+                q1 = np.asarray(q, float)
+                ok = False
+                for Lh in (max(self.q[0], q1[0]) + 0.10, self.K.hi[0]):
+                    Lh = min(Lh, self.K.hi[0])
+                    a, b = self.q.copy(), q1.copy()
+                    a[0] = b[0] = Lh
+                    for vias in ([a, b], [a], [b]):
+                        Qv = [self.q.copy()] + vias + [q1]
+                        try:
+                            self._check_path(Qv, bp or [self.base, self.base], what=name)
+                        except PlanFail:
+                            continue
+                        Q, ok = Qv, True
+                        break
+                    if ok:
+                        break
+                if not ok and targets is not None:
+                    # reach over: the same hand targets 0.15 m higher, then down to the target
+                    try:
+                        up = {s: dict(t, p=np.asarray(t["p"], float) + np.array([0, 0, 0.15])) for s, t in targets.items()}
+                        qv = self.ik(up, **kw)
+                        Qv = [self.q.copy(), qv, q1]
+                        self._check_path(Qv, bp or [self.base, self.base], what=name)
+                        Q, ok = Qv, True
+                    except PlanFail:
+                        pass
+                if not ok:
+                    # via a compact park of the moving arm(s) (hands inside the footprint: up, or folded)
+                    for pose in (twin.TUCKS[2], twin.TUCKS[1], twin.TUCKS[0]):
+                        for L in (q1[0], self.q[0], self.K.hi[0]):
+                            qv = self.q.copy(); qv[0] = L
+                            for k_, sd in enumerate(RB.SIDES):
+                                if np.any(np.abs(q1[1 + 6 * k_:7 + 6 * k_] - self.q[1 + 6 * k_:7 + 6 * k_]) > 1e-6):
+                                    qv[1 + 6 * k_:7 + 6 * k_] = [pose[j] * (RB.MIRROR[j] if sd == "l" else 1) for j in RB.ARM]
+                            try:
+                                self.K.set_base(self.base)
+                                if self.K.collisions(qv):
+                                    continue
+                                self._check_path([self.q.copy(), qv, q1], bp or [self.base, self.base], what=name)
+                            except PlanFail:
+                                continue
+                            Q, ok = [self.q.copy(), qv, q1], True
+                            break
+                        if ok:
+                            break
+                if not ok:
+                    # randomized via search around the straight path (a small sampling planner, deterministic seed)
+                    rr = np.random.default_rng(7)
+                    q0_ = self.q.copy()
+                    for k in range(80):
+                        u = rr.uniform(0.3, 0.7)
+                        qv = q0_ + u * (q1 - q0_) + rr.normal(0, 0.5, 13) * np.r_[0.25, np.ones(12)]
+                        qv = np.clip(qv, self.K.lo, self.K.hi)
+                        Qv = [q0_, qv, q1]
+                        try:
+                            self.K.set_base(self.base)
+                            if self.K.collisions(qv):
+                                continue
+                            self._check_path(Qv, bp or [self.base, self.base], what=name)
+                        except PlanFail:
+                            continue
+                        Q, ok = Qv, True
+                        break
+                if not ok:
+                    raise e0
         self._exec(name, Q, bp, grip, payload, dwell)
         return q
 
@@ -275,6 +343,8 @@ class Run:
             p, a, x, R = self.hand(s)
             off = np.asarray(t.get("off", (0, 0, 0)))
             frm[s] = dict(t, p=p + R @ off)
+            if t.get("x") is not None and float(np.dot(x, t["x"])) < 0:      # keep the jaw the way round it is now
+                to = dict(to); to[s] = dict(t, x=-np.asarray(t["x"], float)); frm[s]["x"] = to[s]["x"]
         self.K.set_base(self.base)
         self.K.allow_hand_contact = set(kw.pop("allow_hand", self.allow_hand))
         qs, info = self.K.line(frm, to, self.q, n=n, **kw)
@@ -283,6 +353,31 @@ class Run:
             raise PlanFail(kind_of(why),
                            f"'{name}' at {info.get('at', 0) * 100:.0f} % of the line: {why}")
         self._exec(name, [self.q.copy()] + qs, None, grip, payload, dwell)
+
+    def approach(self, name, target, back, side="r", n=6, stage=None, go_in=True, **kw):
+        """Grasp-first planning: solve the grasp pose, then walk the approach line backwards from it (continuation, same
+        IK branch) to the pre-grasp (target − back) and, optionally, a staging point (pre-grasp − stage); move there in
+        joint space and come in along the line. Returns the planned grasp configuration."""
+        tgt = {side: target}
+        qg = self.ik(tgt, flip=target.get("flip", False), **kw)      # the jaw the way round the task asks (object orientation)
+        pre = {side: dict(target, p=np.asarray(target["p"], float) - np.asarray(back, float))}
+        self.K.set_base(self.base)
+        qs, info = self.K.line(tgt, pre, qg, n=n, **{k: v for k, v in kw.items() if k != "allow_hand"})
+        if not info.get("ok"):
+            raise PlanFail(kind_of(info.get("why", "")), f"'{name}' (approach line, planned backwards from the grasp): {info.get('why', '')}")
+        q_pre = qs[-1]
+        if stage is not None:
+            st = {side: dict(target, p=pre[side]["p"] - np.asarray(stage, float))}
+            qs2, info = self.K.line(pre, st, q_pre, n=4, **{k: v for k, v in kw.items() if k != "allow_hand"})
+            if not info.get("ok"):
+                raise PlanFail(kind_of(info.get("why", "")), f"'{name}' (staging line): {info.get('why', '')}")
+            self.goto(f"{name}: stage", q=qs2[-1])
+            self._exec(f"{name}: pre-grasp", [self.q.copy()] + qs2[::-1][1:] + [q_pre], None, None, None, 0.0)
+        else:
+            self.goto(f"{name}: pre-grasp", q=q_pre)
+        if go_in:
+            self._exec(f"{name}: in", [self.q.copy()] + qs[::-1][1:] + [qg], None, None, None, 0.0)
+        return qg
 
     def drive(self, name, base, payload=None, n_check=6, q=None):
         bp = [self.base.copy(), np.asarray(base, float)]
@@ -423,7 +518,11 @@ class Run:
             self.base = B[-1].copy()
             self.base_ref = self.base + b_off
         self.q = Q[-1].copy()
-        self.segs.append(dict(name=name, t0=t0, T=self.t - t0, payload=pay, q0=Q[0].copy(), q1=Q[-1].copy(), qact=self.data.qpos[self.qadr].copy()))
+        self.K.fk(Q[-1])
+        self.segs.append(dict(name=name, t0=t0, T=self.t - t0, payload=pay, q0=Q[0].copy(), q1=Q[-1].copy(), qact=self.data.qpos[self.qadr].copy(),
+                              site=(self.data.site_xpos[self.site["r"]].round(3).tolist(), self.K.d.site_xpos[self.K.site["r"]].round(3).tolist()),
+                              objs={mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, b): (D.xpos[b].round(3).tolist(), round(float(D.xmat[b][8]), 2))
+                                    for b in range(m.nbody) if b not in self.robot_bodies and b > 0 and m.body_jntnum[b] and m.jnt_type[m.body_jntadr[b]] == 0}))
         if self.video:
             self._frame(name)
 
