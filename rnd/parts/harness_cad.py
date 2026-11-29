@@ -666,6 +666,11 @@ ARM_VIA = {"roll_link": "roll link: internal ribbon channel 12 × 4 mm (ferrule 
            "torso_shell": "torso shell: (see the arm trunk's torso run)"}
 
 
+# W33c: the shoulder node's plug sites (roll-module frame = rollout at roll 0): each plug's front face on the node board (it lies
+# on the band's shelf, roll.NODE_SHELF, top z −52.4; board 1.6 mm), axis −z (pushed down into the board's socket from above)
+NODE_PLUGS = {"YAW": (-145.0, 52.0, -50.4), "SND": (-145.0, 78.0, -50.4), "YEN": (-145.0, 104.0, -50.4)}
+
+
 def arm_routes(s):
     """One arm's harness (s = 'l' or 'r'). Frames: s.sh (torso side of pitch), s.pitch (pitch output = roll stator),
     s.rollout (roll output = yaw stator), s.yawout / s.arm (upper arm), s.fore, s.hand, s.grip."""
@@ -725,14 +730,27 @@ def arm_routes(s):
                  note="GIM8108-36: lead leaves the driver's rear rim radially; drop to a T in the roll-link channel"))
     R.append(_mk(f"{S}-REN", {"26c": 1}, [(f("pitch"), p) for p in [(74.0, 72.0, 7.5), (78.0, 70.0, 20.0), (78.0, 50.0, 32.0), (78.0, 34.0, 10.0), (72.0, 30.0, 3.0)]], group="pigtail",
                  skip=(1.0, 0.0), via=ARM_VIA, note="roll encoder PWM (1 core; 3V3 from an LDO on the 24 V pair) joins the ribbon at the ring"))
-    R.append(_mk(f"{S}-YAW", {"16e": 2, "26tp": 1}, [(f("rollout"), p) for p in [(-81.5, 70.0, 15.0), (-81.5, 70.0, 24.0), (-58.0, 104.0, 24.0),
-                 (-38.0, 114.0, 4.0), (-38.0, 114.0, -45.0), (-30.0, 112.0, -60.0), (40.0, 112.0, -62.0), (54.0, 96.0, -64.0)]],
-                 group="pigtail", skip=(3.0, 0.0), via={**ARM_VIA, "cover_yaw": "yaw hood: 8 mm raised boss over the yaw cartridge's rear-cap hole (the pigtail's exit bend)"},
-                 note="yaw cartridge: lead out of the rear cap under the hood, down beside the can, along the band's +Y wall to the shoulder node"))
-    R.append(_mk(f"{S}-YEN", {"sh4": 1}, [(f("rollout"), p) for p in [(6.0, 102.0, -51.0), (30.0, 110.0, -56.0), (54.0, 96.0, -64.0)]],
-                 group="pigtail", skip=(1.0, 0.0), via=ARM_VIA))
-    R.append(_mk(f"{S}-SND", {"26tp": 1, "16e": 2}, [(f("rollout"), p) for p in [(54.0, 96.0, -64.0), (56.0, 84.0, -62.0), (56.0, 74.0, -56.0)]],
-                 group="pigtail", skip=(0.0, 0.0), via=ARM_VIA, note="shoulder node: end of CAN B1 (120 Ω), reads the roll + yaw encoders"))
+    # W33c: the shoulder node sits in the yaw hood's rear bay (covers.HOOD_BAY, on the band's shelf roll.NODE_SHELF) and its three
+    # plugs go into it from above (NODE_PLUGS): the yaw pigtail over the can's cap under the raised hood top, the yaw encoder lead
+    # along the can's +Y side (through the hood front wall's foot notch), the node feed (the shoulder ribbon's B1 tap) through
+    # the W26a node_lead / +Y-wall channels and on under the plate (roll.SND_WAY)
+    yx, sx, ex = NODE_PLUGS["YAW"], NODE_PLUGS["SND"], NODE_PLUGS["YEN"]
+    R.append(_mk(f"{S}-YAW", {"16e": 2, "26tp": 1}, [(f("rollout"), p) for p in [(-81.5, 70.0, 15.0), (-81.5, 70.0, 21.0), (-118.0, 68.0, 21.0),
+                 (-136.0, yx[1] + 6.0, 8.0), (yx[0], yx[1], -14.0), yx]],
+                 group="pigtail", skip=(3.0, 0.0), via=ARM_VIA,
+                 note="yaw cartridge: lead out of the rear cap, over the cap under the hood top (raised 4.5 mm, W33c) back into the hood's "
+                      "rear bay and down into the shoulder node's XT30 (24 V + CAN B1 through the node board)"))
+    R.append(_mk(f"{S}-YEN", {"sh4": 1}, [(f("rollout"), p) for p in [(6.0, 103.0, -50.2), (6.0, 108.0, -49.8), (-20.0, 114.8, -49.8),
+                 (-104.0, 114.8, -49.8), (-128.0, 111.0, -36.0), (ex[0], ex[1], -24.0), ex]],
+                 group="pigtail", skip=(2.0, 0.0), via={**ARM_VIA, "cover_yaw": "yaw hood: 3 × 3.6 mm notch in the front wall's foot (covers.HOOD_NOTCH)"},
+                 note="yaw AS5048A (top plate) → the shoulder node in the hood's rear bay, along the can's +Y side on the top plate"))
+    import numpy as np
+    from . import roll
+    way = [tuple(p) for p in roll.SND_WAY] + [(-124.0, 104.0, -30.0), (-138.0, sx[1] + 6.0, -14.0), (sx[0], sx[1], -20.0), sx]
+    R.append(_mk(f"{S}-SND", {"26tp": 1, "16e": 2}, [(f("rollout"), p) for p in way],
+                 group="pigtail", skip=(8.0, 0.0), via={**ARM_VIA, "yaw_block": "yaw block: node-feed channel (roll.SND_WAY: node_lead → +Y wall under the plate → up inside the hood)"},
+                 note="shoulder node feed: the shoulder ribbon's B1 tap (24 V + CAN B1; the node is the B1 end, 120 Ω, and carries the yaw "
+                      "cartridge's XT30) from the clevis arm through the yaw block to the node in the hood's rear bay"))
     R.append(_mk(f"{S}-ELB", {"18e": 2, "26tp": 1}, [(f("arm"), p) for p in [(0.0, -66.0, -129.5), (0.0, -67.5, -125.0), (0.0, -67.5, -80.4),
                  (0.0, -45.0, -80.4), (0.0, -30.0, -80.0), (0.0, 4.0, -74.0)]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, ribbon=True))
     R.append(_mk(f"{S}-EEN", {"sh4": 1}, [(f("arm"), p) for p in [(0.0, -70.0, -189.0), (12.0, -67.5, -175.0), (12.0, -67.5, -83.0),

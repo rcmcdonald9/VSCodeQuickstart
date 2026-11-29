@@ -169,6 +169,13 @@ def roll_front_collar():
 
 _HOOD = []
 _FUZZ = 1e-5          # mm
+# W33c (guide v5: the shoulder node's plugs had no room in the yaw band; the yaw pigtail lay in a closed duct on the hood top
+# that the hood could not be lowered onto): the hood runs HOOD_BAY further back over a bay for the shoulder node (on the band's
+# shelf, roll.NODE_SHELF; its three plugs go in from above before the hood) and its top stands HOOD_RAISE higher, so the yaw
+# pigtail lies under it on the can's cap (no boss). The yaw encoder lead (L-YEN) passes the front wall's foot in a notch
+# (HOOD_NOTCH: y, z centre, width, height; 2.2 × 3 mm, R17 ≤ 8). Every other face is where it was.
+HOOD_BAY, HOOD_RAISE = 30.0, 4.5
+HOOD_NOTCH = (114.8, -49.8, 3.0, 3.6)
 HOOD_FRONT = 3.5      # R17 (2026-11-28): the hood's front face this far from the (now flat) rear plate (x −29.5; was the box
                       # end 5.2 mm past the can, x −33, cut back to x −35.5 round the W13 stop bushes' sweep). Tried 6 and 4:
                       # the same two rows fail, with higher maxima (rnd/pinch.py)
@@ -197,7 +204,8 @@ def _hood_box():
         from . import roll
         can = [p for n, p, _ in roll.module() if n == "yaw_can"][0].bounding_box()
         t, g = WALL, 3.0
-        _HOOD_BOX.append((can.min.X - g - t, roll.X_PLATE[0] - HOOD_FRONT, can.min.Y - g - t, can.max.Y + g + t, roll.ZF + 0.5, can.max.Z + g + t))
+        _HOOD_BOX.append((can.min.X - g - t - HOOD_BAY, roll.X_PLATE[0] - HOOD_FRONT, can.min.Y - g - t, can.max.Y + g + t, roll.ZF + 0.5,
+                          can.max.Z + g + t + HOOD_RAISE))
     return _HOOD_BOX[0]
 
 
@@ -238,7 +246,8 @@ def _yaw_hood():
         # front corners (box round a round can) open and the probe reached the can's pigtail window (12 × 16) and the
         # motor through them. It now runs on over the can's front 10 mm to 5.2 mm past the can (its own box end),
         # cut only by the static parts swept over the roll range (+1.5 mm) and the rear clevis arm (+1.5 mm).
-        h = _yaw_lead_boss(h, (x0, x1, y0, y1, z0, z1), t)                        # W26a: raised boss over the yaw pigtail's exit
+        ny, nz, nw, nh = HOOD_NOTCH                                                  # W33c: L-YEN under the front wall's foot
+        h = _cut_main(h, Pos(x1 - t / 2, ny, z0 + nh / 2 - 0.5) * Box(t + 2, nw, nh + 1))
         from ..params import WEDGE_GUARD
         if WEDGE_GUARD == "skirt":                                                   # D31: the skirt's push-in pin holes
             h = _pin_holes(h)
@@ -247,6 +256,7 @@ def _yaw_hood():
 
 
 
+# (Retired by W33c: the hood stands HOOD_RAISE higher instead and the pigtail lies under its top; _yaw_lead_boss is unused.)
 # W26a (docs/rnd/harness.md: "yaw hood: 8 mm raised boss over the yaw cartridge's rear-cap hole"). The yaw cartridge's
 # pigtail (L-YAW, Ø3.7 bundle) leaves the rear cap upward, runs over the can's top toward +Y and down the hood's outboard
 # side wall inside it (rnd/parts/harness_cad.py arm_routes; roll-module frame); the hood wall stood on it by 0.2 … 2.8 mm.

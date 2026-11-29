@@ -1378,7 +1378,8 @@ def yaw_band() -> Part:
         b -= Pos(0, ROLL_Y - BAND_IN, P1[1] + 1.5) * Rot(45, 0, 0) * Box(400, c * math.sqrt(2), c * math.sqrt(2))
     # R17 (BAND_IN): its inner face is 46.5 off the yaw axis, inside the flange pocket's r 47, so the yaw flange's top edge
     # (r 45) would pass 1.5 mm under it; the band's foot is cut back to the pocket radius over the pocket depth (R15 ≥ 2.0)
-    return b - Pos(0, ROLL_Y, P2[0] - 1) * Cylinder(YAW_SKIRT["r_in"], FL_POCKET + 1.3, align=MIN)
+    b -= Pos(0, ROLL_Y, P2[0] - 1) * Cylinder(YAW_SKIRT["r_in"], FL_POCKET + 1.3, align=MIN)
+    return b + harness_adds("yaw_band")
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -1402,22 +1403,47 @@ HX = {
     "arm_ribbon": [(66.0, 70.0, -21.0), (64.2, 69.8, -24.7), (60.8, 71.3, -29.0), (58.2, 72.1, -34.2), (57.4, 72.7, -39.8), (56.9, 73.1, -45.1),
                    (56.5, 73.5, -50.4), (55.9, 73.8, -56.0), (54.8, 73.4, -61.6), (53.6, 72.8, -67.0), (52.1, 72.2, -72.1), (49.6, 71.3, -76.7),
                    (47.3, 70.7, -79.2), (45.0, 70.0, -82.0)],
-    # yaw cartridge pigtail along the yaw block's +Y wall to the shoulder node at the band's +X end (L-YAW, Ø5.4)
-    "yaw_lead": [(-36.8, 113.7, -47.2), (-34.4, 113.1, -51.8), (-31.8, 112.5, -56.4), (-27.6, 112.1, -59.5), (-22.2, 112.0, -60.2), (-10.3, 112.0, -60.6),
+    # (W26a, retired by W33c: the yaw cartridge pigtail along the yaw block's +Y wall to the shoulder node at the band's +X end)
+    "yaw_lead_w26a": [(-36.8, 113.7, -47.2), (-34.4, 113.1, -51.8), (-31.8, 112.5, -56.4), (-27.6, 112.1, -59.5), (-22.2, 112.0, -60.2), (-10.3, 112.0, -60.6),
                  (1.7, 112.0, -60.9), (13.6, 112.0, -61.2), (25.5, 112.0, -61.6), (37.2, 111.9, -61.9), (41.8, 109.8, -62.3), (45.4, 105.8, -62.8),
                  (49.1, 101.6, -63.3), (52.8, 97.4, -63.8), (54.0, 96.0, -64.0), (55.0, 94.8, -64.0)],
-    # yaw AS5048A lead from the top plate's board to the node (L-YEN, Ø2.4)
-    "yen_lead": [(7.8, 102.6, -51.4), (13.2, 104.4, -52.5), (18.7, 106.2, -53.6), (24.1, 108.0, -54.8), (29.1, 109.1, -55.9), (33.6, 107.9, -57.2),
+    # (W26a, retired by W33c: the yaw AS5048A lead from the top plate's board to the node at the band's +X end)
+    "yen_lead_w26a": [(7.8, 102.6, -51.4), (13.2, 104.4, -52.5), (18.7, 106.2, -53.6), (24.1, 108.0, -54.8), (29.1, 109.1, -55.9), (33.6, 107.9, -57.2),
                  (38.4, 105.1, -58.8), (43.0, 102.4, -60.4), (47.7, 99.7, -61.9), (52.4, 96.9, -63.5), (54.0, 96.0, -64.0)],
-    # shoulder node → the ribbon in the clevis arm (L-SND, Ø5.4)
+    # the node feed's first run, from the ribbon's tap in the clevis arm into the band's +X end (L-SND, Ø5.4; W26a "shoulder node →
+    # the ribbon", the same channel)
     "node_lead": [(53.5, 98.5, -64.2), (54.0, 96.0, -64.0), (54.8, 91.0, -63.2), (55.7, 86.0, -62.3), (56.0, 82.2, -60.9), (56.0, 77.3, -58.0), (56.0, 74.0, -56.0)],
     # roll encoder lead (PWM core) round the spring ring's +X face into its −Y window (L-REN, Ø2.4)
     # (its run along x 78 passes 0.6 mm off the ring's +X face: only the last 8 mm into the window is cut)
     "ren_lead": [(77.5, 34.5, 10.5), (76.9, 33.4, 8.8), (74.0, 31.3, 5.3), (72.0, 30.0, 3.0)],
+    # W33c: the node feed (L-SND) on from the band's +X end along the +Y wall under the top plate (the W26a yaw_lead channel's
+    # line, now run on to x −104) and up through the plate inside the yaw hood, behind the can's side (SND_WAY: the route's
+    # waypoints; the path is its filleted centreline, filled in by _snd_path below)
+    "snd_lead": [],
     # yaw shaft: the yaw spiral's inner end through the hub into the Ø16 bore (TRK-Y, yaw-output frame = module frame at yaw 0)
     "shaft_window": [(24.0, 70.0, -82.0), (16.5, 70.0, -82.0), (11.0, 70.0, -82.0), (6.0, 70.0, -82.0)],
 }
 LEAD_D = dict(rol=5.4, yaw=5.4, yen=2.4, snd=5.4, ren=2.4)
+# W33c (guide v5: the shoulder node's three plugs had 5–6 mm in the band's +X end, 152 interferences): the node moves to a bay
+# at the rear of the yaw hood (covers.HOOD_BAY), on a shelf the band carries behind its rear wall (NODE_SHELF: one print with
+# the band, top 0.4 mm under the top plate's so the hood's foot runs over both). Its three plugs go in from above, the bay open:
+# the node feed (L-SND, the shoulder ribbon's B1 tap) and the yaw encoder (L-YEN) on the bench, the yaw cartridge (L-YAW) before
+# the hood. The node feed runs from the ribbon's tap in the clevis arm through the W26a node_lead and +Y-wall channels, on
+# under the plate to x −104 and up inside the hood (SND_WAY, harness_cad L-SND uses the same points).
+NODE_SHELF = dict(x=(-162.0, -131.5), y=(21.5, 120.0), z=(-58.0, -52.4))
+SND_WAY = [(56.0, 74.0, -56.0), (56.0, 84.0, -62.0), (54.0, 96.0, -64.0), (45.0, 106.0, -62.5), (37.0, 112.0, -61.8),
+           (-100.0, 112.0, -61.8), (-110.0, 112.0, -46.0)]
+
+
+def _snd_path():
+    """The node feed's filleted centreline (harness_cad.fillet_path, r 10 as the route) inside the yaw block, every ≈ 4 mm."""
+    if not HX["snd_lead"]:
+        import numpy as np
+        from .harness_cad import fillet_path
+        C, _ = fillet_path(np.array(SND_WAY, float), 10.0)
+        C = C[::2]
+        HX["snd_lead"] = [tuple(round(float(v), 2) for v in q) for q in C[2:]]     # from (54, 96, −64): node_lead covers the start
+    return HX["snd_lead"]
 SHAFT_WIN = dict(w=10.5, h=3.6)          # yaw-shaft window (z × y): ±1.8 in y leaves ≥ 1.6 mm to the ±30° tie sleeves (r 11)
 RING_WIN = dict(x=10.3, z=4.4)           # roll spring ring: ribbon exit on the −Y side (roll angle −90°, the bar side), was on top
 
@@ -1434,8 +1460,9 @@ def harness_cuts(part: str):
     if part == "roll_spring_hub":
         return _hx("arm_ribbon", RIB["w_arm"], RIB["h"], wdir=(0, 1, 0))
     if part == "yaw_block":
-        return (_hx("arm_ribbon", RIB["w_arm"], RIB["h"], wdir=(0, 1, 0)) + _hx("yaw_lead", LEAD_D["yaw"]) + _hx("yen_lead", LEAD_D["yen"])
-                + _hx("node_lead", LEAD_D["snd"]))
+        from .shoulder import wire_channel
+        return (_hx("arm_ribbon", RIB["w_arm"], RIB["h"], wdir=(0, 1, 0)) + _hx("node_lead", LEAD_D["snd"])
+                + wire_channel(_snd_path(), LEAD_D["snd"]))
     if part == "roll_spring_ring":
         x0, x1 = ROLL_SPR_X
         win = Pos((x0 + x1) / 2, ROLL_Y - ROLL_SPR[1] - 1.0, 0) * Box(RING_WIN["x"], 4.0, RING_WIN["z"])
@@ -1445,7 +1472,7 @@ def harness_cuts(part: str):
     return None
 
 
-YAW_LEAD_RIB = dict(y=(106.5, ROLL_Y + YAW_WALL_Y - 1.0), z=(-67.0, P1[0] + 0.5), x=(-34.0, 42.0))   # inner rib under the top plate
+YAW_LEAD_RIB = dict(y=(106.5, ROLL_Y + YAW_WALL_Y - 1.0), z=(-67.0, P1[0] + 0.5), x=(-104.0, 42.0))   # inner rib under the top plate (W33c: on to x −104 for L-SND)
 
 
 def harness_adds(part: str):
@@ -1454,6 +1481,10 @@ def harness_adds(part: str):
     plate corner round its Ø5.4 channel (≥ 4 mm to the yaw belt's outer strand, y ≤ 102)."""
     if part == "yaw_block":
         k = YAW_LEAD_RIB
+        (x0, x1), (y0, y1), (z0, z1) = k["x"], k["y"], k["z"]
+        return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
+    if part == "yaw_band":                                           # W33c: the node shelf behind the band's rear wall
+        k = NODE_SHELF
         (x0, x1), (y0, y1), (z0, z1) = k["x"], k["y"], k["z"]
         return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
     return Part()
