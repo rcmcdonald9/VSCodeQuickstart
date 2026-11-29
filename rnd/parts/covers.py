@@ -750,7 +750,11 @@ def arm_frame():
 # 3 mm (they all lie below y 30 outside r 27), so every gap between the hand and the boot is the same at every wrist
 # angle: wrist range and dexterity are unchanged. Two halves split at x = 0, 4 × M3 (bosses at r 38); they come off
 # sideways with the hand on; for a cartridge swap the hand comes off first as before (assembly_seq removes covers first).
-WRIST_BOOT = dict(bore=27.0, r_in=42.0, face=(33.0, 35.2), back=100.2, boss_r=38.0)
+# W26a (the wrist-pitch clock spring, arm.WRIST_CASS): the hand's cassette drum (r 50 … 51.5, y 29.5 … 76.5) now turns where
+# the boot's face and wall were, so the boot is a plain tube r 53.5 … 55.7 (2 mm off the drum, constant at every wrist angle)
+# from y 31 (1 mm behind the hand's parts, which all lie below y 30) to its back wall; the drum's face closes the front. The
+# split bosses move behind the drum (y 79.5 / 91.5, under the axis).
+WRIST_BOOT = dict(bore=27.0, r_in=53.5, face=(31.0, 31.0), back=100.2, boss_r=38.0, boss_y=(79.5, 91.5))
 
 
 def _wrist_boot():
@@ -803,7 +807,7 @@ def forearm_frame():
     boot = _wrist_boot() - fo - arm.harness_cuts("forearm")                            # R17: round, closed toward the hand; W26a: the ribbon's way out of the CF tube
     c = WRIST_BOOT
     yb = (c["face"][0] + c["back"]) / 2
-    boot = _split_cover(boot, "x", 0.0, [(yb - 22, -arm.FORE_L + c["boss_r"]), (yb + 22, -arm.FORE_L - c["boss_r"])])   # W26a (D33): 2 × M3 on a diagonal (was 4) + 2 snap hooks at the other corners (not drawn)
+    boot = _split_cover(boot, "x", 0.0, [(y_, -arm.FORE_L - c["boss_r"]) for y_ in c["boss_y"]])   # W26a (D33): 2 × M3 under the axis (was 4) + 2 snap hooks over it (not drawn)
     return [("cover_forearm_f", _main(fair[1]), "white"), ("cover_forearm_r", _main(fair[0]), "white"), ("cover_elbow_cap", hub_cap, "white"),
             ("cover_wrist_f", _main(boot[1]), "white"), ("cover_wrist_r", _main(boot[0]), "white")]
 

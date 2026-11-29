@@ -443,10 +443,52 @@ def forearm() -> Part:
         rim -= at * Rot(-90, 0, 0) * Cylinder(WRIST_NUT["clr_d"] / 2, 5.0, align=MIN)
         rim -= at * Pos(0, 5.0 - WRIST_NUT["pocket"], 0) * Rot(-90, 0, 0) * Rot(0, 0, 30.0 - math.degrees(a)) * hexp   # a flat toward the axis
     p += harness_adds("forearm")                                                        # W26a: CSI bridge locating pins on the wrist housing's rear face
+    p += wrist_cassette_static()                                                        # W26a (W25b): the wrist-pitch clock spring's static side
     return p + rim - harness_cuts("forearm")                                            # W26a: ribbon channels at both ends, DM-J4310 lead hole, cassette dog pockets
 
 
-WRIST_NUT = dict(af=5.6, pocket=2.6, clr_d=3.4, screw="ISO 4762 M3 × 12 + ISO 4032 M3 nut in a hex pocket")   # D24 v2 wrist flange (pocket af = 5.5 + 0.1)
+WRIST_NUT = dict(af=5.6, pocket=2.6, clr_d=3.4, screw="ISO 4762 M3 × 10 + ISO 4032 M3 nut in a hex pocket")   # D24 v2 wrist flange (pocket af = 5.5 + 0.1); W26a: × 12 → × 10 (the tip stays 0.5 mm short of the wrist cassette's cavity)
+
+
+# W26a (W25b hand: "wrist-pitch cassette r 31 … 46 × 24 … static cup y 31 … 55 not placed"). hand.wp_cassette_cup() cannot go
+# where it is drawn: its inner wall (r 29.5 … 31) is inside the can (r 31.2), and the cup's y 31 … 55 holds the cartridge's
+# only joint (the can flange r 31 … 40 at y 39 … 43 on the forearm rim r 31.5 … 40 at y 43 … 48, 6 × M3) and the wrist boot
+# (r 42 … 44.2). So the cassette moves behind the rim, round the forearm's wrist housing, and turns inside out: the static
+# side is the forearm (its housing tube thickened to an inner wall r 34.2 over y 49.5 … 73.5, a front ring r 40.5 … 49 on the
+# rim's back face and a back flange r 34.2 … 49 at y 73.5 … 75, printed with it: no fastener), the rotating side a drum on
+# the hand: a Ø103 tube r 50 … 51.5 from the hand's rotating face (hand.wp_cassette_face, y 29.5 … 31, bonded to it by its
+# front ring r 46 … 51.5) back to y 76.5, 1 mm off the static rings (it slides on over them from the hand side with the hand;
+# drawn in the palm's entry). Cavity r 34.2 … 50 × 24 (y 49.5 … 73.5): the 22.8 × 1.3 ribbon, 1.3 m, packs ≈ 1.1 turns
+# theoretical (≈ 320° at the harness's packing factor) against 264° needed (rnd/harness.py; it was r 31 … 46: 316°). The
+# flange screws stay at r 36 in front of the cavity (heads at y 39, behind the hand), M3 × 10 so their tips end at y 49.
+# The wrist boot grows round the drum (covers._wrist_boot). The inner end is clamped on the sleeve, the outer on the drum;
+# the ribbon reaches the bridge through a slot in the back flange and the hand through the face's window.
+WRIST_CASS = dict(r_in=34.2, r_out=50.0, y=(49.5, 73.5), front=(48.0, 40.5), back_t=1.5, drum_t=1.5, gap=1.0, drum_y=(29.5, 76.5), face=(46.0, 31.0),
+                  slot=(14.0, 4.0))
+
+
+def _wax(y0, r0, r1, L):
+    """Annulus r0 … r1 about the wrist axis (forearm frame: (0, ·, −FORE_L) along +Y) from y0, length L."""
+    return Pos(0, y0, -FORE_L) * Rot(-90, 0, 0) * (Cylinder(r1, L, align=MIN) - Cylinder(r0, L, align=MIN))
+
+
+def wrist_cassette_static() -> Part:
+    k = WRIST_CASS
+    (y0, y1), r_t = k["y"], (J4310["od"] + 2 * 2.4 + 0.6 + 0.6) / 2      # the housing tube's bore (forearm: can_d / 2)
+    s = _wax(k["front"][0] - 0.5, r_t + WALL - 0.5, k["r_in"], y1 + k["back_t"] - k["front"][0] + 0.5)          # inner wall (the tube thickened)
+    s += _wax(k["front"][0], k["front"][1], k["r_out"] - k["gap"], y0 - k["front"][0])                         # front ring on the rim's back face
+    s += _wax(y1, k["r_in"] - 0.5, k["r_out"] - k["gap"], k["back_t"])                                           # back flange
+    w, h = k["slot"]
+    s -= Pos(0, y1 + k["back_t"] / 2, -FORE_L + (k["r_in"] + k["r_out"]) / 2) * Box(w, k["back_t"] + 2, h)       # ribbon slot toward the bridge
+    return s
+
+
+def wrist_cassette_drum() -> Part:
+    """The rotating drum (hand frame at wrist pitch 0: the wrist axis is the y axis through the origin)."""
+    k = WRIST_CASS
+    ax = lambda y0, r0, r1, L: Pos(0, y0, 0) * Rot(-90, 0, 0) * (Cylinder(r1, L, align=MIN) - Cylinder(r0, L, align=MIN))
+    (d0, d1), (fr, fy) = k["drum_y"], k["face"]
+    return ax(d0, k["r_out"], k["r_out"] + k["drum_t"], d1 - d0) + ax(d0, fr, k["r_out"] + 0.01, fy - d0)
 
 
 def cf_neck() -> Part:
@@ -704,7 +746,8 @@ def assembly(elbow_deg: float = -55.0, wrist_deg: float = -35.0):
             ("wrist_motor", cart * Pos(0, 0, hd.FLOOR) * Cylinder(J4310["od"] / 2, J4310["h"], align=MIN), "dark"),
             ("wrist_adapter", cart * Pos(0, 0, hd.FLOOR + J4310["h"]) * hd.adapter_d(), "dark")]
     hand = wr * Rot(0, wrist_deg, 0)
-    out += [(f"hand_{n}", hand * p, c) for n, p, c in hd.assembly()]
+    # W26a: the wrist cassette's drum turns with the hand: drawn in the palm's entry (a separate print bonded to the face)
+    out += [(f"hand_{n}", hand * (p + wrist_cassette_drum() if n == "palm" else p), c) for n, p, c in hd.assembly()]
     # W26a: the elbow clock-spring cassette (ESPRING), last in the list so the other parts keep their rnd/pinch.py seeds
     # (the rotating hub is drawn in the forearm's entry: it turns with it, keyed by its dogs; rnd/parts/harness_cad.py maps
     # parts to frames by name, and "forearm" is on the forearm side)
@@ -755,7 +798,7 @@ def _joints():
         ("arm_cover_forearm_*", "arm_cf_fore", "clear", "the fairing's bore runs 0.6 mm round the CF tube"),
         ("arm_cover_forearm_*", "arm_cover_elbow_cap", "clear", "fairing end beside the hub cap"),
         ("arm_cover_elbow_cap", "arm_forearm", "captured", "on the hub's outer face, held by its ring in the shaft end"),
-        ("arm_cover_wrist_*", "arm_forearm", "screw", "2 × M3 × 16 across the split on a diagonal (drawn) + 2 snap hooks at the other corners "
+        ("arm_cover_wrist_*", "arm_forearm", "screw", "2 × M3 × 16 across the split under the wrist axis (drawn) + 2 snap hooks over it "
          "(W26a, D33: was 4 × M3; hooks not drawn); the halves close round the forearm's wrist housing"),
         ("arm_cover_wrist_f", "arm_cover_wrist_r", "captured", "the two halves (screwed together, above)"),
         ("arm_cover_wrist_*", "arm_wrist_can", "clear", "front face 0.8 mm in front of the can flange's screw heads"),
