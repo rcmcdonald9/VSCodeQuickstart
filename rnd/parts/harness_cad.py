@@ -544,6 +544,30 @@ UMB = dict(y_feed=8.1, y_fixed=20.1, y_move=58.8, fold=660.0, Lr=400.0)        #
 HEADL = dict(y_fixed=-12.1, y_move=-58.8, top=1160.0, Lr=920.0)
 
 
+# v5 (guide harness check): the hub tray's leads end on a hub board standing on the tray floor at y = 0 between the AI bay's
+# posts and the pitch cans, each on its own header (front face y ±3, plugging toward the board): +y face = the left-side
+# leads, −y face = the right side; column A x 6, column B x 40 (clear of the bay posts at x 22–25, y ±12, and of the
+# Pi 5 at x ≥ 47 on −y below z 736); rows 13 mm apart. Robot coordinates at lift 0.75 (frame "lift"). The approach point is
+# straight out from the header, past the connector body.
+HUB_CELL = {"UMB": (6.0, 1, 718.0, 27.0), "PWL": (6.0, 1, 731.0, 24.0), "PIT": (6.0, 1, 744.0, 22.0), "TRKT": (6.0, 1, 757.0, 27.0),
+            "EST": (6.0, 1, 770.0, 24.0), "SPK": (40.0, 1, 744.0, 24.0), "PEN": (40.0, 1, 757.0, 9.5), "MIC": (40.0, 1, 770.0, 30.0),
+            "HLIFT": (6.0, -1, 718.0, 24.0), "CHL": (40.0, -1, 770.0, 24.0)}
+HUB_SITE = {k: (x, sy * 3.0, z) for k, (x, sy, z, L) in HUB_CELL.items()}
+HUB_APP = {k: (x, sy * max(36.0 if k != "TRKT" else 44.0, 3.0 + L + 8.0), z) for k, (x, sy, z, L) in HUB_CELL.items()}
+
+
+def _hub_sh(key, app=False):
+    """A hub-board site (or its approach point) in the left shoulder-module frame (the right arm's frame mirrors it)."""
+    from ..params import BASELINE as D
+    x, y, z = (HUB_APP if app else HUB_SITE)[key]
+    return (x - D.arm.shoulder_x * 1000, y - D.arm.shoulder_y * 1000, z - LIFT * 1000)
+
+
+def _hub_sh_pt(p):
+    from ..params import BASELINE as D
+    return (p[0] - D.arm.shoulder_x * 1000, p[1] - D.arm.shoulder_y * 1000, p[2] - LIFT * 1000)
+
+
 def _u_bottom(z_fix, Lr, lift=LIFT):
     """z of the U's tangent level for a hanging loop: fixed end z_fix, moving end at the pod floor."""
     z_m = lift * 1000 + POD_BOT
@@ -561,7 +585,8 @@ def torso_routes():
            ("world", (DUCT_X, UMB["y_feed"], UMB["fold"] + 6)), ("world", (DUCT_X, UMB["y_fixed"], UMB["fold"] + 6)),
            ("lift~0.5", (DUCT_X, UMB["y_fixed"], zU - rU)), ("lift~0.5", (DUCT_X, UMB["y_move"], zU - rU)),
            ("lift", (DUCT_X, UMB["y_move"], zp)), ("lift", (DUCT_X, UMB["y_move"], zp + 24)), ("lift", (-112.0, 52.0, zp + 28)),
-           ("lift", (-98.0, 50.0, zp + 28)), ("lift", (-30.0, 50.0, zp + 28)), ("lift", (-8.0, 50.0, zp + 29)), ("lift", (-4.0, 42.0, zp + 30))]
+           ("lift", (-98.0, 50.0, zp + 28)), ("lift", (-30.0, 50.0, zp + 28)), ("lift", (-8.0, 50.0, zp + 29)), ("lift", HUB_APP["UMB"]),
+           ("lift", HUB_SITE["UMB"])]
     R.append(_mk("U-UMB", {"16e": 4, "18e": 4, "26tp": 1, "26c": 12}, umb, ribbon=True, group="lift umbilical",
                  cross={8: "loop:lift", 10: "loop:lift"}, flex=range(8, 11), full=(8, 10), skip=(8.0, 2.0),
                  via={"coupling": "coupling block: pocket for the upper plug half + ribbon exit", "spine_pod": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on −y, +14 on +y (fold well)",
@@ -572,7 +597,7 @@ def torso_routes():
     zH = _u_bottom(HEADL["top"], HEADL["Lr"])
     ycH = (HEADL["y_fixed"] + HEADL["y_move"]) / 2
     rH = (HEADL["y_fixed"] - HEADL["y_move"]) / 2
-    head = [("lift", (-4.0, -42.0, zp + 30)), ("lift", (-8.0, -50.0, zp + 29)), ("lift", (-30.0, -50.0, zp + 28)), ("lift", (-98.0, -50.0, zp + 28)), ("lift", (-112.0, -54.0, zp + 26)),
+    head = [("lift", HUB_SITE["HLIFT"]), ("lift", HUB_APP["HLIFT"]), ("lift", (-8.0, -50.0, zp + 29)), ("lift", (-30.0, -50.0, zp + 28)), ("lift", (-98.0, -50.0, zp + 28)), ("lift", (-112.0, -54.0, zp + 26)),
             ("lift", (DUCT_X, HEADL["y_move"], zp + 24)), ("lift", (DUCT_X, HEADL["y_move"], zp)),
             ("lift~0.5", (DUCT_X, HEADL["y_move"], zH - rH)), ("lift~0.5", (DUCT_X, HEADL["y_fixed"], zH - rH)),
             ("world", (DUCT_X, HEADL["y_fixed"], HEADL["top"])), ("world", (DUCT_X, -36.0, 1185.0)), ("world", (-128.0, -36.0, 1228.0)),
@@ -585,15 +610,15 @@ def torso_routes():
                  note=f"head lead across the lift: rolling loop R {rH:.1f} on the duct's −y face, fixed end at z {HEADL['top']:.0f}"))
     # torso pigtails (lift frame = robot coordinates at lift 0.75)
     R.append(_mk("T-EST", {"22e": 4, "26c": 2}, [("lift", (-30.0, 80.0, 856.0)), ("lift", (-30.0, 80.0, 846.0)), ("lift", (18.0, 70.0, 842.0)),
-                 ("lift", (30.0, 54.0, 800.0)), ("lift", (30.0, 50.0, 770.0)), ("lift", (30.0, 46.0, 760.0))], group="pigtail", skip=(3.0, 1.0)))
-    R.append(_mk("T-CHL", {"26c": 3}, [("lift", (128.0, -60.0, 720.0)), ("lift", (112.0, -68.0, 730.0)), ("lift", (100.0, -68.0, 746.0)),
-                 ("lift", (50.0, -60.0, 752.0)), ("lift", (40.0, -40.0, 752.0))], group="pigtail", skip=(1.0, 1.0)))
-    R.append(_mk("T-SPK", {"22e": 2}, [("lift", (110.0, 50.0, 690.0)), ("lift", (110.0, 82.0, 700.0)), ("lift", (60.0, 82.0, 742.0)), ("lift", (40.0, 46.0, 746.0))],
+                 ("lift", (14.0, 50.0, 800.0)), ("lift", HUB_APP["EST"]), ("lift", HUB_SITE["EST"])], group="pigtail", skip=(3.0, 1.0)))
+    R.append(_mk("T-CHL", {"26c": 3}, [("lift", (128.0, -60.0, 720.0)), ("lift", (112.0, -68.0, 730.0)), ("lift", (100.0, -68.0, 752.0)),
+                 ("lift", (50.0, -58.0, 766.0)), ("lift", HUB_APP["CHL"]), ("lift", HUB_SITE["CHL"])], group="pigtail", skip=(1.0, 1.0)))
+    R.append(_mk("T-SPK", {"22e": 2}, [("lift", (110.0, 50.0, 690.0)), ("lift", (110.0, 82.0, 700.0)), ("lift", (60.0, 82.0, 746.0)), ("lift", HUB_APP["SPK"]), ("lift", HUB_SITE["SPK"])],
                  group="pigtail", note="speaker (3 W, Ø40): not in the CAD; drawn behind the chest at the lower front"))
-    R.append(_mk("T-MIC", {"usb2": 1}, [("lift", (100.0, 0.0, 851.0)), ("lift", (100.0, 52.0, 845.0)), ("lift", (62.0, 52.0, 790.0)),
-                 ("lift", (44.0, 30.0, 765.0))], group="pigtail", note="USB mic array: not in the CAD; drawn under the torso top at the front"))
+    R.append(_mk("T-MIC", {"usb2": 1}, [("lift", (100.0, 0.0, 851.0)), ("lift", (100.0, 52.0, 845.0)), ("lift", (60.0, 52.0, 800.0)),
+                 ("lift", HUB_APP["MIC"]), ("lift", HUB_SITE["MIC"])], group="pigtail", note="USB mic array: not in the CAD; drawn under the torso top at the front"))
     R.append(_mk("T-PWL", {"18s": 2}, [("lift", (-110.0, 23.0, 741.0)), ("lift", (-108.0, 47.0, 744.0)), ("lift", (-98.0, 49.0, 744.0)),
-                 ("lift", (-20.0, 49.0, 740.0)), ("lift", (-4.0, 44.0, 738.0))], group="pigtail", skip=(4.0, 1.0),
+                 ("lift", (-20.0, 49.0, 740.0)), ("lift", HUB_APP["PWL"]), ("lift", HUB_SITE["PWL"])], group="pigtail", skip=(4.0, 1.0),
                  via={"torso_shell": "torso back wall: ribbon slot", "back_plate": "back plate: ribbon slot"}))
     return R
 
@@ -650,7 +675,8 @@ def arm_routes(s):
     R = []
     # torso run: hub tray → riser at the bracket's inboard side → over the bracket top → down outboard of its outer wall
     # into the pitch clock-spring ring's top window (shoulder-module frame: pitch axis = Y through the origin)
-    R.append(_mk(f"{S}-TRK-T", ARM_RIBBON, [(f("sh"), p) for p in [(-50.0, -160.0, 15.0), (-8.0, -126.0, 32.0), (0.0, -112.0, 70.0),
+    R.append(_mk(f"{S}-TRK-T", ARM_RIBBON, [(f("sh"), p) for p in [_hub_sh("TRKT"), _hub_sh("TRKT", app=True), _hub_sh_pt((24.0, 48.0, 764.0)),
+                 _hub_sh_pt((34.0, 46.0, 790.0)), _hub_sh_pt((52.0, 74.0, 812.0)), (0.0, -112.0, 70.0),
                  (0.0, -100.0, 94.0), (0.0, -28.0, 96.0), (0.0, -22.0, 74.0), (0.0, -22.0, 50.0)]], ribbon=True, group="arm trunk",
                  skip=(2.0, 2.0), fan=(15.0, 0.0), via={"spring_ring": "pitch clock-spring ring: ribbon window at the top (z 46, y −22, 11 × 4)"},
                  note="torso run of the arm ribbon, tied to the bracket top (2 printed tie bars)"))
@@ -690,10 +716,10 @@ def arm_routes(s):
                                        "wr_cap": "wrist-roll cap: centre hole",
                                        "wp_cassette_face": "wrist-pitch cassette face: ribbon window (hand.wp_cassette_face)"}))
     # motor and sensor pigtails
-    R.append(_mk(f"{S}-PIT", {"16s": 2, "26tp": 1}, [(f("sh"), p) for p in [(-70.0, -144.0, 0.0), (-70.0, -150.0, 0.0), (-55.0, -156.0, -8.0),
-                 (-20.0, -160.0, -22.0)]], group="pigtail", skip=(2.0, 0.0)))
+    R.append(_mk(f"{S}-PIT", {"16s": 2, "26tp": 1}, [(f("sh"), p) for p in [(-70.0, -144.0, 0.0), (-70.0, -150.0, 0.0), (-62.0, -158.0, -4.0),
+                 _hub_sh("PIT", app=True), _hub_sh("PIT")]], group="pigtail", skip=(2.0, 0.0)))
     R.append(_mk(f"{S}-PEN", {"sh4": 1, "26c": 1}, [(f("sh"), p) for p in [(-8.0, -82.0, 14.0), (-8.0, -96.0, 22.0), (-10.0, -120.0, 30.0),
-                 (-25.0, -150.0, 25.0), (-35.0, -160.0, 20.0)]], group="pigtail", skip=(1.0, 0.0), via=ARM_VIA,
+                 (-16.0, -150.0, 14.0), _hub_sh("PEN", app=True), _hub_sh("PEN")]], group="pigtail", skip=(1.0, 0.0), via=ARM_VIA,
                  note="pitch encoder (AS5048A, SPI) → torso node: it is on the torso side of the detach plug"))
     R.append(_mk(f"{S}-ROL", {"16e": 2, "26tp": 1}, [(f("pitch"), p) for p in [(-22.0, 70.0, 47.0), (-15.0, 48.0, 50.0), (-4.0, 30.0, 44.0),
                  (2.0, 21.0, 20.0)]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA,

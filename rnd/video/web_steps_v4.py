@@ -346,6 +346,7 @@ d["harness"] = {
     ["h_B-BMS_[cm]*", "h_B-RING*", "the BMS lead's SM4 plugs into the ring's drop"],
     ["h_B-NODE_[cm]*", "h_B-RING*", "the base node's SM4 is the ring's end"],
     ["h_B-LIFT_[cm]*", "h_B-RING*", "the lift lead's XT30 plugs into the ring's lift drop"],
+    ["h_{S}-TRK-P_b_*", "h_{S}-TRK-R_a_*", "the arm detach plug: the torso half mates the arm half as the V-band closes"],
   ],
 }
 d["colours"].update({"cable_trunk": "#5B4F96", "tie": "#1E2229", "label": "#F7F7F2", "conn": "#E8E3D3", "mate": "#59606B"})

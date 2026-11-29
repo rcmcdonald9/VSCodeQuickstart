@@ -581,13 +581,29 @@ def guide_export(R, routes, hc):
                pigtails=[], trunks=[], connectors=[], ties=[], hookup=[], spirals=[])
     seen_conn = set()
 
-    def geom(rt):
+    def geom(rt, runs=False):
+        """Centreline, labels and the guide's decimated points (the clock-spring crossings left out: the spiral is drawn).
+        runs=True: the points as separate runs on either side of each crossing (v5: one polyline drew a straight chord across
+        the cassette, through the parts round it)."""
         C, lab, radii = rt.centreline(R.F)
         keep = np.array([not l.startswith("x:spring") for l in lab])
-        pts = C[keep]
         step = max(1, int(6.0 / hc.STEP))
-        dec = np.vstack([pts[::step], pts[-1:]])
-        return C, lab, [[round(float(v), 1) for v in p] for p in dec]
+        out = []
+        i = 0
+        while i < len(C):
+            if not keep[i]:
+                i += 1
+                continue
+            j = i
+            while j + 1 < len(C) and keep[j + 1]:
+                j += 1
+            run = C[i:j + 1]
+            dec = np.vstack([run[::step], run[-1:]]) if len(run) > 1 else run
+            out.append([[round(float(v), 1) for v in p] for p in dec])
+            i = j + 1
+        if runs:
+            return C, lab, out
+        return C, lab, [p for r in out for p in r]
 
     def on_line(C, p):
         """A tie point on the drawn (filleted) centreline C nearest the route's corner p, and the lead's direction there: a
@@ -639,9 +655,11 @@ def guide_export(R, routes, hc):
         segs, Ltot = [], 0.0
         for rid in tr["routes"]:
             rt = byid[rid]
-            C, lab, pts = geom(rt)
+            C, lab, runs = geom(rt, runs=True)
+            pts = [p for r in runs for p in r]
             Ltot += hc.length(C) / 1000 + sum(SPIRAL_S.get(x.split(":")[-1], 0.0) for x in set(rt.cross.values()) if x.startswith("spring"))
-            segs.append(dict(route=rid, points=pts, radius=round(rt.r, 2), crossings=sorted(set(rt.cross.values())), wires=rt.cable, skip=list(rt.skip)))
+            segs.append(dict(route=rid, points=pts, radius=round(rt.r, 2), crossings=sorted(set(rt.cross.values())), wires=rt.cable, skip=list(rt.skip),
+                             runs=runs if len(runs) > 1 else None))
             P = rt.polyline(R.F)
             for i in range(1, len(rt.pts) - 1):
                 if (i - 1 in rt.flexset and i in rt.flexset) or (i - 1) in rt.cross or i in rt.cross:

@@ -114,8 +114,8 @@ def fasteners():
                 add(sd, j, lab, "shcs", 4.0, 12.0, place, T, pt, ax, "BUILD_v4 step 5, M1 kit (4 × M4 × 12); shoulder.slot_key_fasteners", key="pitch_strap")
             elif lab.startswith("idler axle"):
                 continue                                       # the idler axle is a CAD part (l_sh_idler_axle)
-            elif lab.startswith("pitch hub tie nut"):
-                add(sd, j, lab, "nut", 4.0, 3.2, place, T, pt, ax, "M1 kit (M4 nuts on the tie-rod studs); shoulder.HUB_TIE", key="pitch_tie")
+            elif lab.startswith("pitch hub tie nut"):     # v5: on the hub, which the guide turns with the pitch (web_assembly.PITCH_OUTPUT)
+                add(sd, j, lab, "nut", 4.0, 3.2, _placement(side, "pivot"), T, pt, ax, "M1 kit (M4 nuts on the tie-rod studs); shoulder.HUB_TIE", key="pitch_tie")
             elif lab.startswith("outer wall"):
                 add(sd, j, lab, "shcs", 4.0, 12.0, place, T, pt, ax, "BUILD_v4 step 7 (3 × M4); length not stated, drawn 12 mm; shoulder.WEB_INSERTS_Z", key="pitch_wall")
             elif lab.startswith("seat cap"):
