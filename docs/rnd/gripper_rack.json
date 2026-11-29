@@ -37,9 +37,9 @@
    "sigma_stall_MPa": 54.2
   },
   "masses": {
-   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.11525213671934516,
+   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.11501737831952533,
    "\u00d86 pultruded CF rods": 0.015961144219901767,
-   "hook (PETG-CF 80 %) + \u00d83 pin": 0.006180898341597595,
+   "hook (PETG-CF 80 %) + \u00d83 pin": 0.006290125954782781,
    "silicone pads": 0.001152,
    "screws, inserts, set screws (ESTIMATE)": 0.0148,
    "tactile board + ToF board (ESTIMATE, as today)": 0.006
@@ -106,7 +106,7 @@
     "orientation": "on its side (lip and pin bore in-layer), PETG-CF"
    }
   ],
-  "mass_kg": 0.1593,
+  "mass_kg": 0.1592,
   "sweep": [
    {
     "opening": 110.0,
@@ -338,7 +338,7 @@
     "gaps": [
      3.6,
      5.1,
-     17.0,
+     18.8,
      16.8,
      16.8,
      14.7,
@@ -1412,19 +1412,29 @@
    ],
    [
     "grip_base",
-    "plate-top groove 5 \u00d7 4 from the wire pass to the lead slot (the lead \u2265 2 mm under the static palm cap)",
+    "ribbon groove 4.2 wide from the wire pass under the spindle face and the cap (centre z \u2212103.4: \u2265 2 mm under the static cap over the roll), a 4 mm gap in the spacer boss over it, a 5.6 mm through-slot from x \u221218 into the bay",
     [
-     -14,
-     -16,
-     -101.6
+     -20,
+     0,
+     -103.4
     ],
-    "L/R-GRP"
+    "L/R-TRK-W"
    ],
    [
     "grip_base",
-    "lead slot through the plate at x \u221234 \u2026 \u221212, y \u221229 \u2026 \u221223: down into the loop layer",
+    "breakout bay = the lightening pocket x \u221268.5 \u2026 \u221238 behind the palm: the ribbon ends there (floor cut under its end); 3 sockets (GRP, TOF, TAC) on its floor, plugged from above",
     [
-     -23,
+     -53,
+     -5,
+     -103.2
+    ],
+    "L/R-TRK-W, GRP, TOF, TAC"
+   ],
+   [
+    "grip_base",
+    "GRP riser slot through the plate at x \u221253.5 \u2026 \u221248, y \u221229 \u2026 \u221223.5 (the loop's fixed end, now behind the palm)",
+    [
+     -50,
      -26,
      -103
     ],
@@ -1442,7 +1452,7 @@
    ],
    [
     "jaw_moving",
-    "\u00d85 lead hole through the carriage top into the servo pocket (the loop's moving end, 14 mm behind the pad face)",
+    "\u00d86 lead hole through the carriage top into the servo pocket (the loop's moving end, 14 mm behind the pad face; W33a: \u00d85 \u2192 \u00d86)",
     [
      -94,
      0,
@@ -1452,51 +1462,41 @@
    ],
    [
     "grip_base",
-    "tactile lead channel 1.5 \u00d7 4 up the fixed finger's back + \u00d84 up through the end block and the plate",
+    "ToF: its own \u00d83.2 hole from the board pocket up through the end block, an R 5 turn pocket, a 2 \u00d7 1.8 plate-top groove x 33 \u2192 the +Y lane y 28.2 (R 10 arc)",
     [
-     39,
-     0,
+     33,
+     -19,
+     -110
+    ],
+    "L/R-TOF"
+   ],
+   [
+    "grip_base",
+    "tactile: channel 1.5 \u00d7 3 up the fixed finger's back beside the hook screws (y 2.6 \u2026 5.6; W25b's y 0 channel crossed both screws), a diagonal slot from the MLX90393 pocket (1.2 mm deeper), a \u00d82.6 hole straight up through the end block; the W25b \u00d84 channel at x 38 is gone",
+    [
+     40.3,
+     4.1,
      -135
     ],
     "L/R-TAC"
    ],
    [
-    "grip_base",
-    "MLX90393 pocket behind the fixed pad + lead slot to the back channel",
-    [
-     33,
-     0,
-     -157
-    ],
-    "L/R-TAC"
-   ],
-   [
     "finger_hook",
-    "matching 4 \u00d7 1.6 groove in the hook plate over the finger's back channel",
+    "matching groove in the hook plate over the finger's back channel (y 2.6 \u2026 5.6)",
     [
      40.8,
-     0,
+     4.1,
      -140
     ],
     "L/R-TAC"
    ],
    [
     "grip_base",
-    "ToF seat under the end block + lead groove to the tactile channel; plate-top groove to the wire pass",
+    "camera USB lead (the ribbon's USB tail): open lane on the plate top along the \u2212Y edge (y \u221229.2), no cut; plugs into the camera's back",
     [
-     37,
-     -19,
-     -118
-    ],
-    "L/R-TOF"
-   ],
-   [
-    "grip_base",
-    "camera USB lead: plate-top groove from the wire pass to the camera cheeks on the \u2212Y edge",
-    [
-     18,
-     -18,
-     -101.6
+     -10,
+     -29.2,
+     -99
     ],
     "L/R-CAM"
    ]
