@@ -258,6 +258,12 @@ YAW_LEAD_PATH = [(-81.5, 70.0, 15.0), (-81.1, 70.6, 18.4), (-79.2, 73.3, 22.5), 
                  (-44.8, 110.6, 10.8), (-41.0, 112.5, 7.0), (-38.5, 113.8, 2.8), (-38.0, 114.0, -2.5), (-38.0, 114.0, -16.5), (-38.0, 114.0, -32.4),
                  (-38.0, 114.0, -42.4), (-36.8, 113.7, -47.2), (-34.4, 113.1, -51.8), (-33.5, 112.9, -53.4)]
 YAW_LEAD_D = 5.4
+# W33b (guide v5 checker 9.12, 5 CAD rows): the boss's lower end (down to z ≈ −58) stood in the yaw block's raised +Y wall and
+# inner rib (W26a: x −40 … −26, y 106.7 … 116, up to z −52; 245 mm³ at the seated pose) and touched the band (y 118 … 119), and
+# the hood's path (lowered 8 mm behind its seat, then slid 8 mm forward, web_steps 9.7) dragged it through them. The boss now
+# stops 0.6 mm over that zone, swept over the slide (x + 8): the lead's last ≈ 7 mm before the block's channel run inside the
+# hood's own cavity (no motion between them: both ride the roll output).
+YAW_BOSS_KEEPOUT = (-40.3 - 0.6, -26.0 + 8.0 + 0.6, 106.1, 119.6, -70.0, -52.0 + 0.6)   # x0, x1, y0, y1, z0, z1 (roll-module frame)
 
 
 def _yaw_lead_boss(h, box, t):
@@ -266,6 +272,8 @@ def _yaw_lead_boss(h, box, t):
     inner = Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * soft_box(x1 - x0 - 2 * t, y1 - y0 - 2 * t, z1 - z0 - 2 * t, 14 - t, 8 - t)
     inner += Pos((x0 + x1) / 2, (y0 + y1) / 2, z0) * Box(x1 - x0 - 2 * t, y1 - y0 - 2 * t, 2 * t + 1)          # the open foot
     boss = wire_channel(YAW_LEAD_PATH, YAW_LEAD_D + 2 * t) - inner
+    kx0, kx1, ky0, ky1, kz0, kz1 = YAW_BOSS_KEEPOUT
+    boss -= Pos((kx0 + kx1) / 2, (ky0 + ky1) / 2, (kz0 + kz1) / 2) * Box(kx1 - kx0, ky1 - ky0, kz1 - kz0)   # W33b: the boss stops over the yaw block
     h = _cut_main(h + boss, wire_channel(YAW_LEAD_PATH, YAW_LEAD_D, ext=YAW_LEAD_D / 2 + WALL + 1.0))   # the channel runs out of the boss's ends
     return h
 
