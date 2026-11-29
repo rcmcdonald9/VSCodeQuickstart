@@ -29,9 +29,20 @@ tool access, integration / spacing / assembly_check / swept, harness_cad, guide 
 - FEA runs OOM-killed once (memcg shared): the CAD + gmsh now run in a spawned child (memory returned before the solve).
 - base.CHASSIS = v6 (provisional); assembly_seq: W30a paragraph, guide changes (step 3 plate, step 5.1 M5 × 50), open item.
 
+- v6 snag: the belly rings take 499 N, the deck 0.6 MPa (snag solved by W25d's rings). v6 bump (W25d's force-controlled
+  formulation, 3 pods fixed): w0 PETG 70 MPa, dmax 50 mm (W25d 146); w90 PETG 46, plate 310 MPa. v7 (+ w0 arm 0.27 kg):
+  mast sag 1.38 mm, but bump w0 still PETG 51 / plate 284 MPa: the pod's 46.6 N·m goes into the deck alone (the
+  belly / skirt box is not in the model). Inertia relief (the upper's g + 4.5 m/s² on the coupling) changes < 2 %.
+  So the w0 arm buys mast sag only, at +70 g (over 10 kg): not taken.
+- **Chosen: v8** (= base.CHASSIS: hub x −112…0 |y| ≤ 60 + band x −60…10 |y| ≤ 146, mast-foot window, rear corners
+  trimmed, corners r 4): 0.185 kg. Final FEA (docs/rnd/fea_deck.md): mast PETG 10.5 MPa, plate 133 MPa, sag 2.03 mm;
+  snag 135 / 45: deck < 1 MPa, rings 499 / 502 N; bump: see fea_deck.md.
+- Mass (sliced deck, v6 outline): plate +0.185, deck −0.027, 4 M5 inserts −0.005, M5 × 60 → × 50 −0.005 ⇒ ≈ +0.148 kg:
+  base 9.847 → ≈ 9.995 kg (≤ 10).
+
 ## Next
-- v6 snag / bump cases (running: scratch w30a/r_v6b), then decide on a w0 tie (v7 = v6 + w0 arm, 0.27 kg) vs mass.
-- Then all 5 cases on the chosen plate into docs/rnd/fea_deck.md; checks; docs.
+- Checks: assembly_seq (tool access + base_fasteners.md), integration, spacing, assembly_check, swept, harness_cad,
+  web_export_cad + web_assembly_check --only 1,2,3,4, tip + threshold (scratch params override), rnd.check --since 2f54fed.
 
 ## Resume
 ```
