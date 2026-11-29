@@ -694,7 +694,8 @@ def build(argv):
         if ses is not None:
             import_ses(board, ses)
             if ses_in:
-                n_fx = import_dsn_fixed(board, WORK / f"{LAY['file']}.dsn")
+                dsn_r = Path(ses_in).with_suffix(".dsn")       # the DSN that session was routed from (saved next to it)
+                n_fx = import_dsn_fixed(board, dsn_r if dsn_r.exists() else WORK / f"{LAY['file']}.dsn")
                 print(f"{LAY['name']}: locked wiring added back from the routed DSN (pre-route, fanout, stitching): {n_fx} items")
         prune_anchors(board)
         drop_edge(board)
