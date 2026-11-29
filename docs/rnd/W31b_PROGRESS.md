@@ -82,7 +82,14 @@ integration / spacing / assembly_check / swept, harness_cad, tip + threshold (sc
   round the lift unit, the lift pigtail's run / plug / finger room. `python -m rnd.parts.harness_cad`: 0 routes through a solid, 0
   sweep hard. `python -m rnd.video.web_export_cad` + the checker (`--only 1,2,3,4,5,14 --jobs 2`, through w31b/guide_v5_run.py,
   whose one stand-in adds `top_cover_deck_*` to step 4: web_steps has no pattern for it yet): **0 interferences**.
-- `python -m rnd.check --since 955a8d2` (final, on the merged tree): see the report.
+- `python -m rnd.check --since 955a8d2` (final, merged tree, 78 files → 16 checks): 15 ✅ (harness, harness_cad, basket,
+  test_params, assembly_seq (base tool access 153/153), spacing (0 hard), integration, assembly_check (99/99 printable, no
+  clashes), swept (0 / 0), dexterity, joints, balancer, fastener_audit, run_all --quick, stiffness); pinch ❌ = main's 6 arm /
+  shoulder joint-nip fails, 0 exposed parts, no base part in any tier. fastener_audit lists 22 new base pairs without a declared
+  joint (the cover segments on the deck, in the rim and against each other): BASE_JOINTS (rnd/fastener_audit.py, not this track's
+  file) wants `("top_cover_deck_*", "deck[0-3]", "clip", "snap-on cosmetic cover, rests on the deck")`,
+  `("top_cover_deck_*", "rim", "clip", "lip bumps in the rim's groove")`, `("top_cover_deck_*", "top_cover_deck_*", "clear", "segments butt")`.
+  Generated reports of other owners (SCORECARD, budget, pinch, fastener_audit) restored, not committed.
 
 ## Next (lead / owners)
 - params Base.struct_mass 4.22 → ≈ 4.414 (full plate + shell cover) and the switches PIP_DECK_PLATE / PIP_DECK_COVER into params
@@ -102,4 +109,7 @@ PIP_DECK_PLATE=w30a python -m rnd.fea_deck --posts --only mast,bump0,bump90   # 
 python -m rnd.fea_deck --report [--posts] (PIP_DECK_PLATE=…)   # md from the json
 python -m rnd.assembly_seq                                     # base tool access + docs/rnd/base_fasteners.md
 python -m rnd.check --since 955a8d2
+python -m rnd.parts.harness_cad && python -m rnd.video.web_export_cad
+python <scratch>/w31b/guide_v5_run.py --only 1,2,3,4 --jobs 2   # = rnd/video/web_assembly_check.py + top_cover_deck_* stood into step 4
+PIP_DECK_PLATE=w30a / PIP_DECK_COVER=caps|none                # the options (base.py)
 ```
