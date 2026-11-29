@@ -598,6 +598,9 @@ def main(argv=None):
         _NETSET["v"] = pro["net_settings"]
     else:
         raise SystemExit("safety_board.kicad_pro has no net classes: run python -m rnd.kicad_board first")
+    if "--fab-index" in argv and "--board" not in argv:      # only fab/'s top level (schematic PDF, BOM CSV)
+        fab_index()
+        return
     names = argv[argv.index("--board") + 1].split(",") if "--board" in argv else ["power", "logic"]
     if "--ses" in argv and len(names) != 1:
         raise SystemExit("--ses needs --board power|logic")
@@ -632,7 +635,7 @@ def build(argv):
                     add_via(board, nets, net, x, y)
                 y += p
             x += p
-    if LAY.get("planes") and "--ses" not in argv:     # with --ses the session carries the fanout (locked wiring)
+    if LAY.get("planes"):               # W31a: also with --ses: Freerouting's session leaves out the locked ("fix") wiring
         netclasses(board)
         n_f, failed = fanout(board)
         for tr in board.GetTracks():
@@ -667,9 +670,10 @@ def build(argv):
     if "--no-route" not in argv:
         ses_in = argv[argv.index("--ses") + 1] if "--ses" in argv else None
         pre = [n for n in PREROUTE if n in nets]
-        if not ses_in and pre and os.environ.get("PIP_PCB_PREROUTE", "1") != "0":
-            # W27a: the clamp / stop-path nets first, short and direct, locked (Freerouting keeps protected wiring);
-            # with --ses the session already carries them
+        if pre and os.environ.get("PIP_PCB_PREROUTE", "1") != "0":
+            # W27a: the clamp / stop-path nets first, short and direct, locked (Freerouting routes round them). W31a: also before
+            # an --ses import: Freerouting's session does not carry locked ("fix") wiring, so the same (deterministic) pre-route
+            # is rebuilt here (W27a's import had lost it: its open list held LATCH, U8_OUT and G_B)
             board = pcbnew.LoadBoard(str(PCB))
             netclasses(board)
             n_pre, n_left = patch_open(board, only=pre)
