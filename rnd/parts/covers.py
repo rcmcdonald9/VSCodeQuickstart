@@ -879,6 +879,7 @@ def _csk_from_below(x, y, z0, t, d=3):
     return [Pos(x, y, z0) * Cylinder(base.CLR[d] / 2, t, align=MIN), Pos(x, y, z0) * Cone(dk / 2, base.CLR[d] / 2, k, align=MIN)]
 
 
+CASTER_RING = (34.3, 37.5, 4.0)  # W25d: belly ring round each caster guide's tube foot (r in, r out, height; the tube is r 34)
 CLIFF_AZ, CLIFF_R = (25.0, -25.0, 155.0, 205.0), 215.0   # W24c cliff ToFs (rnd/parts/harness_cad.py B-CLF1…4): the belly's windows
 
 
@@ -958,6 +959,9 @@ def base_frame():
         adds.append(Pos(x, y, zf + bt) * Cylinder(3.5, eb["z"][0] - zf - bt, align=MIN))
         if k < 2:
             cuts.append(Pos(x, y, eb["z"][0] - base.INS[3][1]) * Cylinder(base.INS[3][0] / 2, base.INS[3][1], align=MIN))
+    for az in base.CASTER_AZ:                                                          # W25d (fea_deck.md): a locating ring round each caster
+        r0, r1, h = CASTER_RING                                                        # guide's tube foot, so the snag is a couple between the
+        adds.append(base._at(az) * Pos(0, 0, zf + bt) * (Cylinder(r1, h, align=MIN) - Cylinder(r0, h, align=MIN)))   # belly and the deck
     for a in CLIFF_AZ:                                                                 # W25d (W24c): 10 × 10 windows under the cliff ToFs
         cuts.append(Rot(0, 0, a) * Pos(CLIFF_R, 0, zf - 1) * Box(10.0, 10.0, bt + 2, align=MIN))
     st = base.SKIRT_TABS                                                               # W25d: holes for the skirt's bottom-tab pegs

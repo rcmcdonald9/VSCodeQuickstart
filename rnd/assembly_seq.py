@@ -476,7 +476,8 @@ W24B_COUNTS = dict(pod_deck=(16, 16), pod_belly=(16, 16), liner=(8, 8), motor_ca
                    hanger=(8, 8), coupling=(4, 4), caster_deck=(16, 16), caster_foot=(16, 16), caster_rod=(8, 0), solenoid=(8, 0), cradle=(4, 4),
                    rim=(24, 24), skirt_bot=(8, 8), lidar=(3, 3), clip=(8, 8), seam=(6, 6), battery=(4, 4), electronics=(8, 0), power_board=(4, 0))
 PRINTED_ROWS = dict(skirt_peg=("skirt bottom tab → belly pan", "— (pegs drop in with the skirt)"),
-                    coupling_wall=("mast coupling socket, front wall (W24c plug pocket)", "—"))
+                    coupling_wall=("mast coupling socket, front wall (W24c plug pocket)", "—"),
+                    caster_ring=("caster guide → belly (locating ring)", "— (the guide drops into it)"))
 W24B_NOTE = dict(rim="rim 16 + skirt top tabs 8", electronics="+ 4 brass standoffs", skirt_bot="bottom tabs on Ø5 printed pegs",
                  liner="captured by the pod bosses, skirt, belly, deck")
 

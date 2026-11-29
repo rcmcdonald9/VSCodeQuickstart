@@ -942,6 +942,11 @@ def fastener_loads():
     Ms = L["snag"] * ((Z1 - DECK_T) - 10.0) / 1000
     row("caster_deck", 16, "M4 × 20 into DIN 562 square nuts", f"snag limit {L['snag']:.0f} N at the foot (real peak {L['snag_real']:.0f} N): M {Ms:.0f} N·m, pair 46 mm from the far edge",
         Ms / 0.046 / 2, C["comp"] * 50.0, "deck under the Ø9 washer (45 MPa × 50 mm²); square-nut shear-out ≈ 6.7 kN; M4 proof 5 kN")
+    zt_, zr_ = Z1 - DECK_T, Z0 + BELLY_T                         # W25d: the guide is a post between the belly ring and the deck
+    Hb = L["snag"] * (zt_ - 10.0) / (zt_ - zr_)
+    row("caster_ring", 0, "printed ring on the belly round the guide's tube foot (r 34.3 … 37.5, 4 high; W25d)",
+        f"snag {L['snag']:.0f} N at the glide: the belly ring takes {Hb:.0f} N, the deck {Hb - L['snag']:.0f} N (statics of the post z {zr_:.0f} … {zt_:.0f}), "
+        "on a third of the ring's root", Hb, 12.0 * 3.2 * (2 * math.pi * 37.5 / 3), "ring root shear at 12 MPa across layers (ESTIMATE); the deck row above keeps the full moment (ring not counted)")
     Mf = L["snag"] * (CUP_Z0 + CUP_H - 2.0) / 1000
     nf = len(FOOT_SCREWS)
     row("caster_foot", 4 * nf, f"M4 × 12 into M4 inserts ({nf} per foot, at x 0, y ±8)",
