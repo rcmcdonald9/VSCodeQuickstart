@@ -835,10 +835,13 @@ def belt_duct():
     ix, iy = tb + 8, wb + 8
     d = Pos(xb, yb, (z0 + z1) / 2) * (Box(ix + 2 * WALL, iy + 2 * WALL, z1 - z0) - Box(ix, iy, z1 - z0 + 2))
     d -= Pos(xb + ix / 2 + WALL / 2, yb, (z0 + z1) / 2) * Box(WALL + 2, SLOT, z1 - z0 + 2)
-    return [("belt_duct", d + fold_former(), "white")]
+    return [("belt_duct", d, "white")]   # W26a: no fold former (FOLD below): the collars and the pod ride past z 660
 
 
-# W26a (harness.md: lift umbilical fold former). The umbilical's fixed run rises on the duct's +y face (ribbon centre y 8.1)
+# W26a (harness.md: lift umbilical fold former) — NOT FITTED: the collars and the spine pod ride past z 660 and a former
+# standing 12 mm off the duct made their duct-hole gap close from 14 to 3 mm (rnd/pinch.py lift rows). The fold is taped to
+# the duct's +y face instead (static; its radius is the ribbon's own). fold_former() is kept for reference only.
+# The umbilical's fixed run rises on the duct's +y face (ribbon centre y 8.1)
 # to FOLD["z"], folds over a half-round and hangs as the rolling loop's fixed leg at y 20.1 (rnd/parts/harness_cad.py UMB).
 # The former is a Ø8 bar between the two legs (centre y 14.1, top 1.5 mm under the fold's inner face), carried by two
 # cheeks outside the ribbon's width that grip the duct's ±x faces (a U-clip, 0.2 mm interference a side, no fastener;
@@ -861,11 +864,15 @@ def fold_former():
 def _duct_hole(z):
     from . import upper
     xb, yb, tb, wb = _belt_xy()
-    return Pos(xb, yb, z) * Box(tb + 8 + 2 * WALL + 6, wb + 8 + 2 * WALL + 6 + 2 * DUCT_HOLE_DY, 40)     # duct + 3 mm a side (W26a: + 4 on ±y)
+    dm, dp = DUCT_HOLE_DY
+    return Pos(xb, yb + (dp - dm) / 2, z) * Box(tb + 8 + 2 * WALL + 6, wb + 8 + 2 * WALL + 6 + dm + dp, 40)     # duct + 3 mm a side (W26a: + DUCT_HOLE_DY)
 
 
 POD = dict(y_wall=63.0, slot_x=-135.0, slot_l=32.0, slot_y=(55.0, 61.0), clip_x=(-152.0, -118.0), clip=(3.0, 3.0, 6.0), clip_z=8.0)
-DUCT_HOLE_DY = 4.0               # W26a: the lift ribbons' fixed runs (taped on the duct's ±y faces, 1.9 mm) pass the collars and the pod floor
+DUCT_HOLE_DY = (4.0, 15.0)       # W26a (−y, +y): the head lead's fixed run on the duct's −y face (y −12.1) and the umbilical's fixed leg
+                                 # (y 20.1, hanging from its fold at z 666 to the U) pass the collars and the pod floor; the +y edge
+                                 # (y 24) stands 18 mm off the duct's face at every lift height (a constant gap: rnd/pinch.py shear),
+                                 # the −y edge 7 mm (closed)
 
 
 def _torso_box():
@@ -931,7 +938,7 @@ MAST_CAP_SPLIT = dict(pts=((-150.0, 10.0),))     # (x, z − Z_TOP) of the split
 # W26a (harness.md "mast cap: floor opening beside the duct (−y) + 6 × 24 ribbon slot in its top beside the head bracket"): the
 # head lead's fixed run leaves the duct's −y face at z 1160, rises inside the cap's −Y half along its side wall and goes out
 # through the top behind the head bracket to the pan loop (rnd/parts/harness_cad.py H-LIFT; world frame).
-MAST_CAP_RIBBON = dict(floor=(28.0, 13.0), floor_y=-34.0, slot=(24.0, 6.0), slot_x=-114.0, slot_y=-34.0,
+MAST_CAP_RIBBON = dict(floor=(28.0, 6.0), floor_y=-34.0,     # floor slot 6 wide (≤ 8, R17: a 13 mm one let the probe reach the belt idler) slot=(24.0, 6.0), slot_x=-114.0, slot_y=-34.0,
                        path=[(-135.0, -24.0, 1170.0), (-134.9, -30.8, 1180.0), (-134.6, -33.6, 1184.9), (-134.0, -35.4, 1190.3), (-133.2, -36.0, 1195.9),
                              (-131.4, -36.0, 1207.1), (-129.6, -36.0, 1218.2), (-127.9, -35.9, 1223.4), (-124.9, -35.6, 1227.8), (-120.6, -35.2, 1231.2),
                              (-115.7, -34.6, 1233.6), (-112.0, -34.2, 1237.3), (-110.5, -34.1, 1240.5), (-110.0, -34.0, 1246.0)])
