@@ -13,13 +13,28 @@ W31b may add a w0 arm to `deck_plate`: step 3 moves `deck_plate*`, so a re-expor
 
 ### v5 done
 - web_export_cad: `_split_detach_clamp` gone (the clamp is its own CAD part); loops over hand.gripper_fasteners()
-  (keys grip_*) and assembly_seq.w26a_fasteners() (sh_tie, head_bracket, edeck); wrist flange M3 × 10 (W26a).
+  (keys grip_*) and assembly_seq.w26a_fasteners() (sh_tie, head_bracket, edeck); wrist flange M3 × 10 (W26a). Fresh
+  export: 329 parts, 556 fasteners (base 153 screws + 111 inserts/nuts).
 - web_steps_v4.py base steps: W25d names fixed (no standoffs / liner / skirt screws, electronics inserts move with the
-  belly, rim inserts with the skirt), base_coupling_ins gone, W30a chassis plate sub-step before the deck, coupling
-  M5 × 50 into the plate.
+  belly, rim inserts with the skirt), base_coupling_ins gone, W30a chassis plate sub-step (hx 3, so the base hook-up
+  and its plugs come before it) before the deck, coupling M5 × 50 into the plate.
+- v5 section in web_steps_v4.py: shoulder tie M5, e-deck M3, torso halves 2 × M4 text, V-band/plug-carrier caption,
+  yaw hood / bone cap / mast cap D33 texts, elbow clock-spring ring sub-step (12.1), wrist cassette captions, rack1
+  gripper in 4 sub-steps (carriage on the bench; rack + plate onto the spindle; carriage + rods + set screws; pads, hook,
+  ToF, camera), head bracket M5 (5.7), covers' D33 list.
+- web_assembly: fastener kinds "set" and "pin"; clock-spring spirals (harness_guide.json "spirals" now carry their
+  centreline, from harness_cad.spiral_points) drawn as harness pieces riding their cassette part ("spiral_with").
+- harness_cad re-run on the fresh export: 0 through solids, 0 bend fails, sweep 0 hard / 0 soft.
+- Checker v5 (web_assembly_check.py): global timeline (parked connectors = a park move until the plug), harness pieces
+  swept when laid / plugged and as obstacles, no allowance for harness pairs, pieces of one harness object skipped,
+  finger probe Ø20 × (park + 30) per plug vs rigid pieces. Page builds: 1173 parts, 15 MB.
 
 ### v5 next
-1. Fresh export (running) → part names for W26a/W25b steps (arm/torso/head), then the harness checker.
+1. Full checker baseline running (scratchpad gv5/full0.*) → "before" harness count.
+2. Fix sequence / routes (harness.py step keys, park points; harness_cad routes/connector spots) to 0 / 0.
+   Seen in step 1: B-CLF1–4 end on one point (95, 95, 68) and share waypoints (overlapping tubes + connectors);
+   B-CLF pre-wired before the electronics tray, which then comes down through them.
+3. Page in gv5/asm_page, screenshots desk + phone, report.
 
 ### v5 resume
 ```bash
@@ -27,6 +42,9 @@ python -m rnd.video.web_export_cad                     # fresh STLs + fasteners.
 git show 54932aa:rnd/video/web_steps.json > /tmp/steps_v3.json
 python rnd/video/web_steps_v4.py rnd/video/web_steps.json /tmp/steps_v3.json
 python rnd/video/web_assembly.py <scratchpad>/gv5/asm_page
+python -m rnd.parts.harness_cad                        # after a harness.py / harness_cad.py change: harness_guide.json
+python rnd/video/web_assembly_check.py --jobs 2 --stream /tmp/check.jsonl   # full sweep incl. harness → docs/video/assembly_check.md
+python rnd/video/web_assembly_check.py --only 1,3.5 --jobs 2 --json /tmp/c.json   # some steps / sub-steps
 ```
 
 ---
