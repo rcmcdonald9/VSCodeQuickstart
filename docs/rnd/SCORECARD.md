@@ -42,8 +42,8 @@
 | Twin v1: min dynamic tip margin (ZMP) | 75 mm | ≥ 30 mm | ✅ |
 | R4 sim: 15 mm threshold on hard floor + carpet (45°, ≤ 0.15 m/s), peak margin | crossed, 1.7× | cross, ≥ 1.5× | ✅ |
 | R4 sim: carpet cruise wheel torque (RMS / rated) | 2.2 / 5 N·m | ≤ 70 % | ✅ |
-| R4 15 mm threshold with the A10 v2 mass (rnd/threshold.py roller model re-run by rnd/tip.py, 45°): peak margin at 0.15 m/s (D2b) / 0.12 m/s (SW-T4) | 1.65× / 1.65× (35.4 kg) | ≥ 1.5× at the planner's crossing speed | ✅ |
-| A10 snag at the locked cap (rnd/tip.py W17: a locked caster meets a step edge; every carry state incl. the R2d basket in its real poses; energy ≤ 25 % of the tip energy, force ≤ ½ rod yield) | 23/23 at each payload's SW-T8 cap (basket at 0.15 m/s: 14 % / 262 N, allowed 0.19 m/s); SW-T8 locked cap by payload (≤ 2 kg 0.20; 2–10 kg 0.15 m/s) in sw/safety.py pass | every state at the cap sw/safety.py enforces | ✅ |
+| R4 15 mm threshold with the A10 v2 mass (rnd/threshold.py roller model re-run by rnd/tip.py, 45°): peak margin at 0.15 m/s (D2b) / 0.12 m/s (SW-T4) | 1.66× / 1.66× (35.2 kg) | ≥ 1.5× at the planner's crossing speed | ✅ |
+| A10 snag at the locked cap (rnd/tip.py W17: a locked caster meets a step edge; every carry state incl. the R2d basket in its real poses; energy ≤ 25 % of the tip energy, force ≤ ½ rod yield) | 23/23 at each payload's SW-T8 cap (basket at 0.15 m/s: 14 % / 260 N, allowed 0.19 m/s); SW-T8 locked cap by payload (≤ 2 kg 0.20; 2–10 kg 0.15 m/s) in sw/safety.py pass | every state at the cap sw/safety.py enforces | ✅ |
 | R5 door stow (rnd/stow.py): whole-robot width across a 45° threshold crossing (D2b), both arms stowed, collision-free, cross-body gaps ≥ 25 mm, valid with people near (roll ≥ +8°) | 554 mm (clear 650 − 2 × 40), tip ≥ 81 mm | ≤ 570 mm, tip ≥ 30 mm | ✅ |
 | Monte Carlo fetch task (derate, mass, friction, μ, calib, can, offset) | 100/100 (95 % LB 96%), tip ≥ 66 mm | LB ≥ 90 %, tip ≥ 30 mm | ✅ |
 | FEA critical printed parts: min margin vs 12 MPa (across layers) | 1.5× (21 cases, max disp 0.40 mm) | ≥ 1.5×, disp < 2 mm | ❌ |
@@ -58,6 +58,7 @@
 | R15 swept spacing over the roll and yaw ranges: pairs under the hard limit (rnd/swept.py) | 0 (min roll 0.3 / yaw 1.0 mm) | 0 | ✅ |
 | R2b hand deflection, full compliance chain (P2 FEA + bearing play + tubes), 1 kg straight out: raw / after gravity model | 5.6 / 1.1 mm | ≤ 6 / ≤ 2 mm | ✅ |
 | A6 printed can wall, non-stop task day (enclosed +10 K): ASA limit 75 °C | 50 °C | ≤ 75 °C (ASA) | ✅ |
+| SW6 synthetic demos: expert success / rate (sw/gen_demos.py, LeRobot format) | 98% / 887 per h | ≥ 95 % / ≥ 500 per h | ✅ |
 | S0.4a pipeline dry run: BC policy from scratch, closed-loop success in the twin (info) | 10% (200 demos, CPU) | runs end to end | — |
 | Load path: cartridge torque pins landing in structure | 17/17 | all | ✅ |
 | Clashes inside modules (> 50 mm³, fused interfaces excluded) | 0 | 0 | ✅ |

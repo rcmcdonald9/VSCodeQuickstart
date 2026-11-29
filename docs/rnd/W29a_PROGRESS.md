@@ -1,38 +1,46 @@
-# W29a progress: rack1 hook lip redesign for the basket carry (gripper CAD)
+# W29a progress: rack1 hook lip redesign for the basket carry (gripper CAD) — DONE
 
 Base commit: 7a80e39 (branch worktree-agent-aedc53245bf8086b0). Brief: RND_PLAN §4 item 12 (W28b basket findings R2),
-docs/rnd/task_sim.md "Basket, any carry" row. Files: rnd/parts/gripper_rack.py, rnd/parts/hand.py, rnd/params.py
-(GRIPPERS dm only), docs/rnd/gripper_rack.md/json. tasks_sim / hand_sim are run read-only with a runtime patch
-from the scratchpad (results not written to the repo).
+docs/rnd/task_sim.md "Basket, any carry" row. Files: rnd/parts/gripper_rack.py, rnd/params.py (GRIPPERS dm only),
+docs/rnd/gripper_rack.md/json. tasks_sim / hand_sim were run read-only with a runtime patch from the scratchpad
+(results not written to the repo). hand.py needed no change (it dispatches to gripper_rack and takes its masses).
 
 ## Done
-- (start) read gripper_rack.md, W25b_PROGRESS, task_sim.md W28b, basket.md, RND_PLAN §1 / §4 item 12.
-- Lip CAD (commit 9d888a8): HOOK seat 13.5 mm past the 4 mm plate (12 mm bar + 1.5), up-stand 2.5 × 2 at the end
-  (proud 20 from the finger back, x 40 → 60), seat z −159 (3 under the grasp point), underside −166 rising to −162, pin
-  at x 46.5; plate top −124 + two windows → hook 5.7 g (5.6), gripper 158.9 g (158.8): dm stays 0.051.
-- Hand calcs: lip root SF 11, pin section 12, up-stand (20 N) 52, finger root 9, plate at the hub edge 3.5 (was 3.8),
-  screws in tension 56. lip_capture() (MuJoCo, 67 N, 13.4 N side): new lip captured in every case but the μ 0.15
-  slide along the bar (stays seated); W25b lip loses the bar outward at μ 0.15 and a round bar at any μ.
-- Lip height sweep in tasks_sim (seat z −154 … −164, runtime patch, scratchpad): the raise clearance at the bed does
-  not change (upper arm vs the basket's near face, side-on). b_floor MC old lip 30/50 (reproduces W28b), new 32/50
-  (grasp 12 → 10: the other 10 are one hand stopping ≈ 40 mm high, same seeds with the old lip).
-- Scratch drivers: <scratchpad>/lipsim.py (tasks_sim + lip patch), hsim.py (hand_sim + lip patch), dbg2.py.
+- Lip CAD (gripper_rack.HOOK / hook() / hook_geom()): a 13.5 mm clear seat past the 4 mm hook plate (the 12 mm bar
+  fits whole, 1.5 mm spare) + a 2.5 × 2 mm up-stand at its end: 20 mm proud of the finger back (x 40 → 60; W25b 9).
+  Seat z −159 (3 mm under the grasp point); underside −166 at the plate (2 mm over the tips, as W25b) rising to −162
+  at the end (lip end clears a flat surface to a 12° lean, W25b 6.7°); Ø3 pin at x 46.5. Mass: plate top −124 + two
+  windows between the M3s → hook 5.7 g (5.6), gripper 158.9 g (158.8): rack1 dm stays 0.051; rack2 dm 0.066 → 0.067.
+- Hand calcs at 100 N: lip root SF 10.8, through the pin bore 11.7, up-stand (20 N) 52, finger root 9.1, plate at the
+  hub edge 3.5 (was 3.8; the tightest, ≥ 3), screws in tension 56, in shear 32.
+- lip_capture() (MuJoCo, 67 N per hand, 13.4 N side load, μ 0.15 / 0.3, box and round Ø12 bar, ±x, along, 5° tilt):
+  new lip 16/16 captured (μ 0.15 along the bar: slides, stays seated); W25b lip 8/16.
+- camera_seat(): 3/4 lip points in the wrist camera's view (the seat next to the plate is hidden by the plate itself).
+- Full gripper_rack run: sweep clean (root 0.42), pinch 0 fails, every fastener reachable, prints ≤ 256 (hook
+  42 × 22 × 20), camera 5/5 jaw points; rack1 205 mm long (194).
+- R2 (rnd.spring.score) 1.505× (1.5046 with the exact +0.1 g); rnd.tip 16/16 worst 37 mm; rnd.basket passes.
+- tasks_sim (scratchpad, lipsim.py): seat z −154 … −164 gives the same raise clearance (upper arm vs the basket's
+  near face, side-on), so lip height neither helps nor hurts the elbows. Final lip: as designed / (a) / lift / lift+(a)
+  still fail at the raise with W28b's clearances; (b) floor by the bed MC 30/50 → 32/50 (grasp 12 → 10; the other 10
+  are one hand stopping ≈ 40 mm high and 6° tilted, same seeds with the old lip: reach, not the lip); kitchen 14/50,
+  floor 31/50 (unchanged). Planner offsets used: approach / release `inward` +0.011 m (needed for the longer lip).
+- hand_sim cad_rack1 n 50 / cloth 10 with the lip patched (hsim.py): 11/14 ≥ 80 %, every rate identical.
+- D9 tactile pad count: answered in the report (RND_LOG loop 15 table: 4 pads = 2 per gripper; CAD draws 1).
+- rnd.check --since 7a80e39: 8/9 ✅; harness_cad ❌ on L-TOF / R-TOF through grip_rod_0 (−1.13 mm): the ToF lead
+  groove (x 36–38, z −118.5 … −116.5) crosses rod 0's end (rod_x1 = 38) — geometry unchanged since before the last
+  harness_cad commit (not from the lip); fix = rods end at x F + 4 or the groove at x 40–42. Reported, not changed.
+- Generated files the checks / an auto-snapshot committed (SCORECARD, assembly.md, harness_cad.json, basket.md,
+  hand_sim/xml) restored to 7a80e39: not this track's files.
 
-- Full `python -m rnd.parts.gripper_rack` (commit e38e50c): sweep clean (root 0.42), pinch 0 fails, every fastener
-  reachable, prints ≤ 256 (hook 42 × 22 × 20), camera 5/5 jaw points + 3/4 lip points; rack1 158.9 g, 205 mm long
-  (lip to x 60); rack2 175 g → params rack2 dm 0.067 (comparison variant). R2 (rnd.spring.score) 1.505× unchanged.
-- tasks_sim final lip: d20 / a_setdown / lift / lift_a fail at the raise with the same clearances as W28b.
-
-- tasks_sim kitchen MC 14/50, floor MC 31/50 with the new lip (W28b: 14, 31; same failure mix): no regression.
-- rnd.tip 16/16 worst 37 mm (tip.md unchanged); rnd.basket passes (basket.md's only diff was a pre-existing
-  224–260 → 225–262 N snag drift from tip.json, not this change: restored to HEAD).
-
-## Next
-1. (running) hand_sim n 50 via <scratchpad>/hsim.py → hsim_new.json (11/14 ≥ 80 % expected).
-2. rnd.check --since 7a80e39; final progress + report.
-4. D9 tactile pad count (grep docs).
-5. rnd.check --since 7a80e39.
+## Next (other tracks)
+- tasks_sim owner: robot.R1 hook_proud 20, hook_h 7, hook_above 2 + an up-stand box; Basket approach / release
+  `inward` +0.011 m. hand_sim owner: cad_rack1 hook_lip boxes (see <scratchpad>/hsim.py for the exact boxes).
+- harness_cad / gripper: the ToF groove vs rod 0 end (above).
 
 ## Resume
     git log --oneline 7a80e39..HEAD
-    python -m rnd.parts.gripper_rack
+    python -m rnd.parts.gripper_rack            # --report rewrites the md only
+    python -c "from rnd.parts import gripper_rack as G; print(G.lip_capture())"
+    python -c "from rnd import spring; print(spring.score())"
+    PIP_GRIPPER=rack1 python -m rnd.tip; python -m rnd.basket   # then restore their docs if unchanged in substance
+    python -m rnd.check --since 7a80e39
