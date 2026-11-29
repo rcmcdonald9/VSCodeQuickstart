@@ -1,12 +1,13 @@
 """W25d: FEA of the JOINED deck (the 4 printed quarters + their bolted splices), the check W24b left open.
-python -m rnd.fea_deck [--h 6] [--order 2]  → docs/rnd/fea_deck.md / .json
+python -m rnd.fea_deck [--h 20] [--order 2]  → docs/rnd/fea_deck.md / .json   (≈ 1 h; --report rewrites the md from the json)
 
 Model (world mm, rnd/parts/base.py geometry as drawn):
 - the four deck quarters (base.deck_quarter: plate, seam lugs, coupling bosses, hatches, wheel cut-outs) with the 0.15 mm
   seam gap widened to SEAM_GAP so the quarters touch NOWHERE except through the bolted joints;
 - each bolted joint as a short bonded plug across the gap, the size of the clamped face: seam-lug M4 (Ø7, along the lug
-  normal), mast coupling M5 (Ø10, coupling raised 1 mm off the deck top), caster guide M4 (Ø9, the top 20 mm of the guide
-  block hung 1 mm under the deck). The plug's mean stress × its area is the external load that bolt carries (tension =
+  normal), mast coupling M5 (Ø10, the coupling 1 mm off the deck top), caster guide M4 (Ø9, the guide block 1 mm under the
+  deck); the coupling and guide blocks are drawn as 6 mm plates with E × STIFF (≈ rigid, as the 40 mm blocks are, while the
+  model stays plate-like enough to solve: P2 tets, PCG with a two-level additive Schwarz preconditioner). The plug's mean stress × its area is the external load that bolt carries (tension =
   the joint opening, shear = slip the bolt or friction must hold). A bonded plug carries compression too, where a real
   preloaded joint bears beside the bolt: the plug figures are the load the joint sees, to compare with the hand calcs.
 - supports: the pod bolt patches (Ø14 round each base.POD_BOLTS hole on the deck underside), fixed;
@@ -413,8 +414,35 @@ def _deck_mask(cen):
     return out
 
 
+READING = [
+    "**Reading (W25d):**",
+    "- **The bolts are not the weak link; the 6 mm flat deck plate is.** Mast case: the front coupling bolts push the deck down "
+    "(≈ 0.5 kN each) ≈ 100 mm from the nearest pod bridge, so the mast moment goes through plate bending: the deck reads about "
+    "2.4× over the 12 MPa allowable round the coupling and sags ≈ 8–9 mm. W24b's hand calcs checked the bolts and the washer "
+    "bearing, never the plate. Seam bolts: ≈ 0.1 kN tension (hand calc 0.57 kN): the 4 left after D33 are ample.",
+    "- **Caster snag (as W24b drew it, the guide hung from the deck only):** the 61 N·m snag moment bends the deck round the "
+    "guide (≈ 5× over the allowable; ≈ 11–16 mm) and the guide bolts reach ≈ 1.4 kN (1.6× on the washer bearing, under the 2× "
+    "target). W25d adds the $0 fix: a printed ring on the belly round each guide's tube foot (covers.CASTER_RING), so the guide "
+    "is a post between the belly (in-plane, 505 N) and the deck (65 N); the deck moment drops to a fraction (not re-run: the belly "
+    "is not in this model).",
+    "- **Threshold bump:** see the rows above (the wheel load enters at its own pod, which is fixed in the other cases).",
+    "- **Where material is needed:** a load path from the coupling to the pods. Under the deck the cans (top z 121), hangers and the "
+    "W24c ring trunk (z 140) leave ≈ 4 mm for ribs between r 60 and 103, and a coupling-wide saddle cannot reach the w90 / w270 pod "
+    "bolts within the 256 mm bed, so it needs a design pass (lead's queue): a deep printed frame round the battery bay tying the "
+    "coupling bosses to the four pod bridges, or a 6061 flat bar under the deck pod-to-pod through the coupling bolts (≈ $8, cost "
+    "rule 3). Until then the mast case is the base's open structural item; the margins in base_fasteners.md are bolt margins.",
+    "- Model limits: solid 6 mm PETG (the printed deck with 25 % infill is softer); bonded plugs carry compression and in-plane "
+    "shear that a real joint takes by bearing and friction; pods fixed at their bolt patches (their bridges would stiffen the deck "
+    "a little); coupling and guide blocks as stiffened 6 mm plates.",
+]
+
+
 def main(argv=()):
     argv = list(argv) or sys.argv[1:]
+    if "--report" in argv:                                              # rewrite the md from the saved json
+        d = json.loads((DOCS / "fea_deck.json").read_text())
+        write(d["cases"], d["h"], d["order"], 1, tuple(d.get("cal") or ()) or None)
+        return d["cases"]
     h = float(argv[argv.index("--h") + 1]) if "--h" in argv else 20.0
     order = int(argv[argv.index("--order") + 1]) if "--order" in argv else 2
     t0 = time.time()
@@ -479,8 +507,9 @@ def write(res, h, order, ns, cal=None):
         g = w["group"]
         L.append(f"| {name} | {w['N']:+.0f} N ({w['cN']}) | {w['V']:.0f} N ({w['cV']}) | {hand.get(g, '–')} N | {cap[g]:.0f} N | "
                  f"{cap[g] / max(w['N'], 1):.1f}× |")
+    L += [""] + READING
     (DOCS / "fea_deck.md").write_text("\n".join(L) + "\n")
-    (DOCS / "fea_deck.json").write_text(json.dumps(dict(h=h, order=order, cases=res), indent=1))
+    (DOCS / "fea_deck.json").write_text(json.dumps(dict(h=h, order=order, cal=list(cal) if cal else None, cases=res), indent=1))
 
 
 if __name__ == "__main__":

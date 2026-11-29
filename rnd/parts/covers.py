@@ -879,7 +879,7 @@ def _csk_from_below(x, y, z0, t, d=3):
     return [Pos(x, y, z0) * Cylinder(base.CLR[d] / 2, t, align=MIN), Pos(x, y, z0) * Cone(dk / 2, base.CLR[d] / 2, k, align=MIN)]
 
 
-CASTER_RING = (34.3, 37.5, 4.0)  # W25d: belly ring round each caster guide's tube foot (r in, r out, height; the tube is r 34)
+CASTER_RING = (34.3, 36.5, 4.0)  # W25d: belly ring round each caster guide's tube foot (r in, r out, height; the tube is r 34; r 36.5 clears the ballast cradles by 1 mm)
 CLIFF_AZ, CLIFF_R = (25.0, -25.0, 155.0, 205.0), 215.0   # W24c cliff ToFs (rnd/parts/harness_cad.py B-CLF1…4): the belly's windows
 
 
