@@ -1663,3 +1663,8 @@ One long push instead of half-hour runs. In order:
 - pinch: the gap is taken over reachable samples only (every moving sample probed every step; the old rule is listed side by side; no tolerance changed): 6 → 5 rows, the stop-pin row is gone. The rear-plate row is a rotation-invariant gap misread by sampling (≤ 0.27 mm spread at 10×) → W33c.
 - **Open: R4 hand calc 1.467×** (the roller sim reads 1.60; a −0.81 kg robot would be needed; ballast 4.9 → 3.9 kg gives 1.508 with tip 35 mm). **Hand sag 2.02 mm vs ≤ 2** (a Ø30×1.5 CF forearm tube gives 1.84, a purchase). sw can_map elbow ratio set to 2.2 by the lead; test_s1/s2 ✅.
 - Guide v5 published at the owner's request (2026-11-29) to https://claude.ai/artifact/3h3h3vjV4NvvboHaN2TYH1 (version 5) with a "work in progress: 516 open contacts" note; the next publish follows the W33a/b/c harness fixes.
+
+## 2026-11-29 W31b base merged (D35 defaults)
+- PIP_DECK_PLATE=full (default) adds a w0 arm to the A11 plate on 4 existing bolts (0.185 → 0.232 kg): posts-model bump w0 14.7 → 10.9 MPa (1.10× ✅), mast sag 2.03 → 1.49 mm; `w30a` keeps the old plate. Trims −75 g (liners 2.0 mm, hollow caster-guide blocks, tray walls 20 mm). Pod locating ribs (+5 g, 6.7×) take the 470 N foot reaction.
+- **Owner's deck screw cover:** snap-on 1.2 mm cover, 5 sectors, 221 g, no screws, off by hand (PIP_DECK_COVER=shell default; `caps` 12 g option). Base ≈ 10.19 kg (≤ 12, D35) → struct_mass 4.414 (lead). R4 1.496 → 1.488× (the caps would leave it at 1.496). Fastener audit: cover joints declared (lead).
+- Guide v5 base contacts 11 → 0 (BMS/W180 drops, plug housing, LDR and LIFT plugs re-laid). rnd.check 15/16 at the agent (pinch: main's arm rows). The guide needs a `top_cover_deck_*` pattern in step 4 (next guide pass).

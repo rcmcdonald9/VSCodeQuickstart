@@ -348,6 +348,9 @@ def write(res):
 # The audit's reading of the base and the hand (read-only here; their owners confirm or fix). Base screw counts are W24b's
 # (rnd/parts/base.py fasteners(), the 'joint' names). Pairs left out are reported as gaps for the owner.
 BASE_JOINTS = [
+    ("top_cover_deck_*", "deck*", "clip", "W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35)"),
+    ("top_cover_deck_*", "rim", "clip", "W31b cosmetic deck cover: snap bumps click into the 1 mm rim groove"),
+    ("top_cover_deck_*", "top_cover_deck_*", "clear", "W31b cover sectors butt against each other; no joint needed"),
     ("w*_pod", "deck*", "screw", "16 × M5 × 20 + washers into inserts (4 per pod; 'wheel pod → deck')"),
     ("w*_pod", "belly_*", "screw", "16 × M3 × 8 countersunk from below (4 per pod; 'wheel pod → belly pan')"),
     ("liner_w*", "w*_pod", "screw", "8 × M3 × 8 button (2 per liner; 'wheel-well liner → pod')"),
