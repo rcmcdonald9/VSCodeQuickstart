@@ -60,7 +60,17 @@ SCHWARZ = (40.0, 8.0)            # Schwarz blocks: box size, overlap (mm)
 CURV = (4, 3.0)                  # gmsh: elements per 2π on curved faces, minimum element size (mm)
 POD_PATCH = 7.0                  # pod bolt patch radius (washer / insert face)
 G = 9.81
-CFG = dict(plate=True, tubes=True, spec=None)   # --w25d: plate False, tubes False (W25d's model)
+CFG = dict(plate=True, tubes=True, spec=None, posts=False)   # --w25d: plate False, tubes False (W25d's model); --posts: pods as posts
+POST = dict(r=(128.0, 175.0), w=80.0, plates=(149.0, 175.0), seat=(66.0, 86.0), k=0.8)   # --posts: the pod drawn as a post under the deck:
+#   its bridge (r 128 … 175, z 137 … 148, solid) on its two bearing plates (r 149 … 175 drawn solid, E × k ≈ the two 8 mm plates' bending
+#   stiffness), z 28 … 137; the wheel's floor force enters at the bearing seats (z 66 … 86 on the plates' faces); the feet are held in
+#   x, y by the belly (2 × M3 per pod + W30a's belly locating ribs), free vertically
+
+
+def _post_local(x, a):
+    """World points x (3, n) → (radial, tangential) in pod a's frame."""
+    c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+    return x[0] * c + x[1] * s_, -x[0] * s_ + x[1] * c
 
 
 def _cyl_between(p0, p1, r):
@@ -86,6 +96,9 @@ def joints():
     zb = base.Z1 - base.DECK_T
     for lab, (x, y, z), ax in S["caster"]:
         J.append((lab, "caster", np.array([x, y, zb - LIFT / 2]), np.array([0.0, 0, 1]), 4.5, LIFT / 2))
+    if CFG["posts"]:                                                      # the pod bridge's 3 M5 (Ø14 clamped face) across the 1 mm gap
+        for lab, (x, y, z), ax in S["pod"]:
+            J.append((lab, "pod", np.array([x, y, zb - LIFT / 2]), np.array([0.0, 0, 1]), POD_PATCH, LIFT / 2))
     return J
 
 
@@ -113,6 +126,12 @@ def model():
         for s in (1, -1):
             blk -= base._at(az) * Pos(0, s * base.ROD_Y, _guide_z0()) * Cylinder(base.BORE_R, zb - LIFT - _guide_z0(), align=MIN)
         solid += blk
+    if CFG["posts"]:
+        (r0, r1), w, (p0, p1) = POST["r"], POST["w"], POST["plates"]
+        zl = base.Z0 + base.BELLY_T
+        for a in (0, 90, 180, 270):
+            solid += Rot(0, 0, a) * (Pos((r0 + r1) / 2, 0, 137.0) * Box(r1 - r0, w, zb - LIFT - 137.0, align=MIN)
+                                     + Pos((p0 + p1) / 2, 0, zl) * Box(p1 - p0, w, 137.0 - zl + 0.5, align=MIN))
     for name, grp, c0, ax, r, hl in joints():
         e = hl + 0.4                                                     # 0.4 mm into each side
         solid += _cyl_between(c0 - e * ax, c0 + e * ax, r)
@@ -191,6 +210,10 @@ def kfac(x):
     """E multiplier of the PETG solid at points x: the coupling plate (× STIFF, above the deck top + the plug gap) and the
     guide tubes (× TUBE_K, below the guide block)."""
     k = np.where(x[2] > base.Z1 + LIFT - 0.01, STIFF, 1.0)
+    if CFG["posts"]:
+        for a in (0, 90, 180, 270):
+            rr, tt = _post_local(x, a)
+            k = np.where((x[2] < 137.0 - 0.01) & (rr > POST["plates"][0] - 0.5) & (rr < POST["plates"][1] + 0.5) & (np.abs(tt) < POST["w"] / 2 + 0.5), POST["k"], k)
     if CFG["tubes"]:
         for az in base.CASTER_AZ:
             c = (base._at(az) * Pos(0, 0, 0)).position
@@ -284,6 +307,25 @@ def schwarz(A, xy, comp, box=SCHWARZ[0], ov=SCHWARZ[1]):
     return A, LinearOperator(A.shape, matvec=apply), len(blocks)
 
 
+def feet_sel(x):
+    """--posts: the pods' plate feet on the belly (z 28), held in x, y."""
+    m = np.zeros(x.shape[1], bool)
+    if CFG["posts"]:
+        for a in (0, 90, 180, 270):
+            rr, tt = _post_local(x, a)
+            m |= (np.abs(x[2] - RING[0]) < 0.3) & (rr > POST["plates"][0] - 0.5) & (rr < POST["plates"][1] + 0.5) & (np.abs(tt) < POST["w"] / 2 + 0.5)
+    return m
+
+
+def seat_sel(a):
+    """--posts: pod a's bearing-seat faces (both plates' radial faces, z 66 … 86): the wheel's support / load."""
+    def sel(x):
+        rr, tt = _post_local(x, a)
+        return ((x[2] > POST["seat"][0]) & (x[2] < POST["seat"][1]) & (np.abs(tt) < POST["w"] / 2 - 0.5)
+                & ((np.abs(rr - POST["plates"][0]) < 0.3) | (np.abs(rr - POST["plates"][1]) < 0.3)))
+    return sel
+
+
 def ring_sel(x):
     """The guide tubes' feet inside the belly rings: the tube's bottom face (z 28, in the ring's 4 mm), held in x, y (facet
     midpoints: the h 20 facets of the tube's outer face are taller than the ring, so the foot face stands for it)."""
@@ -326,7 +368,7 @@ def solve(ctx, fixkey, fixed, loads, joints_=()):
         gc.collect()
         D = ib.get_dofs(facets=bnd[fixed(mids)]).all()
         if CFG["tubes"]:                                                 # W30a: the belly rings hold the guide tubes' feet in x, y
-            Dr = ib.get_dofs(facets=bnd[ring_sel(mids)]).all()
+            Dr = ib.get_dofs(facets=bnd[ring_sel(mids) | feet_sel(mids)]).all()
             D = np.union1d(D, Dr[ctx["dof_c"][Dr] < 2])
         I = np.setdiff1d(np.arange(K.shape[0]), D)
         KI = K[I]
@@ -421,7 +463,7 @@ def cases():
     ztop = base.Z1 + LIFT + COUP_T
     Mc = Mc + m_up * L["a_mast"] * (40.0 - COUP_T) / 1000                # the stop force acts 34 mm lower on the thin coupling plate
     top = lambda x: (np.abs(x[2] - ztop) < 0.3) & (x[0] < -9) & (x[0] > -111)
-    pods = {a: _pod_patch(a, zb) for a in (0, 90, 180, 270)}
+    pods = {a: (seat_sel(a) if CFG["posts"] else _pod_patch(a, zb)) for a in (0, 90, 180, 270)}
     fix_all = lambda x: pods[0](x) | pods[90](x) | pods[180](x) | pods[270](x)
     C = []
     C.append(("mast", "all pods", f"mast: upper + basket {m_up * G:.0f} N down, M {Mc:.0f} N·m forward (basket at the box face + {L['a_mast']} m/s² stop), {m_up * L['a_mast']:.0f} N forward",
@@ -449,6 +491,8 @@ def cases():
         F = Ft * u + np.array([0, 0, Fz])
         pts = np.array([list(base._rz(a, base.HUB_R - sz, sy)) + [zb] for sz, sy in base.POD_BOLTS])
         c = pts.mean(axis=0)
+        if CFG["posts"]:                                                  # the patch is the bearing seats: moment about their centroid
+            c = np.array([*base._rz(a, sum(POST["plates"]) / 2, 0.0), sum(POST["seat"]) / 2])
         contact = np.array([base.R_W * u[0], base.R_W * u[1], 0.0])
         M = np.cross(contact - c, F)
         others = [b for b in (0, 90, 180, 270) if b != a]
@@ -528,6 +572,10 @@ def _masks(cen, mat):
     for az in base.CASTER_AZ:
         cc = (base._at(az) * Pos(0, 0, 0)).position
         out &= ~((np.hypot(cen[0] - cc.X, cen[1] - cc.Y) < base.TUBE_RO + 0.1) & (cen[2] < zb - 0.01))
+    if CFG["posts"]:
+        for a in (0, 90, 180, 270):
+            rr, tt = _post_local(cen, a)
+            out &= ~((cen[2] < zb - 0.01) & (rr > POST["r"][0] - 0.5) & (rr < POST["r"][1] + 0.5) & (np.abs(tt) < POST["w"] / 2 + 0.5))
     return out, mat == 1
 
 
@@ -579,10 +627,13 @@ def main(argv=()):
         d = json.loads(((Path(out) if "/" in out else DOCS / out).with_suffix(".json")).read_text())
         for c in d["cases"]:
             c["band"] = {float(k): v for k, v in c["band"].items()}
+        CFG["posts"] = bool(d.get("posts"))
         write(d["cases"], d["h"], d["order"], d.get("ns", 2), tuple(d.get("cal") or ()), out, d.get("plate_kg"))
         return d["cases"]
     if "--w25d" in argv:
         CFG.update(plate=False, tubes=False)
+    if "--posts" in argv:
+        CFG.update(posts=True)
     if "--spec" in argv:                                                # a plate variant for design iterations (JSON of CHASSIS keys)
         CFG["spec"] = json.loads(Path(argv[argv.index("--spec") + 1]).read_text())
         for kk in ("keep", "cut"):
@@ -614,12 +665,29 @@ def main(argv=()):
     return res
 
 
+SAG_LIM = 2.0                    # mm, the brief's deck-sag limit (W30a)
+
+
+def _sag_txt(r, cal, plated):
+    """Deck-top sag; on the plated deck also × the plated strip's calibration (the mesh reads it cal[1] soft), judged on that."""
+    sg = r.get("sag", float("nan"))
+    if plated and cal and len(cal) > 1:
+        sc = sg * cal[1]
+        return f"{sg:.2f} mm ({sc:.2f} calibrated) {'✅' if sc <= SAG_LIM else '❌'}"
+    return f"{sg:.2f} mm {'✅' if sg <= SAG_LIM else '❌'}"
+
+
 def write(res, h, order, ns, cal=(), out="fea_deck", plate_kg=None):
     from collections import defaultdict
-    cap = dict(seam=base.CAP["comp"] * 26.5, coupling=base.CAP["ins"][5], caster=base.CAP["comp"] * 50.0)
+    cap = dict(seam=base.CAP["comp"] * 26.5, coupling=base.CAP["ins"][5], caster=base.CAP["comp"] * 50.0, pod=base.CAP["ins"][5])
     hand = {r["group"]: r["load"] for r in base.fastener_loads()}
     plated = any("al99" in r for r in res)
-    L = ["# Joined-deck FEA (W25d; W30a: + the A11 chassis plate and the caster posts; generated by `python -m rnd.fea_deck`)", "",
+    L = ["# Joined-deck FEA (W25d; W30a: + the A11 chassis plate and the caster posts; generated by `python -m rnd.fea_deck`)"
+         + (", PODS AS POSTS (`--posts`)" if CFG["posts"] else ""), "",
+         *(["**This run (`python -m rnd.fea_deck --posts --only mast,bump0,bump90`): the pods drawn as posts on the belly** (fea_deck.POST): each pod's "
+            "bridge on its two bearing plates (drawn solid, E × 0.8), bolted to the deck by 3 Ø14 plugs (its M5s), the plates' feet held in x, y by the "
+            "belly (its 2 × M3 per pod), the wheel's floor force in at the bearing seats (z 66 … 86) and the 3 other pods supported there. Same deck, "
+            "plate, coupling and caster posts as [fea_deck.md](fea_deck.md) (pods fixed at their deck bolt patches, W25d's convention).", ""] if CFG["posts"] else []),
          __doc__.split("\n\n", 1)[1].strip(), "",
          f"Mesh: {res[0]['n']:,} tets (P{order}, h {h} mm, {res[0]['ndof']:,} dof), {ns} volume(s)"
          + (f" (the chassis plate {plate_kg:.3f} kg)" if plated else "") + f"; {res[0]['how']} (two-level additive "
@@ -635,7 +703,7 @@ def write(res, h, order, ns, cal=(), out="fea_deck", plate_kg=None):
         sf = ALLOW / r["vm99"]
         al = (f"{r['al99']:.0f} / {r['almax']:.0f} MPa | {ALLOW_AL / r['al99']:.1f}× {'✅' if ALLOW_AL / r['al99'] >= 1 else '❌'} | " if "al99" in r else ("– | – | " if plated else ""))
         L.append(f"| {r['case']} | {r['vm99']:.2f} MPa | {r['vmax']:.1f} MPa (deck{r['peak_quarter']}, {r['peak']}) | {sf:.1f}× {'✅' if sf >= 1 else '❌'} | {al}"
-                 f"{r.get('sag', float('nan')):.2f} mm {'✅' if r.get('sag', 99) <= 2.0 else '❌'} | {r['dmax']:.2f} mm | {100 * r['band'][1.0]:.1f} % / {100 * r['band'][2.0]:.1f} % |")
+                 f"{_sag_txt(r, cal, plated)} | {r['dmax']:.2f} mm | {100 * r['band'][1.0]:.1f} % / {100 * r['band'][2.0]:.1f} % |")
     rings = [(r["case"].split(":")[0], r["ring"]) for r in res if r.get("ring")]
     if rings:
         L += ["", "**Belly rings** (the guide tubes' feet held in x, y; reaction per caster, N): "
@@ -662,10 +730,38 @@ def write(res, h, order, ns, cal=(), out="fea_deck", plate_kg=None):
     if "/" not in out:                                                   # the 10 mm stress maps only in the iteration files
         res = [{k: v for k, v in r.items() if not k.endswith("_map")} for r in res]
     o.with_suffix(".md").write_text("\n".join(L) + "\n")
-    o.with_suffix(".json").write_text(json.dumps(dict(h=h, order=order, ns=ns, cal=list(cal) if cal else None, plate_kg=plate_kg, cases=res), indent=1))
+    o.with_suffix(".json").write_text(json.dumps(dict(h=h, order=order, ns=ns, cal=list(cal) if cal else None, plate_kg=plate_kg, posts=CFG["posts"], cases=res), indent=1))
 
 
-READING = ["**Reading:** (W30a: to be written from the results)"]
+READING = [
+    "**Reading (W30a; W25d's deck without the plate: mast 29.2 MPa / 8.6 mm, snag 65–73 MPa, bump 75 MPa / 146–152 mm):**",
+    "- **Mast case: the A11 chassis plate closes it.** 3 mm 6061-T6 (0.185 kg, base.chassis_plate) in a 3 mm pocket on the deck's underside: a hub "
+    "under the mast coupling (its 4 bolts now tapped M5 in the plate) and a band from the coupling's front bolts to the w90 / w270 pods' inner bolts, "
+    "clamped by bolts already there (2 pod, 4 hanger, 4 coupling; no fastener added). Deck PETG 29.2 → 10.5 MPa (1.1× on the 12 MPa allowable, which "
+    "carries the ×2 safety of rnd/fea.py), plate 134 MPa (1.2× on 160 = the 241 MPa sheet yield / 1.5; its single-element peak 174 MPa sits at the "
+    "w270 inner pod bolt), sag 8.6 → 2.03 mm. **Sag limit:** 2.0 mm is met within the model's calibration (the same mesh reads a plated strip 4 % "
+    "soft, so ≈ 1.95 mm in beam terms); the case is the transient 1 m/s² stop on top of the full basket at the load-box face (the basket alone, 41 of the "
+    "59 N·m, ≈ 1.4 mm). Plate iterations (mast case): v0 a 0.44 kg spider 9.8 MPa / 80 MPa / 1.14 mm; v2 + a w180 arm 0.23 kg 10.8 / 115 / 1.86; "
+    "v6 0.20 kg 10.6 / 129 / 1.96; v7 + a w0 arm 0.27 kg 10.2 / 118 / 1.38 (over the 10 kg base, D33). The load goes front bolts → band → the w90 / "
+    "w270 inner pod bolts; the w180 arm added little.",
+    "- **Caster snag: closed by W25d's belly rings** (now in the model as posts: the guide block on its tube, the foot held by the ring): the ring takes "
+    "499 / 502 N (W25d's hand calc 505 N), the deck < 1 MPa and the guide bolts ≈ 30 N.",
+    "- **Threshold bump: W25d's formulation (pods fixed at their deck bolt patches, the 46.6 N·m pod moment all into the deck) still fails** (PETG 47–70 "
+    "MPa; the plate 313 MPa at the hub / band corner in bump w90), and it is not a state the robot reaches: it needs the three other pods to hold the "
+    "deck DOWN by 67 N (372 N up at one wheel against the upper's 305 N), and it has the pod hang from the deck alone. Inertia relief (the upper's "
+    "g + 4.5 m/s² on the coupling, `--only bump0i,bump90i`) changes it < 2 %. **With the pods drawn as posts on the belly** "
+    "([fea_deck_posts.md](fea_deck_posts.md): each pod's plates stand on the belly, which holds their feet sideways, as it holds the caster tubes) "
+    "the pod's moment becomes a deck–belly couple: bump w90 PETG 10.8 MPa (1.1×), plate 109 MPa (1.5×); **bump w0 PETG 14.7 MPa (0.82×, under the "
+    "allowable)**, plate 106 MPa, 5.9 mm: the w0 quarter is not on the plate, and its hot spots are the clamped faces at its inner pod bolts and the "
+    "45° / 315° seam lugs (≈ 27–30 MPa, joint bearing, where the 30 MPa bearing figure applies). Options, for the lead: a w0 arm on the plate (v7: "
+    "+≈ 0.07 kg, over D33's 10 kg base), or the threshold bench test (the deck at 14.7 MPa is FoS ≈ 1.6 on the 24 MPa across-layer figure before "
+    "rnd/fea.py's ×2). Posts model, mast case: PETG 11.6 MPa, plate 128 MPa, 2.8 mm (the posts' own compression on top of the deck's sag).",
+    "- **Bolts:** every joint ≥ 2.1× in the deck-only cases (worst: the 45° caster guide's (−24, −12) M4 at bump w0, 1077 N on the 2250 N washer "
+    "bearing); coupling M5 ≤ 178 N tension in the mast case (they thread into the plate: 3.1 kN, ESTIMATE); seam M4 ≤ 235 N (5.1×).",
+    "- Model limits: solid 6 mm PETG (the printed deck with 25 % infill is softer); the plate bonded to its pocket (a clamped plate slips only past "
+    "friction; ESTIMATE); bonded plugs carry compression and in-plane shear that a real joint takes by bearing and friction; the belly is a lateral "
+    "support (x, y) at the caster tubes' and (posts run) the pods' feet, not drawn; the skirt not drawn (a further shear web between deck and belly).",
+]
 
 
 if __name__ == "__main__":
