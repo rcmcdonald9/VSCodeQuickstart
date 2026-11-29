@@ -754,7 +754,7 @@ def arm_routes(s):
                  note="yaw cartridge: lead out of the rear cap, over the cap under the hood top (raised 4.5 mm, W33c) back into the hood's "
                       "rear bay and down into the shoulder node's XT30 (24 V + CAN B1 through the node board)"))
     R.append(_mk(f"{S}-YEN", {"sh4": 1}, [(f("rollout"), p) for p in [(6.0, 103.0, -50.2), (6.0, 108.0, -49.8), (-20.0, 114.8, -49.8),
-                 (-96.0, 114.8, -49.8), (-118.0, 111.0, -49.3), (-132.0, 110.0, -30.0), (-136.0, 110.0, -10.0), (ex[0], ex[1], -10.0), ex]],
+                 (-96.0, 114.8, -49.8), (-110.0, 114.5, -49.5), (-126.0, 113.0, -40.0), (-136.0, 110.0, -10.0), (ex[0], ex[1], -10.0), ex]],
                  group="pigtail", skip=(2.0, 0.0), flex=(2, 3, 4), via={**ARM_VIA, "cover_yaw": "yaw hood: 3 × 3.6 mm notch in the front wall's foot (covers.HOOD_NOTCH)"},
                  note="yaw AS5048A (top plate) → the shoulder node in the hood's rear bay, along the can's +Y side on the top plate (loose in the "
                       "3 mm gap between the can and the hood wall there: no tie, the hood holds it; `flex` only drops those ties)"))
@@ -782,7 +782,7 @@ def arm_routes(s):
     # W33c: the forearm ribbon's DM-J4310 drop (24 V + CAN B2, its bus end) leaves the ribbon at the CSI bridge's tap and runs
     # round the can's +X side under its socket (L-TRK-D, laid with the pigtail once the can is in, guide 12.5); the pigtail's
     # XT30 goes down into it from above (WRP_PLUG)
-    R.append(_mk(f"{S}-TRK-D", {"16e": 2, "26tp": 1}, [(f("fore"), p) for p in arm.WRP_DROP_WAY], group="arm trunk", skip=(4.0, 0.0), via=ARM_VIA,
+    R.append(_mk(f"{S}-TRK-D", {"16e": 2, "26tp": 1}, [(f("fore"), p) for p in arm.WRP_DROP_WAY], group="arm trunk", skip=(6.0, 0.0), via=ARM_VIA,
                  note="forearm ribbon's DM-J4310 drop: from the bridge tap round the can's +X side to the wrist-pitch plug's socket (W33c)"))
     R.append(_mk(f"{S}-WRP", {"16e": 2, "26tp": 1}, [(f("fore"), p) for p in arm.WRP_WAY],
                  group="pigtail", skip=(2.0, 0.0), via=ARM_VIA,
