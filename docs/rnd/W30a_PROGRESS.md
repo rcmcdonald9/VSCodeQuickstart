@@ -40,9 +40,16 @@ tool access, integration / spacing / assembly_check / swept, harness_cad, guide 
 - Mass (sliced deck, v6 outline): plate +0.185, deck −0.027, 4 M5 inserts −0.005, M5 × 60 → × 50 −0.005 ⇒ ≈ +0.148 kg:
   base 9.847 → ≈ 9.995 kg (≤ 10).
 
+- Final FEA committed: docs/rnd/fea_deck.md (deck-only, W25d supports): mast PETG 10.5 (1.1×), plate 134 (1.2×), sag
+  2.03 mm (1.95 calibrated); snag deck < 1 MPa (rings 499 / 502 N); bump w0 / w90 PETG 70 / 47, plate 137 / 313 (fails,
+  unphysical: pods hold the deck down). docs/rnd/fea_deck_posts.md (`--posts`: pods as posts on the belly): bump w90
+  PETG 10.8 ✅ plate 109 ✅; **bump w0 PETG 14.7 MPa (0.82×) ❌**, plate 106 ✅; mast 11.6 / 128 / 2.8 mm (posts compress).
+- Mass (sliced, v8): plate +0.1846, deck −0.0253 (638.6 → 613.3 g), fasteners −0.011 (0.551 → 0.540) ⇒ +0.149 kg:
+  Base.struct_mass 4.07 → ≈ 4.22, base 9.847 → ≈ 9.996 kg. Fasteners 153 screws (=), 115 → 111 inserts / nuts, $20.94 → $20.46.
+
 ## Next
-- Checks: assembly_seq (tool access + base_fasteners.md), integration, spacing, assembly_check, swept, harness_cad,
-  web_export_cad + web_assembly_check --only 1,2,3,4, tip + threshold (scratch params override), rnd.check --since 2f54fed.
+- Running: rnd.check --since 2f54fed (CAD checks); then web_export_cad + web_assembly_check --only 1,2,3,4 --jobs 2;
+  tip + threshold via scratch override (w30a/override_run.py 4.22 rnd.tip / rnd.threshold; restore their docs after).
 
 ## Resume
 ```
