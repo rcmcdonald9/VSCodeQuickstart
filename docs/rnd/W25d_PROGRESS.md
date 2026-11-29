@@ -35,7 +35,7 @@ the two W24b × W24c harness clashes, and two guide-v4 (W26b) base items (electr
   them (the belly + liners, caster guides, rim, hangers, cradles + lids were in no line). Honest base ≈ **9.78 kg**
   after W25d (≤ 10 ✅); honest Base.struct_mass ≈ **4.08 kg** (W24b-convention value 2.85).
 - Tip (scratch copy, struct 2.85): A10 16/16, worst 36 mm. Threshold (struct 4.08): ok15 ✅ ok20 ✅.
-- `python -m rnd.check --since e62b877`: running (see the report).
+- `python -m rnd.check --since e62b877`: 7/8 ✅ (harness, harness_cad, assembly_seq 153/153, spacing 7 under target / 0 hard, integration 19/19 + 0 in-module clashes, assembly_check 99/99 printable + 0 clashes, swept 0 / 0); pinch ❌ on the same 5 tier-1 nips / 0 exposed as the base commit (arm / shoulder, R17 item), tier-2 rows moved ≤ 0.8 mm.
 
 ## Next
 - Lead: params Base.struct_mass (4.08 honest, or 2.85 by the W24b convention), BUILD_v4 row 9, RND_LOG, the guide
