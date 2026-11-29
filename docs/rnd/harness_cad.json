@@ -11,11 +11,11 @@
   "routes": 74,
   "static_fail": 0,
   "bend_fail": 0,
-  "features": 81,
-  "sweep_hard": 5,
-  "sweep_soft": 10,
+  "features": 79,
+  "sweep_hard": 1,
+  "sweep_soft": 2,
   "corners": 293,
-  "corners_under_10xOD_everywhere": 68
+  "corners_under_10xOD_everywhere": 66
  },
  "routes": {
   "B-RING": {
@@ -1013,7 +1013,7 @@
    "wires": {
     "sts3": 1
    },
-   "length_mm": 181.3,
+   "length_mm": 181.8,
    "r_env": 0.69,
    "bend_static": 6.0,
    "bend_flex": 12.0,
@@ -1032,13 +1032,13 @@
    "wires": {
     "sh4": 1
    },
-   "length_mm": 65.2,
+   "length_mm": 65.6,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    7.6,
+    7.1,
     4.0
    ],
    "bend_fail": [],
@@ -1051,13 +1051,13 @@
    "wires": {
     "sh4": 1
    },
-   "length_mm": 94.8,
+   "length_mm": 95.1,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    7.6,
+    8.0,
     4.0
    ],
    "bend_fail": [],
@@ -1070,7 +1070,7 @@
    "wires": {
     "usb2": 1
    },
-   "length_mm": 64.8,
+   "length_mm": 66.7,
    "r_env": 1.26,
    "bend_static": 11.0,
    "bend_flex": 22.0,
@@ -1466,7 +1466,7 @@
    "wires": {
     "sts3": 1
    },
-   "length_mm": 181.3,
+   "length_mm": 181.8,
    "r_env": 0.69,
    "bend_static": 6.0,
    "bend_flex": 12.0,
@@ -1485,13 +1485,13 @@
    "wires": {
     "sh4": 1
    },
-   "length_mm": 65.2,
+   "length_mm": 65.6,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    7.6,
+    7.1,
     4.0
    ],
    "bend_fail": [],
@@ -1504,13 +1504,13 @@
    "wires": {
     "sh4": 1
    },
-   "length_mm": 94.8,
+   "length_mm": 95.1,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    7.6,
+    8.0,
     4.0
    ],
    "bend_fail": [],
@@ -1523,7 +1523,7 @@
    "wires": {
     "usb2": 1
    },
-   "length_mm": 64.8,
+   "length_mm": 66.7,
    "r_env": 1.26,
    "bend_static": 11.0,
    "bend_flex": 22.0,
@@ -2279,37 +2279,19 @@
   },
   {
    "route": "L-GRP",
-   "part": "l_arm_hand_wr_spindle",
-   "owner": "rnd/parts/hand.py",
-   "feature": "spindle bore exit (1 x 45 deg chamfer): the lead turns into the plate groove",
-   "depth": 0.4,
-   "at_world": [
-    514.4,
-    267.1,
-    459.4
-   ],
-   "at_part_frame": [
-    -2.5,
-    -2.9,
-    -100.6
-   ],
-   "frame": "l.grip"
-  },
-  {
-   "route": "L-GRP",
    "part": "l_arm_hand_grip_base",
    "owner": "rnd/parts/hand.py",
    "feature": "gripper base: plate-top groove, lead slot and the loop layer under the plate",
-   "depth": 3.0,
+   "depth": 3.6,
    "at_world": [
-    520.4,
-    250.8,
-    445.2
+    520.6,
+    252.2,
+    446.9
    ],
    "at_part_frame": [
+    -16.2,
     -17.8,
-    -19.2,
-    -102.7
+    -103.4
    ],
    "frame": "l.grip"
   },
@@ -2354,16 +2336,16 @@
    "part": "l_arm_hand_grip_base",
    "owner": "rnd/parts/hand.py",
    "feature": "fixed finger: lead channel up its back + \u00d84 through the end block",
-   "depth": 1.7,
+   "depth": 2.4,
    "at_world": [
-    508.0,
+    508.7,
     270.0,
-    495.3
+    495.0
    ],
    "at_part_frame": [
-    33.8,
+    33.4,
     0.0,
-    -103.7
+    -104.3
    ],
    "frame": "l.grip"
   },
@@ -2390,16 +2372,16 @@
    "part": "l_arm_hand_wr_spindle",
    "owner": "rnd/parts/hand.py",
    "feature": "spindle bore exit (1 x 45 deg chamfer): the lead turns into the plate groove",
-   "depth": 1.8,
+   "depth": 1.1,
    "at_world": [
-    511.4,
+    512.8,
     266.3,
-    465.1
+    465.4
    ],
    "at_part_frame": [
     3.7,
     -3.7,
-    -99.2
+    -100.6
    ],
    "frame": "l.grip"
   },
@@ -2408,16 +2390,16 @@
    "part": "l_arm_hand_grip_base",
    "owner": "rnd/parts/hand.py",
    "feature": "gripper base: plate-top groove to the camera cheeks",
-   "depth": 2.5,
+   "depth": 3.9,
    "at_world": [
-    510.9,
+    512.2,
     255.1,
-    476.5
+    476.9
    ],
    "at_part_frame": [
     14.9,
     -14.9,
-    -101.6
+    -103.0
    ],
    "frame": "l.grip"
   },
@@ -2855,37 +2837,19 @@
   },
   {
    "route": "R-GRP",
-   "part": "r_arm_hand_wr_spindle",
-   "owner": "rnd/parts/hand.py",
-   "feature": "spindle bore exit (1 x 45 deg chamfer): the lead turns into the plate groove",
-   "depth": 0.4,
-   "at_world": [
-    662.2,
-    -267.1,
-    841.2
-   ],
-   "at_part_frame": [
-    -2.5,
-    -2.9,
-    -100.6
-   ],
-   "frame": "r.grip"
-  },
-  {
-   "route": "R-GRP",
    "part": "r_arm_hand_grip_base",
    "owner": "rnd/parts/hand.py",
    "feature": "gripper base: plate-top groove, lead slot and the loop layer under the plate",
-   "depth": 3.0,
+   "depth": 3.6,
    "at_world": [
-    675.3,
-    -250.8,
-    832.9
+    674.5,
+    -252.2,
+    834.5
    ],
    "at_part_frame": [
+    -16.2,
     -17.8,
-    -19.2,
-    -102.7
+    -103.4
    ],
    "frame": "r.grip"
   },
@@ -2930,16 +2894,16 @@
    "part": "r_arm_hand_grip_base",
    "owner": "rnd/parts/hand.py",
    "feature": "fixed finger: lead channel up its back + \u00d84 through the end block",
-   "depth": 1.7,
+   "depth": 2.4,
    "at_world": [
-    636.5,
+    637.2,
     -270.0,
-    866.8
+    867.1
    ],
    "at_part_frame": [
-    33.8,
+    33.4,
     0.0,
-    -103.7
+    -104.3
    ],
    "frame": "r.grip"
   },
@@ -2966,16 +2930,16 @@
    "part": "r_arm_hand_wr_spindle",
    "owner": "rnd/parts/hand.py",
    "feature": "spindle bore exit (1 x 45 deg chamfer): the lead turns into the plate groove",
-   "depth": 1.8,
+   "depth": 1.1,
    "at_world": [
-    656.6,
+    657.5,
     -266.3,
-    844.1
+    845.2
    ],
    "at_part_frame": [
     3.7,
     -3.7,
-    -99.2
+    -100.6
    ],
    "frame": "r.grip"
   },
@@ -2984,16 +2948,16 @@
    "part": "r_arm_hand_grip_base",
    "owner": "rnd/parts/hand.py",
    "feature": "gripper base: plate-top groove to the camera cheeks",
-   "depth": 2.5,
+   "depth": 3.9,
    "at_world": [
-    653.2,
+    654.1,
     -259.8,
-    850.1
+    851.2
    ],
    "at_part_frame": [
     10.2,
     -10.2,
-    -101.6
+    -103.0
    ],
    "frame": "r.grip"
   }
@@ -3115,7 +3079,7 @@
    "joint": "l.yaw",
    "route": "L-TOF",
    "part": "mast",
-   "clearance": -1.33,
+   "clearance": -1.21,
    "at": -125.0,
    "kind": "robot pose (the link itself meets that part)"
   },
@@ -3123,7 +3087,7 @@
    "joint": "l.yaw",
    "route": "L-TAC",
    "part": "mast",
-   "clearance": -1.33,
+   "clearance": -1.21,
    "at": -125.0,
    "kind": "robot pose (the link itself meets that part)"
   },
@@ -3137,51 +3101,11 @@
   },
   {
    "joint": "l.wroll",
-   "route": "L-GRP",
-   "part": "l_arm_hand_wr_cap",
-   "clearance": 1.31,
-   "at": -120.0,
-   "kind": "under 2 mm"
-  },
-  {
-   "joint": "l.wroll",
-   "route": "L-TOF",
-   "part": "l_arm_hand_wr_cap",
-   "clearance": 1.54,
-   "at": -120.0,
-   "kind": "under 2 mm"
-  },
-  {
-   "joint": "l.wroll",
-   "route": "L-TAC",
-   "part": "l_arm_hand_wr_cap",
-   "clearance": 1.54,
-   "at": -120.0,
-   "kind": "under 2 mm"
-  },
-  {
-   "joint": "l.wroll",
-   "route": "L-CAM",
-   "part": "l_arm_hand_wr_cap",
-   "clearance": 0.74,
-   "at": -120.0,
-   "kind": "hard"
-  },
-  {
-   "joint": "l.wroll",
-   "route": "L-CAM",
-   "part": "l_arm_hand_wr_brg_L",
-   "clearance": 1.85,
-   "at": -90.0,
-   "kind": "under 2 mm"
-  },
-  {
-   "joint": "l.wroll",
    "route": "L-TRK-W",
    "part": "l_arm_hand_wp_cassette_face",
    "clearance": 0.77,
    "at": 0.0,
-   "kind": "hard"
+   "kind": "feature: wrist-pitch cassette face: ribbon window (hand.wp_cassette_face)"
   },
   {
    "joint": "l.wroll",
@@ -3203,7 +3127,7 @@
    "joint": "r.pitch",
    "route": "R-CAM",
    "part": "rim",
-   "clearance": -0.28,
+   "clearance": -1.49,
    "at": 40.0,
    "kind": "robot pose (the link itself meets that part)"
   },
@@ -3217,51 +3141,11 @@
   },
   {
    "joint": "r.wroll",
-   "route": "R-GRP",
-   "part": "r_arm_hand_wr_cap",
-   "clearance": 1.31,
-   "at": -120.0,
-   "kind": "under 2 mm"
-  },
-  {
-   "joint": "r.wroll",
-   "route": "R-TOF",
-   "part": "r_arm_hand_wr_cap",
-   "clearance": 1.54,
-   "at": -120.0,
-   "kind": "under 2 mm"
-  },
-  {
-   "joint": "r.wroll",
-   "route": "R-TAC",
-   "part": "r_arm_hand_wr_cap",
-   "clearance": 1.54,
-   "at": -120.0,
-   "kind": "under 2 mm"
-  },
-  {
-   "joint": "r.wroll",
-   "route": "R-CAM",
-   "part": "r_arm_hand_wr_cap",
-   "clearance": 0.74,
-   "at": -120.0,
-   "kind": "hard"
-  },
-  {
-   "joint": "r.wroll",
-   "route": "R-CAM",
-   "part": "r_arm_hand_wr_brg_L",
-   "clearance": 1.85,
-   "at": -90.0,
-   "kind": "under 2 mm"
-  },
-  {
-   "joint": "r.wroll",
    "route": "R-TRK-W",
    "part": "r_arm_hand_wp_cassette_face",
    "clearance": 0.78,
    "at": 0.0,
-   "kind": "hard"
+   "kind": "feature: wrist-pitch cassette face: ribbon window (hand.wp_cassette_face)"
   },
   {
    "joint": "r.wroll",
