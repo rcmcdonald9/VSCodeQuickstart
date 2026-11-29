@@ -532,8 +532,8 @@ def torso_routes():
            ("lift", (-98.0, 50.0, zp + 28)), ("lift", (-30.0, 50.0, zp + 28)), ("lift", (-8.0, 50.0, zp + 29)), ("lift", (-4.0, 42.0, zp + 30))]
     R.append(_mk("U-UMB", {"16e": 4, "18e": 4, "26tp": 1, "26c": 12}, umb, ribbon=True, group="lift umbilical",
                  cross={8: "loop:lift", 10: "loop:lift"}, flex=range(8, 11), full=(8, 10), skip=(8.0, 2.0),
-                 via={"coupling": "coupling block: pocket for the upper plug half + ribbon exit", "spine_pod": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on ±y",
-                      "collar": "torso collars: duct hole +4 mm on ±y for the fixed runs",
+                 via={"coupling": "coupling block: pocket for the upper plug half + ribbon exit", "spine_pod": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on −y, +14 on +y (fold well)",
+                      "collar": "torso collars: duct hole +4 mm on −y, +14 on +y (the umbilical fold and fixed leg)",
                       "torso_shell": "torso back wall: ribbon slot", "back_plate": "back plate: ribbon slot"},
                  note="flat ribbon (PET carrier): 4 × 16 AWG (arm feeds), 4 × 18 AWG (12 V-input, logic), CAN A, 12 signal cores; rolling loop R "
                       f"{rU:.1f} beside the belt duct, fold former at z {UMB['fold']:.0f}"))
@@ -547,8 +547,8 @@ def torso_routes():
             ("world", (-110.0, -34.0, 1236.0)), ("world", (-110.0, -34.0, 1244.0))]
     R.append(_mk("H-LIFT", {"18e": 2, "22e": 2, "26tp": 1, "26c": 1, "usb3f": 1}, head, ribbon=True, group="head lead",
                  cross={6: "loop:lift", 8: "loop:lift"}, flex=range(6, 9), full=(6, 8), skip=(2.0, 2.0),
-                 via={"spine_pod": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on ±y",
-                      "collar": "torso collars: duct hole +4 mm on ±y for the fixed runs", "torso_shell": "torso back wall: ribbon slot",
+                 via={"spine_pod": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on −y, +14 on +y (fold well)",
+                      "collar": "torso collars: duct hole +4 mm on −y, +14 on +y (the umbilical fold and fixed leg)", "torso_shell": "torso back wall: ribbon slot",
                       "back_plate": "back plate: ribbon slot", "mast_cap": "mast cap: floor opening beside the duct (−y) + 6 × 24 ribbon slot in its top beside the head bracket"},
                  note=f"head lead across the lift: rolling loop R {rH:.1f} on the duct's −y face, fixed end at z {HEADL['top']:.0f}"))
     # torso pigtails (lift frame = robot coordinates at lift 0.75)

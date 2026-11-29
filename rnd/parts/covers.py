@@ -861,6 +861,14 @@ def fold_former():
     return bar
 
 
+def _duct_hole_xy():
+    """x0, x1, y0, y1 of the collars' / pod floor's duct passage (_duct_hole)."""
+    xb, yb, tb, wb = _belt_xy()
+    dm, dp = DUCT_HOLE_DY
+    hx, hy = (tb + 8 + 2 * WALL + 6) / 2, (wb + 8 + 2 * WALL + 6) / 2
+    return xb - hx, xb + hx, yb - hy - dm, yb + hy + dp
+
+
 def _duct_hole(z):
     from . import upper
     xb, yb, tb, wb = _belt_xy()
@@ -869,12 +877,15 @@ def _duct_hole(z):
 
 
 POD = dict(y_wall=63.0, slot_x=-135.0, slot_l=32.0, slot_y=(55.0, 61.0), clip_x=(-152.0, -118.0), clip=(3.0, 3.0, 6.0), clip_z=8.0)
-DUCT_HOLE_DY = (4.0, 4.0)        # W26a (−y, +y): 7 mm off the duct's faces (closed to the probe) for the lift ribbons' fixed runs.
-                                 # NOT enough for the umbilical's fold (z 666, y 8 … 21.5) and fixed leg (y 20.1), which the bottom
-                                 # collar and the pod floor pass at low lift: a 15 mm opening let the Ø12 probe into the torso
-                                 # (rnd/pinch.py: pitch cans, pulleys exposed). Harness owner: fold / fixed end below z ≈ 270
-
-
+DUCT_HOLE_DY = (4.0, 14.0)       # W26a (−y, +y) beyond the duct + 3 mm: −y 7 mm off the duct face (closed to the probe, the head lead's
+                                 # fixed leg at y −12.1); +y 17 mm (to y 22.8): the umbilical's fold (z 660 … 672, y 8.1 … 20.1 + the
+                                 # ribbon) and its fixed leg (y 20.1) pass through the top collar and the pod floor at lift < 0.72 m
+                                 # (rnd/parts/harness_cad.py UMB). That opening admits the Ø12 probe, so the pod walls it off: FOLD_WELL.
+# W26a: the +y part of the duct passage is a closed well (two 2.2 mm walls on the pod, floor to top collar): +y wall at the
+# opening's edge, +x wall from just above the clamp slot (y 2) to it. Inside the well the probe meets only the static duct
+# face (17 mm, constant along the lift: a shear point, listed, not counted) and the ribbon; the pod interior (carriage,
+# pawl, belt clamp) stays behind a ≤ 8 mm opening. ≈ 22 cm³ PETG on the lift (params W26A_DM torso).
+FOLD_WELL = dict(x1=-117.8, y0=2.0)
 def _torso_box():
     from . import upper
     return _bb([p for n, p, _ in upper.torso(750.0) if n == "torso_shell"][0])
@@ -912,6 +923,10 @@ def torso_frame(lift_mm):
     pod = Pos((xr + xt + 2) / 2, 0, (zp + zt) / 2) * Box(xt + 2 - xr, yp, zt - zp)
     pod -= Pos((xr + WALL + xt + 2) / 2, 0, (zp + WALL + zt) / 2 + 1) * Box(xt + 2 - xr - WALL, yp - 2 * WALL, zt - zp - WALL + 2)
     pod -= _duct_hole(zp)
+    hx0, hx1, hy0, hy1 = _duct_hole_xy()                                                 # W26a: fold well walls (FOLD_WELL)
+    w = FOLD_WELL
+    pod += Pos((xr + hx1 + WALL) / 2, hy1 + WALL / 2, (zp + zt) / 2) * Box(hx1 + WALL - xr, WALL, zt - zp)
+    pod += Pos(hx1 + WALL / 2, (w["y0"] + hy1 + WALL) / 2, (zp + zt) / 2) * Box(WALL, hy1 + WALL - w["y0"], zt - zp)
     k = POD
     for sy in (1, -1):                                                                   # W26a: floor slots where the moving runs come up
         pod -= Pos(k["slot_x"], sy * sum(k["slot_y"]) / 2, zp) * Box(k["slot_l"], k["slot_y"][1] - k["slot_y"][0], 3 * WALL)
