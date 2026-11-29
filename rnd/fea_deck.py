@@ -41,7 +41,7 @@ MIN = (Align.CENTER, Align.CENTER, Align.MIN)
 SEAM_GAP = 1.0                   # FEA seam gap (the CAD's 0.15 mm, widened so the mesh does not bridge it)
 LIFT = 1.0                       # coupling / guide block stand-off: they touch the deck only through their bolt plugs
 BLOCK_H = 20.0                   # top of the caster guide block kept in the model
-SCHWARZ = (125.0, 12.0)          # Schwarz blocks: box size, overlap (mm)
+SCHWARZ = (60.0, 10.0)           # Schwarz blocks: box size, overlap (mm)
 CURV = (6, 2.0)                  # gmsh: elements per 2π on curved faces, minimum element size (mm)
 POD_PATCH = 7.0                  # pod bolt patch radius (washer / insert face)
 G = 9.81
@@ -83,6 +83,8 @@ def model():
             p -= Rot(0, 0, a) * Pos(150.0, 0, zb - 40) * Box(320.0, SEAM_GAP, 60.0, align=MIN)
         deck = p if deck is None else deck + p
     c = Pos(-60, 0, base.Z1) * (Box(100, 100, 40, align=MIN) - Box(60.6, 60.6, 40, align=MIN))   # base.coupling() without its bolt holes (the bolts fill them)
+    pk = base.HARNESS["plug_pocket"]                                     # with the W24c plug pocket through its front wall
+    c -= Pos(sum(pk["x"]) / 2, 0, base.Z1) * Box(pk["x"][1] - pk["x"][0] + 0.2, 2 * pk["y"], 40, align=MIN)
     solid = deck + Pos(0, 0, LIFT) * c
     for az in base.CASTER_AZ:
         blk = base._at(az) * Pos(0, 0, zb - LIFT - BLOCK_H) * Cylinder(base.TUBE_RO, BLOCK_H, align=MIN)
@@ -204,6 +206,9 @@ def solve(ctx, fixkey, fixed, loads, joints_=()):
         f += asm(trac, fb)
     t0 = time.time()
     if fixkey not in ctx["lu"]:
+        ctx["lu"].clear()                                               # one support set's factors in memory at a time
+        import gc
+        gc.collect()
         D = ib.get_dofs(facets=bnd[fixed(mids)]).all()
         I = np.setdiff1d(np.arange(K.shape[0]), D)
         ctx["lu"][fixkey] = (I, schwarz(K[I][:, I].tocsr(), ctx["dof_xy"][:, I]))
@@ -274,6 +279,15 @@ def cases():
     C = []
     C.append(("all pods", f"mast: upper + basket {m_up * G:.0f} N down, M {Mc:.0f} N·m forward (basket at the box face + {L['a_mast']} m/s² stop), {m_up * L['a_mast']:.0f} N forward",
               fix_all, [(top, (m_up * L["a_mast"], 0.0, -m_up * G), (0.0, Mc * 1000, 0.0))]))
+    for az, kind in ((135.0, "rear seam, no lugs"), (45.0, "front seam, lugs")):
+        cc = np.array(list((base._at(az) * Pos(0, 0, 0)).position)[:2])
+        t = np.array([-math.sin(math.radians(az)), math.cos(math.radians(az)), 0.0])
+        F = L["snag"] * t
+        zf = zb - LIFT - BLOCK_H
+        M = np.cross(np.array([0, 0, 10.0 - zf]), F)
+        sel = lambda x, cc=cc, zf=zf: (np.abs(x[2] - zf) < 0.3) & (np.hypot(x[0] - cc[0], x[1] - cc[1]) < base.TUBE_RO + 0.5)
+        C.append(("all pods", f"snag caster {az:.0f}° ({kind}): {L['snag']:.0f} N tangential at the glide (M {np.linalg.norm(M) / 1000:.0f} N·m at the deck underside: {L['snag'] * (zb - 10) / 1000:.0f})",
+                  fix_all, [(sel, tuple(F), tuple(M))]))
     Fz, Ft = L["bump"] * L["wheel_share"] * W, L["tau"] / L["r_wheel"]
     for a in (0, 90):
         u = np.array([math.cos(math.radians(a)), math.sin(math.radians(a)), 0.0])
@@ -286,15 +300,6 @@ def cases():
         C.append((f"pods but w{a}", f"bump w{a}: wheel {Fz:.0f} N up + {Ft:.0f} N radial at the floor (M {np.linalg.norm(M) / 1000:.1f} N·m on the pod), upper weight + basket moment on the coupling",
                   lambda x, o=others: pods[o[0]](x) | pods[o[1]](x) | pods[o[2]](x),
                   [(pods[a], tuple(F), tuple(M)), (top, (0.0, 0.0, -m_up * G), (0.0, Mbasket * 1000, 0.0))]))
-    for az, kind in ((135.0, "rear seam, no lugs"), (45.0, "front seam, lugs")):
-        cc = np.array(list((base._at(az) * Pos(0, 0, 0)).position)[:2])
-        t = np.array([-math.sin(math.radians(az)), math.cos(math.radians(az)), 0.0])
-        F = L["snag"] * t
-        zf = zb - LIFT - BLOCK_H
-        M = np.cross(np.array([0, 0, 10.0 - zf]), F)
-        sel = lambda x, cc=cc, zf=zf: (np.abs(x[2] - zf) < 0.3) & (np.hypot(x[0] - cc[0], x[1] - cc[1]) < base.TUBE_RO + 0.5)
-        C.append(("all pods", f"snag caster {az:.0f}° ({kind}): {L['snag']:.0f} N tangential at the glide (M {np.linalg.norm(M) / 1000:.0f} N·m at the deck underside: {L['snag'] * (zb - 10) / 1000:.0f})",
-                  fix_all, [(sel, tuple(F), tuple(M))]))
     return C
 
 

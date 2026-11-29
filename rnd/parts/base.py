@@ -167,6 +167,13 @@ def pod() -> Part:
     for sz, sy in POD_BOLTS:                                              # deck M5: insert from the bridge underside, clearance above
         cut += [Pos(zhi - br["t"], sy, sz) * Rot(0, 90, 0) * Cylinder(INS[5][0] / 2, INS[5][1], align=MIN),
                 Pos(zhi - br["t"], sy, sz) * Rot(0, 90, 0) * Cylinder(CLR[5] / 2, br["t"], align=MIN)]
+    pl = HARNESS["pod_lead"]                                              # W25d (W24c B-LDR): lead hole + underside groove (world r, y of w0)
+    cut.append(Pos(zhi - br["t"] - 0.5, 0.0, HUB_R - pl["r"]) * Rot(0, 90, 0) * Cylinder(pl["d"] / 2, br["t"] + 1.0, align=MIN))
+    (r0, y0), (r1, y1) = pl["groove"]
+    gl = math.hypot(r1 - r0, y1 - y0)
+    ga = math.degrees(math.atan2((HUB_R - r1) - (HUB_R - r0), y1 - y0))       # box length (local y) along the lead, in the stage (y, z) plane (z = HUB_R − r)
+    cut.append(Pos(zhi - br["t"] - 0.5, (y0 + y1) / 2, HUB_R - (r0 + r1) / 2) * Rot(ga, 0, 0)
+               * Box(pl["gd"] + 0.5, gl, pl["gw"], align=(Align.MIN, Align.CENTER, Align.CENTER)))
     for sz, sy in POD_FEET:                                               # belly M3: insert up into each plate foot
         cut.append(Pos(zlo, sy, sz) * Rot(0, 90, 0) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN))
     return p - cut
@@ -201,6 +208,12 @@ def torque_hanger_pose(zc):
     for y in (hz["bolt_y"], -hz["bolt_y"]):
         h -= Pos(reach - hz["t"], y, z_b) * Rot(0, 90, 0) * Cylinder(INS[5][0] / 2, INS[5][1], align=MIN)
         h -= Pos(reach - hz["t"], y, z_b) * Rot(0, 90, 0) * Cylinder(CLR[5] / 2, hz["t"], align=MIN)
+    tb = HARNESS["hanger_tab"]                                                 # W25d (W24c): tie tab for the base ring trunk
+    zl = lambda r: HUB_R - ZC - r                                              # world r → hanger-local z (at the real stack)
+    xt0, xt1 = reach - (Z1 - DECK_T - tb["z"][0]), reach - (Z1 - DECK_T - tb["z"][1])
+    h += Pos(xt0, -tb["w"] / 2, zl(tb["r"][1]) - 0.5) * Box(xt1 - xt0, tb["w"], zl(tb["r"][0]) - zl(tb["r"][1]) + 0.5, align=(Align.MIN, Align.MIN, Align.MIN))
+    for sr, sy in tb["slots"]:
+        h -= Pos((xt0 + xt1) / 2, sy, zl(sr)) * Box(xt1 - xt0 + 1, tb["slot"][1], tb["slot"][0])
     return Pos(tp["r"], 0, zc) * h
 
 
@@ -229,7 +242,9 @@ def _in_quarter(q, x, y, lo=45.0):
 # W24b deck joints (world, mm). The deck is one bench sub-assembly: the four quarters are joined upside down by M4
 # through-bolts in seam lugs (front seams; the rear seams are spliced by the mast coupling and the caster guides, the
 # ballast hatches take the middle of those seams), then it goes on as one piece and everything below hangs from it.
-SEAM = dict(az=(45.0, 315.0), r=(45.0, 100.0, 150.0), t=8.0, L=30.0, z=(129.0, 149.0), gap=0.15, bolt_z=137.0)
+SEAM = dict(az=(45.0, 315.0), r=(100.0, 150.0), t=8.0, L=30.0, z=(129.0, 149.0), gap=0.15, bolt_z=137.0)   # W25d: the r 45 pair is gone
+#                                             (D33: 6 → 4 seam bolts, hand calc 2.1×, fea_deck.md; its lugs, r 30 … 60, also stood in the W24c
+#                                             base-ring trunk at r 60, z 140)
 COUPLING_BOLTS = ((-100.0, 38.0), (-100.0, -38.0), (-20.0, 38.0), (-20.0, -38.0))  # + the 180° hanger's two
 COUPLING_BOSS = dict(r=6.0, z0=137.0)          # under-deck bosses for the coupling's M5 inserts (set from below)
 CASTER_BOLTS = ((24.0, 12.0), (24.0, -12.0), (-24.0, 12.0), (-24.0, -12.0))   # guide block, local (radial, tangential): 2 each side of the seam
@@ -242,7 +257,19 @@ SKIRT_TABS = dict(az=(16.0, 36.0, 54.0, 74.0), az_bot=(28.0, 62.0), r=(236.0, 24
 CLIP = dict(az=(25.0, 65.0), z=60.0, r=(242.0, 248.5))   # bumper-ring clip screws (the clips come with the LED strip)
 RIM_SCREWS = dict(az=SKIRT_TABS["az"], r=SKIRT_TABS["screw_r"])  # 2 per arc: the rim prints as 8 arcs (4 arcs would be 310 mm chords); W25d: they
 #                                             pass the deck into the skirt's top tabs (the skirt-top screws are gone)
-LIDAR = dict(c=(R_SHELL - 70, 0.0), r_body=28.0, ear_r=39.0, ear_w=11.0, t=3.0, screw_r=35.0, ang=(180.0, 75.0, -75.0))
+LIDAR = dict(c=(R_SHELL - 70, 0.0), r_body=28.0, ear_r=39.0, ear_w=11.0, t=3.0, screw_r=35.0, ang=(160.0, 75.0, -75.0))   # W25d: the rear ear
+#                                             20° off the axis (it was at 180°, right on the W24c lidar-lead hole behind the lidar)
+# W25d: the W24c harness mounting features (docs/rnd/harness.md "Harness as built", rnd/parts/harness_cad.py routes)
+HARNESS = dict(
+    deck_holes=(((-170.6, -60.0), 12.0, "lift pigtail grommet (B-LIFT)"), ((-205.0, 100.0), 10.0, "base e-stop lead (B-ESB)"),
+                ((145.9, 0.0), 8.0, "lidar lead grommet behind the lidar (B-LDR)")),
+    hanger_tab=dict(r=(56.0, 73.3), w=15.0, z=(145.0, 149.0), slots=((61.0, 4.5), (61.0, -4.5)), slot=(4.5, 2.0)),   # tie points for the base ring (r 60, z 140)
+    plug_pocket=dict(x=(-30.0, -10.0), y=22.0),       # coupling front wall: the upper plug half + the umbilical's exit (z Z1 … Z1 + 40)
+    ring_lead=dict(az=60.2, z=48.3, d=5.0),          # light-ring lead: Ø5 through the skirt, 2.5 mm into the ring's inner face
+    lidar_exit=dict(x=(150.0, 162.0), w=8.0, h=6.0), # lidar lead notch at the base of its envelope, rear
+    pod_lead=dict(r=143.0, d=10.0, groove=((141.0, -1.0), (124.0, 17.0)), gw=8.0, gd=4.0),   # w0: the lidar lead drops through the
+    #                                             pod bridge under the deck hole and runs inboard in a groove on its underside (cut in all 4 pods)
+)
 
 
 def deck_sites():
@@ -296,6 +323,9 @@ def _deck_features(q):
     for lab, (x, y, z), ax in S["rim"]:                                          # W25d: rim + deck + skirt top tab on one M3 (clearance here)
         if inq(x, y):
             cuts.append(Pos(x, y, zb) * Cylinder(CLR[3] / 2, DECK_T, align=MIN))
+    for (x, y), d, _ in HARNESS["deck_holes"]:                                   # W25d: W24c harness leads through the deck
+        if inq(x, y):
+            cuts.append(Pos(x, y, zb) * Cylinder(d / 2, DECK_T, align=MIN))
     for lab, (x, y, z), ax in S["lidar"]:                                        # inserts set from the deck top
         if inq(x, y):
             cuts.append(Pos(x, y, zt - INS[3][1]) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN))
@@ -376,6 +406,9 @@ def skirt_quarter(q) -> Part:
         cuts.append(Rot(0, 0, az) * Pos(R_SHELL - INS[3][1], 0, CLIP["z"]) * Rot(0, 90, 0) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN))
     for k in range(4):                                                               # wheel windows
         cuts.append(Rot(0, 0, 90 * k) * Pos(R_SHELL, 0, Z0 - 1) * Box(40, 140, 2 * (Z_AX + 62 - Z0) + 2))
+    rl = HARNESS["ring_lead"]                                                        # W25d (W24c): light-ring lead through the skirt
+    if _in_quarter(q, *_polar(R_SHELL, rl["az"]), lo=0.0):
+        cuts.append(Rot(0, 0, rl["az"]) * Pos(R_SHELL - 6, 0, rl["z"]) * Rot(0, 90, 0) * Cylinder(rl["d"] / 2, 10, align=MIN))
     s = s - cuts
     if q == 0:
         s = s + dock_pad_carrier()
@@ -395,7 +428,9 @@ def bumper_light() -> Part:
     gap centred on the pads."""
     r = Pos(0, 0, Z0 + 18) * (Cylinder(R_SHELL + 4, 10, align=MIN) - Cylinder(R_SHELL, 10, align=MIN))
     gap = Pos(R_SHELL, 0, Z0 + 13) * Box(2 * R_SHELL * math.sin(math.radians(15)) + 20, 2 * R_SHELL * math.sin(math.radians(15)), 20, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    return r - Rot(0, 0, DOCK_PAD_AZ) * gap
+    rl = HARNESS["ring_lead"]                                                  # W25d (W24c): the strip's lead leaves the ring's inner face
+    lead = Rot(0, 0, rl["az"]) * Pos(R_SHELL - 1, 0, rl["z"]) * Rot(0, 90, 0) * Cylinder(rl["d"] / 2, 3.5, align=MIN)
+    return r - Rot(0, 0, DOCK_PAD_AZ) * gap - lead
 
 
 def dock_pad_carrier() -> Part:
@@ -549,10 +584,14 @@ def base_electronics():
 
 
 def coupling():
-    """Mast socket on the deck at x = -60: printed block + cam lever (placeholder) + blind-mate plug housing. W24b: 6 × M5 × 60
+    """Mast socket on the deck at x = -60: printed block + cam lever (placeholder) + blind-mate plug housing (W24c: 3 × XT60 +
+    a 14-pin pogo block, was 12: + LIDAR_TX / RX; the upper plug half sits in a pocket through the block's front wall, x −30 … −10,
+    |y| ≤ 22, which is also the umbilical's exit). W24b: 6 × M5 × 60
     from its top through the deck: 4 into inserts in bosses under the deck, 2 (rear wall, y ±16) into the 180° torque
     hanger's flange."""
     c = Pos(-60, 0, Z1) * (Box(100, 100, 40, align=MIN) - Box(60.6, 60.6, 40, align=MIN))
+    pk = HARNESS["plug_pocket"]                                                # W25d (W24c): upper plug half + umbilical exit
+    c -= Pos(sum(pk["x"]) / 2, 0, Z1) * Box(pk["x"][1] - pk["x"][0] + 0.2, 2 * pk["y"], 40, align=MIN)
     holes = [Pos(x, y, Z1) * Cylinder(CLR[5] / 2, 40, align=MIN) for x, y in COUPLING_BOLTS]
     holes += [Pos(-HANGER["bolt_x"], y, Z1) * Cylinder(CLR[5] / 2, 40, align=MIN) for y in (HANGER["bolt_y"], -HANGER["bolt_y"])]
     c = c - holes
@@ -571,6 +610,8 @@ def lidar():
         p += ear
         x, y = cx + LIDAR["screw_r"] * math.cos(math.radians(a)), cy + LIDAR["screw_r"] * math.sin(math.radians(a))
         p -= Pos(x, y, Z1) * Cylinder(CLR[3] / 2, LIDAR["t"], align=MIN)
+    le = HARNESS["lidar_exit"]                                                 # W25d (W24c): the lead leaves the base at the rear
+    p -= Pos(sum(le["x"]) / 2, cy, Z1) * Box(le["x"][1] - le["x"][0], le["w"], le["h"], align=MIN)
     return p
 
 
