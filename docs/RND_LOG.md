@@ -1678,3 +1678,8 @@ One long push instead of half-hour runs. In order:
 - The spine pod slides on over the duct; a back-plate tongue keeps pinch at 0 exposed. Masses ≈ −5 g on the lift; harness +$2 (harness.md was stale since W26a: $237 → $243).
 - Merge note: W31b and W33b re-routed B-LIFT differently. W33b's (via the lift-cover plug pocket) is kept, and the full guide checker + harness_cad re-run on the merged tree.
 - Full guide re-check on the merged tree (W31b base + W33a hand + W33b torso/head/covers + the lead's step moves), fresh export, harness included: **516 → 279 interferences, 0 findings**; harness_cad 0/0/0. **Steps 1–7, 10, 13, 14 and 17 have no rows.** What's left is all arm-side, W33c's scope: step 9 (yaw stage / shoulder node), 15 (elbow and wrist plug finger room), 8 (roll), 11 (elbow), 16 (wrist covers × WRP), 12 (WRP).
+
+## 2026-11-29 W34a cost-down v2 merged (study only)
+- Pareto of the top 25 BOM lines with their needs, 22 ideas with dated sources, and a price-risk register: 8 lines are priced below today's market (+$112 to +$349 landed), so the 15 % contingency stays. Re-checks: MT6701 encoders pass (0.9 → 1.1 mm); flat rear caps fail thermal (137 / 120 °C).
+- Packages vs $5,500: sourcing $6,806; + gate-passing spec changes $6,685 ($6,572 if T1/T2 pass); + owner questions $6,366 (two arms); **one arm for the first build $4,748**. Nothing changed in the design or BOM defaults.
+- Owner questions (docs/rnd/cost_down_v2.md): keep the 20 lb carries (R2c/R2d fail on the default motors; the honest baseline with D20 is $7,123)? One arm first? D9 trims (MT6701, 1 pad, no gripper ToF)? Fault-only wrist parts? Dock later?
