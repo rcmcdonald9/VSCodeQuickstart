@@ -1627,3 +1627,7 @@ One long push instead of half-hour runs. In order:
 - **The lip height can't fix the bed set-down:** the arm meets the basket from the side, so no seat height from z −154 to −164 changes the elbow clearance. The bed set-down needs reach/posture or the lift, not the hand.
 - D9 meant 4 tactile pads (2 per gripper, loop-15 table); the drawn rack1 has 1 (fixed finger). The 2nd pad would need a moving-finger pocket + a lead flexing ±55 mm → owner question. Follow-ups to W29a: ToF lead groove vs rod 0 (harness_cad −1.13 mm), tasks_sim and hand_sim lip constants.
 - Merged-tree check (W25d base + struct 4.07, W25b hand): assembly_seq, spacing, integration, assembly_check, swept, basket, run_all ✅; tip 16/16 worst 41 mm; R3 base 9.8 kg ✅; R4 1.5× (7.2 of 11 N·m, at the gate). **Pinch 4 → 5:** the lift × skirt0 row is gone, but the yaw stop-pin row (arm_upper_bone × roll_yaw_stop_pin, 14.8–15.8 mm) is back, and W25b's hand_wp_cassette_face × roll spring ring / yaw band (22.5–23.1 mm at elbow −150°) is new → W26a. harness_cad fails on W29a's ToF groove × rod 0 → W29a.
+
+## 2026-11-29 W29b gripper follow-ups merged
+- The ToF lead groove moved clear of rod 0 (x 39.6–42, closed by the raised hook plate; +0.4 g, R2 1.505×). harness_cad shows 0 routes through solids robot-wide, and the two base static rows are clear on the merged base. One sweep row is left: L-GRP into the rim at l.pitch +40° (→ W26a).
+- tasks_sim and hand_sim are on the new lip: basket (b) 32/50, fetch 46, Ø66 can 47, vacuum 12, kitchen 14, floor 31, shelf 20; hand_sim 11/14 unchanged.
