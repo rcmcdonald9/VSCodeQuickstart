@@ -37,7 +37,7 @@ the fin-ray's wrapping is not modelled (pessimistic for round objects near the m
   ESTIMATE → 2.1 rad/s at 3:1); lift 0.20 m/s;
 - base speed / acceleration from `Supervisor.base_speed_limit()` / `base_accel_limit()` for the payload, people and
   caster state of each move: casters locked unless the hands are empty and the arms parked (transit, 0.8 m/s);
-  **SW-T8 locked caps 0.20 m/s (≤ 6 kg) / 0.15 m/s (≤ 10 kg)**; A_LOAD 0.3 m/s² above 1 kg; SW-T7 (basket travel only
+  **SW-T8 locked caps 0.20 m/s (≤ 2.5 kg since W25a; ≤ 6 kg in W23b) / 0.15 m/s (≤ 10 kg)**; A_LOAD 0.3 m/s² above 1 kg; SW-T7 (basket travel only
   with the area clear);
 - **LOAD_WS**: with more than 1 kg declared the hands must stay in x 0.10–0.45, |y| ≤ 0.45, z 0.20–0.80 m (base frame);
   a step that brings the hands no closer to the box is refused (walk-in is allowed). **W25a load-box modes**
@@ -58,7 +58,7 @@ that does not plan re-positions the holonomic base (up to 6–8 offsets) instead
 continuous IK falls back to a checked joint-space move. (5) Sidestep 12 mm toward the fixed jaw before withdrawing after
 a release (kept from W23b). (6) Basket: square the base up to the basket (centre 0.52 m ahead, yaw along it) before the
 pick, carry at 0.44 m, position on the bed edge the head camera measures, reach out 6 mm inside the box face, and after
-release slide the basket 5 cm further onto the bed with the empty hands. (7) Counter placements 8 cm deep (fetch). (8)
+release slide the basket ≈ 8 cm further onto the bed with the empty hands. (7) Counter placements 8 cm deep (fetch). (8)
 Shelf: pull the box out with the base when the arm cannot, back to the standoff before the transfer. (9) Plate into the
 dishwasher rack hand straight down (W23b: 45°, the upper arm met the rack front), the plate checked against the
 dishwasher down to 156 mm over the slot. (10) Vacuum: plan both grasps with one shared lift before either hand moves, the

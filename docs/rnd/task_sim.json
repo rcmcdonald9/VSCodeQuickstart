@@ -15,10 +15,10 @@
     "cycle": 30.6,
     "worst_joint": "wpitch_r",
     "worst_peak_use": 0.4,
-    "worst_rated_use": 0.93,
+    "worst_rated_use": 0.94,
     "over_rated_s": {
      "pitch_r": 5.0,
-     "wpitch_r": 2.7,
+     "wpitch_r": 2.8,
      "pitch_l": 5.1,
      "wpitch_l": 1.8
     },
@@ -29,8 +29,8 @@
      "elbow_l",
      "hooks out under the bars"
     ],
-    "zmp_dia_mm": 44.0,
-    "zmp_oct_mm": 57.0,
+    "zmp_dia_mm": 46.0,
+    "zmp_oct_mm": 60.0,
     "fcontacts": [],
     "ocontacts": [],
     "ws_walkin": 3,
@@ -128,17 +128,17 @@
       "winding_C": 36.27
      },
      "wpitch_r": {
-      "peak": 2.8,
+      "peak": 2.81,
       "peak_use": 0.4,
-      "rated_use": 0.93,
+      "rated_use": 0.94,
       "rms": 2.09,
       "rms_use": 0.7,
       "sat": 0.0,
-      "over_rated_s": 2.72,
+      "over_rated_s": 2.76,
       "winding_C": 38.6
      },
      "pitch_l": {
-      "peak": 24.69,
+      "peak": 24.7,
       "peak_use": 0.39,
       "rated_use": 1.16,
       "rms": 18.02,
@@ -168,7 +168,7 @@
       "winding_C": 35.02
      },
      "elbow_l": {
-      "peak": 16.71,
+      "peak": 16.7,
       "peak_use": 0.27,
       "rated_use": 0.78,
       "rms": 14.39,
@@ -224,8 +224,8 @@
      "elbow_l",
      "hooks out under the bars"
     ],
-    "zmp_dia_mm": 43.0,
-    "zmp_oct_mm": 56.0,
+    "zmp_dia_mm": 46.0,
+    "zmp_oct_mm": 60.0,
     "fcontacts": [],
     "ocontacts": [],
     "ws_walkin": 3,
@@ -306,31 +306,31 @@
       "peak": 0.66,
       "peak_use": 0.03,
       "rated_use": 0.07,
-      "rms": 0.54,
+      "rms": 0.55,
       "rms_use": 0.06,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.01
      },
      "elbow_r": {
-      "peak": 16.66,
+      "peak": 16.67,
       "peak_use": 0.8,
       "rated_use": 1.75,
       "rms": 14.34,
       "rms_use": 1.51,
       "sat": 0.0,
       "over_rated_s": 23.82,
-      "winding_C": 41.32
+      "winding_C": 41.33
      },
      "wpitch_r": {
-      "peak": 2.81,
+      "peak": 2.79,
       "peak_use": 0.4,
-      "rated_use": 0.94,
+      "rated_use": 0.93,
       "rms": 2.09,
       "rms_use": 0.7,
       "sat": 0.0,
-      "over_rated_s": 2.66,
-      "winding_C": 38.61
+      "over_rated_s": 2.68,
+      "winding_C": 38.6
      },
      "pitch_l": {
       "peak": 24.62,
@@ -363,7 +363,7 @@
       "winding_C": 35.02
      },
      "elbow_l": {
-      "peak": 16.71,
+      "peak": 16.7,
       "peak_use": 0.8,
       "rated_use": 1.76,
       "rms": 14.39,
@@ -373,14 +373,14 @@
       "winding_C": 41.37
      },
      "wpitch_l": {
-      "peak": 2.75,
+      "peak": 2.76,
       "peak_use": 0.39,
       "rated_use": 0.92,
       "rms": 2.14,
       "rms_use": 0.71,
       "sat": 0.0,
       "over_rated_s": 1.74,
-      "winding_C": 38.78
+      "winding_C": 38.79
      }
     },
     "extra": {},
@@ -400,8 +400,8 @@
     "check": "",
     "cycle": 42.5,
     "worst_joint": "wpitch_r",
-    "worst_peak_use": 0.8,
-    "worst_rated_use": 1.87,
+    "worst_peak_use": 0.81,
+    "worst_rated_use": 1.88,
     "over_rated_s": {
      "pitch_r": 5.2,
      "wpitch_r": 5.2,
@@ -415,8 +415,8 @@
      "elbow_l",
      "push it onto the bed"
     ],
-    "zmp_dia_mm": -7620.0,
-    "zmp_oct_mm": -9779.0,
+    "zmp_dia_mm": -5652.0,
+    "zmp_oct_mm": -7258.0,
     "fcontacts": [],
     "ocontacts": [],
     "ws_walkin": 3,
@@ -529,9 +529,9 @@
       "winding_C": 37.58
      },
      "roll_r": {
-      "peak": 2.97,
+      "peak": 3.0,
       "peak_use": 0.03,
-      "rated_use": 0.08,
+      "rated_use": 0.09,
       "rms": 1.46,
       "rms_use": 0.04,
       "sat": 0.0,
@@ -539,7 +539,7 @@
       "winding_C": 35.02
      },
      "yaw_r": {
-      "peak": 3.48,
+      "peak": 3.55,
       "peak_use": 0.17,
       "rated_use": 0.37,
       "rms": 0.63,
@@ -559,14 +559,14 @@
       "winding_C": 36.65
      },
      "wpitch_r": {
-      "peak": 5.6,
-      "peak_use": 0.8,
-      "rated_use": 1.87,
+      "peak": 5.65,
+      "peak_use": 0.81,
+      "rated_use": 1.88,
       "rms": 2.19,
       "rms_use": 0.73,
       "sat": 0.0,
       "over_rated_s": 5.2,
-      "winding_C": 40.49
+      "winding_C": 40.48
      },
      "pitch_l": {
       "peak": 24.69,
@@ -579,19 +579,19 @@
       "winding_C": 37.57
      },
      "roll_l": {
-      "peak": 3.08,
+      "peak": 3.14,
       "peak_use": 0.03,
       "rated_use": 0.09,
-      "rms": 1.79,
+      "rms": 1.8,
       "rms_use": 0.05,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.03
      },
      "yaw_l": {
-      "peak": 3.36,
-      "peak_use": 0.16,
-      "rated_use": 0.35,
+      "peak": 3.46,
+      "peak_use": 0.17,
+      "rated_use": 0.36,
       "rms": 0.83,
       "rms_use": 0.09,
       "sat": 0.0,
@@ -599,24 +599,24 @@
       "winding_C": 35.03
      },
      "elbow_l": {
-      "peak": 17.26,
+      "peak": 17.38,
       "peak_use": 0.28,
       "rated_use": 0.81,
-      "rms": 13.98,
+      "rms": 13.99,
       "rms_use": 0.65,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 36.67
      },
      "wpitch_l": {
-      "peak": 5.39,
-      "peak_use": 0.77,
-      "rated_use": 1.8,
+      "peak": 5.51,
+      "peak_use": 0.79,
+      "rated_use": 1.84,
       "rms": 2.26,
       "rms_use": 0.75,
       "sat": 0.0,
       "over_rated_s": 3.74,
-      "winding_C": 40.84
+      "winding_C": 40.83
      }
     },
     "extra": {},
@@ -632,7 +632,7 @@
      "furniture clearance": 6,
      "supervisor workspace rule": 1
     },
-    "cycle_med": 43.05,
+    "cycle_med": 43.1,
     "cycle_p90": 43.4,
     "examples": [
      {
@@ -640,9 +640,9 @@
       "fail": "arm\u2013load collision",
       "why": "'reach out over the bed' at 25 % of the line: collision: held object upper_r\u00d7held 8 mm; held object upper_r\u00d7held 8 mm; held object upper_r\u00d7held 8 mm",
       "cycle": 37.9,
-      "zmp": 51.8782086863733,
+      "zmp": 55.47396583918866,
       "track": 2.6,
-      "peak": 0.7096521161698247,
+      "peak": 0.7088129513738933,
       "extra": {}
      },
      {
@@ -650,9 +650,9 @@
       "fail": "arm\u2013load collision",
       "why": "'reach out over the bed' at 25 % of the line: collision: held object upper_l\u00d7held 8 mm; held object upper_l\u00d7held 8 mm; held object upper_l\u00d7held 8 mm",
       "cycle": 37.7,
-      "zmp": 60.63992838585248,
+      "zmp": 64.0002794711295,
       "track": 2.9,
-      "peak": 0.4659214467065743,
+      "peak": 0.4671905663572292,
       "extra": {}
      },
      {
@@ -660,9 +660,9 @@
       "fail": "arm\u2013load collision",
       "why": "'reach out over the bed' at 25 % of the line: collision: held object upper_l\u00d7held -0 mm; held object upper_l\u00d7held -0 mm; held object upper_l\u00d7held -0 mm",
       "cycle": 37.0,
-      "zmp": 61.65502113081698,
+      "zmp": 65.03551362347724,
       "track": 3.3,
-      "peak": 0.469333793975645,
+      "peak": 0.469306298149416,
       "extra": {}
      },
      {
@@ -670,9 +670,9 @@
       "fail": "arm\u2013load collision",
       "why": "'reach out over the bed' at 25 % of the line: collision: held object upper_r\u00d7held 6 mm; held object upper_r\u00d7held 6 mm; held object upper_r\u00d7held 6 mm",
       "cycle": 38.0,
-      "zmp": 32.88498755390282,
+      "zmp": 36.03045351421763,
       "track": 2.8,
-      "peak": 0.4180077651458084,
+      "peak": 0.42121460558370666,
       "extra": {}
      }
     ],
@@ -695,7 +695,7 @@
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 15.6,
+      "track": 15.5,
       "cycle": 43.1
      },
      {
@@ -730,28 +730,28 @@
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 14.9,
+      "track": 14.8,
       "cycle": 42.9
      },
      {
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 13.5,
+      "track": 13.6,
       "cycle": 43.3
      },
      {
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 11.9,
+      "track": 11.8,
       "cycle": 42.6
      },
      {
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 11.9,
+      "track": 11.8,
       "cycle": 43.4
      },
      {
@@ -765,7 +765,7 @@
       "ok": false,
       "fail": "arm\u2013load collision",
       "why": "'reach out over the bed' at 25 % of the line: collision: held object upper_l\u00d7held 10 mm; held object upper_l\u00d7h",
-      "track": 2.5,
+      "track": 2.4,
       "cycle": 37.2
      },
      {
@@ -786,7 +786,7 @@
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 15.2,
+      "track": 15.3,
       "cycle": 42.6
      },
      {
@@ -807,7 +807,7 @@
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 14.9,
+      "track": 15.0,
       "cycle": 42.5
      },
      {
@@ -863,7 +863,7 @@
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 11.9,
+      "track": 12.1,
       "cycle": 42.4
      },
      {
@@ -876,8 +876,8 @@
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 34\u00b0 > TRACK_FAULT 20\u00b0 (pitch_r in 'push it onto the bed': a latched stop)",
-      "track": 33.5,
+      "why": "tracking error 33\u00b0 > TRACK_FAULT 20\u00b0 (pitch_r in 'reach out over the bed': a latched stop)",
+      "track": 33.1,
       "cycle": 43.4
      },
      {
@@ -905,7 +905,7 @@
       "ok": false,
       "fail": "arm\u2013load collision",
       "why": "'reach out over the bed' at 25 % of the line: collision: held object upper_l\u00d7held 7 mm; held object upper_l\u00d7he",
-      "track": 35.4,
+      "track": 35.6,
       "cycle": 38.3
      },
      {
@@ -918,7 +918,7 @@
      {
       "ok": false,
       "fail": "arm\u2013load collision",
-      "why": "'lift clear of the base' at 100 % of the line: collision: held object upper_r\u00d7held 9 mm",
+      "why": "'lift clear of the base' at 100 % of the line: collision: held object upper_r\u00d7held 10 mm",
       "track": 2.5,
       "cycle": 8.2
      },
@@ -947,28 +947,28 @@
       "ok": false,
       "fail": "supervisor workspace rule",
       "why": "supervisor load box: hand at [0.456, 0.303, 0.834] outside [0.45, 0.45, 0.85] in 'reach out over the bed'",
-      "track": 14.3,
+      "track": 14.5,
       "cycle": 43.5
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 52\u00b0 > TRACK_FAULT 20\u00b0 (pitch_r in 'push it onto the bed': a latched stop)",
-      "track": 51.9,
+      "why": "tracking error 53\u00b0 > TRACK_FAULT 20\u00b0 (pitch_r in 'push it onto the bed': a latched stop)",
+      "track": 52.6,
       "cycle": 43.1
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 33\u00b0 > TRACK_FAULT 20\u00b0 (pitch_l in 'hands up': a latched stop)",
-      "track": 33.5,
+      "why": "tracking error 35\u00b0 > TRACK_FAULT 20\u00b0 (pitch_l in 'hands up': a latched stop)",
+      "track": 34.5,
       "cycle": 42.6
      },
      {
       "ok": false,
       "fail": "supervisor fault",
-      "why": "tracking error 55\u00b0 > TRACK_FAULT 20\u00b0 (pitch_l in 'push it onto the bed': a latched stop)",
-      "track": 54.9,
+      "why": "tracking error 38\u00b0 > TRACK_FAULT 20\u00b0 (pitch_l in 'hands up': a latched stop)",
+      "track": 37.7,
       "cycle": 43.0
      },
      {
@@ -983,7 +983,7 @@
       "fail": "supervisor fault",
       "why": "tracking error 27\u00b0 > TRACK_FAULT 20\u00b0 (pitch_r in 'capture check (hook load)': a latched stop)",
       "track": 27.2,
-      "cycle": 43.1
+      "cycle": 42.9
      },
      {
       "ok": false,
@@ -996,7 +996,7 @@
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 13.3,
+      "track": 14.1,
       "cycle": 44.0
      },
      {
@@ -1004,7 +1004,7 @@
       "fail": null,
       "why": "",
       "track": 11.8,
-      "cycle": 43.0
+      "cycle": 43.1
      },
      {
       "ok": true,
@@ -1018,13 +1018,13 @@
       "fail": "supervisor fault",
       "why": "tracking error 30\u00b0 > TRACK_FAULT 20\u00b0 (pitch_l in 'capture check (hook load)': a latched stop)",
       "track": 29.9,
-      "cycle": 43.5
+      "cycle": 43.6
      },
      {
       "ok": true,
       "fail": null,
       "why": "",
-      "track": 12.6,
+      "track": 12.5,
       "cycle": 42.8
      }
     ]
@@ -1043,10 +1043,10 @@
     "cycle": 42.5,
     "worst_joint": "elbow_l",
     "worst_peak_use": 0.83,
-    "worst_rated_use": 1.82,
+    "worst_rated_use": 1.83,
     "over_rated_s": {
      "pitch_r": 31.7,
-     "elbow_r": 32.4,
+     "elbow_r": 32.5,
      "wpitch_r": 5.1,
      "pitch_l": 31.7,
      "elbow_l": 32.5,
@@ -1059,8 +1059,8 @@
      "elbow_l",
      "push it onto the bed"
     ],
-    "zmp_dia_mm": -8150.0,
-    "zmp_oct_mm": -10466.0,
+    "zmp_dia_mm": -6011.0,
+    "zmp_oct_mm": -7720.0,
     "fcontacts": [],
     "ocontacts": [],
     "ws_walkin": 3,
@@ -1173,9 +1173,9 @@
       "winding_C": 40.68
      },
      "roll_r": {
-      "peak": 2.96,
+      "peak": 3.27,
       "peak_use": 0.03,
-      "rated_use": 0.08,
+      "rated_use": 0.09,
       "rms": 1.47,
       "rms_use": 0.04,
       "sat": 0.0,
@@ -1183,9 +1183,9 @@
       "winding_C": 35.02
      },
      "yaw_r": {
-      "peak": 3.41,
+      "peak": 3.33,
       "peak_use": 0.16,
-      "rated_use": 0.36,
+      "rated_use": 0.35,
       "rms": 0.63,
       "rms_use": 0.07,
       "sat": 0.0,
@@ -1199,31 +1199,31 @@
       "rms": 13.93,
       "rms_use": 1.47,
       "sat": 0.0,
-      "over_rated_s": 32.42,
-      "winding_C": 43.22
+      "over_rated_s": 32.46,
+      "winding_C": 43.23
      },
      "wpitch_r": {
-      "peak": 5.6,
-      "peak_use": 0.8,
-      "rated_use": 1.87,
+      "peak": 5.77,
+      "peak_use": 0.82,
+      "rated_use": 1.92,
       "rms": 2.19,
       "rms_use": 0.73,
       "sat": 0.0,
-      "over_rated_s": 5.08,
-      "winding_C": 40.5
+      "over_rated_s": 5.14,
+      "winding_C": 40.47
      },
      "pitch_l": {
       "peak": 24.62,
       "peak_use": 0.79,
       "rated_use": 1.73,
-      "rms": 17.33,
+      "rms": 17.32,
       "rms_use": 1.22,
       "sat": 0.0,
       "over_rated_s": 31.66,
       "winding_C": 40.65
      },
      "roll_l": {
-      "peak": 3.08,
+      "peak": 3.26,
       "peak_use": 0.03,
       "rated_use": 0.09,
       "rms": 1.8,
@@ -1233,7 +1233,7 @@
       "winding_C": 35.03
      },
      "yaw_l": {
-      "peak": 3.3,
+      "peak": 3.34,
       "peak_use": 0.16,
       "rated_use": 0.35,
       "rms": 0.83,
@@ -1243,9 +1243,9 @@
       "winding_C": 35.03
      },
      "elbow_l": {
-      "peak": 17.26,
+      "peak": 17.35,
       "peak_use": 0.83,
-      "rated_use": 1.82,
+      "rated_use": 1.83,
       "rms": 13.99,
       "rms_use": 1.47,
       "sat": 0.0,
@@ -1253,1231 +1253,20 @@
       "winding_C": 43.29
      },
      "wpitch_l": {
-      "peak": 5.48,
-      "peak_use": 0.78,
-      "rated_use": 1.83,
+      "peak": 5.28,
+      "peak_use": 0.75,
+      "rated_use": 1.76,
       "rms": 2.26,
       "rms_use": 0.75,
       "sat": 0.0,
-      "over_rated_s": 3.68,
-      "winding_C": 40.83
+      "over_rated_s": 3.66,
+      "winding_C": 40.82
      }
     },
     "extra": {},
     "events": []
    },
    "png": "rnd/out/tasks_sim/basket__default_lift.png"
-  },
-  "fetch/as": {
-   "label": "as designed (45\u00b0 grasp, place 8 cm into the counter)",
-   "cfg": {},
-   "nominal": {
-    "ok": true,
-    "fail": null,
-    "check": "",
-    "cycle": 30.0,
-    "worst_joint": "wpitch_r",
-    "worst_peak_use": 0.2,
-    "worst_rated_use": 0.48,
-    "over_rated_s": {},
-    "hottest_winding_C": 35.2,
-    "lift_use": 0.23,
-    "track_max_deg": 1.9,
-    "track_at": [
-     "wroll_r",
-     "reach: pre-grasp"
-    ],
-    "zmp_dia_mm": 83.0,
-    "zmp_oct_mm": 108.0,
-    "fcontacts": [],
-    "ocontacts": [],
-    "ws_walkin": 0,
-    "segs": [
-     [
-      "drive to the table",
-      2.41,
-      0.0
-     ],
-     [
-      "reach: pre-grasp",
-      4.44,
-      0.0
-     ],
-     [
-      "approach",
-      0.71,
-      0.0
-     ],
-     [
-      "close",
-      0.8,
-      0.0
-     ],
-     [
-      "lift",
-      0.53,
-      0.25
-     ],
-     [
-      "withdraw",
-      0.67,
-      0.25
-     ],
-     [
-      "raise to carry (over counter height)",
-      4.09,
-      0.25
-     ],
-     [
-      "carry to the counter (turn 180\u00b0)",
-      13.14,
-      0.25
-     ],
-     [
-      "over the counter: pre-grasp",
-      0.46,
-      0.25
-     ],
-     [
-      "over the counter: in",
-      0.53,
-      0.25
-     ],
-     [
-      "set down",
-      0.47,
-      0.25
-     ],
-     [
-      "release",
-      0.8,
-      0.0
-     ],
-     [
-      "sidestep (clear the hook foot)",
-      0.4,
-      0.0
-     ],
-     [
-      "back off",
-      0.53,
-      0.0
-     ]
-    ],
-    "joints": {
-     "pitch_r": {
-      "peak": 5.63,
-      "peak_use": 0.18,
-      "rated_use": 0.39,
-      "rms": 2.99,
-      "rms_use": 0.21,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.12
-     },
-     "roll_r": {
-      "peak": 1.81,
-      "peak_use": 0.02,
-      "rated_use": 0.05,
-      "rms": 0.88,
-      "rms_use": 0.02,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.0
-     },
-     "yaw_r": {
-      "peak": 1.23,
-      "peak_use": 0.06,
-      "rated_use": 0.13,
-      "rms": 0.38,
-      "rms_use": 0.04,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.0
-     },
-     "elbow_r": {
-      "peak": 3.59,
-      "peak_use": 0.17,
-      "rated_use": 0.38,
-      "rms": 1.76,
-      "rms_use": 0.19,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.09
-     },
-     "wpitch_r": {
-      "peak": 1.43,
-      "peak_use": 0.2,
-      "rated_use": 0.48,
-      "rms": 0.49,
-      "rms_use": 0.16,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.19
-     },
-     "pitch_l": {
-      "peak": 1.37,
-      "peak_use": 0.04,
-      "rated_use": 0.1,
-      "rms": 0.95,
-      "rms_use": 0.07,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.01
-     },
-     "roll_l": {
-      "peak": 0.91,
-      "peak_use": 0.01,
-      "rated_use": 0.03,
-      "rms": 0.8,
-      "rms_use": 0.02,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.0
-     },
-     "yaw_l": {
-      "peak": 0.38,
-      "peak_use": 0.02,
-      "rated_use": 0.04,
-      "rms": 0.33,
-      "rms_use": 0.03,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.0
-     },
-     "elbow_l": {
-      "peak": 2.98,
-      "peak_use": 0.14,
-      "rated_use": 0.31,
-      "rms": 2.65,
-      "rms_use": 0.28,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.21
-     },
-     "wpitch_l": {
-      "peak": 0.31,
-      "peak_use": 0.04,
-      "rated_use": 0.1,
-      "rms": 0.27,
-      "rms_use": 0.09,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.06
-     }
-    },
-    "extra": {},
-    "events": []
-   },
-   "png": "rnd/out/tasks_sim/fetch__as.png",
-   "mc": {
-    "n": 50,
-    "ok": 18,
-    "fails": {
-     "task outcome": 21,
-     "supervisor fault": 11
-    },
-    "cycle_med": 30.700000000000003,
-    "cycle_p90": 32.5,
-    "examples": [
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.334, 0.232, 0.92] (upright 0.00)",
-      "cycle": 29.4,
-      "zmp": 120.46009681862995,
-      "track": 1.9,
-      "peak": 0.17922926763073604,
-      "extra": {}
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.319, 0.248, 0.92] (upright 0.00)",
-      "cycle": 32.5,
-      "zmp": 94.64172221593849,
-      "track": 2.5,
-      "peak": 0.18562102619528564,
-      "extra": {}
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.353, 0.221, 0.92] (upright 0.00)",
-      "cycle": 32.5,
-      "zmp": 127.81013498083269,
-      "track": 2.5,
-      "peak": 0.1805816699846469,
-      "extra": {}
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-0.972, 0.462, 0.02] (upright 0.00)",
-      "cycle": 29.4,
-      "zmp": 131.05151430016906,
-      "track": 1.9,
-      "peak": 0.17133193549479092,
-      "extra": {}
-     }
-    ],
-    "trials": [
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.334, 0.232, 0.92] (upright 0.00)",
-      "track": 1.9,
-      "cycle": 29.4
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 5.6,
-      "cycle": 30.4
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.4,
-      "cycle": 32.4
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.319, 0.248, 0.92] (upright 0.00)",
-      "track": 2.5,
-      "cycle": 32.5
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.353, 0.221, 0.92] (upright 0.00)",
-      "track": 2.5,
-      "cycle": 32.5
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.5,
-      "cycle": 32.6
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-0.972, 0.462, 0.02] (upright 0.00)",
-      "track": 1.9,
-      "cycle": 29.4
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.5,
-      "cycle": 32.4
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 30\u00b0 > TRACK_FAULT 20\u00b0 (wroll_r in 'approach': a latched stop)",
-      "track": 30.2,
-      "cycle": 32.7
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.179, 0.351, 0.055] (upright 1.00)",
-      "track": 2.5,
-      "cycle": 32.6
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-0.2, 0.522, 0.02] (upright 0.00)",
-      "track": 8.5,
-      "cycle": 32.6
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 25\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
-      "track": 25.4,
-      "cycle": 32.9
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.0,
-      "cycle": 30.0
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.3, 0.23, 0.92] (upright 0.00)",
-      "track": 1.9,
-      "cycle": 31.3
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-0.429, 0.534, 0.02] (upright 0.00)",
-      "track": 2.1,
-      "cycle": 30.7
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.1,
-      "cycle": 30.2
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 46\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
-      "track": 46.0,
-      "cycle": 32.5
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.346, 0.225, 0.92] (upright 0.00)",
-      "track": 1.2,
-      "cycle": 30.8
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 32\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
-      "track": 32.3,
-      "cycle": 32.8
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.1,
-      "cycle": 30.5
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 44\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
-      "track": 43.9,
-      "cycle": 32.7
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.1,
-      "cycle": 30.8
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.5,
-      "cycle": 32.5
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.1,
-      "cycle": 30.5
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 20\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
-      "track": 20.4,
-      "cycle": 32.8
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.349, 0.214, 0.92] (upright 0.00)",
-      "track": 2.0,
-      "cycle": 30.6
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-0.326, 0.558, 0.02] (upright 0.00)",
-      "track": 2.5,
-      "cycle": 32.7
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.335, 0.257, 0.92] (upright 0.00)",
-      "track": 2.5,
-      "cycle": 32.2
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.312, 0.244, 0.92] (upright 0.00)",
-      "track": 13.7,
-      "cycle": 29.8
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 127\u00b0 > TRACK_FAULT 20\u00b0 (elbow_r in 'raise to carry (over counter height)': a latched stop)",
-      "track": 127.1,
-      "cycle": 30.6
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.5,
-      "cycle": 32.5
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [0.718, 0.14, 0.02] (upright 0.00)",
-      "track": 1.8,
-      "cycle": 30.3
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.131, 0.353, 0.02] (upright 0.00)",
-      "track": 2.0,
-      "cycle": 30.6
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 6.0,
-      "cycle": 30.5
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.359, 0.225, 0.92] (upright 0.00)",
-      "track": 1.9,
-      "cycle": 30.2
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.337, 0.238, 0.92] (upright 0.00)",
-      "track": 2.1,
-      "cycle": 30.3
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 38\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
-      "track": 38.4,
-      "cycle": 32.7
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.1,
-      "cycle": 30.2
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.357, 0.24, 0.92] (upright 0.00)",
-      "track": 2.1,
-      "cycle": 30.4
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 128\u00b0 > TRACK_FAULT 20\u00b0 (elbow_r in 'carry to the counter (turn 180\u00b0)': a latched stop)",
-      "track": 128.4,
-      "cycle": 30.9
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 8.8,
-      "cycle": 30.6
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.0,
-      "cycle": 31.5
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 18.4,
-      "cycle": 30.3
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 13.4,
-      "cycle": 32.4
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.311, 0.228, 0.92] (upright 0.00)",
-      "track": 2.0,
-      "cycle": 30.3
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.323, 0.256, 0.92] (upright 0.00)",
-      "track": 2.1,
-      "cycle": 30.5
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.5,
-      "cycle": 32.2
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-0.926, 0.475, 0.02] (upright 0.00)",
-      "track": 1.9,
-      "cycle": 30.0
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 36\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
-      "track": 36.4,
-      "cycle": 30.8
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 31\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
-      "track": 31.2,
-      "cycle": 32.5
-     }
-    ]
-   }
-  },
-  "fetch/nohook": {
-   "label": "without the D21 hook foot (study)",
-   "cfg": {
-    "hook": false
-   },
-   "nominal": {
-    "ok": true,
-    "fail": null,
-    "check": "",
-    "cycle": 29.8,
-    "worst_joint": "wpitch_r",
-    "worst_peak_use": 0.18,
-    "worst_rated_use": 0.42,
-    "over_rated_s": {},
-    "hottest_winding_C": 35.2,
-    "lift_use": 0.23,
-    "track_max_deg": 1.9,
-    "track_at": [
-     "wroll_r",
-     "reach: pre-grasp"
-    ],
-    "zmp_dia_mm": 83.0,
-    "zmp_oct_mm": 108.0,
-    "fcontacts": [],
-    "ocontacts": [],
-    "ws_walkin": 0,
-    "segs": [
-     [
-      "drive to the table",
-      2.41,
-      0.0
-     ],
-     [
-      "reach: pre-grasp",
-      4.59,
-      0.0
-     ],
-     [
-      "approach",
-      0.71,
-      0.0
-     ],
-     [
-      "close",
-      0.8,
-      0.0
-     ],
-     [
-      "lift",
-      0.53,
-      0.25
-     ],
-     [
-      "withdraw",
-      0.67,
-      0.25
-     ],
-     [
-      "raise to carry (over counter height)",
-      4.13,
-      0.25
-     ],
-     [
-      "carry to the counter (turn 180\u00b0)",
-      13.14,
-      0.25
-     ],
-     [
-      "over the counter: pre-grasp",
-      0.46,
-      0.25
-     ],
-     [
-      "over the counter: in",
-      0.53,
-      0.25
-     ],
-     [
-      "set down",
-      0.47,
-      0.25
-     ],
-     [
-      "release",
-      0.8,
-      0.0
-     ],
-     [
-      "back off",
-      0.53,
-      0.0
-     ]
-    ],
-    "joints": {
-     "pitch_r": {
-      "peak": 5.6,
-      "peak_use": 0.18,
-      "rated_use": 0.39,
-      "rms": 2.99,
-      "rms_use": 0.21,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.12
-     },
-     "roll_r": {
-      "peak": 1.39,
-      "peak_use": 0.01,
-      "rated_use": 0.04,
-      "rms": 0.77,
-      "rms_use": 0.02,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.0
-     },
-     "yaw_r": {
-      "peak": 1.17,
-      "peak_use": 0.06,
-      "rated_use": 0.12,
-      "rms": 0.36,
-      "rms_use": 0.04,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.0
-     },
-     "elbow_r": {
-      "peak": 3.59,
-      "peak_use": 0.17,
-      "rated_use": 0.38,
-      "rms": 1.76,
-      "rms_use": 0.19,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.09
-     },
-     "wpitch_r": {
-      "peak": 1.27,
-      "peak_use": 0.18,
-      "rated_use": 0.42,
-      "rms": 0.48,
-      "rms_use": 0.16,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.18
-     },
-     "pitch_l": {
-      "peak": 1.37,
-      "peak_use": 0.04,
-      "rated_use": 0.1,
-      "rms": 0.94,
-      "rms_use": 0.07,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.01
-     },
-     "roll_l": {
-      "peak": 0.91,
-      "peak_use": 0.01,
-      "rated_use": 0.03,
-      "rms": 0.8,
-      "rms_use": 0.02,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.0
-     },
-     "yaw_l": {
-      "peak": 0.38,
-      "peak_use": 0.02,
-      "rated_use": 0.04,
-      "rms": 0.33,
-      "rms_use": 0.03,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.0
-     },
-     "elbow_l": {
-      "peak": 2.99,
-      "peak_use": 0.14,
-      "rated_use": 0.31,
-      "rms": 2.65,
-      "rms_use": 0.28,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.21
-     },
-     "wpitch_l": {
-      "peak": 0.31,
-      "peak_use": 0.04,
-      "rated_use": 0.1,
-      "rms": 0.27,
-      "rms_use": 0.09,
-      "sat": 0.0,
-      "over_rated_s": 0.0,
-      "winding_C": 35.06
-     }
-    },
-    "extra": {},
-    "events": []
-   },
-   "png": "rnd/out/tasks_sim/fetch__nohook.png",
-   "mc": {
-    "n": 50,
-    "ok": 32,
-    "fails": {
-     "supervisor fault": 7,
-     "task outcome": 11
-    },
-    "cycle_med": 30.5,
-    "cycle_p90": 32.29,
-    "examples": [
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 35\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'approach': a latched stop)",
-      "cycle": 32.5,
-      "zmp": 93.86332467490566,
-      "track": 35.2,
-      "peak": 1.0,
-      "extra": {}
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-0.819, 0.498, 0.02] (upright 0.00)",
-      "cycle": 29.9,
-      "zmp": 131.0693634256157,
-      "track": 2.1,
-      "peak": 0.17171956522990992,
-      "extra": {}
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [0.633, 0.17, 0.02] (upright 0.00)",
-      "cycle": 32.1,
-      "zmp": 129.05419577678867,
-      "track": 2.1,
-      "peak": 0.32909588069626966,
-      "extra": {}
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.358, 0.2, 0.92] (upright 0.00)",
-      "cycle": 32.6,
-      "zmp": 106.6410043961494,
-      "track": 2.5,
-      "peak": 0.17488440918865328,
-      "extra": {}
-     }
-    ],
-    "trials": [
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 1.9,
-      "cycle": 29.2
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 18.6,
-      "cycle": 30.1
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 35\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'approach': a latched stop)",
-      "track": 35.2,
-      "cycle": 32.5
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 4.5,
-      "cycle": 32.2
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.5,
-      "cycle": 32.1
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.5,
-      "cycle": 32.2
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-0.819, 0.498, 0.02] (upright 0.00)",
-      "track": 2.1,
-      "cycle": 29.9
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.1,
-      "cycle": 32.2
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 8.5,
-      "cycle": 31.9
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.5,
-      "cycle": 32.2
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [0.633, 0.17, 0.02] (upright 0.00)",
-      "track": 2.1,
-      "cycle": 32.1
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.358, 0.2, 0.92] (upright 0.00)",
-      "track": 2.5,
-      "cycle": 32.6
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 24\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
-      "track": 24.1,
-      "cycle": 31.9
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 1.9,
-      "cycle": 31.0
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-0.338, 0.533, 0.02] (upright 0.00)",
-      "track": 2.1,
-      "cycle": 30.3
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.1,
-      "cycle": 29.8
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 28\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'approach': a latched stop)",
-      "track": 28.4,
-      "cycle": 32.0
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.4,
-      "cycle": 30.5
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.5,
-      "cycle": 32.4
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.147, 0.367, 0.02] (upright 0.00)",
-      "track": 2.1,
-      "cycle": 30.2
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 30\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
-      "track": 30.2,
-      "cycle": 32.3
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.1,
-      "cycle": 30.4
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 7.6,
-      "cycle": 32.3
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.1,
-      "cycle": 30.1
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.5,
-      "cycle": 32.4
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.0,
-      "cycle": 30.4
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-0.129, 0.534, 0.02] (upright 0.00)",
-      "track": 2.5,
-      "cycle": 32.4
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.5,
-      "cycle": 31.9
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 26\u00b0 > TRACK_FAULT 20\u00b0 (pitch_r in 'raise to carry (over counter height)': a latched stop)",
-      "track": 25.9,
-      "cycle": 30.4
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 10.8,
-      "cycle": 30.0
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-0.255, 0.531, 0.02] (upright 0.00)",
-      "track": 2.5,
-      "cycle": 32.2
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [0.966, -0.161, 0.77] (upright 0.00)",
-      "track": 9.0,
-      "cycle": 29.9
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.211, 0.324, 0.02] (upright 0.00)",
-      "track": 1.4,
-      "cycle": 30.1
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 18.6,
-      "cycle": 30.4
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.0,
-      "cycle": 30.3
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.1,
-      "cycle": 29.9
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 27\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
-      "track": 27.5,
-      "cycle": 32.4
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 1.9,
-      "cycle": 29.7
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.1,
-      "cycle": 30.4
-     },
-     {
-      "ok": false,
-      "fail": "supervisor fault",
-      "why": "tracking error 26\u00b0 > TRACK_FAULT 20\u00b0 (wpitch_r in 'reach: pre-grasp': a latched stop)",
-      "track": 25.7,
-      "cycle": 30.4
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 19.7,
-      "cycle": 30.5
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 1.8,
-      "cycle": 30.5
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.1,
-      "cycle": 29.9
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.8,
-      "cycle": 32.3
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.5,
-      "cycle": 32.2
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.335, 0.235, 0.92] (upright 0.00)",
-      "track": 2.1,
-      "cycle": 30.2
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.5,
-      "cycle": 31.9
-     },
-     {
-      "ok": false,
-      "fail": "task outcome",
-      "why": "can at [-1.34, 0.223, 0.92] (upright 0.00)",
-      "track": 2.1,
-      "cycle": 30.4
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 18.7,
-      "cycle": 30.4
-     },
-     {
-      "ok": true,
-      "fail": null,
-      "why": "",
-      "track": 2.5,
-      "cycle": 32.1
-     }
-    ]
-   }
   }
  }
 }
