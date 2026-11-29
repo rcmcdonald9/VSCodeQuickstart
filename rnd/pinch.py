@@ -227,7 +227,14 @@ class _Memo:
 # ---------------------------------------------------------------------------------------------- geometry helpers
 def _sample(part, seed):
     import trimesh
-    v, t = part.tessellate(0.4, 0.3)
+    try:
+        v, t = part.tessellate(0.4, 0.3)
+    except AttributeError:                       # W26a: a face with a null triangulation (the W25b palm, mirrored or not):
+        from OCP.BRepMesh import BRepMesh_IncrementalMesh   # clean the shape and mesh it once at the same deflection, then retry
+        from OCP.BRepTools import BRepTools
+        BRepTools.Clean_s(part.wrapped)
+        BRepMesh_IncrementalMesh(part.wrapped, 0.4, False, 0.3, True).Perform()
+        v, t = part.tessellate(0.4, 0.3)
     if not t:
         return np.zeros((0, 3)), np.zeros((0, 3))
     m = trimesh.Trimesh(np.array([(p.X, p.Y, p.Z) for p in v]), np.array(t), process=False)
