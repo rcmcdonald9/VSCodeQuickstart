@@ -47,9 +47,9 @@ def figure(S):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     tools = list(TOOLS)
-    fig, axs = plt.subplots(2, 2, figsize=(11, 6.4), sharey="row")
+    fig, axs = plt.subplots(2, 2, figsize=(12, 7), sharey="row")
     for j, post in enumerate(POSTURES):
-        for i, (metric, ylab) in enumerate((("rate", "held (< 10 mm, < 5°)"), ("pitch_p90_med", "wrist pitch p90 (N·m)"))):
+        for i, (metric, ylab) in enumerate((("rate", "held, strict (< 10 mm, < 5°) %"), ("pitch_p90_med", "wrist pitch p90 (N·m)"))):
             ax = axs[i, j]
             w = 0.26
             for k, mode in enumerate(MODES_ORDER):
@@ -58,8 +58,11 @@ def figure(S):
                 vals = [100 * v for v in vals] if metric == "rate" else vals
                 ax.bar(xs, vals, width=w, color=COL[mode], label=MODE_LABEL[mode], edgecolor="white", linewidth=1)
                 if metric == "rate":
-                    for x_, v in zip(xs, vals):
-                        ax.text(x_, v + 1.5, f"{v:.0f}", ha="center", va="bottom", fontsize=7.5, color="#191919")
+                    sec = [100 * ((cell(S, tk, mode, post) or {}).get("rate_secure", 0.0) or 0.0) for tk in tools]
+                    ax.scatter(xs, sec, marker="_", s=140, linewidths=2, color="#191919", zorder=3,
+                               label="secure (< 10 mm, < 10°)" if k == 0 else None)
+                    for x_, v, s_ in zip(xs, vals, sec):
+                        ax.text(x_, max(v, s_) + 1.5, f"{v:.0f}/{s_:.0f}", ha="center", va="bottom", fontsize=6.5, color="#191919")
             if metric != "rate":
                 ax.axhline(3.0, color="#666666", lw=1, ls="--")
                 ax.text(len(tools) - 0.55, 3.05, "DM-J4310 rated 3 N·m", ha="right", va="bottom", fontsize=8, color="#666666")
@@ -74,9 +77,10 @@ def figure(S):
             ax.grid(axis="y", color="#e6e6e6", lw=0.6)
             ax.set_axisbelow(True)
             ax.tick_params(colors="#666666", labelsize=8)
-    axs[0, 0].legend(fontsize=8, frameon=False, loc="upper left", ncol=3, bbox_to_anchor=(0, 1.22))
-    fig.suptitle("Pole tools on two (a′) hands: hold rate and wrist-pitch torque (50 noisy trials per bar)", fontsize=11, y=0.995)
-    fig.tight_layout()
+    h, l = axs[0, 0].get_legend_handles_labels()
+    fig.legend(h, l, fontsize=8, frameon=False, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 0.955))
+    fig.suptitle("Pole tools on two (a′) hands: held % (bar = strict, label = strict/secure) and wrist-pitch torque, 50 noisy trials per bar", fontsize=11, y=0.995)
+    fig.tight_layout(rect=(0, 0, 1, 0.91))
     IMG.mkdir(parents=True, exist_ok=True)
     fig.savefig(IMG / "pole_adapter_hold.png", dpi=130)
     plt.close(fig)
@@ -193,7 +197,7 @@ def main():
                 e = c[m]
                 if not e:
                     return "–"
-                s = f"{pct(e.get('rate'))}"
+                s = f"{pct(e.get('rate'))} strict, {pct(e.get('rate_secure'))} secure"
                 if e.get("dropped"):
                     s += f" ({e['dropped']} dropped)"
                 return s + f"; slip {e.get('slip_mm_med', '–')} mm, turn {e.get('rot_deg_med', '–')}°"

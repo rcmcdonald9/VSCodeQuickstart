@@ -508,6 +508,8 @@ def summarise(done):
         noisy = [r for r in rs if r["seed"] >= 0]
         nom = next((r for r in rs if r["seed"] == -1), None)
         e = dict(n=len(noisy), rate=round(sum(r["ok"] for r in noisy) / max(1, len(noisy)), 2), nominal=nom)
+        if k.startswith("hold"):        # 'secure': not lost, the play bounded (< 10 mm, < 10°); 'rate' is hand_sim's strict 10 mm / 5°
+            e["rate_secure"] = round(sum(r["slip_mm"] < 10 and r["rot_deg"] < 10 for r in noisy) / max(1, len(noisy)), 2)
         if k.startswith("hold") or k.startswith("ref"):
             for f in ("slip_mm", "rot_deg", "pitch_p50", "pitch_p90", "pitch_max", "roll_p90", "tilt_p90", "m_pitch", "slip", "rot"):
                 v = [r[f] for r in noisy if f in r]

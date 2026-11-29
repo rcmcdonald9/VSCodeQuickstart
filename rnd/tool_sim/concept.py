@@ -77,8 +77,9 @@ FINGER = dict(width_y=22.0, root_thk=12.0, v_top=-122.0, v_mid=-136.0, v_bot=-15
 SPEC = dict(
     dock_block="two parallel flats the jaw closes on, W = 64.0 ± 0.3 mm apart (fixed-finger flat = datum A), ≥ 40 mm tall along the fingers, "
                "centred on the root V-groove band (hand z −116…−156)",
-    ridge="a 3.0 mm, 90° ridge on each flat, length 20 mm, centred at hand z −136: it seats in the finger's root V-groove (pull-out lock). "
-          "Needs from the gripper: groove ≥ 3.5 mm deep with flanks ≥ 30° from the face and no pad inside the groove (today's model: 4 mm × 16°)",
+    ridge="a ridge on each flat matching the finger's root V-groove, 0.5 mm shy of its bottom: today 3.5 mm proud with 16° flanks "
+          "over hand z −124…−148, 20 mm long (as simulated). It seats as the jaw closes and holds pull-out by wedging the jaw. Ask of the "
+          "gripper if this goes ahead: flanks ≥ 30° from the face and no pad inside the groove (≈ 1.7× the pull-out capacity)",
     ears="two ears either side of the FIXED finger only, a 24.0 mm slot (finger 22 mm + 1 mm a side; 30 mm docks more reliably, "
          "see the sim) with 18 mm of straight wall at the bottom, flaring to ± 30 mm at the top (≈ 34° from the approach axis); "
          "they run from 32 mm outside the fixed flat (the 10 mm stand-off + 8 mm error + the 12 mm finger) to the moving flat and no "
@@ -89,7 +90,8 @@ SPEC = dict(
                "nothing of the adapter within 8 mm of the fingertip chamfer (z < −174) so the tips never bear",
     fiducial="AprilTag 36h11, 24 mm, on the block's top face, tilted 30° toward the wrist camera's side (static side of (a′)); "
              "a printed-paper tag under clear tape (ESTIMATE: ≥ 0.35 m detection at 640 × 480)",
-    release="open the jaw ≥ 10 mm, move the hand 6 mm away from the fixed finger (ridge clears the groove), withdraw along +z",
+    release="open the jaw ≥ 10 mm, move the hand 6 mm so the fixed finger leaves its flat (still inside the ear slot; the ridge "
+            "clears the groove), withdraw along +z",
     park="Ø8 hang hole through the ear pair (wall hook), or lean the tool: the block stays at the same height so the robot finds it again",
     capture="x: touch-then-close (jaw sweeps ± 10 mm); y: the ear flare (± 8 mm plus 182 mm × tilt at the fingertip ≈ ± 21 mm); z: the "
             "housing stop; yaw: NOT passive. A fixed finger yawed > ≈ 3° jams in the slot (two-point contact, μ 0.6) and the 27.5 N jaw "
