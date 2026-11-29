@@ -67,7 +67,7 @@ def power():
         # base switch: R79 under Q9's drain, NT3 on its pad 1 (Kelvin), as W27a
         "R79": (105.84, 18.0, 90), "NT3": (106.6, 19.9, 0),
         # clamp-leg studs (10 AWG lugs) in their drain islands
-        "J22": (131.4, 22.0, 0), "J7": (154.3, 24.0, 0), "TP3": (161.0, 27.6, 0),   # TP3 (Q1 drain) in its own island "J8": (181.9, 24.0, 0), "J9": (209.5, 24.0, 0),
+        "J22": (131.4, 22.0, 0), "J7": (154.3, 24.0, 0), "TP3": (161.0, 27.6, 0), "J8": (181.9, 24.0, 0), "J9": (209.5, 24.0, 0),
         # pre-charge: K2 under the base leg (pin 1 = VIN at the top), J6 (K2_C, VBUS) over the VBUS plane
         "K2": (109.5, 36.0, 0), "J6": (136.0, 57.0, 0),
         # arm clamp loop and bulk: C2, R6, D3, C1, J10 (VBUS to the NH-50 common), NT2 (PGND / GND star) at C1-
