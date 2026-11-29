@@ -34,24 +34,24 @@ integration / spacing / assembly_check / swept, harness_cad, tip + threshold (sc
   covers.base_frame): 2 per pod between the plate legs, 9.4 × 14 × 4, 0.3 mm play a side: 3.2 kN (rib root shear) → **6.7×**;
   the 2 × M3 keep the tangential drive reaction (178 N per pod, post statics) at 3.0× (fastener_loads pod_belly / pod_rib).
 - **Deck-top screw cover (owner, mid-task: "an aesthetic cover to hide those screws"; D35: the snap-on cover is the default)**,
-  `PIP_DECK_COVER` (base.py): `shell` (default): 5 pieces `top_cover_deck_q0`, `q1`, `q1a`, `q2`, `q3` (90° sectors ≤ 235 × 235 mm, print top face
-  down), a 1.2 mm top inside the rim flush with it (z 161.8 … 163, 1 mm over the M5 heads), a 1.2 mm lip with 3 snap bumps per
-  segment clicking into a 1 mm groove cut in the rim's inner face, 8 radial ribs to the deck (clear of every head); open round the
-  coupling and the upper's lift unit behind it (lift_cover x −226 … −108, from z 158: assembly_check found the first draft
-  clashing with it, 1.4 cm³), the lidar (ears + lead hole), the e-stop and lift-pigtail lead holes, the ballast hatches (q1 is
-  split in two by them: q1 + q1a); no screw, on by hand at the end of step 4, off by a finger under its inner edge at the
-  coupling: **230 g** (solid volume; 1.2 mm walls print solid).
-  `caps`: 37 push-on caps, one per exposed deck-top head (11 pod + 6 hanger M5, 16 caster-guide M4, 4 cradle M3;
-  `screw_cap_<group>_NN`, floating 1 mm over the deck on the head): **11.9 g**. Cluster caps (one per pod / guide / cradle group)
-  ≈ 68 g (estimate, not drawn). The tool-access probe leaves the cover / caps out (they come off first). Scratch clash check of the
-  segments and the grooved rim against every base part: 0 overlaps.
+  `PIP_DECK_COVER` (base.py): `shell` (default): 5 pieces `top_cover_deck_q0`, `q1`, `q1a`, `q2`, `q3` (90° sectors ≤ 235 × 235 mm,
+  print top face down): a 1.2 mm top inside the rim flush with it (z 161.8 … 163, 1 mm over the M5 heads), a 1.2 mm lip whose snap
+  bumps (4 a segment, 0.6 mm proud; not drawn: the guide's rigid sweep reads the snap's deflection as an interference) click into a
+  1 mm groove cut in the rim's inner face, 8 radial ribs to the deck (clear of every head); open round the coupling, the upper's
+  lift unit (to the rim behind it: assembly_check / the guide found it clashing with the lift cover and the lift can's way in), the
+  lift pigtail's run, XT30 and finger room, the lidar (ears + lead hole), the e-stop and lift-pigtail lead holes and the ballast
+  hatches (q1 split in two: q1 + q1a); no screw, on by hand at the end of step 4, off by a finger under its inner edge at the
+  coupling: **221 g** (solid volume; 1.2 mm walls print solid). `caps`: 37 push-on caps, one per exposed deck-top head
+  (`screw_cap_<group>_NN`, floating 1 mm over the deck on the head): **11.9 g**. Cluster caps ≈ 68 g (estimate, not drawn). The
+  tool-access probe leaves the cover / caps out (they come off first). Scratch clash check vs every base part: 0 overlaps.
 - **Mass** (vs W30a's Base.struct_mass 4.22 → base 9.997 kg in rnd/budget.py): plate +47.0 g (full only), deck −3.9 g (full
-  only), trims −75.1 g, pod ribs +5.2 g (sliced belly quarter 79.8 → 81.1 g × 4), cover +230.4 g (caps +11.9 g):
-  **full + shell (the defaults): +203.6 g → struct ≈ 4.424 kg, base ≈ 10.201 kg** (≤ 12 kg, D35 ✅); full + caps 4.205 / 9.982;
-  w30a + shell 4.381 / 10.158; w30a + caps 4.162 / 9.939.
-- **R4** (rnd/drive.threshold_torque_45, the scorecard's 15 mm threshold peak; params override of struct_mass on this branch):
-  4.22 kg → 7.260 N·m, 1.515×; full + shell 4.424 → 7.300 N·m, **1.507×** (−0.008×); full + caps 4.205 → 1.516×. Main reads 1.49×
-  (its other masses): the shell would take it to ≈ 1.48×, the caps leave it at ≈ 1.49×.
+  only), trims −75.1 g, pod ribs +5.2 g (sliced belly quarter 79.8 → 81.1 g × 4), cover +221.2 g (caps +11.9 g):
+  **full + shell (the defaults): +194.4 g → struct ≈ 4.414 kg, base ≈ 10.191 kg** (≤ 12 kg, D35 ✅); full + caps 4.205 / 9.982;
+  w30a + shell 4.371 / 10.148; w30a + caps 4.162 / 9.939.
+- **R4** (rnd/drive.threshold_torque_45, the scorecard's 15 mm threshold peak; struct_mass override on the tree merged with main
+  0014bc1): 4.22 kg → 7.354 N·m, 1.496×; **full + shell 4.414 → 7.392 N·m, 1.488×** (−0.008×); full + caps 4.205 → 1.496×;
+  w30a + shell 1.490×. (Before the merge this branch read 1.515× → 1.507×.) The cover is at the thin end (1.2 mm); a 1.0 mm top
+  would buy ≈ +0.001×.
 - fea_deck.py: pod-feet reaction (posts), GUIDE_K for the hollow guide blocks (EI 0.32 of the solid, z 85 … 127), outputs
   per variant (`fea_deck[_posts][_w30a]`).
 - assembly_seq.py: W31b paragraph + printed row in base_fasteners.md, guide changes (step 1 ribs, step 2 solenoid in the cavity,
