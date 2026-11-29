@@ -800,11 +800,10 @@ def forearm_frame():
             fair[i] = fair[i] + Pos(sx * 1.2, fy1 - WALL - 2, zz) * Box(2.0, 3.0, 5.0)
     hy = arm.FORE_Y + 11.0                                                             # forearm hub outer face (link 22 thick)
     hub_cap = Pos(0, hy + WALL / 2 + 0.2, 0) * Rot(-90, 0, 0) * (Cylinder(40, WALL) + Pos(0, 0, -WALL / 2 - 2) * (Cylinder(20.6, 4) - Cylinder(18.6, 4)))
-    boot = _wrist_boot() - fo                                                          # R17: round, closed toward the hand
+    boot = _wrist_boot() - fo - arm.harness_cuts("forearm")                            # R17: round, closed toward the hand; W26a: the ribbon's way out of the CF tube
     c = WRIST_BOOT
     yb = (c["face"][0] + c["back"]) / 2
-    boot = _split_cover(boot, "x", 0.0, [(yb - 22, -arm.FORE_L + c["boss_r"]), (yb + 22, -arm.FORE_L + c["boss_r"]),
-                                         (yb - 22, -arm.FORE_L - c["boss_r"]), (yb + 22, -arm.FORE_L - c["boss_r"])])
+    boot = _split_cover(boot, "x", 0.0, [(yb - 22, -arm.FORE_L + c["boss_r"]), (yb + 22, -arm.FORE_L - c["boss_r"])])   # W26a (D33): 2 × M3 on a diagonal (was 4) + 2 snap hooks at the other corners (not drawn)
     return [("cover_forearm_f", _main(fair[1]), "white"), ("cover_forearm_r", _main(fair[0]), "white"), ("cover_elbow_cap", hub_cap, "white"),
             ("cover_wrist_f", _main(boot[1]), "white"), ("cover_wrist_r", _main(boot[0]), "white")]
 
@@ -894,8 +893,8 @@ def torso_frame(lift_mm):
         c -= Pos(upper.MAST_X, 0, z) * Box(upper.W + 10, upper.W + 10, 20)
         c -= Pos(upper.MAST_X - upper.W / 2 - 5, upper.RACK["y"], z) * Box(20, upper.RACK["w"] + 10, 20)   # steel rack (A15) + 5 mm
         c -= _duct_hole(z)
-        for sx, sy in ((xf - 8, yw / 2 - 8), (xf - 8, -yw / 2 + 8), (xt + 8, yw / 2 - 8), (xt + 8, -yw / 2 + 8)):
-            c -= Pos(sx, sy, z) * Cylinder(M3_CLEAR / 2, 20)
+        for sx, sy in ((xf - 8, yw / 2 - 8), (xt + 8, -yw / 2 + 8)):                   # W26a (D33): 2 × M3 on a diagonal (was 4); the other two corners
+            c -= Pos(sx, sy, z) * Cylinder(M3_CLEAR / 2, 20)                             # are 2 printed locating pins into holes in the shell (not drawn)
         out.append((n, c, "white"))
     zp = lift_mm - 30 - 20 - 12                                                          # under the pawl (upper.carriage: pawl at lift − 30, 40 tall)
     yp = 2 * POD["y_wall"]                                                               # W26a: side walls out to |y| 63 (the rolling loops' moving runs)
@@ -948,7 +947,7 @@ def mast_cap():
     c = Pos((x0 + x1) / 2, 0, (z0 + z1) / 2) * soft_shell(x1 - x0 + 2 * WALL, y1 - y0 + 2 * WALL, z1 - z0, 8, 1, WALL)
     c -= Pos(upper.MAST_X, 0, z0) * Box(upper.W + 2, upper.W + 2, 2 * WALL + 1)        # mast (1 mm, static)
     # (lift v2: the steel rack ends at z 1095, below the cap, so its floor is closed there)
-    c -= Pos(xb, yb, z0) * Box(tb + 8 + 2 * WALL + 1, wb + 8 + 2 * WALL + 1, 2 * WALL + 1)   # duct
+    c -= Pos(xb, yb, z0) * Box(tb + 8 + 2 * WALL, wb + 8 + 2 * WALL, 2 * WALL + 1)   # duct (W26a: line-to-line: the two halves' floor notches clamp its top end)
     c -= Pos(upper.MAST_X, 0, z1) * Box(upper.W + 16.8, upper.W + 16.8, 2 * WALL + 1)  # bracket top stays bare (pan sleeve)
     hd = {n: p for n, p, _ in upper.head()}
     c -= hd["handle"]
@@ -1142,3 +1141,23 @@ if __name__ == "__main__":
     r = skirt_attach_report()
     print(f"skirt attachment: {r['n']} pins, ok={r['ok']}, min head clearance {min(p['clear'] for p in r['pins']):.1f} mm, "
           f"worst {r['worst']:.1f} N per pin (SF {r['sf']:.1f})")
+
+
+# W26a fastener audit (rnd/fastener_audit.py; format in shoulder.JOINTS). Non-base covers only (base_frame's belly and liners
+# are the base owner's).
+JOINTS = [
+    ("collar_*", "torso_shell", "screw", "2 × M3 × 8 per collar on a diagonal into the shell's inserts + 2 locating pins (W26a, D33: was 4)"),
+    ("collar_top", "spine_pod", "captured", "the pod's top edge under the top collar (it hooks under it)"),
+    ("collar_bot", "back_plate", "captured", "the back plate's foot over the bottom collar"),
+    ("spine_pod", "torso_shell", "screw", "2 × M3 × 8 into the back wall's inserts + 2 hooks under the top collar (W26a, D33: was 4 × M3; not drawn)"),
+    ("spine_pod", "back_plate", "fused", "W26a (D33): printed with the pod (one part, drawn as two)"),
+    ("spine_pod", "carriage", "clear", "cut round the carriage's pawl box (touching at the cut)"),
+    ("back_plate", "carriage", "clear", "cut round the carriage"),
+    ("mast_cap_l", "mast_cap_r", "screw", "1 × M3 × 16 across the split (rear boss) + 1 snap hook under the top plate (W26a, D33: was 2 × M3; hook not drawn)"),
+    ("mast_cap_*", "head_bracket", "screw", "2 × M3 into the bracket (one per half; not drawn)"),
+    ("mast_cap_*", "handle", "clear", "the cap's top plate is cut round the handle's feet"),
+    ("belt_duct", "mast_cap_*", "captured", "W26a: its top end clamped line-to-line in the two cap halves' floor notches; the foot located in the lift "
+     "cover's chimney (1 mm) (was 'M3 into the mast's rear face', impossible: the carriage and pod ride between them; ≈ 5 × M3)"),
+    ("belt_duct", "lift_cover", "captured", "foot in the chimney"),
+    ("roll_cover_*", "roll_cover_*", "clip", "(see roll.py)"),
+]

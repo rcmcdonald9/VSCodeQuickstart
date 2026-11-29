@@ -220,6 +220,9 @@ def lift_cover() -> Part:
     return max(sols, key=lambda q: q.volume) if len(sols) > 1 else c
 
 
+TIE_M5_X = (-84.0, -72.0)                                           # world x of the shoulder ties' 2 × M5 (shoulder x + SHOULDER_TIE m5)
+
+
 def carriage(lift_mm: float) -> Part:
     h = 160.0
     zc = lift_mm + 10.0                                               # lift v2: centred 10 mm up, bottom at lift − 70 (the torso's bottom moved to lift − 75)
@@ -228,6 +231,9 @@ def carriage(lift_mm: float) -> Part:
         for dx, dy in ((W / 2 + 7, 0), (-W / 2 - 7, 0), (0, W / 2 + 7), (0, -W / 2 - 7)):
             c += Pos(MAST_X + dx, dy, z) * Box(14 if dx else 30, 30 if dx else 14, 24)
     c -= Pos(MAST_X - W / 2 - 6, 23, lift_mm) * Box(14, 18, 400)                 # slot over the rack
+    for sy in (1, -1):                                                           # W26a: M5 inserts for the shoulder ties' flanges (shoulder.SHOULDER_TIE)
+        for x in TIE_M5_X:
+            c -= Pos(x, sy * 37.0, zc + h / 2 - 10.0) * Cylinder(3.2, 10.01, align=MIN)
     # pawl box (pawl + 12 V solenoid) on the back, beside the slot; A15: pocket for the steel pawl (1.2 mm round it)
     c += Pos(MAST_X - W / 2 - 20, 23, lift_mm - 30) * Box(14, 22, 40)
     c -= Pos(-108.6, RACK["y"], lift_mm - 30) * Box(15.2, 8.4, 30.0)
@@ -331,6 +337,9 @@ def torso(lift_mm: float):
     ai_bay = Pos(74, 0, lift_mm + 64) * (Box(102, 95, 40) - Box(98, 91, 40))
     estop = Pos(-30, 80, lift_mm + 105) * Cylinder(15, 14, align=MIN)
     light = Pos(x0 + 116.5, 0, lift_mm - 30) * soft_box(3, 160, 8, 1.2, 0.6)
+    for sy in (1, -1):                                                                  # W26a: 2 × M4 per half-shell into the shoulder tie's bosses
+        for x, y in TORSO_M4:
+            shell -= Pos(x, sy * y, lift_mm + TORSO_Z[1] - 4.0) * Cylinder(2.25, 8.0, align=MIN)
     for sy, (za, zb_) in ((1, BACK_SLOT["z_p"]), (-1, BACK_SLOT["z_m"])):                  # W26a: ribbon slots in the back wall (inside the spine pod)
         y0, y1 = BACK_SLOT["y"]
         shell -= Pos(x0 - 115.0, sy * (y0 + y1) / 2, lift_mm + (za + zb_) / 2) * Box(10.0, y1 - y0, zb_ - za)
@@ -347,9 +356,10 @@ def torso(lift_mm: float):
 # loose plate in the CAD: rnd/fastener_audit.py) as the torso's electronics deck, drawn as the "e_tray" entry; four Ø6 posts
 # carry the reserved AI bay (D10) on its corners (push into sockets under the bay). Load: Pi 5, 2 DC-DCs, hub, adapters, node
 # and the bay ≈ 0.6 kg at ≈ 70 mm from the flange: 0.4 N·m, ≈ 17 N per M3 insert at 1 g (×3 for bumps: ≥ 10× on pull-out).
+TORSO_M4 = ((-84.0, 75.0), (-72.0, 100.0))         # W26a: (x, |y|) of the half-shell's M4 into the shoulder tie (shoulder.SHOULDER_TIE boss)
 BACK_SLOT = dict(y=(44.0, 56.0), z_p=(-40.0, -2.0), z_m=(-40.0, -10.0))   # +y slot runs on up for the pawl solenoid's lead (T-PWL)
 HUB_TRAY = dict(x=(-14.0, 45.5), y=46.0, z=(-40.0, -37.5), t=2.0, flange=(-17.0, -14.0, 24.0), screws=((-17.0, 18.0), (-17.0, -18.0)), screw_z=-28.0,
-                posts=((26.0, 44.0), (26.0, -44.0), (107.5, 44.0), (107.5, -44.0)))
+                posts=((43.0, 40.0), (43.0, -40.0), (107.5, 44.0), (107.5, -44.0)))   # clear of the pitch pigtails (L-PIT, L-PEN) and T-SPK
 
 
 def hub_tray(lift_mm: float) -> Part:
@@ -492,6 +502,12 @@ NECK_LEAD = dict(w=13.0, h=4.4,
                        (43.0, -16.5, 1364.5)],
                  stub=[(47.5, -102.0, 1367.4), (47.5, -104.7, 1371.6), (47.5, -108.0, 1376.2), (48.2, -109.4, 1381.5), (49.4, -109.3, 1385.0)])
 
+# W26a (rnd/fastener_audit.py): the head bracket stood on the mast's top end with nothing holding it (0.2 mm). It now sleeves
+# 20 mm down over the mast (0.2 mm a side; the square section takes the head's torque) and 1 × M5 × 16 from the rear goes
+# through its back wall into an M5 rivet nut in the mast's rear wall (pull-off: the head and handle loads, ≈ 30 N; a lift
+# by the handle puts the whole upper core's ≈ 20 kg on it: ≈ 200 N, a rivet nut in 2 mm 6063 holds ≈ 2 kN, ESTIMATE).
+HEAD_SOCKET = dict(depth=20.0)
+
 _PIVOT = []
 
 
@@ -543,8 +559,9 @@ def _yoke(px, pz, g=0.0):
 
 
 def head(pan_deg: float = 0.0, tilt_deg: float = 0.0):
-    top = Pos(MAST_X, 0, Z_TOP) * Box(W + 16, W + 16, 24, align=MIN)                  # top bracket on the mast
-    top -= Pos(MAST_X, 0, Z_TOP) * Box(W + 0.4, W + 0.4, 10, align=MIN)
+    top = Pos(MAST_X, 0, Z_TOP - HEAD_SOCKET["depth"]) * Box(W + 16, W + 16, 24 + HEAD_SOCKET["depth"], align=MIN)   # top bracket on the mast
+    top -= Pos(MAST_X, 0, Z_TOP - HEAD_SOCKET["depth"]) * Box(W + 0.4, W + 0.4, 10 + HEAD_SOCKET["depth"], align=MIN)  # W26a: a sleeve over the mast's top end
+    top -= Pos(MAST_X - W / 2 - 8.0 - 1.0, 0, Z_TOP - HEAD_SOCKET["depth"] / 2) * Rot(0, 90, 0) * Cylinder(2.65, 8.0 + 2.0, align=MIN)   # M5 from the rear
     handle = Pos(MAST_X - 50.5, 0, Z_TOP + 24) * Rot(90, 0, 0) * (Cylinder(34, 24) - Cylinder(24, 25) - Pos(0, -40, 0) * Box(80, 80, 30))   # R15: x −50 → −50.5 (0.9 → 1.4 mm to the pan sleeve)
     xb, yb, wx, ty = lift_belt_xy()                                                   # lift v2: belt in the YZ plane, idler axis along X
     idler = Pos(xb, yb - 14 - ty / 2, Z_TOP + 2) * Rot(0, 90, 0) * Cylinder(14, wx + 3)        # top 8 mm under the mast cap's top (R17)
@@ -627,3 +644,49 @@ def masses(density=1.27):
         "head: bracket, handle, yoke, shell, visor (printed)": sum(hd[k].volume for k in ("head_bracket", "handle", "yoke", "head_shell", "visor")) / 1e6 * density * 0.8,
         "head: 2 × STS3215 + sleeves + RGB-D camera (99 g) + eye LEDs": 2 * 0.055 + 2 * 0.02 + 0.10 + 0.02,
     }
+
+
+# W26a fastener audit (rnd/fastener_audit.py; format in shoulder.JOINTS).
+def _joints():
+    from .shoulder import cartridge_joints
+    return [
+        ("mast", "deck*", "clear", "the mast passes the deck's centre hole; it is held by the coupling (base)"),
+        ("mast", "coupling", "clip", "cam-lever clamp in the coupling (R3: the upper core lifts off without tools; base.py)"),
+        ("mast", "plug", "clear", "the blind-mate plug's upper half rides the mast foot (base.py)"),
+        ("ratchet", "mast", "screw", "5 × M4 × 10 into rivet nuts in the mast's back face: 3 on the 500 mm rack, 2 on the 300 (W26a, D33: was every 100 mm, "
+         "≈ 9; the pawl's ≤ 0.6 kN holding load in shear on 2+ screws per length); printed fillers bonded (not drawn)"),
+        ("carriage", "mast", "slide", "8 × 625 on the tube's flat faces (axles in the bosses, not drawn)"),
+        ("lift_pawl", "carriage", "slide", "steel pawl in its pocket on the 12 V solenoid (A15)"),
+        ("lift_pawl", "ratchet", "mesh", "pawl on the rack teeth"),
+        ("lift_bracket", "deck*", "screw", "4 × M4 from under the deck into the bracket's foot inserts (lift_mount)"),
+        *cartridge_joints("lift_", "lift4", "lift_bracket", "lift_bracket"),
+        ("lift_belt", "lift_al_pulley", "mesh", "HTD 5M belt on the 20T"),
+        ("lift_belt", "carriage", "screw", "2 × belt clamps on the carriage (2 × M3 each, ESTIMATE, not drawn)"),
+        ("lift_cover", "deck*", "screw", "2 × M3 into deck inserts + 2 tabs into slots in the lift bracket's walls (W26a, D33: was 4 × M3; tabs not drawn)"),
+        ("lift_cover", "rim", "clear", "3 mm off the deck; the cover's skirt meets the rim's inner edge"),
+        ("torso_shell", "carriage", "clear", "the half-shells close round the carriage passage (15 mm); held by the shoulder ties (sh_bracket)"),
+        ("e_tray", "carriage", "screw", "2 × M3 × 10 through the deck's back flange into inserts in the carriage's front face (W26a, HUB_TRAY)"),
+        ("e_pi5", "e_tray", "screw", "4 × M2.5 × 6 on 6 mm standoffs (Pi 5 pattern; standoffs not drawn)"),
+        ("e_dcdc", "e_tray", "bond", "VHB pad (5 V DC-DC; the 12 V 10 A one and the hub-tray boards on VHB too)"),
+        ("ai_bay", "e_tray", "clip", "the deck's 4 Ø6 posts push into sockets under the bay (W26a)"),
+        ("estop", "torso_shell", "screw", "1 × panel nut on the mushroom's M22 bushing through the torso top"),
+        ("chest_light", "torso_shell", "bond", "LED strip in its front groove (adhesive backing)"),
+        ("head_bracket", "mast", "screw", "1 × M5 × 16 from the rear through the bracket's sleeve into a rivet nut in the mast (W26a, HEAD_SOCKET)"),
+        ("handle", "head_bracket", "fused", "W26a (D33): printed with the head bracket (was a separate part, fixing not drawn)"),
+        ("pan_sleeve", "head_bracket", "screw", "4 × M3 × 8: STS3215 cartridge sleeve → the bracket top; torque pin in the slotted pad (loop 25)"),
+        ("belt_idler", "head_bracket", "screw", "1 × M5 axle through the idler's bracket (not drawn)"),
+        ("yoke", "pan_sleeve", "screw", "4 × M2.5 into the pan servo's horn (riser hub)"),
+        ("tilt_sleeve", "yoke", "screw", "4 × M3 × 8: tilt cartridge sleeve → the +Y boss; torque pin slot"),
+        ("tilt_bearing", "yoke", "press", "6805 pressed in the −Y boss's seat"),
+        ("tilt_bearing", "head_pivot_stub", "press", "the stub's Ø25 through the 6805's inner race (wave spring + PTFE washer)"),
+        ("head_pivot_stub", "head_shell", "bond", "stub flange bonded to the shell's −Y inner wall"),
+        ("head_drive_stub", "head_shell", "bond", "stub flange bonded to the shell's +Y inner wall"),
+        ("head_drive_stub", "tilt_sleeve", "screw", "4 × M2.5 into the tilt servo's horn"),
+        ("visor", "head_shell", "clip", "snaps into the shell's front opening (not drawn)"),
+        ("head_screen", "head_shell", "screw", "4 × M2.5 on the 7\" board's standoffs (not drawn)"),
+        ("eye_*", "head_screen", "bond", "LED rings bonded on the screen bezel"),
+        ("head_cam", "head_shell", "screw", "2 × M3 (Gemini 2's ¼\" boss → a printed bracket, ESTIMATE; not drawn)"),
+    ]
+
+
+JOINTS = _joints()

@@ -1589,3 +1589,50 @@ def drive_capacity():
                  f"clamp model (rnd/joints.py): {t['n']} × {J['F_life'] / 1e3:.2f} kN life preload in steel crush sleeves (metal stack, the print sandwiched); demand {src}; "
                  "fault cases (140 N bump, stalls) in docs/rnd/joints.md"))
     return [dict(joint=j, path=pth, cap=round(c, 1), demand=round(dm, 1), ratio=round(c / dm, 2), basis=b) for j, pth, c, dm, b in rows]
+
+
+# W26a fastener audit (rnd/fastener_audit.py; format in shoulder.JOINTS). Per arm.
+def _joints():
+    from .shoulder import cartridge_joints
+    return [
+        ("roll_ferrule_m", "roll_roll_link", "fused", "W26a (D33): the male ferrule is printed with the link's boss (one PETG-CF print, detach face on the "
+         "bed); was a separate print on 4 × M4 (masses: 'dowels + screws', not drawn)"),
+        ("roll_roll_gim_housing", "roll_roll_link", "screw", "8 × M4 × 25 ISO 10642 10.9 from −X through the rear plate and the pressed sleeves into the motor (REAR_SCREW)"),
+        ("roll_roll_gim_housing_plate", "roll_roll_link", "captured", "the 7075 rear plate, clamped by the 8 motor screws (counted above)"),
+        ("roll_roll_gim_housing", "roll_roll_gim_housing", "screw", "8 × M4 countersunk: the 7075 front stop ring → the motor's front face (FRONT_STOP; inside the entry)"),
+        ("roll_roll_outflange", "roll_roll_outflange", "screw", "3 × M4 countersunk + 3 Ø4 dowels (Loctite 638): output adapter → rotor boss (inside the entry)"),
+        ("roll_roll_outflange", "roll_roll_gim_housing", "bearing", "the GIM8108's own output bearing (rotor; 0.3 mm running gap)"),
+        ("roll_roll_outflange", "roll_yaw_block", "screw", "8 × M5 × 20 DIN 7984 10.9 through the clevis arm's crush sleeves into the adapter (ADAPT, OUT_CLAMP)"),
+        ("roll_roll_arm_rear", "roll_roll_link", "bearing", "61806 on the link's Ø30 stub (not drawn), outer race bonded in the arm (Loctite 660), DIN 471 ring"),
+        ("roll_roll_arm_rear", "roll_yaw_block", "screw", "2 × M5 × 12: the rear arm's foot → the top plate's inserts"),
+        ("roll_roll_spring_hub", "roll_yaw_block", "captured", "W26a (D33): 2 dogs into the +X clevis boss, trapped between the arm and the ring's "
+         "cover (was 'screws to the clevis arm', 2 × M3 ESTIMATE, not drawn); dogs not drawn"),
+        ("roll_roll_spring_hub", "roll_roll_spring_ring", "clear", "the clock-spring cassette's running gap (0.5 mm)"),
+        ("roll_roll_spring_ring", "roll_roll_link", "screw", "2 × M3 × 10 ISO 10642 through the ring bar's lap into the stub's inserts (BAR_SPLIT)"),
+        ("roll_roll_enc_pcb", "roll_roll_spring_ring", "screw", "2 × M2 on the ring's bridge (encoder.py)"),
+        ("roll_yaw_plate_bot", "roll_yaw_block", "screw", "6 × M5 / M4: 4 M5 post bolts + 2 M4 into the end wall's inserts (END_WALL)"),
+        ("roll_yaw_spring_ring", "roll_yaw_plate_bot", "bond", "W26a (D33): radially in the walls' Ø88.2 pocket, axially between the bottom plate and "
+         "the pocket roof (1 mm), a CA dab against the spiral's ≈ 0.05 N·m (was 'screwed to the bottom plate', 2 × M3 ESTIMATE, not drawn)"),
+        ("roll_yaw_spring_ring", "roll_yaw_block", "captured", "in the side walls' pocket (0.06 mm)"),
+        ("roll_yaw_band", "roll_yaw_block", "clip", "slides up over the plates' outline (0.4 mm); 4 snap lips over the top plate's edge, the bottom "
+         "plate's skirt below it (W26a; lips not drawn)"),
+        ("roll_yaw_band", "roll_yaw_plate_bot", "captured", "sits on the bottom plate's skirt"),
+        ("roll_yaw_shaft", "roll_yaw_block", "bearing", "61808 A in the top plate (not drawn)"),
+        ("roll_yaw_shaft", "roll_yaw_plate_bot", "bearing", "61808 B in the bottom plate (not drawn)"),
+        ("roll_yaw_flange", "roll_yaw_shaft", "screw", "6 × M3 × 45 12.9 from the tube's top in crush sleeves into the flange (YAW_TIE) + the hex spigot"),
+        ("roll_yaw_flange", "arm_upper_bone", "screw", "6 × M3 × 45 10.9 studs + crush sleeves + nuts on the C45 ring (BONE_TIE)"),
+        ("roll_yaw_flange", "roll_yaw_stop_pin", "clear", "the yaw stop: the pin runs in the flange's arc slot (0.25 mm)"),
+        ("roll_yaw_stop_pin", "roll_yaw_plate_bot", "press", "Ø6 hardened dowel pressed through the pocket ceiling"),
+        ("roll_yaw_enc_pcb", "roll_yaw_block", "screw", "2 × M2 into the top plate's pilots (encoder.py)"),
+        *cartridge_joints("roll_yaw_", "yaw", "roll_yaw_block", "roll_yaw_plate_bot"),
+        ("roll_cover_yaw", "roll_yaw_block", "screw", "2 × M3 × 8 through two foot tabs into inserts in the top plate (W26a, D33: the docstring's 4 → 2 + "
+         "2 locating hooks under the plate's edge; not drawn)"),
+        ("roll_cover_yaw", "roll_yaw_can", "clear", "the hood stands 3 mm round the can; the lead boss's foot meets the rear cap's rim"),
+        ("roll_cover_yaw", "roll_roll_arm_rear", "clear", "cut 1.5 mm off the rear arm (both on the roll output)"),
+        ("roll_cover_yaw_tpu_skirt", "roll_cover_yaw", "clip", "12 TPU push-in pins (SKIRT_PIN, D31)"),
+        ("roll_cover_yaw_tpu_skirt", "roll_*", "clear", "TPU fins laid over the static parts (soft guard, wedge_skirt_rule)"),
+        ("roll_cover_roll_front", "roll_roll_gim_housing", "screw", "2 × M3 × 10 radial through the collar into the stop blocks (FRONT_COLLAR)"),
+    ]
+
+
+JOINTS = _joints()

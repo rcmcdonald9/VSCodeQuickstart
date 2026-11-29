@@ -694,7 +694,7 @@ def assembly(elbow_deg: float = -55.0, wrist_deg: float = -35.0):
     st, rot = elbow_parts()
     out += st + rot                                                                      # the magnet parts are axisymmetric about the elbow axis
     from .roll import bone_tie_ring                                                       # Fable #2 M5: the bone tie's steel ring round the neck
-    out += [("forearm", fe * forearm(), "white"), ("cf_fore", fe * cf_fore(), "dark"), ("cf_neck", cf_neck() + bone_tie_ring(), "dark")]   # (one entry: a "cf_neck" mate of the bone in rnd.spacing)
+    out += [("forearm", fe * (forearm() + elbow_spring_hub()), "white"), ("cf_fore", fe * cf_fore(), "dark"), ("cf_neck", cf_neck() + bone_tie_ring(), "dark")]   # (one entry: a "cf_neck" mate of the bone in rnd.spacing)
     # wrist cartridge (DM-J4310 + KX56) + hand (rnd/parts/hand.py), hand centre plane on the arm's centre plane (y = 0)
     from . import hand as hd
     from .kx import KX56
@@ -706,10 +706,60 @@ def assembly(elbow_deg: float = -55.0, wrist_deg: float = -35.0):
     hand = wr * Rot(0, wrist_deg, 0)
     out += [(f"hand_{n}", hand * p, c) for n, p, c in hd.assembly()]
     # W26a: the elbow clock-spring cassette (ESPRING), last in the list so the other parts keep their rnd/pinch.py seeds
-    out += [("e_spring_ring", elbow_spring_ring(), "dark"), ("e_spring_hub", fe * elbow_spring_hub(), "dark")]
+    # (the rotating hub is drawn in the forearm's entry: it turns with it, keyed by its dogs; rnd/parts/harness_cad.py maps
+    # parts to frames by name, and "forearm" is on the forearm side)
+    out += [("e_spring_ring", elbow_spring_ring(), "dark")]
     return out
 
 
 def cs_shift():
     from .cartridge_s import SERVO
     return SERVO["l"] / 2 - SERVO["shaft_off"]
+
+
+# W26a fastener audit (rnd/fastener_audit.py; format in shoulder.JOINTS). Per arm.
+def _joints():
+    from .shoulder import cartridge_joints
+    return [
+        ("arm_cf_neck", "arm_upper_bone", "bond", "Ø40 CF tube bonded over its 55 mm in the neck sleeve (epoxy)"),
+        ("arm_bone_cap", "arm_upper_bone", "clip", "W26a (D33): 2 snap latches on the cap's ±X lips into windows in the skin; the spigot locates it "
+         "(was 4 × M3 into corner inserts, ESTIMATE, not drawn); latches not drawn"),
+        ("arm_e_seat_cap_m", "arm_upper_bone", "screw", "2 × M4 × 10 from below into the −Y boss lugs' inserts (SEAT_SCREW)"),
+        ("arm_e_seat_cap_p", "arm_upper_bone", "screw", "2 × M3 × 10 from below into the +Y boss lugs' inserts (SEAT_SCREW)"),
+        ("arm_bone_cap", "arm_e_seat_cap_*", "clear", "0.2 mm split gap"),
+        ("arm_enc_bracket", "arm_upper_bone", "screw", "2 × M2 into the −Y boss inserts (encoder.elbow_insert_cuts)"),
+        ("arm_enc_pcb", "arm_enc_bracket", "screw", "2 × M2 into the bracket's pilots"),
+        ("arm_enc_magnet", "arm_enc_magnet_holder", "bond", "magnet bonded in its holder"),
+        ("arm_enc_magnet_holder", "arm_e_shaft40", "press", "holder pressed into the shaft's −Y end"),
+        ("arm_e_hub_core", "arm_e_shaft40", "bond", "6061 core tube bonded in the shaft (Neon #2 finding 7)"),
+        ("arm_e_shaft40", "arm_forearm", "screw", "2 × M5 × 25 pinch across the hub disc's slot on the double-D (forearm pinch)"),
+        ("arm_e_shaft40", "arm_upper_bone", "bearing", "2 × 61808 in the bosses (not drawn), closed by the seat caps"),
+        ("arm_e_shaft40", "arm_e_cassette", "bearing", "2 × 6708 in the cassette plates (not drawn)"),
+        ("arm_e_shaft40", "arm_cover_elbow_cap", "press", "the hub cap's Ø41 ring pushes into the shaft end (light interference)"),
+        ("arm_e_belt", "arm_e_*", "mesh", "the elbow belt on the 20T and the integral 40T"),
+        *cartridge_joints("arm_e_", "elbow", "arm_e_cassette", "arm_e_cassette"),
+        ("arm_e_cassette", "arm_upper_bone", "captured", "the cassette hangs on the elbow shaft; plate B's pin tab in the bone's slot block (SLOT_X)"),
+        ("arm_e_cassette", "arm_e_cassette", "screw", "2 × M5 through-bolts on the spacer posts (plates A + B; inside the entry)"),
+        ("arm_cf_fore", "arm_forearm", "bond", "Ø30 CF tube bonded 30 mm into both sockets"),
+        ("arm_wrist_can", "arm_forearm", "screw", "6 × M3 × 12 from the hand side through the can flange and the rim into hex-pocket nuts (WRIST_NUT)"),
+        ("arm_e_spring_ring", "arm_upper_bone", "bond", "W26a: VHB ring on the housing's +Y face, located on the elbow sleeve's OD (0.3 mm)"),
+        ("arm_e_spring_ring", "arm_forearm", "clear", "the cassette's rotating hub (drawn with the forearm: dogs in its pockets, trapped between the ring's "
+         "back face and the forearm) runs 0.3 mm off the ring"),
+        ("arm_e_spring_ring", "arm_e_*", "clear", "elbow sleeve inside the ring's locating bore (0.3 mm)"),
+        ("arm_cover_elbow_bay", "arm_upper_bone", "screw", "2 × M3 × 8 through two of the dome's bosses into inserts in the −Y wall + 2 hook tabs "
+         "(W26a, D33: was 4 × M3; inserts and hooks not drawn)"),
+        ("arm_cover_collar_door", "arm_upper_bone", "clip", "2 snap lugs at its ends (drawn)"),
+        ("arm_cover_forearm_*", "arm_forearm", "clip", "C-section halves snap over the link: snap lugs at both ends (drawn; W26a D33: the 2 × M3 'at both "
+         "ends' dropped)"),
+        ("arm_cover_forearm_f", "arm_cover_forearm_r", "clip", "halves meet on the split (0.3 mm), held by their lugs"),
+        ("arm_cover_forearm_*", "arm_cf_fore", "clear", "the fairing's bore runs 0.6 mm round the CF tube"),
+        ("arm_cover_forearm_*", "arm_cover_elbow_cap", "clear", "fairing end beside the hub cap"),
+        ("arm_cover_elbow_cap", "arm_forearm", "captured", "on the hub's outer face, held by its ring in the shaft end"),
+        ("arm_cover_wrist_*", "arm_forearm", "screw", "2 × M3 × 16 across the split on a diagonal (drawn) + 2 snap hooks at the other corners "
+         "(W26a, D33: was 4 × M3; hooks not drawn); the halves close round the forearm's wrist housing"),
+        ("arm_cover_wrist_f", "arm_cover_wrist_r", "captured", "the two halves (screwed together, above)"),
+        ("arm_cover_wrist_*", "arm_wrist_can", "clear", "front face 0.8 mm in front of the can flange's screw heads"),
+    ]
+
+
+JOINTS = _joints()
