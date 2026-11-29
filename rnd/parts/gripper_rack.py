@@ -998,7 +998,9 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
       f"{r1['mass_kg'] * 1000:.0f} g, rack2 {r2['mass_kg'] * 1000:.0f} g, against {pv['mass_kg'] * 1000:.0f} g for today's pivot on the same "
       f"roll-up (**+{(r1['mass_kg'] - pv['mass_kg']) * 1000:.0f} g / +{(r2['mass_kg'] - pv['mass_kg']) * 1000:.0f} g**; the study guessed +25 / +35 g). "
       f"About 80 g of it is the two Ø6 steel rods (CF rods: −64 g, BOM). Length along the jaw: rack1 {e1['length_mm']:.0f} mm, rack2 "
-      f"{e2['length_mm']:.0f} mm, today {ep['length_mm']:.0f} mm.")
+      f"{e2['length_mm']:.0f} mm, today {ep['length_mm']:.0f} mm. **The mass breaks a gate:** R2's whole-workspace rated margin (rnd.spring, "
+      f"1.54× today) falls to 1.44× (rack1) / 1.45× (rack2) against 1.5×; the hand may gain only ≈ 57 g. CF rods (−64 g) plus ≈ 30 g "
+      f"of printed lightening would close it (open item for the lead).")
     w("- **(a′) with one rack cannot keep its servo fixed.** A fixed pinion and one straight rack of stroke S sweep 2·S + mesh "
       "(≈ 226 mm for 110 mm): the hand would be ≈ 230 mm long or the rack would stick out. rack1 therefore carries the STS3215 on the "
       "finger carriage, its pinion rolling on a fixed rack. And a single-turn single rack needs Ø ≥ 35: the lead's Ø18 pinion gives "
@@ -1254,7 +1256,9 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
       f"with {e1['clear_depth_mm']:.0f} mm of clear finger depth and no flexing sensor lead; rack2 is 160 mm with 26 mm of depth, two moving fingers and a moving "
       f"pad lead. The wider rack1 sweeps a Ø{2 * e1['roll_swept_r_mm']:.0f} circle on the wrist roll (today Ø123): dishwasher racks and shelves (W23b) need a re-run "
       "of rnd/tasks_sim with the drawn hand (another track's file).")
-    w("- **The 2.3× mass** (+144 g) is mostly steel rods: CF rods (−64 g) are the first thing to try at B8.")
+    w("- **The mass breaks the R2 whole-workspace gate** (1.54 → 1.44×, gate 1.5×; ≤ +57 g allowed at the hand): +144 g, of which 81 g "
+      "is steel rods. Ø6 CF pultruded rods (−64 g, ≈ $4) + ≈ 30 g of printed lightening (plate 6 → 4 mm with ribs, carriage pockets) "
+      "would close it; or accept and re-balance the arm (lead decision; the scorecard is not committed here). rack2 fails it too.")
     w("- **Camera**: USB UVC on the gripper (this CAD) vs the palm (blocked view): electrical owner's decision; the roll cassette is drawn 10 mm wide for it.")
     w("- The wrist-pitch cassette's static cup needs the arm track (forearm rim).")
     w("- rack2's open-end crush point (no shroud drawn).")

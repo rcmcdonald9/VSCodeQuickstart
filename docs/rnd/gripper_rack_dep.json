@@ -1,6 +1,13 @@
 {
  "rows": [
   [
+   "**R2 whole-workspace joint margin (rated, 95th pct, 1 kg; rnd.spring.score, a SCORECARD gate row)**",
+   "1.54× (peak 2.51×)",
+   "**1.44× ❌** (peak 2.34×)",
+   "1.45× ❌",
+   "≥ 1.5×: passes up to +57 g at the hand"
+  ],
+  [
    "Wrist pitch, arm straight out + 1 kg (rnd.arm_sizing worst case)",
    "1.86 N·m static, 1.61× rated / 3.46× peak",
    "1.97 N·m static, 1.52× rated / 3.27× peak",
@@ -65,8 +72,9 @@
   ]
  ],
  "notes": [
+  "The gate the extra gripper mass breaks: R2's whole-workspace rated margin was 1.54× (thin); it falls below 1.5× past +57 g at the hand. rack1 is +144 g, rack2 +123 g. run_all --quick with rack1 also moves R2c (D20 hold) 1.54 → 1.48×, the A10 snag 23/23 → 22/23, tip worst 36 → 31 mm, R12 100 → 98 mm (the scorecard itself is the lead's file, not committed here).",
   "arm_sizing places the gripper mass 80 mm past the wrist (its own convention); the CAD-COM row uses the drawn parts (palm, wrist-roll servo, spindle, bearings, gripper, STS3215 55 g, camera 50 g; printed at 70 % density).",
   "Commands: `PIP_GRIPPER=pivot|rack2|rack1 python -m rnd.arm_sizing` (and rnd.basket, rnd.tip); rack1 also rnd.dexterity, rnd.stow. The twin and the task sim place the grasp point from params.l_hand (unchanged) and do not model the gripper's width."
  ],
- "summary": "wrist pitch 1.86 → 1.97 N·m static in arm_sizing's worst case (3.27× peak), 1.858 → 2.006 N·m with the CAD COM (+8.0 %, 67 % of the J4310's rated); basket passes; tip 16/16; stow 564 mm vs 570; dexterity top-down 36 % / side 78 %."
+ "summary": "**R2 whole-workspace margin 1.54 → 1.44× (gate 1.5×: the hand may gain ≤ 57 g)**; wrist pitch 1.86 → 1.97 N·m static in arm_sizing's worst case (3.27× peak), 1.858 → 2.006 N·m with the CAD COM (+8.0 %, 67 % of the J4310's rated); basket passes; tip 16/16; stow 564 mm vs 570; dexterity top-down 36 % / side 78 %."
 }

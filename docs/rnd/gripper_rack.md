@@ -5,9 +5,9 @@ RND_PLAN §4 item 11: the lead's decision was to draw (a′) (hand_study.md §5)
 ## Summary
 
 - **Loop 16's ‘+40 mm of hand’ is not true for these layouts.** Both rack variants keep the fingertips at today's z −168, so l_hand stays **0.156 m** (grasp point = pad centre, 12 mm above the tip). rack1 also gives more clear finger depth than today (48 mm under the rods vs 30 mm under today's servo sleeve); rack2 gives 26 mm (its servo sits over the grasp zone, as in loop 16's picture: for today's depth it would need tips ≈ 4 mm lower, for 40 mm ≈ 14 mm lower).
-- **The real costs are mass and width, and the study under-counted the mass.** Gripper below the roll, FROM CAD: rack1 252 g, rack2 231 g, against 108 g for today's pivot on the same roll-up (**+144 g / +123 g**; the study guessed +25 / +35 g). About 80 g of it is the two Ø6 steel rods (CF rods: −64 g, BOM). Length along the jaw: rack1 194 mm, rack2 162 mm, today 111 mm.
+- **The real costs are mass and width, and the study under-counted the mass.** Gripper below the roll, FROM CAD: rack1 252 g, rack2 231 g, against 108 g for today's pivot on the same roll-up (**+144 g / +123 g**; the study guessed +25 / +35 g). About 80 g of it is the two Ø6 steel rods (CF rods: −64 g, BOM). Length along the jaw: rack1 194 mm, rack2 162 mm, today 111 mm. **The mass breaks a gate:** R2's whole-workspace rated margin (rnd.spring, 1.54× today) falls to 1.44× (rack1) / 1.45× (rack2) against 1.5×; the hand may gain only ≈ 57 g. CF rods (−64 g) plus ≈ 30 g of printed lightening would close it (open item for the lead).
 - **(a′) with one rack cannot keep its servo fixed.** A fixed pinion and one straight rack of stroke S sweep 2·S + mesh (≈ 226 mm for 110 mm): the hand would be ≈ 230 mm long or the rack would stick out. rack1 therefore carries the STS3215 on the finger carriage, its pinion rolling on a fixed rack. And a single-turn single rack needs Ø ≥ 35: the lead's Ø18 pinion gives 56.5 mm per turn, so 110 mm is single-turn only with two racks (rack2). rack1 uses a **36T module-1 pinion (Ø36, 350° for 110 mm)**, the same 55.6 N per N·m as rack2's Ø18 on two racks.
-- **Wrist and arm checks with the real numbers** (dependent analyses below): wrist pitch 1.86 → 1.97 N·m static in arm_sizing's worst case (3.27× peak), 1.858 → 2.006 N·m with the CAD COM (+8.0 %, 67 % of the J4310's rated); basket passes; tip 16/16; stow 564 mm vs 570; dexterity top-down 36 % / side 78 %.
+- **Wrist and arm checks with the real numbers** (dependent analyses below): **R2 whole-workspace margin 1.54 → 1.44× (gate 1.5×: the hand may gain ≤ 57 g)**; wrist pitch 1.86 → 1.97 N·m static in arm_sizing's worst case (3.27× peak), 1.858 → 2.006 N·m with the CAD COM (+8.0 %, 67 % of the J4310's rated); basket passes; tip 16/16; stow 564 mm vs 570; dexterity top-down 36 % / side 78 %.
 - **CAD checks pass on rack1, and on rack2 but for its open stops** (details below): the jaw closes to 0 gap with the tips touching first (0.5° toe-in, root gap 0.42 mm), no clash and no nip against the servo or the body over the stroke, tooth stress at the 1 N·m firmware cap 18–23 MPa (PETG-CF in-layer, ESTIMATE ≈ 45 MPa), the 2 mm tips and the hook lip far inside their strength, every fastener reachable (R14 (c) probe), every print ≤ 256 mm, 0 failing pinch rows on rack1 (rack2: its two open stops are unguarded crush points, not drawn shrouded).
 - **The wrist camera has to ride the roll.** From the palm (W24c's proposal) the 190 mm gripper plate hides the jaw from every point tried, so the camera sits on the static side of the gripper as hand_study §5 asked, and its lead becomes a 4-core USB lead through a 10 mm roll cassette (BOM line, the electrical owner's call).
 
@@ -49,6 +49,7 @@ params.GRIPPERS: gripper_dm = the difference (+0.144 / +0.123 kg; basket, tip, d
 
 | Check | pivot | rack1 | rack2 | Gate |
 |---|---|---|---|---|
+| **R2 whole-workspace joint margin (rated, 95th pct, 1 kg; rnd.spring.score, a SCORECARD gate row)** | 1.54× (peak 2.51×) | **1.44× ❌** (peak 2.34×) | 1.45× ❌ | ≥ 1.5×: passes up to +57 g at the hand |
 | Wrist pitch, arm straight out + 1 kg (rnd.arm_sizing worst case) | 1.86 N·m static, 1.61× rated / 3.46× peak | 1.97 N·m static, 1.52× rated / 3.27× peak | 1.96 N·m static, 1.53× rated / 3.29× peak | ≥ 1.5× peak |
 | Wrist pitch, R2 spec case (1 kg at 0.45 m) | 0.64 N·m static, 4.68× rated / 10.61× peak | 0.68 N·m static, 4.42× rated / 10.01× peak | 0.67 N·m static, 4.45× rated / 10.09× peak | ≥ 1.5× peak |
 | Wrist pitch with the CAD hand COM, hand horizontal + 1 kg at l_hand (cf. hand_study §5) | 1.858 N·m (475 g hand, COM z -70.2) | 2.006 N·m (+8.0 %; 616 g, COM z -78.7) | 1.994 N·m (+7.3 %; 597 g) | ≤ 3 N·m rated (DM-J4310) |
@@ -58,6 +59,7 @@ params.GRIPPERS: gripper_dm = the difference (+0.144 / +0.123 kg; basket, tip, d
 | Dexterity R16 (rnd.dexterity: reachable fraction per grasp; targets 30 / 63 / 62 / 54 %) | top-down 35 %, 45° angled 78 %, side (horizontal) 76 %, side, across the body 66 % (cf8d33d) | top-down 36 %, 45° angled 78 %, side (horizontal) 78 %, side, across the body 69 % | not run (same l_hand; face x differs) | R16 targets |
 | Stow R5 (rnd.stow: robot width, arms stowed) | 564.2 mm (45° crossing, with the 5.2 mm margin) (cf8d33d) | 564.2 mm (45° crossing, with the 5.2 mm margin) | not run | ≤ 570 mm |
 | Stiffness R2b (rnd.stiffness: hand sag) | 5.7 mm raw / 1.1 mm compensated (cf8d33d) | same: stiffness.py reads only l_hand, unchanged (not re-run: the FEA needs ≈ 4 GB and was OOM-killed beside other jobs) | same | R2b |
+- The gate the extra gripper mass breaks: R2's whole-workspace rated margin was 1.54× (thin); it falls below 1.5× past +57 g at the hand. rack1 is +144 g, rack2 +123 g. run_all --quick with rack1 also moves R2c (D20 hold) 1.54 → 1.48×, the A10 snag 23/23 → 22/23, tip worst 36 → 31 mm, R12 100 → 98 mm (the scorecard itself is the lead's file, not committed here).
 - arm_sizing places the gripper mass 80 mm past the wrist (its own convention); the CAD-COM row uses the drawn parts (palm, wrist-roll servo, spindle, bearings, gripper, STS3215 55 g, camera 50 g; printed at 70 % density).
 - Commands: `PIP_GRIPPER=pivot|rack2|rack1 python -m rnd.arm_sizing` (and rnd.basket, rnd.tip); rack1 also rnd.dexterity, rnd.stow. The twin and the task sim place the grasp point from params.l_hand (unchanged) and do not model the gripper's width.
 
@@ -291,7 +293,7 @@ The thin tips: every finger is printed on its side (Y face on the bed), so the 2
 - Palm mount tried first (hand frame, (52, −40, −79), 35°): every jaw point blocked by the gripper base plate, at every opening.
 - Harness features cut (docs/rnd/harness.md *Harness as built*, hand side):
   - grip_base: Ø8 wire pass (spindle bore) through the plate at (0, 0, -103) (L/R-TRK-W)
-  - grip_base: plate-top groove 5 × 2.4 from the wire pass to the lead slot (static under the palm cap) at (-14, -16, -101.6) (L/R-GRP)
+  - grip_base: plate-top groove 5 × 4 from the wire pass to the lead slot (the lead ≥ 2 mm under the static palm cap) at (-14, -16, -101.6) (L/R-GRP)
   - grip_base: lead slot through the plate at x −34 … −12, y −29 … −23: down into the loop layer at (-23, -26, -103) (L/R-GRP)
   - grip_base: 6 mm loop layer under the plate (enclosed by the plate, the carriage top, the end wall): the servo lead's rolling loop lies flat, fixed run at y −26 under the plate, moving run at y 0 on the carriage, bend toward −X, R 13, ±55 mm at (-80, -13, -109.4) (L/R-GRP)
   - jaw_moving: Ø5 lead hole through the carriage top into the servo pocket (the loop's moving end, 14 mm behind the pad face) at (-94, 0, -116) (L/R-GRP)
@@ -362,7 +364,7 @@ Printed parts (base, carriage + fingers, rack, pinion, hook) ≈ 0.2 kg of PETG-
 ## 7. Open, for the lead
 
 - **Choose between rack1 and rack2 on width vs depth**: rack1 is 190 mm along the jaw (open or closed; the carriage needs the room) with 48 mm of clear finger depth and no flexing sensor lead; rack2 is 160 mm with 26 mm of depth, two moving fingers and a moving pad lead. The wider rack1 sweeps a Ø318 circle on the wrist roll (today Ø123): dishwasher racks and shelves (W23b) need a re-run of rnd/tasks_sim with the drawn hand (another track's file).
-- **The 2.3× mass** (+144 g) is mostly steel rods: CF rods (−64 g) are the first thing to try at B8.
+- **The mass breaks the R2 whole-workspace gate** (1.54 → 1.44×, gate 1.5×; ≤ +57 g allowed at the hand): +144 g, of which 81 g is steel rods. Ø6 CF pultruded rods (−64 g, ≈ $4) + ≈ 30 g of printed lightening (plate 6 → 4 mm with ribs, carriage pockets) would close it; or accept and re-balance the arm (lead decision; the scorecard is not committed here). rack2 fails it too.
 - **Camera**: USB UVC on the gripper (this CAD) vs the palm (blocked view): electrical owner's decision; the roll cassette is drawn 10 mm wide for it.
 - The wrist-pitch cassette's static cup needs the arm track (forearm rim).
 - rack2's open-end crush point (no shroud drawn).
