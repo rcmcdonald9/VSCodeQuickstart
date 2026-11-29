@@ -49,8 +49,15 @@ PALM = dict(pos=(0.005, 0, -0.0654), size=(0.052, 0.023, 0.005))      # grip bas
 KP, KD = 60.0, 3.0                   # sw/safety.py KP_MAX / KD_MAX (N·m/rad, N·m·s/rad at the joint)
 
 
-def design(motors="gim6010"):
-    return BASELINE if motors == BASELINE.arm.arm_motors else with_arm_motors(BASELINE, motors)
+def design(motors="gim6010", lift_plus=0.0):
+    """The robot as designed (params), with a motor set; lift_plus (m): a design variant with the lift travel and the
+    mast extended by that much (shoulder top 1.05 → 1.05 + lift_plus, overall height + lift_plus). Variants are
+    studies only: nothing here changes params."""
+    d = BASELINE if motors == BASELINE.arm.arm_motors else with_arm_motors(BASELINE, motors)
+    if lift_plus:
+        d = dataclasses.replace(d, upper=dataclasses.replace(d.upper, lift_max=d.upper.lift_max + lift_plus,
+                                                             spine_len=d.upper.spine_len + lift_plus))
+    return d
 
 
 def joint_limits(d):
@@ -108,7 +115,7 @@ def build_xml(d, extra_world="", extra_assets="", extra_root="", timestep=0.002)
     world = root.find("worldbody")
     for g in world.findall("geom"):
         if g.get("type") == "plane":
-            g.set("contype", "2"); g.set("conaffinity", "2"); g.set("friction", "0.8 0.01 0.001"); g.set("name", "floor")
+            g.set("contype", "2"); g.set("conaffinity", "3"); g.set("friction", "0.8 0.01 0.001"); g.set("name", "floor")
         elif g.get("name") == "table":
             world.remove(g)
     robot = world.find("body[@name='robot']")
@@ -183,10 +190,13 @@ class Kin:
         for g in robot.iter("geom"):
             if g.get("contype") != "0":
                 g.set("contype", "1"); g.set("conaffinity", "1")
+        ET.SubElement(world, "geom", name="floor", type="box", pos="0 0 -0.05", size="6 6 0.05", contype="2", conaffinity="1", rgba="0 0 0 0")
+        hb = ET.SubElement(world, "body", name="held", mocap="true", pos="0 0 -20")
+        ET.SubElement(hb, "geom", name="held", type="box", size="0.6 0.6 0.6", contype="2", conaffinity="1", rgba="0 1 0 .3", margin="0.01")
         if furniture_xml:
             for e in ET.fromstring(f"<w>{furniture_xml}</w>"):
                 for g in e.iter("geom"):
-                    g.set("contype", "2"); g.set("conaffinity", "1")
+                    g.set("contype", "2"); g.set("conaffinity", "1"); g.set("margin", str(furn_clear))
                 world.append(e)
         self.m = mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
         self.d = mujoco.MjData(self.m)
@@ -195,6 +205,8 @@ class Kin:
         ids = [mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, j) for j in jn]
         self.adr = np.array([m.jnt_qposadr[i] for i in ids])
         self.lo = np.array([m.jnt_range[i][0] for i in ids]); self.hi = np.array([m.jnt_range[i][1] for i in ids])
+        mg = math.radians(3.0)                               # sw/safety.py: targets are clamped 3° inside every joint limit
+        self.lo[1:] += mg; self.hi[1:] -= mg
         self.badr = [m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, n)] for n in ("base_x", "base_y", "base_yaw")]
         self.site = {s: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SITE, f"grasp_{s}") for s in SIDES}
         self.hand = {s: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, f"hand_{s}") for s in SIDES}
@@ -210,6 +222,8 @@ class Kin:
         self.hand_bodies = {s: {b for b in self.robot_bodies if self._under(b, self.hand[s])} for s in SIDES}
         self.base = np.zeros(3)
         self.allow_hand_contact = set()          # sides whose hand may touch furniture (cloth pinch on the table)
+        self.held = None                         # dict(half, off, sides[, yaw]): a carried object as a box obstacle
+        self.held_gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "held")
 
     def _under(self, b, top):
         while b > 0:
@@ -236,6 +250,19 @@ class Kin:
         if q is not None:
             self.fk(q)
         m, d = self.m, self.d
+        if self.held is not None:                            # the carried object, placed from the hands (an obstacle for the arms)
+            h = self.held
+            c = np.mean([d.site_xpos[self.site[s]] for s in h["sides"]], axis=0) + np.asarray(h["off"])
+            d.mocap_pos[0] = c
+            yaw = h.get("yaw", 0.0)
+            d.mocap_quat[0] = (math.cos(yaw / 2), 0, 0, math.sin(yaw / 2))
+            m.geom_size[self.held_gid] = h["half"]
+            m.geom_rbound[self.held_gid] = float(np.linalg.norm(h["half"]))
+            m.geom_aabb[self.held_gid] = (0, 0, 0, *h["half"])
+            mujoco.mj_kinematics(m, d)
+        else:
+            d.mocap_pos[0] = (0, 0, -20)
+            mujoco.mj_kinematics(m, d)
         mujoco.mj_collision(m, d)
         out = []
         for i in range(d.ncon):
@@ -247,6 +274,11 @@ class Kin:
                     out.append(("self", mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, b1), mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, b2), c.dist))
             elif r1 or r2:
                 rb = b1 if r1 else b2
+                if self.held_gid in (c.geom1, c.geom2):
+                    if any(rb in self.hand_bodies[s] for s in SIDES) or c.dist > 0.01:      # 10 mm clearance to the load
+                        continue
+                    out.append(("held object", mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, rb), "held", c.dist))
+                    continue
                 if any(rb in self.hand_bodies[s] for s in self.allow_hand_contact):
                     continue
                 if c.dist < self.furn_clear:

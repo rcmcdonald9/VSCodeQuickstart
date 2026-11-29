@@ -1,0 +1,519 @@
+"""Scripted task execution on the dynamic whole-robot model (W23b).
+
+A task script calls Run.goto / line / drive / grip one step at a time; each call plans (IK on robot.Kin, the
+supervisor's caps for the timing) and is executed at once in MuJoCo, so a later step re-plans from what really
+happened (e.g. a re-measured object). A planning failure raises PlanFail with the limiting factor.
+
+Timing: every segment is a min-jerk profile whose duration is the shortest that keeps every joint under
+min(supervisor slew 1.5 rad/s, the motor's rated speed at the joint), the lift under 0.20 m/s, the base under the
+supervisor's speed and acceleration caps for the payload / people / caster state, and (people near) the hand under
+V_HAND_PN. The cycle time is the sum: a scripted robot that never hesitates (an upper bound on speed).
+Logged per run: joint torque vs rated and peak, the supervisor's total-torque bound (|kp·e| + |kd·ė| + |τ_ff| ≤ rated
+unless allow_peak), tracking error vs TRACK_FAULT, ZMP margin to the support polygon (wheels-only diamond and the
+locked-caster octagon), robot–furniture contacts, the hands vs the supervisor's workspace boxes.
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+import mujoco
+
+from . import robot as RB
+from .. import twin
+
+
+def octagon(d, rc):
+    """Wheels + the four locked D18b feet (as rnd/tip.octagon; not imported: tip.py pulls in the CAD)."""
+    rw = d.base.wheel_radius_pos
+    return np.array([[(rw if i % 2 == 0 else rc) * math.cos(math.radians(45 * i)), (rw if i % 2 == 0 else rc) * math.sin(math.radians(45 * i))] for i in range(8)])
+
+G = 9.81
+HAND_V, HAND_A = 0.6, 2.0             # m/s, m/s²: planner hand caps, free hand (ESTIMATE: a brisk, careful reach)
+HAND_V_LOAD, HAND_A_LOAD = 0.25, 0.5   # with more than LOAD_KG in the hands (ESTIMATE: gentle handling of a heavy load)
+
+
+class PlanFail(Exception):
+    def __init__(self, kind, why):
+        super().__init__(f"{kind}: {why}")
+        self.kind, self.why = kind, why
+
+
+def kind_of(why):
+    """Limiting-factor class of an IK / path failure message."""
+    if why.startswith("collision: self"):
+        return "self-collision"
+    if why.startswith("collision: held"):
+        return "arm–load collision"
+    if why.startswith("collision"):
+        return "furniture clearance"
+    return "reach / joint limits"
+
+
+def mj(s):
+    s = min(max(s, 0.0), 1.0)
+    return 10 * s ** 3 - 15 * s ** 4 + 6 * s ** 5, (30 * s ** 2 - 60 * s ** 3 + 30 * s ** 4), (60 * s - 180 * s ** 2 + 120 * s ** 3)
+
+
+class Run:
+    def __init__(self, d, furniture="", objects="", extra_root="", extra_assets="", base0=(0.0, 0.0, 0.0), q0=None, noise=None,
+                 rng=None, video=False, people="clear", area_clear=True, timestep=0.002, cam=None, allow_hand=(), tip_rule=0.03):
+        self.d_ = d
+        self.rng = rng or np.random.default_rng(0)
+        self.noise = noise or {}
+        self.m = mujoco.MjModel.from_xml_string(RB.build_xml(d, furniture + objects, extra_assets=extra_assets, extra_root=extra_root,
+                                                             timestep=timestep))
+        self.dt = timestep
+        self.K = RB.Kin(d, furniture)
+        self.caps = RB.Caps()
+        self.people, self.area_clear = people, area_clear
+        m = self.m
+        self.data = mujoco.MjData(m)
+        D = self.data
+        J = lambda n: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, n)
+        A = lambda n: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_ACTUATOR, n)
+        self.jn = ["lift"] + [f"{j}_{s}" for s in RB.SIDES for j in RB.ARM]
+        self.qadr = np.array([m.jnt_qposadr[J(n)] for n in self.jn])
+        self.vadr = np.array([m.jnt_dofadr[J(n)] for n in self.jn])
+        self.badr = np.array([m.jnt_qposadr[J(n)] for n in ("base_x", "base_y", "base_yaw")])
+        self.bvadr = np.array([m.jnt_dofadr[J(n)] for n in ("base_x", "base_y", "base_yaw")])
+        self.jaw_adr = {s: m.jnt_qposadr[J(f"jaw_{s}")] for s in RB.SIDES}
+        self.a = {n: A(n) for n in [f"a_{x}" for x in ("base_x", "base_y", "base_yaw", "lift")] + [f"a_{j}_{s}" for s in RB.SIDES for j in RB.ARM] +
+                  [f"a_jaw_{s}" for s in RB.SIDES]}
+        self.torque_j = [(s, j) for s in RB.SIDES for j in RB.ARM if j != "wroll"]
+        self.site = {s: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SITE, f"grasp_{s}") for s in RB.SIDES}
+        self.robot = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "robot")
+        self.robot_bodies = {b for b in range(m.nbody) if self._under(b, self.robot)}
+        self.hand_bodies = {s: {b for b in self.robot_bodies if self._under(b, mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, f"hand_{s}"))} for s in RB.SIDES}
+        self.robot_geoms = {g for g in range(m.ngeom) if m.geom_bodyid[g] in self.robot_bodies and m.geom_contype[g]}
+        self.furn_geoms = {g for g in range(m.ngeom) if m.geom_bodyid[g] == 0 and m.geom_contype[g] == 2 and m.geom_conaffinity[g] == 3}
+        self.allow_hand = set(allow_hand)
+        self.lim = RB.joint_limits(d)
+        self.K_spring = d.arm.spring_k_nm
+        self.calib = np.zeros(13)
+        if self.noise.get("calib_deg"):
+            self.calib[1:] = np.radians(self.rng.normal(0, self.noise["calib_deg"], 12))
+        # initial state
+        self.q = RB.rest_q() if q0 is None else np.asarray(q0, float).copy()
+        self.base = np.asarray(base0, float).copy()
+        b_true = self.base.copy()
+        if self.noise.get("base_xy"):
+            b_true[:2] += self.rng.normal(0, self.noise["base_xy"], 2)
+            b_true[2] += math.radians(self.rng.normal(0, self.noise.get("base_yaw_deg", 0.0)))
+        D.qpos[self.badr] = b_true
+        D.qpos[self.qadr] = self.q + self.calib
+        for s in RB.SIDES:
+            D.qpos[self.jaw_adr[s]] = RB.JAW_OPEN
+        self.jaw = {s: RB.JAW_OPEN for s in RB.SIDES}
+        self.hold = {s: 0.0 for s in RB.SIDES}               # planner's payload estimate per hand (feed-forward)
+        self.payload = 0.0                                   # declared to the supervisor (sum, kg)
+        self.transit = False
+        self.base_ref = b_true.copy()                        # the base servo's reference: the base starts where it is
+        self._ctrl_hold()
+        mujoco.mj_forward(m, D)
+        self.t = 0.0
+        self.segs = []
+        self.log = dict(t=[], tau={k: [] for k in self.torque_j}, bound={k: [] for k in self.torque_j}, lift=[], track=[], zmp_d=[], zmp_o=[],
+                        payload=[], seg=[])
+        self.fcontacts = []
+        self.ocontacts = []                                  # arm (not hand) against an object: e.g. the elbow on the basket
+        self.ws_viol = []
+        self.events = []
+        self.video = video
+        self.frames = []
+        self.cam = cam or dict(distance=2.6, azimuth=-60, elevation=-20, lookat=(0.4, 0.0, 0.6))
+        self.renderer = mujoco.Renderer(m, 360, 480) if video else None
+        self._com_prev = self._vel_prev = None
+        self.dia = twin.support_polygon("xdrive", d.base.wheel_radius_pos, 0)
+        self.octa = octagon(d, d.base.caster_r)
+        self.tip_rule = tip_rule
+        self.ws_zmax = None                                  # variant: a different load-box height (software rule)
+        self.welds = {}
+        self.K.set_base(self.base)
+        self._eq_off()
+
+    # ------------------------------------------------------------------------------------------------ helpers
+    def _under(self, b, top):
+        while b > 0:
+            if b == top:
+                return True
+            b = self.m.body_parentid[b]
+        return False
+
+    def _eq_off(self):
+        for i in range(self.m.neq):
+            self.data.eq_active[i] = 0
+
+    def _ctrl_hold(self):
+        D = self.data
+        D.ctrl[self.a["a_lift"]] = self.q[0]
+        for k, n in enumerate(("base_x", "base_y", "base_yaw")):
+            D.ctrl[self.a[f"a_{n}"]] = self.base_ref[k]
+        for s in RB.SIDES:
+            D.ctrl[self.a[f"a_jaw_{s}"]] = self.jaw[s]
+
+    def body_pos(self, name):
+        return self.data.xpos[mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_BODY, name)].copy()
+
+    def site_pos(self, name):
+        return self.data.site_xpos[mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_SITE, name)].copy()
+
+    def true_base(self):
+        return self.data.qpos[self.badr].copy()
+
+    def measure(self, p_world, sigma=0.003):
+        """What the robot believes the world point is: measured relative to the robot (camera on the robot), with noise,
+        then placed with the base pose the planner believes. Corrects base drift, adds sensor noise."""
+        rel = RB.to_robot(self.true_base(), p_world) + self.rng.normal(0, sigma, 3)
+        return RB.to_world(self.base, rel)
+
+    def hand(self, s, q=None):
+        self.K.set_base(self.base)
+        self.K.fk(self.q if q is None else q)
+        return self.K.hand_pose(s)
+
+    # ------------------------------------------------------------------------------------------------ planning
+    def ik(self, targets, q0=None, **kw):
+        self.K.set_base(self.base)
+        self.K.allow_hand_contact = set(kw.pop("allow_hand", self.allow_hand))
+        q, info = self.K.solve(targets, self.q if q0 is None else q0, **kw)
+        if q is None:
+            why = info.get("why", "IK failed")
+            raise PlanFail(kind_of(why), why)
+        return q
+
+    def _check_path(self, Q, base_path, n=6, what=""):
+        """Kinematic collision check along a joint-space path (self + furniture)."""
+        for k in range(len(Q) - 1):
+            for u in np.linspace(0, 1, n)[1:-1]:
+                q = Q[k] + u * (Q[k + 1] - Q[k])
+                b = base_path[0] + (base_path[-1] - base_path[0]) * ((k + u) / (len(Q) - 1))
+                self.K.set_base(b)
+                col = self.K.collisions(q)
+                if col:
+                    c = col[0]
+                    raise PlanFail(kind_of("collision: " + c[0]),
+                                   f"on the path of '{what}': {c[0]} {c[1]}×{c[2]} {c[3] * 1000:.0f} mm")
+        self.K.set_base(self.base)
+
+    def _ws_check(self, Q, name, payload):
+        box = self.caps.workspace(payload, self.people)
+        if box is not None and self.ws_zmax is not None:
+            box = (box[0], (box[1][0], box[1][1], self.ws_zmax))
+        if box is None:
+            return
+        lo, hi = np.asarray(box[0]), np.asarray(box[1])
+        prev = None
+        for q in Q:
+            self.K.fk(q)
+            for s in RB.SIDES:
+                if self.hold[s] <= 0 and payload <= 0:
+                    continue
+                p = RB.to_robot(self.base, self.K.hand_pose(s)[0])
+                dist = float(np.linalg.norm(np.maximum(lo - p, 0) + np.maximum(p - hi, 0)))
+                if dist > 0.005:
+                    key = (name, s)
+                    if prev is not None and prev.get(s, 9) + 1e-4 < dist:
+                        self.ws_viol.append(dict(seg=name, side=s, p=np.round(p, 3).tolist(), dist=dist, box=[list(lo), list(hi)]))
+                    elif prev is None and key not in [(v["seg"], v["side"]) for v in self.ws_viol]:
+                        self.ws_viol.append(dict(seg=name, side=s, p=np.round(p, 3).tolist(), dist=dist, box=[list(lo), list(hi)], walkin=True))
+                prev = (prev or {}) | {s: dist}
+
+    def duration(self, Q, base_path, payload, hand_cap=True):
+        nseg = len(Q) - 1
+        T = 0.4
+        vj = self.caps.joint_v(self.people)
+        if nseg > 0:
+            D = np.max(np.abs(np.diff(np.asarray(Q), axis=0)), axis=0)
+            for i, n in enumerate(self.jn):
+                if n == "lift":
+                    v = self.lim["lift"][2]
+                else:
+                    v = min(vj, self.lim[n.rsplit("_", 1)[0]][2])
+                T = max(T, 1.875 * nseg * D[i] / v)
+            # hand speed / acceleration: the planner's handling caps (HAND_V / HAND_A, ESTIMATE; loaded > LOAD_KG gentler)
+            # and, with people near, the supervisor's V_HAND_PN (13.)
+            loaded = payload > self.caps.S.LOAD_KG
+            vh, ah = (HAND_V_LOAD, HAND_A_LOAD) if loaded else (HAND_V, HAND_A)
+            if hand_cap and self.people == "near":
+                vh = min(vh, self.caps.hand_v(payload, self.people))
+            for s in RB.SIDES:
+                P = []
+                for q in Q:
+                    self.K.fk(q); P.append(self.K.hand_pose(s)[0])
+                seg = np.linalg.norm(np.diff(np.array(P), axis=0), axis=1)
+                T = max(T, 1.875 * nseg * float(seg.max()) / vh, math.sqrt(5.77 * float(seg.sum()) / ah))
+        if base_path is not None and len(base_path) > 1:
+            L = sum(float(np.linalg.norm(np.asarray(base_path[k + 1][:2]) - np.asarray(base_path[k][:2]))) for k in range(len(base_path) - 1))
+            dyaw = abs(base_path[-1][2] - base_path[0][2])
+            v, a, _ = self.caps.base(payload, self.people, self.area_clear, self.transit)
+            if (L > 1e-4 or dyaw > 1e-3) and v <= 0:
+                raise PlanFail("supervisor base rule", f"base speed cap 0 m/s with {payload:.1f} kg declared (people: {self.people}, area clear: {self.area_clear})")
+            if L > 1e-4:
+                T = max(T, 1.875 * L / v, math.sqrt(5.77 * L / a))
+            if dyaw > 1e-3:
+                T = max(T, 1.875 * dyaw * 0.30 / v, math.sqrt(5.77 * dyaw * 0.30 / a))
+        return T
+
+    # ------------------------------------------------------------------------------------------------ actions
+    def goto(self, name, q=None, targets=None, base=None, grip=None, check=True, payload=None, dwell=0.0, via=None, **kw):
+        """Joint-space move to q (or to the IK solution for targets), optionally with a base move."""
+        if q is None:
+            q = self.ik(targets, **kw)
+        Q = [self.q.copy()] + ([np.asarray(v, float) for v in via] if via else []) + [np.asarray(q, float)]
+        bp = [self.base.copy(), np.asarray(base, float)] if base is not None else None
+        if check:
+            self._check_path(Q, bp or [self.base, self.base], what=name)
+        self._exec(name, Q, bp, grip, payload, dwell)
+        return q
+
+    def line(self, name, to, n=8, grip=None, payload=None, dwell=0.0, **kw):
+        """Straight Cartesian line for the given hands, from where the plan has them to `to` {side: target}."""
+        frm = {}
+        for s, t in to.items():
+            p, a, x, R = self.hand(s)
+            off = np.asarray(t.get("off", (0, 0, 0)))
+            frm[s] = dict(t, p=p + R @ off)
+        self.K.set_base(self.base)
+        self.K.allow_hand_contact = set(kw.pop("allow_hand", self.allow_hand))
+        qs, info = self.K.line(frm, to, self.q, n=n, **kw)
+        if not info.get("ok"):
+            why = info.get("why", "")
+            raise PlanFail(kind_of(why),
+                           f"'{name}' at {info.get('at', 0) * 100:.0f} % of the line: {why}")
+        self._exec(name, [self.q.copy()] + qs, None, grip, payload, dwell)
+
+    def drive(self, name, base, payload=None, n_check=6, q=None):
+        bp = [self.base.copy(), np.asarray(base, float)]
+        for u in np.linspace(0, 1, n_check):
+            b = bp[0] + u * (bp[1] - bp[0])
+            self.K.set_base(b)
+            col = [c for c in self.K.collisions(self.q) if c[0] == "furniture"]
+            if col:
+                raise PlanFail("furniture clearance", f"base path '{name}': {col[0][1]}×{col[0][2]} {col[0][3] * 1000:.0f} mm")
+        self.K.set_base(self.base)
+        Q = [self.q.copy()] + ([np.asarray(q, float)] if q is not None else [self.q.copy()])
+        self._exec(name, Q, bp, None, payload, 0.0)
+
+    def grip(self, name, sides, close=True, T=0.8, tau=None):
+        """Close (to the closed stop: the force-limited servo squeezes) or open the jaws."""
+        for s in sides:
+            self.jaw[s] = RB.JAW_CLOSED if close else RB.JAW_OPEN
+            if tau is not None:
+                self.m.actuator_forcerange[self.a[f"a_jaw_{s}"]] = (-tau, tau)
+        self._exec(name, [self.q.copy(), self.q.copy()], None, None, None, 0.0, T_min=T)
+
+    def wait(self, name, T):
+        self._exec(name, [self.q.copy(), self.q.copy()], None, None, None, 0.0, T_min=T)
+
+    def set_hold(self, kg_r=None, kg_l=None, payload=None):
+        if kg_r is not None:
+            self.hold["r"] = kg_r
+        if kg_l is not None:
+            self.hold["l"] = kg_l
+        self.payload = sum(self.hold.values()) if payload is None else payload
+
+    # ------------------------------------------------------------------------------------------------ execution
+    def _exec(self, name, Q, base_path, grip, payload, dwell, T_min=0.0):
+        m, D = self.m, self.data
+        pay = self.payload if payload is None else payload
+        Q = [np.asarray(q, float) for q in Q]
+        self._ws_check(Q[1:], name, pay)
+        T = max(self.duration(Q, base_path, pay), T_min)
+        nseg = len(Q) - 1
+        n = int(math.ceil(T / self.dt))
+        jaw0 = {s: float(D.ctrl[self.a[f"a_jaw_{s}"]]) for s in RB.SIDES}
+        B = None if base_path is None else [np.asarray(b, float) for b in base_path]
+        b_off = self.base_ref - self.base          # the base servo tracks the planned path from where it really started
+        t0 = self.t
+        dofs = self.vadr[1:]
+        pitch = {s: self.vadr[1 + 6 * RB.SIDES.index(s)] for s in RB.SIDES}
+        acc = np.zeros(m.nv)
+        Mq = np.zeros(m.nv)
+        jac = np.zeros((3, m.nv))
+        kp = np.full(12, RB.KP); kd = np.full(12, RB.KD)
+        wroll = [5, 11]
+        for i in range(n + int(dwell / self.dt)):
+            s = min((i + 1) * self.dt / T, 1.0)
+            sm, sd, sdd = mj(s)
+            sd /= T; sdd /= T * T
+            if s >= 1.0:
+                sd = sdd = 0.0
+            u = sm * nseg
+            k = min(int(u), nseg - 1)
+            fr = u - k
+            dq = Q[k + 1] - Q[k]
+            qr = Q[k] + fr * dq
+            qd = dq * nseg * sd
+            qdd = dq * nseg * sdd
+            if B is not None:
+                b = B[0] + sm * (B[-1] - B[0])
+                for kk, nm in enumerate(("base_x", "base_y", "base_yaw")):
+                    D.ctrl[self.a[f"a_{nm}"]] = b[kk] + b_off[kk]
+                acc[self.bvadr] = (B[-1] - B[0]) * sdd
+            else:
+                acc[self.bvadr] = 0
+            D.ctrl[self.a["a_lift"]] = qr[0] + self.calib[0]
+            for sd_ in RB.SIDES:
+                D.ctrl[self.a[f"a_jaw_{sd_}"]] = jaw0[sd_] + sm * (self.jaw[sd_] - jaw0[sd_])
+            # computed torque for the arm joints (inside the supervisor's kp / kd caps)
+            acc[self.vadr] = qdd
+            mujoco.mj_mulM(m, D, Mq, acc)
+            qa, va = D.qpos[self.qadr[1:]], D.qvel[dofs]
+            e = qr[1:] + self.calib[1:] - qa
+            ev = qd[1:] - va
+            ff = D.qfrc_bias[dofs] + Mq[dofs]
+            for sd_ in RB.SIDES:
+                kg = self.hold[sd_]
+                if kg > 0:
+                    mujoco.mj_jacSite(m, D, jac, None, self.site[sd_])
+                    ff = ff + kg * G * jac[2, dofs]
+            sp = np.zeros(12)
+            for k_, sd_ in enumerate(RB.SIDES):
+                sp[6 * k_] = self.K_spring * math.sin(D.qpos[self.qadr[1 + 6 * k_]])
+                D.qfrc_applied[pitch[sd_]] = sp[6 * k_]
+            ff = ff - sp
+            tau = kp * e + kd * ev + ff
+            for k_, (sd_, j) in enumerate((x, y) for x in RB.SIDES for y in RB.ARM):
+                if j == "wroll":
+                    D.ctrl[self.a[f"a_wroll_{sd_}"]] = qr[1 + k_] + self.calib[1 + k_]
+                else:
+                    D.ctrl[self.a[f"a_{j}_{sd_}"]] = tau[k_]
+            mujoco.mj_step(m, D)
+            self.t += self.dt
+            if i % 10 == 0:
+                self._log(name, qr, e, ev, ff, pay)
+        if B is not None:
+            self.base = B[-1].copy()
+            self.base_ref = self.base + b_off
+        self.q = Q[-1].copy()
+        self.segs.append(dict(name=name, t0=t0, T=self.t - t0, payload=pay, q0=Q[0].copy(), q1=Q[-1].copy(), qact=self.data.qpos[self.qadr].copy()))
+        if self.video:
+            self._frame(name)
+
+    def _log(self, name, qr, e, ev, ff, pay):
+        m, D, L = self.m, self.data, self.log
+        L["t"].append(self.t); L["seg"].append(name); L["payload"].append(pay)
+        for k_, (sd_, j) in enumerate((x, y) for x in RB.SIDES for y in RB.ARM):
+            if j == "wroll":
+                continue
+            L["tau"][(sd_, j)].append(float(D.actuator_force[self.a[f"a_{j}_{sd_}"]]))
+            L["bound"][(sd_, j)].append(float(abs(RB.KP * e[k_]) + abs(RB.KD * ev[k_]) + abs(ff[k_])))
+        L["lift"].append(float(D.actuator_force[self.a["a_lift"]]))
+        L["track"].append(float(np.max(np.abs(e))))
+        # robot–furniture contacts (hands allowed where the task says so, e.g. a cloth pinch on the table)
+        for ci in range(D.ncon):
+            c = D.contact[ci]
+            g1, g2 = c.geom1, c.geom2
+            if c.dist > -0.001:
+                continue
+            for ga, gb in ((g1, g2), (g2, g1)):
+                if ga in self.robot_geoms and gb in self.furn_geoms:
+                    if any(m.geom_bodyid[ga] in self.hand_bodies[s] for s in self.allow_hand):
+                        continue
+                    self.fcontacts.append((name, mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, m.geom_bodyid[ga]),
+                                           mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, gb), round(self.t, 2)))
+                elif (ga in self.robot_geoms and m.geom_bodyid[gb] not in self.robot_bodies and gb not in self.furn_geoms
+                      and not any(m.geom_bodyid[ga] in self.hand_bodies[s] for s in RB.SIDES) and c.dist < 0.0):
+                    self.ocontacts.append((name, mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, m.geom_bodyid[ga]),
+                                           mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, m.geom_bodyid[gb]) or "flex", round(self.t, 2)))
+        # ZMP: robot COM inertia + gravity + the forces objects put on the robot
+        com = D.subtree_com[self.robot].copy()
+        h = 10 * self.dt
+        if self._com_prev is not None:
+            vel = (com - self._com_prev) / h
+            if self._vel_prev is not None:
+                a = (vel - self._vel_prev) / h
+                M = float(m.body_subtreemass[self.robot])
+                F = M * (np.array([0, 0, -G]) - a)
+                Mo = np.cross(com, F)
+                f6 = np.zeros(6)
+                for ci in range(D.ncon):
+                    c = D.contact[ci]
+                    r1, r2 = c.geom1 in self.robot_geoms, c.geom2 in self.robot_geoms
+                    if r1 == r2 or (c.geom1 in self.furn_geoms or c.geom2 in self.furn_geoms):
+                        continue
+                    mujoco.mj_contactForce(m, D, ci, f6)
+                    fw = c.frame.reshape(3, 3).T @ f6[:3]             # force on geom2 (the normal points geom1 → geom2)
+                    fr = -fw if r1 else fw                            # on the robot geom
+                    F = F + fr
+                    Mo = Mo + np.cross(c.pos, fr)
+                for s in RB.SIDES:                                    # a weld (cloth pinch) acts on the hand too
+                    for eid in self.welds.get(s, []):
+                        pass
+                Rz = -F[2]
+                if Rz > 1e-6:
+                    zmp = np.array([Mo[1] / Rz, -Mo[0] / Rz])
+                    b = self.true_base()
+                    rel = RB.to_robot(b, np.r_[zmp, 0])[:2]
+                    L["zmp_d"].append(twin.margin(self.dia, rel)); L["zmp_o"].append(twin.margin(self.octa, rel))
+            self._vel_prev = vel
+        self._com_prev = com
+
+    def _frame(self, label):
+        cam = mujoco.MjvCamera()
+        b = self.true_base()
+        la = self.cam["lookat"]
+        cam.lookat[:] = RB.to_world(b, la) if self.cam.get("follow", True) else la
+        cam.distance, cam.azimuth, cam.elevation = self.cam["distance"], self.cam["azimuth"] + (math.degrees(b[2]) if self.cam.get("follow", True) else 0), self.cam["elevation"]
+        self.renderer.update_scene(self.data, camera=cam)
+        self.frames.append((label, self.renderer.render().copy()))
+
+    # ------------------------------------------------------------------------------------------------ results
+    def metrics(self):
+        from .. import thermal
+        L = self.log
+        out = dict(cycle=self.t, joints={})
+        T = max(self.t, 1e-6)
+        for (s, j), v in L["tau"].items():
+            v = np.abs(np.array(v))
+            if not len(v):
+                continue
+            rated, peak, _ = self.lim[j]
+            bnd = np.array(L["bound"][(s, j)])
+            rms = float(np.sqrt(np.mean(v ** 2)))
+            name, ratio = self.d_.arm.joints[RB.FULL[j]]
+            mount, cap = thermal.mount_of(self.d_, RB.FULL[j])
+            try:
+                Tw = thermal.winding(name, (rms / rated) ** 2, mount=mount, cap=cap, duration=T)
+            except Exception:
+                Tw = float("nan")
+            out["joints"][f"{j}_{s}"] = dict(peak=float(v.max()), peak_use=float(v.max() / peak), rated_use=float(v.max() / rated), rms=rms,
+                                             rms_use=rms / rated, sat=float(np.mean(v > 0.98 * peak)), over_rated_s=float(np.sum(bnd > rated) * 10 * self.dt),
+                                             winding_C=float(Tw))
+        lift = np.abs(np.array(L["lift"]))
+        out["lift_use"] = float(lift.max() / self.lim["lift"][1]) if len(lift) else 0.0
+        out["track_max_deg"] = math.degrees(max(L["track"])) if L["track"] else 0.0
+        zd, zo = np.array(L["zmp_d"][5:]), np.array(L["zmp_o"][5:])
+        out["zmp_dia_mm"] = float(zd.min() * 1000) if len(zd) else float("nan")
+        out["zmp_oct_mm"] = float(zo.min() * 1000) if len(zo) else float("nan")
+        out["fcontacts"] = sorted({(a, b, c) for a, b, c, _ in self.fcontacts})
+        out["ocontacts"] = sorted({(a, b, c) for a, b, c, _ in self.ocontacts})
+        out["ws_viol"] = [v for v in self.ws_viol if not v.get("walkin")]
+        out["ws_walkin"] = [v for v in self.ws_viol if v.get("walkin")]
+        out["segs"] = [(s["name"], round(s["T"], 2), s["payload"]) for s in self.segs]
+        return out
+
+    def filmstrip(self, path, title, n=8, picks=None):
+        from PIL import Image, ImageDraw
+        fr = self.frames
+        if not fr:
+            return None
+        if picks:
+            sel = [f for f in fr if f[0] in picks] or fr
+        else:
+            sel = fr
+        if len(sel) > n:
+            sel = [sel[int(i)] for i in np.linspace(0, len(sel) - 1, n)]
+        w, h = 320, 240
+        cols = min(4, len(sel))
+        rows = int(math.ceil(len(sel) / cols))
+        sheet = Image.new("RGB", (cols * w, rows * h + 22), "white")
+        dr = ImageDraw.Draw(sheet)
+        dr.text((6, 4), title, fill=(0, 0, 0))
+        for k, (lab, img) in enumerate(sel):
+            im = Image.fromarray(img).resize((w, h))
+            ImageDraw.Draw(im).text((6, 6), f"{k + 1}. {lab}", fill=(0, 0, 0))
+            sheet.paste(im, ((k % cols) * w, 22 + (k // cols) * h))
+        sheet.save(path, optimize=True)
+        return path
