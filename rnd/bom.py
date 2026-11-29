@@ -12,7 +12,7 @@ from pathlib import Path
 from . import m1_kit as K
 from .belts import STAGES, stage
 from .budget import actuator_cost
-from .params import BASELINE, act
+from .params import BASELINE, GRIPPER, act
 
 TENSION_RING_SITES = ("elbow", "yaw")   # = rnd/parts/belt_stage.TENSION_RING_SITES (not imported: build123d is not needed for the BOM)
 # W22a: the W21a load-chain hardware (joints.md "Load chain"), unit prices
@@ -45,6 +45,89 @@ VBAND_STACK = (8 * 0.40 + 2.0 + 0.5, "ESTIMATE: DIN 2093 B 16 × 8.2 × 0.6 ≈ 
                                      "tests the bare clamp too, so the stack could be bought with the C21 coupon and kept only if C21 confirms the loss")
 
 DOCS = Path(__file__).resolve().parent.parent / "docs" / "rnd"
+FAB_BOM = Path(__file__).resolve().parent.parent / "hardware" / "safety_board" / "fab" / "safety_board_bom.csv"
+
+# --- W28a (2026-11-29): the BOM lines the merged tracks reported (W22b board v5, W24a, W24b base fasteners, W24c harness,
+# W25b gripper). Cost rule (RND_PLAN §1): every line states its need; lines under ≈ $20 are batched.
+W28A_BEFORE, W28A_BEFORE_D20 = 6659.38, 6926.18     # bom.json at a899638 (after W22a), before this catch-up
+# Lines W28a replaced or removed: (items() name before, $ of the line); the after side is read from items()
+W28A_OLD = {"connectors": ("Connectors (Neon #2 F10): XT90 (pack), 5 × XT60, 2 × 10-pin + 1 × 12-pin pogo blocks, JST-GH/VH, wire", 62.0),
+            "umbilical": ("Lift umbilical (Neon #2 F10): drag chain 15 × 30 mm R 50, 0.55 m + wires", 30.0),
+            "ribbon": ("Clock-spring ribbon stock (A3, Neon #2 F10): wire, slim USB, PET/Kapton carrier + PTFE tape", 40.0),
+            "hangers": ("Torque hangers: 2 × M4×10 + 2 heat-set inserts each (wheels ×4)", 4 * 0.6),
+            "hubs": ("Wheel hubs bolted to the GIM output: 4 × M4 per wheel", 4 * 0.8)}
+POGO_KEPT = (24.0, "ESTIMATE: the pogo blocks' share of the old $62 connector line (rnd/harness.py POGO_IN_LINE), kept; "
+                   "the 14-pin block's 2 extra pins are in the harness line ($0.50)")
+# Arm clock-spring cassettes: ribbon in each cassette (m), = rnd/harness.py SPIRAL_S (pitch, roll, yaw, elbow, wrist pitch, wrist roll);
+# not imported (rnd.harness imports the CAD). Carrier + PTFE tape at harness.py SUNDRY's lift-ribbon price ($1.00 / m).
+CASSETTE_M = 0.80 + 0.25 + 0.75 + 0.60 + 1.10 + 0.35
+W24A_HW = (6 * 0.04 + 6 * 0.06, "ESTIMATE at the base kit prices (rnd/parts/base.py FX_PRICE: M3 $0.04, M3 insert $0.06); "
+                                "W24a_PROGRESS.md estimated ≈ $1")
+# W25b gripper (a′) lines (gripper_rack.md §5), per gripper unless noted; all after bench B1–B3 (+ the $3 (c) print, B4–B6)
+GRIP_ROD = (2.00, "ESTIMATE (gripper_rack.md §5): Ø6 pultruded CF rod, cut from 200 mm")
+GRIP_PAD = (4.00, "ESTIMATE (gripper_rack.md §5): silicone / EPDM 30–40 Shore A, 1.5 mm, 100 × 100")
+GRIP_LINES = ("Gripper rack", "Gripper pads", "Gripper fasteners")      # the W25b lines' name prefixes (not the D9 "Gripper ToF" line)
+GRIP_FX = (3.00, "ESTIMATE (gripper_rack.md §5); most lines are already in the M1 kit's M3 / M2.5 assortments (then $0)")
+# W22b netlist v5 parts the board lines did not price (safety_board_kicad.md *W22b: what changed*), ESTIMATE DigiKey-class unit prices:
+# (fab-BOM refs checked, what, $)
+BOARD_V5 = [(("U34",), "U34 MCP120-300 brown-out supervisor on LATCH_CLRn ∥ R9·C9, + its 100 nF", 0.47),
+            (("F5",), "F5 2 A slow-blow 1206, VIN → +24V_L (N2)", 0.40),
+            (("U32",), "U32 MCP1703A-5002, 5 V for the ACS724s (N3)", 0.55),
+            (("D9",), "D9 1N4148W across K2's coil (N5)", 0.05),
+            (("U58",), "U58 74LVC1G14, AUX_RAW push-pull (N12)", 0.15),
+            (("U59", "R62", "R63", "C49"), "SB1 debounce U59 74LVC1G17 + R62 10 k / R63 100 k / C49 100 nF (N9)", 0.18),
+            (("U40", "U41", "U43", "U44", "U46", "U47", "U52", "U54", "U55", "U56", "U60", "U61", "U62", "U63", "D21"),
+             "15 N11 glue parts: 14 single gates (LVC1G08 / 04 / 11 / 332) ≈ $0.15 + D21 BAT54W", 14 * 0.15 + 0.10),
+            (("C4",), "C4 10 µF 63 V film (MKS4, 27.5 mm), base clamp leg (N7, robot only)", 2.50)]
+# W22b value swaps (ref, before, after, Δ$ ESTIMATE): inside the board lines' estimates, net carried in the v5 line
+BOARD_V5_SWAPS = [("Q5", "IRLML6344 30 V", "MMBTA06 80 V NPN", -0.30), ("R79", "1 mΩ 2512", "1.5 mΩ 3 W 2512", 0.10),
+                  ("C56", "1 µF", "100 nF X7R", -0.03), ("C55", "47 nF", "33 nF", 0.0), ("R82", "20 k", "18.7 k 1 %", 0.0),
+                  ("R43", "680 Ω", "560 Ω", 0.0), ("C44", "1 nF", "470 pF C0G", 0.0), ("R17", "100 Ω", "1.5 k", 0.0), ("R18", "100 k", "10 k", 0.0)]
+BOARD_V5_EXPECT = {"U34": "MCP120-300", "F5": "2A slow", "U32": "MCP1703A-5002", "D9": "1N4148W", "U58": "74LVC1G14", "U59": "74LVC1G17",
+                   "R62": "10k", "R63": "100k", "C49": "100n", "U40": "74LVC1G11", "U41": "74LVC1G08", "U43": "74LVC1G332", "U44": "74LVC1G332",
+                   "U46": "74LVC1G08", "U47": "74LVC1G08", "U52": "74LVC1G08", "U54": "74LVC1G04", "U55": "74LVC1G08", "U56": "74LVC1G332",
+                   "U60": "74LVC1G04", "U61": "74LVC1G08", "U62": "74LVC1G04", "U63": "74LVC1G08", "D21": "BAT54", "C4": "10u 63V film",
+                   "Q5": "MMBTA06", "R79": "1.5m", "C56": "100n", "C55": "33n", "R82": "18.7k", "R43": "560", "C44": "470p", "R17": "1.5k", "R18": "10k"}
+
+
+def fab_bom_check():
+    """The W22b parts against hardware/safety_board/fab/safety_board_bom.csv: [(ref, expected value, CSV value or None, ok)],
+    and the CSV's U20 value (the D32 board timers are not drawn yet: W27a)."""
+    import csv
+    idx = {}
+    if FAB_BOM.exists():
+        for r in csv.DictReader(FAB_BOM.open()):
+            for ref in r["References"].split():
+                idx[ref] = r["Value"]
+    rows = [(ref, v, idx.get(ref), ref in idx and v.lower() in idx[ref].lower()) for ref, v in BOARD_V5_EXPECT.items()]
+    return rows, idx.get("U20")
+
+
+def harness_rows():
+    """W24c harness BOM rows [(kind, item, qty text, $, need)] from docs/rnd/harness.md's *Harness BOM* table, which
+    `python -m rnd.harness` writes from the CAD route lengths (harness_cad.json); rnd.harness imports the CAD (build123d),
+    so the table is read instead. Empty if the table is missing."""
+    p = DOCS / "harness.md"
+    rows, on = [], False
+    for ln in (p.read_text().splitlines() if p.exists() else []):
+        if ln.startswith("### Harness BOM"):
+            on = True
+            continue
+        if on:
+            if ln.startswith("| | **Total**") or ln.startswith("#"):
+                break
+            c = [x.strip() for x in ln.strip().strip("|").split("|")]
+            if len(c) == 5 and c[0] not in ("Kind", "---"):
+                rows.append((c[0], c[1], c[2], float(c[3]), c[4]))
+    return rows
+
+
+def base_fx():
+    """W24b base fasteners: docs/rnd/base_fasteners.json, which `python -m rnd.assembly_seq` writes from
+    rnd.parts.base.fastener_bom() (same numbers; read here because rnd.parts.base imports build123d). W25d's cut (D33)
+    lands in the line when it regenerates base_fasteners.md / .json."""
+    p = DOCS / "base_fasteners.json"
+    return json.loads(p.read_text()) if p.exists() else dict(screws=237, items=423, cost=32.88, mass_kg=0.836, tool_ok=237, tool_n=237)
 
 
 def items(d=BASELINE, timer=None):
@@ -82,6 +165,12 @@ def items(d=BASELINE, timer=None):
     A("Wheels & power", "Safety-board netlist v3 additions (Astra #3 critical 3, safety_board_sim.md): Q4 100 V logic-level coil driver (was a 30 V part seeing ≈ 52 V), "
       "U16 50 µs minimum-on one-shot, U17 AUX / K1 discrepancy monitor, U18 12 V UVLO; the branch current trip (ACS724-30A + RC + comparator) is the next line",
       1, K.BOARD_V3[0] - K.ACS724[0] + 1.0, K.BOARD_V3[1])
+    # W28a: the W22b netlist-v5 parts (N1–N13 fixes + U34), each checked present in the fab BOM CSV (BOM_v4.md W28a block)
+    sw = sum(r[3] for r in BOARD_V5_SWAPS)
+    A("Wheels & power", "Safety-board netlist v5 parts (W22b; NEED: the KiCad drawing's issues N1–N13 and the checklist's brown-out clear, "
+      "safety_board_kicad.md): " + "; ".join(w for _, w, _ in BOARD_V5) + f"; value swaps (Q5 MMBTA06, R79 1.5 mΩ, C56 100 nF, C55 33 nF, R82 18.7 k, "
+      f"R43 560 Ω, C44 470 pF, R17 1.5 k / R18 10 k) net {sw:+.2f}", 1, sum(r[2] for r in BOARD_V5) + sw,
+      "ESTIMATE (DigiKey-class unit prices); refs and values checked against hardware/safety_board/fab/safety_board_bom.csv (W28a)")
     A("Wheels & power", "Arm-branch current trip U19 (one per arm branch: the 20 A fuse leaves the in-arm 16 AWG unprotected at 18–35 A; electrical.md U19)", 2, *K.ACS724)
     cap_w = "stock Ø90 × 10 round LED heatsinks, faced and drilled (D29 #5)" if K.REAR_CAP == "stock" else "aluminium finned rear caps"
     A("Drive & structure", f"Thermal (Fable M7; thermal.md §3 'the mount the BOM pays for'): {cap_w} on the {ns} arm belt-joint GIM6010 cartridges "
@@ -101,12 +190,42 @@ def items(d=BASELINE, timer=None):
     A("Wheels & power", "Base channel (W15b) S1c/d, S2c/d: 2 more NC contact blocks per mushroom (U20's two channels start from the button itself)", 4, *K.NC_BLOCK)
     A("Wheels & power", "Base channel (W15b) SB1 ARM / reset pushbutton becomes 2-pole (SB1b resets U20): the difference", 1, *K.SB1_2POLE)
     tn, tsrc = K.BASE_TIMERS[tm][1:]
-    A("Wheels & power", f"Base channel (W15b) U20 base OFF-delay timer, D32 owner decision: board timers for now (PIP_BASE_TIMER={tm}; the G9SA "
-      f"option's total is in cost_down.md / bom.json): {tn}", 1, K.BASE_TIMERS[tm][0], tsrc)
+    if tm == "board":
+        A("Wheels & power", "Base channel (W15b) U20 base OFF-delay: **D32 board-timer pair** (owner 2026-11-28, ≈ $8; W27a is drawing it into the KiCad "
+          f"board now: the fab CSV still shows the G9SA in U20's place, which is NOT counted here; it is the switchable option PIP_BASE_TIMER=g9sa, its total "
+          f"in cost_down.md / bom.json): {tn}", 1, K.BASE_TIMERS[tm][0], tsrc)
+    else:
+        A("Wheels & power", f"Base channel (W15b) U20 base OFF-delay timer, the switchable option PIP_BASE_TIMER={tm} (D32 default: the board-timer pair): {tn}",
+          1, K.BASE_TIMERS[tm][0], tsrc)
     A("Wheels & power", "DC-DC 24→12 V 10 A (head servos), 24→5 V 5 A", 1, 30.0)
     A("Wheels & power", "D14 elbow-node power: 24→12 V 6 A buck (two stalled STS3215 draw 5.4 A, Astra #16) + half-duplex TTL transceiver (one per arm)", 2, 10.0)
-    A("Wheels & power", "Connectors (Neon #2 F10): XT90 (pack), 5 × XT60 (2 arm detach, 3 base ↔ upper), 2 × 10-pin + 1 × 12-pin pogo blocks (USB on the arm plugs), JST-GH/VH, wire", 1, 62.0)
-    A("Wheels & power", "Lift umbilical (Neon #2 F10): drag chain 15 × 30 mm R 50, 0.55 m + 2 × 14 AWG and 3 × 18 AWG silicone pairs, CAN / e-stop / signal cores, shielded USB (1.2 m each)", 1, 30.0)
+    # W28a: W24c's CAD harness replaces the Neon #2 F10 connector line, the drag-chain umbilical and the clock-spring ribbon stock
+    # (harness.md *Harness BOM*: the drag chain became two rolling ribbon loops); the pogo blocks and the arm cassettes' carrier stay
+    hr = harness_rows()
+    usb3 = [r for r in hr if r[1].startswith("USB 3.0 flat FPC")]
+    rest = [r for r in hr if r not in usb3]
+    if hr:
+        wm = sum(float(r[2].split()[0]) for r in rest if r[0] == "wire")
+        nc = sum(int(r[2].split()[0]) for r in rest if r[0] == "connector")
+        nt = sum(int(r[2]) for r in rest if r[0] == "ties" and r[2].isdigit())
+        A("Harness (W24c)", f"Harness from the CAD routes (W24c; NEED: RND_PLAN §1 rule 7a(a), a CAD harness pre-wired per module, every row with its route or "
+          f"need in harness.md *Harness BOM*): {sum(1 for r in rest if r[0] == 'wire')} wire kinds, {wm:.0f} m (CAD length + 10 % + 30 mm an end), "
+          f"{nc} connector pairs (XT90, 7 × XT60, one XT30(2+2) per motor, JST-SM/VH/XH/GH, the 14-pin coupling block's 2 extra pins), {nt} ties, "
+          "solder sleeves, labels, sleeving, the two lift ribbons' carrier (the drag chain is gone: two rolling loops); replaces the connector ($62 less its "
+          "pogo blocks), drag-chain umbilical ($30) and ribbon-stock ($40) lines. $0 first: printed tie bars / clips / fold former, T-splices, stock servo leads",
+          1, round(sum(r[3] for r in rest), 2), "harness.md (rnd/harness.py harness_bom, ESTIMATE prices; lengths from harness_cad.json)")
+        for r in usb3:
+            A("Harness (W24c)", f"Head RGB-D USB 3.0 flat FPC, shielded, {r[2]} across the lift and neck (W24c; NEED: the Gemini 2's USB 3 through the head lead's R 23 "
+              "rolling loop) — **bench USB 2 first**: run the Gemini 2 on the harness's slim USB 2.0 lead (≈ $3 / m) on the bench and buy this only if the "
+              "depth + colour streams need USB 3", 1, r[3], "harness.md (rnd/harness.py WIRES usb3f $18 / m, ESTIMATE)")
+    else:
+        A("Harness (W24c)", "Harness from the CAD routes (W24c): docs/rnd/harness.md's table not found, W24c's merged figure", 1, 216.0 - 37.8,
+          "RND_LOG 2026-11-29 W24c / harness.md (snapshot)")
+    A("Harness (W24c)", "Pogo blocks, kept from the Neon #2 F10 connector line: 2 × 10-pin arm detach plugs (USB D+/D− flanked by GND) + 1 base ↔ upper "
+      "coupling block, 12 → 14 pins in W24c for the lidar UART (NEED: Neon #2 F10, the arm plugs had no USB pins; W24c lidar on UART)", 1, *POGO_KEPT)
+    A("Harness (W24c)", f"Arm clock-spring cassettes: PET carrier + PTFE tape liners for the 12 spirals, {2 * CASSETTE_M:.1f} m → 8 m (NEED: the cassette ribbons, "
+      "harness.md; it was in the ribbon-stock line, and the W24c table prices only the lift ribbons' carrier)", 8, 1.00,
+      "ESTIMATE at rnd/harness.py SUNDRY's $1.00 / m; lengths = harness.py SPIRAL_S × 2 arms")
     A("Compute & sensors", "Raspberry Pi 5 8 GB", 1, 0.0, "owner has one")
     A("Compute & sensors", "USB-CAN adapter, candleLight/gs_usb (FYSETC UCAN, STM32F072): A14's five channels (CAN A base + lift, two per arm); replaces the Waveshare 2-CH HAT + 3 × $35 adapters", 5, 19.0,
       "MatterHackers FYSETC UCAN V1.0 $19 (2026-11)")
@@ -114,7 +233,10 @@ def items(d=BASELINE, timer=None):
     A("Compute & sensors", "Raspberry Pi 5 Active Cooler (official heatsink + PWM fan): keeps the control loop out of thermal throttling (Menlo sim2real lesson)", 1, 5.0)
     A("Compute & sensors", "Powered USB3 hub", 1, 25.0)
     A("Compute & sensors", "Head RGB-D camera (Orbbec Gemini 2: 0.15–10 m, global-shutter IR, 98 g)", 1, 234.0, "store.orbbec.com (loop 14); Gemini 336 was $310")
-    A("Compute & sensors", "Wrist camera (D12): global-shutter OV9281-class MIPI-CSI module + FFC through the wrist + CSI→USB (UVC) bridge on the forearm + slim 4-core high-flex USB (OD ≤ 2.2 mm)", 2, 55.0, "T01: USB versions $60–155; CSI module + bridge ESTIMATE")
+    A("Compute & sensors", "Wrist camera (D12): global-shutter OV9281-class MIPI-CSI module + FFC through the wrist + CSI→USB (UVC) bridge on the forearm + slim 4-core high-flex USB (OD ≤ 2.2 mm). "
+      "**Pending the electrical owner (W27a):** W25b's rack1 puts the camera on the gripper's static side as a USB UVC OV9281 board (the CSI FFC cannot wind in the "
+      "roll cassette), net ≈ $0–15 a hand (gripper_rack.md §5); the FFC and slim USB are now also priced from CAD lengths in the harness line (overlap ≈ $3–8 a hand, "
+      "settled with the swap)", 2, 55.0, "T01: USB versions $60–155; CSI module + bridge ESTIMATE")
     # --- sensor pack v2 (owner, loop 15: favour accuracy + dexterity over cost) ---
     enc = "MT6701 (D29 #6)" if K.JOINT_ENCODER == "mt6701" else "AS5048A"
     A("Sensor pack v2", f"Joint-side absolute encoders {enc} + diametric magnets on the shaft ends ({ns} arm belt joints + lift) → hand error 4.3 → "
@@ -123,7 +245,17 @@ def items(d=BASELINE, timer=None):
         A("Sensor pack v2", "Inline-roll joint encoder: off-axis ring magnet round the GIM8108-36 + encoder board + printed bracket (the motor fills the axis; "
           "the old 9-encoder line counted the roll as a belt joint)", 2, 20.0, "ESTIMATE (rnd/inline_study.py OFFAXIS_ENC, same in every variant)")
     A("Sensor pack v2", "Sensor nodes: RP2040 + CAN transceiver (shoulder + elbow node per arm, sw/config/can_map.yaml 0x30 / 0x31; one in the base)", 5, 10.0, "ESTIMATE")
-    A("Sensor pack v2", "Fingertip tactile pads: magnetised elastomer + MLX90393 magnetometer (AnySkin/ReSkin principle), 2 per gripper", 4, 10.0, "ESTIMATE")
+    A("Sensor pack v2", "Fingertip tactile pads: magnetised elastomer + MLX90393 magnetometer (AnySkin/ReSkin principle), 2 per gripper (D9; W28a flag: the CAD "
+      "draws one per gripper, in the fixed finger, with one harness route: lead / owner to confirm the count)", 4, 10.0, "ESTIMATE")
+    if GRIPPER in ("rack1", "rack2"):                          # W25b (a′) default rack1 (gripper_rack.md §5); the pivot's parts are printed
+        rod = "2 × 182 mm" if GRIPPER == "rack1" else "2 × 159 mm"
+        A("Gripper (W25b)", f"Gripper {GRIPPER} carriage guide: Ø6 pultruded CF rod, {rod} per gripper cut from 2 × 200 mm (NEED: a parallel 30 N grip over the "
+          "110 mm stroke, hand_study §5; CF because steel rods fail R2's whole-workspace gate, 1.459× < 1.5×: a failed gate) — **after bench B1–B3**", 4, *GRIP_ROD)
+        A("Gripper (W25b)", "Gripper pads: one silicone / EPDM 30–40 Shore A 1.5 mm sheet, 100 × 100, cuts all 4 pads (20 mm wide, NEED: the 2 mm tips need a compliant "
+          "face for glass, mugs, cloth; hand_study §5) — **after bench B1–B3** and the B6 coupon (printed TPU 85A at $0 if μ ≥ 0.4 on wet glass); "
+          "gripper_rack.md lists a sheet per gripper", 1, *GRIP_PAD)
+        A("Gripper (W25b)", "Gripper fasteners (gripper_rack.fasteners): DIN 7984 M3 × 8 ×4, ISO 4762 M3 × 8/10 ×9, M2.5 × 8 ×2, ISO 4026 M2.5 × 4 ×2, M2 × 8 ×2, "
+          "M3 heat-set inserts ×8, Ø3 × 22 dowel ×1, per gripper (NEED: the drawn gripper's joints) — **after bench B1–B3**", 2, *GRIP_FX)
     A("Sensor pack v2", "Gripper ToF proximity (VL53L4CD) for pre-grasp alignment", 2, 8.0, "ESTIMATE")
     A("Sensor pack v2", "Base cliff / stair-edge ToF sensors (VL53L1X, downward)", 4, 8.0, "ESTIMATE")
     A("Compute & sensors", "2D lidar (RPLIDAR C1)", 1, 69.0, "RobotShop US $69 (2026-11); Waveshare $79.99")
@@ -158,7 +290,15 @@ def items(d=BASELINE, timer=None):
     A("Docking charger", "Dock electronics: ESP32-C3 + MOSFET output switch + ID-pin handshake, fuse, DC jack, wiring", 1, 12.0, "ESTIMATE")
     A("Docking charger", "Contacts (Neon #2 F12): 2 spring leaf contacts + 1 pogo pin (dock); 3 brass pads 60 × 28 mm + reverse-polarity diode/fuse + ID-line 1 kΩ / 5.6 V TVS (robot)", 1, 14.0, "ESTIMATE")
     A("Docking charger", "Dock baseplate held down by the robot's wheels (no floor screws; dock_sim.md): 6 mm sheet with two wheel cradles + rubber feet + AprilTag print", 1, 12.0, "ESTIMATE")
-    A("Drive & structure", "Torque hangers: 2 × M4×10 + 2 heat-set inserts each (wheels ×4 so far)", 4, 0.6, "ESTIMATE")
+    # W28a: the W24b base fasteners (the torque-hanger and wheel-hub screw lines are in it now)
+    fx = base_fx()
+    A("Drive & structure", f"Base fasteners (W24b; D33: W25d is cutting the count, the line follows base_fasteners.json): {fx['screws']} screws + "
+      f"{fx['items'] - fx['screws']} inserts / nuts / standoffs / strap = {fx['items']} items, {fx['mass_kg']:.2f} kg (NEED: RND_PLAN §4 10a / rule 7a, the base "
+      f"had no fastener design; every joint hand-calced, min margin {fx.get('min_margin', 2.1)}, tool access {fx['tool_ok']}/{fx['tool_n']}; $0 first: snap / press "
+      "fits, the bolt-free D26 ballast; replaces the torque-hanger and wheel-hub screw lines)", 1, fx["cost"],
+      "base_fasteners.md (written from rnd.parts.base.fastener_bom() by rnd.assembly_seq; ESTIMATE bulk-kit prices)")
+    A("Drive & structure", "W24a assembly fixes: mast cap halves 2 × M3 × 16 + 2 M3 inserts; spring-bar ring 2 × M3 × 10 countersunk + 2 inserts per arm "
+      "(NEED: W24a assembly findings, the parts now go in along real paths; the ring's screws were undrawn)", 1, *W24A_HW)
     A("Drive & structure", "Elbow belt cassette: 2 × M5×30 bolts + nylocs per arm; 4 × M3 heat-set inserts + screws for the bone cap", 2, 2.0, "ESTIMATE")
     # loop 40: 13 sockets (the wheels bolt on, D17/A11; the wrist roll lost its KX44, D16); D15 screwed sockets with 6 coil springs
     # wave 1 (D24): the 8 arm cartridges + 2 wrist DMs bolt in; W12 (lift on the D26 direct stage, a bolted cartridge) took the lift's KX74 too, and the
@@ -194,8 +334,8 @@ def items(d=BASELINE, timer=None):
     for g, n, q, u, w, src in K.step2_common():
         if g.startswith("Joints"):
             A("Drive & structure", f"C1 joint, both arms (M1 kit line × 2): {n}", 2 * q, u, src)
-    A("Drive & structure", "Wheel hubs bolted to the GIM output (D17/A11: no KX on the wheels): 4 × M4 per wheel", 4, 0.8, "ESTIMATE")
-    A("Drive & structure", "Chassis ring (A11): 3 mm 6061 laser-cut ring tying the 4 deck quarters", 1, 40.0, "ESTIMATE (SendCutSend class)")
+    A("Drive & structure", "Chassis ring (A11): 3 mm 6061 laser-cut ring tying the 4 deck quarters (W28a flag: not in the W24b base CAD, whose deck is "
+      "joined by seam lugs, the coupling and the caster guides; W25d's joined-deck FEA decides)", 1, 40.0, "ESTIMATE (SendCutSend class)")
     # W8d (Neon #2 F4, A10 v2): D18b lockable casters + removable rear ballast (rnd/parts/base.py)
     # D26 (wave 11): the 2" ball transfers (≈ $45 each, ESTIMATE; 2" units are industrial quote items) → printed PTFE skid feet (base.caster_unit)
     A("Drive & structure", "D18b v2 skid feet: Ø19 PTFE screw-on glides (one per foot + spares) on the printed 44° foot at r 205 on the 4 diagonals (22 mm float; "
@@ -214,7 +354,6 @@ def items(d=BASELINE, timer=None):
     A("Drive & structure", "A10 v2 rear ballast (D26): 2 × 2.45 kg removable blocks, each one saw-cut 92 mm drop of 1-3/4 × 3\" A36 flat bar (44.5 × 76.2; was 7 laser-cut "
       "1/4\" plates + bolts, $100), ends deburred", 1, *K.BALLAST_BAR)
     A("Drive & structure", "Ballast pull loops: 2 × 25 mm polyester webbing under the blocks (lift-out, R3)", 1, 2.0, "ESTIMATE")
-    A("Drive & structure", "Clock-spring ribbon stock (A3, Neon #2 F10): 16 AWG high-flex ETFE/FEP pairs (was 20 AWG silicone), 26 AWG twisted pairs, shielded slim USB, PET/Kapton carrier + PTFE tape liners", 1, 40.0, "ESTIMATE")
     A("Drive & structure", "HTD 5M 15 mm closed belts (" + ", ".join(f"{j} {l} mm" for j, l in belts) + ") × 2 arms", 2 * len(belts), 9.0, "Bestorq 400-5M-15 $7.67 at MROSupply (loop 14); Gates ≈ $20–28")
     A("Drive & structure", "HTD 5M 15 mm open belt for the lift (2.4 m at $8.32/m) + 2 clamps", 1, 25.0, "Acorn listing")
     if inline:                                                  # D24 inline roll (rnd/parts/roll.py INLINE section), per arm
@@ -236,7 +375,8 @@ def items(d=BASELINE, timer=None):
     A("Drive & structure", K.DETACH_CLAMP_P[1] + " (arm detach; flange OD 90.9 mm confirmed; D29 #10)", 2, K.DETACH_CLAMP_P[0], K.DETACH_CLAMP_P[2])
     A("Drive & structure", "Lift lock (A15): bolted steel rack (module 1, 10 × 10, 500 mm) + hardened steel pawl + 12 V solenoid + springs; printed belt guards", 1, 35.0, "ESTIMATE")
     A("Drive & structure", "Balancers (A9): ISO 10243 green die spring Ø25/Ø12.5 × 115, 18.7 N/mm (Berger Tools V25-115 / Accu TJL25-115) + 2 mm UHMWPE cord", 2, 12.0, "ESTIMATE")
-    A("Drive & structure", "Fasteners (other), heat-set inserts (base, torso, head), epoxy, grease", 1, 60.0)
+    A("Drive & structure", "Fasteners (other), heat-set inserts (torso, head, misc.; the base's are the W24b line since W28a), epoxy, grease (W28a flag: an "
+      "unsourced lump that also covered the base; the §4 10(c) whole-robot fastener audit should replace it)", 1, 60.0)
     # W16c (R17 roll stop under the front collar): the W14b collars' 8 × ISO 4762 M4 × 25 are gone (the collar takes 2 × M3 × 10 radial into the
     # stop ring's blocks, in the front-stop line above; the front-face holes take the ring's countersunk M4 × 6)
     cov = pp.get("covers_kg", 0.0)                              # W10: the print plan now slices the D23 / R17 covers itself
@@ -250,6 +390,8 @@ def items(d=BASELINE, timer=None):
     A("Printed parts", f"{what} + 20 % spare = {kg * 1.2:.1f} kg: {n10} × Elegoo PETG Pro 10 kg bundle", n10, 109.99,
       "us.elegoo.com PETG Pro 10 kg $109.99 (2026-11; list $140)")
     A("Printed parts", "ASA 2 kg (A6: motor cans, KX hubs/collars and D13 hubs near motors)", 1, 40.0)
+    # D34 (owner 2026-11-29): the pole adapter is deferred and must not be in the BOM
+    assert not any("pole" in n.lower() and "adapter" in n.lower() for _, n, _, _, _ in I), "D34: the pole adapter is not in the BOM"
     return I
 
 
@@ -420,6 +562,14 @@ def _split(n, q, u, d=BASELINE):
         return [(SUBSYS[2], 8 * u), (SUBSYS[1], (q - 8) * u)]
     if n.startswith(("D26 integral pinion", "D24 v2 flange ears")):        # one per GIM6010 belt stage: the arms' and the lift's
         return [(SUBSYS[1], v * (q - 1) / q if q > 1 else v * 6 / 7), (SUBSYS[3], v / q if q > 1 else v / 7)]
+    if n.startswith(("Harness from the CAD", "Pogo blocks", "Arm clock-spring cassettes")):      # W28a: as the connector / ribbon lines they replace
+        return [(SUBSYS[5], v)]
+    if n.startswith("Head RGB-D USB 3.0"):
+        return [(SUBSYS[4], v)]
+    if n.startswith("Base fasteners"):
+        return [(SUBSYS[2], v)]
+    if n.startswith(GRIP_LINES):
+        return [(SUBSYS[1], v)]
     lo = n.lower()
     rules = [
         (SUBSYS[6], ("usb-can", "usb-ttl", "active cooler", "usb3 hub", "rgb-d", "wrist camera", "encoder", "sensor nodes", "tactile", "tof", "lidar", "imu (",
@@ -554,6 +704,96 @@ def timer_totals(d=BASELINE):
 _TT = {}
 
 
+def _g(I, *pre):
+    return sum(q * u for _, n, q, u, _ in I if n.startswith(pre))
+
+
+def w28a_rows(I):
+    """[(change, before $ of lines, after $ of lines, need / source)] for the W28a catch-up (no contingency)."""
+    O = {k: v[1] for k, v in W28A_OLD.items()}
+    fx = base_fx()
+    hr = harness_rows()
+    u3 = _g(I, "Head RGB-D USB 3.0")
+    return [
+        ("W24c harness from the CAD routes (wire, connectors, ties, labels, sleeving) replaces the connector line less its pogo blocks, the drag-chain "
+         "umbilical and the clock-spring ribbon stock", O["connectors"] - POGO_KEPT[0] + O["umbilical"] + O["ribbon"], _g(I, "Harness from the CAD"),
+         "rule 7a(a): a CAD harness pre-wired per module; every row's route or need is in harness.md (the drag chain became two rolling loops)"),
+        ("W24c: of it, the head RGB-D USB 3.0 flat FPC, its own line, **bench USB 2 first**", 0.0, u3,
+         "the Gemini 2's USB 3 across the lift's R 23 loop; buy only if USB 2 fails the bench"),
+        ("Pogo blocks kept (2 × 10-pin arm detach + the coupling block, 12 → 14 pins: the 2 pins are in the harness rows)", POGO_KEPT[0], _g(I, "Pogo blocks"),
+         "Neon #2 F10 (USB on the arm plugs); W24c lidar UART"),
+        ("Arm clock-spring cassettes' PET carrier + PTFE tape (was inside the ribbon-stock line; the W24c table prices only the lift ribbons')", 0.0,
+         _g(I, "Arm clock-spring cassettes"), "the 12 cassette ribbons (harness.md); not covered by the harness table"),
+        (f"W24b base fasteners: {fx['screws']} screws + {fx['items'] - fx['screws']} inserts / nuts / standoffs / strap ({fx['items']} items, read from "
+         "base_fasteners.json so W25d's D33 cut updates it)", 0.0, _g(I, "Base fasteners"), "§4 10a / rule 7a: the base had no fastener design"),
+        ("Torque-hanger and wheel-hub screw lines out (in the W24b list: hanger, hub_motor, tie and wheel groups)", O["hangers"] + O["hubs"], 0.0,
+         "superseded by W24b"),
+        ("W24a: 6 × M3 + 6 inserts (mast cap halves, spring-bar rings)", 0.0, _g(I, "W24a assembly fixes"), "W24a assembly findings (parts go in along real paths)"),
+        (f"W25b gripper {GRIPPER}: 4 CF rods, one pad sheet, 2 fastener sets, all after bench B1–B3", 0.0, _g(I, *GRIP_LINES),
+         "a parallel 30 N grip over 110 mm; CF because steel fails R2 (1.459×); pads for the 2 mm tips"),
+        ("W22b board v5: U34 + 100 nF, F5, U32, D9, U58, U59 + R62 / R63 / C49, 15 N11 glue parts, C4 film; the value swaps' net", 0.0,
+         _g(I, "Safety-board netlist v5"), "N1–N13 (the KiCad drawing's issues) and the brown-out clear; parts checked in the fab BOM CSV"),
+        ("U20 board-timer pair (D32), renamed only: the G9SA in the fab CSV is the switchable option, not counted", K.BASE_TIMERS["board"][0],
+         K.BASE_TIMERS["board"][0] if K.BASE_TIMER == "board" else K.BASE_TIMERS[K.BASE_TIMER][0], "D32 (owner); W27a draws it"),
+    ] + ([] if hr else [("(harness.md's table was not found: the harness line is W24c's merged snapshot)", 0.0, 0.0, "")])
+
+
+W28A_FLAGS = [
+    "**Chassis ring (A11) $40:** not in the W24b base CAD (the deck is joined by its seam lugs, the mast coupling and the caster guides: base_fasteners.md); "
+    "no row needs it now. Kept until W25d's joined-deck FEA (D33) says whether the deck needs it; −$46 landed if not (the D26 straps and the inline-roll clamp "
+    "ring 'ride on the chassis-ring order' and would ship on their own).",
+    "**Fasteners (other) $60:** an unsourced lump that also covered the base, whose fasteners are now the W24b line (possible double count, size unknown). "
+    "Replace it with the §4 10(c) whole-robot fastener audit's list for the torso and head.",
+    "**Tactile pads, 4 × $10:** the BOM says 2 per gripper (D9's sensor pack), but the CAD (pivot and rack1) draws one pad per gripper, in the fixed finger, "
+    "with one harness route (L/R-TAC). −$23 landed if D9 means one per gripper: lead / owner to confirm, not changed here.",
+    "**Head USB 3.0 flat FPC:** in the total as drawn, marked *bench USB 2 first*; if the Gemini 2 works on the slim USB 2.0 lead on the bench, the line "
+    "becomes ≈ 2.1 m × $3.",
+    "**Wrist camera and the harness's CSI FFC:** the $55 camera line counted its FFC and slim USB, which the harness line now prices from CAD (≈ $3–8 a hand "
+    "of overlap), and harness_cad.json / harness.md predate W25b's USB camera route (4 m of CSI FFC, $16, still in the harness rows). Both settle with W27a's "
+    "USB UVC camera swap and a harness re-run.",
+    "**Gripper PETG-CF:** gripper_rack.md's printed parts are ≈ 0.2 kg of PETG-CF a gripper (≈ $5); the BOM has no PETG-CF line (the pivot's PETG-CF hook had "
+    "none either). Print in PETG from the bundles' spare, or the gripper owner states why CF and a 0.5 kg spool is added.",
+    "**D29 row 9 (one caster solenoid, cable release):** cost_down.md now reads 'not adopted' because tip.json's d29_caster_release.a10_ok turned False "
+    "in the W24b / W25a tip re-runs (real worst negative for both layouts), while PIP_CASTER_RELEASE=cable stays the BOM default (−$18 landed). Tip / base owner to re-check.",
+    "**Deferrable lines already in the total (W22a, unchanged):** the wrist full-complement 6804s + turned spindle ($60, fault rows only, could wait for the M1 "
+    "bench) and the V-band disc stacks ($11, buy with coupon C21, keep only if C21 confirms the loss).",
+]
+
+
+def w28a_block(I, tot):
+    c = 1 + CONTINGENCY
+    R = w28a_rows(I)
+    b, a = sum(r[1] for r in R), sum(r[2] for r in R)
+    chk, u20 = fab_bom_check()
+    bad = [r for r in chk if not r[3]]
+    hr = harness_rows()
+    led = [("D29 (W15a)", W15_BEFORE), ("W15b base channel + W14b pinch parts", W16C_BEFORE), ("W16c R17 roll stop", W17B_BEFORE),
+           ("W17b board v4 logic", W22A_BEFORE), ("W22a: W21a load chain", W28A_BEFORE), ("W28a: this catch-up", tot)]
+    L = [f"**W28a BOM catch-up (2026-11-29; W22b board v5, W24a, W24b base fasteners, W24c harness, W25b gripper): ${W28A_BEFORE:,.0f} → ${tot:,.0f} landed "
+         f"({_sd(tot - W28A_BEFORE)}); with D20 ${W28A_BEFORE_D20:,.0f} → ${tot + HOLDS['d20']:,.0f}; {_sd(tot - 5500)} against the $5,500 limit.** Each change "
+         "with the need it closes (lines, no contingency; RND_PLAN §1 cost rule):", "",
+         "| Change | Before $ | After $ | Need / source |", "|---|---|---|---|"]
+    L += [f"| {w} | {x:,.2f} | {y:,.2f} | {n} |" for w, x, y, n in R]
+    L += [f"| **Net** | **{b:,.2f}** | **{a:,.2f}** | {_sd(a - b)} of lines, {_sd((a - b) * c)} landed |", ""]
+    L += [f"- **Harness:** {len(hr)} rows read from harness.md *Harness BOM* (${sum(r[3] for r in hr):,.2f}; W24c's merge note said ≈ $227 with the pogo blocks, "
+          f"the merged-tree re-run of the harness CAD reads ${sum(r[3] for r in hr) + POGO_KEPT[0]:,.0f}). It updates with `python -m rnd.harness`."
+          if hr else "- **Harness:** harness.md's table not found; snapshot used.",
+          f"- **Base fasteners:** base_fasteners.json is written from rnd.parts.base.fastener_bom() by `python -m rnd.assembly_seq` (rnd.parts.base imports "
+          "build123d, which the BOM does not load), so W25d's D33 cut lands here on the next `python -m rnd.bom` after it regenerates base_fasteners.md.",
+          f"- **Fab BOM CSV check** (hardware/safety_board/fab/safety_board_bom.csv): {sum(r[3] for r in chk)}/{len(chk)} W22b refs present with the expected value"
+          + (": " + ", ".join(f"{r[0]} (want {r[1]}, CSV {r[2]})" for r in bad) if bad else "") + f". The CSV's U20 is `{u20}`: the D32 board-timer pair is not "
+          "drawn yet (W27a); the BOM counts the board pair (≈ $8), never both. U34's 100 nF is one of the CSV's 35 × 100 nF (its ref moved C132–C138 by one).",
+          "- **W22b value swaps** (ESTIMATE Δ, net in the v5 line): " + "; ".join(f"{r} {x} → {y} ({d:+.2f})" for r, x, y, d in BOARD_V5_SWAPS) + ".",
+          "- **Gripper bushings** (4 × Ø6 × 8 bronze / igus, $2.40 a gripper) are not in the total: only if bench B8 shows binding. The USB UVC camera swap is the "
+          "electrical owner's (W27a).",
+          "- **D34:** the pole adapter ($1.59 V-saddle + strap concept) is not in the BOM (`items()` asserts it).", "",
+          f"**Cost ledger since D29 (${W15_BEFORE:,.0f}, RND_PLAN §1 rule 8):** " + "; ".join(
+              f"{n} {_sd(v - p)}" for (n, v), (_, p) in zip(led[1:], led[:-1])) + f" → **${tot:,.0f}** ({_sd(tot - W15_BEFORE)} since D29).", "",
+          "**Flagged for the lead (no demonstrated need, or a count to confirm; nothing removed silently):**", ""]
+    L += [f"- {f}" for f in W28A_FLAGS] + [""]
+    return L
+
+
 def w15_block(I, tot, d=BASELINE):
     """Report lines for the W15b base channel + W14b pinch parts and the pending base-timer decision."""
     c = 1 + CONTINGENCY
@@ -563,8 +803,8 @@ def w15_block(I, tot, d=BASELINE):
     w14 = sum(q * u for n, q, u, _ in new if n.startswith("W14b"))
     b, a = sum(r[1] for r in W16C_ROWS), sum(r[2] for r in W16C_ROWS)
     w22 = sum(q * u for _, n, q, u, _ in I if n.startswith(W22A_KEYS)) - 4 * 0.92     # less the 4 caged 61804s they replace
-    L = [f"**W21a load chain, BOM lines (W22a, 2026-11-28): ${W22A_BEFORE:,.0f} → ${tot:,.0f} landed ({_sd(tot - W22A_BEFORE)}); with D20 "
-         f"${W22A_BEFORE_D20:,.0f} → ${tot + HOLDS['d20']:,.0f}.** The hardware W21a drew into the arm's load chain (joints.md *Load chain*): the bone ↔ yaw "
+    L = [f"**W21a load chain, BOM lines (W22a, 2026-11-28): ${W22A_BEFORE:,.0f} → ${W28A_BEFORE:,.0f} landed ({_sd(W28A_BEFORE - W22A_BEFORE)}); with D20 "
+         f"${W22A_BEFORE_D20:,.0f} → ${W28A_BEFORE_D20:,.0f}.** The hardware W21a drew into the arm's load chain (joints.md *Load chain*): the bone ↔ yaw "
          "flange tie (6 studs, 6 stock sleeves, 6 nuts, a C45+QT ring per arm), the wrist roll's full-complement 6804 pair and turned 6061 spindle (the caged "
          f"61804s go), and the V-band clamp's DIN 2093 disc stack with its stop sleeve and lever-nut nut: {_sd(w22)} of lines ({_sd(w22 * (1 + CONTINGENCY))} landed; "
          "W21a estimated ≈ +$95). All ESTIMATE until quoted.", ""]
@@ -713,7 +953,7 @@ def cost_down_report(I, tot):
           f"Owner: \"I don't love more belts. You can decide the best route for the other stuff\"; the lead's route: sourcing-only rows now, the rest only where "
           f"its re-check passes (each behind a params switch). **${D29_BEFORE:,.0f} → ${W15_BEFORE:,.0f} landed ({_sd(W15_BEFORE - D29_BEFORE)}); with D20 ${D29_BEFORE_D20:,.0f} → "
           f"${W15_BEFORE_D20:,.0f}** (D20's delta grows {_sd(d20 - (D29_BEFORE_D20 - D29_BEFORE))} because the GIM6010s it replaces got cheaper). "
-          f"Rows counted: −${s29:,.0f} landed. Since then the W15b base channel, the W14b pinch parts, the W16c roll stop, the W17b board v4 parts and the W21a load-chain lines (W22a): **${tot:,.0f}** ({_sd(tot - W15_BEFORE)}, "
+          f"Rows counted: −${s29:,.0f} landed. Since then the W15b base channel, the W14b pinch parts, the W16c roll stop, the W17b board v4 parts, the W21a load-chain lines (W22a) and the W28a catch-up (W22b board v5, W24a, W24b base fasteners, W24c harness, W25b gripper): **${tot:,.0f}** ({_sd(tot - W15_BEFORE)}, "
           f"U20 `{K.BASE_TIMER}` timer, D32: board timers for now; {tt_alt}), {_sd(tot - 5500)} against the $5,500 limit ({_sd(tot + d20 - 5500)} with D20). "
           f"M1: Step 1a ${kt0['s1a_c']:,.0f}, Step 1b ${kt0['s1b_c']:,.0f}, Step 2 ${kt0['s2_plan_c']:,.0f} (kit ${kt0['plan_c']:,.0f}).", "",
           "| # | Row | D29 | Re-check / sourcing result | Counted (landed) |", "|---|---|---|---|---|"]
@@ -779,7 +1019,7 @@ def report(d=BASELINE):
         cats[c] = cats.get(c, 0) + q * u
     L = ["# Bill of materials v4 (auto-generated by `python -m rnd.bom`)", "",
          f"**Total ≈ ${tot:,.0f} landed** (${sub:,.0f} + {CONTINGENCY:.0%} contingency; target ≤ $4,000 since D9 (owner: sensors over savings); limit $5,500 (owner, 2026-11-27; was $5,000); excludes the owner's Pi 5 and tools). Single-unit online prices; hardware lines are ESTIMATEs.", "",
-         ] + w15_block(I, tot, d) + [
+         ] + w28a_block(I, tot) + w15_block(I, tot, d) + [
          f"**Waves 12–13 refresh (2026-11-28, the merged design after Astra review #3): ${W12_TOTAL:,.0f} → ${W15_BEFORE:,.0f} landed ({_sd(W15_BEFORE - W12_TOTAL)}, "
          f"D29 included); with D20 ${W15_BEFORE_D20:,.0f}.** Where the money goes, the top-10 savings and the **D29 outcome** (${D29_BEFORE:,.0f} → ${W15_BEFORE:,.0f}): "
          "[cost_down.md](cost_down.md). Line changes (before → after, $ of lines, no contingency):", "",
@@ -881,6 +1121,12 @@ if __name__ == "__main__":
                                                "w16c": {"before": W16C_BEFORE, "before_d20": W16C_BEFORE_D20},
                                                "w17b": {"before": W17B_BEFORE, "before_d20": W17B_BEFORE_D20},
                                                "w22a": {"before": W22A_BEFORE, "before_d20": W22A_BEFORE_D20},
+                                               "w28a": {"before": W28A_BEFORE, "before_d20": W28A_BEFORE_D20,
+                                                        "rows": [{"change": w, "before": round(x, 2), "after": round(y, 2), "need": n} for w, x, y, n in w28a_rows(I)],
+                                                        "fab_bom_check": {"ok": sum(r[3] for r in fab_bom_check()[0]), "n": len(fab_bom_check()[0]),
+                                                                          "u20_in_csv": fab_bom_check()[1]},
+                                                        "flags": W28A_FLAGS},
+                                               "ledger_since_d29": {"d29": W15_BEFORE, "now": tot, "delta": round(tot - W15_BEFORE, 2)},
                                                "options": {n[:60]: q * u * (1 + CONTINGENCY) for n, q, u, _, _ in options()},
                                                "subsystems": {k: round(v * (1 + CONTINGENCY), 2) for k, v in subsystems(I).items()},
                                                "d29": {"before": D29_BEFORE, "before_d20": D29_BEFORE_D20,
