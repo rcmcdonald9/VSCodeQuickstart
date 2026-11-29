@@ -257,7 +257,7 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "TP13","TP13 RUN","TestPoint_Keystone_5005-5009_Compact",90.525000,-91.025000,0.000000,top
 "TP14","TP14 +12V (T0)","TestPoint_Keystone_5005-5009_Compact",51.025000,-130.525000,0.000000,top
 "TP15","TP15 +3V3 (T0)","TestPoint_Keystone_5005-5009_Compact",51.025000,-137.525000,0.000000,top
-"TP16","TP16 VBUS_B (T17-T19)","TestPoint_Keystone_5005-5009_Compact",64.000000,-39.000000,0.000000,top
+"TP16","TP16 VBUS_B (T17-T19)","TestPoint_Keystone_5005-5009_Compact",53.500000,-37.500000,0.000000,top
 "TP17","TP17 Q9 enable (T17)","TestPoint_Keystone_5005-5009_Compact",104.525000,-37.025000,0.000000,top
 "TP18","TP18 Q10 gate (T18)","TestPoint_Keystone_5005-5009_Compact",110.025000,-35.525000,0.000000,top
 "TP19","TP19 FORCE_B (T18)","TestPoint_Keystone_5005-5009_Compact",108.525000,-118.025000,0.000000,top
