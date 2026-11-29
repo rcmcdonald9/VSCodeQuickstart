@@ -1,4 +1,37 @@
-# Web build guide: progress (round 4, guide v4: base fasteners, pre-wiring, findings closed)
+# Web build guide: progress (round 5, guide v5: current CAD + harness swept as assembly parts)
+
+## v5 (in progress, 2026-11-29) — read this first
+
+Goal (coordinator brief + owner feedback on v4): rebuild the guide on the CAD after W25b (rack1 gripper), W25d (base
+fastener cut), W29a/b, W30a (chassis plate `deck_plate`), W26a (harness features, D33, new parts). **Main goal (owner):
+the harness must be collision-checked like the CAD parts**: every cable segment, connector, tie and spiral a part with its
+own install path; pre-wire motion vs everything built; installed harness an obstacle both ways; each plug approach a path
+plus a Ø20 × ≥ 30 mm finger/tool probe; no allowances. Then fix the sequence until 0 interferences / 0 findings.
+Page → <scratchpad>/gv5/asm_page (not published: the lead publishes). Don't edit CAD/params/sw/electrical/bom; harness.py,
+parts/harness_cad.py, docs/rnd/harness_build.md, harness_guide.json are allowed (part changes → list for owners).
+W31b may add a w0 arm to `deck_plate`: step 3 moves `deck_plate*`, so a re-export picks it up.
+
+### v5 done
+- web_export_cad: `_split_detach_clamp` gone (the clamp is its own CAD part); loops over hand.gripper_fasteners()
+  (keys grip_*) and assembly_seq.w26a_fasteners() (sh_tie, head_bracket, edeck); wrist flange M3 × 10 (W26a).
+- web_steps_v4.py base steps: W25d names fixed (no standoffs / liner / skirt screws, electronics inserts move with the
+  belly, rim inserts with the skirt), base_coupling_ins gone, W30a chassis plate sub-step before the deck, coupling
+  M5 × 50 into the plate.
+
+### v5 next
+1. Fresh export (running) → part names for W26a/W25b steps (arm/torso/head), then the harness checker.
+
+### v5 resume
+```bash
+python -m rnd.video.web_export_cad                     # fresh STLs + fasteners.json → rnd/out/web/
+git show 54932aa:rnd/video/web_steps.json > /tmp/steps_v3.json
+python rnd/video/web_steps_v4.py rnd/video/web_steps.json /tmp/steps_v3.json
+python rnd/video/web_assembly.py <scratchpad>/gv5/asm_page
+```
+
+---
+
+## Round 4 (guide v4: base fasteners, pre-wiring, findings closed)
 
 Working notes for the interactive build guide (published by the lead from a scratchpad `asm_page/` folder). A resumed
 session should be able to continue from this file alone. Owner feedback on v3 (2026-11-28): the base showed no screws;
