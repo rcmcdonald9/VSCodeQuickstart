@@ -3,29 +3,29 @@
   [
    "Wrist pitch, arm straight out + 1 kg (rnd.arm_sizing worst case)",
    "1.86 N·m static, 1.61× rated / 3.46× peak",
-   "1.98 N·m static, 1.52× rated / 3.26× peak",
-   "1.96 N·m static, 1.53× rated / 3.30× peak",
+   "1.97 N·m static, 1.52× rated / 3.27× peak",
+   "1.96 N·m static, 1.53× rated / 3.29× peak",
    "≥ 1.5× peak"
   ],
   [
    "Wrist pitch, R2 spec case (1 kg at 0.45 m)",
    "0.64 N·m static, 4.68× rated / 10.61× peak",
-   "0.68 N·m static, 4.41× rated / 10.00× peak",
-   "0.67 N·m static, 4.45× rated / 10.10× peak",
+   "0.68 N·m static, 4.42× rated / 10.01× peak",
+   "0.67 N·m static, 4.45× rated / 10.09× peak",
    "≥ 1.5× peak"
   ],
   [
    "Wrist pitch with the CAD hand COM, hand horizontal + 1 kg at l_hand (cf. hand_study §5)",
    "1.858 N·m (475 g hand, COM z -70.2)",
-   "2.023 N·m (+8.9 %; 619 g, COM z -81.1)",
-   "1.991 N·m (+7.2 %; 595 g)",
+   "2.006 N·m (+8.0 %; 616 g, COM z -78.7)",
+   "1.994 N·m (+7.3 %; 597 g)",
    "≤ 3 N·m rated (DM-J4310)"
   ],
   [
    "Wrist roll, the hand's own weight off the roll axis (jaw plane horizontal)",
    "0.042 N·m",
-   "0.154 N·m (COM x -25.4)",
-   "0.033 N·m",
+   "0.163 N·m (COM x -27.0)",
+   "0.034 N·m",
    "≤ 0.98 N·m rated (STS3215), with the payload's own offset on top"
   ],
   [
@@ -68,5 +68,5 @@
   "arm_sizing places the gripper mass 80 mm past the wrist (its own convention); the CAD-COM row uses the drawn parts (palm, wrist-roll servo, spindle, bearings, gripper, STS3215 55 g, camera 50 g; printed at 70 % density).",
   "Commands: `PIP_GRIPPER=pivot|rack2|rack1 python -m rnd.arm_sizing` (and rnd.basket, rnd.tip); rack1 also rnd.dexterity, rnd.stow. The twin and the task sim place the grasp point from params.l_hand (unchanged) and do not model the gripper's width."
  ],
- "summary": "wrist pitch 1.86 → 1.98 N·m static in arm_sizing's worst case (3.26× peak), 1.858 → 2.023 N·m with the CAD COM (+8.9 %, 67 % of the J4310's rated); basket passes; tip 16/16; stow 564 mm vs 570; dexterity top-down 36 % / side 78 %."
+ "summary": "wrist pitch 1.86 → 1.97 N·m static in arm_sizing's worst case (3.27× peak), 1.858 → 2.006 N·m with the CAD COM (+8.0 %, 67 % of the J4310's rated); basket passes; tip 16/16; stow 564 mm vs 570; dexterity top-down 36 % / side 78 %."
 }

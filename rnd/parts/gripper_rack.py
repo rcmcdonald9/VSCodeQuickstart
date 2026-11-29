@@ -1039,8 +1039,8 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
     w(f"| **total** | **{r1['mass_kg']:.3f}** | **{r2['mass_kg']:.3f}** |")
     w(f"| today's pivot, same roll-up ({', '.join(pv['masses'])}) | {pv['mass_kg']:.3f} | |")
     w("")
-    w("params.GRIPPERS: gripper_dm = the difference (+0.151 / +0.122 kg; the dependent analyses ran at +0.147 / +0.121, before the camera cheeks: < 0.5 % on any torque) on top of gripper_mech_mass; the camera module stays in "
-      "wrist_cam_mass. rack1's COM sits ≈ 52 mm off the roll axis (fully open), ≈ 0.17 N·m on the roll servo with the jaw plane horizontal.")
+    w("params.GRIPPERS: gripper_dm = the difference (+0.143 / +0.123 kg; basket, tip, dexterity and stow ran at +0.147 / +0.121, rack1 v1: < 0.5 % on any torque) on top of gripper_mech_mass; the camera module stays in "
+      "wrist_cam_mass. the whole hand's COM sits 27 mm off the roll axis with rack1 (fully open; 9 mm today), 0.16 N·m on the roll servo with the jaw plane horizontal.")
     if dep:
         w("")
         w("## 2. Dependent analyses re-run with the real l_hand and mass (`PIP_GRIPPER=<v> python -m <module>`)")
@@ -1051,6 +1051,29 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
             w("| " + " | ".join(str(x) for x in row) + " |")
         for n in dep.get("notes", []):
             w(f"- {n}")
+    w("")
+    w("### Wrist roll on a two-hand pole hold (W25c: ≈ 2 N·m p90 in some of its simulated cells, against the STS3215's 0.98 N·m rated)")
+    w("")
+    w("Static, per hand, the pole across the jaw (along hand Y): roll = axial × x_g (the grasp centre's offset from the roll axis: rack1 "
+      "x_g = 30 − r, the fixed face being 30 mm off the axis; rack2 0, self-centring; today's pivot 21 − r) + across × y_c (the across "
+      "force's component along the closing axis, contact up to 11 mm off-centre along the finger width) + the hand's own weight off the "
+      "axis. 'Side' = W25c's side posture (across force along the closing axis); 'under' = fingers in the pole's vertical plane "
+      "(across force along the hand axis: no roll lever). Forces per hand from pole_adapter.md §5 (ESTIMATE).")
+    w("")
+    w("| Tool, stroke | pole Ø | pivot side / under (N·m) | **rack1 side / under** | rack2 side / under |")
+    w("|---|---|---|---|---|")
+    for r in pole_roll():
+        f = lambda t: f"{t[0]:.2f} / {t[1]:.2f}"
+        w(f"| {r['tool']}, {r['stroke']} | {r['d']:.0f} | {f(r['pivot'])} | **{f(r['rack1'])}** | {f(r['rack2'])} |")
+    w("")
+    w("Reading: in the 'under' posture every case stays ≤ 0.74 N·m on rack1 (≤ 0.98 rated), and so does every push stroke in either "
+      "posture; the side posture with a pull couple reaches 0.8–1.5 N·m (vacuum pull 0.8–1.1, mop pull 1.2–1.5: over the rating). rack1's own share is "
+      "its 10–19 mm lever (the fixed face 30 mm off the roll axis: +0.3–0.6 N·m at 30 N axial) and its 27 mm COM offset (0.16 N·m); "
+      "rack2 has neither. The rule that follows ($0, planner): **pole tools are held across the jaw in the 'under' posture, pull strokes "
+      "only 'under' (or push-only), never with the pole along the hand axis** (then a tool's twist, ≈ 1.4 N·m per hand on a mop side "
+      "stroke, goes straight into the roll; across the jaw it goes into the wrist pitch, 3 N·m rated). W25c's ≈ 2 N·m p90 cells include "
+      "slip and the weld grip's transmitted moments in the side posture; the drawn rack1 in hand_sim's vacuum push (hand across the wand) "
+      "measures the roll moment in the sim matrix below.")
     w("")
     w("## 3. CAD checks")
     w("")
@@ -1224,7 +1247,7 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
       f"with {e1['clear_depth_mm']:.0f} mm of clear finger depth and no flexing sensor lead; rack2 is 160 mm with 26 mm of depth, two moving fingers and a moving "
       f"pad lead. The wider rack1 sweeps a Ø{2 * e1['roll_swept_r_mm']:.0f} circle on the wrist roll (today Ø123): dishwasher racks and shelves (W23b) need a re-run "
       "of rnd/tasks_sim with the drawn hand (another track's file).")
-    w("- **The 2.4× mass** (+151 g) is mostly steel rods: CF rods (−64 g) are the first thing to try at B8.")
+    w("- **The 2.3× mass** (+143 g) is mostly steel rods: CF rods (−64 g) are the first thing to try at B8.")
     w("- **Camera**: USB UVC on the gripper (this CAD) vs the palm (blocked view): electrical owner's decision; the roll cassette is drawn 10 mm wide for it.")
     w("- The wrist-pitch cassette's static cup needs the arm track (forearm rim).")
     w("- rack2's open-end crush point (no shroud drawn).")
@@ -1237,6 +1260,38 @@ def open_stops():
              "garage (34 mm deep): floor 2 mm under the carriage and its shroud, −Y and +Y walls 2 mm off, plate above; openings ≤ 2 mm", "✅ enclosed"],
             ["rack2", f"{g2['stop_gap']:.0f} mm at both ends (x ±{g2['x1'] - g2['wall']:.0f})", "none drawn (the carriages' ends and ±Y faces are open)",
              "❌ crush point: needs rack1's garage (or the ≤ 15 N rule on opening too)"]]
+
+
+POLE_LOADS = [  # W25c (docs/rnd/pole_adapter.md §5, ESTIMATE forces per hand): (tool, stroke, axial along the pole N, across N)
+    ("stick vacuum", "push", 30.0, 0.0), ("stick vacuum", "pull", 30.0, 34.0),
+    ("mop", "push", 30.0, 0.0), ("mop", "pull", 30.0, 71.0), ("broom", "pull", 15.0, 28.0)]
+
+
+def pole_roll():
+    """Wrist-roll moment of a two-hand pole hold, static, per hand. The pole lies across the jaw (along hand Y). About the
+    roll axis (hand Z) only two terms survive: the axial force times the grasp centre's offset x_g from the roll axis, and
+    the across force's component along the closing axis times the contact's offset along the finger width (≤ 11 mm: the
+    jaw does not centre the pole along Y). In the 'under' posture (W25c) the across force lies along the hand axis, so
+    the second term vanishes. + the hand's own weight off the roll axis (CAD COM, jaw plane horizontal)."""
+    import json
+    from pathlib import Path
+    wc = {}
+    f = Path(__file__).resolve().parents[2] / "docs" / "rnd" / "gripper_rack_dep.json"
+    own = {"pivot": 0.042, "rack1": 0.163, "rack2": 0.034}        # FROM CAD (gripper_rack_dep.json, wrist roll row)
+    xg = {"pivot": lambda r: max(0.0, 21.0 - r), "rack1": lambda r: R1["F"] - r, "rack2": lambda r: 0.0}
+    yc = FINGER["w"] / 2
+    rows = []
+    for tool, stroke, fa, fx in POLE_LOADS:
+        for d in (22.0, 32.0, 40.0):
+            r = d / 2
+            row = dict(tool=tool, stroke=stroke, d=d)
+            for v in ("pivot", "rack1", "rack2"):
+                ax = xg[v](r) / 1000 * fa
+                side = ax + yc / 1000 * fx + own[v]
+                under = ax + own[v]
+                row[v] = (round(side, 2), round(under, 2))
+            rows.append(row)
+    return rows
 
 
 def interface_lines():
