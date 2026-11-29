@@ -73,6 +73,7 @@ Qty,References,Value,Footprint,Location,Variant,Origin,Netlist ref(s)
 1,K2,G5LE-1 24VDC,Relay_THT:Relay_SPDT_Omron-G5LE-1,board,all,netlist v5,"K2, Q5, D9"
 1,NT1,VBUS sense tie,NetTie:NetTie-2_SMD_Pad2.0mm,board,all,added,NT1
 1,NT2,Star point at C1-,NetTie:NetTie-2_SMD_Pad2.0mm,board,all,added,NT2
+1,NT3,U21 VIN Kelvin tie,NetTie:NetTie-2_SMD_Pad0.5mm,board,robot,added,NT3
 4,Q1 Q2 Q3 Q6,IRFB7530,Package_TO_SOT_THT:TO-220-3_Vertical,board,all,netlist v5,"Q1–Q3 / R1–R3; U1, Q6"
 1,Q4,IRL540N 100V,Package_TO_SOT_THT:TO-220-3_Vertical,board,all,netlist v5,Q4
 1,Q5,MMBTA06 80V,Package_TO_SOT_SMD:SOT-23,board,all,netlist v5,"K2, Q5, D9"
