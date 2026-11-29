@@ -6,17 +6,17 @@ Robot + 2 kg payload = **37.4 kg**; 4 × 6" omni wheels (r = 76 mm) direct-drive
 
 | Carpet | Crr (ESTIMATE) | Total force | Torque per driven wheel | Power at 0.8 m/s |
 |---|---|---|---|---|
-| low pile | 0.05 | 18.4 N | 0.70 N·m (2 wheels driving forward) | 15 W |
-| medium pile | 0.1 | 36.7 N | 1.40 N·m (2 wheels driving forward) | 29 W |
+| low pile | 0.05 | 18.3 N | 0.70 N·m (2 wheels driving forward) | 15 W |
+| medium pile | 0.1 | 36.6 N | 1.40 N·m (2 wheels driving forward) | 29 W |
 
 ## Thresholds (wheel load ≈ 92 N)
 
 | Step | Push needed per wheel | Torque if the wheel climbs head-on | Torque at 45° heading | vs 5 N·m rated |
 |---|---|---|---|---|
-| 5 mm | 35 N | 2.67 N·m | 3.77 N·m | ✅ |
-| 10 mm | 52 N | 3.99 N·m | 5.64 N·m | ⚠️ peak |
-| 15 mm | 68 N | 5.19 N·m | 7.34 N·m | ⚠️ peak |
-| 20 mm | 84 N | 6.41 N·m | 9.06 N·m | ⚠️ peak |
+| 5 mm | 35 N | 2.66 N·m | 3.76 N·m | ✅ |
+| 10 mm | 52 N | 3.98 N·m | 5.63 N·m | ⚠️ peak |
+| 15 mm | 68 N | 5.18 N·m | 7.32 N·m | ⚠️ peak |
+| 20 mm | 84 N | 6.39 N·m | 9.04 N·m | ⚠️ peak |
 
 **Catch:** a wheel rolling *sideways* meets the step with its small rollers (~25 mm, ESTIMATE). It can't climb more than a few mm on its own; the other wheels have to drag it over.
 **Rule for the planner:** cross thresholds at a **45° heading**, so every wheel uses its full diameter. That needs ≤ 7.3 N·m per wheel for 15 mm, within rating. **Must be bench-tested** (Phase-1 base test); fallback is 8" dual-row omni wheels (bigger rollers).

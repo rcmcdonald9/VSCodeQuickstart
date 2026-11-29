@@ -5,68 +5,68 @@
    "joint": "pitch hub \u2194 tube",
    "case": "preload (assembly \u2192 life)",
    "verdict": true,
-   "margin": 1.8,
+   "margin": 1.79,
    "F0": 1500.0,
    "F_life": 1326,
-   "F_req": 736,
+   "F_req": 741,
    "F_bare": 455,
-   "F_req_bare": 412,
+   "F_req_bare": 415,
    "disc": {
     "F_life": 707,
-    "F_req": 864
+    "F_req": 869
    },
-   "text": "4 \u00d7 M4 10.9 at 1.50 kN in \u00d87.0/4.3 steel crush sleeves (69.6 mm, 69 kN/mm; the print sandwiched with a 0.05 mm squeeze \u2248 1.3 MPa that may creep away): metal stack, embedding only \u2192 life preload **1.33 kN (88 %)** vs 0.74 kN for no gap under the worst service wrench (30.8 N\u00b7m, 0 N) \u2192 **1.80\u00d7**. Before: wave 3 as designed (print as the clamped member, 1.5 kN): bolt 43 vs print 183 \u00b5m/kN per bolt (69.6 mm of PETG: 274 \u00b5m of elastic squeeze, so the springs are bolt + print, not the bolt alone), life preload 0.46 kN (30 %; \u03c6 1: 0.66 kN) vs 0.41 kN needed \u2192 1.10\u00d7. Not chosen: the review's disc springs (3 \u00d7 DIN 6796-M4 in series, 0.28 mm travel): life 0.71 kN but the softer bolts need 0.86 kN \u2192 0.82\u00d7 (the stiff bolts carried the bending)."
+   "text": "4 \u00d7 M4 10.9 at 1.50 kN in \u00d87.0/4.3 steel crush sleeves (69.6 mm, 69 kN/mm; the print sandwiched with a 0.05 mm squeeze \u2248 1.3 MPa that may creep away): metal stack, embedding only \u2192 life preload **1.33 kN (88 %)** vs 0.74 kN for no gap under the worst service wrench (31.0 N\u00b7m, 0 N) \u2192 **1.79\u00d7**. Before: wave 3 as designed (print as the clamped member, 1.5 kN): bolt 43 vs print 183 \u00b5m/kN per bolt (69.6 mm of PETG: 274 \u00b5m of elastic squeeze, so the springs are bolt + print, not the bolt alone), life preload 0.46 kN (30 %; \u03c6 1: 0.66 kN) vs 0.42 kN needed \u2192 1.10\u00d7. Not chosen: the review's disc springs (3 \u00d7 DIN 6796-M4 in series, 0.28 mm travel): life 0.71 kN but the softer bolts need 0.87 kN \u2192 0.81\u00d7 (the stiff bolts carried the bending)."
   },
   {
    "joint": "pitch hub \u2194 tube",
    "case": "basket \u00d7 1.5",
    "N": 0.0,
-   "M": 17.57,
-   "T": 40.54,
+   "M": 17.69,
+   "T": 40.83,
    "pose": "floor pick, x 0.50",
-   "F_bolt": 1637,
+   "F_bolt": 1638,
    "strip": 7641,
    "margin": 2.93,
    "verdict": true,
    "text": "no gap up to 56 N\u00b7m at the life preload; bolt 1.64 kN; print contact 4.1 MPa (\u2264 12)",
-   "before": 2.65
+   "before": 2.63
   },
   {
    "joint": "pitch hub \u2194 tube",
    "case": "hug \u00d7 1.5",
    "N": 0.0,
-   "M": 30.84,
-   "T": 24.38,
-   "pose": "yaw 45\u00b0, elbow 90\u00b0",
-   "F_bolt": 1740,
+   "M": 31.04,
+   "T": 24.55,
+   "pose": "yaw -45\u00b0, elbow -90\u00b0",
+   "F_bolt": 1741,
    "strip": 7641,
-   "margin": 1.8,
+   "margin": 1.79,
    "verdict": true,
-   "text": "no gap up to 56 N\u00b7m at the life preload; bolt 1.74 kN; print contact 4.4 MPa (\u2264 12)",
-   "before": 1.51
+   "text": "no gap up to 56 N\u00b7m at the life preload; bolt 1.74 kN; print contact 4.5 MPa (\u2264 12)",
+   "before": 1.5
   },
   {
    "joint": "pitch hub \u2194 tube",
    "case": "bump 140 N",
    "N": 140.0,
-   "M": 131.71,
-   "T": 113.53,
+   "M": 132.04,
+   "T": 113.8,
    "pose": "abducted 90\u00b0, -Z",
-   "F_bolt": 3252,
+   "F_bolt": 3258,
    "strip": 7641,
-   "margin": 1.57,
+   "margin": 1.56,
    "verdict": true,
-   "text": "gaps; bolt 3.25 kN vs proof 7.29 kN; thread strip (the weaker of the 7075-T6 crank (4 mm tapped through, 2.95 effective) and the 10.9 stud) 7.6 kN (2.35\u00d7 the bolt, need 1.5\u00d7); sleeve 213 MPa (\u2264 750); print contact 8.2 MPa (\u2264 40)",
+   "text": "gaps; bolt 3.26 kN vs proof 7.29 kN; thread strip (the weaker of the 7075-T6 crank (4 mm tapped through, 2.95 effective) and the 10.9 stud) 7.6 kN (2.35\u00d7 the bolt, need 1.5\u00d7); sleeve 214 MPa (\u2264 750); print contact 8.2 MPa (\u2264 40)",
    "before": 0.35
   },
   {
    "joint": "pitch hub \u2194 tube",
    "case": "stall (pitch 63 / roll 103 / elbow 63 N\u00b7m)",
    "N": 343.0,
-   "M": 184.3,
-   "T": 116.33,
+   "M": 184.34,
+   "T": 116.6,
    "pose": "roll stall, elbow 90\u00b0",
-   "F_bolt": 4318,
+   "F_bolt": 4319,
    "strip": 7641,
    "margin": 1.18,
    "verdict": true,
@@ -77,100 +77,100 @@
    "joint": "yaw flange \u2194 tube",
    "case": "preload (assembly \u2192 life)",
    "verdict": true,
-   "margin": 1.59,
+   "margin": 1.58,
    "F0": 1200.0,
    "F_life": 1049,
-   "F_req": 659,
+   "F_req": 664,
    "F_bare": 296,
-   "F_req_bare": 349,
+   "F_req_bare": 352,
    "disc": {
     "F_life": 682,
-    "F_req": 702
+    "F_req": 707
    },
-   "text": "6 \u00d7 M3 12.9 at 1.20 kN in \u00d84.6/3.2 steel crush sleeves (29.7 mm, 58 kN/mm; the print sandwiched with a 0.05 mm squeeze \u2248 2.4 MPa that may creep away): metal stack, embedding only \u2192 life preload **1.05 kN (87 %)** vs 0.66 kN for no gap under the worst service wrench (33.0 N\u00b7m, 104 N) \u2192 **1.59\u00d7**. Before: wave 3 as designed (print as the clamped member, 1.0 kN): bolt 36 vs print 145 \u00b5m/kN per bolt (37.7 mm of PETG: 145 \u00b5m of elastic squeeze, so the springs are bolt + print, not the bolt alone), life preload 0.30 kN (30 %; \u03c6 1: 0.43 kN) vs 0.35 kN needed \u2192 0.85\u00d7. Not chosen: the review's disc springs (3 \u00d7 DIN 6796-M3 in series, 0.53 mm travel): life 0.68 kN but the softer bolts need 0.70 kN \u2192 0.97\u00d7 (the stiff bolts carried the bending)."
+   "text": "6 \u00d7 M3 12.9 at 1.20 kN in \u00d84.6/3.2 steel crush sleeves (29.7 mm, 58 kN/mm; the print sandwiched with a 0.05 mm squeeze \u2248 2.4 MPa that may creep away): metal stack, embedding only \u2192 life preload **1.05 kN (87 %)** vs 0.66 kN for no gap under the worst service wrench (33.3 N\u00b7m, 105 N) \u2192 **1.58\u00d7**. Before: wave 3 as designed (print as the clamped member, 1.0 kN): bolt 36 vs print 145 \u00b5m/kN per bolt (37.7 mm of PETG: 145 \u00b5m of elastic squeeze, so the springs are bolt + print, not the bolt alone), life preload 0.30 kN (30 %; \u03c6 1: 0.43 kN) vs 0.35 kN needed \u2192 0.84\u00d7. Not chosen: the review's disc springs (3 \u00d7 DIN 6796-M3 in series, 0.53 mm travel): life 0.68 kN but the softer bolts need 0.71 kN \u2192 0.96\u00d7 (the stiff bolts carried the bending)."
   },
   {
    "joint": "yaw flange \u2194 tube",
    "case": "basket \u00d7 1.5",
-   "N": 103.8,
-   "M": 33.04,
-   "T": 2.38,
+   "N": 104.7,
+   "M": 33.27,
+   "T": 2.39,
    "pose": "floor pick, x 0.50",
-   "F_bolt": 1491,
+   "F_bolt": 1493,
    "strip": 14314,
-   "margin": 1.6,
+   "margin": 1.59,
    "verdict": true,
    "text": "no gap up to 53 N\u00b7m at the life preload; bolt 1.49 kN; print contact 6.3 MPa (\u2264 12)",
-   "before": 1.46
+   "before": 1.45
   },
   {
    "joint": "yaw flange \u2194 tube",
    "case": "hug \u00d7 1.5",
-   "N": 104.4,
-   "M": 24.38,
+   "N": 105.3,
+   "M": 24.55,
    "T": 0.0,
    "pose": "yaw -45\u00b0, elbow -90\u00b0",
-   "F_bolt": 1416,
+   "F_bolt": 1418,
    "strip": 14314,
    "margin": 2.03,
    "verdict": true,
    "text": "no gap up to 53 N\u00b7m at the life preload; bolt 1.42 kN; print contact 5.9 MPa (\u2264 12)",
-   "before": 1.96
+   "before": 1.95
   },
   {
    "joint": "yaw flange \u2194 tube",
    "case": "bump 140 N",
-   "N": 165.1,
-   "M": 96.62,
+   "N": 165.7,
+   "M": 96.85,
    "T": 61.04,
-   "pose": "abducted 90\u00b0, -Z",
-   "F_bolt": 2328,
+   "pose": "forward, -Z",
+   "F_bolt": 2334,
    "strip": 14314,
-   "margin": 2.1,
+   "margin": 2.09,
    "verdict": true,
-   "text": "gaps; bolt 2.33 kN vs proof 4.88 kN; thread strip (the weaker of the 7075-T6 flange (8.3 mm tapped, 7.8 effective) and the 12.9 screw) 14.3 kN (6.15\u00d7 the bolt, need 1.5\u00d7); sleeve 347 MPa (\u2264 750); print contact 10.1 MPa (\u2264 40)",
-   "before": 0.51
+   "text": "gaps; bolt 2.33 kN vs proof 4.88 kN; thread strip (the weaker of the 7075-T6 flange (8.3 mm tapped, 7.8 effective) and the 12.9 screw) 14.3 kN (6.13\u00d7 the bolt, need 1.5\u00d7); sleeve 348 MPa (\u2264 750); print contact 10.1 MPa (\u2264 40)",
+   "before": 0.5
   },
   {
    "joint": "yaw flange \u2194 tube",
    "case": "stall (pitch 63 / roll 103 / elbow 63 N\u00b7m)",
-   "N": 168.9,
-   "M": 99.06,
+   "N": 169.5,
+   "M": 99.28,
    "T": 149.55,
    "pose": "elbow stall, forward",
-   "F_bolt": 2389,
+   "F_bolt": 2394,
    "strip": 14314,
    "margin": 2.04,
    "verdict": true,
-   "text": "gaps; bolt 2.39 kN vs proof 4.88 kN; thread strip (the weaker of the 7075-T6 flange (8.3 mm tapped, 7.8 effective) and the 12.9 screw) 14.3 kN (5.99\u00d7 the bolt, need 1.5\u00d7); sleeve 354 MPa (\u2264 750); print contact 10.2 MPa (\u2264 40)",
+   "text": "gaps; bolt 2.39 kN vs proof 4.88 kN; thread strip (the weaker of the 7075-T6 flange (8.3 mm tapped, 7.8 effective) and the 12.9 screw) 14.3 kN (5.98\u00d7 the bolt, need 1.5\u00d7); sleeve 354 MPa (\u2264 750); print contact 10.2 MPa (\u2264 40)",
    "before": 0.49
   },
   {
    "joint": "bone \u2194 yaw flange",
    "case": "preload (assembly \u2192 life)",
    "verdict": true,
-   "margin": 4.39,
+   "margin": 4.36,
    "F0": 1300.0,
    "F_life": 1144,
-   "F_req": 261,
+   "F_req": 262,
    "F_bare": 402,
-   "F_req_bare": 286,
+   "F_req_bare": 288,
    "disc": {
     "F_life": 901,
-    "F_req": 502
+    "F_req": 506
    },
-   "text": "6 \u00d7 M3 10.9 at 1.30 kN in \u00d84.5/3.3 steel crush sleeves (35.5 mm, 41 kN/mm; the print sandwiched with a 0.05 mm squeeze \u2248 2.5 MPa that may creep away): metal stack, embedding only \u2192 life preload **1.14 kN (88 %)** vs 0.26 kN for no gap under the worst service wrench (32.8 N\u00b7m, 104 N) \u2192 **4.39\u00d7**. Before: not drawn (the 6 mm printed bone flange only touched the 7075 flange; Fable #2 major 5). Not chosen: a short tie through the 6 mm bone flange alone (14 \u00b5m of elastic stack against \u2248 10 \u00b5m of metal embedding: it loses most of its preload)."
+   "text": "6 \u00d7 M3 10.9 at 1.30 kN in \u00d84.5/3.3 steel crush sleeves (35.5 mm, 41 kN/mm; the print sandwiched with a 0.05 mm squeeze \u2248 2.5 MPa that may creep away): metal stack, embedding only \u2192 life preload **1.14 kN (88 %)** vs 0.26 kN for no gap under the worst service wrench (33.1 N\u00b7m, 105 N) \u2192 **4.36\u00d7**. Before: not drawn (the 6 mm printed bone flange only touched the 7075 flange; Fable #2 major 5). Not chosen: a short tie through the 6 mm bone flange alone (14 \u00b5m of elastic stack against \u2248 10 \u00b5m of metal embedding: it loses most of its preload)."
   },
   {
    "joint": "bone \u2194 yaw flange",
    "case": "basket \u00d7 1.5",
-   "N": 103.8,
-   "M": 32.83,
-   "T": 2.38,
+   "N": 104.7,
+   "M": 33.06,
+   "T": 2.39,
    "pose": "floor pick, x 0.50",
-   "F_bolt": 1614,
+   "F_bolt": 1615,
    "strip": 4863,
-   "margin": 2.2,
+   "margin": 2.19,
    "verdict": true,
    "text": "no gap up to 149 N\u00b7m at the life preload; bolt 1.61 kN; print contact 5.5 MPa (\u2264 12)",
    "before": null
@@ -178,27 +178,27 @@
   {
    "joint": "bone \u2194 yaw flange",
    "case": "hug \u00d7 1.5",
-   "N": 104.4,
-   "M": 24.38,
+   "N": 105.3,
+   "M": 24.55,
    "T": 0.0,
    "pose": "yaw -45\u00b0, elbow -90\u00b0",
-   "F_bolt": 1565,
+   "F_bolt": 1566,
    "strip": 4863,
    "margin": 2.29,
    "verdict": true,
-   "text": "no gap up to 149 N\u00b7m at the life preload; bolt 1.56 kN; print contact 5.2 MPa (\u2264 12)",
+   "text": "no gap up to 149 N\u00b7m at the life preload; bolt 1.57 kN; print contact 5.2 MPa (\u2264 12)",
    "before": null
   },
   {
    "joint": "bone \u2194 yaw flange",
    "case": "bump 140 N",
-   "N": 165.1,
-   "M": 96.03,
+   "N": 165.7,
+   "M": 96.25,
    "T": 61.04,
    "pose": "forward, -Z",
-   "F_bolt": 1958,
+   "F_bolt": 1960,
    "strip": 4863,
-   "margin": 1.66,
+   "margin": 1.65,
    "verdict": true,
    "text": "gaps; bolt 1.96 kN vs proof 4.17 kN; thread strip (the weaker of the 7075-T6 flange floor (3.4 mm tapped through, 2.65 effective) and the 10.9 stud) 4.9 kN (2.48\u00d7 the bolt, need 1.5\u00d7); sleeve 241 MPa (\u2264 440); print contact 6.8 MPa (\u2264 40)",
    "before": null
@@ -206,11 +206,11 @@
   {
    "joint": "bone \u2194 yaw flange",
    "case": "stall (pitch 63 / roll 103 / elbow 63 N\u00b7m)",
-   "N": 168.9,
-   "M": 98.45,
+   "N": 169.5,
+   "M": 98.67,
    "T": 149.55,
    "pose": "elbow stall, forward",
-   "F_bolt": 1971,
+   "F_bolt": 1973,
    "strip": 4863,
    "margin": 1.64,
    "verdict": true,
@@ -238,10 +238,10 @@
   {
    "item": "M1 roll support: 61806 (rear) + the motor's output bearing",
    "before": "61806 on a printed stub, located axially, 68 mm from the motor bearing: hyperstatic (review: binds or idles)",
-   "after": "61806 floats axially (\u00b1 0.3 mm on the stub) and is bonded into an oversize seat in situ; the misalignment preload is bounded by the printed support's radial stiffness: \u2264 800 N (worst) / 240 N (RSS). 61806 s0 2.2 service / 1.0 fault (need 1.5 / 1.0); the motor bearing needs \u2265 1428 N radial in service, 3130 N at a fault",
+   "after": "61806 floats axially (\u00b1 0.3 mm on the stub) and is bonded into an oversize seat in situ; the misalignment preload is bounded by the printed support's radial stiffness: \u2264 800 N (worst) / 240 N (RSS). 61806 s0 2.2 service / 1.0 fault (need 1.5 / 1.0); the motor bearing needs \u2265 1433 N radial in service, 3130 N at a fault",
    "ok": true,
    "margin": 1.0408815189691685,
-   "basis": "reactions from the twin wrench of the roll output (the static roll stage taken off) on supports -32.5 / 36.5 mm (69 mm apart): service (basket, hug \u00d7 1.5) 61806 543 N, motor 628 N; fault (bump, stall) 1986 / 2330 N. Misalignment: the stub and the cup's driver pilot are one print (\u00d875.2 pilot on the \u00d875 driver, 0.1 radial) \u2192 static offset \u2264 0.25 worst / 0.15 RSS mm (pilot fit + print coaxiality 0.1 + motor 0.05, ESTIMATE); the rotating seat's own error (the clevis/arm print loop) is taken out by bonding the outer race (Loctite 660, 0.3 mm radial gap) with the arm bolted at mid-travel. Radial stiffness of the printed rear support 1.6\u20133.2 kN/mm (fea.md: stub 288 N \u2192 0.13 mm, rear arm 525 N \u2192 0.09 mm, in series; \u00d7 2 upper bound, ESTIMATE). The extra 61806 friction at 800 N is 18 mN\u00b7m (SKF \u03bc 0.0015): it does not bind or blind the collision observer. **Deleting the 61806** (the review's option) needs the motor's output bearing to carry 121 N radial + 37.5 N\u00b7m tilting in service and 345 N + 137 N\u00b7m at a fault (about its own centre): only a crossed-roller or a preloaded pair with M0 \u2265 137 N\u00b7m qualifies. Seller question still open (output bearing type, C0, M0) \u2014 until then the 61806 stays"
+   "basis": "reactions from the twin wrench of the roll output (the static roll stage taken off) on supports -32.5 / 36.5 mm (69 mm apart): service (basket, hug \u00d7 1.5) 61806 547 N, motor 633 N; fault (bump, stall) 1986 / 2330 N. Misalignment: the stub and the cup's driver pilot are one print (\u00d875.2 pilot on the \u00d875 driver, 0.1 radial) \u2192 static offset \u2264 0.25 worst / 0.15 RSS mm (pilot fit + print coaxiality 0.1 + motor 0.05, ESTIMATE); the rotating seat's own error (the clevis/arm print loop) is taken out by bonding the outer race (Loctite 660, 0.3 mm radial gap) with the arm bolted at mid-travel. Radial stiffness of the printed rear support 1.6\u20133.2 kN/mm (fea.md: stub 288 N \u2192 0.13 mm, rear arm 525 N \u2192 0.09 mm, in series; \u00d7 2 upper bound, ESTIMATE). The extra 61806 friction at 800 N is 18 mN\u00b7m (SKF \u03bc 0.0015): it does not bind or blind the collision observer. **Deleting the 61806** (the review's option) needs the motor's output bearing to carry 122 N radial + 37.8 N\u00b7m tilting in service and 345 N + 137 N\u00b7m at a fault (about its own centre): only a crossed-roller or a preloaded pair with M0 \u2265 137 N\u00b7m qualifies. Seller question still open (output bearing type, C0, M0) \u2014 until then the 61806 stays"
   },
   {
    "item": "M1 roll hard stops (both ends)",
@@ -254,35 +254,35 @@
  ],
  "roll_bearings": {
   "basket \u00d7 1.5": {
-   "R1": 543.3,
-   "R2": 628.1,
-   "F": 120.4,
-   "Mm": 37.5,
-   "T": 3.0,
+   "R1": 547.2,
+   "R2": 632.6,
+   "F": 121.2,
+   "Mm": 37.8,
+   "T": 3.1,
    "note": "floor pick, x 0.50"
   },
   "hug \u00d7 1.5": {
-   "R1": 417.4,
-   "R2": 410.3,
-   "F": 121.1,
-   "Mm": 28.8,
-   "T": 17.2,
+   "R1": 420.2,
+   "R2": 413.1,
+   "F": 121.9,
+   "Mm": 29.0,
+   "T": 17.4,
    "note": "yaw 0\u00b0, elbow -90\u00b0"
   },
   "bump 140 N": {
-   "R1": 1645.3,
-   "R2": 1645.3,
-   "F": 176.2,
-   "Mm": 113.5,
-   "T": 113.5,
+   "R1": 1649.3,
+   "R2": 1649.3,
+   "F": 176.8,
+   "Mm": 113.8,
+   "T": 113.8,
    "note": "forward, -Z"
   },
   "stall (pitch 63 / roll 103 / elbow 63 N\u00b7m)": {
    "R1": 1986.1,
    "R2": 2329.7,
-   "F": 344.9,
+   "F": 345.0,
    "Mm": 137.0,
-   "T": 113.4,
+   "T": 113.7,
    "note": "roll stall, elbow 90\u00b0"
   }
  },
@@ -378,7 +378,7 @@
   },
   {
    "link": "yaw flange \u2194 yaw tube (C1 tie)",
-   "margin": 1.59,
+   "margin": 1.58,
    "case": "preload (assembly \u2192 life)",
    "what": "yaw flange \u2194 tube",
    "ok": true,
@@ -397,7 +397,7 @@
   {
    "link": "elbow shaft: 6061 core + bond + 61808",
    "margin": 1.08,
-   "case": "basket \u00d7 1.5/hug \u00d7 1.5: M 14.4 N\u00b7m at the +Y 61808 (floor pick, x 0.50), T 24.4 N\u00b7m (max of the rows and the elbow rated hold)",
+   "case": "basket \u00d7 1.5/hug \u00d7 1.5: M 14.5 N\u00b7m at the +Y 61808 (floor pick, x 0.50), T 24.6 N\u00b7m (max of the rows and the elbow rated hold)",
    "what": "elbow core + bond (service)",
    "ok": true,
    "open": [],
@@ -435,9 +435,9 @@
   {
    "item": "bone \u2194 yaw flange: 7075 floor",
    "ok": true,
-   "margin": 1.9876023800227294,
+   "margin": 1.9831127597075298,
    "case": "worst service / fault stud force",
-   "text": "the 3.6 mm recess floor carries the most-loaded stud's share of the joint load (the preload closes in the stud \u2194 sleeve loop), 0.43 / 1.27 kN (service / fault), 15.5 mm in to the yaw tie's taps (a 19.6 mm strip, both ends guided: M = F\u00b7L/2): 79 / 231 MPa vs 7075-T6 R_p 460 (service \u2264 R_p / 1.5); the stud ends stand 0.2 mm under the floor (bearing B's outer race is 0.5 mm above it)"
+   "text": "the 3.6 mm recess floor carries the most-loaded stud's share of the joint load (the preload closes in the stud \u2194 sleeve loop), 0.43 / 1.27 kN (service / fault), 15.5 mm in to the yaw tie's taps (a 19.6 mm strip, both ends guided: M = F\u00b7L/2): 79 / 232 MPa vs 7075-T6 R_p 460 (service \u2264 R_p / 1.5); the stud ends stand 0.2 mm under the floor (bearing B's outer race is 0.5 mm above it)"
   }
  ],
  "vband": [
@@ -445,9 +445,9 @@
    "item": "detach V-band: preload over life",
    "case": "service: basket / hug \u00d7 1.5",
    "ok": true,
-   "margin": 1.054556710499723,
-   "before": "D29 wing nut by hand: 1.0\u20135.8 kN fresh (bom.detach_recheck) \u2192 **0.00\u20130.00 kN** after embedding + creep (the band is 1.0 \u00b5m/kN axially, the two printed flanges 1.6, 3 printed interfaces \u00d7 10 \u00b5m) vs **2.16 kN** for no face gap under the worst service row (27.2 N\u00b7m; full face r 15\u201345.5: lever 12.6 mm) \u274c. The D29 row's 832 N used the face as a ring at r 40 (P\u00b7r: 3.2\u00d7 the face's real lever) and kx_check's 22.8 N\u00b7m (the static socket moment \u00d7 1.5), under this file's hug row; fresh at a light hand it gaps at 13 N\u00b7m",
-   "text": "8 \u00d7 DIN 2093 B 16 \u00d7 8.2 \u00d7 0.6 in series under a one-wing lever nut, a steel stop sleeve inside the stack at 0.75 h0: tighten until it stops \u2192 T-bolt 410 N (F(s) of the stack, not the hand), 0.65 N\u00b7m on the lever (\u2264 1.3); P 2.2\u20133.8 kN (\u03bc 0.30\u20130.15); the stack's 2.7 mm of stroke makes the band 63 \u00b5m/kN axially \u2192 life **1.39 kN** vs **1.32 kN** (faces on the outer land r 41\u201345.5: lever 20.6 mm)"
+   "margin": 1.0480090610919452,
+   "before": "D29 wing nut by hand: 1.0\u20135.8 kN fresh (bom.detach_recheck) \u2192 **0.00\u20130.00 kN** after embedding + creep (the band is 1.0 \u00b5m/kN axially, the two printed flanges 1.6, 3 printed interfaces \u00d7 10 \u00b5m) vs **2.17 kN** for no face gap under the worst service row (27.4 N\u00b7m; full face r 15\u201345.5: lever 12.6 mm) \u274c. The D29 row's 832 N used the face as a ring at r 40 (P\u00b7r: 3.2\u00d7 the face's real lever) and kx_check's 23.2 N\u00b7m (the static socket moment \u00d7 1.5), under this file's hug row; fresh at a light hand it gaps at 13 N\u00b7m",
+   "text": "8 \u00d7 DIN 2093 B 16 \u00d7 8.2 \u00d7 0.6 in series under a one-wing lever nut, a steel stop sleeve inside the stack at 0.75 h0: tighten until it stops \u2192 T-bolt 410 N (F(s) of the stack, not the hand), 0.65 N\u00b7m on the lever (\u2264 1.3); P 2.2\u20133.8 kN (\u03bc 0.30\u20130.15); the stack's 2.7 mm of stroke makes the band 63 \u00b5m/kN axially \u2192 life **1.39 kN** vs **1.33 kN** (faces on the outer land r 41\u201345.5: lever 20.6 mm)"
   },
   {
    "item": "detach V-band: printed flanges (service)",
@@ -460,15 +460,15 @@
    "item": "detach V-band: fault (bump / stall)",
    "case": "M 184 N\u00b7m, pull-off 343 N",
    "ok": true,
-   "margin": 4.346238995306038,
+   "margin": 4.345802596353769,
    "text": "the face opens; tipping about the land's far edge needs P = M / R_o + N = 4.4 kN from the band (stack solid on its sleeve): band yield / T-bolt / hinge limit T 3.5 kN \u2192 19.0 kN at \u03bc 0.30; flank 5 MPa on the tension half (\u2264 40); the band grows 9 \u00b5m radially (4.8 mm of lip overlap): it does not ride off"
   },
   {
    "item": "detach V-band: pitch torque",
-   "case": "rated hold 40.5 / pitch peak 62.7 N\u00b7m",
+   "case": "rated hold 40.8 / pitch peak 62.7 N\u00b7m",
    "ok": true,
-   "margin": 1.278737049827331,
-   "text": "3 \u00d7 \u00d86 dowels at r 30 in bearing on the printed holes (\u2248 8 mm a side, ESTIMATE): 9.4 / 14.5 MPa (\u2264 12 / 40); land friction at the life preload 15 N\u00b7m helps"
+   "margin": 1.2696546656869947,
+   "text": "3 \u00d7 \u00d86 dowels at r 30 in bearing on the printed holes (\u2248 8 mm a side, ESTIMATE): 9.5 / 14.5 MPa (\u2264 12 / 40); land friction at the life preload 15 N\u00b7m helps"
   }
  ],
  "vband_model": {
@@ -477,11 +477,11 @@
    "P_hi": 5832.90959734971,
    "life_lo": 0.0,
    "life_hi": 0.0,
-   "need": 2157.595033220782,
+   "need": 2171.075046291254,
    "k_face": 12.611263736263735,
-   "d29_need": 855.7108958474998,
-   "d29_m": 22.818957222599998,
-   "m_svc": 27.21
+   "d29_need": 871.7549105025,
+   "d29_m": 23.2467976134,
+   "m_svc": 27.38
   },
   "after": {
    "T_set": 410.0792546857961,
@@ -489,7 +489,7 @@
    "P0_lo": 2238.63616747429,
    "P0_hi": 3779.289248122658,
    "life_lo": 1392.1750970665612,
-   "need": 1320.1519493502165,
+   "need": 1328.3998667110961,
    "k_face": 20.611263736263737,
    "torque": 0.647925222403558,
    "stroke": 2.7,
@@ -499,17 +499,17 @@
    "flank": 2.0225715902107453,
    "face": 3.090520566282716
   },
-  "M_f": 183.56,
+  "M_f": 183.58,
   "N_f": 343.0,
-  "P_f": 4377.285714285714,
+  "P_f": 4377.725274725275,
   "T_cap": 3485.0,
   "P_cap": 19024.729865024616,
-  "p_flank_f": 4.685205681119803,
-  "dR": 0.009088723998760855,
-  "T_svc": 40.54,
+  "p_flank_f": 4.685676162418729,
+  "dR": 0.009090592020345737,
+  "T_svc": 40.83,
   "T_flt": 62.699999999999996,
   "p_dow": [
-   9.38425925925926,
+   9.45138888888889,
    14.513888888888888
   ],
   "T_fric": 15.070295425745524,
@@ -520,10 +520,10 @@
  "elbow": [
   {
    "item": "elbow core + bond (service)",
-   "case": "basket \u00d7 1.5/hug \u00d7 1.5: M 14.4 N\u00b7m at the +Y 61808 (floor pick, x 0.50), T 24.4 N\u00b7m (max of the rows and the elbow rated hold)",
+   "case": "basket \u00d7 1.5/hug \u00d7 1.5: M 14.5 N\u00b7m at the +Y 61808 (floor pick, x 0.50), T 24.6 N\u00b7m (max of the rows and the elbow rated hold)",
    "ok": true,
-   "margin": 1.0847135725529897,
-   "text": "core 85% of the bending / 86% of the torque: 13 MPa bending + 11 shear \u2192 24 MPa vM (\u2264 96: 6061-T6 fatigue); printed tube 1.1 MPa (Kt 1.5, \u2264 12); bond 0.63 MPa under the clamp (23.5 mm) / 0.92 under the 40T (16 mm) (\u2264 1.0, structural epoxy on abraded PETG); moment into the core over 50 mm: 1.0 MPa on the bore; 61808 140 N \u2192 s0 24.6 (\u2265 1.5), boss 0.4 MPa; the belt's own 7.1 N\u00b7m between the 6708s (elbow_shaft_stress) is a different section"
+   "margin": 1.077202317671767,
+   "text": "core 85% of the bending / 86% of the torque: 13 MPa bending + 12 shear \u2192 24 MPa vM (\u2264 96: 6061-T6 fatigue); printed tube 1.1 MPa (Kt 1.5, \u2264 12); bond 0.63 MPa under the clamp (23.5 mm) / 0.93 under the 40T (16 mm) (\u2264 1.0, structural epoxy on abraded PETG); moment into the core over 50 mm: 1.0 MPa on the bore; 61808 141 N \u2192 s0 24.4 (\u2265 1.5), boss 0.4 MPa; the belt's own 7.2 N\u00b7m between the 6708s (elbow_shaft_stress) is a different section"
   },
   {
    "item": "elbow core + bond (fault)",
@@ -539,7 +539,7 @@
    "case": "service 7.7 / fault 53.5 N\u00b7m tilting",
    "ok": null,
    "margin": null,
-   "text": "the hand hangs on the motor's own output bearing \u2248 5 mm inside its face (ESTIMATE): it needs 74 N radial + 25 N axial + **7.7 N\u00b7m** tilting in service (basket hook, floor pick, x 0.45), 149 N + 343 N + **54 N\u00b7m** at a fault (wrist torsion capped at the 7 N\u00b7m peak: it backdrives). No rating is published (actuators.yaml); **open: seller question** (output bearing type, C0, tilting M0), as the GIM8108's",
+   "text": "the hand hangs on the motor's own output bearing \u2248 5 mm inside its face (ESTIMATE): it needs 75 N radial + 25 N axial + **7.7 N\u00b7m** tilting in service (basket hook, floor pick, x 0.45), 149 N + 343 N + **54 N\u00b7m** at a fault (wrist torsion capped at the 7 N\u00b7m peak: it backdrives). No rating is published (actuators.yaml); **open: seller question** (output bearing type, C0, tilting M0), as the GIM8108's",
    "open": true
   },
   {
@@ -568,20 +568,20 @@
  ],
  "wrist_loads": {
   "service": [
-   333.69,
-   74.19
+   333.53,
+   74.5
   ],
   "fault": [
    3351.61,
-   144.96
+   145.17
   ],
   "pitch_service": [
-   7.67,
-   74.24
+   7.69,
+   74.54
   ],
   "pitch_fault": [
    53.51,
-   148.8
+   149.01
   ]
  }
 }

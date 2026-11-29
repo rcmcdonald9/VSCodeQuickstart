@@ -5,9 +5,9 @@
 | base | 9.85 | ≤ 10 | ✅ |
 | battery | 1.10 | ≤ 3 | ✅ |
 | ballast (2 removable blocks) | 4.90 | ≤ 10 | ✅ |
-| upper | 9.33 | ≤ 10 | ✅ |
+| upper | 9.26 | ≤ 10 | ✅ |
 | arm (each, detachable) | 5.13 | ≤ 10 | ✅ |
-| **total robot** | **35.44** | | |
+| **total robot** | **35.36** | | |
 
 **base detail**
 
@@ -34,7 +34,7 @@
 
 | Item | kg |
 |---|---|
-| 2× shoulder pitch module (CAD: stage, balancer, V-band) | 2.438 |
+| 2× shoulder pitch module (CAD: stage, balancer, V-band) | 2.362 |
 | lift motor | 1.480 |
 | spine extrusion | 1.325 |
 | head | 0.994 |
