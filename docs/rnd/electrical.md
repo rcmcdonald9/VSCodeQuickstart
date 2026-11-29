@@ -7,7 +7,7 @@
                                                          ├─ BASE CHANNEL (W15, NOT on the contactor): Q9 base switch (LM5069-1 + IRFB7530, soft-start = base pre-charge) enabled through U20's OFF-delay safety contacts (G9SA-321-T075, 2.0 s)
                                                          │    └─ VBUS_B ─┬─ base clamp leg Q10 (1 × NH-50, 26.0 / 25.7 V) + FORCE_B on the switch's opening edge
                                                          │               ├─ F 20 A → base: 4 wheel cartridges (CAN bus A; stop category 1: ramp, then U20 removes power)
-                                                         │               └─ one 55 N JF-1264B pull solenoid pulling the 4 lock plates through Ø1 cables (D29 #9) (released only while powered: U20 opening locks them)
+                                                         │               └─ 4 × 25 N JF-1039 pull solenoids, one per caster (released only while powered: U20 opening locks them)
                                                          └─ E-STOP CONTACTOR (ALEV100, DC-rated; coil: mushroom NC ×2 in series → watchdog MOSFET; aux contact → feedback + discharge)
                                                             └─ PRE-CHARGE branch around it: relay K_PRE (opens on every stop) + 3.3 Ω RH-50 (A5 v2: switched, never permanent)
                                                               ├─ REGEN CLAMP / BUS DISCHARGE on the motor bus: TLV3202 comparator on 26.0 / off 25.7 V ± 1 %, 2 µs filter, 50 µs min on-time → 3 × IRFB7530 → 3 × 0.56 Ω NH-50, each with a freewheel Schottky (Neon #2 F1); forced on by a 100 ms one-shot on the contactor's opening edge (never while K_PRE is closed)
@@ -68,22 +68,22 @@ Worst case: **both arms + the lift decelerating at once, at the drives' peak tor
 
 | Joint (each arm) | Motor | I + rotor (kg·m²) | Top speed (rad/s) | Energy (J) | Peak bus power (W) | Stop time (s) |
 |---|---|---|---|---|---|---|
-| shoulder pitch | GIM8108-8 | 2.07 | 5.9 | 36 | 282 | 0.18 |
-| shoulder roll | GIM8108-36 | 2.17 | 6.8 | 51 | 545 | 0.14 |
-| upper-arm yaw | GIM6010-8 | 0.62 | 13.7 | 58 | 114 | 0.38 |
-| elbow | GIM8108-8 | 0.69 | 5.9 | 12 | 282 | 0.06 |
-| lift (moving 19.4 kg; 34.6 kg with the rotor) | GIM6010-8 | – | 0.73 m/s | 13 | 321 | – |
-| **Robot total (2 arms + lift)** | | | | **324 J** | **2767 W** | |
-| M1 bench (one arm, 2 kg in hand, D20 motors) | | | | 119 J | 1328 W | |
+| shoulder pitch | GIM8108-8 | 2.12 | 5.9 | 36 | 282 | 0.19 |
+| shoulder roll | GIM8108-36 | 2.23 | 6.8 | 52 | 545 | 0.15 |
+| upper-arm yaw | GIM6010-8 | 0.63 | 13.5 | 58 | 111 | 0.39 |
+| elbow | GIM8108-8 | 0.70 | 5.9 | 12 | 282 | 0.06 |
+| lift (moving 20.2 kg; 35.3 kg with the rotor) | GIM6010-8 | – | 0.73 m/s | 13 | 321 | – |
+| **Robot total (2 arms + lift)** | | | | **329 J** | **2761 W** | |
+| M1 bench (one arm, 2 kg in hand, D20 motors) | | | | 121 J | 1320 W | |
 
-Continuous regen: lowering the torso at full speed returns 140 W, at the rated 0.20 m/s 38 W. The clamp's continuous rating is 150 W (3 NH-50 on their reference heatsink), so **lowering is capped at the rated speed whenever the pack is full or the supply is a bench PSU** (planner rule; the clamp's thermal switch latches a fault if it is ignored).
+Continuous regen: lowering the torso at full speed returns 145 W, at the rated 0.20 m/s 40 W. The clamp's continuous rating is 150 W (3 NH-50 on their reference heatsink), so **lowering is capped at the rated speed whenever the pack is full or the supply is a bench PSU** (planner rule; the clamp's thermal switch latches a fault if it is ignored).
 
 **Part (Neon review #2 finding 1):** 3 × **Vishay Dale NH-50, 0.56 Ω** (the RH-50's housing with a non-inductive Ayrton-Perry winding: Vishay gives the NH the same ratings as the RH, 50 W on its heatsink, short-time overload 5 × rated for 5 s = **1250 J per resistor**) in parallel = 0.19 Ω, switched by 3 × Infineon IRFB7530PbF (60 V, 2.0 mΩ max, 195 A package limit; one per resistor), **each resistor with a Vishay VS-40CPQ060-N3 (60 V, 2 × 20 A common-cathode Schottky, TO-247AC, both legs in parallel) across it** (freewheel path), a TI TLV3202 dual push-pull comparator (40 ns typ, 55 ns max) with a TL431B reference (on 26.0 V, off 25.7 V, ± 1 %; 2 µs filter, 50 µs minimum on-time), a UCC27524 gate driver with gate resistors that set ≈ 0.3 µs switching edges, 10 µF film capacitors at the MOSFETs, and an 85 °C NC thermal switch on the resistor plate. **Mandatory on the M1 bench** (a bench PSU cannot sink current). The 33 V TVS stays only as an edge snubber: a TVS that does not conduct at 25.2 V clamps far above 28 V at current, so it cannot enforce the drive limit (Astra 17). On the bench, an ideal-diode stage stops regen reaching the PSU.
 
 | Check | Value | Limit | |
 |---|---|---|---|
-| Sink power at the lowest threshold (25.59 V² / 0.19 Ω) | 3509 W | ≥ worst-case peak 2767 W | ✅ |
-| Pulse energy per resistor (324 J / 3) over the longest stop (0.38 s; mean 282 W = 5.6 × rated) | 108 J | ≤ min(25 % of the 5 s rating, rating × √(t / 5 s)) = 312 J (ESTIMATE; 2.9×) | ✅ |
+| Sink power at the lowest threshold (25.59 V² / 0.19 Ω) | 3509 W | ≥ worst-case peak 2761 W | ✅ |
+| Pulse energy per resistor (329 J / 3) over the longest stop (0.39 s; mean 284 W = 5.7 × rated) | 110 J | ≤ min(25 % of the 5 s rating, rating × √(t / 5 s)) = 312 J (ESTIMATE; 2.8×) | ✅ |
 | Highest bus voltage while clamping (+1 % tol. + hysteresis + comparator delay × dV/dt) | 26.26 V | ≤ 28 V − 0.5 V | ✅ |
 | Clamp off at a full pack (lowest threshold − hysteresis) | 25.44 V (with the comparator delay 25.44 V) | > 25.2 V | ✅ |
 | Peak current (MOSFETs, wiring) | 141 A (47 A per MOSFET) | 195 A package limit each | ✅ |
@@ -96,8 +96,8 @@ Continuous regen: lowering the torso at full speed returns 140 W, at the rated 0
 
 | Bus | C | Worst regen current | Overshoot from the comparator delay (TLV3702 → TLV3202) | Undershoot after switch-off (TLV3702 → TLV3202) | f_sw max | MOSFET switching loss at f_max (each) |
 |---|---|---|---|---|---|---|
-| robot | 11.8 mF | 107 A | 328 → 0.5 mV | 431 → 0.7 mV | 10.0 kHz | 3.6 W |
-| M1 | 7.1 mF | 51 A | 262 → 0.4 mV | 718 → 1.1 mV | 10.0 kHz | 3.6 W |
+| robot | 11.8 mF | 107 A | 327 → 0.5 mV | 431 → 0.7 mV | 10.0 kHz | 3.6 W |
+| M1 | 7.1 mF | 51 A | 261 → 0.4 mV | 718 → 1.1 mV | 10.0 kHz | 3.6 W |
 
 With the TLV3702's 36 µs the old thresholds (26.5 V, 0.4 V) would have dipped to 25.12 V, under a full pack (the clamp then drains the supply / pack), and overshot by up to 0.33 V; with the TLV3202 both are negligible. 0.8 V of hysteresis (the review's suggestion) does not fit inside 25.2 … 27.5 V with a ± 1 % threshold. **Astra review #3 (rnd/safety_board_sim.py, ngspice):** the fast comparator alone rings at MHz, because the clamp's own turn-on step at the board node (≈ 146 A × C1's ESR plus the film capacitor's sag, ≈ 2 V) exceeds the window; a 2 µs divider filter and a 50 µs minimum on-time (U16) bound the chopper to a few kHz, and the window moved down to on 26.0 / off 25.7 V because the drives sit above the board by their regen current × harness resistance (*Safety board simulation* below).
 
@@ -169,7 +169,7 @@ Block diagram and netlist of the mandatory bench board. It is a design to be bui
 
 | LM5069-1 base switch (v5; TI SNVS452G, ESTIMATE until re-read from the PDF) | Value | Limit | |
 |---|---|---|---|
-| current limit, low corner ≥ base peak (threshold climb) + caster solenoid (A) | 32.33 | 29.92 | ✅ |
+| current limit, low corner ≥ base peak (threshold climb) + caster solenoid (A) | 32.33 | 30.42 | ✅ |
 | current limit, typical ≈ the 35 A intent (BASE_SWITCH i_limit) ± 10 % (A) | 36.67 | 35.00 | ✅ |
 | soft-start FET power (V_FULL × inrush + idle + bleeder) ≤ power limit, low corner: the timer never runs at start (W) | 28.77 | 75.80 | ✅ |
 | ramp 0 → 25.2 V ≈ BASE_SWITCH t_soft ± 20 % (ms) | 51.97 | 50.00 | ✅ |
@@ -205,7 +205,7 @@ Discrepancy (v4):           U17 XOR(U8_OUT = the Q4 gate command, AUX_DB) > 40 m
 Feedback to the Pi:         AUX_RAW → GPIO27 (AUX_OK, undebounced: the supervisor filters it);  S1b/S2b ch2 ─ U13 PC817 ─ GPIO22 (ESTOP_SENSE)
 
 Base channel (robot board, W15; not populated on the M1 bench):
-VIN ─ R79 1.5mΩ ─ Q9 IRFB7530 (U21 LM5069-1: soft-start, 35 A breaker) ─ VBUS_B ─┬─ F4 20A ─► 4 wheel cartridges;  caster-release solenoid (one, 4 cables) (Q11 + D8, gate GPIO26 CASTER_REL, pull-down)
+VIN ─ R79 1.5mΩ ─ Q9 IRFB7530 (U21 LM5069-1: soft-start, 35 A breaker) ─ VBUS_B ─┬─ F4 20A ─► 4 wheel cartridges;  4 caster-lock solenoids (Q11–Q14 + D8, gate GPIO26 CASTER_REL, pull-down)
                                                                     ├─ R7 0.56Ω NH-50 ∥ D7 VS-40CPQ060 ── Q10 IRFB7530 ── GND; C4 10µF film   (U23 TLV3202 on 26.0 / off 25.7 V + 2µs RC ∨ U24 50µs ∨ FORCE_B → U56 OR3 → U31 UCC27517)
                                                                     └─ R8 1kΩ bleeder; divider → U26 DISC_B (VBUS_B up ∧ ¬EN for > 50 ms → GPIO24 + BMS discharge-off request)
 U21 EN ← +24V_L ─ U20 delayed contact 1 ─ U20 delayed contact 2   (U20 G9SA-321-T075, OFF-delay 2.0 s; ch1 = S1c ─ S2c ─ U27 photoMOS (LATCH), ch2 = S1d ─ S2d; reset = SB1b)
@@ -265,7 +265,7 @@ FORCE_B:                    U25 SN74LVC1G123 100 ms one-shot on U21 EN falling �
 | U26, U54, U55 | U26 TLV3202 + R101·C63 RC (50 ms) + D24; glue (v5, N11): U54 SN74LVC1G04, U55 SN74LVC1G08 | VBUS_B divider ∧ ¬EN → DISC_B (GPIO24) | shorted Q9: the Pi sends the BMS discharge-off request (the robot's second break, as for a welded K1) |
 | R8 | 1 kΩ 3 W | VBUS_B → GND | base bus bleeder |
 | F4 | 20 A ATO (v5, N6: was 'F 20A' with no ref) | VBUS_B → BASE_OUT (the 4 wheel cartridges) | base branch fuse |
-| Q11, D8 | 1 × logic-level MOSFET (IRLML2060, 60 V) + D8 1N4007 flyback diode (BOM line 'D18b solenoid driver') | VBUS_B → one 55 N JF-1264B pull solenoid pulling the 4 lock plates through Ø1 cables (D29 #9) (≈ 1.1 A while released, ESTIMATE); gate from the Pi: GPIO26 (CASTER_REL, v5, N8) via R105 100 Ω, R106 100 kΩ pull-down | caster release only while VBUS_B is up: U20 opening (≤ 2.2 s) or any power loss locks the casters |
+| Q11–Q14, D8 | 4 × logic-level MOSFET (IRLML2060, 60 V) + D8 1N4007 flyback diode (BOM line 'D18b solenoid driver') | VBUS_B → 4 × 25 N JF-1039 pull solenoids, one per caster (≈ 1.6 A while released, ESTIMATE); gate from the Pi: GPIO26 (CASTER_REL, v5, N8) via R105 100 Ω, R106 100 kΩ pull-down | caster release only while VBUS_B is up: U20 opening (≤ 2.2 s) or any power loss locks the casters |
 
 | State | Condition | Effect |
 |---|---|---|
@@ -290,7 +290,7 @@ The base used to hang after K1, so every e-stop cut it at once (and a drive that
 | 5. regen on the base branch | the ramp returns ≈ 10 J at ≤ 13 W into VIN (the pack); with the BMS charge FET off a base clamp leg Q10 (same parts and window as the arm clamp) holds VBUS_B ≤ 26.3 V; never a diode into the arm clamp (FORCE would empty the base bus) | ✅ |
 | 6. odometry into the supervisor | software (sw/); the board only needs the base heartbeat | – |
 
-**Cost (BOM owner):** U20 $501 is most of it; the board-level alternative (board-level dual timer (SN74LVC1G123 RC + an independent crystal-timed counter, either one drops the enable), set 2.25 s, ≈ $8, ± 20 %, not rated) was the owner's trade: **D32 (2026-11-28) chose it for now** (the KiCad drawing still shows the G9SA in U20's place; the board timer pair is drawn next). The caster release (one 55 N JF-1264B pull solenoid pulling the 4 lock plates through Ø1 cables (D29 #9), ≈ 1.1 A while released, ESTIMATE) sits on VBUS_B; the base branch's fuse stays 20 A. Its duty rating at 24 V is not in the listing: if the JF-1264B is intermittent-rated, the Pi holds it with PWM after pull-in (check on arrival).
+**Cost (BOM owner):** U20 $501 is most of it; the board-level alternative (board-level dual timer (SN74LVC1G123 RC + an independent crystal-timed counter, either one drops the enable), set 2.25 s, ≈ $8, ± 20 %, not rated) was the owner's trade: **D32 (2026-11-28) chose it for now** (the KiCad drawing still shows the G9SA in U20's place; the board timer pair is drawn next). The caster release (4 × 25 N JF-1039 pull solenoids, one per caster, ≈ 1.6 A while released, ESTIMATE) sits on VBUS_B; the base branch's fuse stays 20 A. Its duty rating at 24 V is not in the listing: if the JF-1264B is intermittent-rated, the Pi holds it with PWM after pull-in (check on arrival).
 
 | E-stop sequence (safety_board_sim.md §6) | Arm torque off | Base stopped | Base power off | Speed left |
 |---|---|---|---|---|
@@ -328,8 +328,8 @@ The base used to hang after K1, so every e-stop cut it at once (and a drive that
 **Integrated stop on the virtual bench** (sw/test_s2.py `test_integrated_stop`, docs/sw/integrated_stop.json; board model at monostable +20 % and a 10 ms release): a contact latches the collision fault only and the compliant hold keeps the heartbeat and K1; every hard fault then overrides it (ms to heartbeat drop / contactor open / no torque: e-stop 12 / 10 / 10; process hang 0 / 38 / 32; NaN feedback 2 / 38 / 2; bus silent 22 / 58 / 32; bus-off 22 / 58 / 32; over-temperature 10 / 46 / 10; supply trip 2 / 0 / 2). **A silent bus or bus-off is the slow case:** the supervisor needs fb_max_age (20 ms) to call it, then the watchdog runs, so the contactor opens at 58 ms and the hardware path alone ends at ≈ 61 ms, over the 50 ms budget; torque is gone at 32 ms only because the drive's own CAN timeout (30 ms) fires. That timeout is unverified on the GIM (Step 1, sw.gim_discover): without it the hardware path must lose ≈ 11 ms: fb_max_age ≤ 9 ms on the real adapter (it is 20 ms for the 0–9 ms pil9 bus), or watchdog_s ≤ 15 ms (sized at 25 ms on loop jitter).
 
 ### Category-0 drop protection (bench)
-Category 0 removes torque, so the arm falls (Astra 18). From horizontal, the M1 arm (D20 motors, 1 kg in hand, 6.4 kg outboard of pitch, COM 301 mm) releases **15 J** after the balancer's share; with a 10 lb half-basket it is 24 J. Rules for every powered bench test:
-- **Mechanical catch:** an adjustable padded cradle (EVA foam on a bolted aluminium bar) set ≤ 50 mm under the forearm or hand in every pose under test, or a Dyneema tether from the stand with ≤ 50 mm slack: drop energy ≤ 3.2 J. Rated ≥ 632 N (10 × the arm's weight).
+Category 0 removes torque, so the arm falls (Astra 18). From horizontal, the M1 arm (D20 motors, 1 kg in hand, 6.6 kg outboard of pitch, COM 306 mm) releases **15 J** after the balancer's share; with a 10 lb half-basket it is 25 J. Rules for every powered bench test:
+- **Mechanical catch:** an adjustable padded cradle (EVA foam on a bolted aluminium bar) set ≤ 50 mm under the forearm or hand in every pose under test, or a Dyneema tether from the stand with ≤ 50 mm slack: drop energy ≤ 3.3 J. Rated ≥ 651 N (10 × the arm's weight).
 - Payload tray under the gripper; belt guards on; the stand bolted to the bench; operator outside the whole fall envelope (remote button).
 - On the robot: the arms stay category 0 and the base is SS1 through its own channel (*Base channel* above); the lift pawl holds the torso.
 
