@@ -1,10 +1,10 @@
 {
- "screws": 155,
- "items": 273,
- "cost": 21.12,
- "mass_kg": 0.557,
- "tool_ok": 155,
- "tool_n": 155,
+ "screws": 153,
+ "items": 269,
+ "cost": 20.94,
+ "mass_kg": 0.551,
+ "tool_ok": 153,
+ "tool_n": 153,
  "min_margin": 2.1,
  "rows": [
   {
@@ -104,6 +104,14 @@
    "margin": 2.5
   },
   {
+   "group": "coupling_wall",
+   "n": 0,
+   "fastener": "printed socket front wall: 2 stubs 8.3 mm wide either side of the plug pocket (|y| \u2264 22)",
+   "load": 2176,
+   "cap": 6640,
+   "margin": 3.1
+  },
+  {
    "group": "caster_deck",
    "n": 16,
    "fastener": "M4 \u00d7 20 into DIN 562 square nuts",
@@ -177,11 +185,11 @@
   },
   {
    "group": "seam",
-   "n": 6,
-   "fastener": "M4 \u00d7 20 + nuts (3 per front seam)",
-   "load": 382,
+   "n": 4,
+   "fastener": "M4 \u00d7 20 + nuts (2 per front seam)",
+   "load": 574,
    "cap": 1192,
-   "margin": 3.1
+   "margin": 2.1
   },
   {
    "group": "battery",

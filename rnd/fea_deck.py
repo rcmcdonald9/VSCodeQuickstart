@@ -40,9 +40,12 @@ DOCS = Path(__file__).resolve().parent.parent / "docs" / "rnd"
 MIN = (Align.CENTER, Align.CENTER, Align.MIN)
 SEAM_GAP = 1.0                   # FEA seam gap (the CAD's 0.15 mm, widened so the mesh does not bridge it)
 LIFT = 1.0                       # coupling / guide block stand-off: they touch the deck only through their bolt plugs
-BLOCK_H = 20.0                   # top of the caster guide block kept in the model
-SCHWARZ = (60.0, 10.0)           # Schwarz blocks: box size, overlap (mm)
-CURV = (6, 2.0)                  # gmsh: elements per 2π on curved faces, minimum element size (mm)
+BLOCK_H = 6.0                    # the caster guide block, drawn as a 6 mm plate (stiffened, below)
+COUP_T = 6.0                     # the mast coupling block (40 mm walls), drawn as a 6 mm frame plate (stiffened, below)
+STIFF = 300.0                    # E multiplier on those two: ≈ (40 / 6)³, so they act as the rigid blocks they are while the model stays
+#                                  plate-like (3D P2 blocks made the factorisation run out of memory on this box)
+SCHWARZ = (40.0, 8.0)            # Schwarz blocks: box size, overlap (mm)
+CURV = (4, 3.0)                  # gmsh: elements per 2π on curved faces, minimum element size (mm)
 POD_PATCH = 7.0                  # pod bolt patch radius (washer / insert face)
 G = 9.81
 
@@ -82,9 +85,9 @@ def model():
         for a in (45.0, 135.0, 225.0, 315.0):                            # open the seam to SEAM_GAP
             p -= Rot(0, 0, a) * Pos(150.0, 0, zb - 40) * Box(320.0, SEAM_GAP, 60.0, align=MIN)
         deck = p if deck is None else deck + p
-    c = Pos(-60, 0, base.Z1) * (Box(100, 100, 40, align=MIN) - Box(60.6, 60.6, 40, align=MIN))   # base.coupling() without its bolt holes (the bolts fill them)
+    c = Pos(-60, 0, base.Z1) * (Box(100, 100, COUP_T, align=MIN) - Box(60.6, 60.6, COUP_T, align=MIN))   # base.coupling()'s footprint, no bolt holes
     pk = base.HARNESS["plug_pocket"]                                     # with the W24c plug pocket through its front wall
-    c -= Pos(sum(pk["x"]) / 2, 0, base.Z1) * Box(pk["x"][1] - pk["x"][0] + 0.2, 2 * pk["y"], 40, align=MIN)
+    c -= Pos(sum(pk["x"]) / 2, 0, base.Z1) * Box(pk["x"][1] - pk["x"][0] + 0.2, 2 * pk["y"], COUP_T, align=MIN)
     solid = deck + Pos(0, 0, LIFT) * c
     for az in base.CASTER_AZ:
         blk = base._at(az) * Pos(0, 0, zb - LIFT - BLOCK_H) * Cylinder(base.TUBE_RO, BLOCK_H, align=MIN)
@@ -143,13 +146,31 @@ def _rigid_patch_traction(pts, area, F, M):
     return c, np.asarray(F, float) / area.sum(), Om
 
 
+def stiff_region(x):
+    """The coupling and caster-guide plates (E × STIFF): above the deck top + the plug gap, or under a guide's plug gap."""
+    zb = base.Z1 - base.DECK_T
+    m = x[2] > base.Z1 + LIFT - 0.01
+    for az in base.CASTER_AZ:
+        c = (base._at(az) * Pos(0, 0, 0)).position
+        m = m | ((x[2] < zb - LIFT + 0.01) & (np.hypot(x[0] - c.X, x[1] - c.Y) < base.TUBE_RO + 0.5))
+    return m
+
+
 def assemble(mesh, order=1):
     """Basis, stiffness and boundary facets, built once per mesh; LU factors are cached per support set (ctx["lu"])."""
-    from skfem import Basis, ElementTetP1, ElementTetP2, ElementVector, asm
-    from skfem.models.elasticity import lame_parameters, linear_elasticity
+    from skfem import Basis, BilinearForm, ElementTetP1, ElementTetP2, ElementVector, asm
+    from skfem.helpers import ddot, sym_grad, trace
+    from skfem.models.elasticity import lame_parameters
     e = ElementVector(ElementTetP2() if order == 2 else ElementTetP1())
     ib = Basis(mesh, e)
-    K = asm(linear_elasticity(*lame_parameters(E, NU)), ib).tocsr()
+    lam, mu = lame_parameters(E, NU)
+
+    @BilinearForm
+    def elast(u, v, w):
+        k = np.where(stiff_region(w.x), STIFF, 1.0)
+        eu, ev = sym_grad(u), sym_grad(v)
+        return k * (2 * mu * ddot(eu, ev) + lam * trace(eu) * trace(ev))
+    K = asm(elast, ib).tocsr()
     bnd = mesh.boundary_facets()
     xy = np.zeros((2, K.shape[0]))
     for c in range(3):                                                  # every dof's node position (vertices; P2: + edge midpoints)
@@ -157,6 +178,11 @@ def assemble(mesh, order=1):
         if order == 2:
             xy[:, ib.edge_dofs[c]] = mesh.p[:2][:, mesh.edges].mean(axis=1)
     return dict(mesh=mesh, e=e, ib=ib, K=K, bnd=bnd, mids=mesh.p[:, mesh.facets[:, bnd]].mean(axis=1), lu={}, dof_xy=xy)
+
+
+def _rss():
+    import resource
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
 
 
 def schwarz(A, xy, box=SCHWARZ[0], ov=SCHWARZ[1]):
@@ -211,8 +237,15 @@ def solve(ctx, fixkey, fixed, loads, joints_=()):
         gc.collect()
         D = ib.get_dofs(facets=bnd[fixed(mids)]).all()
         I = np.setdiff1d(np.arange(K.shape[0]), D)
-        ctx["lu"][fixkey] = (I, schwarz(K[I][:, I].tocsr(), ctx["dof_xy"][:, I]))
+        KI = K[I]
+        A = KI[:, I].tocsr()
+        del KI
+        gc.collect()
+        print(f"    {fixkey}: reduced {A.shape[0]:,} dof, {A.nnz:,} nnz, peak RSS {_rss():.1f} GB", flush=True)
+        ctx["lu"][fixkey] = (I, schwarz(A, ctx["dof_xy"][:, I]))
+        del A
     I, (A, Mp, nb) = ctx["lu"][fixkey]
+    print(f"    {fixkey}: {nb} Schwarz blocks ready ({time.time() - t0:.0f} s), peak RSS {_rss():.1f} GB", flush=True)
     it = [0]
     xs, info = cg(A, f[I], rtol=1e-8, maxiter=4000, M=Mp, callback=lambda xk: it.__setitem__(0, it[0] + 1))
     if info != 0:
@@ -272,7 +305,8 @@ def cases():
     m_up = L["m_upper"] + L["m_basket"]
     Mc = L["m_basket"] * G * L["x_basket"] + m_up * L["a_mast"] * L["h_upper"]
     Mbasket = L["m_basket"] * G * L["x_basket"]
-    ztop = base.Z1 + LIFT + 40.0
+    ztop = base.Z1 + LIFT + COUP_T
+    Mc = Mc + m_up * L["a_mast"] * (40.0 - COUP_T) / 1000                # the stop force acts 34 mm lower on the thin coupling plate
     top = lambda x: (np.abs(x[2] - ztop) < 0.3) & (x[0] < -9) & (x[0] > -111)
     pods = {a: _pod_patch(a, zb) for a in (0, 90, 180, 270)}
     fix_all = lambda x: pods[0](x) | pods[90](x) | pods[180](x) | pods[270](x)
@@ -354,7 +388,7 @@ def _deck_mask(cen):
 
 def main(argv=()):
     argv = list(argv) or sys.argv[1:]
-    h = float(argv[argv.index("--h") + 1]) if "--h" in argv else 12.0
+    h = float(argv[argv.index("--h") + 1]) if "--h" in argv else 16.0
     order = int(argv[argv.index("--order") + 1]) if "--order" in argv else 2
     t0 = time.time()
     cal = calib(h, order)
@@ -366,7 +400,7 @@ def main(argv=()):
     J = joints()
     res = []
     ctx = assemble(msh, order)
-    print(f"assembled {ctx['K'].shape[0]:,} dof ({time.time() - t0:.0f} s)", flush=True)
+    print(f"assembled {ctx['K'].shape[0]:,} dof, {ctx['K'].nnz:,} nnz ({time.time() - t0:.0f} s, peak RSS {_rss():.1f} GB)", flush=True)
     for fixkey, name, fixed, loads in cases():
         r = solve(ctx, fixkey, fixed, loads, joints_=J)
         dm = _deck_mask(r["cen"])

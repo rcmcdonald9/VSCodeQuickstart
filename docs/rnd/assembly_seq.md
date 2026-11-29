@@ -29,7 +29,7 @@ things for every drive shaft:
 | elbow shaft (D19: 40T one piece; 2 × 61808 in capped U-seats + 2 × 6708; the cassette goes in from below) | z 3.7…9.7 (Ø40.0): ✅ −Z end; z 37.7…42.9 (Ø40.0): ✅ +Z end; z -57.5…-50.5 (Ø40.0): ✅ −Z end; z 50.5…57.5 (Ø40.0): ✅ +Z end | ✅ | ✅ |
 | D26 direct stage, stub v5 (Astra #3 m7: C45+QT integral pinion shaft = Ø42 flange on the motor output + neck + hobbed 20T + Ø12 seat, one piece; the 6001 slides on from its free end) at pitch, yaw, elbow | z -42.0…-34.0 (Ø12.0): ✅ −Z end | ✅ | ✅ |
 | D16 wrist-roll spindle (loop 43: from above, shoulder on the upper bearing; bearings from below, end cap) | z -91.1…-84.1 (Ø20.0): ✅ −Z end; z -98.1…-91.1 (Ø20.0): ✅ −Z end | ✅ | ✅ |
-| wheel shaft + flange (×4; W24b: plates 4 mm inboard, tied to the hub by 4 × M4) | z -17.5…-10.5 (Ø40.0): ✅ +Z end; z -35.5…-28.5 (Ø40.0): ✅ +Z end | ✅ | ✅ |
+| wheel shaft + flange (×4; W24b: plates 4 mm inboard, tied to the hub by 2 × M4 (W25d, was 4)) | z -17.5…-10.5 (Ø40.0): ✅ +Z end; z -35.5…-28.5 (Ø40.0): ✅ +Z end | ✅ | ✅ |
 
 ## R14 (c) tool access
 
@@ -175,7 +175,7 @@ Every base screw (rnd/parts/base.py fasteners(); loads, sizes and BOM in [base_f
 | rim | rim arcs + skirt top tabs → deck | 16 | 16/16 ✅ | — |
 | lidar | lidar adapter → deck | 3 | 3/3 ✅ | — |
 | clip | bumper light ring clips → skirt | 8 | 8/8 ✅ | — |
-| seam | deck quarter seams (bench, deck upside down) | 6 | 6/6 ✅ | — |
+| seam | deck quarter seams (bench, deck upside down) | 4 | 4/4 ✅ | — |
 | battery | battery tray (belly_4) → belly pan | 2 | 2/2 ✅ | — |
 | electronics | electronics bay → belly posts | 2 | 2/2 ✅ | — |
 | power_board | power board (Al clamp plate) → belly pan | 2 | 2/2 ✅ | — |
