@@ -156,7 +156,7 @@ def people_section():
          "| Task (as designed) | Cycle (s) | Hands outside PERSON_WS (s) | Base > 0.1 m/s (s) | Heavy carry (s) | " + " | ".join(s["name"].split(":")[0] for s in sc) + " |",
          "|---|---|---|---|---|" + "---|" * len(sc)]
     for r in d["tasks"]:
-        L.append(f"| {r['task']} | {r['cycle']:.0f} | {r['out_pws_s']:.0f} | {r['base_fast_s']:.0f} | {r['heavy_move_s']:.0f} | "
+        L.append(f"| {r['task']}{'' if r['ok'] else ' (run fails part-way: its timeline so far)'} | {r['cycle']:.0f} | {r['out_pws_s']:.0f} | {r['base_fast_s']:.0f} | {r['heavy_move_s']:.0f} | "
                  + " | ".join(f"+{x['mean']:.0f} s ({x['frac']:.0%}), p90 +{x['p90']:.0f} s" for x in r["scen"]) + " |")
     return L + [""]
 
