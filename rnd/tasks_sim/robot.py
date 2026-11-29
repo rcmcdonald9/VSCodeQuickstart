@@ -10,7 +10,8 @@ Built from the kinematic twin (rnd/twin.build_xml: CAD hulls, CAD masses, joint 
   rnd/twin.ACTUATOR_DATASHEET. Wrist roll: STS3215 position servo. Lift: GIM6010-8 on the 20T HTD pulley.
 - **Gripper (W28b): the drawn rack1 parallel jaw** (rnd/parts/gripper_rack.py, PIP_GRIPPER=rack1, the default): the
   fixed finger (pad face x = +30 mm, 10 mm thick, 22 wide, the last 10 mm chamfered to a 2 mm tip at z −168, a 4 mm
-  V-groove at the root) with the D21 hook lip on its back (x 40 → 49, z −166 … −158, 22 wide, on a 4 mm plate), and the
+  V-groove at the root) with the D21 hook lip on its back (W29a: a 13.5 mm seat past the 4 mm plate at z −159 and a
+  2.5 × 2 mm up-stand at its end, x 40 → 60, 22 wide, the underside −166 rising to −162; W25b's: x 40 → 49, top −158), and the
   moving finger on a carriage (the STS3215 rides it, its Ø36 pinion rolling on the fixed rack under the 194 mm base
   plate): a slide joint, opening 0 … 110 mm, the moving face at x = 30 − opening. Hard geometry as drawn: base plate,
   rods, rack, end block, −X end wall + garage, camera + cheeks (static side, −Y), carriage, pinion shroud, pull lip.
@@ -52,8 +53,12 @@ GRIPPER = "rack1"                    # task-sim hand model (W28b): "rack1" = the
 R1 = dict(F=30.0, zb=-100.4, zp=-106.4, z_rod=-117.4, rod_y=(-12.0, 6.0), rod_x=(-144.1, 38.0), c_top=-112.4, c_bot=-149.65,
           c_y=(-24.2, 13.4), c_len=48.6, x0=-144.6, x1=44.0, y_plate=(-30.5, 32.0), z_sh=(-157.15, -120.65), y_sh=(26.5, 28.0),
           rack_x=(-111.22, 17.62), y_pin=(17.0, 25.0), z_pitch=-117.65, garage=34.0, wall=4.0, z_s=-135.65, r_p=18.0,
-          stroke=110.0, z_tip=-168.0, t=10.0, w=22.0, tip=2.0, v_top=4.0, v_len=28.0, hook_proud=9.0, hook_h=8.0,
-          hook_above=2.0, hook_plate=4.0, cam=((16.1, 43.9), (-66.1, -33.9), (-102.6, -71.4)))
+          stroke=110.0, z_tip=-168.0, t=10.0, w=22.0, tip=2.0, v_top=4.0, v_len=28.0, hook_proud=20.0, hook_h=7.0,
+          hook_above=2.0, hook_plate=4.0, hook_seat=13.5, hook_stand=(2.5, 2.0), hook_rise=4.0, hook_top=-118.6,
+          cam=((16.1, 43.9), (-66.1, -33.9), (-102.6, -71.4)))
+# W29a hook lip (gripper_rack.HOOK / hook_geom): hook_proud from the finger back; hook_h = the seat over the underside at the
+# plate; hook_seat = the clear seat past the plate; hook_stand = (thickness, height) of the up-stand at its end; hook_rise =
+# the underside's rise toward the end (modelled as the outer half of the lip hook_rise / 2 thinner)
 # masses FROM CAD (gripper_rack.r1_parts volumes, PETG-CF 1.30 g/cm³ at 70 %, STS3215 55 g): the moving body (jaw_moving,
 # grip_shroud, grip_pinion, pad_moving, grip_servo) and its COM relative to the moving pad face (mm)
 R1_MOV = dict(mass=0.0915, com=(-29.9, -1.6, -134.3))
@@ -71,6 +76,12 @@ def check_r1():
     bad += [k for k in ("rod_y", "c_y", "y_plate", "z_sh", "y_sh", "rack_x", "y_pin") if max(abs(a - b) for a, b in zip(g[k], R1[k])) > 0.05]
     if abs(G.STROKE - R1["stroke"]) > 1e-6 or abs(G.Z_TIP - R1["z_tip"]) > 1e-6:
         bad.append("stroke / z_tip")
+    H = G.HOOK                                                   # W29a: the hook lip too
+    hk = dict(hook_proud=H["proud"], hook_h=H["h"], hook_above=H["above_tip"], hook_plate=H["plate_t"], hook_seat=H["seat"],
+              hook_rise=H["rise"], hook_top=H["top"])
+    bad += [k for k, v in hk.items() if abs(v - R1[k]) > 0.05]
+    if max(abs(a - b) for a, b in zip((H["stand_t"], H["stand_h"]), R1["hook_stand"])) > 0.05:
+        bad.append("hook_stand")
     P = {n: p for n, p, _ in G.r1_parts(G.STROKE)}
     rho = 1.30e-3 * 0.7
     parts = [(P[n].volume * rho, P[n].center()) for n in ("jaw_moving", "grip_shroud", "grip_pinion", "pad_moving")] + [(0.055 * 1000, P["grip_servo"].center())]
@@ -239,9 +250,13 @@ def _hand_xml_rack1(hand, side, collide=True):
             ("garage", (G["x0"], G["c_y"][0] - 4.5, G["z_sh"][0] - 4.0), (G["x0"] + G["garage"], G["y_plate"][1], G["zp"])),
             ("rack", (G["rack_x"][0], G["y_pin"][0], G["z_pitch"] - 1.0), (G["rack_x"][1], G["y_pin"][1], G["zp"])),
             ("endblock", (G["F"], G["c_y"][0], -118.0), (G["x1"], G["y_pin"][0] - 2.0, G["zp"])),
-            ("hookplate", (G["F"] + G["t"], -G["w"] / 2, G["z_tip"] + G["hook_above"]), (G["F"] + G["t"] + G["hook_plate"], G["w"] / 2, -122.0)),
+            ("hookplate", (G["F"] + G["t"], -G["w"] / 2, G["z_tip"] + G["hook_above"]), (G["F"] + G["t"] + G["hook_plate"], G["w"] / 2, G["hook_top"])),
             ("hooklip", (G["F"] + G["t"], -G["w"] / 2, G["z_tip"] + G["hook_above"]),
+             (G["F"] + G["t"] + G["hook_plate"] + G["hook_seat"] / 2, G["w"] / 2, G["z_tip"] + G["hook_above"] + G["hook_h"])),
+            ("hooklip2", (G["F"] + G["t"] + G["hook_plate"] + G["hook_seat"] / 2, -G["w"] / 2, G["z_tip"] + G["hook_above"] + G["hook_rise"] / 2),
              (G["F"] + G["t"] + G["hook_proud"], G["w"] / 2, G["z_tip"] + G["hook_above"] + G["hook_h"])),
+            ("hookstand", (G["F"] + G["t"] + G["hook_proud"] - G["hook_stand"][0], -G["w"] / 2, G["z_tip"] + G["hook_above"] + G["hook_h"]),
+             (G["F"] + G["t"] + G["hook_proud"], G["w"] / 2, G["z_tip"] + G["hook_above"] + G["hook_h"] + G["hook_stand"][1])),
             ("cam", (G["cam"][0][0], G["cam"][1][0], G["cam"][2][0]), (G["cam"][0][1], G["cam"][1][1], G["cam"][2][1])),
             ("cheek0", (12.0, -60.0, -104.4), (17.0, -30.5, -94.0)), ("cheek1", (43.0, -60.0, -104.4), (48.0, -30.5, -94.0))):
         _bx(hand, f"g{nm}_{side}", lo, hi, "hard", A)

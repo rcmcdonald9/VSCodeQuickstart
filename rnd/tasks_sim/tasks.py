@@ -84,6 +84,8 @@ class Basket(Task):
         TILT_OUT (deg, posture study (c)): the fingertips tilted toward the basket centre (the forearm outside the rim)."""
         B = W.BASKET
         tilt = self.tilt if tilt is None else tilt
+        if RB.GRIPPER == "rack1" and inward > 0.0005:
+            inward += self.lip_extra()               # W29a: the approach / release clearances behind the longer lip
         ex = np.array([math.cos(math.radians(yaw_deg)), math.sin(math.radians(yaw_deg)), 0.0])
         ey = np.array([-math.sin(math.radians(yaw_deg)), math.cos(math.radians(yaw_deg)), 0.0])     # basket long axis
         a0 = math.sin(math.radians(tilt)) * ex + np.array([0, 0, -math.cos(math.radians(tilt))])
@@ -120,8 +122,17 @@ class Basket(Task):
         return (G["F"] + G["t"] + G["hook_plate"]) / 1000
 
     @staticmethod
+    def lip_extra():
+        """rack1 (W29a): the planner's approach and release offsets behind the lip (inward 0.012 m going down inside the end
+        walls and re-seating, 0.014 m releasing) were sized for W25b's lip, 5 mm past the hook plate. The W29a lip (13.5 mm
+        seat + 2.5 mm up-stand) reaches 16 mm past it, so they grow by the difference (0.011 m); otherwise the up-stand lands
+        on the bar going down and catches it coming up."""
+        G = RB.R1
+        return max(0.0, (G["hook_proud"] - G["hook_plate"] - 5.0) / 1000)
+
+    @staticmethod
     def lip_top_rel():
-        """rack1: the hook lip's top relative to the grasp site along the hand axis (m; −2 mm): the handle targets place
+        """rack1: the hook lip's top relative to the grasp site along the hand axis (m; −3 mm with the W29a lip, −2 with W25b's): the handle targets place
         that point (under the bar's centre line), so a tilted hand still seats the lip."""
         lip_top = (RB.R1["z_tip"] + RB.R1["hook_above"] + RB.R1["hook_h"]) / 1000 + 0.040     # hand-body frame
         return lip_top - (-0.116)
@@ -184,7 +195,7 @@ class Basket(Task):
 
     def held(self, z_seat):
         """The carried basket as an obstacle for the arm links (hands excluded), placed from the two hand sites (rack1: the
-        targets place the lip-top point, 2 mm under the site)."""
+        targets place the lip-top point, 3 mm under the site)."""
         B = W.BASKET
         z_site = z_seat - (self.lip_top_rel() if RB.GRIPPER == "rack1" and not self.TILT_OUT else 0.0)
         return dict(half=(B["W"] / 2, B["L"] / 2 - 0.02, B["H"] / 2), off=(0.0, 0.0, -z_site + B["H"] / 2), sides=("r", "l"))
