@@ -100,3 +100,41 @@ cassette sits **behind the rim, round the forearm's wrist housing, inside out** 
 
 For the hand owner: the face's window and the ribbon's outer-end clamp should sit at r ≈ 48 (was the cup's r 46);
 `wp_cassette_cup()` can go.
+
+## 6. Mass, pinch grouping, stop pin, umbilical fold (coordinator, round 5)
+
+**CAD masses in params** (rnd/params.py `W26A_DM`, per arm unless noted, volumes × 1.27 g/cm³, PETG-CF tie × 0.8):
+upper arm +16.4 g (elbow cassette ring 18.1 cm³ − lead channels 5.2), forearm +35.1 g (cassette hub 10.0, wrist cassette
+static rings / channels 6.7, bigger boot 11.0 cm³), hand +20.9 g (wrist cassette drum 16.5 cm³), pitch module +104 g
+(shoulder tie 102.8 cm³), torso +72 g (hub-tray deck 34.7 + fold-well walls 22.4 cm³), head +54 g (mast sleeve 42.4),
+roll / yaw stages +1 / −2 g. The arm covers are otherwise in no mass term (flag for the mass owner).
+
+| Check | Before W26a | W26a | Note |
+|---|---|---|---|
+| R2 whole workspace, rated / 95th pct | 1.505× | **1.482× ❌** | the hand (−0.73 × 10⁻³ per g) and forearm (−0.22 × 10⁻³ per g) adds cost 0.023; trimmed already: drum 1.0 mm, flanges 1.2, the housing tube as the inner wall, elbow cassette walls 1.2 (upper-arm mass has no R2 sensitivity). Taking the whole drum off would give 1.497: the W26a parts alone cannot close it |
+| R2 peak / worst pose | 2.45× | 2.39× ✅ | |
+| R2 spec load (planar) | 1.78× | 1.73× ✅ | |
+| R2c / R2d | 0.67× ❌ / 0.63 ❌ | 0.67× / 0.62 (both pre-existing fails, D20 on hold) | |
+| R3 upper core / arm | 8.9 / 5.1 kg | 9.3 / 5.1 kg ✅ | |
+| R4 15 mm threshold peak | 1.50× | 1.502× ✅ | 1.499 before the tie's side-plate windows (2 per plate, ribs ≥ 5 mm: −36.8 cm³ a tie) |
+| R5 lift | 1.69× | 1.65× ✅ | |
+| A10 tip | 16/16, 37 mm | 16/16, 42 mm ✅ | |
+| stow | — | 554 mm ✅ (≤ 570) | |
+| R2b stiffness (raw) | 5.6 mm | 5.9 mm ✅ (≤ 6) | |
+
+**Pinch grouping.** `rnd/pinch.py RIGID_GROUPS = {"roll_vband_clamp": "roll_ferrule_m"}`: a gap row names the clamped
+pair once (the clamp is its own CAD entry for the guide, W22a drew it with the ferrule as one solid). No tolerance changed.
+
+**Stop-pin row.** The cell pinch measured is l_arm_upper_bone (120 … 140, 280 … 300, 640 … 660 at the reference pose;
+cells are floor-indexed): the end of one of the six ribs inside the bone's hollow top, arm frame (10.9, 26.5, −10.9),
+r 28.6, under the bone's top disc. Its nearest static surface is the bottom yaw plate at 14.9 mm (constant over yaw; pinch's
+0.35 /mm² samples read 16.3), and the stop pin's lower end (3.9 mm below the plate, in the yaw flange's slot) passes it at
+14.3 mm at yaw ≈ 115° (pinch: 14.6): 0.6 mm true variation, 1.7 mm as sampled, over SHEAR_TOL. Both lie behind the bone's
+top disc and the yaw flange (moving with the bone). The probe reached the rib because W26a's TRK-Y Ø16 bore through the
+bone's top let it down the yaw flange's Ø16 bore. Fix: a 13 × 6 slot for the 12 × 4.4 ribbon instead of the bore (≤ 8 mm
+one way); the ribbon does not turn against the bone there.
+
+**Umbilical fold.** The fold (z 660 … 672, y 8.1 … 20.1) and the fixed leg (y 20.1) are passed by the top collar (lift
+< 0.555 m) and the pod floor (lift < 0.722 m); the bottom collar does not reach the duct (x ≥ −115). The duct hole is +14 mm
+on +y (to y 23) and the pod walls that part of the passage off as a well (FOLD_WELL, §1 table): harness_cad U-UMB ×
+collar_top / spine_pod clear (sweep 0 hard, 0 soft).
