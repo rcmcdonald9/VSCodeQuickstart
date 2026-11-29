@@ -41,57 +41,60 @@ Mesh: 53,747 tets (P2, h 20.0 mm, 313,755 dof), 2 volume(s) (the chassis plate 0
 |---|---|---|---|---|---|---|---|---|
 | mast: upper + basket 305 N down, M 59 N·m forward (basket at the box face + 1.0 m/s² stop), 31 N forward | 11.62 MPa | 43.6 MPa (deck2, [-18.0, -40.5, 154.1]) | 1.0× ✅ | 128 / 178 MPa | 1.3× ✅ | 2.80 mm (2.70 calibrated) ❌ | 2.82 mm | 39.9 % / 19.1 % |
 | bump w0: wheel 372 N up + 144 N radial at the floor (M 28.8 N·m on the pod), upper weight + basket moment on the coupling | 14.70 MPa | 30.4 MPa (deck2, [-18.0, -40.5, 154.1]) | 0.8× ❌ | 106 / 143 MPa | 1.5× ✅ | 1.33 mm (1.29 calibrated) ✅ | 5.93 mm | 58.3 % / 35.8 % |
+| bump w90: wheel 372 N up + 144 N radial at the floor (M 28.8 N·m on the pod), upper weight + basket moment on the coupling | 10.81 MPa | 40.8 MPa (deck0, [-20.7, 41.1, 154.1]) | 1.1× ✅ | 109 / 153 MPa | 1.5× ✅ | 1.41 mm (1.36 calibrated) ✅ | 3.54 mm | 44.8 % / 16.3 % |
 
-**Belly rings** (the guide tubes' feet held in x, y; reaction per caster, N): mast: 45° 11, 135° 6, 225° 6, 315° 11; bump w0: 45° 67, 135° 3, 225° 3, 315° 67.
+**Belly rings** (the guide tubes' feet held in x, y; reaction per caster, N): mast: 45° 11, 135° 6, 225° 6, 315° 11; bump w0: 45° 67, 135° 3, 225° 3, 315° 67; bump w90: 45° 37, 135° 26, 225° 4, 315° 6.
 
-**Pod feet** (W31b: the belly's reaction on each pod's plate feet, radial (+ outward) / tangential, N; the radial goes to the locating ribs between the plates, base.POD_RIB): mast: w0 (+0 / +0), w90 (+0 / +4), w180 (-0 / -0), w270 (+0 / -4); bump w0: w0 (-441 / +2), w90 (-0 / +16), w180 (+0 / +0), w270 (-0 / -15).
+**Pod feet** (W31b: the belly's reaction on each pod's plate feet, radial (+ outward) / tangential, N; the radial goes to the locating ribs between the plates, base.POD_RIB): mast: w0 (+0 / +0), w90 (+0 / +4), w180 (-0 / -0), w270 (+0 / -4); bump w0: w0 (-441 / +2), w90 (-0 / +16), w180 (+0 / +0), w270 (-0 / -15); bump w90: w0 (-0 / -4), w90 (-466 / +15), w180 (-0 / +11), w270 (+0 / -3).
 
 **Bolted splices** (worst case per joint over the cases above; N = the external tension the plug carries, + = opening; V = shear across the joint). Hand calc = base.fastener_loads() (W24b / W25d). W30a: the coupling's 4 bolts thread into the plate (M5 in 3 mm 6061-T6, ≈ 3.1 kN stripping (ESTIMATE: 3.75 threads, half the full-engagement figure) vs the 1.6 kN insert figure used here).
 
 | Joint | Worst tension N (case) | Worst shear V (case) | Hand-calc load | Capacity (hand-calc basis) | FEA margin |
 |---|---|---|---|---|---|
-| caster 135 guide M4 (+24, +12) | +0 N (mast) | 5 N (mast) | – N | 2250 N | 2250.0× |
-| caster 135 guide M4 (+24, -12) | +12 N (mast) | 17 N (mast) | – N | 2250 N | 180.6× |
-| caster 135 guide M4 (-24, +12) | +2 N (bump w0) | 10 N (mast) | – N | 2250 N | 1290.0× |
-| caster 135 guide M4 (-24, -12) | -12 N (bump w0) | 29 N (mast) | – N | 2250 N | 2250.0× |
+| caster 135 guide M4 (+24, +12) | +6 N (bump w90) | 18 N (bump w90) | – N | 2250 N | 384.7× |
+| caster 135 guide M4 (+24, -12) | +12 N (mast) | 19 N (bump w90) | – N | 2250 N | 180.6× |
+| caster 135 guide M4 (-24, +12) | +2 N (bump w0) | 36 N (bump w90) | – N | 2250 N | 1290.0× |
+| caster 135 guide M4 (-24, -12) | +44 N (bump w90) | 29 N (mast) | – N | 2250 N | 50.8× |
 | caster 225 guide M4 (+24, +12) | +14 N (mast) | 17 N (mast) | – N | 2250 N | 165.8× |
-| caster 225 guide M4 (+24, -12) | +1 N (mast) | 7 N (mast) | – N | 2250 N | 2250.0× |
-| caster 225 guide M4 (-24, +12) | -8 N (bump w0) | 24 N (mast) | – N | 2250 N | 2250.0× |
+| caster 225 guide M4 (+24, -12) | +1 N (mast) | 9 N (bump w90) | – N | 2250 N | 2250.0× |
+| caster 225 guide M4 (-24, +12) | -6 N (bump w90) | 24 N (mast) | – N | 2250 N | 2250.0× |
 | caster 225 guide M4 (-24, -12) | +2 N (bump w0) | 10 N (mast) | – N | 2250 N | 1271.5× |
 | caster 315 guide M4 (+24, +12) | +15 N (mast) | 49 N (bump w0) | – N | 2250 N | 147.2× |
 | caster 315 guide M4 (+24, -12) | +63 N (bump w0) | 100 N (bump w0) | – N | 2250 N | 35.5× |
 | caster 315 guide M4 (-24, +12) | +240 N (bump w0) | 77 N (mast) | – N | 2250 N | 9.4× |
-| caster 315 guide M4 (-24, -12) | -9 N (mast) | 143 N (bump w0) | – N | 2250 N | 2250.0× |
+| caster 315 guide M4 (-24, -12) | +2 N (bump w90) | 143 N (bump w0) | – N | 2250 N | 1146.4× |
 | caster 45 guide M4 (+24, +12) | +49 N (bump w0) | 90 N (bump w0) | – N | 2250 N | 45.6× |
-| caster 45 guide M4 (+24, -12) | +11 N (mast) | 50 N (bump w0) | – N | 2250 N | 202.4× |
-| caster 45 guide M4 (-24, +12) | -10 N (mast) | 175 N (bump w0) | – N | 2250 N | 2250.0× |
-| caster 45 guide M4 (-24, -12) | +234 N (bump w0) | 75 N (mast) | – N | 2250 N | 9.6× |
-| coupling M5 (-100, +38) | +172 N (mast) | 136 N (mast) | 652 N | 1600 N | 9.3× |
-| coupling M5 (-100, -38) | +168 N (mast) | 138 N (mast) | 652 N | 1600 N | 9.5× |
-| coupling M5 (-20, +38) | -432 N (bump w0) | 466 N (mast) | 652 N | 1600 N | 1600.0× |
-| coupling M5 (-20, -38) | -442 N (bump w0) | 473 N (mast) | 652 N | 1600 N | 1600.0× |
+| caster 45 guide M4 (+24, -12) | +27 N (bump w90) | 50 N (bump w0) | – N | 2250 N | 83.4× |
+| caster 45 guide M4 (-24, +12) | +157 N (bump w90) | 175 N (bump w0) | – N | 2250 N | 14.3× |
+| caster 45 guide M4 (-24, -12) | +234 N (bump w0) | 95 N (bump w90) | – N | 2250 N | 9.6× |
+| coupling M5 (-100, +38) | +172 N (mast) | 298 N (bump w90) | 652 N | 1600 N | 9.3× |
+| coupling M5 (-100, -38) | +168 N (mast) | 195 N (bump w90) | 652 N | 1600 N | 9.5× |
+| coupling M5 (-20, +38) | -432 N (bump w0) | 471 N (bump w90) | 652 N | 1600 N | 1600.0× |
+| coupling M5 (-20, -38) | -379 N (bump w90) | 473 N (mast) | 652 N | 1600 N | 1600.0× |
 | w180 torque hanger M5 y +16 | +167 N (mast) | 219 N (mast) | 652 N | 1600 N | 9.6× |
-| w180 torque hanger M5 y -16 | +166 N (mast) | 216 N (mast) | 652 N | 1600 N | 9.6× |
-| w0 pod M5 r 133 y +34 | -76 N (mast) | 501 N (bump w0) | – N | 1600 N | 1600.0× |
-| w0 pod M5 r 133 y -34 | -81 N (mast) | 467 N (bump w0) | – N | 1600 N | 1600.0× |
+| w180 torque hanger M5 y -16 | +215 N (bump w90) | 216 N (mast) | 652 N | 1600 N | 7.4× |
+| w0 pod M5 r 133 y +34 | +128 N (bump w90) | 501 N (bump w0) | – N | 1600 N | 12.5× |
+| w0 pod M5 r 133 y -34 | -56 N (bump w90) | 467 N (bump w0) | – N | 1600 N | 1600.0× |
 | w0 pod M5 r 162 y +0 | +233 N (bump w0) | 394 N (bump w0) | – N | 1600 N | 6.9× |
-| w180 pod M5 r 133 y +34 | +80 N (mast) | 56 N (mast) | – N | 1600 N | 20.1× |
-| w180 pod M5 r 133 y -34 | +81 N (mast) | 59 N (mast) | – N | 1600 N | 19.7× |
-| w180 pod M5 r 162 y +0 | +47 N (mast) | 38 N (bump w0) | – N | 1600 N | 34.2× |
+| w180 pod M5 r 133 y +34 | +80 N (mast) | 83 N (bump w90) | – N | 1600 N | 20.1× |
+| w180 pod M5 r 133 y -34 | +251 N (bump w90) | 233 N (bump w90) | – N | 1600 N | 6.4× |
+| w180 pod M5 r 162 y +0 | +47 N (mast) | 250 N (bump w90) | – N | 1600 N | 34.2× |
 | w270 pod M5 r 133 y +34 | +306 N (bump w0) | 307 N (bump w0) | – N | 1600 N | 5.2× |
 | w270 pod M5 r 133 y -34 | -226 N (bump w0) | 432 N (mast) | – N | 1600 N | 1600.0× |
 | w270 pod M5 r 162 y +0 | +194 N (mast) | 312 N (bump w0) | – N | 1600 N | 8.3× |
-| w90 pod M5 r 133 y +34 | -213 N (bump w0) | 401 N (mast) | – N | 1600 N | 1600.0× |
-| w90 pod M5 r 133 y -34 | +148 N (bump w0) | 202 N (bump w0) | – N | 1600 N | 10.8× |
-| w90 pod M5 r 162 y +0 | +208 N (mast) | 323 N (bump w0) | – N | 1600 N | 7.7× |
+| w90 pod M5 r 133 y +34 | -213 N (bump w0) | 609 N (bump w90) | – N | 1600 N | 1600.0× |
+| w90 pod M5 r 133 y -34 | +148 N (bump w0) | 219 N (bump w90) | – N | 1600 N | 10.8× |
+| w90 pod M5 r 162 y +0 | +338 N (bump w90) | 440 N (bump w90) | – N | 1600 N | 4.7× |
 | deck seam 315° r 100 M4 | +58 N (bump w0) | 67 N (bump w0) | 574 N | 1192 N | 20.7× |
-| deck seam 315° r 150 M4 | +0 N (mast) | 156 N (bump w0) | 574 N | 1192 N | 1192.5× |
+| deck seam 315° r 150 M4 | +1 N (bump w90) | 156 N (bump w0) | 574 N | 1192 N | 1192.5× |
 | deck seam 45° r 100 M4 | +58 N (bump w0) | 68 N (bump w0) | 574 N | 1192 N | 20.5× |
-| deck seam 45° r 150 M4 | +1 N (mast) | 157 N (bump w0) | 574 N | 1192 N | 1192.5× |
+| deck seam 45° r 150 M4 | +2 N (bump w90) | 157 N (bump w0) | 574 N | 1192 N | 770.6× |
 
-**Reading (W30a; W25d's deck without the plate: mast 29.2 MPa / 8.6 mm, snag 65–73 MPa, bump 75 MPa / 146–152 mm):**
-- **Mast case: the A11 chassis plate closes it.** 3 mm 6061-T6 (0.185 kg, base.chassis_plate) in a 3 mm pocket on the deck's underside: a hub under the mast coupling (its 4 bolts now tapped M5 in the plate) and a band from the coupling's front bolts to the w90 / w270 pods' inner bolts, clamped by bolts already there (2 pod, 4 hanger, 4 coupling; no fastener added). Deck PETG 29.2 → 10.5 MPa (1.1× on the 12 MPa allowable, which carries the ×2 safety of rnd/fea.py), plate 134 MPa (1.2× on 160 = the 241 MPa sheet yield / 1.5; its single-element peak 174 MPa sits at the w270 inner pod bolt), sag 8.6 → 2.03 mm. **Sag limit:** 2.0 mm is met within the model's calibration (the same mesh reads a plated strip 4 % soft, so ≈ 1.95 mm in beam terms); the case is the transient 1 m/s² stop on top of the full basket at the load-box face (the basket alone, 41 of the 59 N·m, ≈ 1.4 mm). Plate iterations (mast case): v0 a 0.44 kg spider 9.8 MPa / 80 MPa / 1.14 mm; v2 + a w180 arm 0.23 kg 10.8 / 115 / 1.86; v6 0.20 kg 10.6 / 129 / 1.96; v7 + a w0 arm 0.27 kg 10.2 / 118 / 1.38 (over the 10 kg base, D33). The load goes front bolts → band → the w90 / w270 inner pod bolts; the w180 arm added little.
-- **Caster snag: closed by W25d's belly rings** (now in the model as posts: the guide block on its tube, the foot held by the ring): the ring takes 499 / 502 N (W25d's hand calc 505 N), the deck < 1 MPa and the guide bolts ≈ 30 N.
-- **Threshold bump: W25d's formulation (pods fixed at their deck bolt patches, the 46.6 N·m pod moment all into the deck) still fails** (PETG 47–70 MPa; the plate 313 MPa at the hub / band corner in bump w90), and it is not a state the robot reaches: it needs the three other pods to hold the deck DOWN by 67 N (372 N up at one wheel against the upper's 305 N), and it has the pod hang from the deck alone. Inertia relief (the upper's g + 4.5 m/s² on the coupling, `--only bump0i,bump90i`) changes it < 2 %. **With the pods drawn as posts on the belly** ([fea_deck_posts.md](fea_deck_posts.md): each pod's plates stand on the belly, which holds their feet sideways, as it holds the caster tubes) the pod's moment becomes a deck–belly couple: bump w90 PETG 10.8 MPa (1.1×), plate 109 MPa (1.5×); **bump w0 PETG 14.7 MPa (0.82×, under the allowable)**, plate 106 MPa, 5.9 mm: the w0 quarter is not on the plate, and its hot spots are the clamped faces at its inner pod bolts and the 45° / 315° seam lugs (≈ 27–30 MPa, joint bearing, where the 30 MPa bearing figure applies). Options, for the lead: a w0 arm on the plate (v7: +≈ 0.07 kg, over D33's 10 kg base), or the threshold bench test (the deck at 14.7 MPa is FoS ≈ 1.6 on the 24 MPa across-layer figure before rnd/fea.py's ×2). Posts model, mast case: PETG 11.6 MPa, plate 128 MPa, 2.8 mm (the posts' own compression on top of the deck's sag).
-- **Bolts:** every joint ≥ 2.1× in the deck-only cases (worst: the 45° caster guide's (−24, −12) M4 at bump w0, 1077 N on the 2250 N washer bearing); coupling M5 ≤ 178 N tension in the mast case (they thread into the plate: 3.1 kN, ESTIMATE); seam M4 ≤ 235 N (5.1×).
-- Model limits: solid 6 mm PETG (the printed deck with 25 % infill is softer); the plate bonded to its pocket (a clamped plate slips only past friction; ESTIMATE); bonded plugs carry compression and in-plane shear that a real joint takes by bearing and friction; the belly is a lateral support (x, y) at the caster tubes' and (posts run) the pods' feet, not drawn; the skirt not drawn (a further shear web between deck and belly).
+**Reading (W31b; W30a's plate: mast 10.5 MPa / 134 MPa / 2.03 mm, posts bump w0 14.7 MPa (0.82×); W25d's deck without the plate: mast 29.2 MPa / 8.6 mm, snag 65–73 MPa, bump 75 MPa / 146–152 mm):**
+- **W31b, the w0 arm (`PIP_DECK_PLATE=full`, the default):** a 3 mm 6061 frame from the band to the w0 pod's 2 inner M5 (x 133, y ±34) through the w0 hanger's 2 M5 (x 97, y ±16): x −10 … 141, |y| ≤ 42, a window x 18 … 88 |y| ≤ 26, the tip open between the inner bolts (x ≥ 106, |y| ≤ 22) so the lidar's inserts, its lead hole and the w0 outer bolt under the lidar stay clear; clamped by 4 bolts already there (no fastener added). Plate 0.185 → 0.232 kg. **Threshold bump, pods as posts** ([fea_deck_posts.md](fea_deck_posts.md)): bump w0 PETG 14.7 → **10.9 MPa (1.10×)**, plate 113 MPa (1.4×); bump w90 PETG 10.5 MPa (1.15×), plate 97 MPa (1.7×) (W30a plate: 10.8 / 109); posts mast 11.3 MPa (1.06×), plate 128, sag 2.06 mm (1.98 calibrated; W30a's plate 2.80 / 2.69). The w0 quarter's hot spots (its inner pod bolts' clamped faces, the 45° / 315° guide and seam bolts) drop from ≈ 28 to ≈ 21 MPa (joint bearing, where the 30 MPa bearing figure applies); deck cells over 12 MPa 46 → 18. `PIP_DECK_PLATE=w30a` ([fea_deck_posts_w30a.md](fea_deck_posts_w30a.md)): bump w0 stays at 14.7 MPa (0.82×): that option needs the threshold bench test (FoS ≈ 1.6 on the 24 MPa across-layer figure before rnd/fea.py's ×2).
+- **Mast case (deck-only):** full plate PETG 9.95 MPa (1.21×), plate 129 MPa (1.25×), sag 1.49 mm (1.43 calibrated, ≤ 2.0 ✅); W30a plate 10.49 / 134 / 2.03 mm ([fea_deck_w30a.md](fea_deck_w30a.md)). The w0 arm stiffens the coupling's front bolts' path (W30a's v7 read the same: 1.38 mm).
+- **Caster snag: closed by W25d's belly rings:** the ring takes 499 / 502 N, the deck 0.65 / 0.71 MPa, the guide bolts ≤ 35 N (both plates; W31b's hollow guide blocks, EI × 0.32 over z 85 … 127, change it < 0.1 MPa).
+- **Threshold bump, W25d's formulation (deck-only: pods fixed at their deck bolt patches, the 46.6 N·m pod moment all into the deck) still fails** (full plate PETG 54 / 47 MPa, plate 300 / 293; W30a plate 69 / 47, 137 / 314): not a state the robot reaches (the three other pods would hold the deck DOWN by 67 N, the pod hangs from the deck alone); the posts model above is the one to judge by (W30a).
+- **Pod feet → belly (W31b):** the posts model's belly reaction on the bumped pod's feet is 470 N radial (W30a plate 441 N), ≈ 0 tangential: on the 2 × M3 alone (2 × 270 N bearing in the 3 mm belly) that is 1.1×, so a printed locating rib between each pod's plate legs (base.POD_RIB, 2 per pod, 9.4 × 14 × 4, +5 g) takes it: 3.2 kN (rib root shear across layers) → 6.7×; the 2 × M3 keep the tangential drive reaction (178 N per pod, 3.0×).
+- **Bolts (full plate):** every joint ≥ 2.6× (deck-only: the 315° caster guide's (−24, +12) M4 at the unphysical bump, 855 N on 2250 N); posts: the pod M5 ≤ 325 N tension (4.9×), coupling M5 ≤ 197 N tension (they thread into the plate: 3.1 kN, ESTIMATE), seam M4 ≤ 33 N.
+- Model limits: solid 6 mm PETG (the printed deck with 25 % infill is softer); the plate bonded to its pocket (a clamped plate slips only past friction; ESTIMATE); its corners drawn sharp (the laser-cut part gets r 4 corners, base.CHASSIS round: the 2D fillet does not take in build123d, so the drawing note carries it); bonded plugs carry compression and in-plane shear that a real joint takes by bearing and friction; the belly is a lateral support (x, y) at the caster tubes' and (posts run) the pods' feet, not drawn; the skirt not drawn (a further shear web between deck and belly).
