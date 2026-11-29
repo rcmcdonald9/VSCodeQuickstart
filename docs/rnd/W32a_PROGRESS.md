@@ -16,6 +16,14 @@ rnd/arm_sizing.py, rnd/spring.py, rnd/pinch.py, docs. Base commit: 97db9bb.
   1.461–1.510, mean 1.494: thin). K 6.0 (pin B r 20 → 24, shoulder.py / balancer.py, not this track) → 1.539 (band 1.503–1.546).
 - pinch: gap over reachable samples (run_joint / run_lift → _aggregate; tr.legacy keeps the old aggregation; the report
   lists the rows the rule changes). Method text in the module docstring item 3.
+- pinch v2: every moving sample is probed at every step (v1 only probed the samples within 40 mm of a static part, so a
+  hand face that only came near the base at a closing step dropped out: tier-2 rows vanished). Yaw-only test (v2,
+  scratch): tier-1 0 → 0; stop-pin row old 1.8 … 2.3 ✅ → no row; cf_neck × yaw plate shear 16.0 … 16.2 → no row; upper bone ×
+  yaw plate 2.2 … 2.3 → 2.2 … 2.5 ✅; tier-2 clamping rows' minima 0.1–0.2 → 0.3–0.4 (still listed ❌). On this tree the old
+  aggregation no longer reads the stop-pin row ❌ (W30a's base parts shift pinch's sample seeds; the 14.8 … 16.4 was sampling).
+- hand_speed (read-only): people-near caps 0.270 / 0.200 / 0.150 / 0.135 m/s (base tree) → 0.240 / 0.180 / 0.150 / 0.135
+  (0 / 1 / 2.5 / 4.5 kg); sw V_HAND_PN (0.345 / 0.21 / 0.16 / 0.14) is above both (pre-existing, sw owner).
+- power_off (read-only): no row changes pass/fail (latch rows 30 mm ✅; people-near 0 kg 40 → 39 mm ✅).
 - Read-only knock-ons: A10 tip 41.7 mm 16/16 (was 42); R4 roller sim 1.60×; R4 hand calc 1.468 (ballast 3.9 kg → 1.508,
   tip 35.1 mm 16/16: base owner); sag 2.02 mm (bones, ≤ 2: CF Ø30 × 1.5 forearm tube → 1.84); R5 1.59; R2c 0.669 → 0.721.
 
