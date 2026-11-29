@@ -1552,3 +1552,8 @@ One long push instead of half-hour runs. In order:
 - Owner asked why the base never had securing: the base CAD placed parts but its joints were only comments, and no check asked "what holds this on". Added §4 10(c), a whole-robot fastener audit and standing check, before guide v4.
 - Owner-approved Fable consults (2): hand design guidance (pivot can't do thin + Ø75–85; rack-and-pinion parallel jaw, m1 18T pinion; bench B1–B3 first) and "is a gripper still best" (yes: parallel jaw + palm hook + object fixtures; dexterous hands the wrong trade). My brief's arm-payload figure was wrong (basket.md passes); corrected to W23a.
 - W24a: affected guide sub-steps at 0 in the checker; W24b: base steps 1–4 0/0, tool access 237/237; W24c harness CAD routing; W22b autorouting.
+
+## 2026-11-29 W23b task simulation merged
+- Whole-robot MuJoCo runs of 8 use cases (rnd/tasks_sim/, docs/rnd/task_sim.md): 2/8 work end to end as designed (fetch ≤ 45 mm, floor pickup); 5/8 with a $0 load-box rule, the D21 hook foot removed, or lift +0.10 m (basket → bed). Kitchen rack, towel and T-shirt still fail. Monte Carlo 2–62 %.
+- Root causes are geometric: shoulder max 1.05 m, the permanent hook foot, the gripper opening, LOAD_WS. Torque, thermal and tip are not the limit (ZMP ≥ 57 mm). twin.py's reach study and basket.md missed the furniture/elbow and basket-overlap cases.
+- §4 item 12 added (order: $0 planner/load-box, hook off the fingertip, lift +0.10 m only if still needed, cloth closed-loop open, owner product question on the people-near pauses). Cost +$0.
