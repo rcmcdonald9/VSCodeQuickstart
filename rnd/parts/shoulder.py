@@ -111,6 +111,36 @@ HUB_SCREW_R = HUB_TIE["r"]
 WEB_X = -BELT_C / 2 - 10 - 190.0 / 2 + 4                           # back-web centre (x)
 
 
+def wire_channel(pts, w, h=None, wdir=None, ext=None):
+    """W26a harness features (docs/rnd/harness.md "Mounting features"): the solid to cut for a lead's path through a printed
+    part, along the points `pts` (part frame, mm; taken from the harness route's filleted centreline, rnd/parts/harness_cad.py,
+    so the channel follows the bends the lead really makes). Round (Ø w) when `h` is None, else a w × h slot whose w side
+    lies along `wdir` (a flat ribbon's width). Each segment runs on `ext` (default half the section) past its ends so
+    consecutive pieces overlap at the bends."""
+    import numpy as np
+    from build123d import Location, Plane
+    out = None
+    P = [np.asarray(p, float) for p in pts]
+    e = (w / 2 if h is None else min(w, h) / 2) if ext is None else ext
+    for a, b in zip(P[:-1], P[1:]):
+        L = float(np.linalg.norm(b - a))
+        if L < 1e-6:
+            continue
+        u = (b - a) / L
+        c = (a + b) / 2
+        if h is None:
+            n = np.cross(u, [0, 0, 1.0]) if abs(u[2]) < 0.9 else np.cross(u, [1.0, 0, 0])
+            pl = Plane(origin=tuple(c), x_dir=tuple(n / np.linalg.norm(n)), z_dir=tuple(u))
+            s = Location(pl) * Cylinder(w / 2, L + 2 * e)
+        else:
+            v = np.asarray(wdir, float) - u * float(np.dot(wdir, u))
+            v /= np.linalg.norm(v)
+            pl = Plane(origin=tuple(c), x_dir=tuple(u), z_dir=tuple(np.cross(u, v)))
+            s = Location(pl) * Box(L + 2 * e, w, h)
+        out = s if out is None else out + s
+    return out
+
+
 def _rot_y(p):            # build along Z, then lay along +Y
     return Rot(-90, 0, 0) * p
 
