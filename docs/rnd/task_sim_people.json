@@ -259,57 +259,58 @@
      "FLOOR_BY_BED": true,
      "CAPTURE": true,
      "SETDOWN_MODE": "basket_setdown",
-     "REACH_X": 0.5
+     "REACH_X": 0.5,
+     "carry_z": 0.65
     }
    },
    "nominal": {
     "ok": true,
     "fail": null,
     "check": "",
-    "cycle": 40.1,
-    "worst_joint": "wpitch_l",
-    "worst_peak_use": 0.42,
-    "worst_rated_use": 0.97,
+    "cycle": 41.9,
+    "worst_joint": "pitch_l",
+    "worst_peak_use": 0.39,
+    "worst_rated_use": 1.13,
     "over_rated_s": {
-     "pitch_r": 27.7,
-     "pitch_l": 27.7
+     "pitch_r": 29.3,
+     "pitch_l": 29.3
     },
-    "hottest_winding_C": 37.8,
+    "hottest_winding_C": 37.9,
     "lift_use": 0.35,
     "track_max_deg": 1.9,
     "track_at": [
-     "wroll_r",
-     "reach over the handles"
+     "pitch_r",
+     "lower to 4 cm over the floor"
     ],
-    "out_pws_s": 40.2,
-    "base_fast_s": 7.3,
+    "out_pws_s": 42.0,
+    "base_fast_s": 7.2,
     "carry_heavy_s": 17.1,
     "people_iv": {
      "out_pws": [
       [
        0.0,
-       40.11
+       41.92
       ]
      ],
      "base_fast": [
       [
-       19.48,
-       26.28
+       18.72,
+       25.38
       ],
       [
-       31.75,
-       32.27
+       30.76,
+       31.28
       ]
      ],
      "heavy": [
       [
-       7.34,
-       38.09
+       7.14,
+       39.9
       ]
      ]
     },
-    "zmp_dia_mm": 37.0,
-    "zmp_oct_mm": 49.0,
+    "zmp_dia_mm": 35.0,
+    "zmp_oct_mm": 46.0,
     "fcontacts": [],
     "ocontacts": [],
     "ws_walkin": 8,
@@ -331,7 +332,7 @@
      ],
      [
       "reach over the handles",
-      3.31,
+      3.11,
       0.0
      ],
      [
@@ -386,12 +387,12 @@
      ],
      [
       "pull in to carry (walk into the load box)",
-      2.7,
+      2.23,
       9.07
      ],
      [
       "carry to the bed",
-      16.81,
+      16.49,
       9.07
      ],
      [
@@ -400,17 +401,62 @@
       9.07
      ],
      [
-      "out to the set-down x",
+      "lower to 0.60 m",
       0.76,
       9.07
      ],
      [
-      "lower to the floor",
-      3.99,
+      "out to the set-down x",
+      0.73,
       9.07
      ],
      [
-      "set down (half the weight on the floor)",
+      "lower to 4 cm over the floor",
+      2.85,
+      9.07
+     ],
+     [
+      "guarded landing on the floor (1)",
+      0.4,
+      9.07
+     ],
+     [
+      "guarded landing on the floor (2)",
+      0.4,
+      9.07
+     ],
+     [
+      "guarded landing on the floor (3)",
+      0.4,
+      9.07
+     ],
+     [
+      "guarded landing on the floor (4)",
+      0.4,
+      9.07
+     ],
+     [
+      "guarded landing on the floor (5)",
+      0.4,
+      9.07
+     ],
+     [
+      "guarded landing on the floor (6)",
+      0.4,
+      9.07
+     ],
+     [
+      "guarded landing on the floor (7)",
+      0.4,
+      9.07
+     ],
+     [
+      "set down on the floor (\u00bc feed-forward)",
+      0.4,
+      9.07
+     ],
+     [
+      "set down on the floor",
       0.4,
       9.07
      ],
@@ -437,136 +483,136 @@
     ],
     "joints": {
      "pitch_r": {
-      "peak": 24.2,
-      "p90": 23.6,
-      "peak_use": 0.39,
+      "peak": 24.12,
+      "p90": 23.44,
+      "peak_use": 0.38,
       "rated_use": 1.13,
-      "rms": 18.52,
+      "rms": 18.57,
       "rms_use": 0.87,
       "sat": 0.0,
-      "over_rated_s": 27.7,
-      "winding_C": 37.76
+      "over_rated_s": 29.34,
+      "winding_C": 37.9
      },
      "roll_r": {
-      "peak": 3.0,
-      "p90": 2.8,
-      "peak_use": 0.03,
-      "rated_use": 0.09,
-      "rms": 2.34,
-      "rms_use": 0.07,
+      "peak": 0.82,
+      "p90": 0.64,
+      "peak_use": 0.01,
+      "rated_use": 0.02,
+      "rms": 0.31,
+      "rms_use": 0.01,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.04
+      "winding_C": 35.0
      },
      "yaw_r": {
-      "peak": 1.72,
-      "p90": 1.61,
+      "peak": 1.59,
+      "p90": 1.54,
       "peak_use": 0.08,
-      "rated_use": 0.18,
-      "rms": 1.2,
-      "rms_use": 0.13,
+      "rated_use": 0.17,
+      "rms": 1.16,
+      "rms_use": 0.12,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.06
      },
      "elbow_r": {
-      "peak": 15.03,
-      "p90": 14.12,
+      "peak": 15.05,
+      "p90": 14.46,
       "peak_use": 0.24,
       "rated_use": 0.7,
-      "rms": 11.89,
-      "rms_use": 0.56,
+      "rms": 12.28,
+      "rms_use": 0.57,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 36.14
+      "winding_C": 36.27
      },
      "wpitch_r": {
-      "peak": 2.91,
-      "p90": 0.36,
-      "peak_use": 0.42,
-      "rated_use": 0.97,
-      "rms": 0.21,
-      "rms_use": 0.07,
+      "peak": 1.1,
+      "p90": 0.29,
+      "peak_use": 0.16,
+      "rated_use": 0.37,
+      "rms": 0.15,
+      "rms_use": 0.05,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.05
+      "winding_C": 35.03
      },
      "pitch_l": {
-      "peak": 24.2,
-      "p90": 23.59,
+      "peak": 24.15,
+      "p90": 23.44,
       "peak_use": 0.39,
       "rated_use": 1.13,
-      "rms": 18.51,
+      "rms": 18.57,
       "rms_use": 0.87,
       "sat": 0.0,
-      "over_rated_s": 27.7,
-      "winding_C": 37.76
+      "over_rated_s": 29.34,
+      "winding_C": 37.9
      },
      "roll_l": {
-      "peak": 2.73,
-      "p90": 2.63,
-      "peak_use": 0.03,
-      "rated_use": 0.08,
-      "rms": 2.21,
-      "rms_use": 0.06,
+      "peak": 0.81,
+      "p90": 0.69,
+      "peak_use": 0.01,
+      "rated_use": 0.02,
+      "rms": 0.37,
+      "rms_use": 0.01,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.04
+      "winding_C": 35.0
      },
      "yaw_l": {
-      "peak": 1.72,
-      "p90": 1.6,
+      "peak": 1.6,
+      "p90": 1.54,
       "peak_use": 0.08,
-      "rated_use": 0.18,
-      "rms": 1.19,
-      "rms_use": 0.13,
+      "rated_use": 0.17,
+      "rms": 1.16,
+      "rms_use": 0.12,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.06
      },
      "elbow_l": {
-      "peak": 15.0,
-      "p90": 14.13,
+      "peak": 15.08,
+      "p90": 14.47,
       "peak_use": 0.24,
-      "rated_use": 0.7,
-      "rms": 11.88,
-      "rms_use": 0.56,
+      "rated_use": 0.71,
+      "rms": 12.29,
+      "rms_use": 0.57,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 36.14
+      "winding_C": 36.27
      },
      "wpitch_l": {
-      "peak": 2.92,
-      "p90": 0.35,
-      "peak_use": 0.42,
-      "rated_use": 0.97,
-      "rms": 0.21,
-      "rms_use": 0.07,
+      "peak": 1.1,
+      "p90": 0.29,
+      "peak_use": 0.16,
+      "rated_use": 0.37,
+      "rms": 0.15,
+      "rms_use": 0.05,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.05
+      "winding_C": 35.03
      },
      "wroll_r": {
-      "peak": 0.41,
-      "p90": 0.12,
-      "peak_use": 0.14,
-      "rated_use": 0.41,
-      "rms": 0.07,
-      "rms_use": 0.07,
+      "peak": 0.23,
+      "p90": 0.11,
+      "peak_use": 0.08,
+      "rated_use": 0.23,
+      "rms": 0.06,
+      "rms_use": 0.06,
       "sat": 0.0,
       "over_rated_s": 0.0,
       "winding_C": 35.04
      },
      "wroll_l": {
-      "peak": 0.4,
-      "p90": 0.14,
-      "peak_use": 0.14,
-      "rated_use": 0.41,
-      "rms": 0.07,
-      "rms_use": 0.07,
+      "peak": 0.23,
+      "p90": 0.1,
+      "peak_use": 0.08,
+      "rated_use": 0.23,
+      "rms": 0.06,
+      "rms_use": 0.06,
       "sat": 0.0,
       "over_rated_s": 0.0,
-      "winding_C": 35.05
+      "winding_C": 35.03
      }
     },
     "extra": {
@@ -574,16 +620,20 @@
     },
     "events": [
      [
-      8.14,
+      7.94,
       "capture 0.25: hook loads r 12 N, l 12 N (need \u2265 6)"
      ],
      [
-      8.94,
-      "capture 0.50: hook loads r 24 N, l 25 N (need \u2265 11)"
+      8.74,
+      "capture 0.50: hook loads r 25 N, l 25 N (need \u2265 11)"
      ],
      [
-      9.74,
+      9.54,
       "capture 1.00: hook loads r 44 N, l 44 N (need \u2265 22)"
+     ],
+     [
+      38.7,
+      "landing on the floor: hook loads 42 / 42 N, hands 8 mm over the command at -2 mm"
      ]
     ]
    },

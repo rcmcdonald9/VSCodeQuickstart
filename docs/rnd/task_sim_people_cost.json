@@ -30,31 +30,31 @@
    "task": "basket",
    "run": "basket/b_floor",
    "ok": true,
-   "cycle": 40.1,
-   "out_pws_s": 40.2,
-   "base_fast_s": 7.3,
-   "heavy_move_s": 7.3,
+   "cycle": 41.9,
+   "out_pws_s": 42.0,
+   "base_fast_s": 7.2,
+   "heavy_move_s": 7.2,
    "scen": [
     {
      "name": "quiet: one adult, passing by",
-     "mean": 38.12687500000194,
-     "p90": 138.51500000000604,
-     "p_any": 0.35,
-     "frac": 0.950794887780597
+     "mean": 39.49712500000171,
+     "p90": 126.59500000000378,
+     "p_any": 0.355,
+     "frac": 0.9426521479714012
     },
     {
      "name": "typical: two adults at home",
-     "mean": 219.75599999997613,
-     "p90": 648.9449999999224,
-     "p_any": 0.7375,
-     "frac": 5.480199501246287
+     "mean": 205.1121249999819,
+     "p90": 577.8849999999856,
+     "p_any": 0.715,
+     "frac": 4.895277446300284
     },
     {
      "name": "busy: family evening / someone working in the same room",
-     "mean": 1195.1136250003349,
-     "p90": 2931.400000002023,
-     "p_any": 0.9425,
-     "frac": 29.80333229427269
+     "mean": 1303.8143750006143,
+     "p90": 3399.52500000373,
+     "p_any": 0.96,
+     "frac": 31.11728818617218
     }
    ]
   },
