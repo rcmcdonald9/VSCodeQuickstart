@@ -1332,15 +1332,20 @@ def sim_notes_cad(sim_cad, sim_study):
     except (KeyError, TypeError):
         pass
     out.append("Drawer by friction stays ≈ 0 % for every parallel jaw, drawn or not: the pull needs the 3 mm lip (not scripted in the trials, as in the study).")
-    out.append("rack1 on the wet glass: 80 % (study (a′) 100 %). The ten failures lift the glass 58–59 mm against the 60 mm threshold with 0.1 mm "
-               "of slip: held, but lifted short (the heavier carriage on the compliant arm stand-in); the nominal trial passes.")
-    out.append("The vacuum push is lost by both drawn jaws (study (a′) 28 %): the drawn fingers are 10 mm thick at the root (the study's 12) and "
-               "rack1's moving side carries the servo, so the wand rolls out of the V under the 25 N drag. As in the study, this is a "
-               "posture and fixture problem (push with the forearm along the wand), not one a jaw change fixes; rack1's large roll moment is "
-               "its 52 mm COM and jaw offset from the roll axis in that posture.")
-    out.append("The matrix ran with rack1's camera at its first static-side position (beside the jaw under the plate, y −31 … −57, "
-               "z −106 … −142); the final position (above the plate, y −34 … −66) is further from the objects, so the matrix is, if anything, "
-               "conservative for wide ones.")
+    try:
+        gl = sim_cad["summary"]["cad_rack1"]["glass_rack"]
+        bad = [x for x in gl["detail"] if not x["ok"] and x["seed"] >= 0]
+        if bad:
+            out.append(f"rack1 on the wet glass: {gl['rate'] * 100:.0f} %. The failures lift the glass "
+                       f"{min(x['up'] for x in bad) * 1000:.0f}–{max(x['up'] for x in bad) * 1000:.0f} mm against the 60 mm threshold with "
+                       f"≤ {max(x['slip'] for x in bad) * 1000:.1f} mm of slip: held but lifted short (the heavier carriage on the compliant arm "
+                       "stand-in), not dropped.")
+    except (KeyError, TypeError):
+        pass
+    out.append("The vacuum push (hand across the wand, hand_sim's posture) is not held to the strict < 5° criterion by any parallel jaw, "
+               "drawn or idealised (study (a′) 28 %); W25c shows the 'under' posture holds it securely (pole_adapter.md). rack1 v1, with a "
+               "static guard and flex channel beside the jaw, lost the wand onto them (0 %, ≈ 80 mm slip, ≈ 10 N·m median roll moment): v2 "
+               "is the CAD here.")
     out.append("Limits as hand_study §4: scripted top-down grasps, soft-contact pads, a compliant floating hand; the cloth model cannot settle the cloth question (bench B4).")
     return out
 
