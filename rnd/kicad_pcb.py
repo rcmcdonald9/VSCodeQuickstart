@@ -738,7 +738,10 @@ def build(argv):
         zn = sorted({z[0] for z in zone_specs()} | {"GND"})
         n_g, l_g = patch_open(board, only=zn, use_fill=True)
         print(f"{LAY['name']}: zone-net pads / islands joined after the fill (GND and the power copper): {n_g} (left: {l_g})")
-        tie_ends(board)
+        if tie_ends(board):
+            pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+            patch_open(board, use_fill=True)
+            tie_ends(board)
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     board.Save(str(PCB))
     restore_pro()
@@ -1401,8 +1404,51 @@ def kelvin_link(board):
 
 def tie_ends(board, ties=None):
     """a track that ends on a net-tie pad from the tie's inner side touches the tie's copper bar (a net-less footprint polygon:
-    KiCad 7's DRC flags it): its end moves to the pad's outer edge, away from the bar (W27a). Returns the ends moved."""
-    from shapely.geometry import LineString
+    KiCad 7's DRC flags it): its end moves to the pad's outer edge, away from the bar, with an elbow if the straight run would
+    still cross it (W27a). W31a: also for ends anywhere on the pad (not only its centre), and a moved track that would then
+    come within its clearance of another net's copper is removed instead (the leftover router, which keeps off the bar, joins
+    the pad again). Returns the tracks changed or removed."""
+    from shapely.geometry import LineString, Point, box
+
+    def mm(v):
+        return pcbnew.ToMM(v.x), pcbnew.ToMM(v.y)
+
+    def shape(t):
+        a, e = mm(t.GetStart()), mm(t.GetEnd())
+        return (LineString([a, e]) if a != e else Point(a)).buffer(pcbnew.ToMM(t.GetWidth()) / 2)
+
+    def foreign_too_close(objs, net):
+        g = None
+        for o in objs:
+            g = shape(o) if g is None else g.union(shape(o))
+        if g is None:
+            return False
+        lay = objs[0].GetLayer()
+        x0, y0, x1, y1 = g.bounds
+        for fp in board.GetFootprints():
+            for pd in fp.Pads():
+                if pd.GetNetCode() == net or not pd.IsOnLayer(lay):
+                    continue
+                bb = pd.GetBoundingBox()
+                pb = box(pcbnew.ToMM(bb.GetX()), pcbnew.ToMM(bb.GetY()), pcbnew.ToMM(bb.GetRight()), pcbnew.ToMM(bb.GetBottom()))
+                if pb.bounds[0] > x1 + 1 or pb.bounds[2] < x0 - 1 or pb.bounds[1] > y1 + 1 or pb.bounds[3] < y0 - 1:
+                    continue
+                if g.distance(pb) < 0.2:
+                    return True
+        for o in board.GetTracks():
+            if o.GetNetCode() == net:
+                continue
+            if o.GetClass() == "PCB_VIA":
+                og = Point(mm(o.GetPosition())).buffer(pcbnew.ToMM(o.GetWidth()) / 2)
+            elif o.GetLayer() == lay:
+                og = shape(o)
+            else:
+                continue
+            if og.bounds[0] > x1 + 1 or og.bounds[2] < x0 - 1 or og.bounds[1] > y1 + 1 or og.bounds[3] < y0 - 1:
+                continue
+            if g.distance(og) < 0.2:
+                return True
+        return False
     n = 0
     for ref in (NT_REFS if ties is None else ties):
         fp = board.FindFootprintByReference(ref)
@@ -1419,31 +1465,38 @@ def tie_ends(board, ties=None):
             L = math.hypot(dx, dy) or 1.0
             r = pcbnew.ToMM(pd.GetSize().x) / 2
             ox, oy = px + dx / L * 0.75 * r, py + dy / L * 0.75 * r
+            hx, hy = pcbnew.ToMM(pd.GetSize().x) / 2, pcbnew.ToMM(pd.GetSize().y) / 2
             for t in list(board.GetTracks()):
                 if t.GetClass() != "PCB_TRACK" or t.GetLayer() != pcbnew.F_Cu or t.GetNetCode() != pd.GetNetCode():
                     continue
                 for end in ("Start", "End"):
                     p = getattr(t, "Get" + end)()
-                    if abs(pcbnew.ToMM(p.x) - px) < pcbnew.ToMM(pd.GetSize().x) / 2 and abs(pcbnew.ToMM(p.y) - py) < pcbnew.ToMM(pd.GetSize().y) / 2:  # W31a: anywhere on the pad
-                        s, e = t.GetStart(), t.GetEnd()
-                        seg = LineString([(pcbnew.ToMM(s.x), pcbnew.ToMM(s.y)), (pcbnew.ToMM(e.x), pcbnew.ToMM(e.y))]).buffer(pcbnew.ToMM(t.GetWidth()) / 2)
-                        if seg.distance(bar) < 0.21:
-                            getattr(t, "Set" + end)(pcbnew.VECTOR2I(pcbnew.FromMM(ox), pcbnew.FromMM(oy)))
-                            n += 1
-                            far = t.GetEnd() if end == "Start" else t.GetStart()
-                            fx, fy = pcbnew.ToMM(far.x), pcbnew.ToMM(far.y)
-                            w2 = pcbnew.ToMM(t.GetWidth()) / 2
-                            if LineString([(fx, fy), (ox, oy)]).buffer(w2).distance(bar) < 0.21:
-                                # still across the bar: an elbow, first along the far end's line, then onto the pad's outer edge
-                                ex, ey = (ox, fy) if abs(dx) >= abs(dy) else (fx, oy)
-                                getattr(t, "Set" + end)(pcbnew.VECTOR2I(pcbnew.FromMM(ex), pcbnew.FromMM(ey)))
-                                t2 = pcbnew.PCB_TRACK(board)
-                                t2.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(ex), pcbnew.FromMM(ey)))
-                                t2.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(ox), pcbnew.FromMM(oy)))
-                                t2.SetWidth(t.GetWidth())
-                                t2.SetLayer(t.GetLayer())
-                                t2.SetNet(t.GetNet())
-                                board.Add(t2)
+                    if abs(pcbnew.ToMM(p.x) - px) <= hx and abs(pcbnew.ToMM(p.y) - py) <= hy:
+                        if shape(t).distance(bar) >= 0.21:
+                            continue
+                        old = (t.GetStart(), t.GetEnd())
+                        getattr(t, "Set" + end)(pcbnew.VECTOR2I(pcbnew.FromMM(ox), pcbnew.FromMM(oy)))
+                        n += 1
+                        far = t.GetEnd() if end == "Start" else t.GetStart()
+                        fx, fy = pcbnew.ToMM(far.x), pcbnew.ToMM(far.y)
+                        w2 = pcbnew.ToMM(t.GetWidth()) / 2
+                        new = [t]
+                        if LineString([(fx, fy), (ox, oy)]).buffer(w2).distance(bar) < 0.21:
+                            # still across the bar: an elbow, first along the far end's line, then onto the pad's outer edge
+                            ex, ey = (ox, fy) if abs(dx) >= abs(dy) else (fx, oy)
+                            getattr(t, "Set" + end)(pcbnew.VECTOR2I(pcbnew.FromMM(ex), pcbnew.FromMM(ey)))
+                            t2 = pcbnew.PCB_TRACK(board)
+                            t2.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(ex), pcbnew.FromMM(ey)))
+                            t2.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(ox), pcbnew.FromMM(oy)))
+                            t2.SetWidth(t.GetWidth())
+                            t2.SetLayer(t.GetLayer())
+                            t2.SetNet(t.GetNet())
+                            board.Add(t2)
+                            new.append(t2)
+                        if foreign_too_close(new, t.GetNetCode()):
+                            for o in new:
+                                board.Delete(o)
+                        break
     return n
 
 
