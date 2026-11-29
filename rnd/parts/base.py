@@ -232,9 +232,9 @@ CASTER_BOLTS = ((24.0, 12.0), (24.0, -12.0), (-24.0, 12.0), (-24.0, -12.0))   # 
 SQ_NUT = dict(s=7.0, t=2.2, z=136.0)           # DIN 562 M4 square nut in a side slot of the guide block (top at z 138.2)
 SOLENOID_SCREWS = ((-34.0, 0.0, 100.0), (-34.0, 0.0, 120.0))   # 2 × M3 on the block's inboard face (pocket not drawn, ESTIMATE)
 CRADLE = dict(y=(48.0, 59.5), t=8.0, screws_x=(-145.0, -122.0))   # cradle top flange under the deck, 2 × M3 (outboard of the mast coupling)
-SKIRT_TABS = dict(az=(28.0, 62.0), r=(238.0, 248.5), w=16.0, top=(143.0, 149.0), bot=(28.0, 34.0), screw_r=243.0)
+SKIRT_TABS = dict(az=(28.0, 62.0), r=(236.0, 248.5), w=16.0, top=(143.0, 149.0), bot=(28.0, 34.0), screw_r=241.5)   # csk Ø6.7 stays inside the deck edge (r 246)
 CLIP = dict(az=(25.0, 65.0), z=60.0, r=(242.0, 248.5))   # bumper-ring clip screws (the clips come with the LED strip)
-RIM_SCREWS = dict(az=(16.0, 36.0, 54.0, 74.0), r=244.0)  # 2 per arc: the rim prints as 8 arcs (4 arcs would be 310 mm chords)
+RIM_SCREWS = dict(az=(16.0, 36.0, 54.0, 74.0), r=241.5)  # 2 per arc: the rim prints as 8 arcs (4 arcs would be 310 mm chords)
 LIDAR = dict(c=(R_SHELL - 70, 0.0), r_body=28.0, ear_r=39.0, ear_w=11.0, t=3.0, screw_r=35.0, ang=(180.0, 75.0, -75.0))
 
 
