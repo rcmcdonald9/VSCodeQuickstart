@@ -127,6 +127,6 @@ Mass: 0.55 kg of fasteners (W24b 0.84; W25d −0.29 kg) against the 0.12 kg "scr
 - GIM6010-8 output pattern (PCD 34, 8 holes, 4 used) and rear pattern (PCD 57): read them with cartridge_m.coupon_motor() when the motor arrives.
 - DuraOmni hub web width (the M5 × 55 length) and hole size (#10 clearance taken as Ø5.5).
 - Heat-set insert pull-out in PETG / PETG-CF (sets the pod, wheel, tie and caster-foot margins, 2.1× each on the estimate since W25d: the C-coupon pull test is now the one bench number the reduced counts lean on; if it comes in under the estimate, the wheel goes back to 6 bolts and the ties to 4, nothing else changes).
-- The deck as a plate: drawn 6 mm flat (its mass carries a ribbed infill); W25d's joined-deck FEA (fea_deck.md) is the check of the seam row.
+- **The deck as a plate (W25d joined-deck FEA, fea_deck.md): the bolts pass, the 6 mm flat plate does not.** Under the mast case the deck reads ≈ 2.4× over the 12 MPa allowable round the coupling (≈ 8.6 mm sag): it needs a load path from the coupling to the pods (a deep printed frame round the battery bay, or a 6061 flat bar pod-to-pod, ≈ $8, owner / lead decision). The caster snag, as W24b drew it, also overloaded the plate; W25d's belly rings (covers.CASTER_RING) put that moment into a belly–deck couple. Seam bolts: ≈ 0.1 kN in the mast case (hand calc 0.57 kN).
 - JF-1264B solenoid mounting thread (2 × M3 taken).
 - Lidar adapter: the lidar's own bottom pattern (M2.5 ×4 typical) is not drawn.
