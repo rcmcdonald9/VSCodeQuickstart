@@ -30,7 +30,11 @@ Base commit: 92b20fd (W27a merged + logged; review revision then abac6de, 240 ×
     run 8 (bottom parts kept out from under top power pours, regulators band-first) → continuation 8: 3 open, 0 errors (committed
     0df6d61: CASTER_REL R105 strip → J30, OV_B at R93, U1 VIN boxed in by Q6 / F1_OUT; the leftover router finds no path);
     run 9: layout fix — base output (F4, J20, J21) + R8 moved to the strip (VBUS_B plane), caster block (Q11, Q17–Q19, D8,
-    D27–D29, J24–J27) fixed in leg B next to J30, U1 fixed right beside Q6 (VIN pin toward the drain finger). All imports 0 DRC errors
+    D27–D29, J24–J27) fixed in leg B next to J30, U1 fixed right beside Q6 (VIN pin toward the drain finger).
+    Run 9 → 6 open (TP4 / TP20 packed in the strip's corner, D24 in band A, VIN_SNS boxed in at NT3, U9 +12V, OVB_P);
+    continuation 9: still 6 (and a continuation unlocks the stop path, so the final board comes from a fresh run + leftovers only).
+    Run 10 (TP4 / TP18 / TP19 / TP20 by their nets, D24 by the DISC_B RC) → 7 open (VIN_SNS again, DISCB_X, U16_RC, U24_Q, +3V3).
+    Run 12 (-mp 40): the U21 Kelvin pair drawn by hand and locked (fixed_tracks), VIN_SNS pre-routed with the stop path. All imports 0 DRC errors
     except where noted. Freerouting 2.1.0 tried once: 273 unrouted after 6 passes, not used. A continuation got OOM-killed once
     (shared machine): -Xmx900m–1200m now.
   - Import lessons: Freerouting's SES carries only part of the locked ("fix") wiring → `import_dsn_fixed` adds the routed DSN's
@@ -42,8 +46,7 @@ Base commit: 92b20fd (W27a merged + logged; review revision then abac6de, 240 ×
 - electrical.md regenerated (merged tree: caster four rows; electrical.py unchanged). Logic placement reproduces (0 diffs).
 
 ## Next
-1. Power run 9: import (`--ses out/route/power/safety_power_run9.ses`), continuation / `--patch` if needed. If it does worse than
-   0df6d61 (3 open), `git checkout 0df6d61 -- rnd/kicad_layouts.py hardware/safety_board/safety_power*` restores that state.
+1. Power run 12: import (`--ses out/route/power/safety_power_run12.ses`), then `--patch` if needed. Fallback: 0df6d61's board (3 open).
 2. Fab outputs (`--fab-index`), delete the superseded safety_board.kicad_pcb / W27a route files, fill the «…» markers.
 3. Final checks: python -m rnd.electrical, python -m rnd.safety_board_sim, python -m rnd.check --since 92b20fd; review hash commit.
 

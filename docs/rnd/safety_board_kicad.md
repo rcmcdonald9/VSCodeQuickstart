@@ -292,7 +292,9 @@ prepreg 0.21 / In1 35 µm / core 1.0 / In2 35 µm / prepreg 0.21 / B.Cu 70 µm),
   source pin) to J4 on F.Cu + B.Cu: the two paths cross only at Q6's pins (J2 left, J4 right). VIN continues on F.Cu / B.Cu into band A
   to R79 pad 1 (outer half only), K2 pin 1, F2 / F5 / R50.
 - **Base switch Kelvin pocket** (as W27a): R79 (1.5 mΩ 2512) stands under Q9's drain, the Q9_D finger reaches only pad 2's outer half,
-  NT3 sits on the inner end of pad 1 (VIN_SNS), U21 and all its passives in the pocket beside it.
+  NT3 sits on the inner end of pad 1 (VIN_SNS), U21 and all its passives in the pocket beside it. The Kelvin pair is drawn by the
+  generator and locked before any routing: VIN_SNS from NT3 pad 2 up between R79's pads (under its body) to U21 pin 2, Q9_D (SENSE) from R79 pad 2's centre
+  to U21 pin 1, 0.5 mm apart side by side (runs 9 / 10 left VIN_SNS boxed in at NT3 when it was left to the routers).
 - **Clamp legs:** each drain island is F.Cu + B.Cu (Q drain, both anodes, the M4 stud J7 / J8 / J9; 22.6 mm wide), the base leg's
   DRN_B island is B.Cu only, a band along its pins and a block round J22, so the B.Cu under the LM5069 pocket stays free for its
   routing (the first layout without that left the pocket single-layer and 9 of its connections open). **Commutation loop:** C2 → In2 VBUS → diode cathode … MOSFET source →
