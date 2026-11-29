@@ -212,18 +212,25 @@ def _cas_notch(g: float) -> Part:
 # surface of revolution about the yaw axis, so its gaps to the round skirt are the same at every yaw angle. The bosses'
 # lower 6 mm, the C45 ring and the nuts stay below the cup (z −29.5 … −41.6): the 5.5 mm spanner still reaches them from
 # the side (rnd/assembly_seq.py bone_tie_spanner). Inside the yaw skirt's bore (r 47.3) on assembly, 2.3 mm radial.
-NECK_CUP = dict(R=45.0, t=1.2, r_in=31.5, z_top=-6.0, z_cone=-16.0, z_bot=-29.5)
+# W24a (rnd/pinch.py yaw row arm_upper_bone × roll_yaw_stop_pin, back at 7.8 … 8.9 mm once the bone's mesh and the arm's
+# sampling seeds changed): the 8.4 mm annulus the cup left round the neck sleeve was only just too narrow for the Ø12
+# probe on the 4 mm lattice, so whether the flange's underside read as reachable depended on where the surface samples
+# fell. A 1.2 mm floor now closes the annulus at the cone's foot (floor_r_in: onto the neck sleeve, r 23; the six tie
+# bosses run through it, their sleeve holes cut through): the underside is enclosed, whatever the sampling. The C45 ring,
+# the nuts and the bosses' lower 6 mm stay below it, so the 5.5 mm spanner reaches the nuts from the side as before.
+NECK_CUP = dict(R=45.0, t=1.2, r_in=31.5, z_top=-6.0, z_cone=-16.0, z_bot=-29.5, floor_r_in=22.5)
 
 
 def neck_cup() -> Part:
-    """W22a: round cup under the bone flange (NECK_CUP above), one print with the upper bone."""
+    """W22a: round cup under the bone flange (NECK_CUP above), one print with the upper bone; W24a: closed at its foot."""
     from build123d import Cone
     k = NECK_CUP
     R, t, r_in = k["R"], k["t"], k["r_in"]
     h_cyl, h_cone = k["z_top"] - k["z_cone"] + 0.5, k["z_cone"] - k["z_bot"]
     outer = Pos(0, 0, k["z_cone"]) * Cylinder(R, h_cyl, align=MIN) + Pos(0, 0, k["z_bot"]) * Cone(r_in + t, R, h_cone, align=MIN)
     inner = Pos(0, 0, k["z_cone"]) * Cylinder(R - t, h_cyl + 0.1, align=MIN) + Pos(0, 0, k["z_bot"] - 0.01) * Cone(r_in, R - t, h_cone + 0.02, align=MIN)
-    return outer - inner
+    floor = Pos(0, 0, k["z_bot"]) * (Cylinder(r_in + t, t, align=MIN) - Cylinder(k["floor_r_in"], t, align=MIN))
+    return outer - inner + floor
 
 
 def bone_tie_column() -> Part:
