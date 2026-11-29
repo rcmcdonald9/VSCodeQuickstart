@@ -12,21 +12,21 @@
  <body name="sh" gravcomp="1" pos="0 0.0 1.15">
   <joint name="pitch" axis="0 1 0" range="-200 60" damping="2.0" armature="0.05"/>
   <geom type="sphere" size="0.04" mass="0.1164" rgba=".1 .1 .1 1"/>
-  <body name="roll" gravcomp="1" pos="0 -0.069 0">
+  <body name="roll" gravcomp="1" pos="0 -0.07 0">
    <joint name="roll" axis="-1 0 0" range="-15 100" damping="2.0" armature="0.05"/>
-   <geom type="sphere" size="0.038" mass="1.35" rgba=".1 .1 .1 1"/>
+   <geom type="sphere" size="0.038" mass="1.6117" rgba=".1 .1 .1 1"/>
    <body name="upper" gravcomp="1" pos="0 0 -0.0993">
     <joint name="yaw" axis="0 0 1" range="-150 150" damping="1.0" armature="0.03"/>
-    <geom type="capsule" fromto="0 0 0 0 0 -0.2007" size="0.032" mass="1.9180000000000001" rgba=".9 .9 .9 1"/>
+    <geom type="capsule" fromto="0 0 0 0 0 -0.2007" size="0.032" mass="2.2234" rgba=".9 .9 .9 1"/>
     <body name="fore" gravcomp="1" pos="0 0 -0.2007">
      <joint name="elbow" axis="0 1 0" range="-150 0" damping="1.0" armature="0.03"/>
-     <geom type="capsule" fromto="0 0 0 0 0 -0.22000000000000003" size="0.026" mass="0.668" rgba=".9 .9 .9 1"/>
+     <geom type="capsule" fromto="0 0 0 0 0 -0.22000000000000003" size="0.026" mass="0.8333" rgba=".9 .9 .9 1"/>
      <body name="wrist" gravcomp="1" pos="0 0 -0.28">
       <joint name="wpitch" axis="0 1 0" range="-120.0 120.0" damping="0.5" armature="0.01"/>
       <geom type="sphere" size="0.028" mass="0.3" rgba=".1 .1 .1 1"/>
       <body name="hand" gravcomp="1" pos="0 0 -0.04">
        <joint name="wroll" axis="0 0 1" range="-120.0 120.0" damping="0.3" armature="0.005"/>
-       <geom type="box" size="0.032 0.02 0.025" pos="0 0 -0.035" mass="0.39" rgba=".15 .15 .15 1"/>
+       <geom type="box" size="0.032 0.02 0.025" pos="0 0 -0.035" mass="0.4729" rgba=".15 .15 .15 1"/>
        <camera name="wrist" pos="0.05 0 -0.03" xyaxes="0 -1 0 0.95 0 0.3" fovy="80"/>  <!-- looks down past the fingertips (DROID-style wrist view) -->
        <site name="grasp" pos="0 0 -0.11599999999999999" size="0.005"/>
        <body name="finger_a" gravcomp="1" pos="0.05 0 -0.11599999999999999"><joint name="fa" type="slide" axis="-1 0 0" range="0 0.045" damping="5"/>

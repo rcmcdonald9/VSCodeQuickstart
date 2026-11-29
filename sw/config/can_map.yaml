@@ -21,7 +21,7 @@ buses:
     adapter: "USB-CAN #2 (candleLight / gs_usb, SocketCAN can1)"
     termination: [adapter, wpitch]     # W24c / W27a: the DM-J4310 is the far end (120 Ω in its XT30(2+2) plug); the elbow node sits mid-bus, terminator off
     devices:
-      - {name: elbow,  kind: gim6010, id: 0x04, fb_id: 0x14, ratio: 2.0, frames_per_cycle: 2}
+      - {name: elbow,  kind: gim6010, id: 0x04, fb_id: 0x14, ratio: 2.2, frames_per_cycle: 2}
       - {name: wpitch, kind: dm_j4310, id: 0x05, fb_id: 0x15, ratio: 1.0, frames_per_cycle: 2}
       - {name: elbow_node, kind: rp2040_node, id: 0x31, frames_per_cycle: 3,
          ports: {can: "MCP2562 transceiver on PIO-CAN (can2040)", spi: "AS5048A × 1 (elbow joint encoder)",
