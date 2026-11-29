@@ -4,8 +4,9 @@ Model (world mm, rnd/parts/base.py geometry as drawn):
 - the four deck quarters (base.deck_quarter: plate, seam lugs, coupling bosses, hatches, wheel cut-outs) with the 0.15 mm
   seam gap widened to SEAM_GAP so the quarters touch NOWHERE except through the bolted joints;
 - each bolted joint as a short bonded plug across the gap, the size of the clamped face: seam-lug M4 (Ø7, along the lug
-  normal), mast coupling M5 (Ø10, coupling raised 1 mm off the deck top), caster guide M4 (Ø9, the top 20 mm of the guide
-  block hung 1 mm under the deck). The plug's mean stress × its area is the external load that bolt carries (tension =
+  normal), mast coupling M5 (Ø10, the coupling 1 mm off the deck top), caster guide M4 (Ø9, the guide block 1 mm under the
+  deck); the coupling and guide blocks are drawn as 6 mm plates with E × STIFF (≈ rigid, as the 40 mm blocks are, while the
+  model stays plate-like enough to solve: P2 tets, PCG with a two-level additive Schwarz preconditioner). The plug's mean stress × its area is the external load that bolt carries (tension =
   the joint opening, shear = slip the bolt or friction must hold). A bonded plug carries compression too, where a real
   preloaded joint bears beside the bolt: the plug figures are the load the joint sees, to compare with the hand calcs.
 - supports: the pod bolt patches (Ø14 round each base.POD_BOLTS hole on the deck underside), fixed;
@@ -21,40 +22,50 @@ Cases (base.LOADS, the W24b hand-calc inputs):
 3. caster snag: 440 N (the per-foot limit, tip.md W17) at the glide 10 mm off the floor, as force + moment on the guide
    block's bottom face, tangential (across the seam the guide straddles) at a rear (135°, no lugs) and a front (45°) caster.
 
-Mesh: 55,577 tets (P2, h 20.0 mm, 327,132 dof), 1 fused solid(s); PCG + additive Schwarz (148 blocks), 681 its (one-level additive Schwarz on overlapping x–y boxes: no sparse direct solve of the whole model fits this machine). Bending check of the same mesh settings on a 6 × 30 × 150 mm cantilever strip: FEA / beam theory = **1.00** (P1 tets read 0.46 even at h 6, hence P2). Stress: 99.5th percentile of the deck elements' von Mises (plugs, coupling and guide blocks excluded).
+Mesh: 55,577 tets (P2, h 20.0 mm, 327,132 dof), 1 fused solid(s); PCG + additive Schwarz (148 blocks), 681 its (two-level additive Schwarz: overlapping x–y boxes + their rigid-body modes; no sparse direct solve of the whole model fits this machine). Bending check of the same mesh settings on a 6 × 30 × 150 mm cantilever strip: FEA / beam theory = **1.00** (P1 tets read 0.46 even at h 6, hence P2). Stress: 99.5th percentile of the deck elements' von Mises (plugs, coupling and guide blocks excluded).
 
 | Case | Deck von Mises (99.5th pct) | Max (where) | Margin vs 12 MPa | Max displacement | Deck volume ≥ 1 / ≥ 2 MPa |
 |---|---|---|---|---|---|
 | mast: upper + basket 305 N down, M 59 N·m forward (basket at the box face + 1.0 m/s² stop), 31 N forward | 29.18 MPa | 63.8 MPa (deck0, [-19.0, 42.8, 154.4]) | 0.4× ❌ | 8.58 mm | 41.7 % / 28.8 % |
 | snag caster 135° (rear seam, no lugs): 440 N tangential at the glide (M 58 N·m at the deck underside: 61) | 73.27 MPa | 212.4 MPa (deck1, [-138.5, 40.7, 149.7]) | 0.2× ❌ | 16.44 mm | 26.9 % / 21.2 % |
+| snag caster 45° (front seam, lugs): 440 N tangential at the glide (M 58 N·m at the deck underside: 61) | 65.39 MPa | 159.6 MPa (deck3, [137.5, 115.1, 149.5]) | 0.2× ❌ | 11.15 mm | 34.1 % / 24.6 % |
+| bump w0: wheel 372 N up + 144 N radial at the floor (M 46.6 N·m on the pod), upper weight + basket moment on the coupling | 74.95 MPa | 197.6 MPa (deck3, [159.0, 0.0, 154.6]) | 0.2× ❌ | 145.69 mm | 80.3 % / 72.1 % |
+| bump w90: wheel 372 N up + 144 N radial at the floor (M 46.6 N·m on the pod), upper weight + basket moment on the coupling | 75.12 MPa | 216.5 MPa (deck0, [-19.0, 42.8, 154.4]) | 0.2× ❌ | 151.51 mm | 82.7 % / 70.7 % |
 
 **Bolted splices** (worst case per joint over the cases above; N = the external tension the plug carries, + = opening; V = shear across the joint). Hand calc = base.fastener_loads() (W24b / W25d).
 
 | Joint | Worst tension N (case) | Worst shear V (case) | Hand-calc load | Capacity (hand-calc basis) | FEA margin |
 |---|---|---|---|---|---|
 | caster 135 guide M4 (+24, +12) | +171 N (snag caster 135° (rear seam, no lugs)) | 362 N (snag caster 135° (rear seam, no lugs)) | – N | 2250 N | 13.1× |
-| caster 135 guide M4 (+24, -12) | +155 N (snag caster 135° (rear seam, no lugs)) | 181 N (snag caster 135° (rear seam, no lugs)) | – N | 2250 N | 14.5× |
-| caster 135 guide M4 (-24, +12) | +3 N (mast) | 205 N (snag caster 135° (rear seam, no lugs)) | – N | 2250 N | 887.1× |
-| caster 135 guide M4 (-24, -12) | +627 N (snag caster 135° (rear seam, no lugs)) | 393 N (snag caster 135° (rear seam, no lugs)) | – N | 2250 N | 3.6× |
-| caster 225 guide M4 (+24, +12) | +2 N (mast) | 10 N (mast) | – N | 2250 N | 974.6× |
-| caster 225 guide M4 (+24, -12) | -2 N (snag caster 135° (rear seam, no lugs)) | 14 N (snag caster 135° (rear seam, no lugs)) | – N | 2250 N | 2250.0× |
-| caster 225 guide M4 (-24, +12) | +3 N (snag caster 135° (rear seam, no lugs)) | 19 N (snag caster 135° (rear seam, no lugs)) | – N | 2250 N | 897.0× |
-| caster 225 guide M4 (-24, -12) | +3 N (mast) | 15 N (snag caster 135° (rear seam, no lugs)) | – N | 2250 N | 890.0× |
-| caster 315 guide M4 (+24, +12) | +0 N (snag caster 135° (rear seam, no lugs)) | 6 N (mast) | – N | 2250 N | 2250.0× |
-| caster 315 guide M4 (+24, -12) | +1 N (mast) | 13 N (mast) | – N | 2250 N | 2250.0× |
-| caster 315 guide M4 (-24, +12) | +6 N (mast) | 31 N (mast) | – N | 2250 N | 357.8× |
-| caster 315 guide M4 (-24, -12) | +4 N (mast) | 17 N (mast) | – N | 2250 N | 557.9× |
-| caster 45 guide M4 (+24, +12) | +3 N (mast) | 16 N (snag caster 135° (rear seam, no lugs)) | – N | 2250 N | 705.0× |
-| caster 45 guide M4 (+24, -12) | -1 N (snag caster 135° (rear seam, no lugs)) | 11 N (snag caster 135° (rear seam, no lugs)) | – N | 2250 N | 2250.0× |
-| caster 45 guide M4 (-24, +12) | +4 N (mast) | 17 N (mast) | – N | 2250 N | 620.0× |
-| caster 45 guide M4 (-24, -12) | +6 N (mast) | 31 N (mast) | – N | 2250 N | 347.6× |
-| coupling M5 (-100, +38) | +242 N (mast) | 237 N (mast) | 652 N | 1600 N | 6.6× |
-| coupling M5 (-100, -38) | +229 N (mast) | 233 N (mast) | 652 N | 1600 N | 7.0× |
-| coupling M5 (-20, +38) | -48 N (snag caster 135° (rear seam, no lugs)) | 1001 N (mast) | 652 N | 1600 N | 1600.0× |
-| coupling M5 (-20, -38) | +10 N (snag caster 135° (rear seam, no lugs)) | 939 N (mast) | 652 N | 1600 N | 161.3× |
-| w180 torque hanger M5 y +16 | -5 N (snag caster 135° (rear seam, no lugs)) | 166 N (mast) | 652 N | 1600 N | 1600.0× |
+| caster 135 guide M4 (+24, -12) | +287 N (bump w90) | 323 N (bump w90) | – N | 2250 N | 7.8× |
+| caster 135 guide M4 (-24, +12) | +88 N (bump w90) | 422 N (bump w90) | – N | 2250 N | 25.7× |
+| caster 135 guide M4 (-24, -12) | +627 N (snag caster 135° (rear seam, no lugs)) | 435 N (bump w90) | – N | 2250 N | 3.6× |
+| caster 225 guide M4 (+24, +12) | +9 N (bump w90) | 53 N (bump w90) | – N | 2250 N | 245.4× |
+| caster 225 guide M4 (+24, -12) | -0 N (snag caster 45° (front seam, lugs)) | 70 N (bump w90) | – N | 2250 N | 2250.0× |
+| caster 225 guide M4 (-24, +12) | +5 N (bump w0) | 71 N (bump w90) | – N | 2250 N | 477.8× |
+| caster 225 guide M4 (-24, -12) | +16 N (bump w90) | 61 N (bump w90) | – N | 2250 N | 137.5× |
+| caster 315 guide M4 (+24, +12) | +156 N (bump w0) | 570 N (bump w0) | – N | 2250 N | 14.5× |
+| caster 315 guide M4 (+24, -12) | +1 N (mast) | 172 N (bump w0) | – N | 2250 N | 2250.0× |
+| caster 315 guide M4 (-24, +12) | +26 N (bump w90) | 480 N (bump w0) | – N | 2250 N | 86.1× |
+| caster 315 guide M4 (-24, -12) | +126 N (bump w0) | 880 N (bump w0) | – N | 2250 N | 17.9× |
+| caster 45 guide M4 (+24, +12) | +365 N (snag caster 45° (front seam, lugs)) | 377 N (snag caster 45° (front seam, lugs)) | – N | 2250 N | 6.2× |
+| caster 45 guide M4 (+24, -12) | +133 N (bump w0) | 565 N (bump w0) | – N | 2250 N | 16.9× |
+| caster 45 guide M4 (-24, +12) | +128 N (bump w0) | 884 N (bump w0) | – N | 2250 N | 17.6× |
+| caster 45 guide M4 (-24, -12) | +1432 N (snag caster 45° (front seam, lugs)) | 457 N (bump w0) | – N | 2250 N | 1.6× |
+| coupling M5 (-100, +38) | +748 N (bump w90) | 574 N (bump w90) | 652 N | 1600 N | 2.1× |
+| coupling M5 (-100, -38) | +229 N (mast) | 409 N (bump w90) | 652 N | 1600 N | 7.0× |
+| coupling M5 (-20, +38) | +18 N (snag caster 45° (front seam, lugs)) | 2950 N (bump w90) | 652 N | 1600 N | 88.4× |
+| coupling M5 (-20, -38) | +10 N (snag caster 135° (rear seam, no lugs)) | 955 N (bump w90) | 652 N | 1600 N | 161.3× |
+| w180 torque hanger M5 y +16 | -2 N (snag caster 45° (front seam, lugs)) | 373 N (bump w90) | 652 N | 1600 N | 1600.0× |
 | w180 torque hanger M5 y -16 | +28 N (snag caster 135° (rear seam, no lugs)) | 182 N (mast) | 652 N | 1600 N | 57.4× |
-| deck seam 315° r 100 M4 | +92 N (mast) | 145 N (mast) | 574 N | 1192 N | 12.9× |
-| deck seam 315° r 150 M4 | +0 N (snag caster 135° (rear seam, no lugs)) | 4 N (mast) | 574 N | 1192 N | 1192.5× |
-| deck seam 45° r 100 M4 | +91 N (mast) | 143 N (mast) | 574 N | 1192 N | 13.1× |
-| deck seam 45° r 150 M4 | -1 N (snag caster 135° (rear seam, no lugs)) | 3 N (mast) | 574 N | 1192 N | 1192.5× |
+| deck seam 315° r 100 M4 | +613 N (bump w0) | 297 N (bump w0) | 574 N | 1192 N | 1.9× |
+| deck seam 315° r 150 M4 | +328 N (bump w0) | 165 N (bump w0) | 574 N | 1192 N | 3.6× |
+| deck seam 45° r 100 M4 | +607 N (bump w0) | 571 N (bump w90) | 574 N | 1192 N | 2.0× |
+| deck seam 45° r 150 M4 | +365 N (bump w90) | 874 N (snag caster 45° (front seam, lugs)) | 574 N | 1192 N | 3.3× |
+
+**Reading (W25d):**
+- **The bolts are not the weak link; the 6 mm flat deck plate is.** Mast case: the front coupling bolts push the deck down (≈ 0.5 kN each) ≈ 100 mm from the nearest pod bridge, so the mast moment goes through plate bending: the deck reads about 2.4× over the 12 MPa allowable round the coupling and sags ≈ 8–9 mm. W24b's hand calcs checked the bolts and the washer bearing, never the plate. Seam bolts: ≈ 0.1 kN tension (hand calc 0.57 kN): the 4 left after D33 are ample.
+- **Caster snag (as W24b drew it, the guide hung from the deck only):** the 61 N·m snag moment bends the deck round the guide (≈ 5× over the allowable; ≈ 11–16 mm) and the guide bolts reach ≈ 1.4 kN (1.6× on the washer bearing, under the 2× target). W25d adds the $0 fix: a printed ring on the belly round each guide's tube foot (covers.CASTER_RING), so the guide is a post between the belly (in-plane, 505 N) and the deck (65 N); the deck moment drops to a fraction (not re-run: the belly is not in this model).
+- **Threshold bump (force-controlled: 372 N + 47 N·m on one pod, the other three fixed) is an upper bound, not a state the robot reaches:** the bumped quarter is held only by its seam bolts and caster guides, so the deck has almost no twist stiffness (w0: ≈ 146 mm at the full force): on a real 15 mm step the wheel unloads long before 372 N (≈ 15 / 146 of it). At the full force the front seam bolts read ≈ 0.6 kN (1.9× on the 1.19 kN lug-under-nut estimate); at the 15 mm step ≈ 0.06 kN. The flexible deck also means the base will not share wheel load on uneven floor by deck stiffness (a mild suspension: good for traction, to watch for the lidar and coupling on the w0 / w90 quarters).
+- **Where material is needed:** a load path from the coupling to the pods. Under the deck the cans (top z 121), hangers and the W24c ring trunk (z 140) leave ≈ 4 mm for ribs between r 60 and 103, and a coupling-wide saddle cannot reach the w90 / w270 pod bolts within the 256 mm bed, so it needs a design pass (lead's queue): a deep printed frame round the battery bay tying the coupling bosses to the four pod bridges, or a 6061 flat bar under the deck pod-to-pod through the coupling bolts (≈ $8, cost rule 3). Until then the mast case is the base's open structural item; the margins in base_fasteners.md are bolt margins.
+- Model limits: solid 6 mm PETG (the printed deck with 25 % infill is softer); bonded plugs carry compression and in-plane shear that a real joint takes by bearing and friction; pods fixed at their bolt patches (their bridges would stiffen the deck a little); coupling and guide blocks as stiffened 6 mm plates.
