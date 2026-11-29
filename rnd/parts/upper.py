@@ -359,7 +359,7 @@ def torso(lift_mm: float):
 TORSO_M4 = ((-84.0, 75.0), (-72.0, 100.0))         # W26a: (x, |y|) of the half-shell's M4 into the shoulder tie (shoulder.SHOULDER_TIE boss)
 BACK_SLOT = dict(y=(44.0, 56.0), z_p=(-40.0, -2.0), z_m=(-40.0, -10.0))   # +y slot runs on up for the pawl solenoid's lead (T-PWL)
 HUB_TRAY = dict(x=(-14.0, 45.5), y=46.0, z=(-40.0, -37.5), t=2.0, flange=(-17.0, -14.0, 24.0), screws=((-17.0, 18.0), (-17.0, -18.0)), screw_z=-28.0,
-                posts=((43.0, 40.0), (43.0, -40.0), (107.5, 44.0), (107.5, -44.0)))   # clear of the pitch pigtails (L-PIT, L-PEN) and T-SPK
+                posts=((24.0, 12.0), (24.0, -12.0), (107.5, 44.0), (107.5, -44.0)))   # under the bay's rear / side walls, clear of the leads that end at the tray's back (x 25 … 44, |y| 30 … 46)
 
 
 def hub_tray(lift_mm: float) -> Part:

@@ -266,7 +266,7 @@ def _yaw_lead_boss(h, box, t):
     inner = Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * soft_box(x1 - x0 - 2 * t, y1 - y0 - 2 * t, z1 - z0 - 2 * t, 14 - t, 8 - t)
     inner += Pos((x0 + x1) / 2, (y0 + y1) / 2, z0) * Box(x1 - x0 - 2 * t, y1 - y0 - 2 * t, 2 * t + 1)          # the open foot
     boss = wire_channel(YAW_LEAD_PATH, YAW_LEAD_D + 2 * t) - inner
-    h = _cut_main(h + boss, wire_channel(YAW_LEAD_PATH, YAW_LEAD_D))
+    h = _cut_main(h + boss, wire_channel(YAW_LEAD_PATH, YAW_LEAD_D, ext=YAW_LEAD_D / 2 + WALL + 1.0))   # the channel runs out of the boss's ends
     return h
 
 
@@ -1146,7 +1146,7 @@ if __name__ == "__main__":
 # W26a fastener audit (rnd/fastener_audit.py; format in shoulder.JOINTS). Non-base covers only (base_frame's belly and liners
 # are the base owner's).
 JOINTS = [
-    ("collar_*", "torso_shell", "screw", "2 × M3 × 8 per collar on a diagonal into the shell's inserts + 2 locating pins (W26a, D33: was 4)"),
+    ("collar_*", "torso_shell", "screw", "4 × M3 × 8, 2 per collar on a diagonal into the shell's inserts + 2 locating pins (W26a, D33: was 4)"),
     ("collar_top", "spine_pod", "captured", "the pod's top edge under the top collar (it hooks under it)"),
     ("collar_bot", "back_plate", "captured", "the back plate's foot over the bottom collar"),
     ("spine_pod", "torso_shell", "screw", "2 × M3 × 8 into the back wall's inserts + 2 hooks under the top collar (W26a, D33: was 4 × M3; not drawn)"),
