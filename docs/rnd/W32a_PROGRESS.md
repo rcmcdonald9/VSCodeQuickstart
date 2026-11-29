@@ -36,8 +36,11 @@ rnd/arm_sizing.py, rnd/spring.py, rnd/pinch.py, docs. Base commit: 97db9bb.
   tip 35.1 mm 16/16: base owner); sag 2.02 mm (bones, ≤ 2: CF Ø30 × 1.5 forearm tube → 1.84); R5 1.59; R2c 0.669 → 0.721.
 
 ## Next
-1. rnd.check --since 97db9bb running (full pinch, stiffness, CAD set, run_all quick, basket); then restore non-track reports.
-2. Report (R4, sag, the pitch's thin margin escalate).
+1. Done: rnd.check --since 97db9bb (86 min): all ✅ except pinch (5 tier-1: the 4 known roll rows + cover_yaw × rear plate,
+   a rotation-invariant gap read 8.8 … 9.9 by the 0.35 /mm² sampling). Old aggregation on the same sweep: 6 (+ the stop-pin
+   row 15.1 … 16.2 at 115°). Non-track reports restored to main; main merged twice (guide v5, D35).
+2. Open (other owners): R4 hand calc 1.467 (ballast 4.9 → 3.9 kg: 1.508, tip 35 mm 16/16); R2 sag (bones) 2.02 mm;
+   pitch margin thin (8-seed mean 1.494; K 6.0 needs pin B r 24); sw can_map / description elbow ratio 2.2.
 
 ## Resume
 ```bash
