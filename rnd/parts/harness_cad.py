@@ -655,7 +655,8 @@ def arm_routes(s):
                  skip=(0.0, 1.0), via={"palm": "palm: wrist-roll cassette r 12–24 × 13 mm under the servo (not in the CAD)",
                                        "wr_spindle": "wrist-roll spindle: Ø8 wire bore (exists) + side window at its top",
                                        "wr_dog": "wrist-roll dog: Ø8 bore", "grip_base": "gripper base: Ø8 wire pass (exists)",
-                                       "wr_cap": "wrist-roll cap: centre hole"}))
+                                       "wr_cap": "wrist-roll cap: centre hole",
+                                       "wp_cassette_face": "wrist-pitch cassette face: ribbon window (hand.wp_cassette_face)"}))
     # motor and sensor pigtails
     R.append(_mk(f"{S}-PIT", {"16s": 2, "26tp": 1}, [(f("sh"), p) for p in [(-70.0, -144.0, 0.0), (-70.0, -150.0, 0.0), (-55.0, -156.0, -8.0),
                  (-20.0, -160.0, -22.0)]], group="pigtail", skip=(2.0, 0.0)))
@@ -709,7 +710,7 @@ def _hand_routes_rack(S, f):
     F = g["F"]
     xw = g["F"] - STROKE_R1 - FINGER_T - g["c_len"] + 8.0   # carriage lead window (open pose)
     out = []
-    Z = g["zb"] - 1.2                                    # plate-top groove centre (gripper_rack.LEAD_GROOVES, 2.4 deep)
+    Z = g["zb"] - 2.6                                    # plate-top groove (gripper_rack.LEAD_GROOVES, 4 deep): lead centre 2.6 under the plate top
     L = g["zp"] - g["loop"] / 2                          # loop layer centre (z −109.4)
     xm = F - STROKE_R1 - 14.0                            # the loop's moving end on the carriage (drawn fully open)
     out.append(_mk(f"{S}-GRP", {"sts3": 1}, [(f("grip"), p) for p in [(0.0, 0.0, -94.0), (0.0, 0.0, Z), (-14.0, -16.0, Z), (-26.0, -26.0, -105.0),

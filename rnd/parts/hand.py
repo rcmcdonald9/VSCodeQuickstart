@@ -376,7 +376,8 @@ def wr_cassette_hub() -> Part:
 
 def wp_cassette_face() -> Part:
     c = WP_CASS
-    return Pos(0, c["y0"] - c["face_t"], 0) * Rot(-90, 0, 0) * (Cylinder(c["r_out"] + 0.5, c["face_t"], align=MIN) - Cylinder(24.0, c["face_t"], align=MIN))
+    f = Pos(0, c["y0"] - c["face_t"], 0) * Rot(-90, 0, 0) * (Cylinder(c["r_out"] + 0.5, c["face_t"], align=MIN) - Cylinder(24.0, c["face_t"], align=MIN))
+    return f - Pos(6.0, c["y0"] - c["face_t"] / 2, -28.0) * Box(16.0, c["face_t"] + 2.0, 12.0)   # window for the ribbon's inner end (TRK-W at (6, 26, −28))
 
 
 def wp_cassette_cup() -> Part:

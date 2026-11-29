@@ -317,14 +317,14 @@ def loop_bend_x(opening):
 
 
 RACK_SCREW_X = (-95.0, -45.0, 5.0)
-# plate-top lead grooves (x, y) in rack1, 5 wide × 2.4 deep: the servo lead to the flex slot, the tactile + ToF lead to the
+# plate-top lead grooves (x, y) in rack1, 5 wide × 4 deep: the servo lead to the flex slot, the tactile + ToF lead to the
 # fixed finger's Ø4 channel, the camera USB lead to the camera cheeks (harness_cad.py rack1 routes follow them)
 LEAD_GROOVES = [[(0.0, 0.0), (-14.0, -16.0), (-26.0, -26.0)],
                 [(0.0, 0.0), (40.0, 0.0)],
                 [(0.0, 0.0), (18.0, -18.0), (25.0, -32.0)]]
 
 
-def groove(q0, q1, zb, w=5.0, d=2.4):
+def groove(q0, q1, zb, w=5.0, d=4.0):      # 4 deep: the leads sit ≥ 2 mm under the static wrist-roll cap (R15 moving)
     import math as _m
     (x0, y0), (x1, y1) = q0, q1
     L = _m.hypot(x1 - x0, y1 - y0) + w
@@ -576,7 +576,7 @@ def pivot_gripper_mass(density=1.27):
 HARNESS_FEATURES = {
     "rack1": [
         ("grip_base", "Ø8 wire pass (spindle bore) through the plate", (0, 0, -103), "L/R-TRK-W"),
-        ("grip_base", "plate-top groove 5 × 2.4 from the wire pass to the lead slot (static under the palm cap)", (-14, -16, -101.6), "L/R-GRP"),
+        ("grip_base", "plate-top groove 5 × 4 from the wire pass to the lead slot (the lead ≥ 2 mm under the static palm cap)", (-14, -16, -101.6), "L/R-GRP"),
         ("grip_base", "lead slot through the plate at x −34 … −12, y −29 … −23: down into the loop layer", (-23, -26, -103), "L/R-GRP"),
         ("grip_base", "6 mm loop layer under the plate (enclosed by the plate, the carriage top, the end wall): the servo lead's rolling loop lies flat, fixed run at y −26 under the plate, moving run at y 0 on the carriage, bend toward −X, R 13, ±55 mm", (-80, -13, -109.4), "L/R-GRP"),
         ("jaw_moving", "Ø5 lead hole through the carriage top into the servo pocket (the loop's moving end, 14 mm behind the pad face)", (-94, 0, -116), "L/R-GRP"),
