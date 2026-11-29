@@ -326,6 +326,8 @@ def with_roll_drive(d: Design, drive: str) -> Design:
     am = ARM_MOTOR_SETS[d.arm.arm_motors]                                   # inline-yaw sets: keep their yaw deltas
     keep["yaw_drop"] += am.get("yaw_drop_dm", 0.0)
     keep["yaw_stage_mass"] += am.get("yaw_stage_dm", 0.0)
+    keep["roll_stage_mass"] += W26A_DM["roll_stage_mass"]                   # W26a: the CAD deltas ride on every drive, as in Arm's defaults
+    keep["yaw_stage_mass"] += W26A_DM["yaw_stage_mass"]
     keep["bone_mass_upper"] = d.arm.bone_mass_upper - ROLL_DRIVES[d.arm.roll_drive]["bone_upper_dm"] + v["bone_upper_dm"]
     return replace(d, arm=replace(d.arm, roll_drive=drive, joints=j, **keep))
 
@@ -343,6 +345,8 @@ def with_arm_motors(d: Design, name: str) -> Design:
     # env-var path does (Arm.bone_mass_upper = _AM + _RD), so PIP_ARM_MOTORS=<set> and with_arm_motors(<set>) give the same arm.
     keep["bone_mass_upper"] += ROLL_DRIVES[d.arm.roll_drive]["bone_upper_dm"]
     keep["bone_mass_upper"] += LOAD_CHAIN_DM["bone_mass_upper"]
+    keep["pitch_module_mass"] += W26A_DM["pitch_module_mass"]              # W26a: the CAD deltas on every set (same order as Arm's defaults)
+    keep["bone_mass_upper"] += W26A_DM["bone_mass_upper"]
     old = ARM_MOTOR_SETS[d.arm.arm_motors]                                   # inline-yaw sets (inline study): yaw actuator + deltas
     j["upper_yaw"] = v.get("upper_yaw") or (("GIM6010-8", 2.0) if "upper_yaw" in old else d.arm.joints["upper_yaw"])
     keep["yaw_stage_mass"] = d.arm.yaw_stage_mass - old.get("yaw_stage_dm", 0.0) + v.get("yaw_stage_dm", 0.0)

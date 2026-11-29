@@ -178,12 +178,17 @@ def part_frame(name):
 def ensure_web_meshes(log=print, env="PIP_NO_EXPORT"):
     """Export the robot CAD to rnd/out/web when it is missing or older than the CAD sources (rnd/params.py, rnd/parts/*.py),
     so a check never reads stale geometry (W26a: on main, harness_cad reported rows a fresh export no longer had).
-    parts.txt is written last by every export, so its mtime dates the meshes. `env`=1 (or PIP_AUDIT_NO_EXPORT=1) skips the
-    re-export and only warns. Returns True when the meshes were (re)built."""
+    The oldest mesh listed in parts.txt dates the set (a partial re-export rewrites parts.txt but leaves other meshes old; a
+    missing mesh counts as stale). `env`=1 (or PIP_AUDIT_NO_EXPORT=1) skips the re-export and only warns. Returns True when
+    the meshes were (re)built."""
     import os
     src = [ROOT / "rnd" / "params.py", *(f for f in (ROOT / "rnd" / "parts").glob("*.py") if f.name != "harness_cad.py")]   # (this file draws no part)
     pt = WEB / "parts.txt"
-    stale = pt.exists() and max(f.stat().st_mtime for f in src) > pt.stat().st_mtime
+    stale = False
+    if pt.exists():
+        stl = [WEB / f"{l.split()[0]}.stl" for l in pt.read_text().split("\n") if l.strip()]
+        oldest = min((f.stat().st_mtime if f.exists() else 0.0) for f in stl) if stl else 0.0
+        stale = max(f.stat().st_mtime for f in src) > oldest
     skip = os.environ.get(env) == "1" or os.environ.get("PIP_AUDIT_NO_EXPORT") == "1"
     if not pt.exists() or (stale and not skip):
         log(f"rnd/out/web {'is older than the CAD' if pt.exists() else 'missing'}: exporting the robot CAD "
