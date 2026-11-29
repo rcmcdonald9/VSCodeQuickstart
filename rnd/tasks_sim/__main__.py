@@ -182,7 +182,8 @@ def main(argv):
             if JOBS > 1:
                 from multiprocessing import get_context
                 with get_context("spawn").Pool(JOBS) as pool:
-                    trials = pool.map(mc_trial, jobs)
+                    import importlib                         # by module name: spawned workers cannot load "__main__" under -m
+                    trials = pool.map(importlib.import_module("rnd.tasks_sim.__main__").mc_trial, jobs)
             else:
                 trials = [mc_trial(j) for j in jobs]
             for k, tr in enumerate(trials):

@@ -98,7 +98,7 @@ class Basket(Task):
 
     carry_z = 0.70           # handles while travelling (rnd/basket.py carry pose)
     BX_GRASP = 0.52          # basket centre ahead of the base centre at the floor pick (front 4.5 cm clear of the base)
-    PUSH = 0.10              # m the released hands travel to slide the basket onto the bed (0: W23b, no push)
+    PUSH = 0.14              # m the released hands travel to slide the basket onto the bed (0: W23b, no push)
     CARRY_X = 0.44           # basket centre while carrying (W23b 0.42: the elbows came within 10 mm of the rim)
     RECENTRE = True          # W25a planner rules (False: W23b's open-loop script, for comparison)
     MEASURE_BED = True
@@ -164,7 +164,7 @@ class Basket(Task):
             # 130 mm hand slot (≈ 45 mm free) and push its far side (no load declared: the hands carry nothing)
             cb = cb + np.array([self.PUSH, 0.0, 0.0])
             R.line("push it onto the bed", self.handle_targets(cb, 0.0, 0.55 + z_seat - 0.015), n=8, payload=0.0)
-            cb = cb - np.array([0.045, 0.0, 0.0])                    # the basket moved by the push less the free travel
+            cb = cb - np.array([0.055, 0.0, 0.0])                    # the basket moved by the push less the free travel (≈ 55 mm)
         R.line("hooks in", self.handle_targets(cb, 0.0, 0.55 + z_seat - 0.015, inward=0.014), n=3, payload=0.0)
         R.line("hands up", self.handle_targets(cb, 0.0, 0.55 + z_seat + 0.12, inward=0.014), n=6, payload=0.0)
 
