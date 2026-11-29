@@ -802,6 +802,9 @@ def _joints():
          "(W26a, D33: was 4 × M3; hooks not drawn); the halves close round the forearm's wrist housing"),
         ("arm_cover_wrist_f", "arm_cover_wrist_r", "captured", "the two halves (screwed together, above)"),
         ("arm_cover_wrist_*", "arm_wrist_can", "clear", "front face 0.8 mm in front of the can flange's screw heads"),
+        ("arm_hand_palm", "arm_forearm", "clear", "W26a: the wrist cassette's drum (drawn in the palm's entry, bonded to the hand's face) runs 1 mm "
+         "off the forearm's static rings"),
+        ("arm_cover_wrist_*", "arm_hand_*", "clear", "the boot runs 2 mm round the wrist cassette's drum"),
     ]
 
 

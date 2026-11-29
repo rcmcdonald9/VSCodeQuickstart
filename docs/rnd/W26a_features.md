@@ -79,3 +79,24 @@ Table "Fastener count" in fastener_audit.md (before / after per module, per join
   web_export_cad's split used), listed right after `ferrule_m`; `ferrule_m` is now the ferrule alone (with its plug pocket).
   web_export_cad._split_detach_clamp can go (it prints "not ferrule + clamp any more" and passes the parts through).
   rnd/parts/collision.py keeps the clamp in the ferrule hull; rnd/spacing.py MATE ("ferrule_m", "vband_clamp").
+
+## 5. Wrist-pitch clock-spring cassette (coordinator, after W25b)
+
+`hand.wp_cassette_cup()` (static cup r 29.5 … 47.5, y 31 … 55) cannot be placed as drawn: its inner wall is inside the
+can (r 31.2), and its span holds the wrist cartridge's only joint (can flange r 31 … 40 at y 39 … 43 on the forearm rim
+r 31.5 … 40 at y 43 … 48, 6 × M3) and the wrist boot (r 42 … 44.2). Cutting the flange would remove that joint. Instead the
+cassette sits **behind the rim, round the forearm's wrist housing, inside out** (arm.WRIST_CASS):
+
+- static side printed with the forearm: the housing tube thickened to an inner wall r 34.2 (y 49.5 … 73.5), a front ring
+  r 40.5 … 49 on the rim's back face, a back flange r 34.2 … 49 (y 73.5 … 75) with the ribbon's slot toward the bridge;
+- rotating side: a drum r 50 … 51.5 from the hand's rotating face (hand.wp_cassette_face, y 29.5 … 31; bonded by its
+  front ring r 46 … 51.5) to y 76.5, drawn in the palm's entry; 1 mm off the static rings at every wrist angle;
+- cavity r 34.2 … 50 × 24: a 1.3 m, 22.8 × 1.3 ribbon packs ≈ 1.1 turns theoretical (≈ 320° packed) vs 264° needed
+  (r 31 … 46 gave 316°); rnd/harness.py's capacity row should be updated to these radii (harness owner);
+- the 6 flange screws stay at r 36, heads at y 39 behind the hand, now **M3 × 10** (tips end at y 49, 0.5 mm short of the
+  cavity); the nuts' pockets open into the front ring's bore (recessed 1.5 mm);
+- the wrist boot (covers) is a plain tube r 53.5 … 55.7 from y 31 (2 mm round the drum), back wall and bridge relief as
+  before, split bosses behind the drum under the axis.
+
+For the hand owner: the face's window and the ribbon's outer-end clamp should sit at r ≈ 48 (was the cup's r 46);
+`wp_cassette_cup()` can go.
