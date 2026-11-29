@@ -44,9 +44,14 @@ python rnd/video/web_assembly_check.py --only 1,2.3 --jobs 2                # so
   after the cartridges, from below in its tray = the service path), caster bench order + square nuts into side slots,
   clip inserts per skirt quarter, deck inserts.
 
+- Re-export done (314 parts incl. the two vband clamps). Base steps 1–5 check at 0. 8.1 at 0 (clamp halves close 6 mm
+  from inside the torso's dish). 7.3: the hub-flange contact is a path problem (halves 1.3 mm forward, then settle);
+  the remaining torso × spring-ring contact (0.34 mm) is a CAD overlap in the seated model (47.8 mm³ a side): reported.
+- Page: <scratchpad>/gv4/asm_page, 14.85 MB, 17 steps / 119 sub-steps.
+
 ## Next
 
-1. Re-check 1, 2, 3.3, 3.10, 3.11, 4.4, 7.3, 8.1 (running); then the full check at --jobs 2.
-2. 7.3 torso halves × pitch hub: path or CAD?
-3. Re-export the parts (≈ 10 min) so the V-band split comes from web_export_cad (quick test used gv4/tools/quick_clamp.py).
-4. Page build in <scratchpad>/gv4/asm_page; screenshots desktop + phone.
+1. Full check (running, --jobs 2, stream gv4/full.jsonl) → docs/video/assembly_check.md; commit it.
+2. Screenshots desktop + phone (gv4/tools/shoot.js) → gv4/shots/.
+3. Open for owners: spring-ring × torso overlap (7.3), ferrule_m bundles the V-band, base_electronics solid with its
+   screws inside, B-BLT plug listed before its pre-wire, the 40 W24c harness features (cables cross solids until cut).
