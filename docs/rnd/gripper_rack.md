@@ -294,7 +294,7 @@ Format: `gripper_rack.fasteners()` / `hand.gripper_fasteners()` give label, kind
 | rack1 jaw_moving | 58.6 × 55.6 × 37.6 | ✅ | on its −Y face: the moving finger's tip in-layer; rod bores horizontal (teardrop) |
 | rack1 grip_shroud | 44 × 36.5 × 14.6 | ✅ | on its +Y wall (lip and end walls up) |
 | rack1 grip_pinion | 37.9 × 37.9 × 10 | ✅ | flat, axis vertical (tooth profile in-layer) |
-| rack1 finger_hook | 42 × 22 × 20 | ✅ | on its side (lip and pin bore in-layer), PETG-CF |
+| rack1 finger_hook | 47.4 × 22 × 20 | ✅ | on its side (lip and pin bore in-layer), PETG-CF |
 | rack2 grip_base | 162 × 95.5 × 46.5 | ✅ | flat on its top face (plate, end walls, camera ear; no finger) |
 | rack2 grip_servo_sleeve | 48.6 × 37.6 × 30.2 | ✅ | flat, open face up |
 | rack2 grip_pinion | 20 × 19.8 × 10 | ✅ | flat, axis vertical (tooth profile in-layer) |
@@ -312,7 +312,7 @@ W28b's whole-robot sim found only 5 mm of the 9 mm lip under the basket's 12 mm 
 
 - **Height:** seat z −159, 3 mm under the grasp point (W25b's lip top z −158, 2 mm). Tried in the task sim with the lip patched in at runtime (read-only), seat z −154 … −164: the elbows' clearance to the basket at the raise to bed height does not change with it (the upper arm meets the basket's near face side-on, not its rim from above), so raising the lip toward the grasp point does not help the elbows, and lowering it does not either. The height is then set by the 2 mm tips (the underside stays 2 mm over the tip line at the plate, as W25b), the lip's depth for the Ø3 pin (7 mm at the root) and the bar's top (30 mm up, z −129) staying well under the camera cheeks and the end block (z −118).
 - **Table / floor:** the underside rises 4 mm from the plate to the lip end (z −166 → −162), so the lip end clears a flat surface until the hand leans ≈ 12.1° toward the lip side about the jaw normal (W25b's lip end: 6.7°); tilted about the jaw axis (the cloth pinch) the lip stays 2 mm over the finger corners as before.
-- **Mass:** hook 5.7 g with its pin (W25b 5.6 g): the longer lip (+1.2 g) is paid for by two lightening windows in the plate between the M3s (|y| 3.0 … 9.5, z −145 … −131), the plate's top trimmed 2 mm (z −124) and the tapered underside; gripper 158.9 g, params.GRIPPERS dm unchanged.
+- **Mass:** hook 6.2 g with its pin (W25b 5.6 g): the longer lip (+1.2 g) is paid for by two lightening windows in the plate between the M3s (|y| 3.0 … 9.5, z −145 … −131), and the tapered underside; the plate's top is at z −119, 0.6 mm under the end block, so it closes the ToF lead groove (x 39.6 … 42 under the end block, moved off rod 0's end at x 38: harness_cad L/R-TOF ran 1.1 mm into the rod) from below (+0.4 g; the lead is laid in before the hook goes on); gripper 159.3 g, params.GRIPPERS dm unchanged (0.051).
 - **Capture under a 20 % side load** (`lip_capture()`, MuJoCo: one hand's 67 N on the bar, the bar free to translate as the rigid basket lets it, 13.4 N ramped in and held; μ 0.15 / 0.3 PP on PETG-CF, ESTIMATE; the 12 × 30 bar and a fully round Ø12 bar, the worst corner): new lip 16/16 captured, W25b's lip 8/16.
 
 | Bar | μ | Side load | W29a lip: Δx / Δz (mm) | | W25b lip: Δx / Δz (mm) | |
@@ -336,7 +336,8 @@ W28b's whole-robot sim found only 5 mm of the 9 mm lip under the basket's 12 mm 
 
 Outward (toward the lip end) the up-stand stops the bar 1.5 mm out (a round bar 3 mm, on its corner) whatever the friction; W25b's lip held only while μ·V > the side load (μ ≥ 0.2) and lost a round bar at any μ. Along the bar the lip holds by friction only (μ ≥ 0.2 at 20 %): at μ 0.15 the bar slides along the seat, still seated (the bar is continuous; the hand slot's end stops it), not a release. Inward the plate face carries it.
 - **Camera:** 3/4 lip points in the wrist camera's view (seat by the plate, mid-seat, at the up-stand, the up-stand's top; blocked: seat by the plate by finger_hook); the jaw rows below are unchanged.
-- **Planner (tasks_sim owner, not changed here):** the approach and release offsets behind the lip (`inward` 0.012 / 0.014 m in Basket.script / unhook) are sized for a lip 5 mm past the plate; with 16 mm they need +0.011 m (0.023 / 0.025) so the up-stand clears the bar going down and coming up; tasks_sim/robot.R1 hook_proud 20, hook_h 7, hook_above 2 plus an up-stand box; hand_sim's cad_rack1 hook_lip box likewise.
+- **Sims on this lip (W29b):** the planner's approach and release offsets behind the lip (`inward` 0.012 / 0.014 m in Basket.script / unhook) were sized for a lip 5 mm past the plate; with 16 mm they grow by 0.011 m (tasks_sim Basket.lip_extra()) so the up-stand clears the bar going down and coming up. tasks_sim/robot.R1 carries the lip (hook_proud 20, hook_h 7, seat, up-stand, rise, plate top; check_r1 compares them with this CAD) and hand_sim's cad_rack1 has the same boxes (§4 re-run on them).
+- **ToF lead groove (W29b):** moved from x 36 … 38 to x 39.6 … 42 under the end block: at x 36 … 38 it crossed rod 0's end (rods end at x 38, 8 mm into the end block; harness_cad L/R-TOF ran 1.1 mm into the rod). The rods keep their 8 mm seat (stroke and carriage support unchanged); the hook plate now rises to z −118.6, 0.6 mm under the end block, and closes the groove from below.
 
 ### Camera, harness and pads
 
@@ -410,7 +411,7 @@ Printed parts (base, carriage + fingers, rack, pinion, hook) ≈ 0.2 kg of PETG-
 - Fingers: 22 mm wide (y ±11), 10 mm thick, the last 10 mm chamfered on the outer face to a 2 mm tip (38.7°); pads 1.5 mm silicone/EPDM flush, 20 mm wide, from 1 mm above the tip edge.
 - Root V-groove (both fingers, inner face): 4 mm deep at its apex over 28 mm, rack1 from z −122 to −150 (apex z −136; included angle ≈ 148°; rack2's is cut short to 7 mm by its 31 mm fingers).
 - Pull lip: 3 mm proud, 4 mm tall, on the outer face of the moving finger, its top 16 mm above the tip (z −152 … −156).
-- Hook lip (D21, W29a): on the outer face of the fixed finger, 22 mm wide, on a 4 mm plate (x 40 → 44, z −166 … −124); the bar's inner face bears on the plate face. Seat z −159 (3 mm under the grasp point), clear from x 44 to 57.5 (13.5 mm for a ≤ 13 mm bar); up-stand x 57.5 → 60, top z −157; underside z −166 at the plate rising to −162 at the end; Ø3 steel pin along the lip at x 46.5.
+- Hook lip (D21, W29a): on the outer face of the fixed finger, 22 mm wide, on a 4 mm plate (x 40 → 44, z −166 … −119); the bar's inner face bears on the plate face. Seat z −159 (3 mm under the grasp point), clear from x 44 to 57.5 (13.5 mm for a ≤ 13 mm bar); up-stand x 57.5 → 60, top z −157; underside z −166 at the plate rising to −162 at the end; Ø3 steel pin along the lip at x 46.5.
 - Opening ≥ 110 mm at the tips; grip 25–30 N hold, ≤ 15 N while closing, ≈ 55 N at the 1 N·m firmware cap.
 
 ## 7. Open, for the lead

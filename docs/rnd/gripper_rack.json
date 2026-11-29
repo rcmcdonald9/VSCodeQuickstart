@@ -37,9 +37,9 @@
    "sigma_stall_MPa": 54.2
   },
   "masses": {
-   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.11527925566827031,
+   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.11525213671934516,
    "\u00d86 pultruded CF rods": 0.015961144219901767,
-   "hook (PETG-CF 80 %) + \u00d83 pin": 0.005722632741597592,
+   "hook (PETG-CF 80 %) + \u00d83 pin": 0.006180898341597595,
    "silicone pads": 0.001152,
    "screws, inserts, set screws (ESTIMATE)": 0.0148,
    "tactile board + ToF board (ESTIMATE, as today)": 0.006
@@ -98,7 +98,7 @@
    {
     "part": "finger_hook",
     "dims": [
-     42.0,
+     47.4,
      22.0,
      20.0
     ],
@@ -106,7 +106,7 @@
     "orientation": "on its side (lip and pin bore in-layer), PETG-CF"
    }
   ],
-  "mass_kg": 0.1589,
+  "mass_kg": 0.1593,
   "sweep": [
    {
     "opening": 110.0,
@@ -3581,7 +3581,7 @@
    "stand_t": 2.5,
    "stand_h": 2.0,
    "rise": 4.0,
-   "top": -124.0,
+   "top": -118.6,
    "win": [
     [
      3.0,

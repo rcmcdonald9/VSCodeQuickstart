@@ -1441,10 +1441,14 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
         seat = [c for c in r1.get("camera_seat", []) if not c["blocked_by"]]
         w(f"- **Camera:** {len(seat)}/{len(r1.get('camera_seat', []))} lip points in the wrist camera's view (seat by the plate, mid-seat, at the up-stand, "
           "the up-stand's top" + (f"; blocked: {', '.join(c['target'] + ' by ' + '/'.join(c['blocked_by']) for c in r1['camera_seat'] if c['blocked_by'])}" if len(seat) < len(r1.get('camera_seat', [])) else "") + "); the jaw rows below are unchanged.")
-        w("- **Planner (tasks_sim owner, not changed here):** the approach and release offsets behind the lip (`inward` 0.012 / 0.014 m in "
-          f"Basket.script / unhook) are sized for a lip 5 mm past the plate; with {hp['seat'] + hp['stand_t']:.0f} mm they need +{(hp['proud'] - ho['proud']) / 1000:.3f} m "
-          f"(0.023 / 0.025) so the up-stand clears the bar going down and coming up; tasks_sim/robot.R1 hook_proud {hp['proud']:.0f}, hook_h {hp['h']:.0f}, "
-          f"hook_above {hg['seat_z'] - hp['h'] - Z_TIP:.0f} plus an up-stand box; hand_sim's cad_rack1 hook_lip box likewise.")
+        w("- **Sims on this lip (W29b):** the planner's approach and release offsets behind the lip (`inward` 0.012 / 0.014 m in "
+          f"Basket.script / unhook) were sized for a lip 5 mm past the plate; with {hp['seat'] + hp['stand_t']:.0f} mm they grow by "
+          f"{(hp['proud'] - ho['proud']) / 1000:.3f} m (tasks_sim Basket.lip_extra()) so the up-stand clears the bar going down and coming up. "
+          f"tasks_sim/robot.R1 carries the lip (hook_proud {hp['proud']:.0f}, hook_h {hp['h']:.0f}, seat, up-stand, rise, plate top; check_r1 "
+          "compares them with this CAD) and hand_sim's cad_rack1 has the same boxes (§4 re-run on them).")
+        w("- **ToF lead groove (W29b):** moved from x 36 … 38 to x 39.6 … 42 under the end block: at x 36 … 38 it crossed rod 0's end "
+          "(rods end at x 38, 8 mm into the end block; harness_cad L/R-TOF ran 1.1 mm into the rod). The rods keep their 8 mm seat (stroke "
+          "and carriage support unchanged); the hook plate now rises to z −118.6, 0.6 mm under the end block, and closes the groove from below.")
         w("")
     w("### Camera, harness and pads")
     w("")
