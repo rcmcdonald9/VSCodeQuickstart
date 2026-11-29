@@ -30,48 +30,47 @@ Cases (base.LOADS, the W24b hand-calc inputs):
    bores (the unit hangs on its two rods), tangential (across the seam the guide straddles) at a rear (135°, no lugs) and a
    front (45°) caster.
 
-Mesh: 53,274 tets (P2, h 20.0 mm, 308,967 dof), 2 volume(s) (the chassis plate 0.185 kg); PCG + additive Schwarz (148 blocks), 513 its (two-level additive Schwarz: overlapping x–y boxes + their rigid-body modes; no sparse direct solve of the whole model fits this machine). Bending checks of the same mesh settings on cantilever strips (4 h wide, 20 h long): 6 mm PETG, FEA / beam theory = **1.00** (P1 tets read 0.46 even at h 6, hence P2); 3 mm 6061 under 3 mm PETG, tip deflection FEA / composite beam theory = **0.96**. Stress: 99.5th percentile of the elements' von Mises (deck PETG: plugs, coupling and guides excluded; the plate on its own). Sag: the largest downward displacement of the deck top inside r 180.
+Mesh: 51,220 tets (P2, h 20.0 mm, 297,705 dof), 2 volume(s) (the chassis plate 0.232 kg); PCG + additive Schwarz (148 blocks), 526 its (two-level additive Schwarz: overlapping x–y boxes + their rigid-body modes; no sparse direct solve of the whole model fits this machine). Bending checks of the same mesh settings on cantilever strips (4 h wide, 20 h long): 6 mm PETG, FEA / beam theory = **1.00** (P1 tets read 0.46 even at h 6, hence P2); 3 mm 6061 under 3 mm PETG, tip deflection FEA / composite beam theory = **0.96**. Stress: 99.5th percentile of the elements' von Mises (deck PETG: plugs, coupling and guides excluded; the plate on its own). Sag: the largest downward displacement of the deck top inside r 180.
 
 | Case | Deck PETG von Mises (99.5th pct) | Max (where) | Margin vs 12 MPa | Plate 6061 (99.5th pct / max) | Margin vs 160 MPa | Deck-top sag | Max displacement | Deck volume ≥ 1 / ≥ 2 MPa |
 |---|---|---|---|---|---|---|---|---|
-| mast: upper + basket 305 N down, M 59 N·m forward (basket at the box face + 1.0 m/s² stop), 31 N forward | 10.49 MPa | 38.8 MPa (deck2, [-18.0, -40.5, 154.1]) | 1.1× ✅ | 134 / 174 MPa | 1.2× ✅ | 2.03 mm (1.95 calibrated) ✅ | 2.03 mm | 29.0 % / 13.4 % |
-| snag caster 135° (rear seam, no lugs): 440 N tangential at the glide (M 61 N·m at the deck underside) | 0.56 MPa | 1.6 MPa (deck0, [-120.4, 138.4, 149.1]) | 21.5× ✅ | 1 / 2 MPa | 164.5× ✅ | 0.01 mm (0.01 calibrated) ✅ | 0.08 mm | 0.0 % / 0.0 % |
-| snag caster 45° (front seam, lugs): 440 N tangential at the glide (M 61 N·m at the deck underside) | 0.59 MPa | 1.4 MPa (deck0, [152.6, 168.5, 149.1]) | 20.3× ✅ | 0 / 0 MPa | 781.0× ✅ | 0.02 mm (0.01 calibrated) ✅ | 0.08 mm | 0.0 % / 0.0 % |
-| bump w0: wheel 372 N up + 144 N radial at the floor (M 46.6 N·m on the pod), upper weight + basket moment on the coupling | 69.64 MPa | 185.8 MPa (deck3, [159.0, -0.0, 154.6]) | 0.2× ❌ | 137 / 192 MPa | 1.2× ✅ | 1.78 mm (1.71 calibrated) ✅ | 50.08 mm | 67.1 % / 58.4 % |
-| bump w90: wheel 372 N up + 144 N radial at the floor (M 46.6 N·m on the pod), upper weight + basket moment on the coupling | 47.23 MPa | 117.9 MPa (deck0, [0.9, 164.9, 154.5]) | 0.3× ❌ | 313 / 495 MPa | 0.5× ❌ | 1.78 mm (1.71 calibrated) ✅ | 35.50 mm | 64.7 % / 51.7 % |
+| mast: upper + basket 305 N down, M 59 N·m forward (basket at the box face + 1.0 m/s² stop), 31 N forward | 9.95 MPa | 33.3 MPa (deck0, [-18.0, 40.5, 154.0]) | 1.2× ✅ | 129 / 165 MPa | 1.2× ✅ | 1.49 mm (1.43 calibrated) ✅ | 1.49 mm | 24.9 % / 8.8 % |
+| snag caster 135° (rear seam, no lugs): 440 N tangential at the glide (M 61 N·m at the deck underside) | 0.65 MPa | 1.6 MPa (deck0, [-121.9, 135.3, 150.1]) | 18.4× ✅ | 1 / 2 MPa | 178.0× ✅ | 0.01 mm (0.01 calibrated) ✅ | 0.10 mm | 0.0 % / 0.0 % |
+| snag caster 45° (front seam, lugs): 440 N tangential at the glide (M 61 N·m at the deck underside) | 0.71 MPa | 1.6 MPa (deck0, [121.1, 137.8, 149.1]) | 16.9× ✅ | 0 / 1 MPa | 582.6× ✅ | 0.02 mm (0.02 calibrated) ✅ | 0.09 mm | 0.0 % / 0.0 % |
+| bump w0: wheel 372 N up + 144 N radial at the floor (M 46.6 N·m on the pod), upper weight + basket moment on the coupling | 54.00 MPa | 140.4 MPa (deck3, [164.8, -1.9, 154.5]) | 0.2× ❌ | 300 / 464 MPa | 0.5× ❌ | 1.13 mm (1.09 calibrated) ✅ | 38.60 mm | 64.7 % / 54.7 % |
 
-**Belly rings** (the guide tubes' feet held in x, y; reaction per caster, N): mast: 45° 6, 135° 0, 225° 0, 315° 6; snag caster 135° (rear seam, no lugs): 45° 0, 135° 499, 225° 0, 315° 0; snag caster 45° (front seam, lugs): 45° 502, 135° 0, 225° 0, 315° 0; bump w0: 45° 269, 135° 0, 225° 0, 315° 270; bump w90: 45° 188, 135° 159, 225° 1, 315° 5.
+**Belly rings** (the guide tubes' feet held in x, y; reaction per caster, N): mast: 45° 3, 135° 0, 225° 0, 315° 3; snag caster 135° (rear seam, no lugs): 45° 0, 135° 499, 225° 0, 315° 0; snag caster 45° (front seam, lugs): 45° 502, 135° 0, 225° 0, 315° 0; bump w0: 45° 220, 135° 0, 225° 0, 315° 221.
 
 **Bolted splices** (worst case per joint over the cases above; N = the external tension the plug carries, + = opening; V = shear across the joint). Hand calc = base.fastener_loads() (W24b / W25d). W30a: the coupling's 4 bolts thread into the plate (M5 in 3 mm 6061-T6, ≈ 3.1 kN stripping (ESTIMATE: 3.75 threads, half the full-engagement figure) vs the 1.6 kN insert figure used here).
 
 | Joint | Worst tension N (case) | Worst shear V (case) | Hand-calc load | Capacity (hand-calc basis) | FEA margin |
 |---|---|---|---|---|---|
-| caster 135 guide M4 (+24, +12) | +46 N (bump w90) | 105 N (bump w90) | – N | 2250 N | 48.6× |
-| caster 135 guide M4 (+24, -12) | +52 N (bump w90) | 187 N (bump w90) | – N | 2250 N | 43.0× |
-| caster 135 guide M4 (-24, +12) | -0 N (snag caster 45° (front seam, lugs)) | 65 N (bump w90) | – N | 2250 N | 2250.0× |
-| caster 135 guide M4 (-24, -12) | +21 N (bump w90) | 107 N (bump w90) | – N | 2250 N | 107.5× |
-| caster 225 guide M4 (+24, +12) | +4 N (bump w90) | 23 N (bump w0) | – N | 2250 N | 630.4× |
-| caster 225 guide M4 (+24, -12) | +1 N (bump w0) | 19 N (bump w0) | – N | 2250 N | 2250.0× |
-| caster 225 guide M4 (-24, +12) | +4 N (bump w0) | 15 N (bump w90) | – N | 2250 N | 575.6× |
-| caster 225 guide M4 (-24, -12) | +1 N (bump w90) | 11 N (bump w90) | – N | 2250 N | 2250.0× |
-| caster 315 guide M4 (+24, +12) | +6 N (mast) | 119 N (bump w0) | – N | 2250 N | 357.4× |
-| caster 315 guide M4 (+24, -12) | +250 N (bump w0) | 290 N (bump w0) | – N | 2250 N | 9.0× |
-| caster 315 guide M4 (-24, +12) | +641 N (bump w0) | 210 N (bump w0) | – N | 2250 N | 3.5× |
-| caster 315 guide M4 (-24, -12) | +1 N (bump w90) | 408 N (bump w0) | – N | 2250 N | 2250.0× |
-| caster 45 guide M4 (+24, +12) | +136 N (bump w0) | 270 N (bump w0) | – N | 2250 N | 16.5× |
-| caster 45 guide M4 (+24, -12) | +139 N (bump w90) | 196 N (bump w90) | – N | 2250 N | 16.2× |
-| caster 45 guide M4 (-24, +12) | +443 N (bump w90) | 439 N (bump w0) | – N | 2250 N | 5.1× |
-| caster 45 guide M4 (-24, -12) | +1077 N (bump w0) | 430 N (bump w90) | – N | 2250 N | 2.1× |
-| coupling M5 (-100, +38) | +178 N (mast) | 626 N (bump w90) | 652 N | 1600 N | 9.0× |
-| coupling M5 (-100, -38) | +173 N (mast) | 399 N (bump w90) | 652 N | 1600 N | 9.2× |
-| coupling M5 (-20, +38) | +0 N (snag caster 45° (front seam, lugs)) | 1094 N (bump w90) | 652 N | 1600 N | 1600.0× |
-| coupling M5 (-20, -38) | +0 N (snag caster 135° (rear seam, no lugs)) | 465 N (bump w90) | 652 N | 1600 N | 1600.0× |
-| w180 torque hanger M5 y +16 | +167 N (mast) | 438 N (bump w90) | 652 N | 1600 N | 9.6× |
-| w180 torque hanger M5 y -16 | +474 N (bump w90) | 292 N (bump w90) | 652 N | 1600 N | 3.4× |
-| deck seam 315° r 100 M4 | +235 N (bump w0) | 57 N (bump w0) | 574 N | 1192 N | 5.1× |
-| deck seam 315° r 150 M4 | +162 N (bump w0) | 420 N (bump w0) | 574 N | 1192 N | 7.4× |
-| deck seam 45° r 100 M4 | +235 N (bump w0) | 59 N (bump w90) | 574 N | 1192 N | 5.1× |
-| deck seam 45° r 150 M4 | +165 N (bump w0) | 416 N (bump w0) | 574 N | 1192 N | 7.2× |
+| caster 135 guide M4 (+24, +12) | +1 N (snag caster 135° (rear seam, no lugs)) | 23 N (snag caster 135° (rear seam, no lugs)) | – N | 2250 N | 2245.3× |
+| caster 135 guide M4 (+24, -12) | +1 N (mast) | 17 N (snag caster 135° (rear seam, no lugs)) | – N | 2250 N | 1952.8× |
+| caster 135 guide M4 (-24, +12) | -0 N (snag caster 45° (front seam, lugs)) | 10 N (snag caster 135° (rear seam, no lugs)) | – N | 2250 N | 2250.0× |
+| caster 135 guide M4 (-24, -12) | +3 N (snag caster 135° (rear seam, no lugs)) | 32 N (snag caster 135° (rear seam, no lugs)) | – N | 2250 N | 823.6× |
+| caster 225 guide M4 (+24, +12) | +2 N (mast) | 12 N (bump w0) | – N | 2250 N | 1181.4× |
+| caster 225 guide M4 (+24, -12) | +1 N (bump w0) | 8 N (bump w0) | – N | 2250 N | 2250.0× |
+| caster 225 guide M4 (-24, +12) | +2 N (bump w0) | 8 N (bump w0) | – N | 2250 N | 1198.1× |
+| caster 225 guide M4 (-24, -12) | +0 N (snag caster 135° (rear seam, no lugs)) | 4 N (mast) | – N | 2250 N | 2250.0× |
+| caster 315 guide M4 (+24, +12) | +3 N (mast) | 25 N (bump w0) | – N | 2250 N | 660.9× |
+| caster 315 guide M4 (+24, -12) | +112 N (bump w0) | 204 N (bump w0) | – N | 2250 N | 20.1× |
+| caster 315 guide M4 (-24, +12) | +855 N (bump w0) | 155 N (bump w0) | – N | 2250 N | 2.6× |
+| caster 315 guide M4 (-24, -12) | -0 N (snag caster 135° (rear seam, no lugs)) | 504 N (bump w0) | – N | 2250 N | 2250.0× |
+| caster 45 guide M4 (+24, +12) | +110 N (bump w0) | 197 N (bump w0) | – N | 2250 N | 20.5× |
+| caster 45 guide M4 (+24, -12) | +3 N (mast) | 35 N (bump w0) | – N | 2250 N | 666.8× |
+| caster 45 guide M4 (-24, +12) | +0 N (snag caster 135° (rear seam, no lugs)) | 458 N (bump w0) | – N | 2250 N | 2250.0× |
+| caster 45 guide M4 (-24, -12) | +618 N (bump w0) | 108 N (bump w0) | – N | 2250 N | 3.6× |
+| coupling M5 (-100, +38) | +197 N (mast) | 153 N (bump w0) | 652 N | 1600 N | 8.1× |
+| coupling M5 (-100, -38) | +189 N (mast) | 157 N (bump w0) | 652 N | 1600 N | 8.4× |
+| coupling M5 (-20, +38) | +0 N (snag caster 45° (front seam, lugs)) | 479 N (bump w0) | 652 N | 1600 N | 1600.0× |
+| coupling M5 (-20, -38) | +0 N (snag caster 135° (rear seam, no lugs)) | 495 N (bump w0) | 652 N | 1600 N | 1600.0× |
+| w180 torque hanger M5 y +16 | +145 N (mast) | 255 N (bump w0) | 652 N | 1600 N | 11.0× |
+| w180 torque hanger M5 y -16 | +145 N (mast) | 254 N (bump w0) | 652 N | 1600 N | 11.0× |
+| deck seam 315° r 100 M4 | +130 N (bump w0) | 34 N (bump w0) | 574 N | 1192 N | 9.2× |
+| deck seam 315° r 150 M4 | +95 N (bump w0) | 378 N (bump w0) | 574 N | 1192 N | 12.6× |
+| deck seam 45° r 100 M4 | +131 N (bump w0) | 36 N (bump w0) | 574 N | 1192 N | 9.1× |
+| deck seam 45° r 150 M4 | +97 N (bump w0) | 377 N (bump w0) | 574 N | 1192 N | 12.2× |
 
 **Reading (W30a; W25d's deck without the plate: mast 29.2 MPa / 8.6 mm, snag 65–73 MPa, bump 75 MPa / 146–152 mm):**
 - **Mast case: the A11 chassis plate closes it.** 3 mm 6061-T6 (0.185 kg, base.chassis_plate) in a 3 mm pocket on the deck's underside: a hub under the mast coupling (its 4 bolts now tapped M5 in the plate) and a band from the coupling's front bolts to the w90 / w270 pods' inner bolts, clamped by bolts already there (2 pod, 4 hanger, 4 coupling; no fastener added). Deck PETG 29.2 → 10.5 MPa (1.1× on the 12 MPa allowable, which carries the ×2 safety of rnd/fea.py), plate 134 MPa (1.2× on 160 = the 241 MPa sheet yield / 1.5; its single-element peak 174 MPa sits at the w270 inner pod bolt), sag 8.6 → 2.03 mm. **Sag limit:** 2.0 mm is met within the model's calibration (the same mesh reads a plated strip 4 % soft, so ≈ 1.95 mm in beam terms); the case is the transient 1 m/s² stop on top of the full basket at the load-box face (the basket alone, 41 of the 59 N·m, ≈ 1.4 mm). Plate iterations (mast case): v0 a 0.44 kg spider 9.8 MPa / 80 MPa / 1.14 mm; v2 + a w180 arm 0.23 kg 10.8 / 115 / 1.86; v6 0.20 kg 10.6 / 129 / 1.96; v7 + a w0 arm 0.27 kg 10.2 / 118 / 1.38 (over the 10 kg base, D33). The load goes front bolts → band → the w90 / w270 inner pod bolts; the w180 arm added little.
