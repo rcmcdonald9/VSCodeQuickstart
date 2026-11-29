@@ -50,7 +50,13 @@ CUP_R = MOT36["drv_d"] / 2 + 0.1                                   # Neon 6c: th
 # spring). Engagement 25 − 22 = 3.0 ± 0.47 from stock tolerances (2.53–3.47 in the 3.5 mm holes): no shim picking.
 # The whole motor stack moves 3 mm toward +X (the plate takes the 2.5 mm gap's place). Rows: rnd/joints.py.
 REAR_SCREW = dict(size="M4 × 25 ISO 10642 10.9 (8)", n=8, L=25.0, L_tol=0.42, plate_t=3.0, plate_tol=0.05,
-                  sleeve_od=6.0, sleeve_id=4.3, sleeve_tol=0.02, sleeve_fit=-0.05, preload=1600.0, mu=0.15, tap=MOT36["rear_tap"], floor_t=6.0)
+                  sleeve_od=6.0, sleeve_id=4.3, sleeve_tol=0.02, sleeve_fit=-0.05, preload=1600.0, mu=0.15, tap=MOT36["rear_tap"], floor_t=6.0,
+                  sleeve_bore=-0.05)   # W24a: sleeve bore radius − sleeve radius (−0.05: Ø5.9 printed, the sleeves are pressed in on the bench; was +0.1)
+# W24a (build guide, docs/video/assembly_check.md): the plate and the sleeves were one CAD part with the motor housing, but
+# the plate sits behind the link's floor, so "the motor sliding in from +X" dragged it through the floor (≈ 9 cm³ at 3 mm).
+# Real order: the 8 sleeves are pressed into the floor bores on the bench (one CAD part with the link, rear_sleeves()); the
+# motor slides in from +X into the cup; the plate (rear_plate(), its own part "roll_gim_housing_plate") goes on from −X with
+# the 8 screws, each through the plate and its sleeve into the motor. Same metal stack, same rows (rnd/joints.py).
 REAR_SCREW["grip"] = REAR_SCREW["plate_t"] + REAR_SCREW["floor_t"] + CUP_H         # 22: csk head top → the motor's rear face
 REAR_SCREW["engage"] = REAR_SCREW["L"] - REAR_SCREW["grip"]                         # 3.0 mm into the 3.5 mm tapped holes
 PLATE_R = (35.0, 48.0)                                             # rear plate ring radii (inside: the 61806 stub's floor stays printed)
@@ -551,7 +557,7 @@ def roll_link_inline() -> Part:
         y, z = ROLL_Y + MOT36["rear_pcd"] / 2 * math.cos(a), MOT36["rear_pcd"] / 2 * math.sin(a)
         p -= Pos(0, y, z) * Rot(0, 90, 0) * Cylinder(2.25, 400)
         d = REAR_SCREW["sleeve_od"]
-        p -= Pos(xf0, y, z) * Rot(0, 90, 0) * Cylinder(d / 2 + 0.1, X_CUP[1] - xf0, align=MIN)   # Neon 6b: steel sleeve to the motor face
+        p -= Pos(xf0, y, z) * Rot(0, 90, 0) * Cylinder(d / 2 + REAR_SCREW["sleeve_bore"], X_CUP[1] - xf0, align=MIN)   # Neon 6b: steel sleeve to the motor face (W24a: light press)
     p -= Pos(xf1 - 2.5, (ROLL_Y + 8) / 2, 0) * Box(5, ROLL_Y - 8, 10)                                           # motor-lead groove to the frame
     # wave 5 (rnd.swept: 1.7 mm vs the 2 mm target): the yaw can's rear ring (r 43.3, its top 6 mm; the sleeve below is
     # r 42.55) passed 1.7 mm off the stub's −X end at every roll angle. The stub now stops STUB_RELIEF short of the 61806's
@@ -562,7 +568,7 @@ def roll_link_inline() -> Part:
     p += Pos(W1[1] + 0.3, ROLL_Y, 0) * Rot(0, 90, 0) * (Cylinder(17, xf0 - W1[1] - 0.3, align=MIN) - Cylinder(9, 20, align=MIN))   # inner-race shoulder
     x0, x1 = ROLL_SPR_X
     r1 = ROLL_SPR[1]
-    p += inline_spring_bar()                                                                                   # spring bar (R17: turned up, FRONT_FRAME)
+    p += spring_bar_stub()                                                                                     # W24a: only the bar's outer stub (r ≥ BAR_SPLIT r); the rest is on the spring ring
     if GUARD == "latch":                                                                                       # R17 roll latch seat
         p -= latch_cut()
     dc = DETACH                                                                                                # Fable #2 M5: room for the detach clamp's lips
@@ -588,14 +594,74 @@ SPR_BAR_ANG = -135.0                    # deg, roll convention (0 = −Z, + towa
                                         # between two clevis M5 (PCD 64, every 45°) so their Ø12 driver path stays clear (R14 c)
 
 
-def inline_spring_bar(grow=0.0) -> Part:
-    """Inline roll: the roll link's bar from the frame to the spring ring (the ring is cut by it), turned to SPR_BAR_ANG."""
+def _bar_dims():
+    """(x_a, x_b, r_in, r_out, hw) of the spring bar in its own frame (x along the roll axis, r along the bar)."""
     x0, x1 = ROLL_SPR_X
     a, hw = math.radians(SPR_BAR_ANG), 7.0
     r_in = ROLL_SPR[1] - 0.5                                                       # ring wall → into the front frame: the bar's
     r_out = (ROLL_Y - hw * abs(math.cos(a)) - FRONT_FRAME["y0"] - 0.5) / -math.sin(a)   # inboard end corner 0.5 mm inside its face
-    b = Pos((x0 + 1 + x1 + 1.6) / 2, 0, -(r_in + r_out) / 2) * Box(x1 + 1.6 - x0 - 1 + 2 * grow, 2 * hw + 2 * grow, r_out - r_in + 2 * grow)
-    return Pos(0, ROLL_Y, 0) * Rot(SPR_BAR_ANG, 0, 0) * b
+    return x0 + 1, x1 + 1.6, r_in, r_out, hw
+
+
+def _bar_frame(local):
+    """A solid given in the bar's frame (x along the roll axis, local y across the bar, local −z = outward along it)."""
+    return Pos(0, ROLL_Y, 0) * Rot(SPR_BAR_ANG, 0, 0) * local
+
+
+def _bar_box(xa, xb, ra, rb, hw):
+    return _bar_frame(Pos((xa + xb) / 2, 0, -(ra + rb) / 2) * Box(xb - xa, 2 * hw, rb - ra))
+
+
+def inline_spring_bar(grow=0.0) -> Part:
+    """Inline roll: the bar from the front frame to the spring ring, turned to SPR_BAR_ANG (the whole bar, as R17 drew it;
+    W24a splits it between the link and the ring: spring_bar_stub / spring_bar_ring)."""
+    xa, xb, r_in, r_out, hw = _bar_dims()
+    return _bar_box(xa - grow, xb + grow, r_in - grow, r_out + grow, hw + grow)
+
+
+# W24a (build guide finding: the roll motor, the front collar and the output adapter can't slide in from +X). The bar was
+# printed with the link at x 65…77, r 37.5…61.6: right in front of the motor, so the Ø96 motor, the Ø92 collar and the
+# Ø76 adapter all had to pass through it. Now the link keeps only a stub of it outside the motor's path (r ≥ BAR_SPLIT r,
+# 2 mm outside the Ø96 body), and the rest is printed with the spring ring, which goes on last (from +X, after the clevis
+# and the spring hub). The joint is a lap: the stub's rear half (x ≤ x_m) under the ring bar's front half, both widened to
+# ± hw over the lap, 2 × M3 × 10 ISO 10642 countersunk from +X through the ring bar into heat-set inserts in the stub (the
+# ring's screws to the bar were not drawn before; they replace them). Two screws locate the ring (± 0.2 mm, inside the
+# AS5048A's lateral tolerance, ESTIMATE). The bar keeps its outline (only 0.3 mm split gaps and the wider lap), so its
+# nips and the clevis M5 driver paths are as R17 left them.
+BAR_SPLIT = dict(r=50.0, x_m=71.9, gap=0.3, hw=10.0, screws=((-5.0, 55.0), (4.0, 54.0)), frame_gap=0.3)   # screws: (local y, r)
+
+
+def _bar_lap_frame_cut(g=0.0):
+    """The front frame's slab (world y ≤ FRONT_FRAME y1 + g): the lap stops at the frame's outboard face."""
+    ff = FRONT_FRAME
+    return Pos(60.0, (ff["y1"] + g - 40.0) / 2, (ff["z_lo"] + ff["z_hi"]) / 2) * Box(60.0, ff["y1"] + g + 40.0, 120.0)
+
+
+def spring_bar_stub() -> Part:
+    """The link's part of the bar: the frame end (r ≥ BAR_SPLIT r) behind the lap plane, with the two M3 insert holes."""
+    from .covers import INSERT
+    xa, xb, r_in, r_out, hw = _bar_dims()
+    k = BAR_SPLIT
+    s = _bar_box(xa, k["x_m"], k["r"] + k["gap"], r_out, k["hw"])
+    s &= Pos(60.0, FRONT_FRAME["y0"] + 0.5 + 100.0, 0) * Box(60.0, 200.0, 300.0)      # the widened corner stays inside the frame's inboard face (as the bar's)
+    s += inline_spring_bar() & _bar_lap_frame_cut()                                  # the end inside the frame slab, full length
+    for yl, r in k["screws"]:
+        s -= _bar_frame(Pos(k["x_m"] - INSERT["h"], yl, -r) * Rot(0, 90, 0) * Cylinder(INSERT["d"] / 2, INSERT["h"] + 0.01, align=MIN))
+    return s
+
+
+def spring_bar_ring() -> Part:
+    """The spring ring's part of the bar: r_in … BAR_SPLIT r over its full length, plus the lap in front of the stub (out to
+    the frame's outboard face + gap), with the two countersunk M3 holes."""
+    from build123d import Cone
+    xa, xb, r_in, r_out, hw = _bar_dims()
+    k = BAR_SPLIT
+    b = _bar_box(xa, xb, r_in, k["r"], hw) + _bar_box(k["x_m"] + k["gap"], xb, k["r"] - 1.0, r_out, k["hw"])
+    b -= _bar_lap_frame_cut(k["frame_gap"])
+    for yl, r in k["screws"]:
+        b -= _bar_frame(Pos(k["x_m"], yl, -r) * Rot(0, 90, 0) * Cylinder(1.7, xb - k["x_m"] + 1, align=MIN))
+        b -= _bar_frame(Pos(xb - 1.75, yl, -r) * Rot(0, 90, 0) * Cone(1.7, 3.5, 1.76, align=MIN))   # 90° countersink to Ø7 (head flush)
+    return b
 
 
 # R2b (2026-11-27, rnd/stiffness.py): the 1 kg straight-out moment (16.1 N·m static about the pitch axis) reaches the
@@ -644,24 +710,42 @@ def roll_motor_housing() -> Part:
     for d, l in m["step"]:
         h += Pos(x, ROLL_Y, 0) * Rot(0, 90, 0) * Cylinder(d / 2, l, align=MIN)
         x += l
-    return h + rear_metal() + front_metal()
+    return h + front_metal()                                                   # W24a: the rear plate and sleeves are their own parts (rear_plate, rear_sleeves)
 
 
-def rear_metal() -> Part:
-    """Neon 6b/6d: the metal bolted to the housing's rear face (one CAD part with the housing): the 7075 rear plate and the 8
-    steel sleeves; flat on its −X face (R17: the W13 stop bushes moved to the front, FRONT_STOP)."""
-    x0, x1 = X_PLATE
-    pl = Pos(x0, ROLL_Y, 0) * Rot(0, 90, 0) * (Cylinder(PLATE_R[1], x1 - x0, align=MIN) - Cylinder(PLATE_R[0], x1 - x0, align=MIN))
-    rs = REAR_SCREW
+def _rear_sites():
     for k in range(MOT36["rear_n"]):
         a = 2 * math.pi * k / MOT36["rear_n"] + REAR_ANG0
-        y, z = ROLL_Y + MOT36["rear_pcd"] / 2 * math.cos(a), MOT36["rear_pcd"] / 2 * math.sin(a)
-        at = lambda x, r, L: Pos(x, y, z) * Rot(0, 90, 0) * Cylinder(r, L, align=MIN)
-        pl -= at(x0, 2.2, x1 - x0)
-        pl += at(x1, rs["sleeve_od"] / 2, X_CUP[1] - x1 + rs["sleeve_fit"]) - at(x1, rs["sleeve_id"] / 2, 100)
+        yield ROLL_Y + MOT36["rear_pcd"] / 2 * math.cos(a), MOT36["rear_pcd"] / 2 * math.sin(a)
+
+
+def rear_plate() -> Part:
+    """Neon 6b/6d: the 7075 rear plate on the link's −X face (flat; R17: the W13 stop bushes moved to the front, FRONT_STOP).
+    W24a: its own part, fitted from −X after the motor."""
+    x0, x1 = X_PLATE
+    pl = Pos(x0, ROLL_Y, 0) * Rot(0, 90, 0) * (Cylinder(PLATE_R[1], x1 - x0, align=MIN) - Cylinder(PLATE_R[0], x1 - x0, align=MIN))
+    for y, z in _rear_sites():
+        pl -= Pos(x0, y, z) * Rot(0, 90, 0) * Cylinder(2.2, x1 - x0, align=MIN)
     if GUARD == "latch":                                                       # R17 roll latch: the pin's guide hole
         pl -= latch_cut(plate=True)
     return pl
+
+
+def rear_sleeves() -> Part:
+    """The 8 steel sleeves (Ø6 / Ø4.3) from the plate seat to 0.05 mm short of the motor's rear face; W24a: pressed into the
+    link's floor bores on the bench (one CAD part with the link)."""
+    x1, rs = X_PLATE[1], REAR_SCREW
+    out = None
+    for y, z in _rear_sites():
+        at = lambda x, r, L: Pos(x, y, z) * Rot(0, 90, 0) * Cylinder(r, L, align=MIN)
+        s = at(x1, rs["sleeve_od"] / 2, X_CUP[1] - x1 + rs["sleeve_fit"]) - at(x1, rs["sleeve_id"] / 2, 100)
+        out = s if out is None else out + s
+    return out
+
+
+def rear_metal() -> Part:
+    """The plate and the sleeves together (masses)."""
+    return rear_plate() + rear_sleeves()
 
 
 def roll_outflange() -> Part:
@@ -690,8 +774,8 @@ def roll_spring_ring() -> Part:
     if INLINE:                                                                              # M3: bridge for the roll AS5048A board
         from .encoder import roll_bridge
         ring += roll_bridge()
-    if INLINE:
-        return ring - inline_spring_bar(0.01)
+    if INLINE:                                                                              # W24a: the bar (less the link's stub) is printed with the ring
+        return ring + spring_bar_ring()
     return ring - Pos((x0 + 1 + x1 + 1.6) / 2, (12 + ROLL_Y - r1) / 2, 0) * Box(x1 + 1.6 - x0 - 1 + 0.01, ROLL_Y - r1 - 12 + 1 + 0.01, 14.01)
 
 
@@ -718,17 +802,20 @@ def module_inline():
     # W22a: the drawn V-band clamp is in the module (its fit against the torso wall is params.DETACH_FIT; rnd/joints.py detach_fit)
     # (one part with the arm-side ferrule it clamps: the same nips as the ferrule's for rnd/pinch.py, the band's mate for rnd/spacing.py,
     # and no new part in the robot list, so the pinch sampling seeds of every other part stay as they were)
+    # W24a: the link carries the 8 pressed-in rear sleeves; the rear plate is its own part (last in the list, so the other
+    # parts keep their rnd/pinch.py sampling seeds within the module); the C1 tie's clamp ring sits in the counterbore at the
+    # tube's top end, so it is one entry with the yaw shaft (it went on with the flange from below and passed through the tube)
     out = [("ferrule_m", detach_ferrule_male() + detach_clamp(), "orange"),
-           ("roll_link", roll_link_inline(), "white"), ("roll_gim_housing", roll_motor_housing(), "dark"),
+           ("roll_link", roll_link_inline() + rear_sleeves(), "white"), ("roll_gim_housing", roll_motor_housing(), "dark"),
            ("roll_outflange", roll_outflange(), "steel"), ("roll_arm_rear", roll_arm_rear(), "white"),
            ("roll_spring_hub", roll_spring_hub() + _enc_rot("roll"), "dark"), ("roll_spring_ring", roll_spring_ring(), "dark"),
-           ("yaw_block", clevis_and_yaw_block(), "white"), ("yaw_shaft", yaw_shaft() + _enc_rot("yaw"), "orange"), ("yaw_flange", yaw_flange() + yaw_tie_ring(), "steel"),
+           ("yaw_block", clevis_and_yaw_block(), "white"), ("yaw_shaft", yaw_shaft() + _enc_rot("yaw") + yaw_tie_ring(), "orange"), ("yaw_flange", yaw_flange(), "steel"),
            ("yaw_plate_bot", yaw_plate_bot(), "white"), ("yaw_spring_ring", yaw_spring_ring(), "dark"), ("yaw_band", yaw_band(), "white")]
     out += [(f"yaw_{n}", p, c) for n, p, c in _stage(YAW_T, 20)]
     out.append(("yaw_stop_pin", yaw_stop_pin(), "steel"))
     if GUARD == "latch":                                                          # R17 power-off roll latch (rnd/power_off.py O2)
         out += latch_parts()
-    return out + _enc_static()                                                    # M3: AS5048A boards (rnd/parts/encoder.py)
+    return out + _enc_static() + [("roll_gim_housing_plate", rear_plate(), "steel")]   # M3: AS5048A boards (rnd/parts/encoder.py)
 
 
 def printed_parts():
@@ -1244,13 +1331,41 @@ def roll_sweep_envelope(pad=3.0, step=5):
     return env
 
 
+# W24a (build guide finding "yaw bottom plate × band 0.36 mm line-on-line"): the band's inner corners (r 28) were rounder
+# than the plates' (r 16, and the +X end wall's are square), so each plate's four corners and the end wall's two stood
+# through the band's 2 mm wall (≈ 0.5 cm³ per plate, up to ≈ 2.6 mm past its outer face) and the band could not slide on
+# over them. The band's cavity now contains the plates' outline + BAND_FIT clear everywhere (a prism of the outline grown by
+# clear, unioned into the old cavity), and its outer gets the same outline grown by clear + wall (2 mm, as the band): only
+# the corners change, the faces (inboard BAND_IN, chamfer, outboard + 50) stay. Its bottom lip is also cut clear of the
+# bottom plate's round skirt (r 49.1, which it ran 0.6…1.6 mm into).
+BAND_FIT = dict(clear=0.4, wall=2.0)
+
+
+def _band_outline(grow, h, outer):
+    """Vertical prism (height h, centred on the band) of the yaw plates' outline (plates r 16 + the square +X end wall)
+    grown by `grow`. outer: soft top/bottom edges (r 6, as the band) and the end-wall part run on to the band's +X end with
+    r 8.4 corners; else (the cavity) sharp ends, so it is no narrower anywhere over the band's height."""
+    from .soft import soft_box
+    zc = (P2[0] + P1[1]) / 2
+    xa, xb, hy = -YAW_C - 48.0 - grow, X_PL1 + grow, 46.0 + grow
+    pl = Pos((xa + xb) / 2, ROLL_Y, zc) * soft_box(xb - xa, 2 * hy, h, 16.0 + grow, 6.0 if outer else 0.4)
+    if INLINE:
+        e0 = END_WALL["x0"] - grow
+        e1, rv = (X_PL1 + 8.0, 8.4) if outer else (xb, 0.6)
+        pl += Pos((e0 + e1) / 2, ROLL_Y, zc) * soft_box(e1 - e0, 2 * hy, h, rv, 6.0 if outer else 0.4)
+    return pl
+
+
 def yaw_band() -> Part:
     """Rounded band around the yaw-block plates (roll body)."""
     from .soft import soft_box
     x0, x1 = -YAW_C - 50, X_PL1 + 8           # loop 40: +6 at +X for the ribbon from the roll spring
     zc, hz = (P2[0] + P1[1]) / 2, P1[1] - P2[0] + 3
     yc = ROLL_Y + (50.0 - BAND_IN) / 2                                       # R17: inboard face at −BAND_IN, outboard at +50
-    b = Pos((x0 + x1) / 2, yc, zc) * (soft_box(x1 - x0, 50.0 + BAND_IN, hz, 30, 6) - soft_box(x1 - x0 - 4, 46.0 + BAND_IN, hz + 2, 28, 0.6))
+    k = BAND_FIT
+    o_add, i_add = _band_outline(k["clear"] + k["wall"], hz, True), _band_outline(k["clear"], hz + 2, False)
+    b = (Pos((x0 + x1) / 2, yc, zc) * soft_box(x1 - x0, 50.0 + BAND_IN, hz, 30, 6) + o_add) - (Pos((x0 + x1) / 2, yc, zc) * soft_box(x1 - x0 - 4, 46.0 + BAND_IN, hz + 2, 28, 0.6) + i_add)
+    b -= Pos(0, ROLL_Y, P2[0] - 3.0) * Cylinder(YAW_SKIRT["r_in"] + YAW_SKIRT["t"] + k["clear"], 3.0 + 0.01, align=MIN)   # W24a: the lip clears the plate's round skirt
     if INLINE:                                # 45° chamfer on the inboard top edge: it passes the ferrule at roll −15°
         c = BAND_CH
         b -= Pos(0, ROLL_Y - BAND_IN, P1[1] + 1.5) * Rot(45, 0, 0) * Box(400, c * math.sqrt(2), c * math.sqrt(2))
@@ -1266,7 +1381,7 @@ def module():
            ("roll_link", roll_link(), "white"), ("roll_shaft", roll_shaft(), "orange"),
            ("roll_seat_cap_A", roll_seat_cap(W1), "white"), ("roll_seat_cap_B", roll_seat_cap(W2), "white"),
            ("roll_spring_hub", roll_spring_hub(), "dark"), ("roll_spring_ring", roll_spring_ring(), "dark"),
-           ("yaw_block", clevis_and_yaw_block(), "white"), ("roll_clevis_cap_in", roll_clevis_cap(0), "white"), ("roll_clevis_cap_out", roll_clevis_cap(1), "white"), ("yaw_shaft", yaw_shaft() + _enc_rot("yaw"), "orange"), ("yaw_flange", yaw_flange() + yaw_tie_ring(), "steel"),
+           ("yaw_block", clevis_and_yaw_block(), "white"), ("roll_clevis_cap_in", roll_clevis_cap(0), "white"), ("roll_clevis_cap_out", roll_clevis_cap(1), "white"), ("yaw_shaft", yaw_shaft() + _enc_rot("yaw") + yaw_tie_ring(), "orange"), ("yaw_flange", yaw_flange(), "steel"),
            ("yaw_plate_bot", yaw_plate_bot(), "white"),
            ("yaw_spring_ring", yaw_spring_ring(), "dark")]
     out += [("shoulder_cap", shoulder_cap(), "white"), ("yaw_band", yaw_band(), "white")]
