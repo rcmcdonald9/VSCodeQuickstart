@@ -517,4 +517,137 @@ class Vacuum(Task):
         return ok, f"coverage {cov:.0%}, head flat on the floor {on_floor:.0%} of the time, still in both hands: {held}"
 
 
-TASKS = {t.key: t for t in (Basket(), Fetch(), Floor(), Kitchen(), Shelf(), Vacuum())}
+# ================================================================================================ cloth folding
+class Fold(Task):
+    """Two-handed cloth folding on a 0.75 m table with MuJoCo flex cloth (shell elasticity + self-collision). The pinch is
+    modelled simply: with the jaws closed and the fixed fin-ray tip ≤ 6 mm above the cloth, the 3 cloth nodes nearest the
+    fingertips are welded to the hand (Run.pinch); no friction pinch. Each fold: pinch → lift → carry the points over
+    (the base may move: holonomic, and it may slide under the table top) → lay down → release."""
+    hands = 2
+    timestep = 0.002
+    allow_hand = ("r", "l")
+    TABLE = dict(cx=0.85, cy=0.0, lx=0.80, ly=1.20, top=0.75)
+    n_trials = 20
+
+    def pins(self, name, nverts):
+        return "".join(f'<connect name="pin_{s}_{name}_{i}" body1="hand_{s}" body2="{name}_{i}" anchor="0 0 0" active="false"/>'
+                       for s in RB.SIDES for i in range(nverts))
+
+    def verts(self, R, name):
+        import mujoco
+        out = []
+        i = 0
+        while True:
+            b = mujoco.mj_name2id(R.m, mujoco.mjtObj.mjOBJ_BODY, f"{name}_{i}")
+            if b < 0:
+                return np.array(out)
+            out.append(R.data.xpos[b].copy())
+            i += 1
+
+    def pinch_target(self, p_xy, z_top, jaw=(1.0, 0.0, 0.0)):
+        """Top-down pinch: the fixed fin-ray tip 2 mm above the table (with the D21 hook its foot sets the height instead)."""
+        tip_below_site = (RB.HOOK["z"][1] if RB.HOOK_FITTED else RB.FIXED["z"][1]) - (-0.116)     # negative
+        z = z_top + 0.002 - tip_below_site
+        return dict(p=np.array([p_xy[0], p_xy[1], z]), a=DOWN, x=np.asarray(jaw, float), off=(RB.FACE_X - 0.006, 0, 0)), z
+
+    def fold(self, R, name, pts, tgts, sides, lift=0.18, base_grasp=None, base_release=None, label="fold"):
+        """pts / tgts: {side: (x, y)} cloth points to pinch and where to lay them (world)."""
+        top = self.TABLE["top"]
+        if base_grasp is not None:
+            R.drive(f"{label}: base to the grasp", base_grasp)
+        tg = {}
+        for s in sides:
+            t, z = self.pinch_target(pts[s], top)
+            tg[s] = t
+        up = {s: dict(t, p=t["p"] + np.array([0, 0, 0.10])) for s, t in tg.items()}
+        R.goto(f"{label}: over the corners", targets=up, flip=True)
+        R.line(f"{label}: down to the cloth", tg, n=5)
+        R.grip(f"{label}: pinch", list(sides), True, T=0.6)
+        caught = {s: R.pinch(s, name, r_z=0.010) for s in sides}
+        if not all(caught.values()):
+            raise PlanFail("grasp", f"{label}: pinch missed ({', '.join(s for s, c in caught.items() if not c)} hand: fingertip not at the cloth)")
+        R.line(f"{label}: lift", {s: dict(t, p=t["p"] + np.array([0, 0, lift])) for s, t in tg.items()}, n=5)
+        rel = {}
+        for s in sides:
+            t, z = self.pinch_target(tgts[s], top)
+            rel[s] = t
+        over = {s: dict(t, p=t["p"] + np.array([0, 0, lift * 0.7])) for s, t in rel.items()}
+        if base_release is not None:
+            old = R.base.copy()
+            R.base = np.asarray(base_release, float)            # IK at the release base pose
+            try:
+                q_over = R.ik(over, flip=True)
+            finally:
+                R.base = old
+            R.goto(f"{label}: carry over", q=q_over, base=base_release)
+        else:
+            R.goto(f"{label}: carry over", targets=over, flip=True)
+        R.line(f"{label}: lay down", {s: dict(t, p=t["p"] + np.array([0, 0, 0.02])) for s, t in rel.items()}, n=5)
+        for s in sides:
+            R.unpinch(s)
+        R.grip(f"{label}: release", list(sides), False, T=0.5)
+        R.line(f"{label}: hands up", {s: dict(t, p=t["p"] + np.array([0, 0, 0.12])) for s, t in rel.items()}, n=4)
+
+
+class Towel(Fold):
+    key, name = "towel", "Fold a hand towel in quarters (flex cloth)"
+    objects = "hand towel 49 × 35 cm, 0.12 kg (MuJoCo flex shell, 15 × 11 nodes), on a 0.75 m table"
+    cam = dict(distance=2.0, azimuth=-150, elevation=-35, lookat=(0.55, 0.0, 0.70))
+    human_s = 10.0
+    NX, NY, SP = 11, 15, 0.035
+
+    def scene(self, rng, noisy):
+        T_ = self.TABLE
+        x0 = T_["cx"] - T_["lx"] / 2
+        c = (x0 + 0.04 + (self.NX - 1) * self.SP / 2 + U(rng, 0.02, noisy), U(rng, 0.03, noisy), T_["top"] + 0.004)
+        furn = W.table("table", T_["cx"], T_["cy"], T_["lx"], T_["ly"], T_["top"])
+        objs = W.towel("towel", c, nx=self.NX, ny=self.NY, spacing=self.SP, mass=0.12 * F(rng, 0.8, 1.2, noisy))
+        return dict(furn=furn, objs=objs, root=f"<equality>{self.pins('towel', self.NX * self.NY)}</equality>", base0=(c[0] - 0.62, 0.0, 0.0),
+                    q0=tuck_q(1.00, 3), c=c)
+
+    def idx(self, ix, iy):
+        return ix * self.NY + iy
+
+    def script(self, R, sc):
+        V = self.verts(R, "towel")
+        V0 = V.copy()
+        sc["V0"] = V0
+        near_r, near_l = V[self.idx(0, 0)], V[self.idx(0, self.NY - 1)]
+        far_r, far_l = V[self.idx(self.NX - 1, 0)], V[self.idx(self.NX - 1, self.NY - 1)]
+        meas = lambda p: R.measure(p, WRIST_SIGMA)
+        inset = np.array([0.012, 0, 0])
+        # fold 1: the near edge onto the far edge (corners 35 cm across)
+        bg = (near_r[0] - 0.42, 0.0, 0.0)
+        br = (far_r[0] - 0.44, 0.0, 0.0)
+        self.fold(R, "towel", {"r": meas(near_r + inset)[:2], "l": meas(near_l + inset)[:2]},
+                  {"r": far_r[:2] - inset[:2], "l": far_l[:2] - inset[:2]}, ("r", "l"), base_grasp=bg, base_release=br, label="fold 1")
+        R.wait("cloth settles", 1.0)
+        V = self.verts(R, "towel")
+        # fold 2: the right end onto the left end (49 cm across), one hand at the middle of the right end; the base slides
+        mid_r = 0.5 * (V[self.idx(self.NX - 1, 0)] + V[self.idx(self.NX // 2, 0)])
+        mid_l = 0.5 * (V0[self.idx(self.NX - 1, self.NY - 1)] + V0[self.idx(self.NX // 2, self.NY - 1)])
+        tgt = np.array([mid_r[0], mid_l[1] - 0.012])
+        p = meas(mid_r + np.array([0, 0.012, 0]))
+        self.fold(R, "towel", {"r": p[:2]}, {"r": tgt}, ("r",), lift=0.22,
+                  base_grasp=(p[0] - 0.44, p[1] + 0.20, 0.0), base_release=(tgt[0] - 0.44, tgt[1] + 0.20, 0.0), label="fold 2")
+        R.wait("cloth settles", 1.0)
+
+    def check(self, R, sc):
+        if "V0" not in sc:
+            return False, "not started"
+        V0, V = sc["V0"], self.verts(R, "towel")
+        corners = [(0, 0), (0, self.NY - 1), (self.NX - 1, 0), (self.NX - 1, self.NY - 1)]
+        Vc = np.array([V[self.idx(*c)] for c in corners])
+        # quartered: all four corners within 5 cm of the corner that ends up on top (far-left), footprint ≈ 17.5 × 24.5 cm
+        tgt = V0[self.idx(self.NX - 1, self.NY - 1)]
+        dmax = float(np.max(np.linalg.norm(Vc[:, :2] - tgt[:2], axis=1)))
+        ext = V[:, :2].max(axis=0) - V[:, :2].min(axis=0)
+        on_table = V[:, 2].min() > self.TABLE["top"] - 0.01
+        area0 = (self.NX - 1) * self.SP * (self.NY - 1) * self.SP
+        ratio = float(ext[0] * ext[1] / area0)
+        sc["fold_err_cm"], sc["area_ratio"] = dmax * 100, ratio
+        ok = dmax < 0.06 and ratio < 0.40 and on_table
+        return ok, f"corners within {dmax * 100:.1f} cm of the target corner, footprint {ext[0] * 100:.0f} × {ext[1] * 100:.0f} cm ({ratio:.0%} of flat)"
+
+
+TASKS = {t.key: t for t in (Basket(), Fetch(), Floor(), Kitchen(), Shelf(), Vacuum(), Towel())}
