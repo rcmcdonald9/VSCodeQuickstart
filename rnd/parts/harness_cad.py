@@ -498,11 +498,11 @@ def base_routes():
     R.append(_mk("B-LIFT", {"16s": 2, "26tp": 1}, [(-217.0, -18.0, 199.5), (-231.0, -18.0, 199.5), (-232.0, -45.0, 162.0),
                  (-200.0, -60.0, 159.0), (-168.0, -62.0, 160.0)], group="pigtail", skip=(2.0, 0.0),   # v5: its XT30 lies on the deck top at the ring drop's hole (hook-up 13)
                  via={"lift_cover": "lift cover: rear pocket for the lift pigtail's bend", "deck": "deck quarter: Ø12 grommet hole for the lift pigtail"}))
-    R.append(_mk("B-SOL", {"18s": 2}, [(0.0, 52.0, 118.0), (30.0, 20.0, 116.0), (45.0, -35.0, 114.0), (75.0, -50.0, 108.0), (106.0, -58.0, 100.0),
-                 (106.0, -58.0, 75.5)],
+    R.append(_mk("B-SOL", {"18s": 2}, [(0.0, 52.0, 118.0), (30.0, 20.0, 116.0), (45.0, -35.0, 114.0), (75.0, -50.0, 108.0), (104.0, -58.0, 100.0),
+                 (104.0, -58.0, 75.5)],
                  group="pigtail", note="caster-release solenoid (one JF-1264B, D29 #9): its position is not in the CAD; drawn at the base centre"))
     R.append(_mk("B-BMS", {"26tp": 1, "26c": 2}, [(55.0, 20.0, 99.5), (60.0, -10.0, 118.0), (42.3, -35.5, RING_Z - 5)], group="pigtail"))   # v5: its drop at θ −40° (was on the w0 drop's 25°; clear of the lidar lead and its finger room)
-    R.append(_mk("B-BAT", {"10s": 2}, [(62.0, -36.0, 90.0), (66.0, -46.0, 92.0), (84.0, -80.0, 84.0), (99.0, -88.0, 81.5), (138.0, -88.0, 81.5)],
+    R.append(_mk("B-BAT", {"10s": 2}, [(62.0, -36.0, 90.0), (66.0, -46.0, 92.0), (84.0, -80.0, 86.0), (99.0, -88.0, 86.0), (138.0, -88.0, 86.0)],   # v5: the XT90 pair in its saddle on the board lid (finger room)
                  group="pigtail", skip=(6.0, 0.0),
                  note="pack lead leaves the battery's −y face near its front (7 mm to the w0 can at the front face)"))
     R.append(_mk("B-NODE", {"26tp": 1, "18s": 2}, [(85.0, 85.0, 66.0), (60.0, 62.0, 100.0), (44.0, 44.0, RING_Z - 5)], group="pigtail"))
@@ -513,11 +513,11 @@ def base_routes():
         site = NODE_ROW[k]                                 # v5: its own GH5 on the base node (was one point for all four)
         mid = [(130.0, 100.0, 128.0)] if a == 25.0 else [(150.0, -70.0, 128.0), (112.0, 30.0, 128.0)] if a == -25.0 else \
             [(-169.0, 92.0 * sy, 134.0), (-159.0, 50.0 * sy, 134.0), (-40.0, 45.0, 118.0), (40.0, 74.0, 122.0)] if sy > 0 else \
-            [(-169.0, 92.0 * sy, 134.0), (-159.0, 50.0 * sy, 131.0), (-40.0, -45.0, 126.0), (36.0, 66.0, 126.0)]
+            [(-169.0, 92.0 * sy, 134.0), (-159.0, 50.0 * sy, 131.0), (-40.0, -45.0, 126.0), (-8.0, -30.0, 124.0), (36.0, 66.0, 126.0)]
         R.append(_mk(f"B-CLF{k + 1}", {"sh4": 1, "26c": 1}, [p0, p1] + mid + [(site[0], site[1], 100.0), (site[0], site[1], 66.5)], group="pigtail",
                      via={"belly": "belly pan: 10 × 10 window under the cliff ToF"}))
     R.append(_mk("B-DOCK", {"18s": 2, "26c": 1}, [(176.0, 168.0, 70.0), (205.0, 118.0, 72.0), (160.0, 92.0, 128.0), (105.0, 30.0, 128.0),
-                 (108.0, -48.0, 126.0), (134.0, -58.0, 104.0), (134.0, -58.0, 75.5)], group="pigtail", skip=(12.0, 1.0),
+                 (108.0, -48.0, 126.0), (136.0, -58.0, 104.0), (136.0, -58.0, 75.5)], group="pigtail", skip=(12.0, 1.0),
                  note="dock pads (+, −, ID) → ideal-diode guard / F 7.5 A on the power board; ID → base node"))
     R.append(_mk("B-LDR", {"26c": 4}, [(160.0, 0.0, 158.0), (147.0, 0.0, 155.0), (140.0, 0.0, 138.0), (136.0, 0.0, 130.0), (116.0, -10.0, 130.0), (108.0, -30.0, 134.0), (70.0, -30.0, 136.0),
                  (40.0, -20.0, 130.0), (20.0, -6.0, 134.0), (8.0, 0.0, 138.0), (-8.0, 0.0, 138.0)], group="pigtail",
@@ -525,9 +525,9 @@ def base_routes():
                  note="RPLIDAR C1 UART (5 V, GND, TX, RX) to the plug; the USB-UART adapter moves to the torso"))
     R.append(_mk("B-BLT", {"26c": 3}, [(126.0, 220.0, 48.0), (112.0, 196.0, 50.0), (100.0, 150.0, 68.0), (92.0, 112.0, 70.0)],
                  group="pigtail", via={"skirt": "skirt quarter: Ø5 hole for the light-ring lead", "bumper_light": "light ring: lead exit"},
-                 skip=(1.0, 1.0)))
+                 skip=(4.0, 1.0)))   # v5: its first 4 mm are in the ring's own lead exit
     R.append(_mk("B-ESB", {"22e": 4, "26c": 1}, [(-205.0, 100.0, 158.0), (-205.0, 100.0, 136.0), (-175.0, 92.0, 138.0), (-165.0, 50.0, 138.0), (-120.0, 48.0, 138.0),
-                 (-60.0, 32.0, 106.0), (30.0, -30.0, 104.0), (80.0, -55.0, 100.0), (92.0, -58.0, 92.0), (92.0, -58.0, 75.5)], group="pigtail",
+                 (-60.0, 32.0, 106.0), (30.0, -30.0, 104.0), (80.0, -55.0, 100.0), (88.0, -58.0, 92.0), (88.0, -58.0, 75.5)], group="pigtail",
                  via={"deck": "deck quarter: Ø10 hole under the base e-stop"}, skip=(3.0, 1.0),
                  note="base mushroom: not in the CAD; drawn on the deck at the rear left"))
     return R

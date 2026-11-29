@@ -14,7 +14,7 @@
   "features": 20,
   "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 312,
+  "corners": 313,
   "corners_under_10xOD_everywhere": 69
  },
  "routes": {
@@ -167,7 +167,7 @@
    "wires": {
     "18s": 2
    },
-   "length_mm": 189.5,
+   "length_mm": 187.7,
    "r_env": 1.63,
    "bend_static": 6.0,
    "bend_flex": 20.0,
@@ -206,7 +206,7 @@
    "wires": {
     "10s": 2
    },
-   "length_mm": 105.6,
+   "length_mm": 105.1,
    "r_env": 4.06,
    "bend_static": 15.0,
    "bend_flex": 50.0,
@@ -306,7 +306,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 504.3,
+   "length_mm": 510.8,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
@@ -326,7 +326,7 @@
     "18s": 2,
     "26c": 1
    },
-   "length_mm": 351.5,
+   "length_mm": 352.9,
    "r_env": 1.71,
    "bend_static": 6.0,
    "bend_flex": 20.0,
@@ -384,7 +384,7 @@
     "22e": 4,
     "26c": 1
    },
-   "length_mm": 398.0,
+   "length_mm": 395.3,
    "r_env": 1.26,
    "bend_static": 3.0,
    "bend_flex": 10.0,
