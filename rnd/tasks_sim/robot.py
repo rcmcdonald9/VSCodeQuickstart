@@ -46,6 +46,7 @@ MOVING = dict(x=(-0.0135, 0.0045), z=(-0.025, -0.0446), y=(-0.006, 0.022))   # r
 JAW_OPEN, JAW_CLOSED = math.radians(-40), math.radians(65)
 JAW_TAU = (0.98, 2.94)               # STS3215 rated / stall (N·m)
 PALM = dict(pos=(0.005, 0, -0.0654), size=(0.052, 0.023, 0.005))      # grip base plate 104 × 46 × 10 (CAD zb − 5)
+HOOK_FITTED = True                   # the D21 hook foot on each fixed jaw (always fitted in the CAD); False: a study variant
 KP, KD = 60.0, 3.0                   # sw/safety.py KP_MAX / KD_MAX (N·m/rad, N·m·s/rad at the joint)
 
 
@@ -94,8 +95,9 @@ def _hand_xml(hand, side, collide=True):
     ET.SubElement(hand, "geom", name=f"jawfix_{side}", type="box", size=f"{(x1 - x0) / 2} {FIXED['y']} {abs(z1 - z0) / 2}",
                   pos=f"{(x0 + x1) / 2} 0 {(z0 + z1) / 2}", mass="0.001", rgba=".95 .5 .1 1", **fr)
     (x0, x1), (z0, z1) = HOOK["x"], HOOK["z"]
-    ET.SubElement(hand, "geom", name=f"hook_{side}", type="box", size=f"{(x1 - x0) / 2} {HOOK['y']} {abs(z1 - z0) / 2}",
-                  pos=f"{(x0 + x1) / 2} 0 {(z0 + z1) / 2}", mass="0.001", rgba=".2 .2 .2 1", **fr)
+    if HOOK_FITTED:
+        ET.SubElement(hand, "geom", name=f"hook_{side}", type="box", size=f"{(x1 - x0) / 2} {HOOK['y']} {abs(z1 - z0) / 2}",
+                      pos=f"{(x0 + x1) / 2} 0 {(z0 + z1) / 2}", mass="0.001", rgba=".2 .2 .2 1", **fr)
     ET.SubElement(hand, "geom", name=f"palm_{side}", type="box", size=" ".join(map(str, PALM["size"])),
                   pos=" ".join(map(str, PALM["pos"])), mass="0.001", rgba=".9 .9 .9 1", **fr)
     jb = ET.SubElement(hand, "body", name=f"jaw_{side}", pos=f"{SHAFT[0]} 0 {SHAFT[1]}")
@@ -363,7 +365,9 @@ class Kin:
 
         starts = [np.clip(q0, lo, hi)]
         if seeds:
-            starts += [np.where(np.isin(np.arange(13), free), s_, q0) for s_ in self.seeds(list(targets), down=True)]
+            starts += [np.where(np.isin(np.arange(13), free), s_, q0) for dn in (True, False) for s_ in self.seeds(list(targets), down=dn)]
+            rr = np.random.default_rng(len(starts))                       # + random restarts (deterministic)
+            starts += [np.where(np.isin(np.arange(13), free), rr.uniform(lo, hi), q0) for _ in range(12)]
         best, best_info = None, dict(ok=False, why="no IK solution within tolerance")
         for k, qs in enumerate(starts):
             r = least_squares(res, qs[free], bounds=(lo[free], hi[free]), xtol=1e-8, ftol=1e-10, max_nfev=400)
@@ -375,6 +379,16 @@ class Kin:
                                      err=max(x[0] for x in e), q=q)
                 continue
             col = self.collisions(q) if check else []
+            idle = [s for s in SIDES if s not in targets]
+            if col and idle:                                  # the idle arm may re-park (twin.TUCKS) to clear
+                s = idle[0]
+                k = 1 + 6 * SIDES.index(s)
+                for pose in twin.TUCKS:
+                    q2 = q.copy()
+                    q2[k:k + 6] = [pose[j] * (MIRROR[j] if s == "l" else 1) for j in ARM]
+                    if not self.collisions(q2):
+                        q, col = q2, []
+                        break
             if col:
                 if best is None:
                     best_info = dict(ok=False, why="collision: " + "; ".join(f"{c[0]} {c[1]}×{c[2]} {c[3] * 1000:.0f} mm" for c in col[:3]),

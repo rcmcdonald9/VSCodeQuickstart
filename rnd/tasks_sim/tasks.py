@@ -146,4 +146,257 @@ class Basket(Task):
         return on_bed, ("" if on_bed else f"basket ended at {np.round(p, 3).tolist()} (tilt {math.degrees(math.acos(min(1, up))):.0f}°)")
 
 
-TASKS = {t.key: t for t in (Basket(),)}
+def side_grasp(p, w, axis=(1.0, 0.0, 0.0), jaw=(0.0, 1.0, 0.0)):
+    """Hand target for a side grasp of an object of width w (across the jaws) centred at p: the object touches the fixed
+    jaw face, so its centre is at hand x = FACE_X − w/2."""
+    return dict(p=np.asarray(p, float), a=np.asarray(axis, float), x=np.asarray(jaw, float), off=(RB.FACE_X - w / 2, 0, 0))
+
+
+def tuck_q(lift=0.80):
+    """Travel park: the arms pitched back, hands inside the base footprint (twin.TUCKS[3], sim.py idle-arm park)."""
+    from .. import twin
+    return RB.rest_q(lift, twin.TUCKS[3])
+
+
+# ======================================================================================================== fetch
+class Fetch(Task):
+    key, name = "fetch", "Fetch: soda can, table → counter"
+    objects = "355 ml can Ø66 × 122 mm, 0.37 kg, on a 0.75 m table; placed on a 0.90 m counter 1.6 m away (turn 180°)"
+    cam = dict(distance=2.4, azimuth=-70, elevation=-15, lookat=(0.35, -0.1, 0.75))
+    human_s = 8.0
+    W_OBJ, H_OBJ, M_OBJ = 0.066, 0.122, 0.37
+
+    def scene(self, rng, noisy):
+        cx, cy = 1.05 + U(rng, 0.03, noisy), -0.20 + U(rng, 0.03, noisy)
+        furn = W.table("table", 1.30, 0.0) + W.counter("counter", -1.20, 0.0, facing=1)
+        objs = W.obj_cyl("obj", (cx, cy, 0.75 + self.H_OBJ / 2 + 0.001), self.W_OBJ / 2, self.H_OBJ, self.M_OBJ * F(rng, 0.8, 1.2, noisy),
+                         mu=0.8 * F(rng, 0.75, 1.1, noisy))
+        return dict(furn=furn, objs=objs, base0=(0.0, 0.0, 0.0), goal_rel=(0.48, -0.20), q0=tuck_q(0.95))
+
+    def script(self, R, sc):
+        p0 = R.measure(R.body_pos("obj"), HEAD_SIGMA)                 # head camera from the start pose
+        R.transit = True                                               # SW-T2 transit release: empty hands, arms parked
+        R.drive("drive to the table", (p0[0] - 0.48, p0[1] + 0.20, 0.0))
+        R.transit = False                                              # casters re-lock before manipulating
+        p = R.measure(R.body_pos("obj"), HEAD_SIGMA)
+        zg = 0.75 + 0.065
+        R.goto("reach to pre-grasp", targets={"r": side_grasp((p[0] - 0.12, p[1], zg), self.W_OBJ)})
+        p = R.measure(R.body_pos("obj"), WRIST_SIGMA)
+        R.line("approach", {"r": side_grasp((p[0], p[1], zg), self.W_OBJ)}, n=6)
+        R.grip("close", ["r"], True)
+        R.set_hold(self.M_OBJ)
+        R.line("lift", {"r": side_grasp((p[0], p[1], zg + 0.05), self.W_OBJ)}, n=4)
+        R.line("withdraw", {"r": side_grasp((p[0] - 0.15, p[1], zg + 0.05), self.W_OBJ)}, n=6)
+        goal_base = (-1.20 + 0.27, 0.0, math.pi)
+        gx, gy = sc["goal_rel"]
+        R.drive("carry to the counter (turn 180°)", goal_base)
+        zp = 0.90 + 0.065 + 0.004
+        g = RB.to_world(R.base, (gx - 0.12, gy, zp + 0.05))
+        ax = RB.rot_world(R.base, (1, 0, 0)); jy = RB.rot_world(R.base, (0, 1, 0))
+        R.goto("over the counter", targets={"r": side_grasp(g, self.W_OBJ, ax, jy)})
+        R.line("in", {"r": side_grasp(RB.to_world(R.base, (gx, gy, zp + 0.05)), self.W_OBJ, ax, jy)}, n=6)
+        R.line("set down", {"r": side_grasp(RB.to_world(R.base, (gx, gy, zp)), self.W_OBJ, ax, jy)}, n=4)
+        R.set_hold(0.0)
+        R.grip("release", ["r"], False)
+        R.line("back off", {"r": side_grasp(RB.to_world(R.base, (gx - 0.14, gy, zp)), self.W_OBJ, ax, jy)}, n=5)
+        sc["goal"] = RB.to_world(R.base, (gx, gy, 0.90 + self.H_OBJ / 2))
+
+    def check(self, R, sc):
+        import mujoco
+        p = R.body_pos("obj")
+        bid = mujoco.mj_name2id(R.m, mujoco.mjtObj.mjOBJ_BODY, "obj")
+        up = abs(R.data.xmat[bid].reshape(3, 3)[2, 2])
+        g = sc.get("goal")
+        ok = g is not None and np.linalg.norm(p[:2] - g[:2]) < 0.04 and abs(p[2] - g[2]) < 0.015 and up > 0.95
+        return ok, "" if ok else f"can at {np.round(p, 3).tolist()} (upright {up:.2f})"
+
+
+# ================================================================================================= floor pickup
+class Floor(Task):
+    key, name = "floor", "Floor pickup (tidy): TV remote → toy bin"
+    objects = "TV remote 180 × 45 × 22 mm, 0.15 kg, lying on the floor (any heading); toy bin 40 × 30 × 30 cm"
+    cam = dict(distance=2.2, azimuth=-70, elevation=-25, lookat=(0.40, -0.15, 0.25))
+    allow_hand = ("r",)            # the fingertips / hook may touch the floor
+    human_s = 5.0
+    DIM, M_OBJ = (0.180, 0.045, 0.022), 0.15
+
+    def scene(self, rng, noisy):
+        ox, oy = 0.95 + U(rng, 0.03, noisy), -0.10 + U(rng, 0.03, noisy)
+        yaw = 20.0 + (float(rng.uniform(-60, 60)) if noisy else 0.0)
+        bx, by = 1.0, -0.62
+        bin_ = "".join([W.box("bin_floor", (bx, by, 0.004), (0.20, 0.15, 0.004), ".2 .6 .3 1"),
+                        W.box("bin_w1", (bx + 0.198, by, 0.15), (0.003, 0.15, 0.15), ".2 .6 .3 1"),
+                        W.box("bin_w2", (bx - 0.198, by, 0.15), (0.003, 0.15, 0.15), ".2 .6 .3 1"),
+                        W.box("bin_w3", (bx, by + 0.148, 0.15), (0.20, 0.003, 0.15), ".2 .6 .3 1"),
+                        W.box("bin_w4", (bx, by - 0.148, 0.15), (0.20, 0.003, 0.15), ".2 .6 .3 1")])
+        objs = W.obj_box("obj", (ox, oy, self.DIM[2] / 2 + 0.001), self.DIM, self.M_OBJ * F(rng, 0.8, 1.2, noisy), rgba=".15 .15 .18 1",
+                         mu=0.7 * F(rng, 0.75, 1.1, noisy), euler=(0, 0, yaw))
+        return dict(furn=bin_, objs=objs, base0=(0.0, 0.0, 0.0), yaw=yaw, bin=(bx, by))
+
+    def target(self, p, yaw_deg, z):
+        """Top-down, jaws across the remote's width. With the D21 hook the 22 mm-tall remote cannot sit against the fixed
+        fin-ray (the hook foot under the fingertip would land on it): it is clamped between the hook foot's end face
+        (x = 12 mm) and the moving jaw, hook foot 2 mm off the floor."""
+        jaw = (math.cos(math.radians(yaw_deg + 90)), math.sin(math.radians(yaw_deg + 90)), 0.0)
+        xc = (RB.HOOK["x"][0] if RB.HOOK_FITTED else RB.FACE_X) - self.DIM[1] / 2
+        return dict(p=np.asarray(p, float) + np.array([0, 0, 0]), a=DOWN, x=np.asarray(jaw), off=(xc, 0, 0)), z
+
+    def script(self, R, sc):
+        p0 = R.measure(R.body_pos("obj"), HEAD_SIGMA)
+        R.transit = True
+        R.drive("drive to the remote", (p0[0] - 0.52, p0[1] + 0.15, 0.0))
+        R.transit = False
+        p = R.measure(R.body_pos("obj"), HEAD_SIGMA)
+        yaw = sc["yaw"] + (float(R.rng.normal(0, 3.0)) if R.noise else 0.0)
+        z_site = (0.002 - RB.HOOK["z"][1] + (-0.116)) if RB.HOOK_FITTED else (0.002 - RB.FIXED["z"][1] - 0.116)
+        z_site = max(z_site, 0.0)
+        t, _ = self.target((p[0], p[1], z_site + 0.12), yaw, 0)
+        R.goto("reach above", targets={"r": t})
+        p = R.measure(R.body_pos("obj"), WRIST_SIGMA)
+        t, _ = self.target((p[0], p[1], z_site), yaw, 0)
+        R.line("descend", {"r": t}, n=8)
+        R.grip("close", ["r"], True)
+        R.set_hold(self.M_OBJ)
+        t, _ = self.target((p[0], p[1], 0.30), yaw, 0)
+        R.line("lift", {"r": t}, n=8)
+        bx, by = sc["bin"]
+        t, _ = self.target((bx, by, 0.48), yaw, 0)
+        R.goto("over the bin", targets={"r": dict(t, x=None)})
+        R.set_hold(0.0)
+        R.grip("drop", ["r"], False)
+        R.wait("settle", 0.8)
+        R.goto("tuck", q=tuck_q(0.8))
+
+    def check(self, R, sc):
+        p = R.body_pos("obj")
+        bx, by = sc["bin"]
+        ok = abs(p[0] - bx) < 0.19 and abs(p[1] - by) < 0.14 and p[2] < 0.10
+        return ok, "" if ok else f"remote at {np.round(p, 3).tolist()}"
+
+
+# ============================================================================================ kitchen / dishwasher
+class Kitchen(Task):
+    key, name = "kitchen", "Kitchen: dinner plate, dish rack → dishwasher lower rack"
+    objects = "dinner plate Ø270 × 15 mm, 0.55 kg, standing in a counter-top dish rack (0.90 m); 24\" dishwasher, door open, lower rack out"
+    cam = dict(distance=2.4, azimuth=-120, elevation=-20, lookat=(0.40, 0.0, 0.55))
+    human_s = 6.0
+    R_PL, T_PL, M_PL = 0.135, 0.015, 0.55
+    TILT = 45.0
+
+    def scene(self, rng, noisy):
+        face = 1.0
+        dw, slots = W.dishwasher("dw", face, 0.0)
+        furn = W.counter("counter", face, 1.20, ly=1.2, facing=-1) + dw + W.box("dw_top", (face + 0.30, 0.0, 0.88), (0.30, 0.31, 0.02), ".75 .75 .72 1")
+        # counter-top dish rack: a base and tine rows along x (the plate stands in the x–z plane)
+        ry = 1.20
+        rack = [W.box("drk_base", (face + 0.16, ry, 0.905), (0.12, 0.12, 0.005), ".8 .8 .85 1")]
+        for k, dy in enumerate((-0.016, 0.016)):
+            for xi in range(3):
+                x = face + 0.08 + xi * 0.08
+                rack.append(f'<geom name="drk_t{k}{xi}" type="capsule" fromto="{x:.3f} {ry + dy:.4f} 0.91 {x:.3f} {ry + dy:.4f} 1.00" size="0.002" rgba=".6 .6 .65 1" {W.FURN}/>')
+        furn += "".join(rack)
+        px = face + 0.16 + U(rng, 0.01, noisy)
+        objs = W.obj_cyl("plate", (px, ry + U(rng, 0.004, noisy), 0.91 + self.R_PL + 0.002), self.R_PL, self.T_PL, self.M_PL * F(rng, 0.85, 1.15, noisy),
+                         rgba=".95 .95 .97 1", mu=0.6 * F(rng, 0.75, 1.1, noisy), euler=(90, 0, 0))
+        slot = min(slots, key=lambda y: abs(y - 0.0))
+        return dict(furn=furn, objs=objs, base0=(face - 0.27 - 0.40, ry, 0.0), slot=slot, face=face, rack_z=0.215, q0=tuck_q(0.95))
+
+    def grasp(self, c, base, rel=False):
+        """45° pinch of the plate's top-near rim: hand pointing forward-down in the plate plane, jaws across the 15 mm."""
+        t = math.radians(self.TILT)
+        ex = RB.rot_world(base, (1, 0, 0)); ey = RB.rot_world(base, (0, 1, 0))
+        a = math.sin(t) * ex + np.array([0, 0, -math.cos(t)])
+        p = np.asarray(c, float) - (self.R_PL - 0.025) * a                  # 25 mm inside the rim, on the line to the centre
+        return dict(p=p, a=a, x=ey, off=(RB.FACE_X - self.T_PL / 2, 0, 0))
+
+    def script(self, R, sc):
+        c0 = R.body_pos("plate")
+        R.transit = True
+        R.drive("drive to the dish rack", (sc["face"] - 0.27, c0[1] - 0.0, 0.0))
+        R.transit = False
+        c = R.measure(R.body_pos("plate"), HEAD_SIGMA)
+        g = self.grasp(c, R.base)
+        R.goto("pre-grasp", targets={"r": dict(g, p=g["p"] - 0.10 * g["a"])})
+        c = R.measure(R.body_pos("plate"), WRIST_SIGMA)
+        g = self.grasp(c, R.base)
+        R.line("approach the rim", {"r": g}, n=6)
+        R.grip("pinch the rim", ["r"], True)
+        R.set_hold(self.M_PL)
+        R.line("lift out of the rack", {"r": dict(g, p=g["p"] + np.array([0, 0, 0.14]))}, n=8)
+        R.line("withdraw", {"r": dict(g, p=g["p"] + np.array([-0.15, 0, 0.14]))}, n=6)
+        # the open door reaches 0.55 m out at 0.20 m: the base stays behind it (front edge at the door's end)
+        bdw = (sc["face"] - 0.55 - 0.26, sc["slot"] + 0.10, 0.0)
+        R.drive("carry to the dishwasher", bdw)
+        rack_z = sc["rack_z"]
+        cz = rack_z + 0.006 + self.R_PL
+        cx = RB.to_world(R.base, (0.50, 0, 0))[0]
+        tgt = np.array([cx, sc["slot"], cz])
+        g = self.grasp(tgt + np.array([0, 0, 0.16]), R.base)
+        R.goto("over the slot", targets={"r": g})
+        R.line("lower into the slot", {"r": self.grasp(tgt + np.array([0, 0, 0.004]), R.base)}, n=10)
+        R.set_hold(0.0)
+        R.grip("release", ["r"], False)
+        g = self.grasp(tgt, R.base)
+        R.line("back out", {"r": dict(g, p=g["p"] - 0.10 * g["a"])}, n=5)
+        sc["goal"] = tgt
+
+    def check(self, R, sc):
+        import mujoco
+        p = R.body_pos("plate")
+        bid = mujoco.mj_name2id(R.m, mujoco.mjtObj.mjOBJ_BODY, "plate")
+        n = R.data.xmat[bid].reshape(3, 3)[:, 2]                       # plate normal (cylinder axis)
+        g = sc.get("goal")
+        ok = g is not None and abs(p[1] - g[1]) < 0.02 and abs(p[2] - g[2]) < 0.02 and abs(n[1]) > 0.85 and p[0] > sc["face"] - 0.53
+        return ok, "" if ok else f"plate at {np.round(p, 3).tolist()}, normal {np.round(n, 2).tolist()}"
+
+
+# ================================================================================================== high shelf
+class Shelf(Task):
+    key, name = "shelf", "High shelf: box from the 1.40 m shelf → the 0.80 m shelf"
+    objects = "boxed item / book 40 × 140 × 200 mm, 0.40 kg, standing on the 1.40 m board 50 mm behind its edge; bookcase 0.30 m deep"
+    cam = dict(distance=2.6, azimuth=-110, elevation=-5, lookat=(0.45, 0.0, 1.0))
+    human_s = 5.0
+    DIM, M_OBJ = (0.14, 0.04, 0.20), 0.40
+    BOARD = 1.40
+
+    def scene(self, rng, noisy):
+        xf = 0.80
+        furn = W.shelf("shelf", xf, 0.0)
+        ox = xf + 0.05 + self.DIM[0] / 2 + U(rng, 0.02, noisy)
+        objs = W.obj_box("obj", (ox, U(rng, 0.03, noisy) - 0.10, self.BOARD + self.DIM[2] / 2 + 0.001), self.DIM, self.M_OBJ * F(rng, 0.8, 1.2, noisy),
+                         rgba=".2 .4 .8 1", mu=0.6 * F(rng, 0.75, 1.1, noisy), euler=(0, 0, U(rng, 5.0, noisy)))
+        return dict(furn=furn, objs=objs, base0=(xf - 0.27, 0.0, 0.0), xf=xf, q0=tuck_q(0.95))
+
+    def script(self, R, sc):
+        p = R.measure(R.body_pos("obj"), HEAD_SIGMA)
+        front = p[0] - self.DIM[0] / 2
+        zg = self.BOARD + 0.045                                       # hand's lower edge ≈ 35 mm under the grasp
+        g = lambda x, y, z: side_grasp((x, y, z), self.DIM[1])
+        R.goto("reach to pre-grasp", targets={"r": g(front - 0.06, p[1], zg)})
+        p = R.measure(R.body_pos("obj"), WRIST_SIGMA)
+        front = p[0] - self.DIM[0] / 2
+        R.line("in", {"r": g(front + 0.03, p[1], zg)}, n=6)
+        R.grip("close", ["r"], True)
+        R.set_hold(self.M_OBJ)
+        R.line("lift off the board", {"r": g(front + 0.03, p[1], zg + 0.015)}, n=3)
+        R.line("pull out", {"r": g(front - 0.20, p[1], zg + 0.015)}, n=8)
+        zt = 0.80 + 0.045 + 0.01
+        R.goto("down to the 0.80 m shelf", targets={"r": g(front - 0.20, p[1], zt)})
+        R.line("slide in", {"r": g(front + 0.03, p[1], zt)}, n=8)
+        R.line("set down", {"r": g(front + 0.03, p[1], zt - 0.012)}, n=3)
+        R.set_hold(0.0)
+        R.grip("release", ["r"], False)
+        R.line("withdraw", {"r": g(front - 0.12, p[1], zt - 0.012)}, n=5)
+        sc["goal"] = np.array([front + self.DIM[0] / 2, p[1], 0.80 + self.DIM[2] / 2])
+
+    def check(self, R, sc):
+        import mujoco
+        p = R.body_pos("obj")
+        bid = mujoco.mj_name2id(R.m, mujoco.mjtObj.mjOBJ_BODY, "obj")
+        up = R.data.xmat[bid].reshape(3, 3)[2, 2]
+        g = sc.get("goal")
+        ok = g is not None and abs(p[2] - g[2]) < 0.02 and up > 0.95 and p[0] > sc["xf"] + 0.02
+        return ok, "" if ok else f"box at {np.round(p, 3).tolist()} (upright {up:.2f})"
+
+
+TASKS = {t.key: t for t in (Basket(), Fetch(), Floor(), Kitchen(), Shelf())}

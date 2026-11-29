@@ -128,7 +128,8 @@ class Run:
         self.octa = octagon(d, d.base.caster_r)
         self.tip_rule = tip_rule
         self.ws_zmax = None                                  # variant: a different load-box height (software rule)
-        self.welds = {}
+        self.welds = {}                                      # side -> [eq ids] active (cloth pinch)
+        self.probe = None                                    # callable(R) at the log rate (task metrics)
         self.K.set_base(self.base)
         self._eq_off()
 
@@ -306,6 +307,41 @@ class Run:
     def wait(self, name, T):
         self._exec(name, [self.q.copy(), self.q.copy()], None, None, None, 0.0, T_min=T)
 
+    def fingertip(self, s):
+        """World point between the closed fingertips (fixed face − 6 mm, 6 mm above the fin-ray tip)."""
+        hb = mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_BODY, f"hand_{s}")
+        return self.data.xpos[hb] + self.data.xmat[hb].reshape(3, 3) @ np.array([RB.FACE_X - 0.006, 0, -0.122]), hb
+
+    def pinch(self, s, flex, n=3, r_xy=0.02, r_z=0.012):
+        """Cloth pinch (simplified grasp model, task_sim.md): with the jaws closed at the cloth, weld the n cloth nodes
+        nearest the fingertips (within r_xy sideways and r_z vertically) to the hand. True if any node was caught."""
+        m, D = self.m, self.data
+        tip, hb = self.fingertip(s)
+        cand = []
+        for i in range(m.neq):
+            nm = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_EQUALITY, i) or ""
+            if nm.startswith(f"pin_{s}_{flex}_"):
+                b = m.eq_obj2id[i]
+                p = D.xpos[b]
+                dxy = float(np.linalg.norm(p[:2] - tip[:2]))
+                if dxy < r_xy and abs(p[2] - tip[2]) < r_z:
+                    cand.append((dxy, i, b))
+        cand.sort()
+        Rh = D.xmat[hb].reshape(3, 3)
+        self.welds[s] = []
+        for _, i, b in cand[:n]:
+            m.eq_data[i][0:3] = Rh.T @ (D.xpos[b] - D.xpos[hb])
+            m.eq_data[i][3:6] = 0.0
+            D.eq_active[i] = 1
+            self.welds[s].append(i)
+        self.events.append((round(self.t, 2), f"pinch {s}: {len(self.welds[s])} nodes"))
+        return bool(self.welds[s])
+
+    def unpinch(self, s):
+        for i in self.welds.get(s, []):
+            self.data.eq_active[i] = 0
+        self.welds[s] = []
+
     def set_hold(self, kg_r=None, kg_l=None, payload=None):
         if kg_r is not None:
             self.hold["r"] = kg_r
@@ -417,6 +453,8 @@ class Run:
                       and not any(m.geom_bodyid[ga] in self.hand_bodies[s] for s in RB.SIDES) and c.dist < 0.0):
                     self.ocontacts.append((name, mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, m.geom_bodyid[ga]),
                                            mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, m.geom_bodyid[gb]) or "flex", round(self.t, 2)))
+        if self.probe is not None:
+            self.probe(self)
         # ZMP: robot COM inertia + gravity + the forces objects put on the robot
         com = D.subtree_com[self.robot].copy()
         h = 10 * self.dt
