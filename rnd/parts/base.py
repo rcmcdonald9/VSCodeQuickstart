@@ -58,6 +58,11 @@ POD_BOLTS = ((6.0, 34.0), (6.0, -34.0), (-23.0, 0.0))   # (stage z, y): inner pa
 #                                             outboard moment), one outer at r 162 (W25d: was a pair; the outer row only works for the reversed moment)
 POD_FEET = ((-14.0, 32.5), (-32.0, -32.5))   # (stage z, y): plate-foot inserts over the belly (W25d: 1 per plate, one each side of the
 #                                             belly's split on the wheel axis, was 4)
+POD_RIB = dict(r=(HUB_R - POD_PLATES[0] + 0.3, HUB_R - (POD_PLATES[1] + 8.0) - 0.3), y=(25.5, 39.5), h=4.0)
+#                                             W31b (W30a open item): a printed rib on the belly between the pod's two plates, at their legs
+#                                             (|y| 25 … 40; world r 157.3 … 166.7, 0.3 mm play a side), 4 high: the pods-as-posts FEA puts the
+#                                             pod's moment into the feet as a radial force (470 N at the threshold bump), which the 2 × M3 alone
+#                                             (2 × 270 N bearing in the belly) would carry at 1.1×; the rib takes it in bearing on the legs
 LINER_WALL = 2.0                               # W31b trim: the wheel-well liner's wall (covers.base_frame; was covers.WALL 2.2, the covers' ≥ 2 mm rule)
 LINER_X = R_W - WHEEL_W / 2 - 6.0 - LINER_WALL  # world r of the wheel-well liner's inner wall (covers.base_frame: wheel + 6, LINER_WALL)
 LINER_SCREWS = ((48.8, 32.0), (48.8, -32.0))   # (stage x, y) on the outer plate (world z 125): stand-off bosses out to the liner

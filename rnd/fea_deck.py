@@ -642,7 +642,8 @@ def _mesh_job(cfg, h):
 
 def main(argv=()):
     argv = list(argv) or sys.argv[1:]
-    out = argv[argv.index("--out") + 1] if "--out" in argv else "fea_deck"
+    out = argv[argv.index("--out") + 1] if "--out" in argv else \
+        "fea_deck" + ("_posts" if "--posts" in argv else "") + ("_w30a" if base.DECK_PLATE == "w30a" else "")   # W31b: PIP_DECK_PLATE
     if "--report" in argv:                                              # rewrite the md from the saved json
         d = json.loads(((Path(out) if "/" in out else DOCS / out).with_suffix(".json")).read_text())
         for c in d["cases"]:

@@ -981,6 +981,11 @@ def base_frame():
     for az in base.CASTER_AZ:                                                          # W25d (fea_deck.md): a locating ring round each caster
         r0, r1, h = CASTER_RING                                                        # guide's tube foot, so the snag is a couple between the
         adds.append(base._at(az) * Pos(0, 0, zf + bt) * (Cylinder(r1, h, align=MIN) - Cylinder(r0, h, align=MIN)))   # belly and the deck
+    pr = base.POD_RIB                                                                  # W31b: a locating rib between each pod's two plate legs
+    for a in (0, 90, 180, 270):                                                        # (the pods-as-posts FEA's foot reaction, fea_deck_posts.md)
+        for s in (1, -1):
+            adds.append(Rot(0, 0, a) * Pos(sum(pr["r"]) / 2, s * sum(pr["y"]) / 2, zf + bt)
+                        * Box(pr["r"][1] - pr["r"][0], pr["y"][1] - pr["y"][0], pr["h"], align=MIN))
     for a in CLIFF_AZ:                                                                 # W25d (W24c): 10 × 10 windows under the cliff ToFs
         cuts.append(Rot(0, 0, a) * Pos(CLIFF_R, 0, zf - 1) * Box(10.0, 10.0, bt + 2, align=MIN))
     st = base.SKIRT_TABS                                                               # W25d: holes for the skirt's bottom-tab pegs
