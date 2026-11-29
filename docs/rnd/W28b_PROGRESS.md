@@ -35,7 +35,7 @@ Base commit: a899638 (branch worktree-agent-a20b3487900bbf58e). No CAD, params, 
 - sw.test_s1 / test_s2 pass.
 
 ## Next
-1. vacuum push + pull MC (docs/rnd/task_sim_batch_zvac.json, running) → report; `python -m rnd.check --since a899638`.
+1. DONE: vacuum push + pull MC 14/50; report regenerated; `python -m rnd.check --since a899638`: sw.test_s1 ✅ sw.test_s2 ✅.
 2. Lead: RND_LOG + scorecard; gripper CAD owner: deeper hook lip (R2/R3 in task_sim.md); owner: basket task definition
    (b) and the people-near question.
 
