@@ -430,8 +430,7 @@ class Kin:
         self.base = np.zeros(3)
         self.allow_hand_contact = set()          # sides whose hand may touch furniture (cloth pinch on the table)
         self.held = None                         # dict(half, off, sides[, yaw]): a carried object as a box obstacle
-        self.elbow_out = None                    # {side: |y| min (m, robot frame)}: an IK preference for the elbows out (W28b)
-        self.fore = {s: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, f"fore_{s}") for s in SIDES}
+        self.roll_min = None                     # rad: a lower bound on both shoulder rolls (abduction: elbows out; W28b basket (c))
         self.n_random = 12                       # random IK restarts after the structured seeds
         self.held_gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "held")
         self.heldf_gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "heldf")
@@ -558,6 +557,9 @@ class Kin:
             free = [0] + [i for s in targets for i in range(1 + 6 * SIDES.index(s), 7 + 6 * SIDES.index(s))]
         free = np.array(sorted(set(free)))
         lo, hi = (self.lo.copy(), self.hi.copy()) if bounds is None else bounds
+        if self.roll_min is not None and bounds is None:
+            for i in (2, 8):                                 # roll_r, roll_l (q index): elbows held out (positive roll abducts)
+                lo[i] = min(max(lo[i], self.roll_min), hi[i] - 1e-3)
 
         def full(x):
             q = q0.copy(); q[free] = x
@@ -575,9 +577,6 @@ class Kin:
                     r += list(w_axis * (a - np.asarray(t["a"])))
                 if t.get("x") is not None:
                     r += list(w_jaw * (jx - np.asarray(t["x"])))
-                if self.elbow_out and s in self.elbow_out:            # a soft preference (hinge): the elbow outboard of |y| min
-                    e = to_robot(self.base, self.d.xpos[self.fore[s]])
-                    r.append(0.5 * max(0.0, self.elbow_out[s] - abs(float(e[1]))))
             r += list(w_reg * (x - q0[free]))
             return np.array(r)
 
@@ -595,7 +594,7 @@ class Kin:
 
         starts = [np.clip(q0, lo, hi)]
         if seeds:
-            starts += [np.where(np.isin(np.arange(13), free), s_, q0) for dn in (True, False) for s_ in self.seeds(list(targets), down=dn)]
+            starts += [np.clip(np.where(np.isin(np.arange(13), free), s_, q0), lo, hi) for dn in (True, False) for s_ in self.seeds(list(targets), down=dn)]
             rr = np.random.default_rng(len(starts))                       # + random restarts (deterministic)
             starts += [np.where(np.isin(np.arange(13), free), rr.uniform(lo, hi), q0) for _ in range(self.n_random)]
         best, best_info = None, dict(ok=False, why="no IK solution within tolerance")

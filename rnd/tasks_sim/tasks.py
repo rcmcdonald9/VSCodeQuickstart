@@ -91,6 +91,11 @@ class Basket(Task):
         for s, sg in (("r", -1), ("l", 1)):
             if RB.GRIPPER == "rack1":
                 outw = sg * ey                                          # outward, toward this hand's end wall
+                # the tilt along the bar goes the way that keeps the camera side of the hand (its −y: camera and cheeks,
+                # which stand 4 mm past the hook plate) up: tilted the other way the right hand's cheek met the bar top
+                # (the hook stopped 13 mm short of seating; found by the capture check)
+                t_ = math.radians(tilt) * sg
+                a0 = math.sin(t_) * ex + np.array([0, 0, -math.cos(t_)])
                 ph = math.radians(self.TILT_OUT)
                 a = a0 * math.cos(ph) - outw * math.sin(ph)             # fingertips toward the centre: forearm outside the rim
                 a /= np.linalg.norm(a)
@@ -181,9 +186,9 @@ class Basket(Task):
     SETDOWN_MODE = None      # option (a) (W28b): "basket_setdown" (x ≤ 0.50, base stopped) for the reach over the bed
     CAPTURE = False          # option (a): the ramped capture check (capture())
     FLOOR_BY_BED = False     # option (b): set the basket on the floor by the bed instead of on the bed
-    ELBOWS_OUT = None        # option (c): elbows kept |y| ≥ this (m, robot frame) by the IK while the basket is held
+    ELBOWS_OUT = None        # option (c): both shoulder rolls ≥ this (deg, abduction: elbows out) while the basket is held
     TILT_OUT = 0.0           # option (c): fingertips tilted toward the basket centre (deg), the forearms outside the rim
-    PRELOAD = -0.001         # rack1: the hook plates planned 1 mm into the bars (the arms comply), so both stay seated
+    PRELOAD = -0.006         # rack1: a guarded move: the hook plates planned 6 mm into the bars (the arms comply, kp 60), so both seat
     BX_GRASP = 0.50          # basket centre ahead of the base centre at the floor pick (front 2.5 cm clear; at 0.51–0.52 the
                              # hooks seat differently and the set-down jams: contact spike, basket left overhanging)
     PUSH = 0.0               # m the released hands travel to slide the basket onto the bed. Tried at 0.10–0.14 m and REJECTED:
@@ -194,7 +199,9 @@ class Basket(Task):
     CARRY_X = 0.44           # basket centre while carrying (W23b 0.42: the elbows came within 10 mm of the rim)
     RECENTRE = True          # W25a planner rules (False: W23b's open-loop script, for comparison)
     MEASURE_BED = True
-    tilt = 20.0           # fingertips 20° forward along the bar for the whole task (bed height, see task_sim.md)
+    tilt = 0.0            # W28b (rack1 hook lip): hands vertical along the bar. W25a's 20° tilt (fingertips forward, to save wrist
+                          # flexion at high handles) swings the lip ≈ 55 mm off the wrist-pitch axis (the wrist roll is ≈ 90°
+                          # here): wrist pitch 3.2 N·m (> 3 rated) on the lift; vertical: 0.5 N·m
 
     def script(self, R, sc):
         B = W.BASKET
@@ -217,8 +224,6 @@ class Basket(Task):
         rack1 = RB.GRIPPER == "rack1"
         if rack1:                                                    # hook-only carry: the moving fingers closed out of the way
             R.grip("close the jaws (hook-only carry)", ["r", "l"], True)
-        if self.ELBOWS_OUT:
-            R.K.elbow_out = {"r": self.ELBOWS_OUT, "l": self.ELBOWS_OUT}
         R.goto("reach over the handles", targets=self.handle_targets(c, yaw, 0.42, inward=0.012), tol=TIGHT)
         c = R.measure(R.body_pos("basket"), WRIST_SIGMA)            # wrist cameras refine
         R.line("hands down inside the end walls", self.handle_targets(c, yaw, z_seat - 0.012, inward=0.012), n=8, tol=TIGHT)
@@ -253,7 +258,11 @@ class Basket(Task):
             bed_target_x = float(edge[0]) - 0.27                     # base front 2 cm off the measured edge
         z_over = 0.55 + z_seat + 0.025                               # basket bottom 25 mm over the mattress edge
         cb = RB.to_world(R.base, (0.42, 0.0, 0.0))
-        R.line("raise over the bed height", {s: dict(t, p=np.array([t["p"][0], t["p"][1], z_over])) for s, t in self.handle_targets(cb, 0.0, z_over, inward=pre).items()}, n=6, tol=TIGHT)
+        tg = {s: dict(t, p=np.array([t["p"][0], t["p"][1], z_over])) for s, t in self.handle_targets(cb, 0.0, z_over, inward=pre).items()}
+        if self.ELBOWS_OUT:                                          # option (c): shoulders abducted for the raise and the set-down
+            R.K.roll_min = math.radians(self.ELBOWS_OUT)
+            R.goto("elbows out (shoulders abducted)", targets=self.handle_targets(cb, 0.0, self.carry_z, inward=pre), flip=False, tol=TIGHT)
+        R.line("raise over the bed height", tg, n=6, tol=TIGHT)
         R.drive("over the bed", (bed_target_x, 0.0, 0.0))
         m_ = sum(R.hold.values())
         if self.SETDOWN_MODE:
@@ -281,7 +290,7 @@ class Basket(Task):
         """Release: the weight is on the support; the hands go down off the bars, in, and up (pivot: open the jaws first)."""
         R.set_hold(0.0, 0.0)
         R.K.held = None
-        R.K.elbow_out = None
+        R.K.roll_min = None
         if RB.GRIPPER != "rack1":
             R.grip("open", ["r", "l"], False)
         R.line("hooks down", self.handle_targets(cb, 0.0, z_seat - 0.015), n=3, payload=0.0)
@@ -722,7 +731,7 @@ class Vacuum(Task):
     # coverage 80–84 % in MC): overshoot the strokes (far, near) and run the outer lanes EDGE_OUT beyond the patch edge
     OVERSHOOT, EDGE_OUT = (0.06, 0.03), 0.02
     POSTURE = "side"         # "side" (W23b) | "under" (W25c pole_adapter.md); variants in __main__.RUNS
-    PUSH_ONLY = False        # W25c: push-only strokes, the head lifted for the return
+    PUSH_ONLY = True         # W28b: W25b's pole rule (pull strokes only in the 'under' posture): push-only strokes in the side posture, the head lifted for the return
 
     def scene(self, rng, noisy):
         hx, hy = self.head_x + U(rng, 0.02, noisy), -0.06 + U(rng, 0.02, noisy)
