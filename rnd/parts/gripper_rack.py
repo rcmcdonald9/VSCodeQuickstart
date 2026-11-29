@@ -56,7 +56,7 @@ HOOK = dict(proud=9.0, h=8.0, above_tip=2.0, plate_t=4.0, pin_d=3.0)
 import os as _os
 RODS = {"cf": dict(rho=1.55e-3, colour="dark", label="Ø6 pultruded CF rods"), "steel": dict(rho=7.85e-3, colour="steel", label="Ø6 h6 steel rods")}
 ROD = RODS[_os.environ.get("PIP_ROD", "cf")]
-ROD_D, BORE_D = 6.0, 6.6                    # Ø6 h6 steel rods; printed bores Ø6.6 in the CAD (0.3 running clearance, R15), reamed to a slide fit on the print; bushings only if B8 shows binding
+ROD_D, BORE_D = 6.0, 6.6                    # Ø6 rods (CF by default, ROD); printed bores Ø6.6 in the CAD (0.3 running clearance, R15), reamed to a slide fit on the print; bushings only if B8 shows binding
 Z_TIP = -168.0                              # fingertip edge (today's fixed fingertip), both rack variants
 GRASP_ABOVE_TIP = 12.0                      # grasp point = pad centre, 12 mm above the tip (as today: pad_fixed −154)
 STROKE = 110.0                              # max opening at the tips (≥ 110, hand_study.md §5 / Fable #2)
@@ -431,7 +431,7 @@ def r2_parts(opening=STROKE, cam=True):
                     ("pad_fixed", B(face + 1.6, face + 4.4, -6.0, 6.0, -163.0, -151.0), "dark")]
         else:
             out.append(("pad_moving", pad, "orange"))
-    out += [(f"grip_rod_{k}", cyl_x(y, zr, ROD_D / 2, x0 + 0.5, x1 - 0.5), "steel") for k, y in enumerate((ry0, ry1))]
+    out += [(f"grip_rod_{k}", cyl_x(y, zr, ROD_D / 2, x0 + 0.5, x1 - 0.5), ROD["colour"]) for k, y in enumerate((ry0, ry1))]
     out.append(("palm_tof", B(-24.0, -14.0, -21.0, -16.0, g["sl_bot"] + 0.05, g["sl_bot"] + 1.55), "dark"))   # in a pocket in the sleeve floor
     if cam:
         out[0] = ("grip_base", out[0][1] + camera("rack2")[1], "white")
@@ -1006,9 +1006,10 @@ def write_report(res=None):
 SIM_OBJ = ["towel_edge", "sock", "fork_arched", "fork_flat", "plate_rack", "mug_rim", "shoe_heel", "remote", "bottle_neck", "glass_rack",
            "mug_body", "drawer", "vacuum", "vacuum_collar"]
 BOM = [  # (item, need it closes, qty, $ each ESTIMATE, alternatives considered, when)
-    ("Ø6 h6 steel rod, 2 × 182 mm (rack1) / 2 × 159 mm (rack2), cut from 2 × 200 mm", "carriage guide: the only way to keep a 30 N grip parallel over 110 mm "
-     "(hand_study §5 (a′); a printed slide on printed rails binds and wears, Fable #2)", 2, 1.50,
-     "Ø6 CF pultruded rod (−64 g, ≈ $4 the pair, abrasive on printed bores); Ø6 × 1 stainless tube (−36 g, ≈ $5); a MGN7 rail ≈ $8–12 (Fable #2 fallback, only if B8 shows binding)", "after bench (B1–B3 + the $3 (c) print, B4–B5)"),
+    ("Ø6 pultruded carbon-fibre rod, 2 × 182 mm (rack1) / 2 × 159 mm (rack2), cut from 2 × 200 mm", "carriage guide: the only way to keep a 30 N grip parallel over 110 mm "
+     "(hand_study §5 (a′); a printed slide on printed rails binds and wears, Fable #2), and CF not steel because steel rods fail R2's whole-workspace gate "
+     "(1.459× vs 1.5× even with the printed lightening, §1b: a failed gate is the demonstrated need)", 2, 2.00,
+     "Ø6 h6 steel rod (≈ $1.50 each, +64 g: fails R2; `PIP_ROD=steel` models it); Ø6 × 1 stainless tube (+28 g vs CF, ≈ $5); a MGN7 rail ≈ $8–12 (Fable #2 fallback, only if B8 shows binding)", "after bench (B1–B3 + the $3 (c) print, B4–B5)"),
     ("Silicone or EPDM sheet 30–40 Shore A, 1.5 mm, 100 × 100 (pads, 2 per gripper)", "the 2 mm tips need a compliant pad for glass, mugs and cloth (hand_study §5, Fable #1: grip tape rejected)",
      1, 4.00, "TPU 85A printed pads ($0, B6 coupon decides: μ ≥ 0.4 on wet glass); the B6 coupon sheet is the same purchase", "after bench (B6)"),
     ("Screws: DIN 7984 M3 × 8 ×4, ISO 4762 M3 × 8/10 ×9, M2.5 × 8 ×2, ISO 4026 M2.5 × 4 ×2, M2 × 8 ×2, M3 heat-set inserts ×8, Ø3 × 22 dowel ×1",
@@ -1029,6 +1030,17 @@ def _rate(sim, g, o):
         return None, None
 
 
+def _mass_options():
+    """docs/rnd/gripper_rack_mass.json rows (W25b R2 mass options), or []."""
+    import json as _j
+    import pathlib as _pl
+    f = _pl.Path(__file__).resolve().parents[2] / "docs" / "rnd" / "gripper_rack_mass.json"
+    try:
+        return _j.loads(f.read_text())["rows"]
+    except (OSError, ValueError, KeyError):
+        return []
+
+
 def report(res, sim_cad=None, sim_study=None, dep=None):
     L = []
     w = L.append
@@ -1047,13 +1059,15 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
       f"finger depth than today ({e1['clear_depth_mm']:.0f} mm under the rods vs {ep['clear_depth_mm']:.0f} mm under today's servo sleeve); "
       f"rack2 gives {e2['clear_depth_mm']:.0f} mm (its servo sits over the grasp zone, as in loop 16's picture: for today's depth it would "
       f"need tips ≈ 4 mm lower, for 40 mm ≈ 14 mm lower).")
-    w(f"- **The real costs are mass and width, and the study under-counted the mass.** Gripper below the roll, FROM CAD: rack1 "
-      f"{r1['mass_kg'] * 1000:.0f} g, rack2 {r2['mass_kg'] * 1000:.0f} g, against {pv['mass_kg'] * 1000:.0f} g for today's pivot on the same "
-      f"roll-up (**+{(r1['mass_kg'] - pv['mass_kg']) * 1000:.0f} g / +{(r2['mass_kg'] - pv['mass_kg']) * 1000:.0f} g**; the study guessed +25 / +35 g). "
-      f"About 80 g of it is the two Ø6 steel rods (CF rods: −64 g, BOM). Length along the jaw: rack1 {e1['length_mm']:.0f} mm, rack2 "
-      f"{e2['length_mm']:.0f} mm, today {ep['length_mm']:.0f} mm. **The mass breaks a gate:** R2's whole-workspace rated margin (rnd.spring, "
-      f"1.54× today) falls to 1.44× (rack1) / 1.45× (rack2) against 1.5×; the hand may gain only ≈ 57 g. CF rods (−64 g) plus ≈ 30 g "
-      f"of printed lightening would close it (open item for the lead).")
+    _mo = _mass_options()
+    _ad = next((o for o in _mo if "adopted" in o["option"]), None)
+    w(f"- **The real costs are mass and width.** Gripper below the roll, FROM CAD after the R2 mass cut (4 mm plate with a 6 mm hub "
+      f"band, pocketed carriage, webbed rack and pinion, Ø6 CF rods): rack1 {r1['mass_kg'] * 1000:.0f} g, rack2 {r2['mass_kg'] * 1000:.0f} g, "
+      f"against {pv['mass_kg'] * 1000:.0f} g for today's pivot on the same roll-up (**+{(r1['mass_kg'] - pv['mass_kg']) * 1000:.0f} g / "
+      f"+{(r2['mass_kg'] - pv['mass_kg']) * 1000:.0f} g**; the study guessed +25 / +35 g; with steel rods and no lightening it was +144 g). "
+      f"Length along the jaw: rack1 {e1['length_mm']:.0f} mm, rack2 {e2['length_mm']:.0f} mm, today {ep['length_mm']:.0f} mm. "
+      + (f"**R2's whole-workspace rated margin** (rnd.spring, 1.54× today, gate 1.5×, ≤ +57 g at the hand) is **{_ad['r2']:.3f}× with rack1** "
+         f"(rack2 1.494×, fails narrowly: comparison variant only); §1b lists each option tried." if _ad else ""))
     w("- **(a′) with one rack cannot keep its servo fixed.** A fixed pinion and one straight rack of stroke S sweep 2·S + mesh "
       "(≈ 226 mm for 110 mm): the hand would be ≈ 230 mm long or the rack would stick out. rack1 therefore carries the STS3215 on the "
       "finger carriage, its pinion rolling on a fixed rack. And a single-turn single rack needs Ø ≥ 35: the lead's Ø18 pinion gives "
@@ -1101,8 +1115,28 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
     w(f"| **total** | **{r1['mass_kg']:.3f}** | **{r2['mass_kg']:.3f}** |")
     w(f"| today's pivot, same roll-up ({', '.join(pv['masses'])}) | {pv['mass_kg']:.3f} | |")
     w("")
-    w("params.GRIPPERS: gripper_dm = the difference (+0.144 / +0.123 kg; basket, tip, dexterity and stow ran at +0.147 / +0.121, rack1 v1: < 0.5 % on any torque) on top of gripper_mech_mass; the camera module stays in "
-      "wrist_cam_mass. the whole hand's COM sits 27 mm off the roll axis with rack1 (fully open; 9 mm today), 0.16 N·m on the roll servo with the jaw plane horizontal.")
+    w(f"params.GRIPPERS: gripper_dm = the difference (+{(r1['mass_kg'] - pv['mass_kg']):.3f} / +{(r2['mass_kg'] - pv['mass_kg']):.3f} kg) on top of "
+      "gripper_mech_mass; the camera module stays in wrist_cam_mass. Basket and tip ran on the lightened rack1; dexterity and stow on rack1 v1 "
+      "(same jaw geometry and l_hand; their outputs do not depend on the mass). The hand's own weight puts 0.11 N·m on the roll servo with "
+      "the jaw plane horizontal (rack1 fully open; 0.04 today), dependent analyses below.")
+    _mo = _mass_options()
+    if _mo:
+        w("")
+        w("### 1b. R2 mass options (W25b follow-up: R2's whole-workspace rated margin back to ≥ 1.5×, cheapest first)")
+        w("")
+        w("FROM CAD masses (rack1) and `rnd.spring.score` with gripper_mech_mass at each option's delta (docs/rnd/gripper_rack_mass.json). "
+          "(b) is the 100 mm opening (rack and plate 10 mm shorter); it was not needed once (a) + (c) passed, so the 110 mm opening and "
+          "its sim matrix stand.")
+        w("")
+        w("| Option | Gripper mass | Δ vs pivot | Length along the jaw | R2 margin (≥ 1.5×) |")
+        w("|---|---|---|---|---|")
+        for o in _mo:
+            ok = "✅" if o["r2"] >= 1.5 else "❌"
+            w(f"| {o['option']} | {o['mass_g']} g | +{o['dm_g']} g | {o['length_mm']:.1f} mm | {o['r2']:.3f}× {ok} |")
+        w("")
+        w("Strength after the cut (§4): fingers SF 12, tips at 30 N SF 53, hook lip at 100 N SF 23, the 4 mm plate at the hub edge under the "
+          "100 N hook SF 3.8, plate + rack at x −18 SF 17 (all ≥ 3). Tip-over (A10) worst 32 mm with the lightened rack1 (31 before the cut, "
+          "36 today; gate 30).")
     if dep:
         w("")
         w("## 2. Dependent analyses re-run with the real l_hand and mass (`PIP_GRIPPER=<v> python -m <module>`)")
@@ -1128,9 +1162,13 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
         f = lambda t: f"{t[0]:.2f} / {t[1]:.2f}"
         w(f"| {r['tool']}, {r['stroke']} | {r['d']:.0f} | {f(r['pivot'])} | **{f(r['rack1'])}** | {f(r['rack2'])} |")
     w("")
-    w("Reading: in the 'under' posture every case stays ≤ 0.74 N·m on rack1 (≤ 0.98 rated), and so does every push stroke in either "
-      "posture; the side posture with a pull couple reaches 0.8–1.5 N·m (vacuum pull 0.8–1.1, mop pull 1.2–1.5: over the rating). rack1's own share is "
-      "its 10–19 mm lever (the fixed face 30 mm off the roll axis: +0.3–0.6 N·m at 30 N axial) and its 27 mm COM offset (0.16 N·m); "
+    _pr = pole_roll()
+    _under = max(r["rack1"][1] for r in _pr)
+    _pulls = [r["rack1"][0] for r in _pr if r["stroke"] == "pull" and r["rack1"][0] > 0.98]
+    w(f"Reading: in the 'under' posture every case stays ≤ {_under:.2f} N·m on rack1 (≤ 0.98 rated), and so does every push stroke in either "
+      f"posture; the side posture with a pull couple reaches up to {max(_pulls) if _pulls else 0:.2f} N·m, over the rating on the mop pulls "
+      "(vacuum pull 0.8–1.1, mop pull 1.2–1.5). rack1's own share is "
+      "its 10–19 mm lever (the fixed face 30 mm off the roll axis: +0.3–0.6 N·m at 30 N axial) and its own weight off the axis (0.11 N·m); "
       "rack2 has neither. The rule that follows ($0, planner): **pole tools are held across the jaw in the 'under' posture, pull strokes "
       "only 'under' (or push-only), never with the pole along the hand axis** (then a tool's twist, ≈ 1.4 N·m per hand on a mop side "
       "stroke, goes straight into the roll; across the jaw it goes into the wrist pitch, 3 N·m rated). W25c's ≈ 2 N·m p90 cells include "
@@ -1309,11 +1347,19 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
       f"with {e1['clear_depth_mm']:.0f} mm of clear finger depth and no flexing sensor lead; rack2 is 160 mm with 26 mm of depth, two moving fingers and a moving "
       f"pad lead. The wider rack1 sweeps a Ø{2 * e1['roll_swept_r_mm']:.0f} circle on the wrist roll (today Ø123): dishwasher racks and shelves (W23b) need a re-run "
       "of rnd/tasks_sim with the drawn hand (another track's file).")
-    w("- **The mass breaks the R2 whole-workspace gate** (1.54 → 1.44×, gate 1.5×; ≤ +57 g allowed at the hand): +144 g, of which 81 g "
-      "is steel rods. Ø6 CF pultruded rods (−64 g, ≈ $4) + ≈ 30 g of printed lightening (plate 6 → 4 mm with ribs, carriage pockets) "
-      "would close it; or accept and re-balance the arm (lead decision; the scorecard is not committed here). rack2 fails it too.")
-    w("- **Camera**: USB UVC on the gripper (this CAD) vs the palm (blocked view): electrical owner's decision; the roll cassette is drawn 10 mm wide for it.")
-    w("- The wrist-pitch cassette's static cup needs the arm track (forearm rim).")
+    w("- **R2 gate closed with (a) + (c)** (§1b): rack1 +51 g, 1.505× (≤ +57 g allowed; 6 g of headroom, so any later gripper addition "
+      "needs the same check). CF rods are a BOM line (after bench). rack2 is at 1.494× (fails narrowly; comparison only).")
+    w("- **Camera**: USB UVC on the static side of the gripper, as drawn (coordinator: leave it); the electrical owner's BOM line; the roll cassette is drawn 10 mm wide for it.")
+    w("- **harness_cad's l.yaw −150° / l.pitch +40° rows**: the rack1 hand mesh penetrates the base there (deck1 and the ballast lid at "
+      "yaw −150°, skirt0 and the rim at pitch +40°); the planner's convex-hull model holds the same hand and base points, so these are "
+      "robot self-collision poses it already forbids. harness_cad's `_links_collide` now tests penetration both ways and drops them, as W24c did "
+      "for its forbidden poses. The base deck lead is the base engineer's (reported, not re-routed).")
+    w("- **Guide engineer (rnd/video/*), exporter loop**: rnd/video/web_export_cad.py should loop over `hand.gripper_fasteners()` (dicts with "
+      "label, kind, d, L, head, axis, src, removed, at, in the hand frame) and place them with its `fr[\"hand\"]` frame and "
+      "`_placement(side, \"pivot\")`, exactly as for the palm screws; the list follows `PIP_GRIPPER`.")
+    w("- **Arm engineer (rnd/parts/arm.py), wrist-pitch cassette cup**: add `hand.wp_cassette_cup()` (static cup, r 31–46, y 31–55, at the "
+      "wrist-pitch axis) to arm.assembly; make room for it in the forearm's wrist rim (y 43–55, r 40–46) and the can flange "
+      "(r 31–40, y 39–43). The flange screws at r 36 sit under the ribbon's path: re-clock them or use low heads.")
     w("- rack2's open-end crush point (no shroud drawn).")
     return "\n".join(L) + "\n"
 

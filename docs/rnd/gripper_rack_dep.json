@@ -76,5 +76,5 @@
   "arm_sizing places the gripper mass 80 mm past the wrist (its own convention); the CAD-COM row uses the drawn parts (palm, wrist-roll servo, spindle, bearings, gripper, STS3215 55 g, camera 50 g; printed at 70 % density).",
   "Commands: `PIP_GRIPPER=pivot|rack2|rack1 python -m rnd.arm_sizing` (and rnd.basket, rnd.tip); rack1 also rnd.dexterity, rnd.stow. The twin and the task sim place the grasp point from params.l_hand (unchanged) and do not model the gripper's width."
  ],
- "summary": "**R2 whole-workspace margin 1.54 → 1.50× (gate 1.5×: the hand may gain ≤ 57 g)**; wrist pitch 1.86 → 1.90 N·m static in arm_sizing's worst case (3.39× peak), 1.858 → 1.901 N·m with the CAD COM (+2.3 %, 67 % of the J4310's rated); basket passes; tip 16/16; stow 564 mm vs 570; dexterity top-down 36 % / side 78 %."
+ "summary": "**R2 whole-workspace margin 1.54 → 1.50× (gate 1.5×: the hand may gain ≤ 57 g)**; wrist pitch 1.86 → 1.90 N·m static in arm_sizing's worst case (3.39× peak), 1.858 → 1.901 N·m with the CAD COM (+2.3 %, 63 % of the J4310's rated); basket passes; tip 16/16; stow 564 mm vs 570; dexterity top-down 36 % / side 78 %."
 }
