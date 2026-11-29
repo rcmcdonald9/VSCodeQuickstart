@@ -488,7 +488,7 @@ def base_routes():
                  (52.0, -44.0, 136.0)] + ring, group="base trunk",
                  skip=(3.0, 2.0), note="VBUS_B pair (F 20 A, category-1 base channel) + CAN A, T-spliced drops"))
     R.append(_mk("B-PLUG", {"14s": 4, "18s": 4, "26c": 8, "26tp": 1}, [(60.0, -90.0, 75.5), (60.0, -90.0, 104.0), (30.0, -52.0, 112.0),
-                 (5.0, -15.0, 114.0), (-20.0, 0.0, 114.0), (-20.0, 0.0, 144.0)], group="base trunk", skip=(6.0, 12.0),   # W31b: housing 4 mm up (its finger room cleared the battery top by −2 mm)
+                 (5.0, -15.0, 114.0), (-20.0, 0.0, 114.0), (-20.0, 0.0, 144.0)], group="base trunk", skip=(6.0, 16.0),   # W31b: housing 4 mm up (its finger room cleared the battery top by −2 mm); its last 16 mm inside the plug
                  note="power board → mast-foot plug (base half): arm feeds, 12 V-input, logic, e-stop loop, safety signals, CAN A"))
     for k, ang in enumerate((0, 90, 180, 270)):
         a = ang + 25.0
