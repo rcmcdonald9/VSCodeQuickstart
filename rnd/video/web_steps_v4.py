@@ -75,6 +75,8 @@ s8["fasteners"][0] = "Motor: 8 × M4 × 25 countersunk through the rear plate"
 # Left for the CAD owners: the spring ring's rim (r 46.5) overlaps the torso's front face in the seated CAD itself
 # (47.8 mm³ a side, x 103.8–106.5, y ±174.5–177), so no path can seat the halves without that contact.
 s7 = st["Torso"]
+s7["note"] = ("In the CAD the rim of each shoulder's pitch clock-spring ring pokes up to 2.7 mm through the torso's flat front face at the shoulder port, "
+              "so the halves can't seat without touching it (the check's one contact). Each half also comes in 1.3 mm forward of its seat to clear the pitch hub.")
 sub = s7["subs"][1]
 sub["moves"] = [m for m in sub["moves"] if m["parts"] not in (["torso_shell_l"], ["torso_shell_r"])] + [
     mv(["torso_shell_l"], [0, 1, 0], 300, (0.35, 0.9)), mv(["torso_shell_r"], [0, -1, 0], 300, (0.35, 0.9)),

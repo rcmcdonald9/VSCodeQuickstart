@@ -709,7 +709,8 @@
         }
       ],
       "view": {"az": 40, "el": 18},
-      "hx": "Torso"
+      "hx": "Torso",
+      "note": "In the CAD the rim of each shoulder's pitch clock-spring ring pokes up to 2.7 mm through the torso's flat front face at the shoulder port, so the halves can't seat without touching it (the check's one contact). Each half also comes in 1.3 mm forward of its seat to clear the pitch hub."
     },
     {
       "title": "Shoulder roll",
