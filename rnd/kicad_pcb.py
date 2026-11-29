@@ -743,6 +743,10 @@ def build(argv):
             patch_open(board, use_fill=True)
             tie_ends(board)
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+        if LAY.get("stitch_pours"):
+            n_s = stitch_pours(board)
+            pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+            print(f"{LAY['name']}: GND pour pieces stitched F.Cu ↔ B.Cu: {n_s} vias")
     board.Save(str(PCB))
     restore_pro()
     summary = drc(board)
@@ -765,6 +769,9 @@ def patch_only():
     patch_open(board, only=zn, use_fill=True)
     tie_ends(board)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    if LAY.get("stitch_pours"):
+        stitch_pours(board)
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     board.Save(str(PCB))
     restore_pro()
     summary = drc(board)
@@ -1380,6 +1387,60 @@ def fanout(board):
             if not done:
                 failed.append(f"{fp.GetReference()}-{pd.GetNumber()} ({net})")
     return n_ok, failed
+
+
+def stitch_pours(board, net="GND", d=0.8, drill=0.4):
+    """W31a: a via in every overlap of a filled <net> pour piece on F.Cu with one on B.Cu (at a point of the overlap shrunk by the
+    via radius + 0.05 mm, so the via stays inside both fills, which already keep their clearance to foreign copper; 0.3 mm hole
+    to hole from every other hole). Joins pour islands that tracks or power copper cut off on one layer. Returns the vias added."""
+    from shapely.geometry import Point, Polygon
+    ni = board.FindNet(net)
+    if ni is None:
+        return 0
+
+    def mm(v):
+        return pcbnew.ToMM(v.x), pcbnew.ToMM(v.y)
+    pieces = {"F": [], "B": []}
+    for z in board.Zones():
+        if z.GetIsRuleArea() or z.GetNetname() != net:
+            continue
+        for L, lid_ in (("F", pcbnew.F_Cu), ("B", pcbnew.B_Cu)):
+            if not z.IsOnLayer(lid_):
+                continue
+            ps = z.GetFilledPolysList(lid_)
+            for i in range(ps.OutlineCount()):
+                ol = ps.Outline(i)
+                shell = [mm(ol.CPoint(k)) for k in range(ol.PointCount())]
+                holes = [[mm(ps.Hole(i, h).CPoint(k)) for k in range(ps.Hole(i, h).PointCount())] for h in range(ps.HoleCount(i))]
+                if len(shell) >= 3:
+                    pieces[L].append(Polygon(shell, [hh for hh in holes if len(hh) >= 3]).buffer(0))
+    holes = [(mm(t.GetPosition()), pcbnew.ToMM(t.GetDrillValue())) for t in board.GetTracks() if t.GetClass() == "PCB_VIA"]
+    holes += [(mm(pd.GetPosition()), pcbnew.ToMM(pd.GetDrillSize().x)) for fp in board.GetFootprints() for pd in fp.Pads() if pd.GetDrillSize().x > 0]
+    n = 0
+    for a in pieces["F"]:
+        for b in pieces["B"]:
+            if not a.intersects(b):
+                continue
+            core = a.intersection(b).buffer(-(d / 2 + 0.05))
+            if core.is_empty:
+                continue
+            parts = list(core.geoms) if hasattr(core, "geoms") else [core]
+            for g in parts:
+                if g.is_empty or g.area < 0.01:
+                    continue
+                p = g.representative_point()
+                if any(math.dist((p.x, p.y), hp) < (drill + hd) / 2 + 0.3 for hp, hd in holes):
+                    continue
+                v = pcbnew.PCB_VIA(board)
+                v.SetPosition(pcbnew.VECTOR2I(MM(p.x), MM(p.y)))
+                v.SetWidth(MM(d))
+                v.SetDrill(MM(drill))
+                v.SetNet(ni)
+                board.Add(v)
+                holes.append(((p.x, p.y), drill))
+                n += 1
+                break
+    return n
 
 
 def kelvin_link(board):

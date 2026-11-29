@@ -103,8 +103,9 @@ def power():
         add("VIN", "F.Cu", [(85.6, 13.4), (87.5, 13.4), (87.5, 18.6), (102.3, 18.6), (102.3, 20.9), (107.9, 20.9), (107.9, 30.6), (113.2, 30.6),
                             (113.2, 38.3), (100.6, 38.3), (100.6, 32.6), (85.6, 32.6)], 5)
         add("VIN", "F.Cu", rect(85.6, 13.4, 87.5, 18.6), 6, 0.5)                   # Q6 drain (middle pin) finger
-        add("VIN", "B.Cu", [(91.3, 11.3), (107.6, 11.3), (107.6, 30.6), (114.3, 30.6), (114.3, 38.3), (100.6, 38.3), (100.6, 32.6), (91.3, 32.6)], 5)
-        # (B.Cu under the LM5069 pocket, x 108–126 / y 14–30, is left free for its routing)
+        add("VIN", "B.Cu", [(91.3, 18.0), (107.6, 18.0), (107.6, 30.6), (114.3, 30.6), (114.3, 38.3), (100.6, 38.3), (100.6, 32.6), (91.3, 32.6)], 5)
+        # (B.Cu under the LM5069 pocket, x 108–126 / y 14–30, and a corridor y 11–18 from the strip under Q6 into it are left free:
+        # the strip's only other way out is the 4 mm band under Q6's bar)
         # ---- base switch: Q9_D finger (Q9 drain → R79 pad 2, the copper on its outer half only), as W27a
         add("Q9_D", "F.Cu", [(104.9, 7.5), (106.8, 7.5), (106.8, 14.2), (107.7, 14.2), (107.7, 15.4), (104.0, 15.4), (104.0, 14.2), (104.9, 14.2)], 6)
         # ---- clamp legs: drain islands (F.Cu + B.Cu for the arm legs, B.Cu for the base leg: the LM5069 pocket is on F.Cu over it)
@@ -133,7 +134,7 @@ def power():
         (100.0, 97.0, 122.0, 116.5),
         (139.0, 53.5, 161.5, 61.4)] + [(x - 4.2, y - 4.2, x + 4.2, y + 4.2) for x, y in S]
     blocked_b = [  # bottom side: B.Cu power copper
-        (61.5, 7.0, 100.0, 33.0), (100.0, 0.0, 228.0, 12.0), (100.0, 11.0, 108.2, 31.0), (100.0, 30.0, 114.8, 38.8), (115.0, 7.0, 139.0, 14.5),
+        (61.5, 7.0, 100.0, 33.0), (100.0, 0.0, 228.0, 12.0), (100.0, 17.5, 108.2, 31.0), (100.0, 30.0, 114.8, 38.8), (115.0, 7.0, 139.0, 14.5),
         (125.6, 7.0, 139.0, 28.2), (142.5, 7.0, 221.5, 31.5),
         (132.0, 101.0, 162.0, 113.5)] + [(x - 4.2, y - 4.2, x + 4.2, y + 4.2) for x, y in S]
     pocket = ["R80", "R81", "C55", "C56", "R82", "R83", "R84", "R85", "R86", "C133", "R88", "R89", "TP17", "TP16"]
@@ -148,14 +149,14 @@ def power():
         (supply, [(74.2, 7.6, 81.0, 18.4)], 0.4, False),
         (k2drv, [(118.5, 31.6, 139.3, 48.8)], 0.6, True),
         (q4blk, [(126.2, 91.0, 143.6, 101.0), (122.0, 98.0, 132.6, 116.0), (100.5, 116.6, 109.5, 127.5)], 0.6, True),
-        (caster, [(0.6, 7.6, 61.0, 32.4), (100.6, 64.4, 125.6, 116.0)], 0.8, True),
+        (caster, [(24.0, 7.6, 61.0, 32.4), (0.6, 7.6, 61.0, 32.4), (100.6, 64.4, 125.6, 116.0)], 0.8, True),
         (regs, [(118.5, 31.6, 139.3, 48.8), (0.6, 7.6, 61.0, 32.4), (100.6, 31.6, 227.4, 63.4), (126.2, 91.0, 143.6, 116.0)], 0.8, True),
         (channel, [(139.6, 31.6, 227.4, 63.4)], 1.6, True, "B"),
         (["R91", "R99", "U23", "U26"], [(115.5, 31.6, 139.3, 48.8), (100.6, 64.4, 125.6, 116.0)], 0.8, True, "B"),   # VBUS_B taps over its plane
         ("*", [(100.6, 31.6, 227.4, 63.4), (100.6, 64.4, 161.4, 116.0), (0.6, 7.6, 61.0, 32.4)], 2.6, True, "B"),
     ]
     return dict(
-        name="power", file="safety_power", outline=P_OUT, layers=4, cu_oz=2.0, fixed=fixed, blocked=blocked, blocked_b=blocked_b, bottom_side=True,
+        name="power", file="safety_power", outline=P_OUT, layers=4, cu_oz=2.0, fixed=fixed, blocked=blocked, blocked_b=blocked_b, bottom_side=True, stitch_pours=True,
         passes=passes, rest_regions=[(100.6, 31.6, 227.4, 63.4), (100.6, 64.4, 161.4, 116.0), (0.6, 7.6, 61.0, 32.4)], rest_gap=0.8,
         no_swap=set(pocket + channel + caster + k2drv + q4blk + supply),
         zones=zones, planes={"PGND": "In1.Cu", "VBUS": "In2.Cu", "VBUS_B": "In2.Cu"},
