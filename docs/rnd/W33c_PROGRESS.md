@@ -24,8 +24,24 @@ texts in rnd/assembly_seq.py and rnd/run_all.py's belts caption. Base commit: f8
   K 5.4 was 33.8 %, hidden by a = 48); no (a, b) meets 30 % at K 6.0 with this spring (best 32.1 %); slot end 36.5 % ≤ 40 % ✅.
 - Goal 3 (pinch, code): adaptive static-side sampling (REFINE 10 ×, pad 2 mm) in run_joint; report table sparse vs refined.
 
+- Geometry tools (scratch w33c/): geo_core.py (clearance field from the exported meshes, frame-local), plugfit.py (one
+  connector: body + mate vs final parts, Ø20 probe vs parts present at the plug, the checker's world-based connector frame,
+  both arms), fieldsearch.py (grid search of plug sites/axes, BOXC keeps the body inside an envelope), slice.py.
+- Findings: no XT30 + Ø20 probe fits inside the current yaw hood or the slab under the roll motor (best −1.2 / −2.0 mm with the
+  body inside y ≤ 118); the W26a yaw-pigtail boss is a closed duct the hood cannot be lowered onto (9.12 rows); the elbow −Y
+  bay dome can't bulge toward the torso (dome back is ≈ 3 mm off the torso plane at pitch/roll/yaw 0).
+- Group A (yaw node): node → hood rear bay on a band shelf (roll.NODE_SHELF), hood +30 rear / +4.5 top, YEN notch; SND = the
+  ribbon's B1 tap through node_lead + the +Y-wall channel run on under the plate (roll.SND_WAY), XT30; YAW over the cap; plugs
+  from above: SND + YEN at once on the bench, YAW before the hood (harness_cad NODE_PLUGS).
+- Group B (elbow node): node → housing top edge, −Y side, under a bay-cover pod (covers.ELBOW_POD); ELB +X / EEN −X into its
+  faces at 11.7 (at once); TRK-E (node ↔ ribbon) in the W26a elb_lead channel.
+- Group C (WRP): plug beside the can's +X side (WRP_PLUG), forearm ribbon tail to its socket, at once at 12.5.
+- Group E: roll spiral drawn from r 25.
+- Group D (ROL): not solved yet: no enclosed spot with Ø20 access at 8.4 (link shell 8–10 mm on the motor top, collar
+  pinch-tuned, the yaw stage sweeps the rear). Proposal for the owner: a pod on the front collar's top in the static zone.
+
 ## Next
-1. Fresh export, read the geometry round each group, pick the fix.
+1. Export → harness_cad (0/0/0?) → arm.py HX for the new WRP/TRK-F paths if features appear → guide check 6,8,9,10,11,12.
 
 ## Resume
 ```bash
