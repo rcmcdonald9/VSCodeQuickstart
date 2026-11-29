@@ -47,9 +47,16 @@ tool access, integration / spacing / assembly_check / swept, harness_cad, guide 
 - Mass (sliced, v8): plate +0.1846, deck −0.0253 (638.6 → 613.3 g), fasteners −0.011 (0.551 → 0.540) ⇒ +0.149 kg:
   Base.struct_mass 4.07 → ≈ 4.22, base 9.847 → ≈ 9.996 kg. Fasteners 153 screws (=), 115 → 111 inserts / nuts, $20.94 → $20.46.
 
+- The plate is the part `deck_plate` (base.module; it is part of the deck, so spacing's deck mates and DECK_OFF apply:
+  as `chassis_plate` spacing read 11 hard 0.0 mm contacts).
+- `python -m rnd.check --since 2f54fed`: assembly_seq ✅ (base tool access 153/153), spacing ✅ (0 hard; 10 under target,
+  none base), integration ✅, assembly_check ✅ (98/98 printable, 0 clashes at 3 lifts), swept ✅ (0 / 0); harness_cad ❌ on
+  2 static fails L-TOF / R-TOF through hand_grip_rod_0 (W25b gripper, not base): **0 base routes through solids**.
+- Tip (scratch override struct 4.22): A10 16/16, worst 42 mm (37 at 4.07). Threshold: ok15 ✅ ok20 ✅, 15 mm peak
+  5.4 N·m (2.0×). Their docs restored (params is the lead's).
+
 ## Next
-- Running: rnd.check --since 2f54fed (CAD checks); then web_export_cad + web_assembly_check --only 1,2,3,4 --jobs 2;
-  tip + threshold via scratch override (w30a/override_run.py 4.22 rnd.tip / rnd.threshold; restore their docs after).
+- Running: web_export_cad + web_assembly_check --only 1,2,3,4 --jobs 2 (scratch w30a/guide.log).
 
 ## Resume
 ```
