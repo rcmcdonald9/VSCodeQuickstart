@@ -168,9 +168,9 @@ LOAD_CHAIN_DM = dict(bone_mass_upper=0.050 + 0.009, gripper_mech_mass=0.011, pit
 # solid; PETG-CF tie at 1.27 × 0.8), per arm unless noted: upper arm = the elbow clock-spring ring 18.1 cm³ − the bone's
 # lead channels 6.9 cm³ (5.2 with the TRK-Y slot in place of the Ø16 bore); forearm = the cassette hub 10.0 + the wrist cassette's static rings and channels +6.7 + the bigger
 # wrist boot +11.0 cm³ (the arm covers are otherwise in no mass term); hand = the wrist cassette's drum 16.5 cm³; pitch module
-# = the shoulder tie 139.6 cm³; torso = the electronics deck's hub-tray part 34.7 cm³ + the spine pod's fold-well walls 22.4 cm³ (robot); head = the bracket's mast
+# = the shoulder tie 102.8 cm³ (side-plate windows); torso = the electronics deck's hub-tray part 34.7 cm³ + the spine pod's fold-well walls 22.4 cm³ (robot); head = the bracket's mast
 # sleeve 42.4 cm³ (robot); roll / yaw stages = the lead channels, the ferrule's plug pocket and the yaw-wall rib.
-W26A_DM = dict(bone_mass_upper=0.0164, bone_mass_fore=0.0351, gripper_mech_mass=0.0209, pitch_module_mass=0.142, torso_struct_mass=0.072,
+W26A_DM = dict(bone_mass_upper=0.0164, bone_mass_fore=0.0351, gripper_mech_mass=0.0209, pitch_module_mass=0.104, torso_struct_mass=0.072,
                head_mass=0.054, roll_stage_mass=0.001, yaw_stage_mass=-0.002)
 
 # W25b gripper (RND_PLAN §4 item 11, docs/rnd/hand_study.md §5, docs/rnd/gripper_rack.md): "rack1" (default, lead decision

@@ -336,7 +336,8 @@ def bracket_body() -> Part:
 # top take the torso half-shell's 2 × M4 (the shell had no fixing). Module frame: world = (shoulder x + x, ±(180 + y), lift + z).
 SHOULDER_TIE = dict(x=(-150.0, -126.0), y_car=-137.0, z=(-70.0, 90.0), flange=(6.0, -149.0), lip=(2.5, -149.0), window=(-136.0, -123.0, -44.0, 2.0),
                     pocket=(-146.0, -130.0, -133.0, -58.5, -62.0, 82.0), m5=((-138.0, -143.0), (-130.0, -143.0)), boss=((-127.0, -105.0), (-127.0, -80.0)), boss_h=13.0, boss_r=4.5,
-                    bosses_car=((-135.5, -104.5, -150.0, -135.5, -64.5, -39.5), (-135.5, -104.5, -150.0, -135.5, 59.5, 84.5)))
+                    bosses_car=((-135.5, -104.5, -150.0, -135.5, -64.5, -39.5), (-135.5, -104.5, -150.0, -135.5, 59.5, 84.5)),
+                    plate_win=((-118.0, -68.0, -52.0, -6.0), (-118.0, -68.0, 10.0, 56.0)))   # W26a R4 mass trim: 2 windows per side plate (y0, y1, z0, z1)
 
 
 def shoulder_tie() -> Part:
@@ -352,6 +353,8 @@ def shoulder_tie() -> Part:
     t += Pos((x0 + x1) / 2, y0 + 3.0, z1 + ft / 2) * Box(x1 - x0, 6.0, ft)
     px0, px1, py0, py1, pz0, pz1 = k["pocket"]                                            # lightening: two 4 mm side plates + ends
     t -= Pos((px0 + px1) / 2, (py0 + py1) / 2, (pz0 + pz1) / 2) * Box(px1 - px0, py1 - py0, pz1 - pz0)
+    for wy0, wy1, wz0, wz1 in k["plate_win"]:                                           # side-plate windows (ribs ≥ 5 mm; 16 mm between)
+        t -= Pos((x0 + x1) / 2, (wy0 + wy1) / 2, (wz0 + wz1) / 2) * Box(x1 - x0 + 2, wy1 - wy0, wz1 - wz0)
     wy0, wy1, wz0, wz1 = k["window"]
     t -= Pos((x0 + x1) / 2, (wy0 + wy1) / 2, (wz0 + wz1) / 2) * Box(x1 - x0 + 2, wy1 - wy0, wz1 - wz0)
     for bx0, bx1, by0, by1, bz0, bz1 in k["bosses_car"]:                                   # round the carriage's 625 bosses

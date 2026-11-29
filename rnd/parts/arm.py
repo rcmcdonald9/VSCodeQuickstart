@@ -753,7 +753,11 @@ def assembly(elbow_deg: float = -55.0, wrist_deg: float = -35.0):
             ("wrist_adapter", cart * Pos(0, 0, hd.FLOOR + J4310["h"]) * hd.adapter_d(), "dark")]
     hand = wr * Rot(0, wrist_deg, 0)
     # W26a: the wrist cassette's drum turns with the hand: drawn in the palm's entry (a separate print bonded to the face)
-    out += [(f"hand_{n}", hand * (p + wrist_cassette_drum() if n == "palm" else p), c) for n, p, c in hd.assembly()]
+    # (its front ring stops at the face: bonded on the face's rim, not drawn through it; rnd/integration.py module clash)
+    ha = hd.assembly()
+    face = [p for n, p, _ in ha if n == "wp_cassette_face"]
+    drum = wrist_cassette_drum() - face[0] if face else wrist_cassette_drum()
+    out += [(f"hand_{n}", hand * (p + drum if n == "palm" else p), c) for n, p, c in ha]
     # W26a: the elbow clock-spring cassette (ESPRING), last in the list so the other parts keep their rnd/pinch.py seeds
     # (the rotating hub is drawn in the forearm's entry: it turns with it, keyed by its dogs; rnd/parts/harness_cad.py maps
     # parts to frames by name, and "forearm" is on the forearm side)
