@@ -27,15 +27,15 @@ bracket and the elbow housing keep their strength cases ÷ 1.5 (belt peak, a 3 k
 The total is the static error a calibrated gravity model can largely remove (it is repeatable); the wrist camera closes
 the loop for grasping in any case. Target R2b: uncompensated ≤ 6 mm, after the gravity model (assumed to remove 80 %) ≤ 2 mm.
 
-**Static hand deflection, 1 kg straight out: 6.0 mm uncompensated (target ≤ 6), 1.2 mm after a gravity model (target ≤ 2).** ❌
+**Static hand deflection, 1 kg straight out: 5.9 mm uncompensated (target ≤ 6), 1.2 mm after a gravity model (target ≤ 2).** ✅
 
 ## 1. Printed parts (P2 vs P1 on the same mesh)
 
 | Part | Elements | Seat rotation P1 → P2 (mrad, static) | P2/P1 | Seat translation (mm) | Lever to hand (mm) | Hand (mm) | Von Mises P2 max / 99.5 % (P1 99.5 %) |
 |---|---|---|---|---|---|---|---|
-| Upper bone / elbow housing | 47,442 | 1.00 → 4.11 | 4.12 | 0.19 | 436 | 1.98 | 6.9 / 1.3 (0.4) MPa |
+| Upper bone / elbow housing | 47,700 | 0.96 → 3.82 | 3.99 | 0.18 | 436 | 1.85 | 9.9 / 1.2 (0.4) MPa |
 | Shoulder pitch bracket | 46,171 | 0.90 → 1.98 | 2.20 | 0.14 | 736 | 1.60 | 35.3 / 2.9 (1.6) MPa |
-| Roll link | 20,858 | 0.58 → 0.88 | 1.51 | 0.03 | 736 | 0.67 | 5.2 / 1.1 (0.7) MPa |
+| Roll link | 20,858 | 0.58 → 0.88 | 1.51 | 0.03 | 736 | 0.68 | 5.2 / 1.2 (0.7) MPa |
 | Clevis + yaw block | 43,856 | 0.31 → 0.48 | 1.54 | 0.04 | 736 | 0.39 | 9.3 / 1.1 (0.6) MPa |
 
 ## 2. Bearing play (shimmed pairs, 30 % of 10 µm C0 clearance)
@@ -47,7 +47,7 @@ the loop for grasping in any case. Target R2b: uncompensated ≤ 6 mm, after the
 | yaw (61808 pair) | 36 | 0.12 |
 | elbow (61808 + 6708) | 108 | 0.02 |
 
-## 3. Carbon tubes (rnd/bones.py, CF segments only): 1.05 mm (bones.py's whole beam, incl. the printed boxes the FEA already solves: 2.02 mm)
+## 3. Carbon tubes (rnd/bones.py, CF segments only): 1.06 mm (bones.py's whole beam, incl. the printed boxes the FEA already solves: 2.02 mm)
 
 Static arm moments, 1 kg straight out (point masses): 17.9 N·m at the roll link, 14.4 N·m at the yaw seats. Cases solved: Upper bone / elbow housing; Shoulder pitch bracket; Roll link (D24 inline); Clevis + yaw block (D24 inline, + rear arm).
 
