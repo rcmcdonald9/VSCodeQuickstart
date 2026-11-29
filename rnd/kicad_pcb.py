@@ -510,7 +510,10 @@ def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
         pa = [pd.GetPosition() for pd in fp.Pads()]
         cx, cy = (pa[0].x + pa[1].x) // 2, (pa[0].y + pa[1].y) // 2
         horiz = abs(pa[0].x - pa[1].x) > abs(pa[0].y - pa[1].y)
-        hx, hy = (MM(1.0), MM(1.3)) if horiz else (MM(1.3), MM(1.0))
+        r_pad = fp.Pads()[0].GetSize().x / 2                     # W27a: sized to the tie (NT3 is the 0.5 mm one: its pads stay reachable)
+        d_half = max(abs(pa[0].x - pa[1].x), abs(pa[0].y - pa[1].y)) / 2
+        along, across = max(MM(0.05), int(d_half - r_pad)), int(r_pad + MM(0.3))
+        hx, hy = (along, across) if horiz else (across, along)
         sp = pcbnew.SHAPE_POLY_SET()
         sp.NewOutline()
         for x, y in ((cx - hx, cy - hy), (cx + hx, cy - hy), (cx + hx, cy + hy), (cx - hx, cy + hy)):
@@ -647,7 +650,8 @@ def main(argv=None):
         tie_ends(board)
         if os.environ.get("PIP_PCB_PATCH", "1") != "0":
             netclasses(board)
-            n_fix, n_left = patch_open(board)
+            n_fix, n_left = patch_open(board, rip_budget=int(os.environ.get("PIP_PCB_RIP", "30")))
+            tie_ends(board)
             print(f"open connections finished by the generator's own router: {n_fix} (left: {n_left})")
         board.Save(str(PCB))
         restore_pro()
@@ -740,13 +744,15 @@ def import_ses(board, ses):
 
 
 # ------------------------------------------------------------------ leftovers: the generator's own small router (W27a)
-def patch_open(board, max_rounds=6, only=None, use_fill=False):
+def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
     """Connections Freerouting left open, finished here (W27a: the brief's 'hand-route any leftovers in the generator').
     Per net (GND excepted: the logic pour joins it), the copper of that net (pads, tracks, vias, and the power zones as
     drawn by zone_specs, which are filled later) is grouped into connected clusters; the two nearest clusters are joined
     by the first candidate path that keeps every other net's copper at its class clearance (+ 0.05 mm), stays out of
     the other nets' power-zone outlines (+ their clearance), the board-edge band and the net-tie areas: a straight run, an
     L on either layer, or an L with one via at the corner (also a Z through the midpoint). Tracks get the net's class width.
+    With rip_budget > 0 a connection no clear path exists for may cross other nets' unlocked tracks / vias (cost 30 each):
+    those are removed and their nets re-joined afterwards (rip-up and reroute, at most rip_budget rip-ups).
     Returns (connections made, clusters still apart)."""
     from shapely.geometry import LineString, Point, Polygon, box
     from shapely.strtree import STRtree
@@ -767,18 +773,18 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False):
             g = box(pcbnew.ToMM(bb.GetX()) - OX, pcbnew.ToMM(bb.GetY()) - OY, pcbnew.ToMM(bb.GetRight()) - OX, pcbnew.ToMM(bb.GetBottom()) - OY)
             for lid, L in lay.items():
                 if pd.IsOnLayer(lid):
-                    items.append((n, L, g, [mm(pd.GetPosition())]))
+                    items.append((n, L, g, [mm(pd.GetPosition())], None))
     for t in board.GetTracks():
         n = t.GetNetname()
         if t.GetClass() == "PCB_VIA":
             p = mm(t.GetPosition())
             g = Point(p).buffer(pcbnew.ToMM(t.GetWidth()) / 2, 8)
             for L in "FB":
-                items.append((n, L, g, [p]))
+                items.append((n, L, g, [p], None if t.IsLocked() else t))
         else:
             a, b = mm(t.GetStart()), mm(t.GetEnd())
             g = LineString([a, b]).buffer(pcbnew.ToMM(t.GetWidth()) / 2, 4) if a != b else Point(a).buffer(pcbnew.ToMM(t.GetWidth()) / 2)
-            items.append((n, lay.get(t.GetLayer(), "F"), g, [a, b]))
+            items.append((n, lay.get(t.GetLayer(), "F"), g, [a, b], None if t.IsLocked() else t))
     if use_fill:                                     # after the fill: the filled copper of every zone (GND pours included)
         zones = []
         for z in board.Zones():
@@ -801,17 +807,20 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False):
     else:
         zones = [(net, layer[0], Polygon(pts), clr) for net, layer, pts, prio, clr in zone_specs()]
     for net, L, g, clr in zones:
-        items.append((net, L, g, []))
+        items.append((net, L, g, [], None))
     blocked = {"F": [], "B": []}                                         # board edge band, net-tie areas
     edge = box(-5, -5, BW + 5, BH + 5).difference(box(0.6, 0.6, BW - 0.6, BH - 0.6))
     for L in "FB":
         blocked[L].append(edge)
-    for ref in ("NT1", "NT2", "NT3"):
+    for ref in ("NT1", "NT2", "NT3"):                                   # the tie's bar between its pads (the pads stay reachable)
         fp = board.FindFootprintByReference(ref)
         if fp:
-            bb = fp.GetBoundingBox(False, False)
-            blocked["F"].append(box(pcbnew.ToMM(bb.GetX()) - OX - 0.6, pcbnew.ToMM(bb.GetY()) - OY - 0.6, pcbnew.ToMM(bb.GetRight()) - OX + 0.6,
-                                    pcbnew.ToMM(bb.GetBottom()) - OY + 0.6))
+            pp = [mm(pd.GetPosition()) for pd in fp.Pads()]
+            r_pad = pcbnew.ToMM(fp.Pads()[0].GetSize().x) / 2
+            seg = LineString(pp)
+            if seg.length > 2 * r_pad:
+                inner = LineString([seg.interpolate(r_pad).coords[0], seg.interpolate(seg.length - r_pad).coords[0]])
+                blocked["F"].append(inner.buffer(r_pad + 0.3, cap_style=2))
 
     def clusters(net):
         mine = [it for it in items if it[0] == net]
@@ -863,7 +872,9 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False):
             tree[L] = (STRtree([it[2] for it in sel]), sel)
         return tree[L]
 
-    def clear(net, L, geom, w_half):
+    def clear(net, L, geom, w_half, rip=None):
+        """True if geom (+ w_half) keeps every other net's copper at its clearance; with a set `rip`, rippable tracks / vias in
+        the way are added to it instead (pads, zones, locked tracks, the edge and the ties still block)."""
         own = cls(net)[0]
         st, sel = index(L)
         for k in st.query(geom.buffer(w_half + 1.1)):
@@ -872,6 +883,9 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False):
                 continue
             c = max(own, cls(it[0])[0], zone_ids.get(id(it[2]), 0.0)) + 0.05
             if geom.distance(it[2]) < c + w_half:
+                if rip is not None and it[4] is not None and it[0] not in PREROUTE:
+                    rip.add(it[4])
+                    continue
                 return False
         return not any(geom.distance(b) < w_half + 0.05 for b in blocked[L])
 
@@ -894,7 +908,7 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False):
                     out.append(((p.x, p.y), it[1], it[2]))
         return out
 
-    def try_path(net, a, la, b, lb, step=0.4, pad=12.0):
+    def try_path(net, a, la, b, lb, step=0.4, pad=12.0, margin=0.2, rip=False):
         """A* maze route on a 0.4 mm grid, both layers, vias allowed (cost 8), inside the a-b box + 12 mm; every node keeps the
         net's class clearance (+ a 0.2 mm margin for the grid) from other copper; the simplified path is re-checked exactly."""
         import heapq
@@ -908,13 +922,15 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False):
             return x0 + i * step, y0 + j * step
 
         def ok(i, j, L, r):
+            """0 = free, a number = extra cost (rip mode: 30 per track in the way), None = blocked"""
             k = (i, j, L, r)
             if k not in free:
-                free[k] = clear(net, L, Point(xy(i, j)), r)
+                s = set() if rip else None
+                free[k] = (len(s) * 30.0 if s else 0.0) if clear(net, L, Point(xy(i, j)), r, s) else None
             return free[k]
         si, sj = round((ax - x0) / step), round((ay - y0) / step)
         ti, tj = round((bx - x0) / step), round((by - y0) / step)
-        rt, rv = w / 2 + 0.2, vd / 2 + 0.2
+        rt, rv = w / 2 + margin, vd / 2 + margin
         start, goal = (si, sj, la), (ti, tj, lb)
         h = lambda i, j: math.hypot(i - ti, j - tj)   # noqa: E731
         openq = [(h(si, sj), 0.0, start)]
@@ -932,11 +948,15 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False):
             nbrs = []
             for di, dj, c in moves:
                 ii, jj = i + di, j + dj
-                if 0 <= ii < nx and 0 <= jj < ny and ((ii, jj) in ((si, sj), (ti, tj)) or ok(ii, jj, L, rt)):
-                    nbrs.append(((ii, jj, L), c))
+                if 0 <= ii < nx and 0 <= jj < ny:
+                    x_ = 0.0 if (ii, jj) in ((si, sj), (ti, tj)) else ok(ii, jj, L, rt)
+                    if x_ is not None:
+                        nbrs.append(((ii, jj, L), c + x_))
             OL = "B" if L == "F" else "F"
-            if (i, j) not in ((si, sj), (ti, tj)) and ok(i, j, "F", rv) and ok(i, j, "B", rv):
-                nbrs.append(((i, j, OL), 8.0))
+            if (i, j) not in ((si, sj), (ti, tj)):
+                xf, xb = ok(i, j, "F", rv), ok(i, j, "B", rv)
+                if xf is not None and xb is not None:
+                    nbrs.append(((i, j, OL), 8.0 + xf + xb))
             for nb, c in nbrs:
                 ng = g + c
                 if ng < cost.get(nb, 1e18):
@@ -977,18 +997,23 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False):
             for p_, q_ in zip(q, q[1:]):
                 if p_ != q_:
                     out.append((p_, q_, L))
+        victims = set() if rip else None
         for p_, q_, L in out:
-            if not clear(net, L, LineString([p_, q_]), w / 2):
+            if not clear(net, L, LineString([p_, q_]), w / 2, victims):
                 return None
         for vp in vias:
-            if not (clear(net, "F", Point(vp), vd / 2) and clear(net, "B", Point(vp), vd / 2)):
+            if not (clear(net, "F", Point(vp), vd / 2, victims) and clear(net, "B", Point(vp), vd / 2, victims)):
                 return None
-        return out, vias, w, vd, vdr
+        return out, vias, w, vd, vdr, victims or set()
 
     made = 0
     nets = sorted({it[0] for it in items if it[0] and (it[0] != "GND" or use_fill) and not it[0].startswith("unconnected") and (only is None or it[0] in only)})
-    left = 0
-    for net in nets:
+    left_by = {}
+    work = list(nets)
+    ripped = 0
+    while work:
+        net = work.pop(0)
+        left_by[net] = 0
         for _ in range(40):
             gl = clusters(net)
             if len(gl) < 2:
@@ -1002,11 +1027,24 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False):
                         for (pb, lb, gb) in anchors(gl[j], ai0):
                             pairs.append((math.dist(pa, pb), pa, la, pb, lb))
             pairs.sort()
-            tries = [(x, 12.0) for x in pairs[:6]] + [(x, 30.0) for x in pairs[:2]]   # then a wider search box
-            for (d, pa, la, pb, lb), box_pad in tries:
-                r = try_path(net, pa, la, pb, lb, pad=box_pad)
+            tries = ([(x, 12.0, 0.4, 0.2, False) for x in pairs[:6]] + [(x, 6.0, 0.2, 0.05, False) for x in pairs[:4]]   # then a fine grid,
+                     + [(x, 30.0, 0.4, 0.2, False) for x in pairs[:2]])                                        # then a wider box
+            if ripped < rip_budget and net in PREROUTE:                                                   # the clamp / stop-path nets only
+                tries += [(x, 12.0, 0.4, 0.2, True) for x in pairs[:2]]                                    # then rip-up
+            for (d, pa, la, pb, lb), box_pad, stp, mg, rp_ in tries:
+                r = try_path(net, pa, la, pb, lb, pad=box_pad, step=stp, margin=mg, rip=rp_)
                 if r:
-                    segs, vias, w, vd, vdr = r
+                    segs, vias, w, vd, vdr, victims = r
+                    for obj in victims:                  # rip-up: the tracks / vias in the way go, their nets are re-joined later
+                        vn = obj.GetNetname()
+                        for it in [it for it in items if it[4] is obj]:
+                            items.remove(it)
+                        board.Delete(obj)
+                        if vn not in work:
+                            work.append(vn)
+                        ripped += 1
+                    if victims:
+                        tree.clear()
                     ni = board.FindNet(net)
                     for p, q, L in segs:
                         tr = pcbnew.PCB_TRACK(board)
@@ -1016,7 +1054,7 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False):
                         tr.SetLayer(pcbnew.F_Cu if L == "F" else pcbnew.B_Cu)
                         tr.SetNet(ni)
                         board.Add(tr)
-                        items.append((net, L, LineString([p, q]).buffer(w / 2, 4), [p, q]))
+                        items.append((net, L, LineString([p, q]).buffer(w / 2, 4), [p, q], tr))
                         tree.pop(L, None)
                     for vp in vias:
                         v = pcbnew.PCB_VIA(board)
@@ -1026,15 +1064,15 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False):
                         v.SetNet(ni)
                         board.Add(v)
                         for L in "FB":
-                            items.append((net, L, Point(vp).buffer(vd / 2, 8), [vp]))
+                            items.append((net, L, Point(vp).buffer(vd / 2, 8), [vp], v))
                             tree.pop(L, None)
                     made += 1
                     done = True
                     break
             if not done:
-                left += len(gl) - 1
+                left_by[net] = len(gl) - 1
                 break
-    return made, left
+    return made, sum(left_by.values())
 
 
 def tie_ends(board, ties=("NT1", "NT2", "NT3")):
@@ -1095,6 +1133,27 @@ def merge_close_vias(board, gap=0.25):
                 board.Delete(b)
                 gone.add(id(b))
                 n += 1
+    pth = [pd for fp in board.GetFootprints() for pd in fp.Pads() if pd.GetDrillSize().x > 0 and pd.GetNetCode() > 0]
+    for a in vias:                                   # a via whose hole crowds a same-net plated hole: its tracks go to that pad
+        if id(a) in gone:
+            continue
+        pa = a.GetPosition()
+        for pd in pth:
+            if pd.GetNetCode() != a.GetNetCode():
+                continue
+            pp = pd.GetPosition()
+            d = pcbnew.ToMM(int(math.hypot(pa.x - pp.x, pa.y - pp.y))) - pcbnew.ToMM(a.GetDrillValue() + pd.GetDrillSize().x) / 2
+            if d < gap:
+                for t in board.GetTracks():
+                    if t.GetClass() == "PCB_TRACK" and t.GetNetCode() == a.GetNetCode():
+                        if t.GetStart() == pa:
+                            t.SetStart(pp)
+                        if t.GetEnd() == pa:
+                            t.SetEnd(pp)
+                board.Delete(a)
+                gone.add(id(a))
+                n += 1
+                break
     return n
 
 
