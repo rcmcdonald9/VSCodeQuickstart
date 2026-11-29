@@ -2077,17 +2077,17 @@
    "joint": "lift",
    "route": "U-UMB",
    "part": "collar_top",
-   "clearance": -2.48,
-   "at": 0.5,
-   "kind": "feature: torso collars: duct hole +4 mm on \u00b1y for the fixed runs"
+   "clearance": 1.45,
+   "at": 0.35,
+   "kind": "feature: torso collars: duct hole +4 mm on \u2212y, +14 on +y (the umbilical fold and fixed leg)"
   },
   {
    "joint": "lift",
    "route": "U-UMB",
    "part": "spine_pod",
-   "clearance": -2.34,
-   "at": 0.4,
-   "kind": "feature: spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on \u00b1y"
+   "clearance": 1.45,
+   "at": 0.35,
+   "kind": "feature: spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on \u2212y, +14 on +y (fold well)"
   },
   {
    "joint": "l.pitch",
