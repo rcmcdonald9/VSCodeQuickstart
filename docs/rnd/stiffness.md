@@ -27,13 +27,13 @@ bracket and the elbow housing keep their strength cases ÷ 1.5 (belt peak, a 3 k
 The total is the static error a calibrated gravity model can largely remove (it is repeatable); the wrist camera closes
 the loop for grasping in any case. Target R2b: uncompensated ≤ 6 mm, after the gravity model (assumed to remove 80 %) ≤ 2 mm.
 
-**Static hand deflection, 1 kg straight out: 6.0 mm uncompensated (target ≤ 6), 1.2 mm after a gravity model (target ≤ 2).** ❌
+**Static hand deflection, 1 kg straight out: 5.6 mm uncompensated (target ≤ 6), 1.1 mm after a gravity model (target ≤ 2).** ✅
 
 ## 1. Printed parts (P2 vs P1 on the same mesh)
 
 | Part | Elements | Seat rotation P1 → P2 (mrad, static) | P2/P1 | Seat translation (mm) | Lever to hand (mm) | Hand (mm) | Von Mises P2 max / 99.5 % (P1 99.5 %) |
 |---|---|---|---|---|---|---|---|
-| Upper bone / elbow housing | 44,602 | 1.01 → 4.67 | 4.62 | 0.20 | 436 | 2.24 | 2.2 / 1.4 (0.5) MPa |
+| Upper bone / elbow housing | 45,530 | 0.90 → 3.84 | 4.29 | 0.18 | 436 | 1.85 | 2.1 / 1.2 (0.4) MPa |
 | Shoulder pitch bracket | 34,378 | 0.88 → 1.85 | 2.11 | 0.14 | 736 | 1.50 | 35.7 / 3.3 (1.8) MPa |
 | Roll link | 17,523 | 0.51 → 0.77 | 1.50 | 0.03 | 736 | 0.60 | 4.9 / 1.0 (0.6) MPa |
 | Clevis + yaw block | 37,884 | 0.30 → 0.46 | 1.56 | 0.03 | 736 | 0.38 | 2.7 / 0.8 (0.5) MPa |

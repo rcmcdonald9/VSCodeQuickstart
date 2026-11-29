@@ -102,6 +102,17 @@ params masses not edited: lead). BOM: + 2 × M3 × 16 + 2 inserts (mast cap) and
   halves × pitch hub / spring ring 0.2–0.6 mm.
 - Until the JSON is updated, web_assembly.py stops with "parts in no step" (mast_cap_l/_r, roll_gim_housing_plate).
 
-## Next
+## Final checks (after 5d882a0)
 
-- Final rnd.check --since fc89c8e (running) + stow; then report.
+rnd.check --since fc89c8e (12 files): assembly_seq, spacing (10 under target / 0 hard, report unchanged), integration
+(19/19), assembly_check (99/99 fit), swept (0 under), dexterity (35/78/76/66 %), harness (6/6), joints (report
+unchanged) ✅. The wrapper hit the 2 h background limit during pinch; pinch finished on its own: **4 rigid fails (was 5),
+0 exposed; people near 2 (was 3), 0 unguarded (was 1)**: the elbow row is a shear (16.4 … 16.6), the yaw stop-pin row
+1.8 … 2.3 ✅; the 4 left are the pre-existing roll-wedge rows (2 soft-guarded). Stiffness (re-run alone after an OOM kill
+beside another engineer's checks): **5.6 mm** (was 5.7; bone term 1.90 → 1.85). Stow 554 mm (≤ 570). Soft guard ok.
+
+## Next (lead)
+
+- Apply docs/rnd/W24a_guide_patch.py's path changes to rnd/video/web_steps_build.py / web_steps.json, re-export, full
+  guide check; remove the 15 W24a findings; look at the two pre-existing items (8.1 clamp, 7.2 torso halves).
+- params masses (+≈ 25 g per arm: band, bone) and the BOM line (≈ $1 of M3 hardware) if wanted.
