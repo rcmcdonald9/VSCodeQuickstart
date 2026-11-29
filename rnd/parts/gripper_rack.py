@@ -30,8 +30,10 @@ Both rack variants keep the fingertips where today's fixed fingertip is (z −16
 thick, 22 mm wide, the last 10 mm chamfered on the outer face to a 2 mm tip (38.7°), 1.5 mm silicone/EPDM pad flush
 in a pocket starting 1 mm above the tip edge, 0.5° toe-in on the moving finger (tips touch first; 30 N bends each
 finger ≈ 0.2 mm, check()), a 4 mm deep V-groove at the finger roots, a 3 mm pull lip on the back of the moving
-finger, the basket hook (D21) as a 9 mm lip with a Ø3 steel pin on the back of the fixed finger (rack1; finger B in
-rack2), 2 mm above the tip line so it never reaches below the tips or across the pinch face.
+finger, the basket hook (D21) as a lip with a Ø3 steel pin on the back of the fixed finger (rack1; finger B in
+rack2), 2 mm above the tip line so it never reaches below the tips or across the pinch face. W29a: the lip is a 13.5 mm
+seat past the 4 mm hook plate (the 12 mm basket bar fits on it whole) with a 2 mm up-stand at its end (the bar cannot
+walk off), its underside rising 4 mm toward the end (hook()).
 Print orientation: every finger is printed on its side (its Y face on the bed) so the 2 mm tip, the chamfer and the
 gear/rack tooth profiles lie in the layer plane (bending of the tip and of the teeth is in-layer, no layer peel).
 """
@@ -50,7 +52,13 @@ SHAFT_OFF = 10.2                           # shaft from the case end (cartridge_
 HORN_T = 1.6
 FINGER = dict(t=10.0, w=22.0, chamfer=10.0, tip=2.0, pad_t=1.5, pad_gap=1.0, toe_deg=0.5,
               v_top=4.0, v_len=28.0, v_depth=4.0, pull_lip=3.0)
-HOOK = dict(proud=9.0, h=8.0, above_tip=2.0, plate_t=4.0, pin_d=3.0)
+# W29a (task_sim.md W28b R2: only 5 mm of the 9 mm lip sat under the 12 mm bar, the 4 mm plate took the rest; no stop at
+# its end): a clear seat of `seat` mm from the plate face (bar 12 + 1.5), an up-stand stand_t × stand_h at its end, the
+# underside rising `rise` mm from the plate face to the end (table / floor clearance, mass). proud = from the finger back.
+HOOK = dict(h=7.0, above_tip=2.0, plate_t=4.0, pin_d=3.0, seat=13.5, stand_t=2.5, stand_h=2.0, rise=4.0, top=-124.0,
+            win=((3.0, 9.5), (-145.0, -131.0)))       # lightening windows in the plate, |y| and z between the two M3s (rack1)
+HOOK["proud"] = HOOK["plate_t"] + HOOK["seat"] + HOOK["stand_t"]        # 20 mm (W25b: 9)
+HOOK_OLD = dict(proud=9.0, h=8.0, above_tip=2.0, plate_t=4.0)          # W25b's lip, for the comparison rows
 # R2 mass cut (c): Ø6 pultruded carbon-fibre rods (1.55 g/cm³) instead of h6 steel (7.85): −65 g per gripper, ≈ +$4. The
 # failed R2 whole-workspace gate is the demonstrated need (RND_PLAN §1 rule 1). PIP_ROD=steel keeps the steel rods.
 import os as _os
@@ -60,6 +68,7 @@ ROD_D, BORE_D = 6.0, 6.6                    # Ø6 rods (CF by default, ROD); pri
 Z_TIP = -168.0                              # fingertip edge (today's fixed fingertip), both rack variants
 GRASP_ABOVE_TIP = 12.0                      # grasp point = pad centre, 12 mm above the tip (as today: pad_fixed −154)
 STROKE = 110.0                              # max opening at the tips (≥ 110, hand_study.md §5 / Fable #2)
+BAR_T, BAR_H = 12.0, 30.0                   # the task-sim basket's end bar (rnd/tasks_sim/world.BASKET bar_t, bar_h), the hook's design case
 
 VARIANTS = ("rack1", "rack2")
 
@@ -163,21 +172,43 @@ def finger(face_x, back, z_top, z_tip=Z_TIP, toe=0.0, pull_lip=False, hook_lead=
     return body, pad, (pz0, pz1)
 
 
-def hook(back_x, s=+1, z_tip=Z_TIP, z_top=-122.0, screws_z=None):
-    """D21 basket hook as a lip on the back of a finger (PETG-CF, Ø3 steel pin along Y in the lip). back_x = the
-    finger's back face; s = +1 if the back faces +X. The plate (4 mm) bolts to the finger back (2 × M3 into inserts);
-    the lip stands HOOK proud 9 mm, 8 mm tall, its underside 2 mm above the tip line. A Ø4 groove on its inner face
-    clears the tactile lead in the finger's back channel."""
-    h = HOOK
-    zl0 = z_tip + h["above_tip"]
-    plate = B(back_x, back_x + s * h["plate_t"], -FINGER["w"] / 2, FINGER["w"] / 2, zl0, z_top)
-    lip = B(back_x, back_x + s * h["proud"], -FINGER["w"] / 2, FINGER["w"] / 2, zl0, zl0 + h["h"])
+def hook(back_x, s=+1, z_tip=Z_TIP, z_top=None, screws_z=None):
+    """D21 basket hook on the back of a finger (PETG-CF, Ø3 steel pin along Y in the lip). back_x = the finger's back
+    face; s = +1 if the back faces +X. The plate (4 mm) bolts to the finger back (2 × M3 into inserts); the bar's inner
+    face bears on the plate face. W29a lip: underside HOOK above_tip (2 mm) over the tip line at the plate, rising
+    HOOK rise toward the end; seat (top) HOOK h above that, a clear HOOK seat long; an up-stand HOOK stand_t thick,
+    stand_h tall at the end. A Ø4 groove on the plate's inner face clears the tactile lead in the finger's back channel."""
+    h, w = HOOK, FINGER["w"]
+    z_top = h["top"] if z_top is None else z_top
+    zl0 = z_tip + h["above_tip"]                   # underside at the plate
+    zs = zl0 + h["h"]                              # seat
+    pf = back_x + s * h["plate_t"]                 # plate face
+    xe = back_x + s * h["proud"]                   # lip end
+    xs = xe - s * h["stand_t"]                     # up-stand inner face
+    plate = B(back_x, pf, -w / 2, w / 2, zl0, z_top)
+    lip = prism_xz([(back_x, zl0), (pf, zl0), (xe, zl0 + h["rise"]), (xe, zs + h["stand_h"]), (xs, zs + h["stand_h"]), (xs, zs), (back_x, zs)],
+                   -w / 2, w / 2)
     p = plate + lip
-    p -= cyl_y(back_x + s * (h["proud"] - 3.0), zl0 + h["h"] / 2, h["pin_d"] / 2 + 0.1, -FINGER["w"] / 2 - 1, FINGER["w"] / 2 + 1)
+    xp = pf + s * 2.5                              # pin: 2.5 mm past the plate face, mid-way between the underside and the seat
+    zu = zl0 + h["rise"] * 2.5 / (h["proud"] - h["plate_t"])
+    p -= cyl_y(xp, (zu + zs) / 2, h["pin_d"] / 2 + 0.1, -w / 2 - 1, w / 2 + 1)
     p -= B(back_x - s * 0.1, back_x + s * 1.6, -2.0, 2.0, zl0 - 1, z_top + 1)      # lead groove (matches the finger's)
     for z in (screws_z or HOOK_SCREW_Z):
         p -= cyl_x(0.0, z, 1.7, min(back_x, back_x + s * 10), max(back_x, back_x + s * 10))
+    if screws_z is None:                           # rack1: lightening windows through the plate between the screws (W29a mass)
+        (y0, y1), (wz0, wz1) = h["win"]
+        for sy in (-1, 1):
+            p -= B(back_x - s * 0.1, pf + s * 0.1, sy * y0, sy * y1, wz0, wz1)
     return p
+
+
+def hook_geom():
+    """rack1 hook lip key points (hand frame, mm), for the sims and the report."""
+    h, F = HOOK, R1["F"] + FINGER["t"]
+    zl0 = Z_TIP + h["above_tip"]
+    return dict(back_x=F, plate_face_x=F + h["plate_t"], seat_x=(F + h["plate_t"], F + h["proud"] - h["stand_t"]), end_x=F + h["proud"],
+                underside_z=(zl0, zl0 + h["rise"]), seat_z=zl0 + h["h"], stand_top_z=zl0 + h["h"] + h["stand_h"],
+                seat_below_grasp=Z_TIP + GRASP_ABOVE_TIP - (zl0 + h["h"]))
 
 
 HOOK_SCREW_Z = (-128.0, -148.0)
@@ -501,6 +532,24 @@ def camera_view(variant, openings=(STROKE, 30.0, 0.0)):
     return rows
 
 
+def camera_seat(variant="rack1"):
+    """W29a: line of sight from the wrist camera to the hook lip's seat (by the plate, mid-seat, at the up-stand) and the
+    up-stand's top, jaw open: the camera's bar fix (σ 3 mm, tasks_sim) is taken on what the lip will go under."""
+    import numpy as np
+    if variant != "rack1":
+        return []
+    c = np.array(CAMS[variant]["c"], float)
+    hg = hook_geom()
+    P = [(n, p) for n, p, _ in parts(variant, STROKE) if n != "wrist_cam"]
+    rows = []
+    for what, x, z in (("seat by the plate", hg["plate_face_x"] + 2.0, hg["seat_z"] + 1.0), ("mid-seat", sum(hg["seat_x"]) / 2, hg["seat_z"] + 1.0),
+                       ("seat at the up-stand", hg["seat_x"][1] - 1.0, hg["seat_z"] + 1.0), ("up-stand top", hg["end_x"] - 1.0, hg["stand_top_z"] + 0.5)):
+        t = np.array((x, 0.0, z))
+        a = c + (t - c) / np.linalg.norm(t - c) * 15.0
+        rows.append(dict(target=what, at=[round(float(v), 1) for v in t], blocked_by=[n for n, p in P if _shielded(tuple(a), tuple(t), [p])]))
+    return rows
+
+
 def fasteners(variant):
     """Every gripper fastener (hand frame, mm), in rnd/video/web_export_cad.py's entry format minus the world placement:
     label, kind (shcs, lowhead, set, insert, pin), nominal d, length L, head-top point, axis (unit, out of the hole toward
@@ -558,7 +607,8 @@ def fasteners(variant):
     for z in (HOOK_SCREW_Z if variant == "rack1" else HOOK_SCREW_Z2):
         add(f"hook M3 z {z:.0f}", "shcs", 3.0, 10.0, (hb if variant == "rack1" else FINGER["t"] + HOOK["plate_t"], 0.0, z), (1, 0, 0),
             "ISO 4762 M3 × 10 into heat-set inserts in the finger back" + ("" if variant == "rack1" else " (jaw closed)"), removed=(), at=STROKE if variant == "rack1" else 0.0)
-    add("hook pin Ø3 × 22", "pin", 3.0, 22.0, (hb - HOOK["plate_t"] + HOOK["proud"] - 3.0, FINGER["w"] / 2, Z_TIP + HOOK["above_tip"] + HOOK["h"] / 2),
+    zl0 = Z_TIP + HOOK["above_tip"]
+    add("hook pin Ø3 × 22", "pin", 3.0, 22.0, (hb + 2.5, FINGER["w"] / 2, zl0 + (HOOK["rise"] * 2.5 / (HOOK["proud"] - HOOK["plate_t"]) + HOOK["h"]) / 2),
         (0, 1, 0), "ISO 2338 Ø3 m6 × 22 steel dowel along the lip (D21)", removed=())
     cc = CAMS[variant]["c"]
     for dx in (-6.0, 6.0):
@@ -759,20 +809,92 @@ def hand_calcs():
     sig = 6 * M / (b * th ** 2)
     rows.append(dict(case="2 mm tip: 30 N at the land, section 3 mm up (4.4 mm)", M_Nmm=round(M), sigma_MPa=round(sig, 2), SF=round(S_y / sig, 0),
                      deflection_mm=None, note=f"contact pressure on the 1 × 22 mm land {30.0 / (1.0 * b):.1f} MPa"))
-    h = HOOK
+    h, hg = HOOK, hook_geom()
     Fh = 100.0
-    M = Fh * h["proud"] / 2
-    sig = 6 * M / (b * h["h"] ** 2)
-    rows.append(dict(case="hook lip: 100 N static (B7), at mid-reach, root section 22 × 8", M_Nmm=round(M), sigma_MPa=round(sig, 2), SF=round(S_y / sig, 1),
-                     deflection_mm=None, note="the Ø3 pin is not counted (it carries most of it, D21)"))
-    e = FINGER["t"] / 2 + h["plate_t"] + h["proud"] / 2
+    # W29a lip: the 100 N at the bar's centre with the bar pushed out against the up-stand (worst lever), the bar 12 mm
+    xl = hg["seat_x"][1] - BAR_T / 2
+    for xc, what, hole in ((hg["plate_face_x"], "root at the plate face", False), (hg["plate_face_x"] + 2.5, "through the Ø3 pin bore (bore not counted as material)", True)):
+        th = hg["seat_z"] - (hg["underside_z"][0] + h["rise"] * (xc - hg["plate_face_x"]) / (hg["end_x"] - hg["plate_face_x"]))
+        M = Fh * (xl - xc)
+        I = b * (th ** 3 - ((h["pin_d"] + 0.2) ** 3 if hole else 0.0)) / 12
+        sig = M * (th / 2) / I
+        rows.append(dict(case=f"hook lip: 100 N static (B7) at the bar centre against the up-stand, section {what}, 22 × {th:.1f}", M_Nmm=round(M),
+                         sigma_MPa=round(sig, 2), SF=round(S_y / sig, 1), deflection_mm=None, note="the Ø3 pin is not counted (it stiffens the lip)"))
+    sig = 6 * (0.2 * Fh * h["stand_h"] / 2) / (b * h["stand_t"] ** 2)
+    rows.append(dict(case=f"hook up-stand: 20 % side load (20 N) at mid-height, root section 22 × {h['stand_t']}", M_Nmm=round(0.2 * Fh * h["stand_h"] / 2),
+                     sigma_MPa=round(sig, 2), SF=round(S_y / sig, 1), deflection_mm=None))
+    e = FINGER["t"] / 2 + (xl - hg["back_x"])
     sig = 6 * Fh * e / (b * t ** 2) + Fh / (b * t)
-    rows.append(dict(case="fixed finger root (rack1) under the 100 N hook load: bending at e = 13.5 mm + axial", M_Nmm=round(Fh * e), sigma_MPa=round(sig, 2),
+    rows.append(dict(case=f"fixed finger root (rack1) under the 100 N hook load: bending at e = {e:.1f} mm + axial", M_Nmm=round(Fh * e), sigma_MPa=round(sig, 2),
                      SF=round(S_y / sig, 1), deflection_mm=None, note="load path hook → finger → end block → plate → spindle; the rack, rods and carriage carry none of it"))
+    # bracket action: the lip's moment about the plate's bottom bearing on the finger back (z −158, where the chamfer starts)
+    # is carried by the two M3s in tension, linearly with their distance from it
+    zc = Z_TIP + FINGER["chamfer"]
+    d = [z - zc for z in HOOK_SCREW_Z]
+    Mb = Fh * (xl - hg["back_x"])
+    T = max(Mb * di / sum(x * x for x in d) for di in d)
+    rows.append(dict(case="hook screws in tension (the lip's moment about the plate's bearing at z −158)", M_Nmm=round(Mb), sigma_MPa=round(T / 5.03, 1),
+                     SF=round(0.6 * 640 * 5.03 / T, 0), deflection_mm=None, note=f"top screw {T:.0f} N against ≈ 700 N insert pull-out (ESTIMATE)"))
     tau = Fh / 2 / (math.pi * 2.5 ** 2 / 4 * 0.85)
     rows += plate_calcs(E, S_y)
     rows.append(dict(case="hook screws 2 × M3 in shear (100 N), and the heat-set inserts", M_Nmm=None, sigma_MPa=round(tau, 1), SF=round(0.6 * 640 / tau, 0),
                      deflection_mm=None, note="8.8 steel τ_allow ≈ 0.6 × 640; the inserts see 50 N each (pull-out ≈ 700 N, ESTIMATE)"))
+    return rows
+
+
+def lip_capture(V=67.0, side=0.2, mus=(0.15, 0.3), lip="new"):
+    """Is the basket bar captured on the hook lip under a side load? MuJoCo, one hand's share: the 12 × 30 mm bar (or a
+    fully round Ø12 bar, the worst corner) carrying V newtons, free to translate (x, y, z; the basket keeps it level) on
+    the lip, a side load `side`·V ramped in over 0.5 s and held 1 s outward (+x, toward the lip's end), inward (−x) and
+    along the bar (y; the bar is continuous there: a slide is not a release, it ends at the hand slot's end). Also
+    outward with the hand tilted 5° (the seat sloping down toward the lip end). Captured = at the end the bar is at rest
+    (< 1 mm/s), not lifted (Δz ≤ 0.5 mm) and within 5 mm in x of where it sat (it stopped on the plate or the up-stand,
+    or friction held it). lip = "new" (W29a) or "old" (W25b: 9 mm proud from the finger back, no up-stand). Returns rows."""
+    import mujoco
+    import numpy as np
+    mm = 1e-3
+    hg = hook_geom()
+    pf = hg["plate_face_x"]
+    if lip == "new":
+        zs, xe, xs = hg["seat_z"], hg["end_x"], hg["seat_x"][1]
+        boxes = [(pf - 4.0, xs, zs - 6.0, zs), (xs, xe, zs - 6.0, hg["stand_top_z"])]
+    else:
+        zs = Z_TIP + HOOK_OLD["above_tip"] + HOOK_OLD["h"]
+        boxes = [(pf - 4.0, R1["F"] + FINGER["t"] + HOOK_OLD["proud"], zs - 8.0, zs)]
+    boxes.append((pf - 4.0, pf, zs, zs + 40.0))                             # the hook plate face (the bar's inner face rests on it)
+    m = V / 9.81
+    rows = []
+    for shape in ("box", "round"):
+        for mu in mus:
+            for case, f, tilt in (("outward", (1, 0), 0.0), ("inward", (-1, 0), 0.0), ("along the bar", (0, 1), 0.0), ("outward, hand tilted 5°", (1, 0), 5.0)):
+                g = "".join(f'<geom type="box" pos="{(a + b) / 2 * mm} 0 {(c + d) / 2 * mm}" size="{(b - a) / 2 * mm} {FINGER["w"] / 2 * mm} {(d - c) / 2 * mm}"/>' for a, b, c, d in boxes)
+                x0 = pf + BAR_T / 2 + 0.05
+                if shape == "box":
+                    bar = f'<geom type="box" size="{BAR_T / 2 * mm} 0.15 {BAR_H / 2 * mm}" mass="{m}"/>'
+                    z0 = zs + BAR_H / 2 + 0.05
+                else:
+                    bar = f'<geom type="capsule" fromto="0 -0.15 0 0 0.15 0" size="{BAR_T / 2 * mm}" mass="{m}"/>'
+                    z0 = zs + BAR_T / 2 + 0.05
+                gx, gz = 9.81 * math.sin(math.radians(tilt)), -9.81 * math.cos(math.radians(tilt))
+                xml = (f'<mujoco><option timestep="0.0005" gravity="{gx} 0 {gz}" cone="elliptic" impratio="10"/>'
+                       f'<default><geom friction="{mu} 0.005 0.0001" condim="4" solref="0.002 1" solimp="0.95 0.99 0.001"/></default>'
+                       f'<worldbody>{g}<body name="bar" pos="{x0 * mm} 0 {z0 * mm}"><joint type="slide" axis="1 0 0" damping="20"/>'
+                       f'<joint type="slide" axis="0 1 0" damping="20"/><joint type="slide" axis="0 0 1" damping="20"/>{bar}</body></worldbody></mujoco>')
+                M = mujoco.MjModel.from_xml_string(xml)
+                D = mujoco.MjData(M)
+                for _ in range(400):
+                    mujoco.mj_step(M, D)
+                p0 = D.qpos.copy()
+                n = int(1.5 / M.opt.timestep)
+                for k in range(n):
+                    fr = min(1.0, k * M.opt.timestep / 0.5) * side * V
+                    D.xfrc_applied[1, :3] = (f[0] * fr, f[1] * fr, 0.0)
+                    mujoco.mj_step(M, D)
+                d = (D.qpos - p0) / mm
+                rest = bool(np.abs(D.qvel).max() < 1e-3)
+                ok = bool((rest or f[1] != 0) and d[2] <= 0.5 and abs(d[0]) < 5.0)          # along the bar: a slide stays on the seat
+                rows.append(dict(lip=lip, bar=shape, mu=mu, load=case, side_N=round(side * V, 1), dx_mm=round(float(d[0]), 2), dy_mm=round(float(d[1]), 2),
+                                 dz_mm=round(float(d[2]), 2), captured=bool(ok), slides=not rest))
     return rows
 
 
@@ -794,9 +916,10 @@ def plate_calcs(E, S_y):
     # (1) the hook's 100 N into the end block, carried to the spindle hub: section at x 16 (6 mm, end-block width 39) + the 4 mm flanks
     w6 = (g["y_pin"][0] - 2.0) - g["c_y"][0]
     A, zc, I, c = _section([(w6, zb - zp, (zb + zp) / 2), (g["y_plate"][1] - g["y_plate"][0] - w6, zb - zt, (zb + zt) / 2)])
-    M = 100.0 * (R1["F"] + FINGER["t"] + HOOK["proud"] / 2 + HOOK["plate_t"] - 16.0)
+    xl = hook_geom()["seat_x"][1] - BAR_T / 2                       # the bar's centre against the up-stand (worst lever)
+    M = 100.0 * (xl - 16.0)
     sig = M * c / I
-    rows.append(dict(case="rack1 plate at the hub edge (x 16) under the 100 N hook load (lever to the lip ≈ 33 mm)", M_Nmm=round(M), sigma_MPa=round(sig, 1),
+    rows.append(dict(case=f"rack1 plate at the hub edge (x 16) under the 100 N hook load (lever to the bar centre {xl - 16.0:.1f} mm)", M_Nmm=round(M), sigma_MPa=round(sig, 1),
                      SF=round(S_y / sig, 1), deflection_mm=None, note="6 mm from the hub to the end block, 4 mm flanks"))
     # (2) the moving side's share of a 1 kg payload × 2 (10 N) at the −X end wall (carriage fully open), section at x −18: 4 mm
     # plate + the rack's 4 mm web and tooth band (bolted, 3 × M3); the two CF rods carry it too (not counted)
@@ -982,10 +1105,12 @@ def run(quick=False):
         r["fasteners"] = fasteners(v)
         r["harness"] = HARNESS_FEATURES[v]
         r["camera"] = camera_view(v)
+        r["camera_seat"] = camera_seat(v)
         res[v] = r
     res["pivot"] = dict(envelope=pivot_envelope(), masses=pivot_gripper_mass())
     res["pivot"]["mass_kg"] = round(sum(res["pivot"]["masses"].values()), 4)
     res["calcs"] = hand_calcs()
+    res["hook"] = dict(geom=hook_geom(), params={k: v for k, v in HOOK.items()}, old=HOOK_OLD, capture=lip_capture(lip="new") + lip_capture(lip="old"))
     (docs / "gripper_rack.json").write_text(json.dumps(res, indent=1, default=str))
     write_report(res)
     return res
@@ -1134,9 +1259,10 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
             ok = "✅" if o["r2"] >= 1.5 else "❌"
             w(f"| {o['option']} | {o['mass_g']} g | +{o['dm_g']} g | {o['length_mm']:.1f} mm | {o['r2']:.3f}× {ok} |")
         w("")
-        w("Strength after the cut (§4): fingers SF 12, tips at 30 N SF 53, hook lip at 100 N SF 23, the 4 mm plate at the hub edge under the "
-          "100 N hook SF 3.8, plate + rack at x −18 SF 17 (all ≥ 3). Tip-over (A10) worst 32 mm with the lightened rack1 (31 before the cut, "
-          "36 today; gate 30).")
+        _sf = lambda k: min((c["SF"] for c in res["calcs"] if c["case"].startswith(k)), default=float("nan"))
+        w(f"Strength after the cut and the W29a lip (§3): fingers SF {_sf('rack1 finger'):.0f}, tips at 30 N SF {_sf('2 mm tip'):.0f}, hook lip at 100 N "
+          f"SF {_sf('hook lip'):.0f}, the 4 mm plate at the hub edge under the 100 N hook SF {_sf('rack1 plate at the hub'):.1f}, plate + rack at x −18 SF "
+          f"{_sf('rack1 plate + rack'):.0f} (all ≥ 3). Tip-over (A10) worst 32 mm with the lightened rack1 (31 before the cut, 36 today; gate 30).")
     if dep:
         w("")
         w("## 2. Dependent analyses re-run with the real l_hand and mass (`PIP_GRIPPER=<v> python -m <module>`)")
@@ -1265,6 +1391,59 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
     w("The thin tips: every finger is printed on its side (Y face on the bed), so the 2 mm tip, its chamfer and the V-groove are a "
       "profile in the layer plane, and the 30 N grip bends the tip in-layer (no layer peel); 0.2 mm layers, ≥ 4 perimeters through the tip.")
     w("")
+    hk = res.get("hook")
+    if hk:
+        hg, hp, ho = hk["geom"], hk["params"], hk["old"]
+        w("### rack1 hook lip (W29a: the basket bar on the lip, task_sim.md W28b R2)")
+        w("")
+        w(f"W28b's whole-robot sim found only 5 mm of the 9 mm lip under the basket's 12 mm end bar (the 4 mm hook plate took the rest) "
+          f"and nothing to stop the bar walking off its end; the jaw cannot clamp the bar (it is behind the fixed finger), so the carry is "
+          f"hook-only. W29a ($0 print, the same part): a **{hp['seat']} mm clear seat past the plate** (the 12 mm bar sits on it whole, "
+          f"1.5 mm to spare) and a **{hp['stand_h']:.0f} mm up-stand, {hp['stand_t']} mm thick, at its end**; {hp['proud']:.0f} mm proud of the finger "
+          f"back in all (W25b {ho['proud']:.0f}), so {hp['seat'] + hp['stand_t']:.0f} mm past the plate. A 9 mm seat with the up-stand at its end "
+          f"would put the up-stand under the 12 mm bar (the bar would sit on its top, not be captured), so the seat is the bar plus clearance.")
+        w("")
+        w(f"- **Height:** seat z {_mz(hg['seat_z'])}, {hg['seat_below_grasp']:.0f} mm under the grasp point (W25b's lip top z −158, 2 mm). Tried in the "
+          "task sim with the lip patched in at runtime (read-only), seat z −154 … −164: the elbows' clearance to the basket at the raise to "
+          "bed height does not change with it (the upper arm meets the basket's near face side-on, not its rim from above), so raising the "
+          "lip toward the grasp point does not help the elbows, and lowering it does not either. The height is then set by the 2 mm tips "
+          f"(the underside stays {hp['above_tip']:.0f} mm over the tip line at the plate, as W25b), the lip's depth for the Ø3 pin "
+          f"({hp['h']:.0f} mm at the root) and the bar's top ({BAR_H:.0f} mm up, z {_mz(hg['seat_z'] + BAR_H)}) staying well under the camera cheeks and "
+          "the end block (z −118).")
+        w(f"- **Table / floor:** the underside rises {hp['rise']:.0f} mm from the plate to the lip end (z {_mz(hg['underside_z'][0])} → {_mz(hg['underside_z'][1])}), "
+          f"so the lip end clears a flat surface until the hand leans ≈ {math.degrees(math.atan((hg['underside_z'][1] - Z_TIP) / (hg['end_x'] - R1['F'] - FINGER['tip']))):.1f}° "
+          f"toward the lip side about the jaw normal (W25b's lip end: {math.degrees(math.atan((Z_TIP + ho['above_tip'] - Z_TIP) / (R1['F'] + FINGER['t'] + ho['proud'] - R1['F'] - FINGER['tip']))):.1f}°); "
+          "tilted about the jaw axis (the cloth pinch) the lip stays 2 mm over the finger corners as before.")
+        mass_old = 0.0056
+        w(f"- **Mass:** hook {r1['masses']['hook (PETG-CF 80 %) + Ø3 pin'] * 1000:.1f} g with its pin (W25b {mass_old * 1000:.1f} g): the longer lip (+1.2 g) is paid "
+          f"for by two lightening windows in the plate between the M3s (|y| {hp['win'][0][0]} … {hp['win'][0][1]}, z {_mz(hp['win'][1][0])} … {_mz(hp['win'][1][1])}), "
+          f"the plate's top trimmed 2 mm (z {_mz(hp['top'])}) and the tapered underside; gripper {r1['mass_kg'] * 1000:.1f} g, params.GRIPPERS dm unchanged.")
+        cap = [c for c in hk["capture"] if c["lip"] == "new"]
+        cap0 = [c for c in hk["capture"] if c["lip"] == "old"]
+        w(f"- **Capture under a 20 % side load** (`lip_capture()`, MuJoCo: one hand's 67 N on the bar, the bar free to translate as the rigid "
+          f"basket lets it, {cap[0]['side_N']} N ramped in and held; μ 0.15 / 0.3 PP on PETG-CF, ESTIMATE; the 12 × 30 bar and a fully round Ø12 "
+          f"bar, the worst corner): new lip {sum(c['captured'] for c in cap)}/{len(cap)} captured, W25b's lip {sum(c['captured'] for c in cap0)}/{len(cap0)}.")
+        w("")
+        w("| Bar | μ | Side load | W29a lip: Δx / Δz (mm) | | W25b lip: Δx / Δz (mm) | |")
+        w("|---|---|---|---|---|---|---|")
+        for c in cap:
+            o = next(x for x in cap0 if (x["bar"], x["mu"], x["load"]) == (c["bar"], c["mu"], c["load"]))
+            fm = lambda x: (f"{x['dx_mm']:.1f} / {x['dz_mm']:.1f}" if abs(x["dz_mm"]) < 50 else "fell off") + (f", slides {x['dy_mm']:.0f} along" if x.get("slides") and abs(x["dz_mm"]) < 50 else "")
+            ok = lambda x: "✅" if x["captured"] else "❌"
+            w(f"| {c['bar']} | {c['mu']} | {c['load']} | {fm(c)} | {ok(c)} | {fm(o)} | {ok(o)} |")
+        w("")
+        w("Outward (toward the lip end) the up-stand stops the bar 1.5 mm out (a round bar 3 mm, on its corner) whatever the friction; "
+          "W25b's lip held only while μ·V > the side load (μ ≥ 0.2) and lost a round bar at any μ. Along the bar the lip holds by friction "
+          "only (μ ≥ 0.2 at 20 %): at μ 0.15 the bar slides along the seat, still seated (the bar is continuous; the hand slot's end stops it), "
+          "not a release. Inward the plate face carries it.")
+        seat = [c for c in r1.get("camera_seat", []) if not c["blocked_by"]]
+        w(f"- **Camera:** {len(seat)}/{len(r1.get('camera_seat', []))} lip points in the wrist camera's view (seat by the plate, mid-seat, at the up-stand, "
+          "the up-stand's top" + (f"; blocked: {', '.join(c['target'] + ' by ' + '/'.join(c['blocked_by']) for c in r1['camera_seat'] if c['blocked_by'])}" if len(seat) < len(r1.get('camera_seat', [])) else "") + "); the jaw rows below are unchanged.")
+        w("- **Planner (tasks_sim owner, not changed here):** the approach and release offsets behind the lip (`inward` 0.012 / 0.014 m in "
+          f"Basket.script / unhook) are sized for a lip 5 mm past the plate; with {hp['seat'] + hp['stand_t']:.0f} mm they need +{(hp['proud'] - ho['proud']) / 1000:.3f} m "
+          f"(0.023 / 0.025) so the up-stand clears the bar going down and coming up; tasks_sim/robot.R1 hook_proud {hp['proud']:.0f}, hook_h {hp['h']:.0f}, "
+          f"hook_above {hg['seat_z'] - hp['h'] - Z_TIP:.0f} plus an up-stand box; hand_sim's cad_rack1 hook_lip box likewise.")
+        w("")
     w("### Camera, harness and pads")
     w("")
     for v in VARIANTS:
@@ -1343,7 +1522,7 @@ def report(res, sim_cad=None, sim_study=None, dep=None):
     w("")
     w("## 7. Open, for the lead")
     w("")
-    w("- **Choose between rack1 and rack2 on width vs depth**: rack1 is 190 mm along the jaw (open or closed; the carriage needs the room) "
+    w(f"- **Choose between rack1 and rack2 on width vs depth**: rack1 is {e1['length_mm']:.0f} mm along the jaw (open or closed; the carriage needs the room; W29a: the hook lip to x 60) "
       f"with {e1['clear_depth_mm']:.0f} mm of clear finger depth and no flexing sensor lead; rack2 is 160 mm with 26 mm of depth, two moving fingers and a moving "
       f"pad lead. The wider rack1 sweeps a Ø{2 * e1['roll_swept_r_mm']:.0f} circle on the wrist roll (today Ø123): dishwasher racks and shelves (W23b) need a re-run "
       "of rnd/tasks_sim with the drawn hand (another track's file).")
@@ -1404,8 +1583,13 @@ def pole_roll():
     return rows
 
 
+def _mz(v, f=".0f"):
+    """A number with a typographic minus (the report's style)."""
+    return format(v, f).replace("-", "\u2212")
+
+
 def interface_lines():
-    f, h = FINGER, HOOK
+    f, h, hg = FINGER, HOOK, hook_geom()
     g = r1_geom()
     return [f"Jaw plane: the fingers close along the hand's X axis in the plane y = 0, which contains the wrist-pitch axis (Y) "
             f"origin; the tip line is z {Z_TIP:.0f} mm below the wrist-pitch axis, the grasp point (pad centre) z {Z_TIP + GRASP_ABOVE_TIP:.0f}.",
@@ -1415,8 +1599,11 @@ def interface_lines():
             f"Root V-groove (both fingers, inner face): {f['v_depth']:.0f} mm deep at its apex over {f['v_len']:.0f} mm, rack1 from z −122 to −150 "
             f"(apex z −136; included angle ≈ 148°; rack2's is cut short to 7 mm by its 31 mm fingers).",
             f"Pull lip: {f['pull_lip']:.0f} mm proud, 4 mm tall, on the outer face of the moving finger, its top {f['chamfer'] + 6:.0f} mm above the tip (z −152 … −156).",
-            f"Hook lip (D21): on the outer face of the fixed finger, {h['proud']:.0f} mm proud from the finger back (x {R1['F'] + f['t']:.0f} → {R1['F'] + f['t'] + h['proud']:.0f}), "
-            f"{h['h']:.0f} mm tall, underside {h['above_tip']:.0f} mm above the tip line (z −166 … −158), {f['w']:.0f} mm wide, Ø{h['pin_d']:.0f} steel pin along it.",
+            f"Hook lip (D21, W29a): on the outer face of the fixed finger, {f['w']:.0f} mm wide, on a {h['plate_t']:.0f} mm plate (x {hg['back_x']:.0f} → {hg['plate_face_x']:.0f}, "
+            f"z {_mz(hg['underside_z'][0])} … {_mz(h['top'])}); the bar's inner face bears on the plate face. Seat z {_mz(hg['seat_z'])} ({hg['seat_below_grasp']:.0f} mm under the grasp point), "
+            f"clear from x {hg['seat_x'][0]:.0f} to {hg['seat_x'][1]:.1f} ({h['seat']} mm for a ≤ 13 mm bar); up-stand x {hg['seat_x'][1]:.1f} → {hg['end_x']:.0f}, "
+            f"top z {_mz(hg['stand_top_z'])}; underside z {_mz(hg['underside_z'][0])} at the plate rising to {_mz(hg['underside_z'][1])} at the end; Ø{h['pin_d']:.0f} steel pin along "
+            f"the lip at x {hg['plate_face_x'] + 2.5:.1f}.",
             f"Opening ≥ {STROKE:.0f} mm at the tips; grip 25–30 N hold, ≤ 15 N while closing, ≈ 55 N at the 1 N·m firmware cap."]
 
 

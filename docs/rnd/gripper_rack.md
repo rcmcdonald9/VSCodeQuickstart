@@ -5,7 +5,7 @@ RND_PLAN §4 item 11: the lead's decision was to draw (a′) (hand_study.md §5)
 ## Summary
 
 - **Loop 16's ‘+40 mm of hand’ is not true for these layouts.** Both rack variants keep the fingertips at today's z −168, so l_hand stays **0.156 m** (grasp point = pad centre, 12 mm above the tip). rack1 also gives more clear finger depth than today (48 mm under the rods vs 30 mm under today's servo sleeve); rack2 gives 26 mm (its servo sits over the grasp zone, as in loop 16's picture: for today's depth it would need tips ≈ 4 mm lower, for 40 mm ≈ 14 mm lower).
-- **The real costs are mass and width.** Gripper below the roll, FROM CAD after the R2 mass cut (4 mm plate with a 6 mm hub band, pocketed carriage, webbed rack and pinion, Ø6 CF rods): rack1 159 g, rack2 174 g, against 108 g for today's pivot on the same roll-up (**+51 g / +66 g**; the study guessed +25 / +35 g; with steel rods and no lightening it was +144 g). Length along the jaw: rack1 194 mm, rack2 162 mm, today 111 mm. **R2's whole-workspace rated margin** (rnd.spring, 1.54× today, gate 1.5×, ≤ +57 g at the hand) is **1.505× with rack1** (rack2 1.494×, fails narrowly: comparison variant only); §1b lists each option tried.
+- **The real costs are mass and width.** Gripper below the roll, FROM CAD after the R2 mass cut (4 mm plate with a 6 mm hub band, pocketed carriage, webbed rack and pinion, Ø6 CF rods): rack1 159 g, rack2 175 g, against 108 g for today's pivot on the same roll-up (**+51 g / +67 g**; the study guessed +25 / +35 g; with steel rods and no lightening it was +144 g). Length along the jaw: rack1 205 mm, rack2 166 mm, today 111 mm. **R2's whole-workspace rated margin** (rnd.spring, 1.54× today, gate 1.5×, ≤ +57 g at the hand) is **1.505× with rack1** (rack2 1.494×, fails narrowly: comparison variant only); §1b lists each option tried.
 - **(a′) with one rack cannot keep its servo fixed.** A fixed pinion and one straight rack of stroke S sweep 2·S + mesh (≈ 226 mm for 110 mm): the hand would be ≈ 230 mm long or the rack would stick out. rack1 therefore carries the STS3215 on the finger carriage, its pinion rolling on a fixed rack. And a single-turn single rack needs Ø ≥ 35: the lead's Ø18 pinion gives 56.5 mm per turn, so 110 mm is single-turn only with two racks (rack2). rack1 uses a **36T module-1 pinion (Ø36, 350° for 110 mm)**, the same 55.6 N per N·m as rack2's Ø18 on two racks.
 - **Wrist and arm checks with the real numbers** (dependent analyses below): **R2 whole-workspace margin 1.54 → 1.50× (gate 1.5×: the hand may gain ≤ 57 g)**; wrist pitch 1.86 → 1.90 N·m static in arm_sizing's worst case (3.39× peak), 1.858 → 1.901 N·m with the CAD COM (+2.3 %, 63 % of the J4310's rated); basket passes; tip 16/16; stow 564 mm vs 570; dexterity top-down 36 % / side 78 %.
 - **CAD checks pass on rack1, and on rack2 but for its open stops** (details below): the jaw closes to 0 gap with the tips touching first (0.5° toe-in, root gap 0.42 mm), no clash and no nip against the servo or the body over the stroke, tooth stress at the 1 N·m firmware cap 18–23 MPa (PETG-CF in-layer, ESTIMATE ≈ 45 MPa), the 2 mm tips and the hook lip far inside their strength, every fastener reachable (R14 (c) probe), every print ≤ 256 mm, 0 failing pinch rows on rack1 (rack2: its two open stops are unguarded crush points, not drawn shrouded).
@@ -19,10 +19,10 @@ RND_PLAN §4 item 11: the lead's decision was to draw (a′) (hand_study.md §5)
 | fingertip z (hand frame) | -168 | -168 | -168 |
 | lowest part above the grasp zone | servo sleeve z -137.8 | rods z -120.4 | finger bridges z -141.7 |
 | clear finger depth | 30 mm | **48 mm** | 26 mm |
-| length along the jaw axis | 111 mm | 194 mm (x -145 … 49) | 162 mm (x -81 … 81) |
+| length along the jaw axis | 111 mm | 205 mm (x -145 … 60) | 166 mm (x -81 … 85) |
 | width across the jaw (y) | 53 mm | 98 mm; camera cheeks to y −66 | 113 mm + camera |
-| swept radius about the wrist-roll axis | 61 mm | 159 mm | 112 mm |
-| gripper mass below the roll (same roll-up) | 108 g | 159 g | 174 g |
+| swept radius about the wrist-roll axis | 61 mm | 159 mm | 115 mm |
+| gripper mass below the roll (same roll-up) | 108 g | 159 g | 175 g |
 | pinion | horn | 36T m1 Ø36 on the moving servo, fixed rack | 18T m1 Ø18 on the fixed servo, two racks |
 | turns for 110 mm | – | 0.973 (350.1°) | 0.973 (350.1°) |
 | hold torque for 30 N | – | 0.54 N·m | 0.54 N·m |
@@ -36,14 +36,14 @@ Masses (kg, FROM CAD volumes; printed PETG-CF at 70 % effective density as hand.
 |---|---|---|
 | printed (base, carriage(s) + fingers, rack(s), pinion) | 0.115 | 0.135 |
 | Ø6 pultruded CF rods | 0.016 | 0.014 |
-| hook (PETG-CF 80 %) + Ø3 pin | 0.006 | 0.004 |
+| hook (PETG-CF 80 %) + Ø3 pin | 0.006 | 0.005 |
 | silicone pads | 0.001 | 0.001 |
 | screws, inserts, set screws (ESTIMATE) | 0.015 | 0.013 |
 | tactile board + ToF board (ESTIMATE, as today) | 0.006 | 0.006 |
-| **total** | **0.159** | **0.174** |
+| **total** | **0.159** | **0.175** |
 | today's pivot, same roll-up (printed (base, sleeve, moving jaw, fixed stem), D21 finger hook (PETG-CF, 80 %) + Ø3 pin, TPU fin-ray fingers + pads, screws (ESTIMATE, hand.masses)) | 0.108 | |
 
-params.GRIPPERS: gripper_dm = the difference (+0.051 / +0.066 kg) on top of gripper_mech_mass; the camera module stays in wrist_cam_mass. Basket and tip ran on the lightened rack1; dexterity and stow on rack1 v1 (same jaw geometry and l_hand; their outputs do not depend on the mass). The hand's own weight puts 0.11 N·m on the roll servo with the jaw plane horizontal (rack1 fully open; 0.04 today), dependent analyses below.
+params.GRIPPERS: gripper_dm = the difference (+0.051 / +0.067 kg) on top of gripper_mech_mass; the camera module stays in wrist_cam_mass. Basket and tip ran on the lightened rack1; dexterity and stow on rack1 v1 (same jaw geometry and l_hand; their outputs do not depend on the mass). The hand's own weight puts 0.11 N·m on the roll servo with the jaw plane horizontal (rack1 fully open; 0.04 today), dependent analyses below.
 
 ### 1b. R2 mass options (W25b follow-up: R2's whole-workspace rated margin back to ≥ 1.5×, cheapest first)
 
@@ -58,7 +58,7 @@ FROM CAD masses (rack1) and `rnd.spring.score` with gripper_mech_mass at each op
 | (a) + (c) CF rods, 110 mm  ← adopted | 159 g | +51 g | 193.6 mm | 1.505× ✅ |
 | (a) + (b) + (c) | 155 g | +47 g | 183.6 mm | 1.508× ✅ |
 
-Strength after the cut (§4): fingers SF 12, tips at 30 N SF 53, hook lip at 100 N SF 23, the 4 mm plate at the hub edge under the 100 N hook SF 3.8, plate + rack at x −18 SF 17 (all ≥ 3). Tip-over (A10) worst 32 mm with the lightened rack1 (31 before the cut, 36 today; gate 30).
+Strength after the cut and the W29a lip (§3): fingers SF 12, tips at 30 N SF 53, hook lip at 100 N SF 11, the 4 mm plate at the hub edge under the 100 N hook SF 3.5, plate + rack at x −18 SF 17 (all ≥ 3). Tip-over (A10) worst 32 mm with the lightened rack1 (31 before the cut, 36 today; gate 30).
 
 ## 2. Dependent analyses re-run with the real l_hand and mass (`PIP_GRIPPER=<v> python -m <module>`)
 
@@ -152,9 +152,12 @@ At the ≈ 1 N·m firmware cap (Max_Torque_Limit, hand_study §5) the teeth run 
 | rack1 finger (48 mm free, root at the rod layer): 30 N grip 3 mm above the tip | 1338 | 3.6 | 12.3 | 0.13 |  |
 | rack2 finger (31 mm free, root at the bridge): 30 N grip 3 mm above the tip | 840 | 2.3 | 19.6 | 0.03 |  |
 | 2 mm tip: 30 N at the land, section 3 mm up (4.4 mm) | 60 | 0.85 | 53.0 | – | contact pressure on the 1 × 22 mm land 1.4 MPa |
-| hook lip: 100 N static (B7), at mid-reach, root section 22 × 8 | 450 | 1.92 | 23.5 | – | the Ø3 pin is not counted (it carries most of it, D21) |
-| fixed finger root (rack1) under the 100 N hook load: bending at e = 13.5 mm + axial | 1350 | 4.14 | 10.9 | – | load path hook → finger → end block → plate → spindle; the rack, rods and carriage carry none of it |
-| rack1 plate at the hub edge (x 16) under the 100 N hook load (lever to the lip ≈ 33 mm) | 3250 | 11.9 | 3.8 | – | 6 mm from the hub to the end block, 4 mm flanks |
+| hook lip: 100 N static (B7) at the bar centre against the up-stand, section root at the plate face, 22 × 7.0 | 750 | 4.17 | 10.8 | – | the Ø3 pin is not counted (it stiffens the lip) |
+| hook lip: 100 N static (B7) at the bar centre against the up-stand, section through the Ø3 pin bore (bore not counted as material), 22 × 6.4 | 500 | 3.84 | 11.7 | – | the Ø3 pin is not counted (it stiffens the lip) |
+| hook up-stand: 20 % side load (20 N) at mid-height, root section 22 × 2.5 | 20 | 0.87 | 51.6 | – |  |
+| fixed finger root (rack1) under the 100 N hook load: bending at e = 16.5 mm + axial | 1650 | 4.95 | 9.1 | – | load path hook → finger → end block → plate → spindle; the rack, rods and carriage carry none of it |
+| hook screws in tension (the lip's moment about the plate's bearing at z −158) | 1150 | 6.9 | 56.0 | – | top screw 34 N against ≈ 700 N insert pull-out (ESTIMATE) |
+| rack1 plate at the hub edge (x 16) under the 100 N hook load (lever to the bar centre 35.5 mm) | 3550 | 13.0 | 3.5 | – | 6 mm from the hub to the end block, 4 mm flanks |
 | rack1 plate + rack at x −18 under 10 N at the −X end wall (half a 1 kg payload ×2, jaw fully open) | 1266 | 2.7 | 16.9 | 0.25 | the CF rods carry part of it (not counted) |
 | hook screws 2 × M3 in shear (100 N), and the heat-set inserts | – | 12.0 | 32.0 | – | 8.8 steel τ_allow ≈ 0.6 × 640; the inserts see 50 N each (pull-out ≈ 700 N, ESTIMATE) |
 
@@ -251,7 +254,7 @@ The jaw itself (finger faces, pads, rack1's full-width root block against the en
 | shroud M2.5 x -80.8 | shcs M2.5 × 6 | (-80.75, 20.7, -157.15) | (0, 0, -1) | ✅ straight | grip_base, grip_rod, grip_rack |
 | hook M3 z -128 | shcs M3 × 10 | (44.0, 0.0, -128.0) | (1, 0, 0) | ✅ straight | – |
 | hook M3 z -148 | shcs M3 × 10 | (44.0, 0.0, -148.0) | (1, 0, 0) | ✅ straight | – |
-| hook pin Ø3 × 22 | pin M3 × 22 | (46.0, 11.0, -162.0) | (0, 1, 0) | ✅ straight | – |
+| hook pin Ø3 × 22 | pin M3 × 22 | (46.5, 11.0, -162.19) | (0, 1, 0) | ✅ straight | – |
 | camera M2 x +24 | shcs M2 × 8 | (24.0, -63.0, -83.0) | (0, -1, 0) | ✅ straight | wrist_cam |
 | camera M2 x +36 | shcs M2 × 8 | (36.0, -63.0, -83.0) | (0, -1, 0) | ✅ straight | wrist_cam |
 
@@ -276,7 +279,7 @@ The jaw itself (finger faces, pads, rack1's full-width root block against the en
 | rack b → carriage M3 x +61 | shcs M3 × 10 | (61.0, 35.5, -133.65) | (0, 1, 0) | ✅ straight | – |
 | rack b → carriage M3 x +69 | shcs M3 × 10 | (69.0, 35.5, -133.65) | (0, 1, 0) | ✅ straight | – |
 | hook M3 z -151 | shcs M3 × 10 | (14.0, 0.0, -151.0) | (1, 0, 0) | ✅ straight | – |
-| hook pin Ø3 × 22 | pin M3 × 22 | (71.0, 11.0, -162.0) | (0, 1, 0) | ✅ straight | – |
+| hook pin Ø3 × 22 | pin M3 × 22 | (71.5, 11.0, -162.19) | (0, 1, 0) | ✅ straight | – |
 | camera M2 x +42 | shcs M2 × 8 | (42.0, -72.0, -114.0) | (0, -1, 0) | ✅ straight | wrist_cam |
 | camera M2 x +54 | shcs M2 × 8 | (54.0, -72.0, -114.0) | (0, -1, 0) | ✅ straight | wrist_cam |
 
@@ -291,7 +294,7 @@ Format: `gripper_rack.fasteners()` / `hand.gripper_fasteners()` give label, kind
 | rack1 jaw_moving | 58.6 × 55.6 × 37.6 | ✅ | on its −Y face: the moving finger's tip in-layer; rod bores horizontal (teardrop) |
 | rack1 grip_shroud | 44 × 36.5 × 14.6 | ✅ | on its +Y wall (lip and end walls up) |
 | rack1 grip_pinion | 37.9 × 37.9 × 10 | ✅ | flat, axis vertical (tooth profile in-layer) |
-| rack1 finger_hook | 44 × 22 × 9 | ✅ | on its side (lip and pin bore in-layer), PETG-CF |
+| rack1 finger_hook | 42 × 22 × 20 | ✅ | on its side (lip and pin bore in-layer), PETG-CF |
 | rack2 grip_base | 162 × 95.5 × 46.5 | ✅ | flat on its top face (plate, end walls, camera ear; no finger) |
 | rack2 grip_servo_sleeve | 48.6 × 37.6 × 30.2 | ✅ | flat, open face up |
 | rack2 grip_pinion | 20 × 19.8 × 10 | ✅ | flat, axis vertical (tooth profile in-layer) |
@@ -299,9 +302,41 @@ Format: `gripper_rack.fasteners()` / `hand.gripper_fasteners()` give label, kind
 | rack2 grip_rack_a | 81 × 10 × 6.2 | ✅ | on its side |
 | rack2 jaw_b | 71 × 52 × 20 | ✅ | on its −Y face (tip in-layer) |
 | rack2 grip_rack_b | 81 × 10 × 6.2 | ✅ | on its side |
-| rack2 finger_hook | 26.4 × 22 × 9 | ✅ | on its side (lip and pin bore in-layer), PETG-CF |
+| rack2 finger_hook | 26.4 × 22 × 20 | ✅ | on its side (lip and pin bore in-layer), PETG-CF |
 
 The thin tips: every finger is printed on its side (Y face on the bed), so the 2 mm tip, its chamfer and the V-groove are a profile in the layer plane, and the 30 N grip bends the tip in-layer (no layer peel); 0.2 mm layers, ≥ 4 perimeters through the tip.
+
+### rack1 hook lip (W29a: the basket bar on the lip, task_sim.md W28b R2)
+
+W28b's whole-robot sim found only 5 mm of the 9 mm lip under the basket's 12 mm end bar (the 4 mm hook plate took the rest) and nothing to stop the bar walking off its end; the jaw cannot clamp the bar (it is behind the fixed finger), so the carry is hook-only. W29a ($0 print, the same part): a **13.5 mm clear seat past the plate** (the 12 mm bar sits on it whole, 1.5 mm to spare) and a **2 mm up-stand, 2.5 mm thick, at its end**; 20 mm proud of the finger back in all (W25b 9), so 16 mm past the plate. A 9 mm seat with the up-stand at its end would put the up-stand under the 12 mm bar (the bar would sit on its top, not be captured), so the seat is the bar plus clearance.
+
+- **Height:** seat z −159, 3 mm under the grasp point (W25b's lip top z −158, 2 mm). Tried in the task sim with the lip patched in at runtime (read-only), seat z −154 … −164: the elbows' clearance to the basket at the raise to bed height does not change with it (the upper arm meets the basket's near face side-on, not its rim from above), so raising the lip toward the grasp point does not help the elbows, and lowering it does not either. The height is then set by the 2 mm tips (the underside stays 2 mm over the tip line at the plate, as W25b), the lip's depth for the Ø3 pin (7 mm at the root) and the bar's top (30 mm up, z −129) staying well under the camera cheeks and the end block (z −118).
+- **Table / floor:** the underside rises 4 mm from the plate to the lip end (z −166 → −162), so the lip end clears a flat surface until the hand leans ≈ 12.1° toward the lip side about the jaw normal (W25b's lip end: 6.7°); tilted about the jaw axis (the cloth pinch) the lip stays 2 mm over the finger corners as before.
+- **Mass:** hook 5.7 g with its pin (W25b 5.6 g): the longer lip (+1.2 g) is paid for by two lightening windows in the plate between the M3s (|y| 3.0 … 9.5, z −145 … −131), the plate's top trimmed 2 mm (z −124) and the tapered underside; gripper 158.9 g, params.GRIPPERS dm unchanged.
+- **Capture under a 20 % side load** (`lip_capture()`, MuJoCo: one hand's 67 N on the bar, the bar free to translate as the rigid basket lets it, 13.4 N ramped in and held; μ 0.15 / 0.3 PP on PETG-CF, ESTIMATE; the 12 × 30 bar and a fully round Ø12 bar, the worst corner): new lip 16/16 captured, W25b's lip 8/16.
+
+| Bar | μ | Side load | W29a lip: Δx / Δz (mm) | | W25b lip: Δx / Δz (mm) | |
+|---|---|---|---|---|---|---|
+| box | 0.15 | outward | 1.4 / -0.0 | ✅ | fell off | ❌ |
+| box | 0.15 | inward | -0.1 / 0.0 | ✅ | -0.1 / 0.0 | ✅ |
+| box | 0.15 | along the bar | 0.0 / 0.0, slides 123 along | ✅ | 0.0 / 0.0, slides 123 along | ✅ |
+| box | 0.15 | outward, hand tilted 5° | 1.4 / -0.0 | ✅ | fell off | ❌ |
+| box | 0.3 | outward | 0.0 / -0.0 | ✅ | 0.0 / -0.0 | ✅ |
+| box | 0.3 | inward | -0.0 / -0.0 | ✅ | -0.0 / -0.0 | ✅ |
+| box | 0.3 | along the bar | 0.0 / -0.0 | ✅ | 0.0 / -0.0 | ✅ |
+| box | 0.3 | outward, hand tilted 5° | 0.0 / 0.0 | ✅ | 0.0 / -0.0 | ✅ |
+| round | 0.15 | outward | 3.0 / 0.0 | ✅ | fell off | ❌ |
+| round | 0.15 | inward | -0.1 / 0.0 | ✅ | fell off | ❌ |
+| round | 0.15 | along the bar | 0.0 / 0.0, slides 123 along | ✅ | fell off | ❌ |
+| round | 0.15 | outward, hand tilted 5° | 3.0 / 0.0 | ✅ | fell off | ❌ |
+| round | 0.3 | outward | 0.0 / -0.0 | ✅ | fell off | ❌ |
+| round | 0.3 | inward | -0.0 / -0.0 | ✅ | 0.0 / -0.0 | ✅ |
+| round | 0.3 | along the bar | 0.0 / -0.0 | ✅ | 0.0 / -0.0 | ✅ |
+| round | 0.3 | outward, hand tilted 5° | 0.0 / -0.0 | ✅ | fell off | ❌ |
+
+Outward (toward the lip end) the up-stand stops the bar 1.5 mm out (a round bar 3 mm, on its corner) whatever the friction; W25b's lip held only while μ·V > the side load (μ ≥ 0.2) and lost a round bar at any μ. Along the bar the lip holds by friction only (μ ≥ 0.2 at 20 %): at μ 0.15 the bar slides along the seat, still seated (the bar is continuous; the hand slot's end stops it), not a release. Inward the plate face carries it.
+- **Camera:** 3/4 lip points in the wrist camera's view (seat by the plate, mid-seat, at the up-stand, the up-stand's top; blocked: seat by the plate by finger_hook); the jaw rows below are unchanged.
+- **Planner (tasks_sim owner, not changed here):** the approach and release offsets behind the lip (`inward` 0.012 / 0.014 m in Basket.script / unhook) are sized for a lip 5 mm past the plate; with 16 mm they need +0.011 m (0.023 / 0.025) so the up-stand clears the bar going down and coming up; tasks_sim/robot.R1 hook_proud 20, hook_h 7, hook_above 2 plus an up-stand box; hand_sim's cad_rack1 hook_lip box likewise.
 
 ### Camera, harness and pads
 
@@ -375,12 +410,12 @@ Printed parts (base, carriage + fingers, rack, pinion, hook) ≈ 0.2 kg of PETG-
 - Fingers: 22 mm wide (y ±11), 10 mm thick, the last 10 mm chamfered on the outer face to a 2 mm tip (38.7°); pads 1.5 mm silicone/EPDM flush, 20 mm wide, from 1 mm above the tip edge.
 - Root V-groove (both fingers, inner face): 4 mm deep at its apex over 28 mm, rack1 from z −122 to −150 (apex z −136; included angle ≈ 148°; rack2's is cut short to 7 mm by its 31 mm fingers).
 - Pull lip: 3 mm proud, 4 mm tall, on the outer face of the moving finger, its top 16 mm above the tip (z −152 … −156).
-- Hook lip (D21): on the outer face of the fixed finger, 9 mm proud from the finger back (x 40 → 49), 8 mm tall, underside 2 mm above the tip line (z −166 … −158), 22 mm wide, Ø3 steel pin along it.
+- Hook lip (D21, W29a): on the outer face of the fixed finger, 22 mm wide, on a 4 mm plate (x 40 → 44, z −166 … −124); the bar's inner face bears on the plate face. Seat z −159 (3 mm under the grasp point), clear from x 44 to 57.5 (13.5 mm for a ≤ 13 mm bar); up-stand x 57.5 → 60, top z −157; underside z −166 at the plate rising to −162 at the end; Ø3 steel pin along the lip at x 46.5.
 - Opening ≥ 110 mm at the tips; grip 25–30 N hold, ≤ 15 N while closing, ≈ 55 N at the 1 N·m firmware cap.
 
 ## 7. Open, for the lead
 
-- **Choose between rack1 and rack2 on width vs depth**: rack1 is 190 mm along the jaw (open or closed; the carriage needs the room) with 48 mm of clear finger depth and no flexing sensor lead; rack2 is 160 mm with 26 mm of depth, two moving fingers and a moving pad lead. The wider rack1 sweeps a Ø318 circle on the wrist roll (today Ø123): dishwasher racks and shelves (W23b) need a re-run of rnd/tasks_sim with the drawn hand (another track's file).
+- **Choose between rack1 and rack2 on width vs depth**: rack1 is 205 mm along the jaw (open or closed; the carriage needs the room; W29a: the hook lip to x 60) with 48 mm of clear finger depth and no flexing sensor lead; rack2 is 160 mm with 26 mm of depth, two moving fingers and a moving pad lead. The wider rack1 sweeps a Ø318 circle on the wrist roll (today Ø123): dishwasher racks and shelves (W23b) need a re-run of rnd/tasks_sim with the drawn hand (another track's file).
 - **R2 gate closed with (a) + (c)** (§1b): rack1 +51 g, 1.505× (≤ +57 g allowed; 6 g of headroom, so any later gripper addition needs the same check). CF rods are a BOM line (after bench). rack2 is at 1.494× (fails narrowly; comparison only).
 - **Camera**: USB UVC on the static side of the gripper, as drawn (coordinator: leave it); the electrical owner's BOM line; the roll cassette is drawn 10 mm wide for it.
 - **harness_cad's l.yaw −150° / l.pitch +40° rows**: the rack1 hand mesh penetrates the base there (deck1 and the ballast lid at yaw −150°, skirt0 and the rim at pitch +40°); the planner's convex-hull model holds the same hand and base points, so these are robot self-collision poses it already forbids. harness_cad's `_links_collide` now tests penetration both ways and drops them, as W24c did for its forbidden poses. The base deck lead is the base engineer's (reported, not re-routed).
