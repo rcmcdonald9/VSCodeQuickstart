@@ -1,0 +1,286 @@
+{
+ "method": "The rules are NOT changed here (they are the owner's call); this only measures what they cost, so the owner can weigh them.\nRead from sw/safety.py: with a person within PN_PREP_RADIUS (3.5 m, SW-T6; released beyond PN_PREP_RELEASE 4.0 m) the hands\nmust be inside PERSON_WS (x \u2264 0.35, z \u2264 0.60 m) and the base \u2264 PERSON_V (0.1 m/s); with more than PERSON_MAX_KG (2.5 kg) in\nthe hands the base does not move unless nobody is within BASKET_CLEAR_R (9.5 m, SW-T7).\n\nInput: each task's nominal run as designed (docs/rnd/task_sim_people.json, written by\n`python -m rnd.tasks_sim --var as,d20,b_floor --trials 0 --no-dexmap --json task_sim_people.json`): the intervals where a\nhand is outside PERSON_WS, where the base moves faster than 0.1 m/s, and where more than 2.5 kg is carried while the base\nmoves. Model (a planner that pauses, not one that re-plans inside PERSON_WS): a person comes within 3.5 m as a Poisson\nprocess and stays for an exponential dwell; while one is there, a phase that needs the hands outside PERSON_WS or the base\nabove 0.1 m/s pauses (+ T_IN to retract the arms into PERSON_WS when it starts, + T_OUT to come back), and a heavy carry\npauses while anyone is within 9.5 m (a second, slower process for the whole flat). Phases already inside PERSON_WS with the\nbase slow continue. Household scenarios are ESTIMATEs (no measured data): the owner's own household is the real input.\nWrites docs/rnd/task_sim_people_cost.json (read by rnd/tasks_sim/report.py).",
+ "t_in": 1.5,
+ "t_out": 1.5,
+ "scenarios": [
+  {
+   "name": "quiet: one adult, passing by",
+   "approaches_per_h": 6,
+   "dwell_s": 8.0,
+   "frac_within_9m5": 0.3,
+   "spell_9m5_s": 120.0
+  },
+  {
+   "name": "typical: two adults at home",
+   "approaches_per_h": 20,
+   "dwell_s": 15.0,
+   "frac_within_9m5": 0.6,
+   "spell_9m5_s": 300.0
+  },
+  {
+   "name": "busy: family evening / someone working in the same room",
+   "approaches_per_h": 60,
+   "dwell_s": 30.0,
+   "frac_within_9m5": 0.9,
+   "spell_9m5_s": 900.0
+  }
+ ],
+ "tasks": [
+  {
+   "task": "basket",
+   "run": "basket/b_floor",
+   "ok": true,
+   "cycle": 41.9,
+   "out_pws_s": 42.0,
+   "base_fast_s": 7.2,
+   "heavy_move_s": 7.2,
+   "scen": [
+    {
+     "name": "quiet: one adult, passing by",
+     "mean": 39.49712500000171,
+     "p90": 126.59500000000378,
+     "p_any": 0.355,
+     "frac": 0.9426521479714012
+    },
+    {
+     "name": "typical: two adults at home",
+     "mean": 205.1121249999819,
+     "p90": 577.8849999999856,
+     "p_any": 0.715,
+     "frac": 4.895277446300284
+    },
+    {
+     "name": "busy: family evening / someone working in the same room",
+     "mean": 1303.8143750006143,
+     "p90": 3399.52500000373,
+     "p_any": 0.96,
+     "frac": 31.11728818617218
+    }
+   ]
+  },
+  {
+   "task": "fetch",
+   "run": "fetch/as",
+   "ok": true,
+   "cycle": 30.8,
+   "out_pws_s": 27.2,
+   "base_fast_s": 8.6,
+   "heavy_move_s": 0,
+   "scen": [
+    {
+     "name": "quiet: one adult, passing by",
+     "mean": 0.7406250000002652,
+     "p90": 3.019806626980426e-13,
+     "p_any": 0.06,
+     "frac": 0.024046266233774843
+    },
+    {
+     "name": "typical: two adults at home",
+     "mean": 2.813250000000158,
+     "p90": 10.039999999999786,
+     "p_any": 0.1525,
+     "frac": 0.09133928571429084
+    },
+    {
+     "name": "busy: family evening / someone working in the same room",
+     "mean": 21.956500000000414,
+     "p90": 76.09499999999616,
+     "p_any": 0.3925,
+     "frac": 0.71287337662339
+    }
+   ]
+  },
+  {
+   "task": "floor",
+   "run": "floor/as",
+   "ok": true,
+   "cycle": 19.0,
+   "out_pws_s": 18.0,
+   "base_fast_s": 1.5,
+   "heavy_move_s": 0,
+   "scen": [
+    {
+     "name": "quiet: one adult, passing by",
+     "mean": 0.37812500000013366,
+     "p90": 1.3500311979441904e-13,
+     "p_any": 0.03,
+     "frac": 0.01990131578948072
+    },
+    {
+     "name": "typical: two adults at home",
+     "mean": 2.400875000000082,
+     "p90": 4.485000000000209,
+     "p_any": 0.1175,
+     "frac": 0.12636184210526746
+    },
+    {
+     "name": "busy: family evening / someone working in the same room",
+     "mean": 12.735250000000187,
+     "p90": 44.73999999999861,
+     "p_any": 0.2475,
+     "frac": 0.6702763157894835
+    }
+   ]
+  },
+  {
+   "task": "kitchen",
+   "run": "kitchen/as",
+   "ok": true,
+   "cycle": 41.5,
+   "out_pws_s": 41.6,
+   "base_fast_s": 9.0,
+   "heavy_move_s": 0,
+   "scen": [
+    {
+     "name": "quiet: one adult, passing by",
+     "mean": 0.7067499999997418,
+     "p90": -2.2026824808563106e-13,
+     "p_any": 0.065,
+     "frac": 0.017030120481921488
+    },
+    {
+     "name": "typical: two adults at home",
+     "mean": 3.024499999999617,
+     "p90": 9.414999999999258,
+     "p_any": 0.175,
+     "frac": 0.07287951807227992
+    },
+    {
+     "name": "busy: family evening / someone working in the same room",
+     "mean": 31.481875000000315,
+     "p90": 98.81999999999776,
+     "p_any": 0.4725,
+     "frac": 0.758599397590369
+    }
+   ]
+  },
+  {
+   "task": "shelf",
+   "run": "shelf/as",
+   "ok": true,
+   "cycle": 17.3,
+   "out_pws_s": 17.3,
+   "base_fast_s": 0.0,
+   "heavy_move_s": 0,
+   "scen": [
+    {
+     "name": "quiet: one adult, passing by",
+     "mean": 0.32250000000011014,
+     "p90": 1.1013412404281553e-13,
+     "p_any": 0.0275,
+     "frac": 0.018641618497116194
+    },
+    {
+     "name": "typical: two adults at home",
+     "mean": 2.0506250000000694,
+     "p90": 1.1013412404281553e-13,
+     "p_any": 0.0975,
+     "frac": 0.11853323699422366
+    },
+    {
+     "name": "busy: family evening / someone working in the same room",
+     "mean": 12.525625,
+     "p90": 46.27499999999857,
+     "p_any": 0.2575,
+     "frac": 0.7240245664739884
+    }
+   ]
+  },
+  {
+   "task": "vacuum",
+   "run": "vacuum/as",
+   "ok": true,
+   "cycle": 115.7,
+   "out_pws_s": 113.0,
+   "base_fast_s": 42.9,
+   "heavy_move_s": 0,
+   "scen": [
+    {
+     "name": "quiet: one adult, passing by",
+     "mean": 1.7577499999955748,
+     "p90": 6.769999999995368,
+     "p_any": 0.1725,
+     "frac": 0.015192307692269445
+    },
+    {
+     "name": "typical: two adults at home",
+     "mean": 10.501499999996781,
+     "p90": 36.5750000000004,
+     "p_any": 0.41,
+     "frac": 0.09076490924802749
+    },
+    {
+     "name": "busy: family evening / someone working in the same room",
+     "mean": 81.3216250000096,
+     "p90": 186.45500000003315,
+     "p_any": 0.8475,
+     "frac": 0.7028662489197027
+    }
+   ]
+  },
+  {
+   "task": "towel",
+   "run": "towel/as",
+   "ok": false,
+   "cycle": 16.3,
+   "out_pws_s": 16.4,
+   "base_fast_s": 0.0,
+   "heavy_move_s": 0,
+   "scen": [
+    {
+     "name": "quiet: one adult, passing by",
+     "mean": 0.32250000000009643,
+     "p90": 9.592326932761353e-14,
+     "p_any": 0.0275,
+     "frac": 0.019785276073625548
+    },
+    {
+     "name": "typical: two adults at home",
+     "mean": 1.4588750000000765,
+     "p90": 9.592326932761353e-14,
+     "p_any": 0.085,
+     "frac": 0.08950153374233598
+    },
+    {
+     "name": "busy: family evening / someone working in the same room",
+     "mean": 9.170749999999876,
+     "p90": 35.164999999999296,
+     "p_any": 0.2125,
+     "frac": 0.5626226993864955
+    }
+   ]
+  },
+  {
+   "task": "tshirt",
+   "run": "tshirt/as",
+   "ok": false,
+   "cycle": 18.1,
+   "out_pws_s": 18.2,
+   "base_fast_s": 1.2,
+   "heavy_move_s": 0,
+   "scen": [
+    {
+     "name": "quiet: one adult, passing by",
+     "mean": 0.4173750000001204,
+     "p90": 1.2079226507921703e-13,
+     "p_any": 0.035,
+     "frac": 0.02305939226520002
+    },
+    {
+     "name": "typical: two adults at home",
+     "mean": 2.4730000000000665,
+     "p90": 3.050000000000175,
+     "p_any": 0.1125,
+     "frac": 0.13662983425414732
+    },
+    {
+     "name": "busy: family evening / someone working in the same room",
+     "mean": 12.10887499999999,
+     "p90": 43.46499999999872,
+     "p_any": 0.2525,
+     "frac": 0.6689986187845298
+    }
+   ]
+  }
+ ]
+}

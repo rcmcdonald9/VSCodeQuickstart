@@ -37,7 +37,7 @@
   "seconds": 45.0,
   "rms_torque_frac": {
    "yaw": 0.517,
-   "wpitch": 0.512
+   "wpitch": 0.511
   },
   "supervisor_stops": [],
   "rejected_frames": 0
@@ -45,12 +45,12 @@
  "drift": {
   "yaw": {
    "drift": {
-    "coulomb_pct": 0.179,
-    "viscous_pct": 1.29,
-    "kt_pct": -0.043,
-    "backlash_deg": -0.087,
-    "latency_mean_ms": 0.0,
-    "latency_p95_ms": 0.0
+    "coulomb_pct": 0.382,
+    "viscous_pct": 2.255,
+    "kt_pct": -0.03,
+    "backlash_deg": -0.044,
+    "latency_mean_ms": -0.167,
+    "latency_p95_ms": -0.9
    },
    "ok": {
     "coulomb_pct": true,
@@ -63,12 +63,12 @@
   },
   "wpitch": {
    "drift": {
-    "coulomb_pct": 0.669,
-    "viscous_pct": -0.161,
-    "kt_pct": -0.004,
-    "backlash_deg": 0.022,
-    "latency_mean_ms": -0.167,
-    "latency_p95_ms": -0.9
+    "coulomb_pct": -0.482,
+    "viscous_pct": 0.391,
+    "kt_pct": 0.006,
+    "backlash_deg": 0.044,
+    "latency_mean_ms": 0.0,
+    "latency_p95_ms": 0.0
    },
    "ok": {
     "coulomb_pct": true,
@@ -83,42 +83,42 @@
  "fits": {
   "start": {
    "yaw": {
-    "coulomb_nm": 0.13431,
-    "viscous_nms": 0.19456,
-    "kt_scale": 0.97366,
-    "backlash_rad": 0.022889,
-    "latency_ms": {
-     "mean": 2.0,
-     "p95": 2.0
-    }
-   },
-   "wpitch": {
-    "coulomb_nm": 0.04483,
-    "viscous_nms": 0.47129,
-    "kt_scale": 1.01861,
-    "backlash_rad": 0.004959,
+    "coulomb_nm": 0.13351,
+    "viscous_nms": 0.07494,
+    "kt_scale": 0.97313,
+    "backlash_rad": 0.027466,
     "latency_ms": {
      "mean": 2.167,
      "p95": 2.9
+    }
+   },
+   "wpitch": {
+    "coulomb_nm": 0.04564,
+    "viscous_nms": 0.39336,
+    "kt_scale": 1.01852,
+    "backlash_rad": 0.004959,
+    "latency_ms": {
+     "mean": 2.0,
+     "p95": 2.0
     }
    }
   },
   "end": {
    "yaw": {
-    "coulomb_nm": 0.13455,
-    "viscous_nms": 0.19707,
-    "kt_scale": 0.97324,
-    "backlash_rad": 0.021363,
+    "coulomb_nm": 0.13402,
+    "viscous_nms": 0.07663,
+    "kt_scale": 0.97284,
+    "backlash_rad": 0.026703,
     "latency_ms": {
      "mean": 2.0,
      "p95": 2.0
     }
    },
    "wpitch": {
-    "coulomb_nm": 0.04513,
-    "viscous_nms": 0.47053,
-    "kt_scale": 1.01857,
-    "backlash_rad": 0.005341,
+    "coulomb_nm": 0.04542,
+    "viscous_nms": 0.3949,
+    "kt_scale": 1.01858,
+    "backlash_rad": 0.005722,
     "latency_ms": {
      "mean": 2.0,
      "p95": 2.0
@@ -152,7 +152,7 @@
    [
     "loop period (SW1: p99 |period \u2212 2 ms| < 1 ms)",
     "\u2139\ufe0f",
-    "p50 0.50, p99.9 2.57, max 16.20 ms; jitter p99 1.63 ms; > 8 ms: 2 \u2014 virtual run: compute time per cycle, not a real-time measurement"
+    "p50 0.54, p99.9 8.85, max 182.00 ms; jitter p99 2.92 ms; > 8 ms: 75 \u2014 virtual run: compute time per cycle, not a real-time measurement"
    ],
    [
     "CAN B2 controller health",
@@ -183,40 +183,40 @@
     "> 25"
    ],
    "counts": [
-    60662,
-    366,
-    28,
-    32,
-    26,
-    16,
-    14,
-    34,
-    0,
-    0,
-    2,
-    0
+    55781,
+    2816,
+    385,
+    123,
+    134,
+    132,
+    232,
+    1444,
+    58,
+    49,
+    21,
+    5
    ],
    "interval_ms": {
-    "p50": 0.503,
-    "p99": 0.976,
-    "p999": 2.567,
-    "p9999": 4.989,
-    "max": 16.2
+    "p50": 0.541,
+    "p99": 4.923,
+    "p999": 8.854,
+    "p9999": 20.636,
+    "max": 182.004
    },
    "jitter_ms": {
-    "p99": 1.633,
-    "p999": 1.655,
-    "max": 14.2
+    "p99": 2.923,
+    "p999": 6.854,
+    "max": 180.004
    },
    "over_ms": {
-    "3": 50,
-    "4": 36,
-    "6": 2,
-    "8": 2,
-    "10": 2,
-    "15": 1,
-    "20": 0,
-    "25": 0
+    "3": 1809,
+    "4": 1577,
+    "6": 133,
+    "8": 75,
+    "10": 33,
+    "15": 13,
+    "20": 7,
+    "25": 5
    }
   },
   "samples": [
@@ -266,9 +266,9 @@
     },
     "cpus": 4,
     "loadavg": [
-     3.35791015625,
-     6.10302734375,
-     5.8154296875
+     10.43896484375,
+     11.72802734375,
+     12.26611328125
     ],
     "drive_temp_c": {
      "yaw": 38,
@@ -322,9 +322,9 @@
     },
     "cpus": 4,
     "loadavg": [
-     3.72998046875,
-     6.134765625,
-     5.82763671875
+     10.40380859375,
+     11.69921875,
+     12.25390625
     ],
     "drive_temp_c": {
      "yaw": 39,
@@ -378,9 +378,9 @@
     },
     "cpus": 4,
     "loadavg": [
-     3.72998046875,
-     6.134765625,
-     5.82763671875
+     10.2109375,
+     11.6376953125,
+     12.23095703125
     ],
     "drive_temp_c": {
      "yaw": 39,
@@ -434,9 +434,9 @@
     },
     "cpus": 4,
     "loadavg": [
-     3.9921875,
-     6.1494140625,
-     5.833984375
+     10.11376953125,
+     11.59375,
+     12.21337890625
     ],
     "drive_temp_c": {
      "yaw": 40,
@@ -491,9 +491,9 @@
    },
    "cpus": 4,
    "loadavg": [
-    3.81103515625,
-    6.37109375,
-    5.89404296875
+    10.03857421875,
+    11.8173828125,
+    12.3134765625
    ]
   },
   "end": {
@@ -542,9 +542,9 @@
    },
    "cpus": 4,
    "loadavg": [
-    4.755859375,
-    6.18701171875,
-    5.853515625
+    9.6015625,
+    11.32763671875,
+    12.1044921875
    ]
   }
  },

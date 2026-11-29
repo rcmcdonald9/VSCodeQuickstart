@@ -8,10 +8,18 @@ Built from the kinematic twin (rnd/twin.build_xml: CAD hulls, CAD masses, joint 
   the model's gravity / Coriolis / inertia feed-forward and the planner's payload estimate; the shoulder balancer
   (τ = K·sin pitch) is a passive force. Reflected rotor inertia (armature) and Coulomb friction from
   rnd/twin.ACTUATOR_DATASHEET. Wrist roll: STS3215 position servo. Lift: GIM6010-8 on the 20T HTD pulley.
-- **Gripper:** the CAD jaw geometry (rnd/parts/hand.py): a fixed fin-ray jaw (contact face x = +21 mm, with the D21 hook
-  foot) and a moving jaw on the gripper servo's horn, a hinge 24 mm on the other side of the roll axis, −40° (open) …
-  +65° (closed). Open, the gap is 44 mm at the finger root and ≈ 60–70 mm at the fingertips (a V). Grip torque: the
-  STS3215, 0.98 N·m rated / 2.94 N·m stall.
+- **Gripper (W28b): the drawn rack1 parallel jaw** (rnd/parts/gripper_rack.py, PIP_GRIPPER=rack1, the default): the
+  fixed finger (pad face x = +30 mm, 10 mm thick, 22 wide, the last 10 mm chamfered to a 2 mm tip at z −168, a 4 mm
+  V-groove at the root) with the D21 hook lip on its back (x 40 → 49, z −166 … −158, 22 wide, on a 4 mm plate), and the
+  moving finger on a carriage (the STS3215 rides it, its Ø36 pinion rolling on the fixed rack under the 194 mm base
+  plate): a slide joint, opening 0 … 110 mm, the moving face at x = 30 − opening. Hard geometry as drawn: base plate,
+  rods, rack, end block, −X end wall + garage, camera + cheeks (static side, −Y), carriage, pinion shroud, pull lip.
+  Contact classes from rnd/hand_sim (pads / hard), grip 30 N (hold; ≈ 0.54 N·m on the Ø36), closing at ≤ 15 N and
+  ≤ 50 mm/s over the last 25 mm (hand_study §5 R17 rule). Masses FROM CAD: the moving body 91.5 g (carriage + finger +
+  shroud + pinion + STS3215) at its CAD COM; the rest of the twin's hand mass placed so the hand's own roll moment at full
+  opening is the CAD's 0.113 N·m (gripper_rack_dep.json); params carries the +51 g (gripper_dm). GRIPPER = "pivot" keeps
+  W23b/W25a's model (fixed fin-ray face x = +21 mm with the D21 hook foot under its tip, the moving jaw on the servo horn,
+  44 mm at the root / 60–70 mm at the tips) for comparison.
 """
 from __future__ import annotations
 
@@ -37,8 +45,71 @@ MIRROR = {"pitch": 1, "roll": 1, "yaw": -1, "elbow": 1, "wpitch": 1, "wroll": -1
 SIDES = ("r", "l")
 MOTOR_SETS = {"gim6010": "default (GIM6010-8 pitch 3:1 / elbow 2:1)", "d20": "D20 (GIM8108-8 pitch + elbow, 3:1)"}
 
-# ---- gripper geometry, hand-body frame (the twin's hand body is 40 mm below the wrist-pitch axis; CAD z + 0.040)
-FACE_X = 0.021                       # fixed fin-ray contact face (hand.py fin_ray face_x 21)
+GRIPPER = "rack1"                    # task-sim hand model (W28b): "rack1" = the drawn (a′) jaw; "pivot" = W23b/W25a's (comparison)
+
+# ---- rack1 (W28b), CAD hand frame in mm (origin on the wrist-pitch axis; the twin's hand body is 40 mm lower: z + 40).
+# FROM rnd/parts/gripper_rack.r1_geom() (checked by check_r1(): building the CAD needs build123d, too heavy per worker).
+R1 = dict(F=30.0, zb=-100.4, zp=-106.4, z_rod=-117.4, rod_y=(-12.0, 6.0), rod_x=(-144.1, 38.0), c_top=-112.4, c_bot=-149.65,
+          c_y=(-24.2, 13.4), c_len=48.6, x0=-144.6, x1=44.0, y_plate=(-30.5, 32.0), z_sh=(-157.15, -120.65), y_sh=(26.5, 28.0),
+          rack_x=(-111.22, 17.62), y_pin=(17.0, 25.0), z_pitch=-117.65, garage=34.0, wall=4.0, z_s=-135.65, r_p=18.0,
+          stroke=110.0, z_tip=-168.0, t=10.0, w=22.0, tip=2.0, v_top=4.0, v_len=28.0, hook_proud=9.0, hook_h=8.0,
+          hook_above=2.0, hook_plate=4.0, cam=((16.1, 43.9), (-66.1, -33.9), (-102.6, -71.4)))
+# masses FROM CAD (gripper_rack.r1_parts volumes, PETG-CF 1.30 g/cm³ at 70 %, STS3215 55 g): the moving body (jaw_moving,
+# grip_shroud, grip_pinion, pad_moving, grip_servo) and its COM relative to the moving pad face (mm)
+R1_MOV = dict(mass=0.0915, com=(-29.9, -1.6, -134.3))
+R1_ROLL_SELF = 0.113                 # N·m: the hand's own weight off the roll axis, jaw fully open (gripper_rack_dep.json)
+R1_F_HOLD, R1_F_CLOSE = 30.0, 15.0   # N: grip hold (hand_study §5: 25–30 N) / closing force until an object is confirmed (R17)
+R1_V_CLOSE, R1_SLOW = 0.050, 0.025   # m/s, m: closing speed over the last 25 mm before the expected contact (R17)
+
+
+def check_r1():
+    """Compare the R1 / R1_MOV constants with the CAD (rnd/parts/gripper_rack): a list of mismatches (empty = consistent)."""
+    from ..parts import gripper_rack as G
+    g = G.r1_geom()
+    bad = [k for k in ("F", "zb", "zp", "z_rod", "c_top", "c_bot", "c_len", "x0", "x1", "z_pitch", "z_s", "r_p")
+           if abs(g[k] - R1[k]) > 0.05]
+    bad += [k for k in ("rod_y", "c_y", "y_plate", "z_sh", "y_sh", "rack_x", "y_pin") if max(abs(a - b) for a, b in zip(g[k], R1[k])) > 0.05]
+    if abs(G.STROKE - R1["stroke"]) > 1e-6 or abs(G.Z_TIP - R1["z_tip"]) > 1e-6:
+        bad.append("stroke / z_tip")
+    P = {n: p for n, p, _ in G.r1_parts(G.STROKE)}
+    rho = 1.30e-3 * 0.7
+    parts = [(P[n].volume * rho, P[n].center()) for n in ("jaw_moving", "grip_shroud", "grip_pinion", "pad_moving")] + [(0.055 * 1000, P["grip_servo"].center())]
+    m = sum(a for a, _ in parts)
+    c = [sum(a * getattr(cc, ax) for a, cc in parts) / m for ax in "XYZ"]
+    M = R1["F"] - G.STROKE
+    if abs(m / 1000 - R1_MOV["mass"]) > 0.002 or max(abs(c[0] - M - R1_MOV["com"][0]), abs(c[1] - R1_MOV["com"][1]), abs(c[2] - R1_MOV["com"][2])) > 1.0:
+        bad.append(f"moving mass / COM: CAD {m / 1000:.4f} kg at ({c[0] - M:.1f}, {c[1]:.1f}, {c[2]:.1f})")
+    return bad
+
+
+def tip_z():
+    """Lowest point of the fingers (hand-body frame, m): rack1 the 2 mm tips; pivot the D21 hook foot (or the fin-ray tip)."""
+    if GRIPPER == "rack1":
+        return (R1["z_tip"] + 40.0) / 1000
+    return HOOK["z"][1] if HOOK_FITTED else FIXED["z"][1]
+
+
+def finger_half_w():
+    """Half width of the fingers across the jaw plane (m): the lowest corner when the hand is tilted about the jaw axis."""
+    return R1["w"] / 2000 if GRIPPER == "rack1" else 0.022
+
+
+def jaw_open(width=None):
+    """Joint command that opens the jaw: rack1 to width + 2 × 15 mm + 10 mm (hand_sim's touch-then-close rule) or fully."""
+    if GRIPPER != "rack1":
+        return JAW_OPEN
+    if width is None:
+        return R1["stroke"] / 1000
+    return min(R1["stroke"] / 1000, width + 0.040)
+
+
+def jaw_closed():
+    return -0.004 if GRIPPER == "rack1" else JAW_CLOSED
+
+
+# ---- pivot (W23b / W25a) gripper geometry, hand-body frame (the twin's hand body is 40 mm below the wrist-pitch axis; CAD z + 0.040)
+FACE_X = 0.030                       # fixed contact face: rack1 pad face x 30 mm (set_gripper() puts the pivot's 0.021 back)
+FACE_X_PIVOT = 0.021                 # fixed fin-ray contact face (hand.py fin_ray face_x 21)
 FIXED = dict(x=(0.021, 0.039), z=(-0.091, -0.128), y=0.014)           # CAD z −131 … −168
 HOOK = dict(x=(0.012, 0.0475), z=(-0.128, -0.136), y=0.0205)          # D21 hook foot: 9 mm past the face, 8 mm high
 SHAFT = (-0.024, -0.0834)            # moving-jaw hinge (x, z): CAD sx −24, zs −123.4
@@ -78,11 +149,133 @@ def jaw_gap(q, z):
     """Gap (m) between the moving fin-ray face and the fixed face at hand-body height z, moving jaw at angle q (rad)."""
     dz = z - SHAFT[1]                                    # below the shaft (negative)
     x = SHAFT[0] + MOVING["x"][1] * math.cos(q) - dz * math.sin(q)   # point on the moving face (rotation about −Y by q)
-    return FACE_X - x
+    return FACE_X_PIVOT - x
+
+
+def set_gripper(name):
+    """Select the task-sim hand model ("rack1" | "pivot") for the next model built."""
+    global GRIPPER, FACE_X
+    assert name in ("rack1", "pivot"), name
+    GRIPPER = name
+    FACE_X = R1["F"] / 1000 if name == "rack1" else FACE_X_PIVOT
+
+
+def _bx(parent, name, lo, hi, cls, extra):
+    """Box from CAD bounds (mm, hand frame) into a body whose frame is CAD + (dx, 0, dz) mm: extra = dict(off=(dx, dz), **attrs)."""
+    dx, dz = extra.get("off", (0.0, 40.0))
+    a = {k: v for k, v in extra.items() if k != "off"}
+    c = [((lo[0] + hi[0]) / 2 + dx) / 1000, (lo[1] + hi[1]) / 2 / 1000, ((lo[2] + hi[2]) / 2 + dz) / 1000]
+    h = [abs(hi[i] - lo[i]) / 2000 for i in range(3)]
+    return ET.SubElement(parent, "geom", name=name, type="box", pos=" ".join(f"{v:.6g}" for v in c), size=" ".join(f"{v:.6g}" for v in h),
+                         **{"class": cls}, **a)
+
+
+def gripper_assets(root):
+    """rack1: the hand_sim contact classes (pads / hard) as <default> classes and the finger prism meshes (both hands)."""
+    if GRIPPER != "rack1":
+        return
+    from ..hand_sim.grippers import CAD_GRIPPERS, _prism
+    g = CAD_GRIPPERS["cad_rack1"]
+    de = root.find("default")
+    if de is None:
+        de = ET.Element("default")
+        root.insert(1, de)
+    if de.find("default[@class='pad']") is None:
+        for e in ET.fromstring(f"<d>{g.defaults(0.7)}</d>"):            # pad μ 0.7 (silicone / EPDM, hand_sim's default)
+            de.append(e)
+    asset = root.find("asset")
+    for side in SIDES:
+        for nm, (face, back, z_top) in _finger_specs().items():
+            for k, pc in enumerate(_finger_pieces(face, back, z_top)):
+                for e in ET.fromstring(f"<a>{_prism(f'{nm}{k}_{side}', pc, -R1['w'] / 2, R1['w'] / 2)}</a>"):
+                    asset.append(e)
+
+
+def _finger_specs():
+    """{name: (pad face x, back direction, root z)} in the CAD hand frame (mm); the moving finger in its own frame (face x 0)."""
+    return {"r1fix": (R1["F"], 1, -118.0), "r1mov": (0.0, -1, R1["c_top"])}
+
+
+def _finger_pieces(face, s, z_top):
+    """Convex x-z pieces of a rack1 finger (gripper_rack.finger): 10 mm thick, 4 mm V-groove from 4 mm under the end block's
+    bottom (z −122, both fingers) over 28 mm, the last 10 mm chamfered on the outer face to a 2 mm tip at z −168."""
+    t, tip, zt = R1["t"], R1["tip"], R1["z_tip"]
+    v0 = -118.0 - R1["v_top"]
+    v1 = v0 - R1["v_len"]
+    vm = (v0 + v1) / 2
+    X = lambda u: face + s * u
+    return [[(X(0), z_top), (X(t), z_top), (X(t), v0), (X(0), v0)],
+            [(X(0), v0), (X(t), v0), (X(t), vm), (X(4.0), vm)],
+            [(X(4.0), vm), (X(t), vm), (X(t), v1), (X(0), v1)],
+            [(X(0), v1), (X(t), v1), (X(t), zt + 10.0), (X(tip), zt), (X(0), zt)]]
+
+
+def _hand_xml_rack1(hand, side, collide=True):
+    """The drawn rack1 gripper in the twin's hand (wrist-roll) body: the twin's gripper hulls off, the CAD parts as
+    primitives (hard) + the finger prisms (pads), the moving finger on a slide joint (opening 0 … 110 mm)."""
+    for g in list(hand.findall("geom")):
+        if g.get("type") == "mesh" and any(k in (g.get("mesh") or "") for k in ("jaws", "gripbase")):
+            g.set("contype", "0"); g.set("conaffinity", "0"); g.set("group", "3")
+    pay = hand.find(f"body[@name='payload_{side}']")
+    if pay is not None:
+        hand.remove(pay)
+    ct = "1" if collide else "0"
+    A = dict(contype=ct, conaffinity="0", mass="0")
+    G = R1
+    # mass: the moving body carries R1_MOV; the rest of the twin's hand box moves in x so the hand's own roll moment at full
+    # opening is the CAD's (R1_ROLL_SELF)
+    for g in hand.findall("geom"):
+        if g.get("type") == "box" and float(g.get("mass", "0")) > 0.1:
+            m_box = float(g.get("mass"))
+            m_s = m_box - R1_MOV["mass"]
+            x_mov = (G["F"] - G["stroke"] + R1_MOV["com"][0]) / 1000
+            x_s = (-R1_ROLL_SELF / 9.81 - R1_MOV["mass"] * x_mov) / m_s
+            p = [float(v) for v in g.get("pos").split()]
+            g.set("mass", f"{m_s:.4f}"); g.set("pos", f"{x_s:.5f} {p[1]} {p[2]}")
+    for nm, lo, hi in (
+            ("plate", (G["x0"], G["y_plate"][0], G["zp"]), (G["x1"], G["y_plate"][1], G["zb"])),
+            ("spindle", (-12.0, -12.0, G["zb"]), (12.0, 12.0, -83.0)),                    # roll spindle / dog over the plate
+            ("endwall", (G["x0"], G["y_plate"][0], G["c_bot"] - 4.0), (G["x0"] + G["wall"], G["y_plate"][1], G["zp"])),
+            ("garage", (G["x0"], G["c_y"][0] - 4.5, G["z_sh"][0] - 4.0), (G["x0"] + G["garage"], G["y_plate"][1], G["zp"])),
+            ("rack", (G["rack_x"][0], G["y_pin"][0], G["z_pitch"] - 1.0), (G["rack_x"][1], G["y_pin"][1], G["zp"])),
+            ("endblock", (G["F"], G["c_y"][0], -118.0), (G["x1"], G["y_pin"][0] - 2.0, G["zp"])),
+            ("hookplate", (G["F"] + G["t"], -G["w"] / 2, G["z_tip"] + G["hook_above"]), (G["F"] + G["t"] + G["hook_plate"], G["w"] / 2, -122.0)),
+            ("hooklip", (G["F"] + G["t"], -G["w"] / 2, G["z_tip"] + G["hook_above"]),
+             (G["F"] + G["t"] + G["hook_proud"], G["w"] / 2, G["z_tip"] + G["hook_above"] + G["hook_h"])),
+            ("cam", (G["cam"][0][0], G["cam"][1][0], G["cam"][2][0]), (G["cam"][0][1], G["cam"][1][1], G["cam"][2][1])),
+            ("cheek0", (12.0, -60.0, -104.4), (17.0, -30.5, -94.0)), ("cheek1", (43.0, -60.0, -104.4), (48.0, -30.5, -94.0))):
+        _bx(hand, f"g{nm}_{side}", lo, hi, "hard", A)
+    for k, y in enumerate(G["rod_y"]):
+        z = (G["z_rod"] + 40) / 1000
+        ET.SubElement(hand, "geom", name=f"grod{k}_{side}", type="cylinder", size="0.003",
+                      fromto=f"{G['rod_x'][0] / 1000} {y / 1000} {z} {G['rod_x'][1] / 1000} {y / 1000} {z}", **{"class": "hard"}, **A)
+    for k in range(4):
+        ET.SubElement(hand, "geom", name=f"gfix{k}_{side}", type="mesh", mesh=f"r1fix{k}_{side}", pos="0 0 0.04", **{"class": "pad"}, **A)
+    # moving body: frame = CAD frame shifted to the moving pad face (x = F + 0.5 mm at opening 0); geoms at z + 40
+    jb = ET.SubElement(hand, "body", name=f"jaw_{side}", pos=f"{(G['F'] + 0.5) / 1000} 0 0")
+    ET.SubElement(jb, "joint", name=f"jaw_{side}", type="slide", axis="-1 0 0", range=f"0 {(G['stroke'] + 0.5) / 1000}", damping="3", armature="0.05")
+    c = R1_MOV["com"]
+    ET.SubElement(jb, "inertial", pos=f"{c[0] / 1000} {c[1] / 1000} {(c[2] + 40) / 1000}", mass=f"{R1_MOV['mass']}", diaginertia="4e-5 4e-5 4e-5")
+    for k in range(4):
+        ET.SubElement(jb, "geom", name=f"gmov{k}_{side}", type="mesh", mesh=f"r1mov{k}_{side}", pos="0 0 0.04", **{"class": "pad"}, **A)
+    for nm, lo, hi in (
+            ("carriage", (-G["t"] - G["c_len"], G["c_y"][0], G["c_bot"]), (-G["t"], G["c_y"][1], G["c_top"])),
+            ("root", (-G["t"], G["c_y"][0], -118.0), (0.0, G["c_y"][1], G["c_top"])),
+            ("shroud", (-44.0, G["c_y"][1], G["z_sh"][0]), (0.0, G["y_sh"][1], G["z_s"] + G["r_p"] + 1.0)),
+            ("pull", (-G["t"] - 3.0, -G["w"] / 2, G["z_tip"] + 12.0), (-G["t"], G["w"] / 2, G["z_tip"] + 16.0))):
+        _bx(jb, f"gm{nm}_{side}", lo, hi, "hard", A)
+    ET.SubElement(hand, "site", name=f"tool_{side}", pos=f"{FACE_X} 0 -0.116", size="0.004", rgba="0 1 0 .5")
 
 
 def _hand_xml(hand, side, collide=True):
-    """Replace the twin's hand collision with the CAD jaw primitives (a convex hull of both jaws fills the gap)."""
+    """Replace the twin's hand collision with the gripper model in force (GRIPPER)."""
+    if GRIPPER == "rack1":
+        return _hand_xml_rack1(hand, side, collide)
+    return _hand_xml_pivot(hand, side, collide)
+
+
+def _hand_xml_pivot(hand, side, collide=True):
+    """W23b / W25a: the CAD pivot jaw primitives (a convex hull of both jaws fills the gap)."""
     for g in list(hand.findall("geom")):
         if g.get("type") == "mesh" and "jaws" in (g.get("mesh") or ""):
             g.set("contype", "0"); g.set("conaffinity", "0"); g.set("group", "3")
@@ -108,7 +301,7 @@ def _hand_xml(hand, side, collide=True):
                   pos=f"{(x0 + x1) / 2} {(y0 + y1) / 2} {(z0 + z1) / 2}", mass="0.02", rgba=".15 .15 .15 1", **fr)
     ET.SubElement(jb, "geom", type="box", size="0.004 0.012 0.013", pos="-0.006 0.01 -0.012", mass="0.001", rgba=".15 .15 .15 1",
                   contype="0", conaffinity="0")
-    ET.SubElement(hand, "site", name=f"tool_{side}", pos=f"{FACE_X} 0 -0.116", size="0.004", rgba="0 1 0 .5")
+    ET.SubElement(hand, "site", name=f"tool_{side}", pos=f"{FACE_X_PIVOT} 0 -0.116", size="0.004", rgba="0 1 0 .5")
 
 
 def build_xml(d, extra_world="", extra_assets="", extra_root="", timestep=0.002):
@@ -126,6 +319,7 @@ def build_xml(d, extra_world="", extra_assets="", extra_root="", timestep=0.002)
     for g in robot.iter("geom"):
         if g.get("contype") != "0":
             g.set("contype", "1"); g.set("conaffinity", "0")
+    gripper_assets(root)
     for side in SIDES:
         _hand_xml(robot.find(f".//body[@name='hand_{side}']"), side)
     # joint friction / armature (reflected rotor inertia) from the datasheet actuator model
@@ -148,8 +342,12 @@ def build_xml(d, extra_world="", extra_assets="", extra_root="", timestep=0.002)
                 ET.SubElement(acts, "position", name=f"a_{j}_{side}", joint=f"{j}_{side}", kp="20", kv="0.6", forcerange=f"{-pk:.2f} {pk:.2f}")
             else:
                 ET.SubElement(acts, "motor", name=f"a_{j}_{side}", joint=f"{j}_{side}", ctrllimited="true", ctrlrange=f"{-pk:.2f} {pk:.2f}")
-        ET.SubElement(acts, "position", name=f"a_jaw_{side}", joint=f"jaw_{side}", kp="8", kv="0.15",
-                      forcerange=f"{-JAW_TAU[1]} {JAW_TAU[1]}")
+        if GRIPPER == "rack1":                                        # hand_sim's parallel-jaw servo: 30 N over 2 mm
+            ET.SubElement(acts, "position", name=f"a_jaw_{side}", joint=f"jaw_{side}", kp=f"{R1_F_HOLD / 0.002:.0f}", kv="40",
+                          forcerange=f"{-R1_F_HOLD} {R1_F_HOLD}", ctrllimited="true", ctrlrange=f"-0.004 {R1['stroke'] / 1000}")
+        else:
+            ET.SubElement(acts, "position", name=f"a_jaw_{side}", joint=f"jaw_{side}", kp="8", kv="0.15",
+                          forcerange=f"{-JAW_TAU[1]} {JAW_TAU[1]}")
     opt = root.find("option")
     opt.set("timestep", str(timestep)); opt.set("integrator", "implicitfast"); opt.set("cone", "elliptic"); opt.set("impratio", "10")
     ET.SubElement(opt, "flag", multiccd="enable")
@@ -182,9 +380,12 @@ class Kin:
         robot = world.find("body[@name='robot']")
         for i, (n, t, ax) in enumerate((("base_x", "slide", "1 0 0"), ("base_y", "slide", "0 1 0"), ("base_yaw", "hinge", "0 0 1"))):
             robot.insert(i, ET.Element("joint", name=n, type=t, axis=ax))
+        gripper_assets(root)
         for side in SIDES:
             hand = robot.find(f".//body[@name='hand_{side}']")
             _hand_xml(hand, side, collide=True)
+            if GRIPPER == "rack1":                            # rack1: the moving finger at its planned opening (jaw_q, fk())
+                continue
             jb = hand.find(f"body[@name='jaw_{side}']")
             hand.remove(jb)                                   # jaws open, rigid: a box over the open moving jaw's sweep
             ET.SubElement(hand, "geom", name=f"jawenv_{side}", type="box", size="0.009 0.014 0.011",
@@ -212,6 +413,8 @@ class Kin:
         mg = math.radians(3.0)                               # sw/safety.py: targets are clamped 3° inside every joint limit
         self.lo[1:] += mg; self.hi[1:] -= mg
         self.badr = [m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, n)] for n in ("base_x", "base_y", "base_yaw")]
+        self.jaw_adr = {s: m.jnt_qposadr[j] for s in SIDES if (j := mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, f"jaw_{s}")) >= 0}
+        self.jaw_q = {s: jaw_open() for s in self.jaw_adr}  # rack1: the planned opening of each moving finger (m)
         self.site = {s: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SITE, f"grasp_{s}") for s in SIDES}
         self.hand = {s: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, f"hand_{s}") for s in SIDES}
         self.robot = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "robot")
@@ -227,6 +430,7 @@ class Kin:
         self.base = np.zeros(3)
         self.allow_hand_contact = set()          # sides whose hand may touch furniture (cloth pinch on the table)
         self.held = None                         # dict(half, off, sides[, yaw]): a carried object as a box obstacle
+        self.roll_min = None                     # rad: a lower bound on both shoulder rolls (abduction: elbows out; W28b basket (c))
         self.n_random = 12                       # random IK restarts after the structured seeds
         self.held_gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "held")
         self.heldf_gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "heldf")
@@ -245,6 +449,8 @@ class Kin:
     def fk(self, q):
         self.d.qpos[self.badr] = self.base
         self.d.qpos[self.adr] = q
+        for s_, a_ in self.jaw_adr.items():
+            self.d.qpos[a_] = max(self.jaw_q[s_], 0.0)
         mujoco.mj_kinematics(self.m, self.d)
 
     def hand_pose(self, s):
@@ -351,6 +557,9 @@ class Kin:
             free = [0] + [i for s in targets for i in range(1 + 6 * SIDES.index(s), 7 + 6 * SIDES.index(s))]
         free = np.array(sorted(set(free)))
         lo, hi = (self.lo.copy(), self.hi.copy()) if bounds is None else bounds
+        if self.roll_min is not None and bounds is None:
+            for i in (2, 8):                                 # roll_r, roll_l (q index): elbows held out (positive roll abducts)
+                lo[i] = min(max(lo[i], self.roll_min), hi[i] - 1e-3)
 
         def full(x):
             q = q0.copy(); q[free] = x
@@ -385,7 +594,7 @@ class Kin:
 
         starts = [np.clip(q0, lo, hi)]
         if seeds:
-            starts += [np.where(np.isin(np.arange(13), free), s_, q0) for dn in (True, False) for s_ in self.seeds(list(targets), down=dn)]
+            starts += [np.clip(np.where(np.isin(np.arange(13), free), s_, q0), lo, hi) for dn in (True, False) for s_ in self.seeds(list(targets), down=dn)]
             rr = np.random.default_rng(len(starts))                       # + random restarts (deterministic)
             starts += [np.where(np.isin(np.arange(13), free), rr.uniform(lo, hi), q0) for _ in range(self.n_random)]
         best, best_info = None, dict(ok=False, why="no IK solution within tolerance")

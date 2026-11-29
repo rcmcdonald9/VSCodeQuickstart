@@ -17,6 +17,10 @@ and snag functions), on the A10 v2 robot (ballast fitted, D18b casters locked, 1
   inertia (rnd/tip.py's basket convention).
 - **SW-T6 transition:** time from the mode's worst pose to PERSON_WS (arms at the 1.5 rad/s slew, lift 0.20 m/s, base
   braked from the cap at A_LOAD) and the detection radius it needs, against PN_PREP_RADIUS (3.5 m).
+- **W28b, the base-stopped set-down mode** ("basket_setdown", x ≤ 0.50 m, z ≤ 0.85 m, ≤ 10 kg; sw/safety.py 6c.): the
+  supervisor refuses it while the base moves and holds the base at 0 m/s while it is in force, so its cases are the
+  base-stopped ones (load toward a wheel and between wheels, the hands on the x = 0.50 face, every IK pose): no braking,
+  e-stop or snag case exists in this mode. The braking reserve is still printed (why the base must stay stopped).
 People-near rules are not changed: with a person approaching or near, the PERSON_WS box (x ≤ 0.35, z ≤ 0.60) and the
 SW-T1 base caps still apply in every mode, so the 8 push cases of A10 are the ones tip.md already passes.
 Writes docs/rnd/task_sim_tip.json (read by rnd/tasks_sim/report.py).
@@ -59,25 +63,28 @@ def t_to_person_box(P, qs, v0, a):
     return dict(t_arms=ta, t_brake=tb, t=t, R=T.R_REACH + T.V_WALK * (T.T_PERCEPT + t), R_set=S.PN_PREP_RADIUS)
 
 
-def check_mode(name, box, loads, d, body, cas, P0, drag=None, basket=False):
-    """loads: payloads (kg); drag: {kg: N} horizontal force at hand height for that payload's state (floor tool)."""
+def check_mode(name, box, loads, d, body, cas, P0, drag=None, basket=False, stopped=False):
+    """loads: payloads (kg); drag: {kg: N} horizontal force at hand height for that payload's state (floor tool).
+    stopped: a base-stopped mode (6c.): only the base-stopped reserve cases gate it (no braking, e-stop or snag case)."""
     from sw import safety as S
     from ..safety_board_sim import F_ROD, SNAG_FRAC
     P = T.poses(d, box)
     P["box_person"] = P0["box_person"]
     qs = P["box"]
-    rows = []
+    rows, info = [], []
     for load in loads:
         for az in T.AZS:
-            for brake in (False, True):
+            for brake in ((False,) if stopped else (False, True)):
                 rows.append(reserve_row(d, body, qs, cas, load, az, S.A_LOAD if brake else 0.0, (drag or {}).get(load, 0.0)))
+            if stopped:                                               # printed only: why the base may not move in this mode
+                info.append(dict(reserve_row(d, body, qs, cas, load, az, S.A_LOAD), what=f"(not allowed: base moving) {load:g} kg at {az:.0f}°, braking 0.3 m/s²"))
     est = []
     for load in loads:
         a30 = T.tip_decel(d, body, qs, load, cas, T.NEED)
-        ramp = min(S.A_LOAD, S.Supervisor.base_stop_decel_for(load))
+        ramp = 0.0 if stopped else min(S.A_LOAD, S.Supervisor.base_stop_decel_for(load))
         est.append(dict(load=load, a0=T.tip_decel(d, body, qs, load, cas), a30=a30, ramp=ramp, ok=bool(a30 >= ramp - 1e-9)))
     snag = []
-    for load in loads:
+    for load in ([] if stopped else loads):
         v = S.Supervisor.caster_locked_v_for(load)
         sts = [T.snag_state(body, d, q, load, name=f"{load:g} kg at the hands") for q in qs]
         st = min(sts, key=lambda s_: T.snag_poly(s_)["v_allow"])
@@ -95,17 +102,16 @@ def check_mode(name, box, loads, d, body, cas, P0, drag=None, basket=False):
                     best = (st, p)
             r = T.snag_eval(best[0], v)
             snag.append(dict(load=load, conv="basket hung 0.12 m under the handles", v=v, frac=r["frac"], F=r["F"], v_allow=r["v_allow"], ok=r["ok"]))
-    info = []
     if drag:                                                          # a bound only: every term at once
         kg = max(loads)
         info.append(dict(reserve_row(d, body, qs, cas, kg, 45.0, S.A_LOAD, max(drag.values())), what=f"bound: {kg:g} kg + {max(drag.values()):.0f} N drag + braking"))
-    if basket:                                                        # SW-T1 question for the owner (rule unchanged): base stopped, a 30 N push
+    if basket and not stopped:                                        # SW-T1 question for the owner (rule unchanged): base stopped, a 30 N push
         for kg in loads[:1]:
             for qs_, what in ((qs, "basket mode box"), (P0["box"], "LOAD_WS (today)")):
                 M, c, p, q = T.worst_pose(body, qs_, kg, T.tilt(d, cas))
                 r, at = T.reserve(d, cas, c[:2], c[2], T.F_PUSH * T.H_PUSH / (M * T.G))
                 info.append(dict(load=kg, reserve=float(r), at=float(at), ok=bool(r >= T.NEED), what=f"{kg:g} kg in the {what}, base stopped, 30 N push at 1.0 m (a person within reach)"))
-    if basket:                                                        # next-fix candidate (not adopted): a set-down box to x 0.50
+    if basket and not stopped and "basket_setdown" not in S.LOAD_MODES:   # W25a's candidate rows (now its own mode, below)
         P5 = T.poses(d, (box[0], (0.50, box[1][1], box[1][2])))["box"]
         for kg in loads:
             for a_, what in ((0.0, "base stopped"), (S.A_LOAD, "braking 0.3 m/s²")):
@@ -130,6 +136,9 @@ def run():
     m = S.LOAD_MODES
     out["modes"].append(check_mode("floor_tool (stick vacuum)", m["floor_tool"]["box"], (1.75, 2.5, 2.6, 3.0), d, body, cas, P0, drag={1.75: F_DRAG}))
     out["modes"].append(check_mode("basket (bed set-down)", m["basket"]["box"], (9.07, 10.0), d, body, cas, P0, basket=True))
+    if "basket_setdown" in m:
+        out["modes"].append(check_mode("basket_setdown (base stopped, W28b)", m["basket_setdown"]["box"], (9.07, 10.0), d, body, cas, P0,
+                                       basket=True, stopped=True))
     OUT.write_text(json.dumps(out, indent=1, default=float))
     return out
 

@@ -33,14 +33,15 @@
  },
  "status": "FAIL",
  "fails": [
-  "yaw coulomb_pct +118.14 (limit 20.0)",
-  "wpitch coulomb_pct +30.38 (limit 20.0)"
+  "yaw coulomb_pct +119.32 (limit 20.0)",
+  "yaw viscous_pct -29.11 (limit 25.0)",
+  "wpitch coulomb_pct +28.59 (limit 20.0)"
  ],
  "motion": {
   "seconds": 45.0,
   "rms_torque_frac": {
-   "yaw": 0.522,
-   "wpitch": 0.512
+   "yaw": 0.521,
+   "wpitch": 0.511
   },
   "supervisor_stops": [],
   "rejected_frames": 0
@@ -48,16 +49,16 @@
  "drift": {
   "yaw": {
    "drift": {
-    "coulomb_pct": 118.143,
-    "viscous_pct": -6.713,
-    "kt_pct": 0.036,
+    "coulomb_pct": 119.318,
+    "viscous_pct": -29.11,
+    "kt_pct": 0.002,
     "backlash_deg": 0.044,
-    "latency_mean_ms": -0.167,
-    "latency_p95_ms": -0.9
+    "latency_mean_ms": 0.0,
+    "latency_p95_ms": 0.0
    },
    "ok": {
     "coulomb_pct": false,
-    "viscous_pct": true,
+    "viscous_pct": false,
     "kt_pct": true,
     "backlash_deg": true,
     "latency_mean_ms": true,
@@ -66,12 +67,12 @@
   },
   "wpitch": {
    "drift": {
-    "coulomb_pct": 30.382,
-    "viscous_pct": -0.841,
-    "kt_pct": 0.015,
+    "coulomb_pct": 28.595,
+    "viscous_pct": -0.491,
+    "kt_pct": -0.007,
     "backlash_deg": -0.022,
-    "latency_mean_ms": -0.333,
-    "latency_p95_ms": -2.0
+    "latency_mean_ms": -0.167,
+    "latency_p95_ms": -0.9
    },
    "ok": {
     "coulomb_pct": false,
@@ -86,31 +87,31 @@
  "fits": {
   "start": {
    "yaw": {
-    "coulomb_nm": 0.16326,
-    "viscous_nms": 0.20869,
-    "kt_scale": 0.97545,
+    "coulomb_nm": 0.1628,
+    "viscous_nms": 0.08255,
+    "kt_scale": 0.97496,
     "backlash_rad": 0.003815,
     "latency_ms": {
-     "mean": 2.167,
-     "p95": 2.9
+     "mean": 2.0,
+     "p95": 2.0
     }
    },
    "wpitch": {
-    "coulomb_nm": 0.05286,
-    "viscous_nms": 0.45159,
-    "kt_scale": 1.01861,
+    "coulomb_nm": 0.05424,
+    "viscous_nms": 0.37069,
+    "kt_scale": 1.01876,
     "backlash_rad": 0.004196,
     "latency_ms": {
-     "mean": 2.333,
-     "p95": 4.0
+     "mean": 2.167,
+     "p95": 2.9
     }
    }
   },
   "end": {
    "yaw": {
-    "coulomb_nm": 0.35614,
-    "viscous_nms": 0.19468,
-    "kt_scale": 0.9758,
+    "coulomb_nm": 0.35705,
+    "viscous_nms": 0.05852,
+    "kt_scale": 0.97498,
     "backlash_rad": 0.004578,
     "latency_ms": {
      "mean": 2.0,
@@ -118,9 +119,9 @@
     }
    },
    "wpitch": {
-    "coulomb_nm": 0.06892,
-    "viscous_nms": 0.44779,
-    "kt_scale": 1.01876,
+    "coulomb_nm": 0.06975,
+    "viscous_nms": 0.36887,
+    "kt_scale": 1.01869,
     "backlash_rad": 0.003815,
     "latency_ms": {
      "mean": 2.0,
@@ -155,7 +156,7 @@
    [
     "loop period (SW1: p99 |period \u2212 2 ms| < 1 ms)",
     "\u2139\ufe0f",
-    "p50 0.49, p99.9 1.48, max 11.46 ms; jitter p99 1.62 ms; > 8 ms: 3 \u2014 virtual run: compute time per cycle, not a real-time measurement"
+    "p50 0.57, p99.9 8.56, max 153.04 ms; jitter p99 3.06 ms; > 8 ms: 72 \u2014 virtual run: compute time per cycle, not a real-time measurement"
    ],
    [
     "CAN B2 controller health",
@@ -169,7 +170,7 @@
    ]
   ],
   "loop": {
-   "n": 61181,
+   "n": 61180,
    "period_ms": 2.0,
    "bins_ms": [
     "0\u20131",
@@ -186,40 +187,40 @@
     "> 25"
    ],
    "counts": [
-    60904,
-    216,
-    19,
-    11,
-    9,
-    11,
-    5,
-    3,
-    0,
-    3,
-    0,
-    0
+    52339,
+    5712,
+    671,
+    220,
+    247,
+    220,
+    244,
+    1374,
+    81,
+    45,
+    17,
+    10
    ],
    "interval_ms": {
-    "p50": 0.493,
-    "p99": 0.865,
-    "p999": 1.479,
-    "p9999": 3.879,
-    "max": 11.458
+    "p50": 0.575,
+    "p99": 5.065,
+    "p999": 8.564,
+    "p9999": 40.951,
+    "max": 153.04
    },
    "jitter_ms": {
-    "p99": 1.621,
-    "p999": 1.637,
-    "max": 9.458
+    "p99": 3.065,
+    "p999": 6.564,
+    "max": 151.04
    },
    "over_ms": {
-    "3": 11,
-    "4": 6,
-    "6": 3,
-    "8": 3,
-    "10": 2,
-    "15": 0,
-    "20": 0,
-    "25": 0
+    "3": 1771,
+    "4": 1527,
+    "6": 153,
+    "8": 72,
+    "10": 35,
+    "15": 16,
+    "20": 14,
+    "25": 10
    }
   },
   "samples": [
@@ -253,7 +254,7 @@
       "bus_off": 0,
       "restarts": 0,
       "bus_errors": 2,
-      "rx_dropped": 0,
+      "rx_dropped": 1,
       "tx_dropped": 0
      },
      "B2": {
@@ -264,14 +265,14 @@
       "restarts": 0,
       "bus_errors": 1,
       "rx_dropped": 0,
-      "tx_dropped": 1
+      "tx_dropped": 0
      }
     },
     "cpus": 4,
     "loadavg": [
-     5.59033203125,
-     6.2685546875,
-     5.89013671875
+     8.64453125,
+     10.9287109375,
+     11.9462890625
     ],
     "drive_temp_c": {
      "yaw": 38,
@@ -309,7 +310,7 @@
       "bus_off": 0,
       "restarts": 0,
       "bus_errors": 2,
-      "rx_dropped": 0,
+      "rx_dropped": 1,
       "tx_dropped": 0
      },
      "B2": {
@@ -320,14 +321,14 @@
       "restarts": 0,
       "bus_errors": 1,
       "rx_dropped": 0,
-      "tx_dropped": 1
+      "tx_dropped": 0
      }
     },
     "cpus": 4,
     "loadavg": [
-     5.54296875,
-     6.2470703125,
-     5.88525390625
+     8.5927734375,
+     10.8798828125,
+     11.9248046875
     ],
     "drive_temp_c": {
      "yaw": 39,
@@ -365,7 +366,7 @@
       "bus_off": 0,
       "restarts": 0,
       "bus_errors": 2,
-      "rx_dropped": 0,
+      "rx_dropped": 1,
       "tx_dropped": 0
      },
      "B2": {
@@ -376,14 +377,14 @@
       "restarts": 0,
       "bus_errors": 1,
       "rx_dropped": 0,
-      "tx_dropped": 1
+      "tx_dropped": 0
      }
     },
     "cpus": 4,
     "loadavg": [
-     5.54296875,
-     6.2470703125,
-     5.88525390625
+     8.94580078125,
+     10.91552734375,
+     11.9306640625
     ],
     "drive_temp_c": {
      "yaw": 39,
@@ -421,7 +422,7 @@
       "bus_off": 0,
       "restarts": 0,
       "bus_errors": 3,
-      "rx_dropped": 0,
+      "rx_dropped": 1,
       "tx_dropped": 0
      },
      "B2": {
@@ -432,14 +433,14 @@
       "restarts": 0,
       "bus_errors": 1,
       "rx_dropped": 0,
-      "tx_dropped": 1
+      "tx_dropped": 0
      }
     },
     "cpus": 4,
     "loadavg": [
-     5.73974609375,
-     6.2763671875,
-     5.89697265625
+     8.86962890625,
+     10.86669921875,
+     11.9091796875
     ],
     "drive_temp_c": {
      "yaw": 40,
@@ -478,7 +479,7 @@
      "bus_off": 0,
      "restarts": 0,
      "bus_errors": 0,
-     "rx_dropped": 0,
+     "rx_dropped": 1,
      "tx_dropped": 0
     },
     "B2": {
@@ -489,14 +490,14 @@
      "restarts": 0,
      "bus_errors": 0,
      "rx_dropped": 0,
-     "tx_dropped": 1
+     "tx_dropped": 0
     }
    },
    "cpus": 4,
    "loadavg": [
-    4.85595703125,
-    6.18359375,
-    5.8544921875
+    9.6015625,
+    11.32763671875,
+    12.1044921875
    ]
   },
   "end": {
@@ -529,7 +530,7 @@
      "bus_off": 0,
      "restarts": 0,
      "bus_errors": 3,
-     "rx_dropped": 0,
+     "rx_dropped": 1,
      "tx_dropped": 0
     },
     "B2": {
@@ -540,14 +541,14 @@
      "restarts": 0,
      "bus_errors": 3,
      "rx_dropped": 2,
-     "tx_dropped": 1
+     "tx_dropped": 0
     }
    },
    "cpus": 4,
    "loadavg": [
-    5.72216796875,
-    6.2412109375,
-    5.89453125
+    9.1435546875,
+    10.7373046875,
+    11.8310546875
    ]
   }
  },
