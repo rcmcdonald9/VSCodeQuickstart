@@ -1631,3 +1631,8 @@ One long push instead of half-hour runs. In order:
 ## 2026-11-29 W29b gripper follow-ups merged
 - The ToF lead groove moved clear of rod 0 (x 39.6–42, closed by the raised hook plate; +0.4 g, R2 1.505×). harness_cad shows 0 routes through solids robot-wide, and the two base static rows are clear on the merged base. One sweep row is left: L-GRP into the rim at l.pitch +40° (→ W26a).
 - tasks_sim and hand_sim are on the new lip: basket (b) 32/50, fetch 46, Ø66 can 47, vacuum 12, kitchen 14, floor 31, shelf 20; hand_sim 11/14 unchanged.
+
+## 2026-11-29 W27a safety board merged (review revision abac6de, not yet reviewable)
+- D32 drawn: U20 = two board timers (RC 2.04–2.49 s + crystal counter 2.218–2.250 s) on their own 3.3 V rail, two BSS84 switches in series, a power-up cross-check (BT_PROVEN / BT_FAULT, BT_OK → GPIO5); base off 1.85–2.25 s; 8 new sim rows ✅ (mismatch, dead/stuck timer, rail loss); 382 parts, ERC 0/0, cross-check 0 differences. U21's VIN sense is now a true Kelvin tap. W22b's DRC had run every net as Default; the net classes are now applied.
+- PCB 240 × 160 mm, 2 layers: **32 connections still open** (including LATCH ×4, U8_OUT, G_B), 0 DRC errors; Freerouting continuations hang. **The board is far bigger than the 90 × 56 mm power-board envelope in base.py** (W22b's 240 × 135 already was). Not orderable or reviewable yet → W31a.
+- Harness electrical: XT30(2+2) per motor; lift on its own pair (category 0, not a VBUS_B splice); lidar UART on a 14-pin pogo with base-side 5 V; torso node on USB; B2/C2 → [adapter, wpitch]. The W25b camera becomes UVC + a forearm USB hub (5.12 m > the 5 m USB 2 limit). sw pin map (GPIO26, GPIO5). BOM ≈ −$10 timers, +$10 node, +$0–28 camera/hub (to the BOM pass).
