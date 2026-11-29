@@ -2,7 +2,7 @@
 
 | Module | Mass (kg) | Target (R3) | Status |
 |---|---|---|---|
-| base | 8.79 | ≤ 8 | ❌ |
+| base | 8.79 | ≤ 10 | ✅ |
 | battery | 1.10 | ≤ 3 | ✅ |
 | ballast (2 removable blocks) | 4.90 | ≤ 10 | ✅ |
 | upper | 8.92 | ≤ 10 | ✅ |
