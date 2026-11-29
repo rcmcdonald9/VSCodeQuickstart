@@ -5,7 +5,7 @@
 analysed design. It is the "board drawn in KiCad" that RND_PLAN §4 item 5 and the G-SB gate ([safety_board_tests.md](safety_board_tests.md))
 wait for. **W22b (owner, 2026-11-28: "Fix the safety board first, then we'll review"):** the 13 netlist issues the W20b drawing patched
 (N1–N13) are fixed in electrical.py itself, the open design values are chosen (*For the reviewers* below), and the board is routed.
-**Review revision: commit `REVIEW_HASH`** (the reviewers are the owner and the owner's father, D30; nothing here is reviewed or signed). Not a certified safety function.
+**Review revision: commit `065df47489693fcafbb91978c7e75757a177cf94`** (the commit after it only writes this hash into this page) (the reviewers are the owner and the owner's father, D30; nothing here is reviewed or signed). Not a certified safety function.
 
 | | Result |
 |---|---|
@@ -193,7 +193,7 @@ Files: rnd/kicad_board.py (design model + schematic writer), rnd/kicad_symbols.p
 
 ## What the G-SB reviewers get (and what is still open)
 
-1. **The revision to review:** commit `REVIEW_HASH` on this branch (gate evidence item 2): electrical.md / electrical.py netlist v5, safety_board_sim.md as re-run, the KiCad project in hardware/safety_board/ and its fab/ outputs. Their own `python -m rnd.safety_board_sim` re-run (evidence item 5) now reproduces safety_board_tests.md byte for byte.
+1. **The revision to review:** commit `065df47489693fcafbb91978c7e75757a177cf94` on this branch (gate evidence item 2): electrical.md / electrical.py netlist v5, safety_board_sim.md as re-run, the KiCad project in hardware/safety_board/ and its fab/ outputs. Their own `python -m rnd.safety_board_sim` re-run (evidence item 5) now reproduces safety_board_tests.md byte for byte.
 2. **The values in *For the reviewers*** above, each with its source; the TI / Microchip numbers there come from web-search extracts and are to be re-read from the PDFs.
 3. **The layout items in *PCB*:** clamp-loop inductance (ESTIMATE), the Q6 / Q9 pin necks, gate traces under the package bodies, the star point and Kelvin taps, the creepage choices, and anything listed under *Routing status*.
 4. **Not in this revision (owner / lead calls):** D32's board-level OFF-delay timer pair (the drawing still has the G9SA U20 and its harness J19); the K1 coil current (sizes F5 and Q4's dissipation); the G5LE-1 coil current (Q5's base drive); safety_board_tests.md T4 still names the pre-charge resistor "R3" (now R5): the tests owner edits that file, not this branch.

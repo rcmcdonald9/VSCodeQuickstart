@@ -11,6 +11,7 @@ Base commit: 6d2bc0e
 - Board sim re-run: same verdicts (111 ✅ / 49 ❌ counter-examples); tests_md() fixed to keep the D30 G-SB text (safety_board_tests.md byte-identical).
 - PCB: rnd/kicad_pcb.py rewritten (layered power zones, Kelvin pocket, gate highway, keepout-guided Freerouting round trip, own SES importer, net classes kept, fab/). Routed: 0 DRC rule errors, 53 connections open (listed in safety_board_kicad.md *Routing status*).
 - safety_board_kicad.md rewritten (what changed, For the reviewers, PCB, routing status, review hash).
+- Review revision: 065df47489693fcafbb91978c7e75757a177cf94 (recorded in safety_board_kicad.md by the next commit).
 - Final checks: rnd.electrical ✅, safety_board_sim ✅, sw.test_s1 ✅, rnd.check --since 6d2bc0e ✅.
 
 ## Next (not done here)
