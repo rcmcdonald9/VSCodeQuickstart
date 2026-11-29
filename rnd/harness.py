@@ -288,7 +288,7 @@ def f10_lines():
           "- the detach plug becomes a 10-pin pogo block with D+ / D− on adjacent pins flanked by GND pins (≈ 5 mm of pin: short against the 480 Mbps edge), "
           "the shield on GND at the hub end only; the powered USB hub moves to the torso e-tray (so the arm run is one segment);",
           "- acceptance in C11 as above; fallback if it fails: a USB 2.0 redriver at the torso side of the plug (ESTIMATE ≈ $5), then a manual latching connector (M8 / GX12 class).", "",
-          f"**Lift umbilical (missing before), verified.** The torso rides {um['stroke']:.2f} m on the mast; the battery, contactor and branch fuses are in the base, the Pi in the torso. "
+          f"**Lift umbilical (missing before), verified (superseded by W24c's rolling ribbons, below; kept for the wire sizing).** The torso rides {um['stroke']:.2f} m on the mast; the battery, contactor and branch fuses are in the base, the Pi in the torso. "
           f"A vertical drag chain fixed at mid-stroke: chain {um['chain']:.2f} m (stroke / 2 + π × R {CHAIN['R'] * 1e3:.0f} mm), cable {um['L']:.2f} m one way with the fixed runs.", "",
           "| Circuit | Conductors | Wire | Sustained / peak (A) | Base fuse | Drop at peak (V) | W/m per conductor (sustained) |", "|---|---|---|---|---|---|---|"]
     L += [f"| {r['name']} | {r['n']} | {str(r['awg']) + ' AWG silicone' if r['awg'] else f'Ø{r['od']:.1f} signal'} | "
@@ -432,7 +432,7 @@ PIGTAILS = [
     dict(route="B-BLT", module="Bumper light ring (LED strip)", label="B-BLT-S", circ="5 V, GND, DIN", conn="SM3", mate="base-node header (SM3 lead)",
          park="inside the skirt at 60°", trunk="base node", step=3, sub=2, test="LED test pattern from the node"),
     dict(route="B-ESB", module="Base e-stop mushroom (2 × NC + sense; not in the CAD)", label="B-ESB-E", circ="ch1 loop, ch2 loop, sense", conn="XH6",
-         mate="safety-board e-stop header", park="under its deck hole", trunk="power board", step=2, sub=3,
+         mate="safety-board e-stop header", park="lead up through its deck hole as the deck goes on", trunk="power board", step=2, sub=2,
          test="each NC loop < 1 Ω released, open when pressed"),
     # --- torso ---
     *[dict(route=f"{S}-PIT", module=f"{nm.capitalize()} shoulder-pitch cartridge (GIM6010-8, {c}1 0x01)", label=f"{S}-PIT-PC {c}1:0x01",
@@ -500,30 +500,50 @@ PIGTAILS = [
 # Trunks (pre-made, plugged at hook-up). route ids; where each end lands; the hook-up step / sub-step it happens at.
 TRUNKS = [
     dict(routes=["B-RING"], name="Base ring trunk", label="B-RNG", ends="power board (VH2 VBUS_B, XH4 CAN A + logic) → drops: 4 × XT30(2+2) wheels, XT30(2+2) lift (up through the deck), "
-         "SM4 BMS, SM4 lidar (up through the deck), SM4 base node (end)", step=2, sub=2, when="before the deck goes on (the base is closed after it)"),
+         "SM4 BMS, SM4 lidar (up through the deck), SM4 base node (end)", step=2, sub=2, when="laid and plugged in the base hook-up, before the deck goes on (the base is closed after it)"),
     dict(routes=["B-PLUG"], name="Power board → mast-foot plug", label="B-PLG", ends="power board (2 × M5 rings arm feeds, VH2 12 V-input, VH2 logic, XH6 e-stop/safety) → "
-         "plug housing: 3 × XT60 + 14-pin pogo", step=4, sub=0, when="plug end pushed up through the deck pass-through and seated in the plug housing"),
+         "plug housing: 3 × XT60 + 14-pin pogo", step=0, sub=2, when="laid from the power board with the base electronics; its plug end is pushed up through the deck pass-through and seated in the plug housing at step 4 (coupling)"),
     dict(routes=["U-UMB"], name="Lift umbilical (flat ribbon, rolling loop on the duct's +Y face)", label="U-UMB",
          ends="mast-foot plug (upper half: 3 × XT60 + 14-pin pogo) → hub tray: 2 × XT60 (arm feeds), 2 × XT30 (12 V-converter input, logic 24 V), SM4 CAN A, SM6 e-stop + safety, SM4 lidar UART",
-         step=13, sub=3, when="fixed run taped on the belt duct at step 4 (duct), torso end through the back-wall slot at step 6, plugged at the hook-up"),
+         step=4, sub=4, when="feed, fold former and fixed run taped on the belt duct when the duct is clipped on; torso end through the back-wall slot at step 6; both ends plugged in the hook-ups (13, 14)"),
     dict(routes=["H-LIFT", "H-NECK"], name="Head lead (flat ribbon, rolling loop on the duct's −Y face, pan loop, neck)", label="H-LED",
          ends="hub tray: SM4 (logic 24 V, CAN A), SM3 (12 V, GND, TTL 3), USB-A (FPC) → head: SM4 face screen (CAN A end, 120 Ω), USB-C camera, STS tilt + pan",
-         step=14, sub=1, when="threaded through the neck bar at step 12 (yoke); torso end plugged at the hook-up"),
+         step=12, sub=1, when="threaded through the neck bar and the −Y pivot stub with the yoke; fixed run taped on the duct; torso end plugged in hook-up 14"),
     *[dict(routes=[f"{S}-TRK-T", f"{S}-TRK-P"], name=f"{S} pitch ribbon (torso run + pitch clock spring + plug torso half)", label=f"{S}-RBP",
            ends=f"hub tray: XT60 (arm 24 V from the umbilical), 2 × GH4 (CAN {c}1, {c}2 adapters), USB-A (hub) → detach plug torso half (XT60 + 10-pin pogo); pitch drop XT30(2+2)",
-           step=14, sub=2, when="spiral wound into the pitch ring at step 5 (outer wall); torso end plugged at the hook-up")
+           step=5, sub=2, when="spiral wound into the pitch ring with the outer wall, plug torso half seated in the hub at sub-step 3; torso run tied over the bracket top; torso end plugged in hook-up 14")
       for s, (S, nm, c) in SIDES.items()],
     *[dict(routes=[f"{S}-TRK-R", f"{S}-TRK-Y", f"{S}-TRK-A"], name=f"{S} shoulder ribbon (plug arm half → roll + yaw clock springs → elbow node)", label=f"{S}-RBS",
-           ends=f"detach plug arm half → drops: roll XT30(2+2), yaw XT30(2+2), shoulder node SM4 (B1 end) → elbow node (24 V, CAN {c}2, USB through)", step=8, sub=3,
+           ends=f"detach plug arm half → drops: roll XT30(2+2), yaw XT30(2+2), shoulder node SM4 (B1 end) → elbow node (24 V, CAN {c}2, USB through)", step=7, sub=0,
            when="arm half in the ferrule at step 7, yaw spiral at step 8, roll spiral at step 9; drops plugged as each motor goes in")
       for s, (S, nm, c) in SIDES.items()],
     *[dict(routes=[f"{S}-TRK-F"], name=f"{S} forearm ribbon (elbow node → elbow clock spring → CF tube → wrist)", label=f"{S}-RBF",
-           ends="elbow node → drops: DM-J4310 XT30(2+2) (B2 end), CSI bridge (USB) → hand ribbon", step=11, sub=1, when="spiral at step 9 (elbow cassette), tube run at step 11")
+           ends="elbow node → drops: DM-J4310 XT30(2+2) (B2 end), CSI bridge (USB) → hand ribbon", step=9, sub=1, when="spiral wound into the elbow cassette; the tube run is threaded through the CF tube at step 11")
       for s, (S, nm, c) in SIDES.items()],
     *[dict(routes=[f"{S}-TRK-W"], name=f"{S} hand ribbon (bridge → wrist clock springs → gripper)", label=f"{S}-RBH",
-           ends="CSI bridge + elbow node's 12 V/TTL and I²C → wrist-roll servo, gripper servo, Qwiic chain (ToF, 2 tactile), camera FFC", step=11, sub=3,
+           ends="CSI bridge + elbow node's 12 V/TTL and I²C → wrist-roll servo, gripper servo, Qwiic chain (ToF, 2 tactile), camera FFC", step=11, sub=2,
            when="with the hand (step 11)") for s, (S, nm, c) in SIDES.items()],
 ]
+
+
+def plug_at(pt):
+    """When a pigtail is mated with its trunk: in the zone's hook-up, or at its own step where the next sub-step encloses
+    the joint (the arm ribbon is already in place there)."""
+    r = pt["route"]
+    own = {"ROL": (7, "before sub-step 2 (the front collar encloses the roll-link channel)"),
+           "YAW": (8, "before sub-step 6 (the yaw hood)"), "YEN": (8, "before sub-step 6 (the yaw hood)"), "SND": (8, "before sub-step 6 (the yaw hood)"),
+           "REN": (9, "soldered into the ribbon's spare core at once"), "WRR": (11, "at once (the palm closes)"), "GRP": (11, "at once (the gripper closes)"),
+           "TOF": (11, "at once"), "TAC": (11, "at once"), "CAM": (11, "at once"), "H-TLT": (12, "with the head shell halves (sub-step 3)"),
+           "H-CAM": (12, "at sub-step 4 (face and camera)")}
+    key = r if r.startswith("H-") else r.split("-", 1)[1] if r[:2] in ("L-", "R-") else ""
+    if key in own:
+        st, w = own[key]
+        return dict(step=st, title=GUIDE[st], when=f"step {st}, {w}")
+    if r in ("B-LIFT", "B-LDR"):
+        return dict(step=13, title=GUIDE[13], when="hook-up 13 (lift, lidar, coupling, umbilical)")
+    if r.startswith("B-"):
+        return dict(step=2, title=GUIDE[2], when="base hook-up, before the deck (step 2, before sub-step 3)")
+    return dict(step=14, title=GUIDE[14], when="hook-up 14 (torso, head and arms)")
 
 
 def _expand(route):
@@ -535,7 +555,7 @@ def cad_results():
     return json.loads(p.read_text()) if p.exists() else None
 
 
-SPIRAL_S = {"pitch": 0.80, "roll": 0.25, "yaw": 0.75, "elbow": 0.60, "wrist": 0.40, "wroll": 0.35}   # ribbon in each cassette (m), JOINTS / proposals
+SPIRAL_S = {"pitch": 0.80, "roll": 0.25, "yaw": 0.75, "elbow": 0.60, "wrist": 1.10, "wroll": 0.35}   # ribbon in each cassette (m), JOINTS / proposals
 WASTE, TERM = 0.10, 0.03      # cut-length allowance, + per end for stripping / termination (m)
 
 
@@ -579,7 +599,7 @@ def guide_export(R, routes, hc):
         c = conn(pt["route"], rt, pt["conn"].split(" ")[0], "b", pt["label"])
         out["pigtails"].append(dict(id=pt["route"], label=pt["label"], module=pt["module"], circuits=pt["circ"], wires=rt.cable,
                                     length_cad_m=round(L, 3), cut_length_m=cut, connector=pt["conn"], mates=pt["mate"], park=pt["park"],
-                                    trunk=pt["trunk"], prewire=dict(step=pt["step"], title=GUIDE[pt["step"]], after_sub=pt["sub"]),
+                                    trunk=pt["trunk"], prewire=dict(step=pt["step"], title=GUIDE[pt["step"]], after_sub=pt["sub"]), plug=plug_at(pt),
                                     test=pt["test"], route=pts, radius=round(rt.r, 2), connector_body=c))
         for i in range(1, len(rt.pts) - 1):
             if i - 1 in rt.flexset and i in rt.flexset:
@@ -610,6 +630,36 @@ def guide_export(R, routes, hc):
     return out
 
 
+# Features the CAD harness needs that are not a route crossing (the crossings come from harness_cad.json): owner file,
+# part, what, where, why.
+MANUAL_FEATURES = [
+    ("rnd/parts/base.py", "torque hangers (4)", "15 × 8 mm tab with 2 tie slots reaching r 60 mm at z 140 (the base ring's tie points)",
+     "inboard face of each hanger's deck flange", "the base ring is laid and plugged before the deck closes the base"),
+    ("rnd/parts/base.py", "coupling / plug", "14-pin pogo block instead of 12 (+ LIDAR_TX, LIDAR_RX) and a pocket for the plug's upper half in the coupling's front wall",
+     "x −30 … −10, |y| ≤ 22, z 155 … 195", "the lidar's data had no path across the coupling (electrical.md pin list)"),
+    ("rnd/parts/upper.py", "hub tray (new printed tray)", "≈ 58 × 96 × 70 mm tray: torso node, 5 USB-CAN adapters, powered USB 3 hub, 12 V 10 A DC-DC, the umbilical / ribbon "
+     "terminations", "x −14 … 44, |y| ≤ 48, z lift − 35 … + 35 (between the pitch cans, in front of the carriage)", "the e-tray (60 × 150) is full with the Pi and the 5 V DC-DC"),
+    ("rnd/parts/upper.py", "torso back wall", "2 × 12 × 30 mm ribbon slots at y ±(45 … 55), z lift − 40 … − 10", "x −100", "umbilical (+y) and head lead (−y) into the torso"),
+    ("rnd/parts/covers.py", "spine pod", "side walls out from |y| 55 to 63; floor slots 32 × 6 at y ±(55 … 61); duct hole +4 mm on ±y; clips for the moving runs on the inner side walls",
+     "x −153 … −98", "the rolling loops' moving runs ride the pod walls (R 19.4 / 23.4 mm)"),
+    ("rnd/parts/covers.py", "belt duct", "fold former (r 6 half-round, printed) at z 660 on the +y face; tape lands on ±y faces", "x −148 … −121",
+     "the umbilical's fixed run and the head lead's fixed run are taped to the duct (static)"),
+    ("rnd/parts/arm.py", "elbow clock-spring cassette", "annulus r 35 … 52 × 17.5 mm on the +Y side of the elbow (not in the CAD; harness.py's r 22 … 50 overlaps the Ø66 elbow shaft)",
+     "elbow axis, between the +Y seat cap and the forearm's elbow end", "the ribbon below the elbow node is 16 mm wide (12 V/TTL and the I²C pair join it)"),
+    ("rnd/parts/hand.py", "wrist-pitch clock-spring cassette", "annulus r 31 … 46 × 24 mm round the DM-J4310 can at its output end, ribbon 1.1 m (harness.py's r 16 … 30 cannot "
+     "exist: the J4310 is Ø57 with no through-bore); rotating face bonded to the palm boss", "wrist axis",
+     "carries the CSI FFC (16 mm), 12 V/TTL and the Qwiic pair: 22.8 mm wide, 1.3 mm thick → 316° packed vs 264° needed"),
+    ("rnd/parts/hand.py", "wrist-roll clock-spring cassette + wrist camera on the palm", "annulus r 12 … 24 × 8 mm under the servo round the dog; the camera moves to the palm "
+     "(hand frame, before the roll)", "z −84 … −71 (hand frame)", "a 16 mm FFC cannot wind under the servo; with the camera on the palm only the gripper servo and the Qwiic pair (6.8 mm) cross the roll"),
+    ("rnd/parts/arm.py / covers.py", "CSI bridge mount", "25 × 25 mm board pocket on the wrist can's rear (+Y) end and 3 mm relief in the wrist covers", "forearm frame (0, 96, −300)", "D12 bridge"),
+    ("sw/config/can_map.yaml (sw owner)", "B2 / C2 termination", "termination: [adapter, wpitch] (was [adapter, elbow_node]): the DM-J4310 is the far end of the bus",
+     "–", "the elbow node sits mid-bus in the neck tube"),
+    ("sw/config/can_map.yaml (sw owner)", "pitch encoder", "pitch AS5048A read by the torso node (it is on the torso side of the detach plug); the shoulder node reads roll (PWM) + yaw",
+     "–", "SPI cannot cross the detach plug or the shoulder clock springs"),
+    ("docs/rnd/electrical.md (electrical owner)", "motor drops", "XT30(2+2) (24 V + CAN H/L in one plug, 15 A) instead of 2-pin VH + 4-pin GH: the GIM6010's 9.3 A stall is 1.07× a VH's 10 A",
+     "–", "one connector per motor, cheaper"),
+]
+
 # Final hook-up (the guide's two wiring steps become these, plus the base hook-up before the deck closes the base)
 HOOKUP = [
     dict(step=2, title=GUIDE[2], before_sub=3, name="Base hook-up (before the deck)", actions=[
@@ -635,6 +685,192 @@ HOOKUP = [
      tests=["CAN termination with power off: A, B1, B2, C1, C2 each read 60 Ω H–L (two 120 Ω ends)",
             "Polarity: + at every XT30(2+2) drop before the motor is plugged (bench 24 V through a 1 A fuse)",
             "Power-up through the e-stop chain (sw/bringup.py): every CAN id answers, servos ping, cameras and the lidar enumerate"])]
+
+
+# ---- W24c BOM: wire by gauge and length from the CAD routes, connectors by count, ties, sleeving, labels -----------------
+CONN_COUNT = {"XT90": (1, "battery ↔ power board"), "XT60": (7, "3 coupling + 2 arm feeds at the hub tray + 2 arm detach plugs"),
+              "XT30-22": (15, "one per GIM / DM motor: 4 wheels, lift, 2 × (pitch, roll, yaw, elbow, wrist pitch)"),
+              "XT30": (2, "hub tray: 12 V-converter input, logic 24 V"), "SM2": (3, "speaker, pawl solenoid, spare"),
+              "SM3": (4, "chest light, light ring, head TTL break, tilt branch"),
+              "SM4": (11, "BMS, base node, lidar (2), umbilical CAN A, head lead (2), 2 shoulder nodes, 2 elbow nodes"),
+              "SM6": (2, "torso e-stop ↔ umbilical, umbilical safety signals"), "VH2": (5, "power board: VBUS_B ring, 12 V-input, logic, solenoid, dock"),
+              "XH2": (1, "dock ID at the base node"), "XH4": (1, "ring CAN A + logic at the power board"), "XH6": (2, "e-stop / safety at the safety board, base mushroom"),
+              "GH4": (5, "USB-CAN adapters A, B1, B2, C1, C2"), "GH5": (4, "cliff ToF"), "GH6": (6, "pitch, yaw, elbow encoders × 2"),
+              "RING": (4, "arm-feed studs on the power board"), "POGO14": (1, "12 → 14-pin coupling block (+ lidar UART)")}
+SUNDRY = [  # (item, qty, unit $, need)
+    ("Solder sleeves (T-splices for the trunk drops)", 56, 0.06, "base ring and arm-ribbon drops (24 V + CAN at each)"),
+    ("120 Ω 0.25 W resistors (bus ends without an on-board terminator)", 3, 0.02, "B2 / C2 ends in the DM-J4310 plugs, head screen if it has none"),
+    ("White write-on heat-shrink 6 mm, labels (2 m)", 1, 4.0, "label on both halves of every connector (≈ 140 labels)"),
+    ("Coloured heat-shrink bands 6 mm assortment", 1, 3.0, "bus colour bands"),
+    ("Braided PET sleeving Ø6 (m)", 1.2, 0.45, "base plug bundle, torso runs (abrasion at the bracket top)"),
+    ("PET carrier + PTFE tape for the two lift ribbons (m)", 3.0, 1.0, "umbilical and head lead rolling loops (the arm cassettes' tape is in the ribbon-stock line)"),
+]
+EXISTING_LINES = {"Connectors (Neon #2 F10): XT90, 5 × XT60, pogo blocks, JST-GH/VH, wire": 62.0,
+                  "Lift umbilical: drag chain 15 × 30 R 50 + wires": 30.0, "Clock-spring ribbon stock": 40.0}
+POGO_IN_LINE = 24.0          # ESTIMATE: the 3 pogo blocks' share of the $62 connector line (kept: not re-bought here)
+
+
+def harness_bom(cad, guide):
+    tot = {}
+    for rid, row in cad["routes"].items():
+        L = row["length_mm"] / 1000 + sum(SPIRAL_S.get(x.split("|")[0].split(":")[-1], 0.0) for x in row["crossings"] if x.startswith("spring"))
+        for k, n in row["wires"].items():
+            tot[k] = tot.get(k, 0.0) + n * (L * (1 + WASTE) + 2 * TERM)
+    rows = []
+    for k, m in sorted(tot.items(), key=lambda kv: -kv[1]):
+        d, od, kind, usd = WIRES[k]
+        m = math.ceil(m * 10) / 10
+        rows.append(("wire", d, f"{m:.1f} m", round(m * usd, 2), "routes in harness_cad.json × (1 + 10 %) + 30 mm per end"))
+    for c, (n, need) in CONN_COUNT.items():
+        rows.append(("connector", CONNECTORS[c][0], f"{n} pairs", round(n * CONNECTORS[c][3], 2), need))
+    n_ties = math.ceil(len(guide["ties"]) * 1.3)
+    rows.append(("ties", "Nylon cable ties 2.5 × 100 mm", f"{n_ties}", round(n_ties * 0.02, 2), "every tie point in harness_guide.json + 30 %"))
+    rows.append(("ties", "Printed tie bars / clips / saddles / fold former", "≈ 40", 0.0, "PETG, printed with the parts ($0)"))
+    for it, q, u, need in SUNDRY:
+        rows.append(("sundry", it, f"{q}", round(q * u, 2), need))
+    total = sum(r[3] for r in rows)
+    return rows, total
+
+
+def w24c_lines():
+    cad = cad_results()
+    L = ["", "## Harness as built (W24c, 2026-11-28)", "",
+         "Every powered module gets its **pigtail** (lead + labelled connector) when it is assembled; **pre-made trunks** then plug into the "
+         "parked connectors in the hook-up steps. Geometry and checks: `python -m rnd.parts.harness_cad` (swept tubes along the CAD, "
+         "connector bodies, ties, clock-spring spirals; docs/rnd/harness_cad.json, rnd/out/web/harness/*.stl); build sequence: "
+         "[harness_build.md](harness_build.md); guide export: docs/rnd/harness_guide.json.", ""]
+    if not cad:
+        return L + ["(run `python -m rnd.parts.harness_cad` first)"]
+    guide = json.loads((DOCS / "harness_guide.json").read_text())
+    s = cad["summary"]
+    L += ["### Topology", "",
+          "| Bus / feed | Physical order (ends terminated) | Route |", "|---|---|---|",
+          "| CAN A (1 Mbps, 250 Hz) | **head screen (120 Ω)** – head lead – hub-tray T (adapter A, stub ≤ 0.2 m) – umbilical – coupling pogo – base ring: lift, wheels 180°, 270°, BMS, 0°, 90° … **base node (120 Ω)** | H-LED, U-UMB, B-RNG |",
+          "| CAN B1 / C1 | **adapter (120 Ω)** – pitch drop (torso) – detach plug – roll drop – yaw drop – **shoulder node (120 Ω)** | L/R-RBP, -RBS |",
+          "| CAN B2 / C2 | **adapter (120 Ω)** – (through the pitch, roll, yaw springs) – elbow node (mid-bus, terminator OFF) – elbow drop – elbow spring – **DM-J4310 (120 Ω in its plug)** | L/R-RBP, -RBS, -RBF |",
+          "| TTL arm (D14) | elbow node – hand ribbon – wrist-roll servo (id 1) – gripper servo (id 2) | L/R-RBH |",
+          "| TTL 3 (head) | torso node – head lead – pan servo (id 1) – pan loop – tilt servo (id 2) | H-LED |",
+          "| 24 V arm feeds | power board F 20 A + U19 – plug bundle (14 AWG) – XT60 – umbilical (2 × 16 AWG each) – XT60 at the tray – pitch ribbon – detach XT60 – arm ribbon (16 AWG) with T-splices | B-PLG, U-UMB, -RBP, -RBS |",
+          "| VBUS_B (base) | power board Q9 / F 20 A – base ring (14 AWG) – T-splices – 4 wheel drops; solenoid on Q11 | B-RNG |",
+          "| USB | hub (tray) – pitch ribbon – detach pogo D+/D− – arm ribbons – CSI bridge (wrist); head RGB-D on the USB 3 FPC in the head lead; mic on the hub | |", "",
+          "**Changes against electrical.md / harness.md (for their owners):**",
+          "- **Lift motor is on the deck (lift v2)**, so its feed no longer crosses the lift: it is a base-ring drop. The pawl solenoid (12 V) rides the carriage and is fed from the torso's 12 V converter.",
+          "- **Lift umbilical: two flat-ribbon rolling loops instead of the R 50 drag chain.** A static support for a chain's fixed end at mid-stroke would sit inside the torso's swept envelope "
+          "(the torso rides the whole mast); the only static structure there is the belt duct. Umbilical on the duct's +Y face (fold former at z 660, U R 19.4 mm, 16 AWG ETFE ≤ 1.9 mm → 10 × OD = 19 mm), head lead on its −Y face "
+          "(fixed end at z 1160, U R 23.4 mm), the moving runs on the spine pod's side walls. Both U's hang below the pod (lowest 254 mm at lift 0.35, 7 mm over the lift cover).",
+          "- **Head lead from the torso** (it needs the Pi's USB 3 and TTL 3): USB 3.0 on a flat FPC (thin enough to roll at R 23); pan ±90° by a free 120 mm loop over the mast cap, tilt by torsion on the −Y pivot axis.",
+          "- **Lidar on UART** (4 cores) instead of a Ø3.8 USB: it rolls in the umbilical, and crosses the coupling on 2 new pogo pins (14-pin block).",
+          "- **One XT30(2+2) per motor** (24 V + CAN H/L) instead of a 2-pin VH + 4-pin GH pair; CAN T-splices in the trunk (drop stub ≤ 0.2 m, 1 Mbps).",
+          "- **Shoulder ribbon: 28 AWG CAN pairs** (harness.md's own fix) so the roll encoder's PWM core fits: 2 × 1.9 + 4 × 0.8 + 2.2 + 0.8 = 10.0 mm ≤ 10.3 mm cassette height.",
+          "- **Elbow ribbon is 16 mm wide**: below the elbow node it carries 12 V/TTL and the hand's I²C pair too (harness.py's elbow bundle had no I²C).", ""]
+    L += ["### Module pigtails (fitted when the module is built)", "",
+          "| Label | Module | Circuits | Wire | Length CAD / cut (m) | Connector → mates | Held by | Pre-wire at (guide step / after sub-step) |",
+          "|---|---|---|---|---|---|---|---|"]
+    for p in guide["pigtails"]:
+        w = ", ".join(f"{n} × {WIRES[k][0].split(' (')[0]}" for k, n in p["wires"].items())
+        L.append(f"| {p['label']} | {p['module']} | {p['circuits']} | {w} | {p['length_cad_m']:.2f} / {p['cut_length_m']:.2f} | {p['connector']} → {p['mates']} | "
+                 f"{p['park']} | {p['prewire']['step']} {p['prewire']['title']} / {p['prewire']['after_sub']} |")
+    L += ["", "### Trunks (pre-made; plugged at hook-up)", "", "| Label | Trunk | Length / cut (m, spirals incl.) | Ends | Fitted |", "|---|---|---|---|---|"]
+    for t in guide["trunks"]:
+        L.append(f"| {t['id']} | {t['name']} | {t['length_m']:.2f} / {t['cut_length_m']:.2f} | {t['ends']} | step {t['fitted']['step']} ({t['fitted']['title']}): {t['fitted']['when']} |")
+    L += ["", "**Labels:** `<zone>-<module>-<circuits>` (+ `bus:CAN id` on motors), the same text on both halves on white write-on heat-shrink 30 mm from the connector, "
+          "with a bus colour band (CAN A green, left arm yellow, right arm blue, TTL white, 24 V switched red, logic brown, 12 V orange, e-stop red/white, USB grey). "
+          "Zones B base, U umbilical, T torso, H head, L/R arm; circuits P power, C CAN, S signal, T TTL, U USB, E e-stop.", ""]
+    # crossings incl. the new cassette proposals
+    L += ["### Joint crossings", "", "| Joint | How | Cassette r_in–r_out (mm) | Ribbon (t, width) | Capacity packed / need | |", "|---|---|---|---|---|---|"]
+    prop = [("pitch", "clock spring (CAD)", 25.5, 45.0, 2.3, 10.0, 0.80, 312), ("roll", "clock spring (CAD)", 22.0, 38.0, 2.3, 10.0, 0.25, 138),
+            ("yaw", "clock spring (CAD)", 22.5, 42.5, 2.3, 10.0, 0.75, 360), ("elbow", "clock spring (proposed: not in the CAD)", 35.0, 52.0, 2.3, 16.0, 0.60, 180),
+            ("wrist pitch", "clock spring (proposed: round the J4310 can)", 31.0, 46.0, 1.3, 22.8, 1.10, 264),
+            ("wrist roll", "clock spring (proposed: under the servo)", 12.0, 24.0, 1.3, 6.8, 0.35, 288)]
+    for j, how, ri, ro, t, w, S, need in prop:
+        rb = max(ri, BEND_K * (2.2 if t > 2 else 1.2))
+        cap = spiral_turns(S * 1000, rb, ro, (t + TAPE_T) / PACKING)[2]
+        Sb, capb = best_length(rb, ro, (t + TAPE_T) / PACKING)
+        ok = cap >= need
+        L.append(f"| {j} | {how} | {ri:.1f}–{ro:.1f} | {t} mm, {w:.1f} mm | {cap:.0f}° / {need}° (best S {Sb / 1000:.2f} m: {capb:.0f}°) | {'✅' if ok else '⚠️ use the best S'} |")
+    L += ["| lift | 2 rolling loops on the belt duct | R 19.4 (umbilical), 23.4 (head) | 1.9 / 1.5 mm | stroke 0.70 m, L 1.28 / 1.25 m | ✅ CAD sweep |",
+          "| head pan | free loop over the mast cap | – | 1.5 mm | ±90°, loop 0.36–0.42 m | ✅ CAD sweep |",
+          "| head tilt | torsion on the −Y pivot axis | – | – | ±12.5° over 40 mm (≈ 310°/m) | ✅ ≤ 360°/m |", ""]
+    # CAD results
+    L += ["### CAD checks (`python -m rnd.parts.harness_cad`)", "",
+          f"- **{s['routes']} routes** (base, torso, umbilical, head, both arms) as swept tubes; {len(guide['connectors'])} connector bodies; {len(guide['ties'])} tie points; 12 clock-spring spirals.",
+          f"- **Through a solid part: {s['static_fail']}** (every crossing that remains is a declared feature the part's owner cuts: {s['features']} crossings, listed below).",
+          f"- **Bend radius: {s['bend_fail']} below the minimum** (fixed runs 5 × OD shielded / multi-core, 3 × OD single wires; 10 × OD on every flexing run (R15); 3 × the thickest core inside a connector's fan-out).",
+          f"- **Moving joints over their range** (twin JR, head limits, lift 0.35–1.05 m): **{s['sweep_hard']} pairs under 1 mm, {s['sweep_soft']} between 1 and 2 mm** (R15 moving ≥ 2 mm); "
+          + ", ".join(f"{k}: bend ≥ {v['bend_ratio_min']:.2f} × the minimum, length {v['L_min'] / 1000:.2f}–{v['L_max'] / 1000:.2f} m" for k, v in cad["loops"].items()) + ".",
+          "- Not checked here: the spirals inside their cassettes (capacity above; C11 coupon), the arm links in the lift sweep (they keep the guide pose, which meets the base at 0.35 m).", ""]
+    # features
+    L += ["### Mounting features the part owners add (from the CAD crossings + the harness's own needs)", "", "| Owner file | Part | Feature | Where (part frame, mm) | Routes |", "|---|---|---|---|---|"]
+    agg = {}
+    for f in cad["features"]:
+        n = f["part"][2:] if f["part"][:2] in ("l_", "r_") else f["part"]
+        k = (f["owner"], n, f["feature"])
+        agg.setdefault(k, []).append(f)
+    for (own, n, feat), fs in sorted(agg.items()):
+        f0 = max(fs, key=lambda f: f["depth"])
+        L.append(f"| {own} | {n} | {feat} | {tuple(f0['at_part_frame'])} ({f0['frame']}), {f0['depth']:.1f} mm deep | {', '.join(sorted({f['route'] for f in fs}))} |")
+    for own, part, what, where, why in MANUAL_FEATURES:
+        L.append(f"| {own} | {part} | {what} | {where} | {why} |")
+    rows, total = harness_bom(cad, guide)
+    old = sum(EXISTING_LINES.values())
+    L += ["", "### Harness BOM (cost rule: cheapest adequate; ESTIMATE prices)", "", "| Kind | Item | Qty | $ | Need |", "|---|---|---|---|---|"]
+    L += [f"| {k} | {it} | {q} | {c:.2f} | {need} |" for k, it, q, c, need in rows]
+    L += [f"| | **Total** | | **{total:.0f}** | |", "",
+          f"Replaces three BOM lines (${old:.0f}: connectors $62, drag-chain umbilical $30, ribbon stock $40); the pogo blocks (≈ ${POGO_IN_LINE:.0f} of the $62) are kept, so "
+          f"**the harness costs ≈ ${total + POGO_IN_LINE:.0f} against ${old:.0f} budgeted: Δ ≈ ${total + POGO_IN_LINE - old:+.0f}** (no contingency). Every addition closes a "
+          "missing path (lidar data across the coupling, the head's USB 3 across the lift, motor drops, labels); the drag chain goes. "
+          "$0 alternatives taken first: printed tie bars / clips / fold former, T-splices instead of inline connectors on the trunks, stock servo leads, the motor's own XT30(2+2).", ""]
+    return L
+
+
+def build_doc():
+    """docs/rnd/harness_build.md: the pre-wire sub-steps per guide step, then the hook-ups, with lengths, parts and tests."""
+    cad = cad_results()
+    if not cad:
+        return
+    guide = json.loads((DOCS / "harness_guide.json").read_text())
+    L = ["# Harness build sequence (generated by `python -m rnd.harness` from rnd/harness.py + docs/rnd/harness_guide.json)", "",
+         "Owner request (RND_PLAN §4 item 10b): each module gets its leads, connectors and tie-downs **as it is built**, with labelled plugs parked "
+         "ready for the main harness; the final hook-up then plugs every connector into its trunk. Steps follow the web build guide "
+         "(rnd/video/web_steps.json); each pre-wire happens right after the guide sub-step named. Lengths are from the CAD routes "
+         "(rnd/parts/harness_cad.py) + 10 % + 30 mm per end; positions and connector bodies for the guide are in docs/rnd/harness_guide.json.", "",
+         "**Tools:** temperature-controlled iron (XT solder cups, T-splices), JST crimper (SM/XH/VH: PA-09 class; GH pre-crimped leads), heat gun, DMM with "
+         "continuity and Ω, bench supply 24 V with a 1 A fuse, USB-CAN adapter + `candump`, label pen.", "",
+         "**Every pigtail, at its sub-step:** (1) fit the lead to the device (solder / plug), (2) route it along its path and tie it at each "
+         "printed tie bar, (3) park the connector in its clip, (4) heat-shrink the label on, (5) run its test. **Never mate a pack, a motor drop and a "
+         "trunk all at once:** each stage is tested un-powered first.", ""]
+    by_step = {}
+    for p in guide["pigtails"]:
+        by_step.setdefault((p["prewire"]["step"], p["prewire"]["after_sub"]), []).append(p)
+    trunks = {}
+    for t in guide["trunks"]:
+        trunks.setdefault((t["fitted"]["step"], t["fitted"]["after_sub"]), []).append(t)
+    hook = {h["step"]: h for h in HOOKUP}
+    steps = sorted({k[0] for k in by_step} | {k[0] for k in trunks} | set(hook))
+    for st in steps:
+        L += [f"## Step {st}: {GUIDE[st]}", ""]
+        subs = sorted({k[1] for k in by_step if k[0] == st} | {k[1] for k in trunks if k[0] == st})
+        for sb in subs:
+            for p in by_step.get((st, sb), []):
+                w = ", ".join(f"{n} × {WIRES[k][0].split(' (')[0]}" for k, n in p["wires"].items())
+                L.append(f"- **after sub-step {sb} — pre-wire {p['label']}** ({p['module']}): {w}, cut {p['cut_length_m'] * 1000:.0f} mm; "
+                         f"**{p['connector']}** parked at: {p['park']}. *Test:* {p['test']}. *Plugged:* {p['plug']['when']}.")
+            for t in trunks.get((st, sb), []):
+                L.append(f"- **after sub-step {sb} — trunk {t['id']}** ({t['name']}), {t['cut_length_m'] * 1000:.0f} mm: {t['fitted']['when']}. Ends: {t['ends']}.")
+        if st in hook:
+            h = hook[st]
+            L += ["", f"### Hook-up: {h['name']}" + (f" (before sub-step {h['before_sub']})" if "before_sub" in h else ""), ""]
+            L += [f"{i + 1}. {a}" for i, a in enumerate(h["actions"])]
+            L += ["", "*Tests at this stage:*"] + [f"- {t}" for t in h["tests"]]
+        L.append("")
+    L += ["## Tests, summary", "",
+          "| Stage | Continuity | CAN termination | Polarity |", "|---|---|---|---|",
+          "| each pigtail (bench) | pin to pin, label matches the drawing | single drive: H–L open (its terminator OFF); bus-end devices 120 Ω | + pin → drive VIN; XT keyed |",
+          "| base hook-up (before the deck) | every ring drop to the power-board header | A: 120 Ω at the plug (node end only) | VBUS_B pair not shorted; + at every drop |",
+          "| lift / umbilical hook-up | plug XT60s to the arm fuses; pogo pins | A: still 120 Ω (head not yet on) | logic 24 V present with the e-stop pressed |",
+          "| torso / head / arms hook-up | arm feeds to the detach plug; USB to the hub | A, B1, B2, C1, C2: **60 Ω** each, power off | + at every XT30(2+2) drop before its motor is plugged (bench 24 V, 1 A fuse) |",
+          "| power-up (sw/bringup.py) | – | every CAN id answers; error counters 0 after 10 min | bus voltage at the farthest drive ≥ 20 V under the bring-up jog |", ""]
+    (DOCS / "harness_build.md").write_text("\n".join(L))
 
 
 def main():
@@ -672,12 +908,19 @@ def main():
           "| Torso e-tray → shoulder detach plug | 24 V pair (2 × 16 AWG ETFE/FEP), 2 CAN pairs, shielded USB | 0.45 m + 0.80 m pitch spiral | XT60 + 10-pin pogo (CAN ×2, USB D+/D−, GND, ID) |",
           "| Detach plug → elbow sensor node | same | 0.10 m + roll 0.25 + link 0.10 + yaw 0.75 + upper arm 0.40 | daisy-chain JST-GH / VH at each cartridge |",
           "| Elbow node → hand | 24 V (DM-J4310), 12 V/TTL (servos), I²C, camera (FFC per option 1) | 0.60 m elbow spiral + 0.35 m + 2 × wrist spirals | JST-GH / FFC |",
-          f"| **Lift umbilical: base → torso (new)** | 2 × arm pairs 14 AWG, lift + 12 V + logic pairs 18 AWG, CAN A, e-stop ×2, safety signals, USB (lidar) | {umbilical()['L']:.2f} m in a drag chain (R 50) | base fuse block / torso e-tray |",
-          "| Mast: torso → head | 24 V (F 1 A), CAN A, TTL 3 | 0.75 m in a cable chain along the lift travel | JST-GH |",
-          "| Base ↔ upper coupling | 3 × XT60 + 12-pin pogo (CAN A, e-stop loop, safety signals, logic 24 V) | 0.3 m | blind-mate |"] + [""] + f10_lines()
+          f"| Lift umbilical: base → torso | *superseded by W24c (below): a flat-ribbon rolling loop on the belt duct; the lift motor is on the deck now* | ~~{umbilical()['L']:.2f} m in a drag chain (R 50)~~ | mast-foot plug / hub tray |",
+          "| Mast: torso → head | *W24c: head lead, a rolling loop on the duct's −Y face + a pan loop* | 1.62 m | hub tray / head |",
+          "| Base ↔ upper coupling | 3 × XT60 + **14-pin** pogo (W24c: + lidar UART) | 0.3 m | blind-mate |"] + [""] + f10_lines() + w24c_lines()
     (DOCS / "harness.md").write_text("\n".join(L))
-    (DOCS / "harness.json").write_text(json.dumps({"ok": n_ok, "n": len(rows), "ok_nousb": n_ok2}))
+    cad = cad_results()
+    (DOCS / "harness.json").write_text(json.dumps({"ok": n_ok, "n": len(rows), "ok_nousb": n_ok2,
+                                                   "cad": cad["summary"] if cad else None}))
+    build_doc()
     print("\n".join(L[4:15]))
+    if cad:
+        s = cad["summary"]
+        print(f"W24c CAD harness: {s['routes']} routes, {s['static_fail']} through solids, {s['bend_fail']} under bend radius, "
+              f"{s['sweep_hard']} moving pairs < 1 mm, {s['sweep_soft']} < 2 mm, {s['features']} feature crossings")
 
 
 if __name__ == "__main__":

@@ -25,6 +25,11 @@
     "title": "Wheel pods, belly and battery",
     "after_sub": 3
    },
+   "plug": {
+    "step": 2,
+    "title": "Wheels, skirt and deck",
+    "when": "base hook-up, before the deck (step 2, before sub-step 3)"
+   },
    "test": "pack voltage at the XT90 24.0\u201325.2 V; + on the keyed red side",
    "route": [
     [
@@ -130,6 +135,11 @@
     "title": "Wheel pods, belly and battery",
     "after_sub": 3
    },
+   "plug": {
+    "step": 2,
+    "title": "Wheels, skirt and deck",
+    "when": "base hook-up, before the deck (step 2, before sub-step 3)"
+   },
    "test": "H, L, GND continuity to the drop",
    "route": [
     [
@@ -214,6 +224,11 @@
     "step": 1,
     "title": "Wheel motors and casters",
     "after_sub": 0
+   },
+   "plug": {
+    "step": 2,
+    "title": "Wheels, skirt and deck",
+    "when": "base hook-up, before the deck (step 2, before sub-step 3)"
    },
    "test": "+ / \u2212 not shorted (> 1 k\u03a9 once the drive's bulk cap charges); H\u2013L open (drive terminator OFF); + pin \u2192 drive VIN",
    "route": [
@@ -350,6 +365,11 @@
     "title": "Wheel motors and casters",
     "after_sub": 0
    },
+   "plug": {
+    "step": 2,
+    "title": "Wheels, skirt and deck",
+    "when": "base hook-up, before the deck (step 2, before sub-step 3)"
+   },
    "test": "+ / \u2212 not shorted (> 1 k\u03a9 once the drive's bulk cap charges); H\u2013L open (drive terminator OFF); + pin \u2192 drive VIN",
    "route": [
     [
@@ -484,6 +504,11 @@
     "step": 1,
     "title": "Wheel motors and casters",
     "after_sub": 0
+   },
+   "plug": {
+    "step": 2,
+    "title": "Wheels, skirt and deck",
+    "when": "base hook-up, before the deck (step 2, before sub-step 3)"
    },
    "test": "+ / \u2212 not shorted (> 1 k\u03a9 once the drive's bulk cap charges); H\u2013L open (drive terminator OFF); + pin \u2192 drive VIN",
    "route": [
@@ -620,6 +645,11 @@
     "title": "Wheel motors and casters",
     "after_sub": 0
    },
+   "plug": {
+    "step": 2,
+    "title": "Wheels, skirt and deck",
+    "when": "base hook-up, before the deck (step 2, before sub-step 3)"
+   },
    "test": "+ / \u2212 not shorted (> 1 k\u03a9 once the drive's bulk cap charges); H\u2013L open (drive terminator OFF); + pin \u2192 drive VIN",
    "route": [
     [
@@ -754,6 +784,11 @@
     "step": 4,
     "title": "Mast, lift drive and carriage",
     "after_sub": 2
+   },
+   "plug": {
+    "step": 13,
+    "title": "Wiring: base and lift",
+    "when": "hook-up 13 (lift, lidar, coupling, umbilical)"
    },
    "test": "as the wheels; drop pins to the power board's F 10 A output",
    "route": [
@@ -1019,6 +1054,11 @@
     "title": "Wheel motors and casters",
     "after_sub": 3
    },
+   "plug": {
+    "step": 2,
+    "title": "Wheels, skirt and deck",
+    "when": "base hook-up, before the deck (step 2, before sub-step 3)"
+   },
    "test": "coil \u2248 20 \u03a9 (ESTIMATE) at the VH2",
    "route": [
     [
@@ -1209,6 +1249,11 @@
     "title": "Wheel pods, belly and battery",
     "after_sub": 2
    },
+   "plug": {
+    "step": 2,
+    "title": "Wheels, skirt and deck",
+    "when": "base hook-up, before the deck (step 2, before sub-step 3)"
+   },
    "test": "120 \u03a9 across H\u2013L at the SM4 (terminator on)",
    "route": [
     [
@@ -1338,6 +1383,11 @@
     "step": 0,
     "title": "Wheel pods, belly and battery",
     "after_sub": 1
+   },
+   "plug": {
+    "step": 2,
+    "title": "Wheels, skirt and deck",
+    "when": "base hook-up, before the deck (step 2, before sub-step 3)"
    },
    "test": "I\u00b2C scan: 0x29 with only its XSHUT high",
    "route": [
@@ -1573,6 +1623,11 @@
     "step": 0,
     "title": "Wheel pods, belly and battery",
     "after_sub": 1
+   },
+   "plug": {
+    "step": 2,
+    "title": "Wheels, skirt and deck",
+    "when": "base hook-up, before the deck (step 2, before sub-step 3)"
    },
    "test": "I\u00b2C scan: 0x29 with only its XSHUT high",
    "route": [
@@ -1903,6 +1958,11 @@
     "step": 0,
     "title": "Wheel pods, belly and battery",
     "after_sub": 1
+   },
+   "plug": {
+    "step": 2,
+    "title": "Wheels, skirt and deck",
+    "when": "base hook-up, before the deck (step 2, before sub-step 3)"
    },
    "test": "I\u00b2C scan: 0x29 with only its XSHUT high",
    "route": [
@@ -2333,6 +2393,11 @@
     "step": 0,
     "title": "Wheel pods, belly and battery",
     "after_sub": 1
+   },
+   "plug": {
+    "step": 2,
+    "title": "Wheels, skirt and deck",
+    "when": "base hook-up, before the deck (step 2, before sub-step 3)"
    },
    "test": "I\u00b2C scan: 0x29 with only its XSHUT high",
    "route": [
@@ -2809,6 +2874,11 @@
     "title": "Wheels, skirt and deck",
     "after_sub": 2
    },
+   "plug": {
+    "step": 2,
+    "title": "Wheels, skirt and deck",
+    "when": "base hook-up, before the deck (step 2, before sub-step 3)"
+   },
    "test": "+ pad \u2192 charge input, \u2212 \u2192 GND, ID \u2192 node pin; ideal-diode orientation",
    "route": [
     [
@@ -3153,6 +3223,11 @@
     "title": "Ballast, lidar and light ring",
     "after_sub": 1
    },
+   "plug": {
+    "step": 13,
+    "title": "Wiring: base and lift",
+    "when": "hook-up 13 (lift, lidar, coupling, umbilical)"
+   },
    "test": "TX \u2194 RX not swapped (loop-back at the torso adapter)",
    "route": [
     [
@@ -3482,6 +3557,11 @@
     "title": "Ballast, lidar and light ring",
     "after_sub": 2
    },
+   "plug": {
+    "step": 2,
+    "title": "Wheels, skirt and deck",
+    "when": "base hook-up, before the deck (step 2, before sub-step 3)"
+   },
    "test": "LED test pattern from the node",
    "route": [
     [
@@ -3630,12 +3710,17 @@
    "cut_length_m": 0.486,
    "connector": "XH6",
    "mates": "safety-board e-stop header",
-   "park": "under its deck hole",
+   "park": "lead up through its deck hole as the deck goes on",
    "trunk": "power board",
    "prewire": {
     "step": 2,
     "title": "Wheels, skirt and deck",
-    "after_sub": 3
+    "after_sub": 2
+   },
+   "plug": {
+    "step": 2,
+    "title": "Wheels, skirt and deck",
+    "when": "base hook-up, before the deck (step 2, before sub-step 3)"
    },
    "test": "each NC loop < 1 \u03a9 released, open when pressed",
    "route": [
@@ -4027,6 +4112,11 @@
     "title": "Shoulder pitch modules",
     "after_sub": 4
    },
+   "plug": {
+    "step": 14,
+    "title": "Wiring: torso, head and arms",
+    "when": "hook-up 14 (torso, head and arms)"
+   },
    "test": "as the wheels",
    "route": [
     [
@@ -4137,6 +4227,11 @@
     "title": "Shoulder pitch modules",
     "after_sub": 4
    },
+   "plug": {
+    "step": 14,
+    "title": "Wiring: torso, head and arms",
+    "when": "hook-up 14 (torso, head and arms)"
+   },
    "test": "as the wheels",
    "route": [
     [
@@ -4246,6 +4341,11 @@
     "step": 5,
     "title": "Shoulder pitch modules",
     "after_sub": 1
+   },
+   "plug": {
+    "step": 14,
+    "title": "Wiring: torso, head and arms",
+    "when": "hook-up 14 (torso, head and arms)"
    },
    "test": "angle reads and changes when the shaft turns (bench 3V3)",
    "route": [
@@ -4382,6 +4482,11 @@
     "title": "Shoulder pitch modules",
     "after_sub": 1
    },
+   "plug": {
+    "step": 14,
+    "title": "Wiring: torso, head and arms",
+    "when": "hook-up 14 (torso, head and arms)"
+   },
    "test": "angle reads and changes when the shaft turns (bench 3V3)",
    "route": [
     [
@@ -4516,6 +4621,11 @@
     "step": 6,
     "title": "Torso",
     "after_sub": 2
+   },
+   "plug": {
+    "step": 14,
+    "title": "Wiring: torso, head and arms",
+    "when": "hook-up 14 (torso, head and arms)"
    },
    "test": "each loop < 1 \u03a9 released, open pressed",
    "route": [
@@ -4696,6 +4806,11 @@
     "title": "Torso",
     "after_sub": 2
    },
+   "plug": {
+    "step": 14,
+    "title": "Wiring: torso, head and arms",
+    "when": "hook-up 14 (torso, head and arms)"
+   },
    "test": "LED test pattern",
    "route": [
     [
@@ -4844,6 +4959,11 @@
     "step": 6,
     "title": "Torso",
     "after_sub": 0
+   },
+   "plug": {
+    "step": 14,
+    "title": "Wiring: torso, head and arms",
+    "when": "hook-up 14 (torso, head and arms)"
    },
    "test": "\u2248 4 \u03a9 across the SM2",
    "route": [
@@ -5013,6 +5133,11 @@
     "step": 6,
     "title": "Torso",
     "after_sub": 0
+   },
+   "plug": {
+    "step": 14,
+    "title": "Wiring: torso, head and arms",
+    "when": "hook-up 14 (torso, head and arms)"
    },
    "test": "enumerates on the hub",
    "route": [
@@ -5198,6 +5323,11 @@
     "title": "Mast, lift drive and carriage",
     "after_sub": 5
    },
+   "plug": {
+    "step": 14,
+    "title": "Wiring: torso, head and arms",
+    "when": "hook-up 14 (torso, head and arms)"
+   },
    "test": "coil resistance; pawl lifts at 12 V (bench)",
    "route": [
     [
@@ -5362,6 +5492,11 @@
     "title": "Head",
     "after_sub": 0
    },
+   "plug": {
+    "step": 14,
+    "title": "Wiring: torso, head and arms",
+    "when": "hook-up 14 (torso, head and arms)"
+   },
    "test": "servo ping on TTL 3",
    "route": [
     [
@@ -5461,6 +5596,11 @@
     "title": "Head",
     "after_sub": 2
    },
+   "plug": {
+    "step": 12,
+    "title": "Head",
+    "when": "step 12, with the head shell halves (sub-step 3)"
+   },
    "test": "servo ping on TTL 3",
    "route": [
     [
@@ -5549,6 +5689,11 @@
     "step": 12,
     "title": "Head",
     "after_sub": 4
+   },
+   "plug": {
+    "step": 12,
+    "title": "Head",
+    "when": "step 12, at sub-step 4 (face and camera)"
    },
    "test": "enumerates as SuperSpeed at the Pi (lsusb -t: 5000M)",
    "route": [
@@ -5690,6 +5835,11 @@
     "title": "Shoulder roll",
     "after_sub": 1
    },
+   "plug": {
+    "step": 7,
+    "title": "Shoulder roll",
+    "when": "step 7, before sub-step 2 (the front collar encloses the roll-link channel)"
+   },
    "test": "as the wheels",
    "route": [
     [
@@ -5804,6 +5954,11 @@
     "step": 8,
     "title": "Yaw stage and upper arm",
     "after_sub": 5
+   },
+   "plug": {
+    "step": 8,
+    "title": "Yaw stage and upper arm",
+    "when": "step 8, before sub-step 6 (the yaw hood)"
    },
    "test": "as the wheels",
    "route": [
@@ -6064,6 +6219,11 @@
     "title": "Yaw stage and upper arm",
     "after_sub": 3
    },
+   "plug": {
+    "step": 8,
+    "title": "Yaw stage and upper arm",
+    "when": "step 8, before sub-step 6 (the yaw hood)"
+   },
    "test": "angle reads",
    "route": [
     [
@@ -6164,6 +6324,11 @@
     "title": "Yaw stage and upper arm",
     "after_sub": 2
    },
+   "plug": {
+    "step": 8,
+    "title": "Yaw stage and upper arm",
+    "when": "step 8, before sub-step 6 (the yaw hood)"
+   },
    "test": "120 \u03a9 across H\u2013L (terminator on)",
    "route": [
     [
@@ -6237,6 +6402,11 @@
     "step": 9,
     "title": "Roll clock spring and elbow cassette",
     "after_sub": 0
+   },
+   "plug": {
+    "step": 9,
+    "title": "Roll clock spring and elbow cassette",
+    "when": "step 9, soldered into the ribbon's spare core at once"
    },
    "test": "PWM duty changes with roll (scope)",
    "route": [
@@ -6338,6 +6508,11 @@
     "step": 10,
     "title": "Elbow motor cartridge",
     "after_sub": 5
+   },
+   "plug": {
+    "step": 14,
+    "title": "Wiring: torso, head and arms",
+    "when": "hook-up 14 (torso, head and arms)"
    },
    "test": "as the wheels",
    "route": [
@@ -6497,6 +6672,11 @@
     "step": 9,
     "title": "Roll clock spring and elbow cassette",
     "after_sub": 3
+   },
+   "plug": {
+    "step": 14,
+    "title": "Wiring: torso, head and arms",
+    "when": "hook-up 14 (torso, head and arms)"
    },
    "test": "angle reads",
    "route": [
@@ -6708,6 +6888,11 @@
     "title": "Forearm, wrist and hand",
     "after_sub": 1
    },
+   "plug": {
+    "step": 14,
+    "title": "Wiring: torso, head and arms",
+    "when": "hook-up 14 (torso, head and arms)"
+   },
    "test": "120 \u03a9 across H\u2013L at the plug",
    "route": [
     [
@@ -6776,6 +6961,11 @@
     "step": 11,
     "title": "Forearm, wrist and hand",
     "after_sub": 2
+   },
+   "plug": {
+    "step": 11,
+    "title": "Forearm, wrist and hand",
+    "when": "step 11, at once (the palm closes)"
    },
    "test": "servo ping",
    "route": [
@@ -6856,6 +7046,11 @@
     "title": "Forearm, wrist and hand",
     "after_sub": 3
    },
+   "plug": {
+    "step": 11,
+    "title": "Forearm, wrist and hand",
+    "when": "step 11, at once (the gripper closes)"
+   },
    "test": "servo ping",
    "route": [
     [
@@ -6929,6 +7124,11 @@
     "step": 11,
     "title": "Forearm, wrist and hand",
     "after_sub": 3
+   },
+   "plug": {
+    "step": 11,
+    "title": "Forearm, wrist and hand",
+    "when": "step 11, at once"
    },
    "test": "I\u00b2C scan 0x29",
    "route": [
@@ -7028,6 +7228,11 @@
     "step": 11,
     "title": "Forearm, wrist and hand",
     "after_sub": 3
+   },
+   "plug": {
+    "step": 11,
+    "title": "Forearm, wrist and hand",
+    "when": "step 11, at once"
    },
    "test": "I\u00b2C scan 0x0C / 0x0D",
    "route": [
@@ -7138,6 +7343,11 @@
     "title": "Forearm, wrist and hand",
     "after_sub": 3
    },
+   "plug": {
+    "step": 11,
+    "title": "Forearm, wrist and hand",
+    "when": "step 11, at once"
+   },
    "test": "bridge enumerates as UVC; 60 fps stream",
    "route": [
     [
@@ -7247,6 +7457,11 @@
     "step": 7,
     "title": "Shoulder roll",
     "after_sub": 1
+   },
+   "plug": {
+    "step": 7,
+    "title": "Shoulder roll",
+    "when": "step 7, before sub-step 2 (the front collar encloses the roll-link channel)"
    },
    "test": "as the wheels",
    "route": [
@@ -7362,6 +7577,11 @@
     "step": 8,
     "title": "Yaw stage and upper arm",
     "after_sub": 5
+   },
+   "plug": {
+    "step": 8,
+    "title": "Yaw stage and upper arm",
+    "when": "step 8, before sub-step 6 (the yaw hood)"
    },
    "test": "as the wheels",
    "route": [
@@ -7622,6 +7842,11 @@
     "title": "Yaw stage and upper arm",
     "after_sub": 3
    },
+   "plug": {
+    "step": 8,
+    "title": "Yaw stage and upper arm",
+    "when": "step 8, before sub-step 6 (the yaw hood)"
+   },
    "test": "angle reads",
    "route": [
     [
@@ -7722,6 +7947,11 @@
     "title": "Yaw stage and upper arm",
     "after_sub": 2
    },
+   "plug": {
+    "step": 8,
+    "title": "Yaw stage and upper arm",
+    "when": "step 8, before sub-step 6 (the yaw hood)"
+   },
    "test": "120 \u03a9 across H\u2013L (terminator on)",
    "route": [
     [
@@ -7795,6 +8025,11 @@
     "step": 9,
     "title": "Roll clock spring and elbow cassette",
     "after_sub": 0
+   },
+   "plug": {
+    "step": 9,
+    "title": "Roll clock spring and elbow cassette",
+    "when": "step 9, soldered into the ribbon's spare core at once"
    },
    "test": "PWM duty changes with roll (scope)",
    "route": [
@@ -7896,6 +8131,11 @@
     "step": 10,
     "title": "Elbow motor cartridge",
     "after_sub": 5
+   },
+   "plug": {
+    "step": 14,
+    "title": "Wiring: torso, head and arms",
+    "when": "hook-up 14 (torso, head and arms)"
    },
    "test": "as the wheels",
    "route": [
@@ -8055,6 +8295,11 @@
     "step": 9,
     "title": "Roll clock spring and elbow cassette",
     "after_sub": 3
+   },
+   "plug": {
+    "step": 14,
+    "title": "Wiring: torso, head and arms",
+    "when": "hook-up 14 (torso, head and arms)"
    },
    "test": "angle reads",
    "route": [
@@ -8266,6 +8511,11 @@
     "title": "Forearm, wrist and hand",
     "after_sub": 1
    },
+   "plug": {
+    "step": 14,
+    "title": "Wiring: torso, head and arms",
+    "when": "hook-up 14 (torso, head and arms)"
+   },
    "test": "120 \u03a9 across H\u2013L at the plug",
    "route": [
     [
@@ -8334,6 +8584,11 @@
     "step": 11,
     "title": "Forearm, wrist and hand",
     "after_sub": 2
+   },
+   "plug": {
+    "step": 11,
+    "title": "Forearm, wrist and hand",
+    "when": "step 11, at once (the palm closes)"
    },
    "test": "servo ping",
    "route": [
@@ -8414,6 +8669,11 @@
     "title": "Forearm, wrist and hand",
     "after_sub": 3
    },
+   "plug": {
+    "step": 11,
+    "title": "Forearm, wrist and hand",
+    "when": "step 11, at once (the gripper closes)"
+   },
    "test": "servo ping",
    "route": [
     [
@@ -8487,6 +8747,11 @@
     "step": 11,
     "title": "Forearm, wrist and hand",
     "after_sub": 3
+   },
+   "plug": {
+    "step": 11,
+    "title": "Forearm, wrist and hand",
+    "when": "step 11, at once"
    },
    "test": "I\u00b2C scan 0x29",
    "route": [
@@ -8586,6 +8851,11 @@
     "step": 11,
     "title": "Forearm, wrist and hand",
     "after_sub": 3
+   },
+   "plug": {
+    "step": 11,
+    "title": "Forearm, wrist and hand",
+    "when": "step 11, at once"
    },
    "test": "I\u00b2C scan 0x0C / 0x0D",
    "route": [
@@ -8696,6 +8966,11 @@
     "title": "Forearm, wrist and hand",
     "after_sub": 3
    },
+   "plug": {
+    "step": 11,
+    "title": "Forearm, wrist and hand",
+    "when": "step 11, at once"
+   },
    "test": "bridge enumerates as UVC; 60 fps stream",
    "route": [
     [
@@ -8798,7 +9073,7 @@
     "step": 2,
     "title": "Wheels, skirt and deck",
     "after_sub": 2,
-    "when": "before the deck goes on (the base is closed after it)"
+    "when": "laid and plugged in the base hook-up, before the deck goes on (the base is closed after it)"
    },
    "segments": [
     {
@@ -9158,10 +9433,10 @@
    "cut_length_m": 0.234,
    "ends": "power board (2 \u00d7 M5 rings arm feeds, VH2 12 V-input, VH2 logic, XH6 e-stop/safety) \u2192 plug housing: 3 \u00d7 XT60 + 14-pin pogo",
    "fitted": {
-    "step": 4,
-    "title": "Mast, lift drive and carriage",
-    "after_sub": 0,
-    "when": "plug end pushed up through the deck pass-through and seated in the plug housing"
+    "step": 0,
+    "title": "Wheel pods, belly and battery",
+    "after_sub": 2,
+    "when": "laid from the power board with the base electronics; its plug end is pushed up through the deck pass-through and seated in the plug housing at step 4 (coupling)"
    },
    "segments": [
     {
@@ -9331,10 +9606,10 @@
    "cut_length_m": 1.473,
    "ends": "mast-foot plug (upper half: 3 \u00d7 XT60 + 14-pin pogo) \u2192 hub tray: 2 \u00d7 XT60 (arm feeds), 2 \u00d7 XT30 (12 V-converter input, logic 24 V), SM4 CAN A, SM6 e-stop + safety, SM4 lidar UART",
    "fitted": {
-    "step": 13,
-    "title": "Wiring: base and lift",
-    "after_sub": 3,
-    "when": "fixed run taped on the belt duct at step 4 (duct), torso end through the back-wall slot at step 6, plugged at the hook-up"
+    "step": 4,
+    "title": "Mast, lift drive and carriage",
+    "after_sub": 4,
+    "when": "feed, fold former and fixed run taped on the belt duct when the duct is clipped on; torso end through the back-wall slot at step 6; both ends plugged in the hook-ups (13, 14)"
    },
    "segments": [
     {
@@ -10471,10 +10746,10 @@
    "cut_length_m": 1.844,
    "ends": "hub tray: SM4 (logic 24 V, CAN A), SM3 (12 V, GND, TTL 3), USB-A (FPC) \u2192 head: SM4 face screen (CAN A end, 120 \u03a9), USB-C camera, STS tilt + pan",
    "fitted": {
-    "step": 14,
-    "title": "Wiring: torso, head and arms",
+    "step": 12,
+    "title": "Head",
     "after_sub": 1,
-    "when": "threaded through the neck bar at step 12 (yoke); torso end plugged at the hook-up"
+    "when": "threaded through the neck bar and the \u2212Y pivot stub with the yoke; fixed run taped on the duct; torso end plugged in hook-up 14"
    },
    "segments": [
     {
@@ -11934,10 +12209,10 @@
    "cut_length_m": 1.28,
    "ends": "hub tray: XT60 (arm 24 V from the umbilical), 2 \u00d7 GH4 (CAN B1, B2 adapters), USB-A (hub) \u2192 detach plug torso half (XT60 + 10-pin pogo); pitch drop XT30(2+2)",
    "fitted": {
-    "step": 14,
-    "title": "Wiring: torso, head and arms",
+    "step": 5,
+    "title": "Shoulder pitch modules",
     "after_sub": 2,
-    "when": "spiral wound into the pitch ring at step 5 (outer wall); torso end plugged at the hook-up"
+    "when": "spiral wound into the pitch ring with the outer wall, plug torso half seated in the hub at sub-step 3; torso run tied over the bracket top; torso end plugged in hook-up 14"
    },
    "segments": [
     {
@@ -12225,10 +12500,10 @@
    "cut_length_m": 1.263,
    "ends": "hub tray: XT60 (arm 24 V from the umbilical), 2 \u00d7 GH4 (CAN C1, C2 adapters), USB-A (hub) \u2192 detach plug torso half (XT60 + 10-pin pogo); pitch drop XT30(2+2)",
    "fitted": {
-    "step": 14,
-    "title": "Wiring: torso, head and arms",
+    "step": 5,
+    "title": "Shoulder pitch modules",
     "after_sub": 2,
-    "when": "spiral wound into the pitch ring at step 5 (outer wall); torso end plugged at the hook-up"
+    "when": "spiral wound into the pitch ring with the outer wall, plug torso half seated in the hub at sub-step 3; torso run tied over the bracket top; torso end plugged in hook-up 14"
    },
    "segments": [
     {
@@ -12516,9 +12791,9 @@
    "cut_length_m": 1.613,
    "ends": "detach plug arm half \u2192 drops: roll XT30(2+2), yaw XT30(2+2), shoulder node SM4 (B1 end) \u2192 elbow node (24 V, CAN B2, USB through)",
    "fitted": {
-    "step": 8,
-    "title": "Yaw stage and upper arm",
-    "after_sub": 3,
+    "step": 7,
+    "title": "Shoulder roll",
+    "after_sub": 0,
     "when": "arm half in the ferrule at step 7, yaw spiral at step 8, roll spiral at step 9; drops plugged as each motor goes in"
    },
    "segments": [
@@ -12902,9 +13177,9 @@
    "cut_length_m": 1.613,
    "ends": "detach plug arm half \u2192 drops: roll XT30(2+2), yaw XT30(2+2), shoulder node SM4 (B1 end) \u2192 elbow node (24 V, CAN C2, USB through)",
    "fitted": {
-    "step": 8,
-    "title": "Yaw stage and upper arm",
-    "after_sub": 3,
+    "step": 7,
+    "title": "Shoulder roll",
+    "after_sub": 0,
     "when": "arm half in the ferrule at step 7, yaw spiral at step 8, roll spiral at step 9; drops plugged as each motor goes in"
    },
    "segments": [
@@ -13293,10 +13568,10 @@
    "cut_length_m": 1.066,
    "ends": "elbow node \u2192 drops: DM-J4310 XT30(2+2) (B2 end), CSI bridge (USB) \u2192 hand ribbon",
    "fitted": {
-    "step": 11,
-    "title": "Forearm, wrist and hand",
+    "step": 9,
+    "title": "Roll clock spring and elbow cassette",
     "after_sub": 1,
-    "when": "spiral at step 9 (elbow cassette), tube run at step 11"
+    "when": "spiral wound into the elbow cassette; the tube run is threaded through the CF tube at step 11"
    },
    "segments": [
     {
@@ -13539,10 +13814,10 @@
    "cut_length_m": 1.075,
    "ends": "elbow node \u2192 drops: DM-J4310 XT30(2+2) (B2 end), CSI bridge (USB) \u2192 hand ribbon",
    "fitted": {
-    "step": 11,
-    "title": "Forearm, wrist and hand",
+    "step": 9,
+    "title": "Roll clock spring and elbow cassette",
     "after_sub": 1,
-    "when": "spiral at step 9 (elbow cassette), tube run at step 11"
+    "when": "spiral wound into the elbow cassette; the tube run is threaded through the CF tube at step 11"
    },
    "segments": [
     {
@@ -13776,13 +14051,13 @@
   {
    "id": "L-RBH",
    "name": "L hand ribbon (bridge \u2192 wrist clock springs \u2192 gripper)",
-   "length_m": 0.923,
-   "cut_length_m": 1.075,
+   "length_m": 1.623,
+   "cut_length_m": 1.845,
    "ends": "CSI bridge + elbow node's 12 V/TTL and I\u00b2C \u2192 wrist-roll servo, gripper servo, Qwiic chain (ToF, 2 tactile), camera FFC",
    "fitted": {
     "step": 11,
     "title": "Forearm, wrist and hand",
-    "after_sub": 3,
+    "after_sub": 2,
     "when": "with the hand (step 11)"
    },
    "segments": [
@@ -13896,13 +14171,13 @@
   {
    "id": "R-RBH",
    "name": "R hand ribbon (bridge \u2192 wrist clock springs \u2192 gripper)",
-   "length_m": 0.923,
-   "cut_length_m": 1.076,
+   "length_m": 1.623,
+   "cut_length_m": 1.846,
    "ends": "CSI bridge + elbow node's 12 V/TTL and I\u00b2C \u2192 wrist-roll servo, gripper servo, Qwiic chain (ToF, 2 tactile), camera FFC",
    "fitted": {
     "step": 11,
     "title": "Forearm, wrist and hand",
-    "after_sub": 3,
+    "after_sub": 2,
     "when": "with the hand (step 11)"
    },
    "segments": [
@@ -18642,7 +18917,7 @@
    "frame": "l.fore",
    "r_in": 31.0,
    "r_out": 46.0,
-   "ribbon_m": 0.4,
+   "ribbon_m": 1.1,
    "stl": "rnd/out/web/harness/clock_springs.stl"
   },
   {
@@ -18651,7 +18926,7 @@
    "frame": "r.fore",
    "r_in": 31.0,
    "r_out": 46.0,
-   "ribbon_m": 0.4,
+   "ribbon_m": 1.1,
    "stl": "rnd/out/web/harness/clock_springs.stl"
   },
   {

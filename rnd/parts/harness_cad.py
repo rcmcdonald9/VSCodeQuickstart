@@ -771,6 +771,27 @@ def owner_of(part):
     return "?"
 
 
+def _links_collide(R, frame, part):
+    """Do the parts riding `frame` (the link a lead lies on) themselves penetrate `part` at the current state? Then a
+    lead clash there is the robot's own pose collision (a joint sweep with the others at the guide pose), not the harness's."""
+    if frame.startswith("x:") or "~" in frame:
+        return False
+    a, b = R.aabb[part]
+    for m in R.names:
+        if R.frame[m] != frame:
+            continue
+        lo, hi = R.aabb[m]
+        if (lo > b).any() or (hi < a).any():
+            continue
+        V = R.local[m].vertices
+        V = V[:: max(1, len(V) // 1500)]
+        W = (R.F[frame] @ np.c_[V, np.ones(len(V))].T).T[:, :3]
+        inb = ((W >= a - 1) & (W <= b + 1)).all(1)
+        if inb.any() and R.sdist(part, W[inb]).max() > 0.5:
+            return True
+    return False
+
+
 def sweep(R, routes, log=print, quick=False):
     """Every joint over its range: {joint: {(route, part): (min clearance, at value, kind)}} for pairs under MOVE_MIN,
     plus the loops' bend radius and length over the range."""
@@ -796,6 +817,8 @@ def sweep(R, routes, log=print, quick=False):
             for rt in cand:
                 out, C, radii, lab = check_route(R, rt, st, joint=J)
                 for n, (c, i, kind) in out.items():
+                    if kind == "fail" and _links_collide(R, lab[i], n):
+                        kind = "pose"                              # the link carrying the lead hits that part itself at this angle
                     k = (rt.id, n)
                     if k not in worst or c < worst[k][0]:
                         worst[k] = (c, round(float(v), 3), kind)
@@ -871,11 +894,11 @@ def run(quick=False, log=print):
     for J, d in sw.items():
         for (rid, n), (c, v, kind) in d.items():
             sweep_rows.append(dict(joint=J, route=rid, part=n, clearance=c, at=v, kind="hard" if (kind == "fail" and c < MOVE_HARD) else
-                                   "under 2 mm" if kind == "fail" else "feature: " + kind))
+                                   "under 2 mm" if kind == "fail" else "robot pose (the link itself meets that part)" if kind == "pose" else "feature: " + kind))
     hard = [r for r in sweep_rows if r["kind"] == "hard"]
     soft = [r for r in sweep_rows if r["kind"] == "under 2 mm"]
     log(f"sweep: {len(hard)} pairs under {MOVE_HARD:.0f} mm, {len(soft)} between {MOVE_HARD:.0f} and {MOVE_MIN:.0f} mm, "
-        f"{sum(1 for r in sweep_rows if r['kind'].startswith('feature'))} at planned features; loops: "
+        f"{sum(1 for r in sweep_rows if r['kind'].startswith('feature'))} at planned features, {sum(1 for r in sweep_rows if r['kind'].startswith('robot'))} where the link itself meets the part (robot pose, not harness); loops: "
         + ", ".join(f"{k} bend ×{v['bend_ratio_min']:.2f} L {v['L_min']:.0f}–{v['L_max']:.0f}" for k, v in loops.items()))
     out = dict(meta=dict(cad="rnd/parts/robot.py build(covers=True), lift 0.75, poses " + json.dumps(POSES), step_mm=STEP, embed_mm=EMBED,
                          move_min=MOVE_MIN, move_hard=MOVE_HARD, generated_by="python -m rnd.parts.harness_cad"),

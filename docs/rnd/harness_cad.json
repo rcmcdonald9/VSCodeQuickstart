@@ -12,8 +12,8 @@
   "static_fail": 0,
   "bend_fail": 0,
   "features": 85,
-  "sweep_hard": 0,
-  "sweep_soft": 0
+  "sweep_hard": 2,
+  "sweep_soft": 3
  },
  "routes": {
   "B-RING": {
@@ -3073,16 +3073,16 @@
    "joint": "lift",
    "route": "U-UMB",
    "part": "collar_top",
-   "clearance": -2.45,
-   "at": 0.35,
+   "clearance": -2.48,
+   "at": 0.5,
    "kind": "feature: torso collars: duct hole +4 mm on \u00b1y for the fixed runs"
   },
   {
    "joint": "lift",
    "route": "U-UMB",
    "part": "spine_pod",
-   "clearance": -2.06,
-   "at": 0.65,
+   "clearance": -2.34,
+   "at": 0.4,
    "kind": "feature: spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on \u00b1y"
   },
   {
@@ -3118,6 +3118,46 @@
    "kind": "feature: yaw block: ribbon channel 12 \u00d7 4 mm down the +X clevis arm to the yaw band"
   },
   {
+   "joint": "l.yaw",
+   "route": "L-TRK-W",
+   "part": "mast",
+   "clearance": -2.02,
+   "at": -125.0,
+   "kind": "hard"
+  },
+  {
+   "joint": "l.yaw",
+   "route": "L-GRP",
+   "part": "mast",
+   "clearance": 1.67,
+   "at": -125.0,
+   "kind": "under 2 mm"
+  },
+  {
+   "joint": "l.yaw",
+   "route": "L-TOF",
+   "part": "mast",
+   "clearance": 1.9,
+   "at": -125.0,
+   "kind": "under 2 mm"
+  },
+  {
+   "joint": "l.yaw",
+   "route": "L-TAC",
+   "part": "mast",
+   "clearance": 0.02,
+   "at": -125.0,
+   "kind": "hard"
+  },
+  {
+   "joint": "l.yaw",
+   "route": "L-CAM",
+   "part": "mast",
+   "clearance": 1.21,
+   "at": -125.0,
+   "kind": "under 2 mm"
+  },
+  {
    "joint": "r.pitch",
    "route": "R-PEN",
    "part": "r_sh_pitch_hub_crank",
@@ -3137,8 +3177,8 @@
    "joint": "r.wroll",
    "route": "R-TRK-W",
    "part": "r_arm_hand_palm",
-   "clearance": 1.7,
-   "at": 0.0,
+   "clearance": 1.54,
+   "at": 30.0,
    "kind": "feature: palm: wrist-roll cassette r 12\u201324 \u00d7 13 mm under the servo (not in the CAD)"
   }
  ],
