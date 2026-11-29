@@ -36,10 +36,31 @@ bracket 1.06, insert 0.20.
    where its 26 mm bottom-edge fillet and 28 mm +Y corner fillet narrow the opening at the cap split (CAP_Z): free x at
    y 43 is only 33.3 mm there (41.7 mm 18 mm higher).
 
-## Done
+4. Mast cap: closed sleeve (floor round the mast and duct, top round the bracket/handle) → no straight path at all.
+5. Lift cover: (a) its chimney's walls were the duct's own footprint under the duct foot; (b) the rear-cap lug bumps were
+   closed below the lugs; (c) the ear-tower cuts were tower + 1 mm but the towers are wider lower down.
+6. TPU skirt: (a) a 0.2 mm TPU sliver curled under the hood's rounded foot into the hood's footprint (the seated 0.46 mm³
+   in the can); (b) the push-in pin heads (2.5 mm inside the wall) sweep past the can cap / ear screws on the hood's
+   8-mm-behind descent (soft, designed snap pins).
+7. Yaw band: its inner corners (r 28) were rounder than the plates' (r 16) and the square +X end wall: the plates'
+   corners stood through the 2 mm band wall (≈ 0.5 cm³ per plate, up to ≈ 2.6 mm proud); the band could not slide on.
+8. Elbow pinch row: the nearest static feature is the sleeve's outer rim (r 27, a circle about the axis: BRepExtrema
+   15.03 mm at every 15°); the 1 mm spread is surface-sampling noise on a sharp edge.
 
-- (nothing committed yet beyond this file)
+## Done (CAD probes: every insertion sweep 0 mm³)
+
+- roll.py: `rear_plate()` own part `roll_gim_housing_plate` (from −X after the motor), `rear_sleeves()` pressed into the
+  link (bore −0.05); spring bar split: link keeps `spring_bar_stub()` (r ≥ 50, rear half of a ± 10 lap), the ring gets
+  `spring_bar_ring()` (2 × M3 csk into inserts in the stub); YAW_TIE ring one entry with `yaw_shaft`; band cavity/outer
+  follow the plates' outline (BAND_FIT 0.4 / 2.0) + lip clear of the plate skirt. Commit fc0db78.
+- arm.py: CAP_Z + 1.5, SEAT_SCREW "+" head_z 4.5, CAS_NOTCH corner notches + bone-cap tabs, elbow sleeve rim r 2.
+  Commit d62b09a.
+- covers.py / upper.py: mast cap halves `mast_cap_l` / `mast_cap_r` (2 × M3 split bosses), lift cover chimney sleeve
+  1 mm round the duct (duct foot −2 mm), lug channels to the foot, tower prism slots; skirt foot trim. Commit ea18196.
+- Scratch steps with the path changes: scratchpad `patch_steps.py rnd/video/web_steps.json steps_w24a.json` (findings
+  emptied so every contact shows).
 
 ## Next
 
-- Fix 1–7, verify each with the checker on its sub-steps, then the full checks.
+- Export, run the checker with `--steps steps_w24a.json` on 5.5, 8, 9, 10, 13.1, 16; then pinch, joints, stiffness,
+  dexterity, stow, rnd.check --since fc89c8e.
