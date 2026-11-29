@@ -858,8 +858,8 @@
           "fasteners": ["Clevis: 8 × M5 in crush sleeves (length not stated; drawn 20 mm)"],
           "moves": [
             {"parts": ["{s}_roll_roll_arm_rear"], "from": [-1, 0, 0], "dist": 140, "t": [0, 0.2], "frame": "pitch", "rdelay": 0.03},
-            {"parts": ["{s}_roll_yaw_block", "{s}_roll_yaw_shaft", "{s}_roll_yaw_spring_ring", "{s}_roll_yaw_enc_pcb", "{s}_roll_yaw_plate_bot", "{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin", "{s}_arm_upper_bone", "{s}_arm_cf_neck", "{s}_fx_yaw_tie_*", "{s}_roll_yaw_band"], "from": [1, 0, 0], "dist": 220, "t": [0.2, 0.5], "frame": "pitch", "exact": true, "rdelay": 0.03},
-            {"parts": ["{s}_roll_yaw_block", "{s}_roll_yaw_shaft", "{s}_roll_yaw_spring_ring", "{s}_roll_yaw_enc_pcb", "{s}_roll_yaw_plate_bot", "{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin", "{s}_arm_upper_bone", "{s}_arm_cf_neck", "{s}_fx_yaw_tie_*", "{s}_roll_yaw_band"], "from": [0, 0, -1], "dist": 200, "t": [0.5, 0.82], "frame": "pitch", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_roll_yaw_block", "{s}_roll_yaw_shaft", "{s}_roll_yaw_spring_ring", "{s}_roll_yaw_enc_pcb", "{s}_roll_yaw_plate_bot", "{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin", "{s}_arm_upper_bone", "{s}_arm_cf_neck", "{s}_fx_yaw_tie_*", "{s}_roll_yaw_band", "h_{S}-SND*", "h_{S}-YEN*"], "from": [1, 0, 0], "dist": 220, "t": [0.2, 0.5], "frame": "pitch", "exact": true, "rdelay": 0.03},
+            {"parts": ["{s}_roll_yaw_block", "{s}_roll_yaw_shaft", "{s}_roll_yaw_spring_ring", "{s}_roll_yaw_enc_pcb", "{s}_roll_yaw_plate_bot", "{s}_roll_yaw_flange", "{s}_roll_yaw_stop_pin", "{s}_arm_upper_bone", "{s}_arm_cf_neck", "{s}_fx_yaw_tie_*", "{s}_roll_yaw_band", "h_{S}-SND*", "h_{S}-YEN*"], "from": [0, 0, -1], "dist": 200, "t": [0.5, 0.82], "frame": "pitch", "exact": true, "rdelay": 0.03},
             {"parts": ["{s}_fx_roll_clevis_*"], "from": "axis", "dist": 14, "t": [0.84, 0.96], "stagger": 0.004, "spin": 720, "rdelay": 0.0}
           ],
           "dur": 3.8,
@@ -1284,7 +1284,8 @@
       "title": "Finished robot",
       "body": [
         "The finished robot has two arms with six joints and a gripper each, a head on a lifting torso and a four-wheel omni base, driven by 21 actuators in all.",
-        "Estimated first build: about 24 hours of hands-on work plus about 354 hours of unattended printing (14.8 kg of PETG and ASA). One arm, the first milestone, is about 6 hours hands-on.",
+        "Estimated first build: about 25 hours of hands-on work plus about 354 hours of unattended printing (14.8 kg of PETG and ASA). One arm, the first milestone, is about 6 hours hands-on.",
+        "This guide draws {screws:*} screws, dowels and clamps and {inserts:*} heat-set inserts and nuts ({screws:base_*} and {inserts:base_*} of them in the base), and the harness from the CAD: {h:pigtails} module leads, {h:trunks} trunks, {h:connectors} connectors and {h:ties} tie points.",
         "Next comes bring-up (sw/bringup.py): test the lift pawl, the e-stop and the watchdog before any powered arm motion."
       ],
       "fasteners": [],

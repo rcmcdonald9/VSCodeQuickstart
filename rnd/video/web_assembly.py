@@ -19,12 +19,18 @@ rnd/video/web_steps.json; this script resolves them against the CAD:
 * short moves are stretched to about one part-length (MIN_TRAVEL, MAX_STRETCH) along the same direction, and every
   sub-step gets a framing box (the moving parts at their start and end poses) for the page's camera;
 * "ghost" lists earlier parts the page draws see-through during the step (the torso over the shoulder modules);
-* parts listed under "split" are cut by a plane into two pieces (the printed torso halves are one solid in the CAD).
+* parts listed under "split" are cut by a plane into two pieces (the printed torso halves are one solid in the CAD);
+* v4: "{S}" is the side in upper case (harness ids L-/R-); a move with "rest" takes the step's parts no other move names
+  (a redrawn hand needs no edit); {"plug": [connector]} eases a parked connector home (see prepare / insert_harness:
+  the harness sub-steps come from docs/rnd/harness_guide.json at build time, the fastener counts in the texts from
+  fasteners.json).
 
 Meshes are not decimated: the CAD's facets are kept, vertices are split at creases sharper than CREASE so curved
 faces shade smoothly and edges stay crisp, positions are quantised to int16 inside each part's bounding box
-(≤ 0.02 mm), normals to int8, indices uint16. One file per step: models/sNN.txt (base64 of the binary layout). The page (web_assembly_page.html,
-copied to OUT_DIR/index.html) decodes them; three.js 0.147.0 from jsDelivr.
+(≤ 0.02 mm), indices uint16; no normals are stored (the page computes them on the split mesh). Fasteners share one
+geometry per kind and size ("geoms"; the page places each copy at its head point, turned onto its axis). One file per
+step: models/sNN.txt (base64 of the binary layout). The page (web_assembly_page.html, copied to OUT_DIR/index.html)
+decodes them; three.js 0.147.0 from jsDelivr.
 """
 from __future__ import annotations
 
@@ -263,7 +269,7 @@ def build_cables(spec, by_name):
 # caster, skirt quarter, cradle), {h:pigtails|trunks|connectors|ties} harness counts. SPEC = terms joined by "+", each a
 # fnmatch pattern on the fastener key, optionally "/<unit>" (only that unit, e.g. base_hanger/w180) or "/<n>" (divided by n).
 UNIT_RE = re.compile(r"_(w\d+|caster\d+|skirt\d|cradle_[lr])_\d{3}$")
-TPL_RE = re.compile(r"\{(n|fx|eachn|each|h):([^{}]+)\}")
+TPL_RE = re.compile(r"\{(n|fx|eachn|each|h|screws|inserts):([^{}]+)\}")
 
 
 def _num(x):
@@ -292,6 +298,9 @@ def fill_text(s, fxs, H):
         if kind == "h":
             return str(len(H.get(spec, []))) if H else "?"
         terms = _fx_terms(spec, fxs)
+        if kind in ("screws", "inserts"):                 # by kind: heat-set inserts and nuts vs everything driven or pressed
+            soft = lambda e: e["kind"] in ("insert", "nut")
+            return str(sum(1 for sel, _ in terms for e in sel if soft(e) == (kind == "inserts")))
         if kind == "n":
             return str(sum(len(sel) // div for sel, div in terms))
         sizes = {}
@@ -339,10 +348,6 @@ def _wire_class(wires):
     if k & {"10s", "14s", "16s", "16e", "18s", "18e"}:
         return "power"
     return "signal"
-
-
-def _sides(pat):
-    return [pat.replace("{S}", s) for s in "LR"] if "{S}" in pat else [pat]
 
 
 def _expand_map(m):
@@ -581,7 +586,6 @@ def _plug_caption(ps):
 
 def _prewire_caption(its):
     pig = [it for it in its if it["kind"] == "pigtail"]
-    trk = list(dict.fromkeys(it["tr"]["name"] for it in its if it["kind"] == "trunk"))
     out = []
     if pig:
         stems = list(dict.fromkeys(_stem(it["pt"]["module"]) for it in pig))

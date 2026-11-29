@@ -103,6 +103,9 @@ s9 = st["Yaw stage and upper arm"]                         # W24a fixed the flan
 s9["note"] = ("The guide fits the yaw motor cartridge and hood after the stage is mounted, because the rear arm has to pass where the "
               "cartridge sits; the hood clears the rear arm by coming down 8 mm behind its seat and then sliding forward. Four of the "
               "yaw ear screws can only be reached with a ball-end driver.")
+# the leads pre-wired on the bench-built stage (shoulder node, yaw encoder: harness_build.md) ride with it when it is mounted
+for m in s9["subs"][4]["moves"][1:3]:
+    m["parts"] = m["parts"] + ["h_{S}-SND*", "h_{S}-YEN*"]
 d["findings"] = []                                         # rule 7a: nothing may be excused
 
 # ================================================================================================================ W24b
@@ -313,6 +316,10 @@ d["meta"]["version"] = "v4 (2026-11-29): W24a assembly fixes, W24b base fastener
 
 # steps 16 / 17 text
 st["Finished robot"]["body"][2] = "Next comes bring-up (sw/bringup.py): test the lift pawl, the e-stop and the watchdog before any powered arm motion."
+st["Finished robot"]["body"].insert(2, "This guide draws {screws:*} screws, dowels and clamps and {inserts:*} heat-set inserts and nuts ({screws:base_*} and "
+                                       "{inserts:base_*} of them in the base), and the harness from the CAD: {h:pigtails} module leads, {h:trunks} trunks, "
+                                       "{h:connectors} connectors and {h:ties} tie points.")
+st["Finished robot"]["body"][1] = st["Finished robot"]["body"][1].replace("about 24 hours", "about 25 hours")
 
 old = d["steps"]
 i0 = old.index(st["Wheel pods, belly and battery"])
