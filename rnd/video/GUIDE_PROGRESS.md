@@ -56,14 +56,24 @@ W31b may add a w0 arm to `deck_plate`: step 3 moves `deck_plate*`, so a re-expor
   the jaw side; cliff GH5 sites ≥ 15 mm apart.
 - Findings list stays EMPTY (rule 7a): what needs a part / node change is reported as interferences, grouped by owner.
 
-### v5 next
-1. Full check #3 running (gv5/full2.*, commit 85e2875). When done: `python rnd/video/web_assembly_check.py --report-from
-   <gv5>/full2.json` writes docs/video/assembly_check.md; commit it. Group the remainder by cluster/owner for the report.
-2. Screenshots (gv5/shots/desk, gv5/shots/phone) after the final page build.
-3. Known open (need part / node changes, not guide order): shoulder node in the yaw band (YAW/YEN/SND drops have only a
-   5–6 mm gap at the band's +X end), roll-link drop (ROL XT30 inside ferrule/link), elbow node (ELB/EEN in the neck tube),
-   wrist drop (WRP at the J4310 rear), hand leads in uncut grooves (W25b features) + rack1 carriage can't enter its garage,
-   head tilt servo socket, lift cover pocket for the lift XT30, yaw hood path (W26a duct + rib).
+- Later sequence fixes: power-board header row 16 mm apart, XT90 in its lid saddle (z 86), cliff 4 lane clear of the
+  parked plug half, light-ring lead's exit trimmed (skip 4), rack1 carriage up further in then rolled out over the garage
+  floor (12.10: 0), shoulder ribbon laid after the roll motor and front collar.
+- **Final check (docs/video/assembly_check.md; full run at 85e2875 + steps 1–5, 8, 12 re-swept and merged):
+  516 interferences (7 CAD × CAD, 379 harness, 130 finger), findings list empty** — from 1240 on the v4 harness data.
+  By cluster: hand 167 (leads in uncut W25b grooves, crowded TOF/TAC/CAM/GRP lanes), yaw-stage shoulder node 152 (YAW /
+  YEN / SND connectors have no room in the yaw band's 5–6 mm gap), elbow node 77 (ELB / EEN in the neck tube), hub board
+  31 (finger room: 27 mm between the board's faces and the pitch cans < park + 30), wrist drop 24, roll drop 18, covers
+  sliding over laid leads 17, base 11 (finger room at 3 drops + the plug half; BMS × lidar lead 0.8), head 8, yaw hood
+  path 5 (CAD), spine pod × belt / duct 2 (CAD), detach plug × tie nuts 2, spirals 2.
+- Page gv5/asm_page: 15.5 MB, 17 steps / 118 sub-steps, 423 screws/dowels/pins + 133 inserts/nuts (base 153 + 111),
+  harness 55 leads, 12 trunks, 65 connectors, 305 ties, 12 spirals; renders desk + phone, no console errors.
+
+### v5 next (owners / lead)
+1. Lead: publish gv5/asm_page when satisfied (not at 0 / 0: see clusters above).
+2. Part / node changes the harness needs (owners): see the hand-back report and assembly_check.md; then re-export, rerun
+   harness_cad, rebuild, re-sweep. Hub board: proposal = connectors plugging DOWN into a floor-level board on a 20 mm grid.
+3. If W31b lands (deck_plate w0 arm): re-export; step 3 moves `deck_plate*`, nothing else to edit.
 
 ### v5 resume
 ```bash
