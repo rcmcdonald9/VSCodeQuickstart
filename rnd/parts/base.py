@@ -55,9 +55,11 @@ POD_PLATES = (-18.0, -36.0)                    # stage z of the two bearing plat
 POD_BRIDGE = dict(t=12.0, z_in=11.0)           # bridge under the deck: 12 thick (M5 insert from below), inboard to stage z 11 (world r 128)
 POD_BOLTS = ((6.0, 34.0), (6.0, -34.0), (-23.0, 0.0))   # (stage z, y): inner pair at world r 133 (the tension row under the wheel's
 #                                             outboard moment), one outer at r 162 (W25d: was a pair; the outer row only works for the reversed moment)
+POD_WINDOW = dict(x=(33.0, 55.0), y=24.0, r=6.0)   # W31b trim: a window through each bearing plate above the seat (stage x, |y|, corner r)
 POD_FEET = ((-14.0, 32.5), (-32.0, -32.5))   # (stage z, y): plate-foot inserts over the belly (W25d: 1 per plate, one each side of the
 #                                             belly's split on the wheel axis, was 4)
-LINER_X = R_W - WHEEL_W / 2 - 6.0 - 2.2         # world r of the wheel-well liner's inner wall (covers.base_frame: wheel + 6, WALL 2.2)
+LINER_WALL = 2.0                               # W31b trim: the wheel-well liner's wall (covers.base_frame; was covers.WALL 2.2, the covers' ≥ 2 mm rule)
+LINER_X = R_W - WHEEL_W / 2 - 6.0 - LINER_WALL  # world r of the wheel-well liner's inner wall (covers.base_frame: wheel + 6, LINER_WALL)
 LINER_SCREWS = ((48.8, 32.0), (48.8, -32.0))   # (stage x, y) on the outer plate (world z 125): stand-off bosses out to the liner
 #                                             (W25d: no screws: the liner is captured by these bosses, the skirt, the belly and the deck)
 HUB = dict(r_fl=35.0, t_fl=8.0, r_boss=24.0, face=-9.0)          # hub: Ø70 × 8 flange on the GIM output, Ø48 boss to stage z −9 (world r 148)
@@ -155,6 +157,10 @@ def pod() -> Part:
         pl = Pos((zlo + zhi) / 2, 0, z0) * Box(zhi - zlo, 80, 8, align=MIN)
         pl -= Pos(0, 0, z0) * Cylinder(26, 8, align=MIN)
         pl -= Pos(-40, 0, z0) * Box(22, 50, 8, align=MIN)                  # lightening below the seat
+        if POD_WINDOW:                                                     # W31b: lightening window above the seat
+            from build123d import RectangleRounded
+            w = POD_WINDOW
+            pl -= Pos((w["x"][0] + w["x"][1]) / 2, 0, z0) * extrude(RectangleRounded(w["x"][1] - w["x"][0], 2 * w["y"], w["r"]), 8)
         p = pl if p is None else p + pl
     br = POD_BRIDGE
     zb0 = POD_PLATES[1]

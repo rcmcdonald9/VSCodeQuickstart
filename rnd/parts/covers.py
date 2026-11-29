@@ -919,6 +919,7 @@ def base_frame():
     electronics tray sits on 4 printed posts, 2 with inserts (was 4 brass standoffs on countersunk screws); the power
     board and the battery tray take 2 screws each (was 4)."""
     from . import base
+    WALL = base.LINER_WALL                                                             # W31b: the liners' wall (2.0, was the covers' 2.2)
     parts = {n: p for n, p, _ in base.module()}
     zf = base.D.base.clearance * 1000
     bt = base.BELLY_T

@@ -434,8 +434,20 @@ def solve(ctx, fixkey, fixed, loads, joints_=()):
             m = np.hypot(ctx["dof_xy"][0, Dr] - c.X, ctx["dof_xy"][1, Dr] - c.Y) < base.TUBE_RO + 1
             dd = Dr[m]
             ring_force[f"{az:.0f}"] = float(math.hypot(Kr[dd[ctx["dof_c"][dd] == 0]].sum(), Kr[dd[ctx["dof_c"][dd] == 1]].sum()))
+    feet_force = None
+    if CFG["posts"]:                                                     # W31b: the belly's reaction on each pod's plate feet (x, y), in the
+        Kr = ctx["K"] @ u - f                                            # pod's frame: radial (+ out), tangential; sizes the pod foot → belly joint
+        Df = ib.get_dofs(facets=bnd[feet_sel(mids)]).all()
+        Df = Df[ctx["dof_c"][Df] < 2]
+        feet_force = {}
+        for a in (0, 90, 180, 270):
+            rr, tt = _post_local(ctx["dof_xy"][:, Df], a)
+            dd = Df[(rr > POST["plates"][0] - 1) & (rr < POST["plates"][1] + 1) & (np.abs(tt) < POST["w"] / 2 + 1)]
+            fx, fy = Kr[dd[ctx["dof_c"][dd] == 0]].sum(), Kr[dd[ctx["dof_c"][dd] == 1]].sum()
+            c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+            feet_force[f"w{a}"] = [float(fx * c + fy * s_), float(-fx * s_ + fy * c)]
     return dict(vm=vm, cen=cen, vol=vol, dmax=float(np.sqrt((un ** 2).sum(axis=0)).max()), sag=float(-un[2, top].min()), load_uz=float(un[2, load_nodes].mean()),
-                n=mesh.t.shape[1], ndof=int(K.shape[0]), how=how, t_solve=time.time() - t0, joints=jf, ring=ring_force)
+                n=mesh.t.shape[1], ndof=int(K.shape[0]), how=how, t_solve=time.time() - t0, joints=jf, ring=ring_force, feet=feet_force)
 
 
 def _pod_patch(ang, zb, r=POD_PATCH):
@@ -588,7 +600,8 @@ def run_case(ctx, key, fixkey, name, fixed, loads, J):
     quarter = [q for q in range(4) if base._in_quarter(q, pk[0], pk[1])][0]
     band = {lo: float(r["vol"][dm & (r["vm"] >= lo)].sum() / r["vol"][dm].sum()) for lo in (0.5, 1.0, 2.0, 4.0)}
     row = dict(key=key, case=name, n=r["n"], ndof=r["ndof"], how=r["how"], t=round(r["t_solve"]), vm99=float(np.quantile(vmd, 0.995)), vmax=float(vmd.max()),
-               peak=[round(float(v), 1) for v in pk], peak_quarter=quarter, dmax=r["dmax"], sag=r["sag"], load_uz=r["load_uz"], band=band, joints=r["joints"], ring=r["ring"])
+               peak=[round(float(v), 1) for v in pk], peak_quarter=quarter, dmax=r["dmax"], sag=r["sag"], load_uz=r["load_uz"], band=band, joints=r["joints"], ring=r["ring"],
+               feet=r["feet"])
     if pm.any():
         kp = np.argmax(np.where(pm, r["vm"], -1))
         row.update(al99=float(np.quantile(r["vm"][pm], 0.995)), almax=float(r["vm"][pm].max()), al_peak=[round(float(v), 1) for v in r["cen"][:, kp]])
@@ -607,7 +620,8 @@ def run_case(ctx, key, fixkey, name, fixed, loads, J):
     print(f"{name}\n  PETG vm99 {row['vm99']:.2f} MPa (max {row['vmax']:.2f} at {row['peak']}, deck{quarter}), "
           + (f"plate vm99 {row['al99']:.1f} MPa (max {row['almax']:.1f} at {row['al_peak']}), " if pm.any() else "")
           + f"dmax {row['dmax']:.2f} mm, deck-top sag {row['sag']:.2f} mm, {r['n']:,} tets / {r['ndof']:,} dof, {r['how']} {r['t_solve']:.0f} s"
-          + (f", belly rings {r['ring']}" if r["ring"] else ""), flush=True)
+          + (f", belly rings {r['ring']}" if r["ring"] else "")
+          + (", pod feet (radial, tangential) " + ", ".join(f"{k} ({v[0]:+.0f}, {v[1]:+.0f}) N" for k, v in r["feet"].items()) if r["feet"] else ""), flush=True)
     for j in js[:6]:
         print(f"    {j['name']}: N {j['N']:+.0f} N, V {j['V']:.0f} N ({j['n_el']} el)", flush=True)
     return row
