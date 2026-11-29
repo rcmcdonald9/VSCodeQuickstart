@@ -17,9 +17,13 @@ base/covers.py, rnd/video/*, rnd/electrical.py, rnd/kicad_*, rnd/bom.py.
 - Lift crossing redesigned: two flat-ribbon rolling loops on the belt duct (no space for a drag chain's fixed end).
 - docs: harness.md (tables, topology, crossings, CAD results, features for owners, BOM), harness_build.md (sequence).
 
-## Next
-1. `python -m rnd.check --since fc89c8e` once; fix anything of ours it flags.
-2. Final report (harness table, CAD results, owner features, build summary, BOM, RND_LOG lines).
+- `python -m rnd.check --since fc89c8e`: rnd.harness, assembly_seq, spacing, integration, assembly_check, swept all ✅
+  (2967 s; no regenerated report changed).
+
+## Next (for the lead / owners)
+1. Owners cut the mounting features in docs/rnd/harness.md ("Mounting features …"); re-run harness_cad after each CAD merge.
+2. rnd/check.py MAP: add `rnd/parts/harness_cad.py → rnd.parts.harness_cad` (today it maps only to the generic CAD checks).
+3. Next guide update: animate pre-wire / hook-up from docs/rnd/harness_guide.json (rnd/out/web/harness/*.stl).
 
 ## Resume
 ```bash
