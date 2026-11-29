@@ -63,6 +63,7 @@ POD_RIB = dict(r=(HUB_R - POD_PLATES[0] + 0.3, HUB_R - (POD_PLATES[1] + 8.0) - 0
 #                                             (|y| 25 … 40; world r 157.3 … 166.7, 0.3 mm play a side), 4 high: the pods-as-posts FEA puts the
 #                                             pod's moment into the feet as a radial force (470 N at the threshold bump), which the 2 × M3 alone
 #                                             (2 × 270 N bearing in the belly) would carry at 1.1×; the rib takes it in bearing on the legs
+POD_FOOT_FEA = 470.0                           # N: the largest radial belly reaction on a pod's feet, fea_deck_posts.md (bump w0, W31b plate)
 LINER_WALL = 2.0                               # W31b trim: the wheel-well liner's wall (covers.base_frame; was covers.WALL 2.2, the covers' ≥ 2 mm rule)
 LINER_X = R_W - WHEEL_W / 2 - 6.0 - LINER_WALL  # world r of the wheel-well liner's inner wall (covers.base_frame: wheel + 6, LINER_WALL)
 LINER_SCREWS = ((48.8, 32.0), (48.8, -32.0))   # (stage x, y) on the outer plate (world z 125): stand-off bosses out to the liner
@@ -1081,8 +1082,20 @@ def fastener_loads():
     row("pod_deck", 4 * npod, "(same, tangential)", f"drive force {Ft:.0f} N tangential at the floor: M {Mx:.1f} N·m on the bolt group (y ±{max(ys):.0f}, Σy² {Iy:.0f} mm²)",
         Mx * 1000 * max(ys) / Iy, C["ins"][5], "insert pull-out (ESTIMATE)")
     nb = len(POD_FEET)
-    row("pod_belly", 4 * nb, f"M3 × 8 countersunk into M3 inserts ({nb} per pod)", f"half the floor forces ({Ft:.0f} N radial + {Ft:.0f} N tangential) into the belly, {nb} screws",
-        0.5 * math.hypot(Ft, Ft) / nb, 3.0 * BELLY_T * C["bear"], "bearing in the 3 mm belly (ESTIMATE)")
+    zd_, zf_ = Z1 - DECK_T, Z0 + BELLY_T                         # W31b: the pod is a post between the belly (feet) and the deck (bridge)
+    Rb = Ft * zd_ / (zd_ - zf_)
+    row("pod_belly", 4 * nb, f"M3 × 8 countersunk into M3 inserts ({nb} per pod)",
+        f"drive force {Ft:.0f} N tangential at the floor: the pod post's belly reaction {Rb:.0f} N (statics, deck z {zd_:.0f} / belly z {zf_:.0f}), "
+        f"{nb} screws (W31b: the radial reaction goes to the locating rib, next row)",
+        Rb / nb, 3.0 * BELLY_T * C["bear"], "bearing in the 3 mm belly (ESTIMATE)")
+    pr = POD_RIB
+    lw, rl, rt = 40.0 - 25.0, pr["y"][1] - pr["y"][0], pr["r"][1] - pr["r"][0]
+    cap_rib = min(2 * min(lw, rl) * pr["h"] * C["bear"], 2 * rt * rl * 12.0)
+    row("pod_rib", 0, f"printed rib on the belly between the pod's two plate legs (2 per pod, {rt:.1f} × {rl:.0f} × {pr['h']:.0f} high, 0.3 mm play a side; W31b)",
+        f"threshold bump: the pods-as-posts FEA's belly reaction on the bumped pod's feet, {POD_FOOT_FEA:.0f} N radial (fea_deck_posts.md; "
+        f"the 2 × M3 alone: {2 * 3.0 * BELLY_T * C['bear']:.0f} N, {2 * 3.0 * BELLY_T * C['bear'] / POD_FOOT_FEA:.1f}×)",
+        POD_FOOT_FEA, cap_rib, f"the plate legs bearing on the rib (2 × {min(lw, rl):.0f} × {pr['h']:.0f} mm at 30 MPa) and the rib root in shear across "
+        f"layers (2 × {rt:.1f} × {rl:.0f} mm at 12 MPa), the lower (ESTIMATE)")
     row("motor_can", 12, "DIN 7984 M3 × 8 into the GIM housing", f"reaction torque {L['tau']} N·m on 3 screws at r 28.5", L["tau"] / (3 * 0.0285),
         3.0 * cm.FLOOR * C["bear"], "bearing in the 4 mm can floor (ASA; friction not counted)")
     nh, nt, nw = len(HUB_SCREWS["ang"]), len(TIE["ang"]), len(WHEEL_BOLTS["ang"])
