@@ -3273,7 +3273,7 @@
   {
    "a": "arm_hand_grip_rod_1",
    "b": "arm_hand_jaw_moving",
-   "gap": 0.3,
+   "gap": 0.29,
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",

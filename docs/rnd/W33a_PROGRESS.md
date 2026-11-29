@@ -55,7 +55,7 @@ Final verification uses the full `python -m rnd.video.web_export_cad`.
 - [x] gripper_rack re-run: jaw sweep no clash at 10 openings (min static 2.0 mm), tooth stress 18.4 / 14.3 MPa unchanged,
       FoS rows unchanged, pinch rows unchanged in verdict, every fastener reachable; hand_sim inputs unchanged (11 / 14 stands)
 - [x] mass: gripper 159.35 → 159.22 g, hand 423.88 → 423.20 g; params.GRIPPERS dm 0.051 unchanged, so R2 1.505× stands
-- [ ] rnd.check --since 12790d8 (running at hand-back)
+- [x] rnd.check --since 12790d8: 8/8 pass (harness, harness_cad, assembly_seq, spacing, integration, assembly_check, swept, fastener_audit)
 
 ## For the lead
 

@@ -42,7 +42,7 @@
 | elbow cassette plate A | 6 × 84 × 146 | 30 | ✅ |
 | elbow pulley hub | 67 × 145 × 145 | 122 | ✅ |
 | elbow cassette plate | 5 × 81 × 129 | 20 | ✅ |
-| palm | 64 × 75 × 122 | 195 | ✅ |
+| palm | 64 × 75 × 122 | 194 | ✅ |
 | cover mast_cap_l | 54 × 122 × 122 | 34 | ✅ |
 | cover mast_cap_r | 54 × 122 × 122 | 33 | ✅ |
 | wheel pod | 51 × 80 × 121 | 133 | ✅ |
