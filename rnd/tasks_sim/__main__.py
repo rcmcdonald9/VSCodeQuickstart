@@ -35,7 +35,7 @@ RUNS = [
     ("basket", "a_setdown", "(a) set-down box x ≤ 0.50 with the base stopped + ramped capture check, D20",
      dict(_D20, attrs=dict(SETDOWN_MODE="basket_setdown", REACH_X=0.50, CAPTURE=True)), MC),
     ("basket", "b_floor", "(b) on the floor by the bed (fallback task definition) + (a), D20",
-     dict(_D20, attrs=dict(FLOOR_BY_BED=True, CAPTURE=True, SETDOWN_MODE="basket_setdown", REACH_X=0.50)), MC),
+     dict(_D20, attrs=dict(FLOOR_BY_BED=True, CAPTURE=True, SETDOWN_MODE="basket_setdown", REACH_X=0.50, carry_z=0.65)), MC),
     ("basket", "c_elbows", "(c) elbows out: shoulder roll ≥ 4° (abducted) from the carry on + (a), D20",
      dict(_D20, attrs=dict(ELBOWS_OUT=4.0, SETDOWN_MODE="basket_setdown", REACH_X=0.50, CAPTURE=True)), MC),
     ("basket", "c_tilt_in", "(c) wrists pitched 10° (fingertips toward the basket centre, forearms out over the rim) + (a), D20",

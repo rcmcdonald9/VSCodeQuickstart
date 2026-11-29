@@ -196,9 +196,11 @@ class Basket(Task):
     FLOOR_BY_BED = False     # option (b): set the basket on the floor by the bed instead of on the bed
     ELBOWS_OUT = None        # option (c): both shoulder rolls ≥ this (deg, abduction: elbows out) while the basket is held
     TILT_OUT = 0.0           # option (c): fingertips tilted toward the basket centre (deg), the forearms outside the rim
-    GRIP_OUTSIDE = True      # rack1 (W28b planner rule): the hand outside the end wall, the lip in through the hand slot under the
-                             # bar (the hand axis 50 mm outboard of the bar's centre, |y| 0.344 m); False: inside the wall (the
-                             # hand 50 mm inboard, |y| 0.244: the upper arms over the rim, as W25a's elbows only worse)
+    GRIP_OUTSIDE = False     # rack1 (W28b planner rule): the hand inside the end wall, the lip out through the hand slot under the
+                             # bar (the hand axis 50 mm inboard of the bar's centre, |y| 0.244 m). True: the hand outside the wall,
+                             # the lip in under the bar (|y| 0.344): the elbows gain nothing at the raise, and in the Monte Carlo
+                             # the hands drifted apart over the carry and the bar walked off a 5 mm lip; inside, a drift apart
+                             # presses the plates onto the bars (self-centring)
     PRELOAD = -0.006         # rack1: a guarded move: the hook plates planned 6 mm into the bars (the arms comply, kp 60), so both seat
     BX_GRASP = 0.50          # basket centre ahead of the base centre at the floor pick (front 2.5 cm clear; at 0.51–0.52 the
                              # hooks seat differently and the set-down jams: contact spike, basket left overhanging)
@@ -290,11 +292,16 @@ class Basket(Task):
         if self.SOFT_LANDING:
             # W23b lowered on the full 9 kg feed-forward 2 mm into the mattress: as the bed took the weight the arms pushed the
             # basket up into the hooks, a 0.2 s spike of ≈ 170 N up / 100 N back on the hands (dynamic ZMP outside the octagon)
-            R.line("down to the mattress", self.handle_targets(cb, 0.0, 0.55 + z_seat + 0.004, inward=pre), n=3, tol=TIGHT)
-            R.set_hold(m_ / 4, m_ / 4, payload=m_, mode=mode)
-            R.line("set down (half the weight on the bed)", self.handle_targets(cb, 0.0, 0.55 + z_seat - 0.002, inward=pre), n=3, tol=TIGHT)
-            R.set_hold(0.0, 0.0, payload=m_, mode=mode)
-            R.wait("the bed takes the weight", 0.4)
+            if RB.GRIPPER == "rack1":
+                z_seat = self.z_seat()                               # the seat geometry (not the post-capture height)
+                R.line("down to 4 cm over the mattress", self.handle_targets(cb, 0.0, 0.55 + z_seat + 0.040, inward=pre), n=3, tol=TIGHT)
+                self.land(R, cb, 0.55 + z_seat, m_, mode, pre, "bed")
+            else:
+                R.line("down to the mattress", self.handle_targets(cb, 0.0, 0.55 + z_seat + 0.004, inward=pre), n=3, tol=TIGHT)
+                R.set_hold(m_ / 4, m_ / 4, payload=m_, mode=mode)
+                R.line("set down (half the weight on the bed)", self.handle_targets(cb, 0.0, 0.55 + z_seat - 0.002, inward=pre), n=3, tol=TIGHT)
+                R.set_hold(0.0, 0.0, payload=m_, mode=mode)
+                R.wait("the bed takes the weight", 0.4)
         else:
             R.line("set down", self.handle_targets(cb, 0.0, 0.55 + z_seat - 0.002, inward=pre), n=4, tol=TIGHT)
         self.unhook(R, cb, 0.55 + z_seat)
@@ -317,7 +324,8 @@ class Basket(Task):
         R.line("hooks in", self.handle_targets(cb, 0.0, z_seat - 0.015, inward=0.014), n=3, payload=0.0)
         R.line("hands up", self.handle_targets(cb, 0.0, z_seat + 0.12, inward=0.014), n=6, payload=0.0)
 
-    FLOOR_GAP = 0.03         # option (b): the basket's far side this far from the bed's edge (m), measured by the head camera
+    FLOOR_GAP = 0.06         # option (b): the basket's far side this far from the bed's edge (m), measured by the head camera (3 cm:
+                             # the basket swings ≈ 2 cm out while lowered and caught the bed's side in the Monte Carlo)
 
     def floor_by_bed(self, R, sc, z_seat, pre):
         """Option (b) (W28b): the fallback task definition: carry to the bed and set the basket down on the floor in front of
@@ -325,25 +333,47 @@ class Basket(Task):
         overlaps the base front by ≈ 3 cm on the floor, so it is pushed back out to the pick's 0.50 m first: that needs the
         base-stopped set-down box (a)."""
         B = W.BASKET
-        x_set = self.REACH_X if self.SETDOWN_MODE else self.CARRY_X
+        x_set = self.REACH_X - 0.004 if self.SETDOWN_MODE else self.CARRY_X   # 4 mm inside the box face (tracking, noise)
         far = x_set + B["W"] / 2                                     # basket far side ahead of the base centre at the set-down
         R.drive("carry to the bed", (self.BED_X - self.FLOOR_GAP - far - 0.10, 0.0, 0.0))
         edge = R.measure(np.array([self.BED_X, R.true_base()[1], 0.55]), HEAD_SIGMA)
         R.drive("stop in front of the bed", (float(edge[0]) - self.FLOOR_GAP - far, 0.0, 0.0))
         m_ = sum(R.hold.values())
         mode = self.SETDOWN_MODE or self.MODE
+        c0 = RB.to_world(R.base, (self.CARRY_X, 0.0, 0.0))
+        R.line("lower to 0.60 m", self.handle_targets(c0, 0.0, 0.60, inward=pre), n=4, tol=TIGHT)
         if self.SETDOWN_MODE:                                        # base stopped: the set-down box (x ≤ 0.50)
             R.set_hold(m_ / 2, m_ / 2, mode=mode)
-            R.line("out to the set-down x", self.handle_targets(RB.to_world(R.base, (x_set, 0.0, 0.0)), 0.0, self.carry_z, inward=pre), n=4, tol=TIGHT)
+            R.line("out to the set-down x", self.handle_targets(RB.to_world(R.base, (x_set, 0.0, 0.0)), 0.0, 0.60, inward=pre), n=4, tol=TIGHT)
         cb = RB.to_world(R.base, (x_set, 0.0, 0.0))
         R.K.held["furniture"] = False
-        R.line("lower to the floor", self.handle_targets(cb, 0.0, z_seat + 0.004, inward=pre), n=10, tol=TIGHT)
-        R.set_hold(m_ / 4, m_ / 4, payload=m_, mode=mode)
-        R.line("set down (half the weight on the floor)", self.handle_targets(cb, 0.0, z_seat - 0.002, inward=pre), n=3, tol=TIGHT)
-        R.set_hold(0.0, 0.0, payload=m_, mode=mode)
-        R.wait("the floor takes the weight", 0.4)
+        z0 = self.z_seat()                                           # the seat geometry (not the post-capture height)
+        R.line("lower to 4 cm over the floor", self.handle_targets(cb, 0.0, z0 + 0.040, inward=pre), n=10, tol=TIGHT)
+        self.land(R, cb, z0, m_, mode, pre, "floor")
         sc["floor_goal"] = float(edge[0])
-        self.unhook(R, cb, z_seat)
+        self.unhook(R, cb, z0)
+
+    def land(self, R, cb, z_seat, m_, mode, pre, what):
+        """Planner rule (W28b): a guarded landing. From 4 cm over the support the hands go down in 6 mm steps on the full feed-forward until the hook
+        loads fall under 60 % of their share (the support has the basket: the current-based load estimate the capture check
+        uses) or a hand stops 6 mm above its command (the support holds it up: the joint error), then the feed-forward
+        drops to ¼ and to 0 over the next 6 mm. W25a lowered to 4 mm over the support on the full
+        feed-forward: in noisy trials the basket landed early and the unloaded arms rose against kp 60 (pitch 28°: a fault)."""
+        z = z_seat + 0.040
+        share = m_ * G_ / 2
+        for k in range(14):
+            loads = [self.hook_load(R, s) for s in ("r", "l")]
+            lag = max(float(R.data.site_xpos[R.site[s]][2] - R.hand(s)[0][2]) for s in ("r", "l"))   # the hands held up: touched
+            if min(loads) < 0.6 * share or lag > 0.006:
+                break
+            z -= 0.006
+            R.line(f"guarded landing on the {what} ({k + 1})", self.handle_targets(cb, 0.0, z, inward=pre), n=1, tol=TIGHT)
+        R.events.append((round(R.t, 2), f"landing on the {what}: hook loads {loads[0]:.0f} / {loads[1]:.0f} N, hands {lag * 1000:.0f} mm over the command at {(z - z_seat) * 1000:+.0f} mm"))
+        R.set_hold(m_ / 8, m_ / 8, payload=m_, mode=mode)
+        R.line(f"set down on the {what} (¼ feed-forward)", self.handle_targets(cb, 0.0, z - 0.003, inward=pre), n=2, tol=TIGHT)
+        R.set_hold(0.0, 0.0, payload=m_, mode=mode)
+        R.line(f"set down on the {what}", self.handle_targets(cb, 0.0, min(z - 0.006, z_seat - 0.002), inward=pre), n=2, tol=TIGHT)
+        R.wait(f"the {what} takes the weight", 0.4)
 
     def check(self, R, sc):
         p = R.body_pos("basket")
