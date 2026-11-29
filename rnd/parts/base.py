@@ -842,7 +842,7 @@ def module():
 # - "none".
 DECK_COVER = os.environ.get("PIP_DECK_COVER", "caps")
 assert DECK_COVER in ("caps", "shell", "none"), "PIP_DECK_COVER must be caps | shell | none"
-SCREW_CAP = dict(wall=1.2, clear=0.2)
+SCREW_CAP = dict(wall=1.2, clear=0.2, lift=1.0)
 COVER = dict(t=1.2, z_top=Z1 + 8.0, r=235.3, lip=1.2, ribs=(30.0, 75.0, 120.0, 165.0, 210.0, 255.0, 300.0, 345.0), rib_r=(70.0, 225.0))
 
 
@@ -858,12 +858,12 @@ def cap_sites():
         if z > Z1 + 12.0 or "y +0" in e["label"] and e["label"].startswith("w0 pod"):   # the coupling-top pair; the w0 outer bolt (under the lidar)
             continue
         k = n[g] = n.get(g, 0) + 1
-        out.append((f"screw_cap_{g}_{k:02d}", (x, y, Z1 + (0.8 if "washer" in e["kind"] else 0.0)), int(e["d"])))
+        out.append((f"screw_cap_{g}_{k:02d}", (x, y, Z1 + SCREW_CAP["lift"]), int(e["d"])))
     return out
 
 
 def screw_cap(d):
-    """Push-on cap for an ISO 4762 head of size Md (+ the M5 / M4 washer under it), standing on the washer / deck top."""
+    """Push-on cap for an ISO 4762 head of size Md (+ the M5 / M4 washer under it), held by the head alone, its rim SCREW_CAP lift (1 mm) over the deck (spacing target; a shadow line)."""
     dk, kh = HEAD[d]
     ri, w = dk / 2 + SCREW_CAP["clear"], SCREW_CAP["wall"]
     return Cylinder(ri + w, kh + w, align=MIN) - Cylinder(ri, kh, align=MIN)
