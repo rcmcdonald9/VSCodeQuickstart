@@ -18,6 +18,57 @@ wait for. **W22b (owner, 2026-11-28: "Fix the safety board first, then we'll rev
 | KiCad DRC (pcbnew 7.0.11) | **0 clearance errors**; rule violations: none; unconnected: 53; warnings: 27 silk overlaps, 1 silk-to-edge, 1 silk clipped by mask, 0 dangling vias, 2 dangling track stubs (from the removed edge run), 199 "footprint not found in library" (headless library-table artefact, as in W20b) ([safety_board_drc.rpt](../../hardware/safety_board/safety_board_drc.rpt)) |
 | Fabrication outputs | [hardware/safety_board/fab/](../../hardware/safety_board/fab/): Gerbers (F/B copper, mask, paste, silk, edge), Excellon drill (PTH / NPTH) + drill map, PCB front / back PDFs, schematic PDF, BOM CSV, pick-and-place CSV |
 
+## W27a: D32's board timer pair drawn, the U21 Kelvin tap, the board routed
+
+**U20 = two independent board-level OFF-delay timers** (D32, owner 2026-11-28: "definitely the timers for now"; `PIP_BASE_TIMER=board`,
+the default; `PIP_BASE_TIMER=omron` (or `g9sa`) regenerates the G9SA drawing of W22b unchanged: 304 parts, 0 cross-check differences).
+Source: electrical.py `BOARD_TIMER`, `board_timer_values()`, netlist rows **U20** and **U73–U81**; drawn on the Base sheet
+(`kicad_board.py board_timers()`). Not a certified safety function (D32).
+
+| Block | Parts | What it does |
+|---|---|---|
+| Own supply | U35 L78L33 (30 V input) from +24V_L → **+3V3_T**, C71 / C72 | the timers keep timing when the logic rail (F2 / U2 / U3) dies: LATCH falls, which starts the delay, instead of the base dropping at once (a hard base stop tips the robot). The G9SA also ran from +24V_L |
+| Inputs | +3V3_T ─ R109 1 k ─ S1c ─ S2c → **BT_IN1** (R107 10 k pull-down, C64 100 nF); R110 ─ S1d ─ S2d → **BT_IN2** (R108, C65) | the mushrooms' c / d blocks as before (J14 / J15 pins unchanged); U27's job (a board STOP starts the delay) is now a gate input: LATCH |
+| Timer A (RC) | U64 AND3(BT_IN1, BT_IN2, LATCH) → U65 OR POR_T → RST_A → Q12 2N7002 (R111 100 Ω) holds C66 at 0 V; else R112 **1.00 MΩ 1 %** · C66 **2.2 µF film** → U66a TLV3202 against BT_REF (R113 10 k / R114 17.8 k: 0.640·VDD, ratiometric) → **EN_A** | **2.04–2.49 s** (nom. 2.249 s): R ± 1 %, C ± 5 % ± 2 % (temperature), divider ± 1 %, offset 5 mV, 10 nA leakage |
+| Timer B (crystal) | U69 74HC4060 + Y1 32.768 kHz (R115 10 M, R116 330 k, C67 / C68 22 pF; free-running) → Q10 = 32 Hz → U72 AND (clock gate) → U70 74HC4040 (reset = RST_B from its own U67 / U68) → U71 NAND(Q6, Q3) = count 72 → **EN_B** | **2.218–2.250 s** ((71, 72] × 1/32 s, ± 150 ppm); the count stops itself (U72) |
+| Switches | U77 AND3(EN_A, BT_PROVEN, BT_FAULT_N) → Q14 MMBTA06 → **Q13 BSS84**; U78 (same, EN_B) → Q16 → **Q15 BSS84**; +24V_L → Q13 → BT_MID → Q15 → **U21_EN** | two high-side switches in series in Q9's enable (≈ 1 mA: U21's UVLO divider and BEN_L); the first timer to expire removes base power; V_GS −15 V at 24.6 V (R119 / R120 100 k / 68 k) |
+| Power-up cross-check | POR R118 3.3 M · C70 1 µF (+ D26 discharge) → U80 74LVC1G17 **BT_PORn**, U81 74LVC1G14 **POR_T** (1.5–4.0 s); U73 XOR(EN_A, EN_B) → R117 340 k · C69 1 µF (+ D25 reset) → U66b vs BT_REF → BT_MIS → U76 FF **BT_FAULT**; U74 NOR(EN_A, EN_B) → U75 FF **BT_PROVEN**; U79 → **BT_OK** → R127 → J18 pin 9 (**GPIO5**) | at every power-up both timers are held reset for the POR window (the crystal starts), then run together; neither switch may close until **both** have expired (BT_PROVEN) within **W = 0.31–0.37 s** of each other, else BT_FAULT latches until the next power-up. The same XOR checks every later stop. The Pi starts the base heartbeat only on BT_OK (sw/config/bringup.yaml `pi_gpio.base_timer_ok`), so ARM needs it |
+| Test points | TP33 timer A ramp (TA_C), TP30 EN_A, TP31 EN_B, TP32 BT_OK, TP34 BT_FAULT | T17 / a power-up test |
+
+**Not fitted in this variant:** U27 (AQV252G) + R78, the U20 harness J19 (2 × 6 Micro-Fit), SB1's second pole (J16 becomes 2-pin, SB1 a 1-NO button: LATCH in the timers' input is the reset).
+
+| Check (electrical.py `board_timer_values()`) | Value | Limit | |
+|---|---|---|---|
+| timer A nominal vs the 2.25 s set point | 2.249 s | ± 1 % | ✅ |
+| timer B high corner | 2.250 s | ≤ 2.25 s + 1 % | ✅ |
+| largest mismatch of two healthy timers (A 2.04–2.49 vs B 2.218–2.250) < window low corner: no nuisance BT_FAULT | 0.267 s | < 0.308 s | ✅ |
+| earliest base-off the cross-check cannot see (A drifted early, still within W of B at its low corner) | 1.85 s | ≥ 1.80 s (− 20 %) | ✅ |
+| latest base-off with one timer dead (flagged at once; the other alone) | 2.49 s | ≤ 2.70 s (+ 20 %) | ✅ |
+| POR window low corner > crystal start-up (≤ 1 s, ESTIMATE) | 1.49 s | > 1.0 s | ✅ |
+
+So the base goes off **1.85–2.25 s** after any e-stop or board STOP with both timers healthy (G9SA: 1.8–2.2 s), and every single timer
+failure that would move it outside ± 20 % is flagged before the base can be powered again.
+
+**Sim (`python -m rnd.safety_board_sim`, §5 rows "v4 + board timers (D32, robot)", all ✅):** power-up with healthy timers (BT_PROVEN at
+≈ 5.0 s, ARM, base on, mushroom → base off at +2.23 s); **timer mismatch at power-up** (A 35 % early, C66 lost capacitance: BT_FAULT at 4.55 s,
+BT_OK never high, ARM refused, base never powered); A drifted to just inside the window (not flagged, by design; base off 1.91 s ≥ 1.80 s);
+**timer failure at power-up** (B's crystal dead: BT_FAULT, BT_PROVEN never set; A's comparator stuck expired: BT_FAULT 2.74 s); both
+inputs stuck OK (the timers never run: never proven, base never powered); A drifting −30 % after a good power-up (base off at 1.57 s,
+BT_FAULT latched at that stop, the next ARM sets LATCH but the base stays off until a power cycle); the logic rail lost while running (K1 opens
+at 10 ms, the base keeps power and goes off at 2.23 s). §6's base sequences use the pair's corners (1.85 / 2.25 s): every row keeps its verdict.
+
+**U21 VIN Kelvin tap (W22b reviewer note).** U21's VIN pin (the + side of its current-limit sense) is now its own net **VIN_SNS**, joined to
+VIN only by net tie **NT3** sitting on the inner end of R79's pad 1 (VIN copper reaches only the pad's outer half), with U21's decoupling
+capacitor and the OVLO divider top R85 (≈ 1.5 mA in all) on it; SENSE (U21 pin 1) still taps R79's pad 2 (Q9_D carries only R79 → Q9). No
+supply current shares either sense trace now: ≈ 1.5 mA × the trace's ≈ 0.1 Ω ≈ 0.15 mV against the 48.5 mV threshold (W22b: ≈ 3 mV at 30 A).
+
+**For the tests owner (safety_board_tests.md is not this branch's file; only T4's "R3" → "R5" was changed):** T17 still states the G9SA's
+band (1.8–2.2 s, "U20 set 2.0 s"); with the board pair it is **1.85–2.25 s** (TP17 / TP33 / TP30 / TP31). Proposed new robot-board test
+(T17b, power-up cross-check): (a) power-up, BT_OK (TP32) high at 3.5–6.5 s, both EN edges within 0.31 s; (b) a 680 nF in place of C66 (A ≈ 30 %
+early) → BT_FAULT (TP34) latched, ARM refused; (c) Y1 shorted → BT_FAULT, base never enabled; (d) logic rail (F2) pulled while armed → base
+off 1.85–2.25 s later. The sim regenerates the tests file, so the generator keeps T17's G9SA text (`tests_md`) until then; a re-run also moves
+T11 / T12 by ≤ 0.3 V / 3 W (the twin's mass after W25b's gripper), the tests owner's refresh.
+
 ## W22b: what changed (netlist v4 → v5, routed board)
 
 **N1–N13 fixed at the source** (rnd/electrical.py `safety_board_lines()`; electrical.md *Safety board*, "Netlist v5" paragraph). The KiCad

@@ -27,6 +27,7 @@ GitHub release if missing); it needs a display, so it runs under xvfb-run (apt-g
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import shutil
@@ -626,6 +627,10 @@ def main(argv=None):
         import_ses(board, ses)
         prune_anchors(board)
         drop_edge(board)
+        if os.environ.get("PIP_PCB_PATCH", "1") != "0":
+            netclasses(board)
+            n_fix, n_left = patch_open(board)
+            print(f"open connections finished by the generator's own router: {n_fix} (left: {n_left})")
         board.Save(str(PCB))
         restore_pro()
         routed = True
@@ -710,6 +715,211 @@ def import_ses(board, ses):
             board.Add(via)
         nets[name] = True
     return len(nets)
+
+
+# ------------------------------------------------------------------ leftovers: the generator's own small router (W27a)
+def patch_open(board, max_rounds=6):
+    """Connections Freerouting left open, finished here (W27a: the brief's 'hand-route any leftovers in the generator').
+    Per net (GND excepted: the logic pour joins it), the copper of that net (pads, tracks, vias, and the power zones as
+    drawn by zone_specs, which are filled later) is grouped into connected clusters; the two nearest clusters are joined
+    by the first candidate path that keeps every other net's copper at its class clearance (+ 0.05 mm), stays out of
+    the other nets' power-zone outlines (+ their clearance), the board-edge band and the net-tie areas: a straight run, an
+    L on either layer, or an L with one via at the corner (also a Z through the midpoint). Tracks get the net's class width.
+    Returns (connections made, clusters still apart)."""
+    from shapely.geometry import LineString, Point, Polygon, box
+    from shapely.strtree import STRtree
+    lay = {pcbnew.F_Cu: "F", pcbnew.B_Cu: "B"}
+    nc = {}
+    for c in (_NETSET.get("v") or {}).get("classes", []):
+        nc[c["name"]] = (c["clearance"], c["track_width"], c["via_diameter"], c["via_drill"])
+    pat = {a["pattern"]: a["netclass"] for a in ((_NETSET.get("v") or {}).get("netclass_patterns") or [])}
+    cls = lambda n: nc.get(pat.get(n, "Default"), (0.2, 0.25, 0.8, 0.4))   # noqa: E731
+    items = []                                                             # (net, layer, geometry, anchors [(x, y)])
+
+    def mm(v):
+        return pcbnew.ToMM(v.x) - OX, pcbnew.ToMM(v.y) - OY
+    for fp in board.GetFootprints():
+        for pd in fp.Pads():
+            n = pd.GetNetname()
+            bb = pd.GetBoundingBox()
+            g = box(pcbnew.ToMM(bb.GetX()) - OX, pcbnew.ToMM(bb.GetY()) - OY, pcbnew.ToMM(bb.GetRight()) - OX, pcbnew.ToMM(bb.GetBottom()) - OY)
+            for lid, L in lay.items():
+                if pd.IsOnLayer(lid):
+                    items.append((n, L, g, [mm(pd.GetPosition())]))
+    for t in board.GetTracks():
+        n = t.GetNetname()
+        if t.GetClass() == "PCB_VIA":
+            p = mm(t.GetPosition())
+            g = Point(p).buffer(pcbnew.ToMM(t.GetWidth()) / 2, 8)
+            for L in "FB":
+                items.append((n, L, g, [p]))
+        else:
+            a, b = mm(t.GetStart()), mm(t.GetEnd())
+            g = LineString([a, b]).buffer(pcbnew.ToMM(t.GetWidth()) / 2, 4) if a != b else Point(a).buffer(pcbnew.ToMM(t.GetWidth()) / 2)
+            items.append((n, lay.get(t.GetLayer(), "F"), g, [a, b]))
+    zones = [(net, layer[0], Polygon(pts), clr) for net, layer, pts, prio, clr in zone_specs()]
+    for net, L, g, clr in zones:
+        items.append((net, L, g, []))
+    blocked = {"F": [], "B": []}                                         # board edge band, net-tie areas
+    edge = box(-5, -5, BW + 5, BH + 5).difference(box(0.6, 0.6, BW - 0.6, BH - 0.6))
+    for L in "FB":
+        blocked[L].append(edge)
+    for ref in ("NT1", "NT2", "NT3"):
+        fp = board.FindFootprintByReference(ref)
+        if fp:
+            bb = fp.GetBoundingBox(False, False)
+            blocked["F"].append(box(pcbnew.ToMM(bb.GetX()) - OX - 0.6, pcbnew.ToMM(bb.GetY()) - OY - 0.6, pcbnew.ToMM(bb.GetRight()) - OX + 0.6,
+                                    pcbnew.ToMM(bb.GetBottom()) - OY + 0.6))
+
+    def clusters(net):
+        mine = [it for it in items if it[0] == net]
+        parent = list(range(len(mine)))
+
+        def f(i):
+            while parent[i] != i:
+                parent[i] = parent[parent[i]]
+                i = parent[i]
+            return i
+        for i in range(len(mine)):
+            for j in range(i + 1, len(mine)):
+                if mine[i][1] == mine[j][1] and mine[i][2].intersects(mine[j][2]):
+                    parent[f(i)] = f(j)
+        groups = {}
+        for i, it in enumerate(mine):
+            groups.setdefault(f(i), []).append(it)
+        # items on different layers of one pad / via share an anchor: merge groups with a common anchor point
+        gl = list(groups.values())
+        merged = True
+        while merged:
+            merged = False
+            for i in range(len(gl)):
+                for j in range(i + 1, len(gl)):
+                    ai = {(round(x, 3), round(y, 3)) for it in gl[i] for x, y in it[3]}
+                    aj = {(round(x, 3), round(y, 3)) for it in gl[j] for x, y in it[3]}
+                    if ai & aj:
+                        gl[i] += gl.pop(j)
+                        merged = True
+                        break
+                if merged:
+                    break
+        return gl
+
+    zone_ids = {id(z[2]): z[3] for z in zones}
+    tree = {}
+
+    def index(L):
+        if L not in tree:
+            sel = [it for it in items if it[1] == L]
+            tree[L] = (STRtree([it[2] for it in sel]), sel)
+        return tree[L]
+
+    def clear(net, L, geom, w_half):
+        own = cls(net)[0]
+        st, sel = index(L)
+        for k in st.query(geom.buffer(w_half + 1.1)):
+            it = sel[k]
+            if it[0] == net:
+                continue
+            c = max(own, cls(it[0])[0], zone_ids.get(id(it[2]), 0.0)) + 0.05
+            if geom.distance(it[2]) < c + w_half:
+                return False
+        return not any(geom.distance(b) < w_half + 0.05 for b in blocked[L])
+
+    def anchors(group):
+        out = []
+        for it in group:
+            for p in it[3]:
+                out.append((p, it[1], it[2]))
+        return out
+
+    def try_path(net, a, la, b, lb):
+        clr, w, vd, vdr = cls(net)
+        (ax, ay), (bx, by) = a, b
+        cands = []
+        mx, my = (ax + bx) / 2, (ay + by) / 2
+        if la == lb:
+            cands.append([(a, b, la)])
+            for c in ((bx, ay), (ax, by)):
+                cands.append([(a, c, la), (c, b, la)])
+            for c1, c2 in (((mx, ay), (mx, by)), ((ax, my), (bx, my))):
+                cands.append([(a, c1, la), (c1, c2, la), (c2, b, la)])
+        else:
+            for c in ((bx, ay), (ax, by), (mx, my)):
+                cands.append([(a, c, la), "via", (c, b, lb)])
+        for cand in cands:
+            ok, segs, vias = True, [], []
+            for s in cand:
+                if s == "via":
+                    continue
+                p, q, L = s
+                if p == q:
+                    continue
+                g = LineString([p, q])
+                if not clear(net, L, g, w / 2):
+                    ok = False
+                    break
+                segs.append((p, q, L))
+            if not ok:
+                continue
+            if "via" in cand:
+                vp = cand[0][1]
+                if vp in (a, b):
+                    continue
+                vg = Point(vp)
+                if not (clear(net, "F", vg, vd / 2) and clear(net, "B", vg, vd / 2)):
+                    continue
+                vias.append(vp)
+            return segs, vias, w, vd, vdr
+        return None
+
+    made = 0
+    nets = sorted({it[0] for it in items if it[0] and it[0] != "GND" and not it[0].startswith("unconnected")})
+    left = 0
+    for net in nets:
+        for _ in range(40):
+            gl = clusters(net)
+            if len(gl) < 2:
+                break
+            done = False
+            pairs = []
+            for i in range(len(gl)):
+                for j in range(i + 1, len(gl)):
+                    for (pa, la, ga) in anchors(gl[i]):
+                        for (pb, lb, gb) in anchors(gl[j]):
+                            pairs.append((math.dist(pa, pb), pa, la, pb, lb))
+            pairs.sort()
+            for d, pa, la, pb, lb in pairs[:60]:
+                r = try_path(net, pa, la, pb, lb)
+                if r:
+                    segs, vias, w, vd, vdr = r
+                    ni = board.FindNet(net)
+                    for p, q, L in segs:
+                        tr = pcbnew.PCB_TRACK(board)
+                        tr.SetStart(V(*p))
+                        tr.SetEnd(V(*q))
+                        tr.SetWidth(MM(w))
+                        tr.SetLayer(pcbnew.F_Cu if L == "F" else pcbnew.B_Cu)
+                        tr.SetNet(ni)
+                        board.Add(tr)
+                        items.append((net, L, LineString([p, q]).buffer(w / 2, 4), [p, q]))
+                        tree.pop(L, None)
+                    for vp in vias:
+                        v = pcbnew.PCB_VIA(board)
+                        v.SetPosition(V(*vp))
+                        v.SetWidth(MM(vd))
+                        v.SetDrill(MM(vdr))
+                        v.SetNet(ni)
+                        board.Add(v)
+                        for L in "FB":
+                            items.append((net, L, Point(vp).buffer(vd / 2, 8), [vp]))
+                            tree.pop(L, None)
+                    made += 1
+                    done = True
+                    break
+            if not done:
+                left += len(gl) - 1
+                break
+    return made, left
 
 
 def drop_edge(board, keep=0.5):
