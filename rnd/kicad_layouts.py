@@ -175,7 +175,12 @@ def power():
         zones=zones, planes={"PGND": "In1.Cu", "VBUS": "In2.Cu", "VBUS_B": "In2.Cu"},
         anchors=[], stitch=[("PGND", 157.6, 55.0, 160.1, 60.0, 2.5),
                             ("VBUS", 127.6, 66.0, 140.0, 78.0, 2.4)],
-        keep_pins={"Q6-2", "Q6-3", "R79-2", "Q9-3"}, drop_pins={"NT3-1"}, row=[ROW_A, ROW_S], ties=("NT1", "NT2", "NT3"),
+        keep_pins={"Q6-2", "Q6-3", "R79-2", "Q9-3"}, drop_pins={"NT3-1"},
+        row=[ROW_A, ROW_S], ties=("NT1", "NT2", "NT3"),
+        # the U21 Kelvin pair across R79, drawn by hand and locked (runs 9 / 10: VIN_SNS boxed in at NT3, open): VIN_SNS from NT3 pad 2's
+        # outer half up past R79's body to U21 pin 2, Q9_D (SENSE) from U21 pin 1 to R79 pad 2's centre, side by side
+        fixed_tracks=[("VIN_SNS", [(107.2, 19.9), (107.2, 16.5), (110.8, 16.5)]), ("Q9_D", [(110.8, 16.0), (106.8, 16.0), (105.84, 15.04)])],
+        preroute=["VIN_SNS"],   # its R85 / C133 branch routed and locked with the stop path
         gnd_pours=[("F.Cu", P_OUT, 0, 0.5), ("B.Cu", P_OUT, 0, 0.5)],
         edge_band=0.9,
     )

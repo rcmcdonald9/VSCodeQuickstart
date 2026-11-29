@@ -211,6 +211,21 @@ def add_keepout(board, layer, poly, vias=False):
     return z
 
 
+def add_track(board, nets, net, pts, w=0.25, layer=None):
+    """a fixed polyline (board mm) of one net; returns the segments"""
+    out = []
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        tr = pcbnew.PCB_TRACK(board)
+        tr.SetStart(V(x0, y0))
+        tr.SetEnd(V(x1, y1))
+        tr.SetWidth(MM(w))
+        tr.SetLayer(pcbnew.F_Cu if layer is None else layer)
+        tr.SetNet(nets[net])
+        board.Add(tr)
+        out.append(tr)
+    return out
+
+
 def add_via(board, nets, net, x, y, d=1.0, drill=0.5):
     v = pcbnew.PCB_VIA(board)
     v.SetPosition(V(x, y))
@@ -645,6 +660,8 @@ def build(argv):
     if LAY.get("planes") and "--ses" not in argv:     # with --ses the routed DSN's locked wiring is added back (import_dsn_fixed)
         netclasses(board)
         n_f, failed = fanout(board)
+        for net, pts in LAY.get("fixed_tracks", []):    # W31a: hand-placed tracks (power: the U21 Kelvin pair at R79)
+            add_track(board, nets, net, pts)
         for tr in board.GetTracks():
             tr.SetLocked(True)
         print(f"{LAY['name']}: SMD pads joined to their inner plane by a via: {n_f}; not fanned (left to the router): {failed}")
@@ -676,7 +693,7 @@ def build(argv):
     routed = dropped = None
     if "--no-route" not in argv:
         ses_in = argv[argv.index("--ses") + 1] if "--ses" in argv else None
-        pre = [n for n in PREROUTE if n in nets]
+        pre = [n for n in PREROUTE + LAY.get("preroute", []) if n in nets]     # + a layout's own (power: the VIN_SNS Kelvin tap)
         if not ses_in and pre and os.environ.get("PIP_PCB_PREROUTE", "1") != "0":
             # W27a: the clamp / stop-path nets first, short and direct, locked (Freerouting routes round them). W31a: Freerouting's
             # session carries only part of this locked ("fix") wiring, so an --ses import adds it back from the DSN that was
@@ -1028,7 +1045,7 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
                 continue
             c = max(own, cls(it[0])[0], zone_ids.get(id(it[2]), 0.0)) + 0.05
             if geom.distance(it[2]) < c + w_half:
-                if rip is not None and it[4] is not None and it[0] not in PREROUTE:
+                if rip is not None and it[4] is not None and it[0] not in PREROUTE + LAY.get("preroute", []):
                     rip.add(it[4])
                     continue
                 return False
