@@ -1452,6 +1452,18 @@
       "wrist": "{s}_arm_hand_palm",
       "wroll": "{s}_arm_hand_wr_cassette_hub"
     },
-    "mated": []
+    "mated": [
+      ["h_B-PLUG_b_*", "plug", "the plug bundle's base half is the coupling plug's housing (the CAD 'plug' part)"],
+      ["h_U-UMB_a_*", "h_B-PLUG_b_*", "the umbilical's upper half mates the base half (the blind-mate plug)"],
+      ["h_U-UMB_a_*", "plug", "the umbilical's upper half seats in the coupling plug"],
+      [
+        "h_B-W???_[cm]*",
+        "h_B-RING*",
+        "a wheel lead's XT30 plugs into the base ring's drop, spliced onto the ring there"
+      ],
+      ["h_B-BMS_[cm]*", "h_B-RING*", "the BMS lead's SM4 plugs into the ring's drop"],
+      ["h_B-NODE_[cm]*", "h_B-RING*", "the base node's SM4 is the ring's end"],
+      ["h_B-LIFT_[cm]*", "h_B-RING*", "the lift lead's XT30 plugs into the ring's lift drop"]
+    ]
   }
 }

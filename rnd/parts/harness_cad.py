@@ -474,53 +474,61 @@ def _mk(rid, wires, pts, flex=False, ribbon=False, frame="world", **kw):
 
 
 RING_R, RING_Z = 60.0, 140.0       # base trunk ring under the deck (deck underside z 149; battery top z 98; hangers r ≥ 73)
+NODE_ROW = [(118.0, 108.0), (112.0, 102.0), (100.0, 90.0), (106.0, 96.0)]   # v5: B-CLF1 … 4 GH5 sites on the base node (tray top z 66)
 
 
 def base_routes():
     """Base (world frame). The ring trunk runs r 60 at z 140 under the deck, tied to printed tie bars on the deck ribs."""
     R = []
     ring = _arc((0, 0), RING_R, RING_Z, -45, -320, 20)
-    R.append(_mk("B-RING", {"14s": 2, "26tp": 1, "22e": 2, "26c": 2}, [(95.0, -62.0, 76.0), (60.0, -48.0, 118.0)] + ring, group="base trunk",
+    # v5 (guide harness check): the power board's leads end on a header row on its top face (z 75), each its own site
+    # (PB_ROW, y -58: ESB XH6 x 92, SOL VH2 106, ring VH2 120, dock VH2 134; the pack's XT90 lies flat at y -88, plugging
+    # +x; the plug bundle's ring lugs at (60, -90)), each lead rising clear of its neighbours before it turns away
+    R.append(_mk("B-RING", {"14s": 2, "26tp": 1, "22e": 2, "26c": 2}, [(120.0, -58.0, 75.5), (120.0, -58.0, 104.0), (80.0, -52.0, 124.0),
+                 (52.0, -44.0, 136.0)] + ring, group="base trunk",
                  skip=(3.0, 2.0), note="VBUS_B pair (F 20 A, category-1 base channel) + CAN A, T-spliced drops"))
-    R.append(_mk("B-PLUG", {"14s": 4, "18s": 4, "26c": 8, "26tp": 1}, [(97.0, -60.0, 76.0), (70.0, -38.0, 112.0), (20.0, -12.0, 126.0),
-                 (-20.0, 0.0, 124.0), (-20.0, 0.0, 140.0)], group="base trunk", skip=(6.0, 12.0),
+    R.append(_mk("B-PLUG", {"14s": 4, "18s": 4, "26c": 8, "26tp": 1}, [(60.0, -90.0, 75.5), (60.0, -90.0, 104.0), (30.0, -52.0, 112.0),
+                 (5.0, -15.0, 114.0), (-20.0, 0.0, 114.0), (-20.0, 0.0, 140.0)], group="base trunk", skip=(6.0, 12.0),
                  note="power board → mast-foot plug (base half): arm feeds, 12 V-input, logic, e-stop loop, safety signals, CAN A"))
     for k, ang in enumerate((0, 90, 180, 270)):
         a = ang + 25.0
         end = (RING_R * math.cos(math.radians(a)) * 0.92, RING_R * math.sin(math.radians(a)) * 0.92, RING_Z - 6)
-        pts = [_rz((83.0, 0.0, 80.0), ang), _rz((78.0, 4.0, 84.0), ang), _rz((78.0, 32.0, 96.0), ang), _rz((70.0, 40.0, 122.0), ang), end]
+        pts = [_rz((83.0, 0.0, 80.0), ang), _rz((80.0, 4.0, 84.0), ang), _rz((79.0, 32.0, 96.0), ang), _rz((70.0, 40.0, 122.0), ang), end]
         R.append(_mk(f"B-W{ang:03d}", {"16s": 2, "26tp": 1}, pts, group="pigtail", skip=(3.0, 0.0)))
-    R.append(_mk("B-LIFT", {"16s": 2, "26tp": 1}, [(-217.0, -18.0, 199.5), (-231.0, -18.0, 199.5), (-232.0, -45.0, 162.0),
+    R.append(_mk("B-LIFT", {"16s": 2, "26tp": 1}, [(-217.0, -18.0, 199.5), (-231.0, -18.0, 199.5), (-228.0, -45.0, 162.0),
                  (-205.0, -58.0, 159.0), (-170.0, -60.0, 160.0), (-170.0, -60.0, 136.0), (-120.0, -50.0, 137.0),
-                 (-70.0, -42.0, 138.0)], group="pigtail", skip=(2.0, 0.0),
+                 (-92.0, -36.0, 138.0), (-70.0, -36.0, 138.0)], group="pigtail", skip=(2.0, 0.0),
                  via={"lift_cover": "lift cover: rear pocket for the lift pigtail's bend", "deck": "deck quarter: Ø12 grommet hole for the lift pigtail"}))
-    R.append(_mk("B-SOL", {"18s": 2}, [(0.0, 52.0, 118.0), (40.0, 10.0, 116.0), (75.0, -40.0, 102.0), (100.0, -58.0, 78.0)],
+    R.append(_mk("B-SOL", {"18s": 2}, [(0.0, 52.0, 118.0), (30.0, 20.0, 116.0), (45.0, -35.0, 114.0), (75.0, -50.0, 108.0), (106.0, -58.0, 100.0),
+                 (106.0, -58.0, 75.5)],
                  group="pigtail", note="caster-release solenoid (one JF-1264B, D29 #9): its position is not in the CAD; drawn at the base centre"))
-    R.append(_mk("B-BMS", {"26tp": 1, "26c": 2}, [(55.0, 20.0, 99.5), (56.0, 22.0, 120.0), (52.0, 26.0, RING_Z - 5)], group="pigtail"))
-    R.append(_mk("B-BAT", {"10s": 2}, [(62.0, -36.0, 90.0), (62.0, -43.0, 92.0), (70.0, -62.0, 84.0), (100.0, -70.0, 82.0)], group="pigtail", skip=(6.0, 0.0),
+    R.append(_mk("B-BMS", {"26tp": 1, "26c": 2}, [(55.0, 20.0, 99.5), (57.0, 5.0, 118.0), (55.2, 0.0, RING_Z - 5)], group="pigtail"))   # v5: its drop at θ 0° (was on the w0 drop's 25°)
+    R.append(_mk("B-BAT", {"10s": 2}, [(62.0, -36.0, 90.0), (66.0, -46.0, 92.0), (84.0, -80.0, 84.0), (99.0, -88.0, 81.5), (138.0, -88.0, 81.5)],
+                 group="pigtail", skip=(6.0, 0.0),
                  note="pack lead leaves the battery's −y face near its front (7 mm to the w0 can at the front face)"))
     R.append(_mk("B-NODE", {"26tp": 1, "18s": 2}, [(85.0, 85.0, 66.0), (60.0, 62.0, 100.0), (44.0, 44.0, RING_Z - 5)], group="pigtail"))
     for k, a in enumerate((25.0, -25.0, 155.0, 205.0)):
         p0 = (215 * math.cos(math.radians(a)), 215 * math.sin(math.radians(a)), 33.0)
         sx, sy = (1 if abs(a) < 90 else -1), (1 if math.sin(math.radians(a)) > 0 else -1)
         p1 = (185.0 * sx, 95.0 * sy, 125.0)
-        tgt = (95.0, 95.0, 68.0)
-        mid = [(130.0, 100.0, 128.0)] if a == 25.0 else [(150.0, -70.0, 128.0), (110.0, 30.0, 128.0)] if a == -25.0 else \
-            [(-175.0, 92.0 * sy, 136.0), (-165.0, 50.0 * sy, 138.0), (-40.0, 45.0 * sy, 128.0), (40.0, 70.0, 125.0)]
-        R.append(_mk(f"B-CLF{k + 1}", {"sh4": 1, "26c": 1}, [p0, p1] + mid + [tgt], group="pigtail",
+        site = NODE_ROW[k]                                 # v5: its own GH5 on the base node (was one point for all four)
+        mid = [(130.0, 100.0, 128.0)] if a == 25.0 else [(150.0, -70.0, 128.0), (112.0, 30.0, 128.0)] if a == -25.0 else \
+            [(-169.0, 92.0 * sy, 134.0), (-159.0, 50.0 * sy, 134.0), (-40.0, 45.0, 118.0), (40.0, 74.0, 122.0)] if sy > 0 else \
+            [(-169.0, 92.0 * sy, 134.0), (-159.0, 50.0 * sy, 131.0), (-40.0, -45.0, 126.0), (36.0, 66.0, 126.0)]
+        R.append(_mk(f"B-CLF{k + 1}", {"sh4": 1, "26c": 1}, [p0, p1] + mid + [(site[0], site[1], 100.0), (site[0], site[1], 66.5)], group="pigtail",
                      via={"belly": "belly pan: 10 × 10 window under the cliff ToF"}))
     R.append(_mk("B-DOCK", {"18s": 2, "26c": 1}, [(176.0, 168.0, 70.0), (205.0, 118.0, 72.0), (160.0, 92.0, 128.0), (105.0, 30.0, 128.0),
-                 (108.0, -52.0, 126.0), (104.0, -62.0, 80.0)], group="pigtail", skip=(12.0, 1.0),
+                 (108.0, -48.0, 126.0), (134.0, -58.0, 104.0), (134.0, -58.0, 75.5)], group="pigtail", skip=(12.0, 1.0),
                  note="dock pads (+, −, ID) → ideal-diode guard / F 7.5 A on the power board; ID → base node"))
-    R.append(_mk("B-LDR", {"26c": 4}, [(160.0, 0.0, 158.0), (147.0, 0.0, 155.0), (140.0, 0.0, 138.0), (112.0, 30.0, 136.0), (70.0, 32.0, 136.0)]
-                 + _arc((0, 0), RING_R - 7, RING_Z - 4, 40, 170, 10) + [(-38.0, 8.0, 128.0), (-20.0, 8.0, 128.0), (-20.0, 8.0, 138.0)], group="pigtail",
+    R.append(_mk("B-LDR", {"26c": 4}, [(160.0, 6.0, 158.0), (147.0, 0.0, 155.0), (140.0, 0.0, 138.0), (112.0, 30.0, 136.0), (75.0, 20.0, 132.0),
+                 (40.0, 10.0, 128.0), (20.0, 2.0, 134.0), (8.0, 0.0, 138.0), (-8.0, 0.0, 138.0)], group="pigtail",
                  via={"deck": "deck quarter: Ø8 grommet hole behind the lidar", "lidar": "lidar: cable exit"}, skip=(2.0, 4.0),
                  note="RPLIDAR C1 UART (5 V, GND, TX, RX) to the plug; the USB-UART adapter moves to the torso"))
     R.append(_mk("B-BLT", {"26c": 3}, [(126.0, 220.0, 48.0), (112.0, 196.0, 50.0), (100.0, 150.0, 68.0), (92.0, 112.0, 70.0)],
                  group="pigtail", via={"skirt": "skirt quarter: Ø5 hole for the light-ring lead", "bumper_light": "light ring: lead exit"},
                  skip=(1.0, 1.0)))
     R.append(_mk("B-ESB", {"22e": 4, "26c": 1}, [(-205.0, 100.0, 158.0), (-205.0, 100.0, 136.0), (-175.0, 92.0, 138.0), (-165.0, 50.0, 138.0), (-120.0, 48.0, 138.0),
-                 (-40.0, 30.0, 126.0), (40.0, -30.0, 124.0), (90.0, -56.0, 80.0)], group="pigtail",
+                 (-60.0, 32.0, 106.0), (30.0, -30.0, 104.0), (80.0, -55.0, 100.0), (92.0, -58.0, 92.0), (92.0, -58.0, 75.5)], group="pigtail",
                  via={"deck": "deck quarter: Ø10 hole under the base e-stop"}, skip=(3.0, 1.0),
                  note="base mushroom: not in the CAD; drawn on the deck at the rear left"))
     return R

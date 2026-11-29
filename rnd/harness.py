@@ -390,6 +390,7 @@ CONNECTORS = {
     "PLUGUP": ("mast-foot plug, upper half: 3 × XT60 + 14-pin pogo in one printed housing", (20.0, 40.0, 20.0), "–", 0.00, "counted under XT60 / pogo"),
 }
 SIDES = {"l": ("L", "left", "B"), "r": ("R", "right", "C")}      # label prefix, name, CAN letter (B1/B2 left, C1/C2 right)
+POCKETED = ("DETACH", "PLUGUP")      # plug halves seated in pockets the part owners cut for them (W24c / W26a)
 
 # Guide steps (rnd/video/web_steps.json, read only): index → title; a pre-wire happens right after the sub-step named.
 GUIDE = {0: "Wheel pods, belly and battery", 1: "Wheel motors and casters", 2: "Wheels, skirt and deck", 3: "Ballast, lidar and light ring",
@@ -410,7 +411,7 @@ PIGTAILS = [
     dict(route="B-BAT", module="Battery pack + JK BMS (6S2P, base bay)", label="B-BAT-P", circ="pack + / −", conn="XT90", mate="power-board XT90 lead",
          park="XT90 pair in a printed saddle on the power-board lid, left un-mated", trunk="power board", step=0, sub=3,
          test="pack voltage at the XT90 24.0–25.2 V; + on the keyed red side"),
-    dict(route="B-BMS", module="JK BMS (CAN, NTCs)", label="B-BMS-C", circ="CAN A H/L, GND", conn="SM4", mate="base-ring drop SM4 (θ 15°)",
+    dict(route="B-BMS", module="JK BMS (CAN, NTCs)", label="B-BMS-C", circ="CAN A H/L, GND", conn="SM4", mate="base-ring drop SM4 (θ 0°)",
          park="tie tab at the battery front", trunk="base ring", step=0, sub=3, test="H, L, GND continuity to the drop"),
     *[dict(route=f"B-W{a:03d}", module=f"Wheel cartridge {a}° (GIM6010-8)", label=f"B-W{a:03d}-PC A", circ="VBUS_B 24 V + CAN A",
            conn="XT30-22", mate=f"base-ring drop XT30(2+2) (θ {a + 25}°)", park="temporary clip on its torque hanger; the ring's tie tab at hook-up",
@@ -430,7 +431,7 @@ PIGTAILS = [
     dict(route="B-DOCK", module="Dock contacts (+, −, ID; skirt at 45°)", label="B-DCK-P", circ="charge + / − (5 A), ID", conn="VH2 + XH2",
          mate="power-board charge input (VH2); ID to the base node (XH2)", park="pad carrier", trunk="power board", step=2, sub=2,
          test="+ pad → charge input, − → GND, ID → node pin; ideal-diode orientation"),
-    dict(route="B-LDR", module="Lidar (RPLIDAR C1, UART)", label="B-LDR-S", circ="5 V, GND, TX, RX", conn="SM4", mate="deck-top drop SM4 behind the lidar",
+    dict(route="B-LDR", module="Lidar (RPLIDAR C1, UART)", label="B-LDR-S", circ="5 V, GND, TX, RX", conn="SM4", mate="the plug housing's lidar tail (SM4, on its +x face; W27a: lidar UART on the pogo block)",
          park="under the lidar, on the deck", trunk="base ring → plug", step=3, sub=1, test="TX ↔ RX not swapped (loop-back at the torso adapter)"),
     dict(route="B-BLT", module="Bumper light ring (LED strip)", label="B-BLT-S", circ="5 V, GND, DIN", conn="SM3", mate="base-node header (SM3 lead)",
          park="W25d: fed lead-first through the skirt's Ø5 hole at 60° as the skirt goes on, SM3 plugged at the base hook-up; the ring taped to the "
@@ -588,6 +589,13 @@ def guide_export(R, routes, hc):
         dec = np.vstack([pts[::step], pts[-1:]])
         return C, lab, [[round(float(v), 1) for v in p] for p in dec]
 
+    def on_line(C, p):
+        """A tie point on the drawn (filleted) centreline C nearest the route's corner p, and the lead's direction there: a
+        tie at the polyline corner itself floats off the lead by up to r (1 / cos(θ/2) − 1) at a filleted bend."""
+        k = int(np.argmin(np.linalg.norm(C - np.asarray(p, float), axis=1)))
+        d = C[min(k + 1, len(C) - 1)] - C[max(k - 1, 0)]
+        return C[k], d / (np.linalg.norm(d) + 1e-9)
+
     def conn(cid, rt, ctype, end="b", label=""):
         if (cid, end) in seen_conn or ctype not in CONNECTORS:
             return None
@@ -596,7 +604,11 @@ def guide_export(R, routes, hc):
         p, q = (C[-1], C[-4]) if end == "b" else (C[0], C[3])
         ax = (p - q) / (np.linalg.norm(p - q) + 1e-9)
         dims = list(CONNECTORS[ctype][1])
-        item = dict(id=cid, type=ctype, label=label, dims=dims, pos=[round(float(v), 1) for v in p + ax * dims[0] / 2], axis=[round(float(v), 4) for v in ax])
+        # v5 (guide harness check): a connector body ends AT its route's end (its front face there, the lead entering its rear),
+        # so it sits on the checked route instead of past it, inside whatever the route ends against. The plug halves that sit
+        # in pockets cut for them (DETACH in the ferrule / pitch hub, PLUGUP in the coupling) keep the pocket placement.
+        c0 = p + ax * dims[0] / 2 if ctype in POCKETED else p - ax * dims[0] / 2
+        item = dict(id=cid, type=ctype, label=label, dims=dims, pos=[round(float(v), 1) for v in c0], axis=[round(float(v), 4) for v in ax])
         out["connectors"].append(item)
         return item
 
@@ -611,13 +623,14 @@ def guide_export(R, routes, hc):
         out["pigtails"].append(dict(id=pt["route"], label=pt["label"], module=pt["module"], circuits=pt["circ"], wires=rt.cable,
                                     length_cad_m=round(L, 3), cut_length_m=cut, connector=pt["conn"], mates=pt["mate"], park=pt["park"],
                                     trunk=pt["trunk"], prewire=dict(step=pt["step"], title=GUIDE[pt["step"]], after_sub=pt["sub"]), plug=plug_at(pt),
-                                    test=pt["test"], route=pts, radius=round(rt.r, 2), connector_body=c))
+                                    test=pt["test"], route=pts, radius=round(rt.r, 2), connector_body=c, skip=list(rt.skip)))
         for i in range(1, len(rt.pts) - 1):
             if i - 1 in rt.flexset and i in rt.flexset:
                 continue
             P = rt.polyline(R.F)
             a = P[i + 1] - P[i - 1]
-            out["ties"].append(dict(route=rt.id, pos=[round(float(v), 1) for v in P[i]], axis=[round(float(v), 4) for v in a / (np.linalg.norm(a) + 1e-9)], r=round(rt.r + 0.3, 2)))
+            q, a = on_line(C, P[i])                              # v5: on the filleted lead, not the polyline corner
+            out["ties"].append(dict(route=rt.id, pos=[round(float(v), 1) for v in q], axis=[round(float(v), 4) for v in a], r=round(rt.r + 0.3, 2)))
     for rid, end, ctype, lab in TRUNK_CONN:                        # trunk-end connector bodies
         for r_ in _expand(rid):
             if r_ in byid:
@@ -628,13 +641,14 @@ def guide_export(R, routes, hc):
             rt = byid[rid]
             C, lab, pts = geom(rt)
             Ltot += hc.length(C) / 1000 + sum(SPIRAL_S.get(x.split(":")[-1], 0.0) for x in set(rt.cross.values()) if x.startswith("spring"))
-            segs.append(dict(route=rid, points=pts, radius=round(rt.r, 2), crossings=sorted(set(rt.cross.values())), wires=rt.cable))
+            segs.append(dict(route=rid, points=pts, radius=round(rt.r, 2), crossings=sorted(set(rt.cross.values())), wires=rt.cable, skip=list(rt.skip)))
             P = rt.polyline(R.F)
             for i in range(1, len(rt.pts) - 1):
                 if (i - 1 in rt.flexset and i in rt.flexset) or (i - 1) in rt.cross or i in rt.cross:
                     continue
                 a = P[i + 1] - P[i - 1]
-                out["ties"].append(dict(route=rid, pos=[round(float(v), 1) for v in P[i]], axis=[round(float(v), 4) for v in a / (np.linalg.norm(a) + 1e-9)], r=round(rt.r + 0.3, 2)))
+                q, a = on_line(C, P[i])
+                out["ties"].append(dict(route=rid, pos=[round(float(v), 1) for v in q], axis=[round(float(v), 4) for v in a], r=round(rt.r + 0.3, 2)))
         out["trunks"].append(dict(id=tr["label"], name=tr["name"], length_m=round(Ltot, 3), cut_length_m=round(Ltot * (1 + WASTE) + 2 * TERM, 3), ends=tr["ends"],
                                   fitted=dict(step=tr["step"], title=GUIDE[tr["step"]], after_sub=tr["sub"], when=tr["when"]), segments=segs))
     for j in hc.SPRINGS:

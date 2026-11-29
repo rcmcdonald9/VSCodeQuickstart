@@ -436,7 +436,7 @@ def insert_harness(sd, H):
     for pt in H["pigtails"]:
         nm = _hname(pt["id"])
         it = dict(kind="pigtail", pt=pt, after=sub_of(pt["prewire"]["title"], pt["prewire"]["after_sub"], pt["id"]), tube=nm, rest=[])
-        specs.append(dict(name=nm, kind="tube", P=pt["route"], r=pt["radius"], colour=HCOL[_wire_class(pt["wires"])]))
+        specs.append(dict(name=nm, kind="tube", P=pt["route"], r=pt["radius"], colour=HCOL[_wire_class(pt["wires"])], skip=pt.get("skip")))
         specs.append(dict(name=nm + "_ties", kind="ties", ties=ties.get(pt["id"], []), label_end=pt["route"], r=pt["radius"], colour="tie",
                           at=pt["route"][-1]))
         it["nties"] = len(ties.get(pt["id"], []))
@@ -469,7 +469,8 @@ def insert_harness(sd, H):
             else:
                 it["after"] = anchor(a) if a else sub_of(tr["fitted"]["title"], tr["fitted"]["after_sub"], tr["id"])
             flat = "B-" not in seg["route"]
-            specs.append(dict(name=nm, kind="tube", P=seg["points"], r=seg["radius"], colour="cable_ribbon" if flat else "cable_trunk", flat=flat))
+            specs.append(dict(name=nm, kind="tube", P=seg["points"], r=seg["radius"], colour="cable_ribbon" if flat else "cable_trunk", flat=flat,
+                              skip=seg.get("skip")))
             specs.append(dict(name=nm + "_ties", kind="ties", ties=ties.get(seg["route"], []), r=seg["radius"], colour="tie", at=seg["points"][-1]))
             seg_item[seg["route"]] = it
             items.append(it)
@@ -666,12 +667,28 @@ def _park(c):
     return [round(-d * a, 2) for a in c["axis"]]
 
 
+def _clip(P, a, b):
+    """The polyline P without its first a mm and last b mm (None if nothing is left)."""
+    P = np.asarray(P, float)
+    L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    if L[-1] - a - b < 1.0:
+        return None
+    t = np.r_[a, L[(L > a) & (L < L[-1] - b)], L[-1] - b]
+    return np.array([np.interp(t, L, P[:, k]) for k in range(3)]).T
+
+
 def build_harness(specs):
     out = []
     for s in specs:
         if s["kind"] == "tube":
-            m = tube(s["P"], max(0.8, s["r"]), sec=10 if s["r"] > 2.0 else (8 if s["r"] > 1.2 else 6), smooth=1, caps=True)
-            out.append(dict(name=s["name"], colour=s["colour"], mesh=m, cable=True))
+            sec = 10 if s["r"] > 2.0 else (8 if s["r"] > 1.2 else 6)
+            m = tube(s["P"], max(0.8, s["r"]), sec=sec, smooth=1, caps=True)
+            e = dict(name=s["name"], colour=s["colour"], mesh=m, cable=True)
+            if s.get("skip") and any(s["skip"]):                  # the checker's copy: the lead's terminations (where it leaves its
+                Pc = _clip(s["P"], *s["skip"])                    # module / enters its connector) trimmed as rnd/parts/harness_cad.py
+                if Pc is not None:                                # trims them (Route.skip)
+                    e["chk"] = tube(Pc, max(0.8, s["r"]), sec=sec, smooth=1, caps=True)
+            out.append(e)
         elif s["kind"] == "ties":
             parts = []
             for t in s["ties"]:

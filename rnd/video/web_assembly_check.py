@@ -130,7 +130,8 @@ G = {}                                            # the loaded guide, shared wit
 def _body(i):
     b = G["bodies"].get(i)
     if b is None:
-        b = G["bodies"][i] = Body(G["names"][i], G["parts"][i]["mesh"])
+        p = G["parts"][i]
+        b = G["bodies"][i] = Body(G["names"][i], p.get("chk", p["mesh"]))     # a lead's terminations trimmed (harness_cad's rule)
     return b
 
 
@@ -158,6 +159,33 @@ def hgroup(name):
 def _skip(i, k):
     gi, gk = G["group"][i], G["group"][k]
     return (gi is not None and gi == gk) or (min(i, k), max(i, k)) in G["mated"]
+
+
+TIE_BAND = 1.3                                    # mm: a tie's band (r + 0.6) and its seat on the tie point
+
+
+def _anchored(i, k, d):
+    """A tie band on the part it is tied to: the part was in place before the tie was laid and the band sinks no deeper
+    than the band itself (a tie that a later part runs into, or that cuts deeper, still counts)."""
+    for a, b in ((i, k), (k, i)):
+        if G["names"][a].endswith("_ties") and b not in G["cable"] and G["first"].get(b, (99,)) < G["first"].get(a, (0,)) and d <= TIE_BAND:
+            return True
+    return False
+
+
+def mated_pairs(sd, names):
+    """web_steps.json harness "mated": [[pattern, pattern, why], ...] (fnmatch on piece names, "{S}" = L / R): designed
+    joints between two harness objects that are not tested against each other (a plug half in the housing it is part
+    of, a pigtail's drop connector and the trunk its socket is spliced onto)."""
+    import fnmatch
+    out = set()
+    for row in sd.get("harness", {}).get("mated", []):
+        pa, pb = row[0], row[1]
+        for x in (("L", "R") if "{S}" in pa + pb else ("",)):
+            A = [i for i, n in enumerate(names) if fnmatch.fnmatchcase(n, pa.replace("{S}", x))]
+            B = [i for i, n in enumerate(names) if fnmatch.fnmatchcase(n, pb.replace("{S}", x))]
+            out |= {(min(i, k), max(i, k)) for i in A for k in B if i != k}
+    return out
 
 
 def _timeline(steps, plugs, names):
@@ -232,6 +260,9 @@ def check_sub(task):
                     last_eval[key] = (-1.0, rel)
                     continue
                 d = pair_depth(a, offs[a_i], b, ok)
+                if _anchored(a_i, k, d):
+                    last_eval[key] = (-1.0, rel)
+                    continue
                 ex = d - _baseline(a_i, k)
                 last_eval[key] = (ex, rel)
                 if ex > tol and ex > worst.get(key, (0,))[0]:
@@ -316,12 +347,7 @@ def run(o):
         for m in ms:
             by_sub.setdefault((m[0], m[1]), []).append((i, m))
     idx = {n: i for i, n in enumerate(names)}
-    mated = set()
-    for a_, b_ in sd.get("harness", {}).get("mated", []):          # designed connector pairs (a plug in its fixed counterpart)
-        for x in (("L", "R") if "{S}" in a_ + b_ else ("",)):
-            ia, ib = idx.get(a_.replace("{S}", x)), idx.get(b_.replace("{S}", x))
-            if ia is not None and ib is not None:
-                mated.add((min(ia, ib), max(ia, ib)))
+    mated = mated_pairs(sd, names)
     G.update(sd=sd, parts=parts, step_of=step_of, steps=steps, names=names, cable=cable, bodies={}, base={},
              lo=[p["mesh"].bounds[0] for p in parts], hi=[p["mesh"].bounds[1] for p in parts],
              tol=float(o["--tol"]), step_mm=float(o["--step-mm"]), stream=o["--stream"], gm=gm, first=first, by_sub=by_sub,

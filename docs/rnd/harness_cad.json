@@ -9,13 +9,13 @@
  },
  "summary": {
   "routes": 74,
-  "static_fail": 0,
+  "static_fail": 1,
   "bend_fail": 0,
-  "features": 20,
+  "features": 23,
   "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 293,
-  "corners_under_10xOD_everywhere": 66
+  "corners": 300,
+  "corners_under_10xOD_everywhere": 67
  },
  "routes": {
   "B-RING": {
@@ -26,13 +26,13 @@
     "22e": 2,
     "26c": 2
    },
-   "length_mm": 370.1,
+   "length_mm": 399.7,
    "r_env": 3.15,
    "bend_static": 10.2,
    "bend_flex": 34.0,
    "bend_fan": 10.2,
    "corners_min": [
-    11.1,
+    11.0,
     10.2
    ],
    "bend_fail": [],
@@ -48,13 +48,13 @@
     "26c": 8,
     "26tp": 1
    },
-   "length_mm": 158.3,
+   "length_mm": 166.6,
    "r_env": 4.88,
    "bend_static": 10.2,
    "bend_flex": 34.0,
    "bend_fan": 10.2,
    "corners_min": [
-    15.3,
+    14.6,
     10.2
    ],
    "bend_fail": [],
@@ -68,7 +68,7 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 92.0,
+   "length_mm": 91.8,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
@@ -88,7 +88,7 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 92.0,
+   "length_mm": 91.8,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
@@ -108,7 +108,7 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 92.0,
+   "length_mm": 91.8,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
@@ -128,7 +128,7 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 92.0,
+   "length_mm": 91.8,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
@@ -148,7 +148,7 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 233.3,
+   "length_mm": 232.0,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
@@ -167,7 +167,7 @@
    "wires": {
     "18s": 2
    },
-   "length_mm": 159.6,
+   "length_mm": 189.5,
    "r_env": 1.63,
    "bend_static": 6.0,
    "bend_flex": 20.0,
@@ -187,7 +187,7 @@
     "26tp": 1,
     "26c": 2
    },
-   "length_mm": 36.6,
+   "length_mm": 41.6,
    "r_env": 1.27,
    "bend_static": 5.4,
    "bend_flex": 18.0,
@@ -206,13 +206,13 @@
    "wires": {
     "10s": 2
    },
-   "length_mm": 58.2,
+   "length_mm": 105.6,
    "r_env": 4.06,
    "bend_static": 15.0,
    "bend_flex": 50.0,
    "bend_fan": 15.0,
    "corners_min": [
-    18.3,
+    22.5,
     15.0
    ],
    "bend_fail": [],
@@ -246,7 +246,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 213.4,
+   "length_mm": 208.2,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
@@ -266,7 +266,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 329.4,
+   "length_mm": 348.3,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
@@ -286,7 +286,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 438.9,
+   "length_mm": 452.4,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
@@ -306,7 +306,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 494.2,
+   "length_mm": 514.4,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
@@ -326,7 +326,7 @@
     "18s": 2,
     "26c": 1
    },
-   "length_mm": 338.9,
+   "length_mm": 351.5,
    "r_env": 1.71,
    "bend_static": 6.0,
    "bend_flex": 20.0,
@@ -345,17 +345,22 @@
    "wires": {
     "26c": 4
    },
-   "length_mm": 297.3,
+   "length_mm": 226.1,
    "r_env": 1.03,
    "bend_static": 2.7,
    "bend_flex": 9.0,
    "bend_fan": 2.7,
    "corners_min": [
-    5.5,
+    8.7,
     2.7
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "w0_pod",
+     -4.21
+    ]
+   ],
    "crossings": [],
    "note": "RPLIDAR C1 UART (5 V, GND, TX, RX) to the plug; the USB-UART adapter moves to the torso"
   },
@@ -384,7 +389,7 @@
     "22e": 4,
     "26c": 1
    },
-   "length_mm": 387.0,
+   "length_mm": 398.0,
    "r_env": 1.26,
    "bend_static": 3.0,
    "bend_flex": 10.0,
@@ -1540,6 +1545,60 @@
  },
  "features": [
   {
+   "route": "B-LIFT",
+   "part": "lift_cover",
+   "owner": "rnd/parts/covers.py",
+   "feature": "lift cover: rear pocket for the lift pigtail's bend",
+   "depth": 1.5,
+   "at_world": [
+    -227.7,
+    -43.0,
+    165.1
+   ],
+   "at_part_frame": [
+    -227.7,
+    -43.0,
+    165.1
+   ],
+   "frame": "world"
+  },
+  {
+   "route": "B-LDR",
+   "part": "deck3",
+   "owner": "rnd/parts/base.py",
+   "feature": "deck quarter: \u00d88 grommet hole behind the lidar",
+   "depth": 3.2,
+   "at_world": [
+    145.9,
+    8.0,
+    151.9
+   ],
+   "at_part_frame": [
+    145.9,
+    8.0,
+    151.9
+   ],
+   "frame": "world"
+  },
+  {
+   "route": "B-LDR",
+   "part": "lidar",
+   "owner": "rnd/parts/base.py",
+   "feature": "lidar: cable exit",
+   "depth": 3.3,
+   "at_world": [
+    156.8,
+    8.0,
+    157.3
+   ],
+   "at_part_frame": [
+    156.8,
+    8.0,
+    157.3
+   ],
+   "frame": "world"
+  },
+  {
    "route": "L-TRK-W",
    "part": "l_arm_hand_palm",
    "owner": "rnd/parts/hand.py",
@@ -1961,7 +2020,7 @@
    "joint": "l.yaw",
    "route": "B-CLF3",
    "part": "l_arm_hand_grip_base",
-   "clearance": -1.6,
+   "clearance": 0.73,
    "at": -150.0,
    "kind": "robot pose (the link itself meets that part)"
   },
@@ -1969,7 +2028,7 @@
    "joint": "l.yaw",
    "route": "B-ESB",
    "part": "l_arm_hand_grip_base",
-   "clearance": -2.31,
+   "clearance": -2.26,
    "at": -150.0,
    "kind": "robot pose (the link itself meets that part)"
   },
