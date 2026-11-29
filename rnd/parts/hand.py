@@ -123,7 +123,7 @@ def palm() -> Part:
 # W33a (guide v5 harness sweep): the wrist-roll servo's lead (L/R-WRR) leaves the sleeve's bus window through the palm's +Y
 # wall and plugs, in front of the palm's +Y face below the wrist-pitch cassette, into the hand ribbon's TTL tail: a Ø20
 # finger reaches it from +Y once the hand is on (rnd/parts/harness_cad.py WRR route).
-WRR_SLOT = dict(x=(26.0, 34.0), y=(13.5, 21.5), z=(-47.5, -41.5))
+WRR_SLOT = dict(x=(25.0, 34.0), y=(13.5, 21.5), z=(-52.0, -41.5))
 
 
 def wrr_lead_slot() -> Part:
