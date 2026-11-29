@@ -1,8 +1,8 @@
 {
  "screws": 153,
- "items": 269,
- "cost": 20.94,
- "mass_kg": 0.551,
+ "items": 265,
+ "cost": 20.46,
+ "mass_kg": 0.54,
  "tool_ok": 153,
  "tool_n": 153,
  "min_margin": 2.1,
@@ -98,7 +98,7 @@
   {
    "group": "coupling",
    "n": 6,
-   "fastener": "M5 \u00d7 60 into M5 inserts (4) + the w180 hanger pair",
+   "fastener": "M5 \u00d7 50 tapped into the chassis plate (4; W30a, were inserts in bosses) + the w180 hanger pair (M5 \u00d7 60 into its inserts)",
    "load": 652,
    "cap": 1600,
    "margin": 2.5
