@@ -72,7 +72,27 @@ Baseline re-run here (fresh export + harness_cad at 12790d8, `--only 5,6,7,9.12,
   rows, 16.1 0. So the last 2 rows go with that guide edit (rnd/video owner).
 - Masses (PETG 1.27): lift cover +4.3 cm³ (+5.4 g, Upper.lift_motor_mass, static), spine pod −5.5 cm³ (−7.0 g) and torso
   shell −0.3 cm³ (−0.4 g) (Upper.torso_struct_mass, on the lift), yoke −0.2 cm³ (−0.3 g, head), yaw hood −0.4 cm³ (−0.5 g per
-  arm, yaw stage), back plate +2.0 cm³ (+2.5 g, torso: net on the lift −4.9 g). Harness +357 mm of lead, ≈ +$2 (harness.md was stale since W26a: $237 → $241 on the v5 data alone, $243 now).
+  arm, yaw stage), back plate +2.0 cm³ (+2.5 g, torso: net on the lift −4.9 g). Harness +357 mm of lead, ≈ +$2 (harness.md
+  was stale since W26a: $237 → $241 on the v5 data alone, $243 now).
+- `rnd.check --since 12790d8`: harness, harness_cad, assembly_seq, spacing (10 under target / 0 hard, as base), integration,
+  assembly_check, swept, fastener_audit ✅; **pinch ❌ 14 exposed** (the pod mouth, see fix 3). After the back-plate tongue:
+  full pinch = base (6 joint-nip rows, W32a's; 0 exposed; 8 shaft warnings); fastener audit 0 track gaps, 17 not held (base /
+  hand, as base); step 16 re-checked (only the 2 sequence rows); joints report unchanged. Stiffness not re-run (no part of the
+  stiffness chain changed).
+
+## Status (W33b done)
+
+| Group | Before | After | How |
+|---|---|---|---|
+| Hub board finger room | 31 | 0 | flat board, plugs down, 20 mm grid, lanes |
+| Lift-cover plug + spine pod × belt / duct | 14 (+ T-EST 1) | 2 (0 with the guide's sequence move) | plug pocket + open duct, plug at once; pod slides on; back-plate tongue |
+| Head | 9 | 0 | screen / camera / tilt / pan plug sites |
+| Yaw-hood path (CAD) | 5 | 0 | boss keep-out |
+| Detach plug × tie nuts | 2 | 0 | pocketed halves coaxial with their pocket |
+
+For the guide owner (rnd/video): move the lift cover from 16.1 to a sub-step after 5.4 and let the belt duct drop 8 mm into
+the chimney after its slide (docs/rnd/w33b/seqpatch_lift_cover.py does exactly this to a copy of web_steps.json); then re-run the full sweep
+and docs/video/assembly_check.md (not regenerated here: only partial runs).
 
 ## Resume
 
