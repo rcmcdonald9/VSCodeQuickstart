@@ -29,12 +29,30 @@ W31b may add a w0 arm to `deck_plate`: step 3 moves `deck_plate*`, so a re-expor
   swept when laid / plugged and as obstacles, no allowance for harness pairs, pieces of one harness object skipped,
   finger probe Ø20 × (park + 30) per plug vs rigid pieces. Page builds: 1173 parts, 15 MB.
 
+- **Checker baseline with the harness swept** (v4 harness data, v5 CAD, scratchpad gv5/baseline_before.md / full0.json):
+  **1240 interferences: 77 CAD × CAD, 946 involving a harness piece, 217 finger / tool access** (284 harness pieces, 61 plugs).
+  Root causes found: (1) harness.guide_export put each connector body PAST its route's end, i.e. into whatever the route
+  ends against (boards, blocks, panels): the owner's "connector goes way into the panel body"; (2) many leads ending on
+  one point (4 cliff leads, 6 power-board leads, the hub-tray ends); (3) ties drawn at polyline corners, off the filleted
+  lead; (4) trunk runs drawn as one chord across each clock spring; (5) spirals' cassette positions stale (pitch, elbow,
+  wrist after W26a); (6) the guide drew the pitch output (shaft, hub, crank) at pitch 0, unlike the arm beyond it.
+- Fixes (harness.py / harness_cad.py / web_assembly.py): connector body ends at its route end (DETACH / PLUGUP keep their
+  pockets); base harness re-laid (power-board header row y −58 + flat XT90, base-node GH5 row, BMS drop θ 0°, lidar tail on
+  the plug's +x face, lift drop clear of the cradle, cliff lanes); hub board on the hub tray (y = 0, both faces, 2 columns ×
+  5 rows); ties on the lead; trunk runs split at springs; SPRINGS pitch / elbow / wrist cavities from the W26a CAD; pitch
+  output turned to the pose in the guide (tie nuts placed on the pivot). harness_cad stays 0 through solids / 0 bend /
+  sweep 0 hard 0 soft. Static harness contacts (scratchpad hstatic.py, final state): 573 → 287 (base 194 → 0, torso
+  → 3); the rest is in the arms (shoulder node in the yaw band, roll drop, elbow node, wrist drop, hand).
+- Sequence: cliff leads pre-wired after the e-tray (harness.py sub 1 → 2); upper torso collar + top bracket moved from 5.6/5.7
+  to torso 7.4/7.5 (the collar covered the shoulder ties' M5 heads); chassis plate sub-step hx 3 so the base hook-up and its
+  plugs come before it; gripper carriage staged 240 mm below (clear of the plate's path).
+- Checker: `--report-from <json>` re-splits a saved run against the current findings (no re-sweep).
+
 ### v5 next
-1. Full checker baseline running (scratchpad gv5/full0.*) → "before" harness count.
-2. Fix sequence / routes (harness.py step keys, park points; harness_cad routes/connector spots) to 0 / 0.
-   Seen in step 1: B-CLF1–4 end on one point (95, 95, 68) and share waypoints (overlapping tubes + connectors);
-   B-CLF pre-wired before the electronics tray, which then comes down through them.
-3. Page in gv5/asm_page, screenshots desk + phone, report.
+1. Full check #2 running (scratchpad gv5/full1.*): read it, fix cheap sequence items, list the arm clusters that need part /
+   node changes as findings (with owner), rerun the changed sub-steps.
+2. Page gv5/asm_page (15 MB, 123 sub-steps); screenshots desk + phone (gv5/shots).
+3. Report: step list, checker before/after, counts, page path/size, CAD issues, RND_LOG lines.
 
 ### v5 resume
 ```bash
