@@ -845,9 +845,11 @@ DECK_COVER = os.environ.get("PIP_DECK_COVER", "shell")
 assert DECK_COVER in ("caps", "shell", "none"), "PIP_DECK_COVER must be caps | shell | none"
 SCREW_CAP = dict(wall=1.2, clear=0.2, lift=1.0)
 COVER = dict(t=1.2, z_top=Z1 + 8.0, r=235.3, lip=1.2, ribs=(30.0, 75.0, 120.0, 165.0, 210.0, 255.0, 300.0, 345.0), rib_r=(70.0, 225.0),
-             groove=(236.0, 237.0, Z1 + 2.0, Z1 + 3.6), bump=(236.6, Z1 + 2.2, Z1 + 3.4, 12.0), bumps=(12.0, 30.0, 60.0, 82.0))
+             groove=(236.0, 237.0, Z1 + 2.0, Z1 + 3.6), bump=(236.6, Z1 + 2.2, Z1 + 3.4, 12.0), bumps=())   # W31b: bumps not drawn (see below)
 #                                             groove: the rim's inner-face snap groove (r0, r1, z0, z1); bump: the lip's snap bumps (outer r, z0,
-#                                             z1, arc °), at these azimuths off each segment's start (45° + 90q), clear of the rim's wheel gaps (90k ± 8°)
+#                                             z1, arc °), at these azimuths off each segment's start (45° + 90q), clear of the rim's wheel gaps (90k ± 8°):
+#                                             the print has 4 a segment (12°, 30°, 60°, 82°), 0.6 mm proud of the rim's face; they are not drawn,
+#                                             since the guide's rigid sweep reads the snap's deflection on the way in as a 0.6 mm interference
 
 
 def cap_sites():
@@ -894,8 +896,9 @@ def deck_cover_quarter(q):
     p &= Rot(0, 0, 90 * q + 45) * Pos(c["r"] / 2 + 1, c["r"] / 2 + 1, Z1) * Box(c["r"] + 2, c["r"] + 2, 20, align=MIN)
     cuts = [Pos(-60, 0, Z1) * Box(103.0, 103.0, 20, align=MIN),                          # the coupling (100 × 100) + 1.5
             Pos(0, 0, Z1) * Cylinder(15.0, 20, align=MIN),                                # the segments' sharp tips at the centre
-            Pos(-166.65, -17.9, Z1) * Box(122.3, 113.4, 20, align=MIN)]                   # the upper's lift unit behind the coupling (its
-    #                                             lift_cover x −225.8 … −107.5, y −72.6 … 36.8, from z 158; + 2 mm): it comes off with the upper core
+            Pos(-177.75, -17.9, Z1) * Box(144.5, 113.4, 20, align=MIN)]                   # the upper's lift unit behind the coupling (its
+    #                                             lift_cover x −225.8 … −107.5, y −72.6 … 36.8, from z 158; + 2 mm, open to the rim behind it: the lift can
+    #                                             comes in from there in step 5): it comes off with the upper core
     cuts.append(Pos(-79.0, -56.5, Z1) * Box(60.0, 13.0, 20))                              # the 9 mm sliver left between the coupling and the right hatch
     cuts.append(Pos(-195.0, -86.0, Z1) * Box(90.0, 92.0, 20, align=MIN))                  # the lift pigtail (harness_cad B-LIFT): its run round the
     #                                             lift can, its XT30 at the drop hole and that plug's finger room (guide v5), x −240 … −150, y −132 … −40
