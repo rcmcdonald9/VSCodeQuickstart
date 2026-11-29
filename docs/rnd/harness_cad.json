@@ -14,7 +14,7 @@
   "features": 20,
   "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 318,
+  "corners": 320,
   "corners_under_10xOD_everywhere": 72
  },
  "routes": {
@@ -818,7 +818,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 141.6,
+   "length_mm": 142.9,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
@@ -1271,7 +1271,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 141.6,
+   "length_mm": 142.9,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
