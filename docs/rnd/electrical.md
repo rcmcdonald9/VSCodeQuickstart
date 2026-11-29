@@ -12,7 +12,7 @@
                                                             └─ PRE-CHARGE branch around it: relay K_PRE (opens on every stop) + 3.3 Ω RH-50 (A5 v2: switched, never permanent)
                                                               ├─ REGEN CLAMP / BUS DISCHARGE on the motor bus: TLV3202 comparator on 26.0 / off 25.7 V ± 1 %, 2 µs filter, 50 µs min on-time → 3 × IRFB7530 → 3 × 0.56 Ω NH-50, each with a freewheel Schottky (Neon #2 F1); forced on by a 100 ms one-shot on the contactor's opening edge (never while K_PRE is closed)
                                                               ├─ 12 V 10 A DC-DC → STS3215 servos (A5: now downstream of the contactor)
-                                                              ├─ F 10 A → lift cartridge + pawl solenoid (CAN bus A)
+                                                              ├─ F 10 A → lift cartridge (on the deck: its own pair in the base-ring trunk; CAN bus A); pawl solenoid on the torso 12 V
                                                               ├─ F 20 A → left arm via detach plug (CAN bus B, TTL bus 1)
                                                               └─ F 20 A → right arm via detach plug (CAN bus C, TTL bus 2)
 LOGIC 24 V ─ F 1 A ─ D11 FACE SCREEN (ESP32-S3-Touch-LCD-4.3B, 7–36 V input; CAN A drop at the head; isolated DI senses the e-stop loop)
@@ -68,13 +68,13 @@ Worst case: **both arms + the lift decelerating at once, at the drives' peak tor
 
 | Joint (each arm) | Motor | I + rotor (kg·m²) | Top speed (rad/s) | Energy (J) | Peak bus power (W) | Stop time (s) |
 |---|---|---|---|---|---|---|
-| shoulder pitch | GIM8108-8 | 2.07 | 5.9 | 36 | 282 | 0.18 |
-| shoulder roll | GIM8108-36 | 2.18 | 6.8 | 51 | 545 | 0.14 |
-| upper-arm yaw | GIM6010-8 | 0.62 | 13.7 | 58 | 114 | 0.38 |
-| elbow | GIM8108-8 | 0.69 | 5.9 | 12 | 282 | 0.06 |
-| lift (moving 19.6 kg; 34.8 kg with the rotor) | GIM6010-8 | – | 0.73 m/s | 13 | 321 | – |
-| **Robot total (2 arms + lift)** | | | | **325 J** | **2766 W** | |
-| M1 bench (one arm, 2 kg in hand, D20 motors) | | | | 119 J | 1327 W | |
+| shoulder pitch | GIM8108-8 | 2.10 | 5.9 | 36 | 282 | 0.19 |
+| shoulder roll | GIM8108-36 | 2.21 | 6.8 | 51 | 545 | 0.15 |
+| upper-arm yaw | GIM6010-8 | 0.62 | 13.6 | 58 | 112 | 0.39 |
+| elbow | GIM8108-8 | 0.70 | 5.9 | 12 | 282 | 0.06 |
+| lift (moving 19.7 kg; 34.9 kg with the rotor) | GIM6010-8 | – | 0.73 m/s | 13 | 321 | – |
+| **Robot total (2 arms + lift)** | | | | **327 J** | **2763 W** | |
+| M1 bench (one arm, 2 kg in hand, D20 motors) | | | | 120 J | 1322 W | |
 
 Continuous regen: lowering the torso at full speed returns 142 W, at the rated 0.20 m/s 39 W. The clamp's continuous rating is 150 W (3 NH-50 on their reference heatsink), so **lowering is capped at the rated speed whenever the pack is full or the supply is a bench PSU** (planner rule; the clamp's thermal switch latches a fault if it is ignored).
 
@@ -82,8 +82,8 @@ Continuous regen: lowering the torso at full speed returns 142 W, at the rated 0
 
 | Check | Value | Limit | |
 |---|---|---|---|
-| Sink power at the lowest threshold (25.59 V² / 0.19 Ω) | 3509 W | ≥ worst-case peak 2766 W | ✅ |
-| Pulse energy per resistor (325 J / 3) over the longest stop (0.38 s; mean 282 W = 5.6 × rated) | 108 J | ≤ min(25 % of the 5 s rating, rating × √(t / 5 s)) = 312 J (ESTIMATE; 2.9×) | ✅ |
+| Sink power at the lowest threshold (25.59 V² / 0.19 Ω) | 3509 W | ≥ worst-case peak 2763 W | ✅ |
+| Pulse energy per resistor (327 J / 3) over the longest stop (0.39 s; mean 283 W = 5.7 × rated) | 109 J | ≤ min(25 % of the 5 s rating, rating × √(t / 5 s)) = 312 J (ESTIMATE; 2.9×) | ✅ |
 | Highest bus voltage while clamping (+1 % tol. + hysteresis + comparator delay × dV/dt) | 26.26 V | ≤ 28 V − 0.5 V | ✅ |
 | Clamp off at a full pack (lowest threshold − hysteresis) | 25.44 V (with the comparator delay 25.44 V) | > 25.2 V | ✅ |
 | Peak current (MOSFETs, wiring) | 141 A (47 A per MOSFET) | 195 A package limit each | ✅ |
@@ -96,8 +96,8 @@ Continuous regen: lowering the torso at full speed returns 142 W, at the rated 0
 
 | Bus | C | Worst regen current | Overshoot from the comparator delay (TLV3702 → TLV3202) | Undershoot after switch-off (TLV3702 → TLV3202) | f_sw max | MOSFET switching loss at f_max (each) |
 |---|---|---|---|---|---|---|
-| robot | 11.8 mF | 107 A | 328 → 0.5 mV | 431 → 0.7 mV | 10.0 kHz | 3.6 W |
-| M1 | 7.1 mF | 51 A | 262 → 0.4 mV | 718 → 1.1 mV | 10.0 kHz | 3.6 W |
+| robot | 11.8 mF | 107 A | 327 → 0.5 mV | 431 → 0.7 mV | 10.0 kHz | 3.6 W |
+| M1 | 7.1 mF | 51 A | 261 → 0.4 mV | 718 → 1.1 mV | 10.0 kHz | 3.6 W |
 
 With the TLV3702's 36 µs the old thresholds (26.5 V, 0.4 V) would have dipped to 25.12 V, under a full pack (the clamp then drains the supply / pack), and overshot by up to 0.33 V; with the TLV3202 both are negligible. 0.8 V of hysteresis (the review's suggestion) does not fit inside 25.2 … 27.5 V with a ± 1 % threshold. **Astra review #3 (rnd/safety_board_sim.py, ngspice):** the fast comparator alone rings at MHz, because the clamp's own turn-on step at the board node (≈ 146 A × C1's ESR plus the film capacitor's sag, ≈ 2 V) exceeds the window; a 2 µs divider filter and a 50 µs minimum on-time (U16) bound the chopper to a few kHz, and the window moved down to on 26.0 / off 25.7 V because the drives sit above the board by their regen current × harness resistance (*Safety board simulation* below).
 
@@ -345,8 +345,8 @@ The base used to hang after K1, so every e-stop cut it at once (and a drive that
 **Integrated stop on the virtual bench** (sw/test_s2.py `test_integrated_stop`, docs/sw/integrated_stop.json; board model at monostable +20 % and a 10 ms release): a contact latches the collision fault only and the compliant hold keeps the heartbeat and K1; every hard fault then overrides it (ms to heartbeat drop / contactor open / no torque: e-stop 12 / 10 / 10; process hang 0 / 38 / 32; NaN feedback 2 / 38 / 2; bus silent 22 / 58 / 32; bus-off 22 / 58 / 32; over-temperature 10 / 46 / 10; supply trip 2 / 0 / 2). **A silent bus or bus-off is the slow case:** the supervisor needs fb_max_age (20 ms) to call it, then the watchdog runs, so the contactor opens at 58 ms and the hardware path alone ends at ≈ 61 ms, over the 50 ms budget; torque is gone at 32 ms only because the drive's own CAN timeout (30 ms) fires. That timeout is unverified on the GIM (Step 1, sw.gim_discover): without it the hardware path must lose ≈ 11 ms: fb_max_age ≤ 9 ms on the real adapter (it is 20 ms for the 0–9 ms pil9 bus), or watchdog_s ≤ 15 ms (sized at 25 ms on loop jitter).
 
 ### Category-0 drop protection (bench)
-Category 0 removes torque, so the arm falls (Astra 18). From horizontal, the M1 arm (D20 motors, 1 kg in hand, 6.5 kg outboard of pitch, COM 300 mm) releases **15 J** after the balancer's share; with a 10 lb half-basket it is 24 J. Rules for every powered bench test:
-- **Mechanical catch:** an adjustable padded cradle (EVA foam on a bolted aluminium bar) set ≤ 50 mm under the forearm or hand in every pose under test, or a Dyneema tether from the stand with ≤ 50 mm slack: drop energy ≤ 3.2 J. Rated ≥ 639 N (10 × the arm's weight).
+Category 0 removes torque, so the arm falls (Astra 18). From horizontal, the M1 arm (D20 motors, 1 kg in hand, 6.6 kg outboard of pitch, COM 304 mm) releases **15 J** after the balancer's share; with a 10 lb half-basket it is 24 J. Rules for every powered bench test:
+- **Mechanical catch:** an adjustable padded cradle (EVA foam on a bolted aluminium bar) set ≤ 50 mm under the forearm or hand in every pose under test, or a Dyneema tether from the stand with ≤ 50 mm slack: drop energy ≤ 3.2 J. Rated ≥ 644 N (10 × the arm's weight).
 - Payload tray under the gripper; belt guards on; the stand bolted to the bench; operator outside the whole fall envelope (remote button).
 - On the robot: the arms stay category 0 and the base is SS1 through its own channel (*Base channel* above); the lift pawl holds the torso.
 
@@ -358,18 +358,52 @@ Category 0 removes torque, so the arm falls (Astra 18). From horizontal, the M1 
 | CAN B1 / C1 (one per arm) | shoulder pitch, roll, yaw + the encoder frame of the elbow node | 1 Mbps, 500 Hz | 46% |
 | CAN B2 / C2 (one per arm) | elbow + DM-J4310 wrist pitch + the elbow node (tactile/ToF frame, TTL bridge for wrist roll + gripper, D14) | 1 Mbps, 500 Hz | 46% |
 | TTL 3 | head pan + tilt (torso node) | 1 Mbps half-duplex | light |
+| USB (torso node) | the torso node (W27a): both pitch encoders (500 Hz), TTL 3 bridge, chest light, speaker | USB 2.0 FS (CDC) | light |
+| UART0 (Pi GPIO14 / 15) | lidar (RPLIDAR C1, W24c: was USB) across the coupling's 14-pin pogo | 460800 bit/s | – |
 | *Loop 39 layout, for reference* | *one bus per arm: 5 motors + node at 500 Hz (with D14's bridge)* | | *91%: too high (review finding 15)* |
 
 **A14 (loop 40):** each arm gets two CAN channels (≈ 45 % each, room for retries and jitter) and the base runs at 250 Hz. Five channels in all: five candleLight USB-CAN adapters (FYSETC UCAN class, gs_usb SocketCAN; loop 47 cost pass replaced the 2-channel SPI HAT). **M1 needs 2 channels** (one arm). Load model: 2 frames per motor per cycle (command + reply) and node frames, ≈ 130 bit per 8-byte frame with stuffing.
-| USB3 | head RGB-D (Gemini 2), 2 wrist cameras, lidar | – | Pi 5 has 2 × USB3; use a powered USB3 hub |
+| USB3 | head RGB-D (Gemini 2); USB 2.0: 2 wrist UVC cameras (W25b, each behind a forearm hub), mic, torso node | – | Pi 5 has 2 × USB3; use a powered USB3 hub |
 
 ## Connectors
 | Interface | Power | Signal |
 |---|---|---|
 | Arm detach plug (blind-mate, floats in a printed mount beside the V-band) | **XT60** (Amass 30 A cont. / 60 A burst; was XT30, 15 A, under the 20 A fuse and the 38 A peak: Neon #2 F10) | **10-pin** 2 mm pogo block: CAN1 H/L, CAN2 H/L, **USB D+/D− (adjacent, GND pins either side)**, 3 × GND, ID strap (the old 6-pin block had no USB at all; rnd/harness.py) |
-| Upper ↔ base coupling (under the cam lever) | **3 × XT60**: left arm, right arm, lift + 12 V + logic (one XT60 at 30 A was under the upper's sustained load; rnd/harness.py *Lift umbilical*) | 12-pin pogo: CAN A H/L, e-stop loop ×2 (torso mushroom), ESTOP_SENSE, heartbeat, AUX_OK, 5 V sense, GND ×2, always-on logic 24 V ×2 (≤ 4 A) |
+| Upper ↔ base coupling (under the cam lever) | **3 × XT60**: left arm, right arm, lift + 12 V + logic (one XT60 at 30 A was under the upper's sustained load; rnd/harness.py *Lift umbilical*) | **14-pin** pogo (W24c: was 12): CAN A H/L, e-stop loop ×2 (torso mushroom), ESTOP_SENSE, heartbeat, AUX_OK, 5 V sense, GND ×2, always-on logic 24 V ×2 (≤ 4 A), LIDAR_TX, LIDAR_RX |
 | Battery slide-out | **XT90** (keyed; 40 A cont. / 90 A burst) | balance lead to the charger only |
 | Dock contacts (skirt at 45°, flush brass pads) | + at 84 mm, − at 128 mm, 60 × 28 mm pads, 5 A (Neon #2 F12: were 60 × 12 mm at 60 / 100) | ID pad at 40 mm (60 × 28) → 1 kΩ + 5.6 V TVS → base sensor node (handshake, stop-charge command); dock_sim.md *Contacts and retention* |
-| Every joint cartridge | 2-pin JST-VH (24 V) or GH (12 V) | 4-pin JST-GH CAN/TTL daisy chain |
+| Every GIM / DM motor (W24c) | **XT30(2+2)**: 24 V + CAN H/L in one plug (15 A), T-spliced onto the trunk | (in the same plug); the STS servos keep their 3-pin leads |
 
-**Cable routing (loop 32, rnd/harness.py):** torsion through the short shaft bores can't absorb the joint ranges (cable rated ~±360°/m). Every joint crossing uses a **clock-spring spiral** in an annular cavity around the joint axis. No slip rings. D12 keeps the stiffest cable at Ø2.2 mm: the wrist camera is MIPI-CSI on a flat-flex through the wrist, with a USB bridge on the forearm. Loop 40: yaw back to ±150° with a real clock-spring cassette; **D14:** the elbow node makes 12 V and drives the TTL servo bus, so only 24 V, CAN (two pairs, A14) and USB cross the shoulder joints. Neon #2 F10: the 24 V pair is 16 AWG thin-wall fluoropolymer (was 20 AWG silicone), the USB crosses the detach plug on its own pogo pair to a hub in the torso e-tray, and the base → torso lift umbilical is now specified. See [harness.md](harness.md).
+**Cable routing (loop 32, rnd/harness.py):** torsion through the short shaft bores can't absorb the joint ranges (cable rated ~±360°/m). Every joint crossing uses a **clock-spring spiral** in an annular cavity around the joint axis. No slip rings. D12 kept the stiffest cable at Ø2.2 mm with a MIPI-CSI flat-flex and a USB bridge on the forearm; W25b moves the camera to the jaw (a USB UVC board, a 4-core USB lead through the 10 mm roll cassette, a USB 2.0 hub on the forearm: *Harness electrical follow-ups*). Loop 40: yaw back to ±150° with a real clock-spring cassette; **D14:** the elbow node makes 12 V and drives the TTL servo bus, so only 24 V, CAN (two pairs, A14) and USB cross the shoulder joints. Neon #2 F10: the 24 V pair is 16 AWG thin-wall fluoropolymer (was 20 AWG silicone), the USB crosses the detach plug on its own pogo pair to a hub in the torso e-tray, and the base → torso lift umbilical is now specified. See [harness.md](harness.md).
+
+## Harness electrical follow-ups (W27a: the W24c CAD harness and the W25b wrist camera)
+
+harness.md *Harness as built* changed the wiring; these are its electrical checks. The branch table above keeps its rows (the lift's feed moves into the base-ring trunk but stays on its F 10 A branch after K1; the pawl's 12 V comes from the torso converter).
+
+| Item | Value | Limit | | Note |
+|---|---|---|---|---|
+| XT30(2+2) motor drop, GIM6010-8: rated run / peak stall bus current | 5.1 / 9.3 A | 15 / 30 A | ✅ | Amass XT30(2+2) listing: power pins 15 A cont. / 30 A burst (ESTIMATE until the datasheet is read) |
+| XT30(2+2) motor drop, GIM8108-36: rated run / peak stall bus current | 9.7 / 7.8 A | 15 / 30 A | ✅ | Amass XT30(2+2) listing: power pins 15 A cont. / 30 A burst (ESTIMATE until the datasheet is read) |
+| XT30(2+2) motor drop, DM-J4310 (peak at 24 V phase-side, as bus current at the 20 V pack) | 9.0 A | 15 A | ✅ | the 2 signal pins carry CAN H/L only (mA); one plug per motor instead of a VH2 + GH4 pair |
+| lift feed from the base: its own 16 AWG pair in the base ring (F 10 A branch after K1), drop at the 9.3 A stall | 194 mV | ≤ 0.5 V | ✅ | **not** a T-splice on VBUS_B: that would put the lift on the category-1 base channel (powered for the 2.25 s base delay after an e-stop); the lift stays category 0 on its F 10 A branch from VBUS, only its route moves into the base-ring trunk |
+| lift pawl solenoid on the torso 12 V converter (12 V 10 A, after K1): head servos stalled + pawl | 6.0 A | 10 A | ✅ | pawl ≈ 0.6 A ESTIMATE, ≤ 1 s per move; still category 0 (drops at K1: the pawl falls in); the branch table keeps its sustained figures |
+| lidar UART (RPLIDAR C1, 460800 bit/s) over 2.7 m: 10–90 % edge with a 100 Ω series resistor vs 5 % of a bit | 59 ns | 109 ns | ✅ | 2 new pogo pins (LIDAR_TX, LIDAR_RX; 12 → 14-pin block) to the Pi's UART0 (GPIO14 / 15); keep a GND core between the UART pair and the 24 V feeds in the umbilical |
+| (rejected option) lidar 5 V if it came down the umbilical on 26 AWG (start current) | 4.57 V | ≥ 4.8 V | ❌ (not used) | so the lidar's 5 V comes from the base side (the base sensor node's 24 → 5 V, ≥ 0.8 A, or a $2 buck there): only TX / RX + the existing GND pins cross the coupling |
+| 28 AWG twisted CAN pair (shoulder ribbon): impedance | ≈ 111 Ω | 95–140 Ω | ✅ | ESTIMATE from the geometry (0.15 mm ETFE wall); 19/40 stranded high-flex for the clock springs |
+| B1 / C1 bus, 28 AWG part: loop resistance vs the 60 Ω terminated load (signal loss) | 0.69 Ω (1.1%) | ≤ 5 % | ✅ | bus length ≈ 2.9 m (≪ 40 m at 1 Mbit/s); drop stubs ≤ 0.2 m (T-splices) ≤ 0.3 m |
+| umbilical arm feed (2 × 16 AWG ETFE per arm, 1.47 m cut, 2 XT60 pairs): drop at the 38 A arm peak | 1.55 V | – | ✅ | harness.md W24c (14 AWG would be 0.94 V); sustained 13.7 A in 16 AWG is the in-arm ribbon's case too, covered by U19's 16 A / 5 s trip |
+| farthest arm drive at the 70 A cap, 20 % SoC (pack sag − umbilical − the arm's own 2.6 V) | 13.0 V | ≥ 12 V (GIM) | ✅ | at a 20 V pack and the 38 A arm peak alone: ≥ 15.5 V (harness.md); the thin case is the full 70 A cap at a nearly empty pack |
+| CAN B2 / C2 termination: adapter + DM-J4310 (120 Ω in its XT30(2+2) plug), elbow node mid-bus (terminator off) | 2 × 120 Ω | 2 per bus | ✅ | sw/config/can_map.yaml `termination: [adapter, wpitch]`; the elbow node's stub ≤ 0.2 m |
+| pitch encoder (AS5048A, SPI) read by the torso node, 0.16 m pigtail at ≤ 1 MHz | 0.16 m | ≤ 0.3 m | ✅ | SPI does not cross the detach plug or the clock springs; the shoulder node keeps yaw (SPI) + roll (PWM on a 28 AWG core) |
+| torso node (RP2040, hub tray): USB CDC to the hub, 2 × AS5048A (pitch L / R), TTL 3 (head), chest light, I²S speaker amp | +1 node | – | ✅ | on USB, not CAN: the pitch frames (500 Hz) do not load B1 / C1 (46 %), one node serves both arms; powered from the hub's 5 V |
+| (without a forearm hub) wrist camera USB from the tray hub to the jaw (pitch + shoulder + forearm + hand ribbons + pigtail) | 5.12 m (5.93 m cut) | ≤ 5 m per USB 2.0 segment | ❌ (not used) | over the limit: a USB 2.0 hub chip (FE1.1s class) on the forearm, in the old CSI-bridge pocket, re-times it |
+| with the forearm hub: tray hub → forearm hub / forearm hub → camera (cut) | 3.96 / 1.97 m | ≤ 5 m each | ✅ | USB 2.0 spec: 5 m per segment (26 ns), high-bandwidth isochronous 3 × 1024 B per 125 µs, device ≥ 4.40 V |
+| wrist camera bandwidth, 640 × 400 Y8 60 fps | 123 Mbit/s (62% of a HS isochronous slot) | ≤ 196 Mbit/s | ✅ | per arm on its own detach-plug pair and hub port; the head RGB-D uses the hub's USB 3 lanes |
+| wrist camera bandwidth, 1280 × 800 Y8 30 fps | 246 Mbit/s (125% of a HS isochronous slot) | ≤ 196 Mbit/s | ❌ (not used) | too much for USB 2.0: run binned (640 × 400) or MJPEG |
+| wrist camera bandwidth, 1280 × 800 MJPEG 30 fps (≈ 10:1) | 25 Mbit/s (12% of a HS isochronous slot) | ≤ 196 Mbit/s | ✅ | per arm on its own detach-plug pair and hub port; the head RGB-D uses the hub's USB 3 lanes |
+| camera 5 V at the jaw (forearm hub's 5 V, 28 AWG 5 V / GND cores over the hand ribbon) | 4.79 V | ≥ 4.40 V | ✅ | camera ≈ 0.25 A ESTIMATE; the hub board makes 5 V from the arm's 24 V (≈ $2 buck) |
+| wrist-roll ribbon width with the USB lead (STS lead + Qwiic + 4-core flat USB) in the 10 mm cassette | 9.4 mm | ≤ 9.5 mm | ✅ | D+ / D− adjacent with GND and 5 V either side; ≈ 110–130 Ω differential in a flat lay (90 Ω nominal): fine over 1.9 m, bench-test the stream at both roll ends; the wrist-pitch ribbon loses the 16 mm CSI FFC: 22.8 → ≈ 9.4 mm |
+
+**Wrist camera (W25b): the CSI module and the CSI → USB bridge are dropped.** The camera rides the wrist roll on the static jaw side, so its lead must cross the roll cassette, where a 16 mm CSI FFC cannot wind but a 4-core USB lead can (10 mm cassette). A UVC board (the bridge is on it) replaces the module + bridge. Its USB path from the tray hub is over USB 2.0's 5 m, so the old bridge pocket on the forearm gets a small USB 2.0 hub board (FE1.1s class + 12 MHz crystal + a 24 → 5 V buck, ESTIMATE ≈ $6 per arm). Run it at 640 × 400 Y8 60 fps or MJPEG: full 1280 × 800 Y8 at 30 fps does not fit a USB 2.0 isochronous slot. Each arm's camera has its own detach-plug pogo pair and hub port.
+
+**For the harness / sw owners (not changed here):** the lidar's 5 V from the base node (not the umbilical), its TX / RX on pogo pins 13–14 to the Pi's UART0; the lift pair in the base ring is its own pair from the F 10 A branch, never a VBUS_B T-splice; can_map B2 / C2 `termination: [adapter, wpitch]` (done in sw/config, W27a); the torso node on USB; the forearm hub board in the bridge pocket.

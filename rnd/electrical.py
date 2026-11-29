@@ -1179,6 +1179,133 @@ def pack_lines(cont, peak):
             "if the measured mean ever approaches the cap, the Lumenier NDAA variant of the same pack is listed at 60 A cont. / 120 A burst (GetFPV; price not found).", ""]
 
 
+# ---- W27a: electrical follow-ups of the CAD harness (W24c, harness.md *Harness as built*) and the W25b wrist camera
+# (gripper_rack.md: a USB UVC camera on the static side of the jaw, its lead through a 10 mm wrist-roll cassette).
+AWG_OHM_M = {16: 13.17e-3, 18: 20.95e-3, 26: 133.9e-3, 28: 212.9e-3, 30: 338.6e-3}   # Ω/m at 20 °C (annealed Cu)
+XT30_22 = dict(i_cont=15.0, i_burst=30.0, src="Amass XT30(2+2) listing: power pins 15 A cont. / 30 A burst (ESTIMATE until the datasheet is read)")
+CONTACT_R = 0.5e-3                    # Ω per XT60 contact (ESTIMATE, Amass ≤ 0.6 mΩ)
+PAWL_12V_A = 0.6                      # A, 12 V pawl release solenoid while held (ESTIMATE; ≤ 1 s per lift move, lift.md)
+LIDAR = dict(name="RPLIDAR C1", baud=460800, v=5.0, i_run=0.30, i_start=0.6, src="Slamtec C1 listing: UART 3.3 V TTL 460800 bps, 5 V (current ESTIMATE)")
+GIM_V_MIN_DRIVE = 12.0                # GIM6010 manual: 12–28 V
+CAN_Z = (95.0, 140.0)                 # ISO 11898-2 cable impedance range
+STUB_MAX_1M = 0.30                    # m, usual drop-stub limit at 1 Mbit/s
+USB2 = dict(l_max=5.0, iso_max=24.576e6, v_min_dev=4.40, src="USB 2.0 spec: 5 m per segment (26 ns), high-bandwidth isochronous 3 × 1024 B per 125 µs, device ≥ 4.40 V")
+WRIST_CAM = dict(name="USB UVC OV9281 global-shutter board (1280 × 800 mono)", i=0.25, modes=[("640 × 400 Y8 60 fps", 640 * 400 * 60), ("1280 × 800 Y8 30 fps", 1280 * 800 * 30),
+                                                                                            ("1280 × 800 MJPEG 30 fps (≈ 10:1)", 1280 * 800 * 30 / 10)],
+                 src="W25b gripper_rack.md (camera on the static jaw side; ESTIMATE board ≈ $45–60); current ESTIMATE")
+# the arm's USB path from the tray hub, harness.md *Trunks* CAD lengths (cut lengths in brackets): pitch ribbon, shoulder ribbon,
+# forearm ribbon, hand ribbon (camera pigtail), m
+USB_PATH = dict(pitch=(1.11, 1.28), shoulder=(1.41, 1.61), forearm=(0.92, 1.07), hand=(1.62, 1.84), pigtail=(0.06, 0.13))
+ROLL_CASSETTE_H = 10.0                # mm, W25b (hand.WR_CASS: 8 → 10 mm for the camera lead)
+RIBBON_OLD_ROLL = 6.8                 # mm, the wrist-roll ribbon before the camera (STS lead + Qwiic, harness.md *Joint crossings*)
+USB_FLAT_W = 4 * 0.65                 # mm, 4 cores side by side: D+ / D− 30 AWG, 5 V / GND 28 AWG, ETFE thin wall (OD ≈ 0.62–0.68 mm)
+
+
+def harness_followups(d=BASELINE):
+    """W27a: the electrical side of the W24c CAD harness and of W25b's wrist camera, each as a check row."""
+    rows = []
+
+    def add(item, value, limit, ok, note):
+        rows.append((item, value, limit, ok, note))
+    # 1. XT30(2+2) per motor
+    for n in ("GIM6010-8", "GIM8108-36"):
+        g = act(n)
+        run, pk = gim_bus_current(g["rated"], g["speed"], n), gim_bus_current(g["peak"], 0.0, n)
+        add(f"XT30(2+2) motor drop, {n}: rated run / peak stall bus current", f"{run:.1f} / {pk:.1f} A", f"{XT30_22['i_cont']:.0f} / {XT30_22['i_burst']:.0f} A",
+            run <= XT30_22["i_cont"] and pk <= XT30_22["i_burst"], XT30_22["src"])
+    wp = J4310["i_peak"] * 24 / V_MIN
+    add("XT30(2+2) motor drop, DM-J4310 (peak at 24 V phase-side, as bus current at the 20 V pack)", f"{wp:.1f} A", f"{XT30_22['i_cont']:.0f} A", wp <= XT30_22["i_cont"],
+        "the 2 signal pins carry CAN H/L only (mA); one plug per motor instead of a VH2 + GH4 pair")
+    # 2. lift fed from the base, pawl from the torso 12 V
+    br = {n: (c, p) for n, c, p, _ in branches(d)}
+    lc, lp = br["Lift cartridge + pawl solenoid"]
+    l_lift = 0.47 + 0.32                              # B-RNG cut + B-LFT pigtail cut (harness.md), m
+    dv = lp * 2 * l_lift * AWG_OHM_M[16]
+    add("lift feed from the base: its own 16 AWG pair in the base ring (F 10 A branch after K1), drop at the 9.3 A stall", f"{dv * 1e3:.0f} mV",
+        "≤ 0.5 V", dv <= 0.5, "**not** a T-splice on VBUS_B: that would put the lift on the category-1 base channel (powered for the 2.25 s base delay after an e-stop); "
+        "the lift stays category 0 on its F 10 A branch from VBUS, only its route moves into the base-ring trunk")
+    add("lift pawl solenoid on the torso 12 V converter (12 V 10 A, after K1): head servos stalled + pawl", f"{2 * STS_STALL_A + PAWL_12V_A:.1f} A", "10 A",
+        2 * STS_STALL_A + PAWL_12V_A <= 10.0, f"pawl ≈ {PAWL_12V_A} A ESTIMATE, ≤ 1 s per move; still category 0 (drops at K1: the pawl falls in); the branch table keeps its sustained figures")
+    # 3. lidar on UART over the 14-pin coupling pogo
+    l_uart = 0.39 + 0.47 + 0.23 + 1.47 + 0.10         # pigtail, base ring, B-PLG, umbilical, tray (cut, m)
+    c_line = 100e-12 * l_uart                          # ≈ 100 pF/m single-ended in the flat ribbon (ESTIMATE)
+    tr = 2.2 * 100.0 * c_line
+    add(f"lidar UART ({LIDAR['name']}, {LIDAR['baud']} bit/s) over {l_uart:.1f} m: 10–90 % edge with a 100 Ω series resistor vs 5 % of a bit",
+        f"{tr * 1e9:.0f} ns", f"{0.05e9 / LIDAR['baud']:.0f} ns", tr <= 0.05 / LIDAR["baud"],
+        "2 new pogo pins (LIDAR_TX, LIDAR_RX; 12 → 14-pin block) to the Pi's UART0 (GPIO14 / 15); keep a GND core between the UART pair and the 24 V feeds in the umbilical")
+    v_l = LIDAR["v"] - LIDAR["i_start"] * 2 * l_uart * AWG_OHM_M[26]
+    add("(rejected option) lidar 5 V if it came down the umbilical on 26 AWG (start current)", f"{v_l:.2f} V", "≥ 4.8 V", v_l >= 4.8,
+        "so the lidar's 5 V comes from the base side (the base sensor node's 24 → 5 V, ≥ 0.8 A, or a $2 buck there): only TX / RX + the existing GND pins cross the coupling")
+    # 4. 28 AWG CAN pairs in the shoulder ribbon
+    z28 = 120 / math.sqrt(1.9) * math.acosh(0.62 / 0.32)   # ≈ 28 AWG (Ø0.32) on 0.62 mm centres, ε_eff ≈ 1.9 (ETFE + air): ESTIMATE
+    add("28 AWG twisted CAN pair (shoulder ribbon): impedance", f"≈ {z28:.0f} Ω", f"{CAN_Z[0]:.0f}–{CAN_Z[1]:.0f} Ω", CAN_Z[0] <= z28 <= CAN_Z[1],
+        "ESTIMATE from the geometry (0.15 mm ETFE wall); 19/40 stranded high-flex for the clock springs")
+    l_b1 = USB_PATH["pitch"][1] + USB_PATH["shoulder"][1]
+    r_loop = 2 * USB_PATH["shoulder"][1] * AWG_OHM_M[28]
+    add("B1 / C1 bus, 28 AWG part: loop resistance vs the 60 Ω terminated load (signal loss)", f"{r_loop:.2f} Ω ({r_loop / 60:.1%})", "≤ 5 %", r_loop / 60 <= 0.05,
+        f"bus length ≈ {l_b1:.1f} m (≪ 40 m at 1 Mbit/s); drop stubs ≤ 0.2 m (T-splices) ≤ {STUB_MAX_1M} m")
+    # 5. 16 AWG arm feeds in the umbilical
+    a_pk = next(p for n, c, p in ((n, *br[n]) for n in br) if n.startswith("Left arm"))
+    r_umb = 2 * 1.47 * AWG_OHM_M[16] + 4 * CONTACT_R            # cut length + and −, two XT60 pairs
+    dv_umb = a_pk * r_umb
+    v_cap = None
+    for line in pack_lines(37.3, 74):
+        if "Voltage at the 70 A cap" in line:
+            v_cap = float(line.split("|")[4].split("V at 20")[0].split("V at 50 % SoC,")[-1].strip())
+    v_far = (v_cap or 17.1) - dv_umb - 2.6
+    add("umbilical arm feed (2 × 16 AWG ETFE per arm, 1.47 m cut, 2 XT60 pairs): drop at the 38 A arm peak", f"{dv_umb:.2f} V", "–", True,
+        "harness.md W24c (14 AWG would be 0.94 V); sustained 13.7 A in 16 AWG is the in-arm ribbon's case too, covered by U19's 16 A / 5 s trip")
+    add("farthest arm drive at the 70 A cap, 20 % SoC (pack sag − umbilical − the arm's own 2.6 V)", f"{v_far:.1f} V", f"≥ {GIM_V_MIN_DRIVE:.0f} V (GIM)",
+        v_far >= GIM_V_MIN_DRIVE, "at a 20 V pack and the 38 A arm peak alone: ≥ 15.5 V (harness.md); the thin case is the full 70 A cap at a nearly empty pack")
+    # 6. B2 / C2 termination, pitch encoder, torso node
+    add("CAN B2 / C2 termination: adapter + DM-J4310 (120 Ω in its XT30(2+2) plug), elbow node mid-bus (terminator off)", "2 × 120 Ω", "2 per bus", True,
+        "sw/config/can_map.yaml `termination: [adapter, wpitch]`; the elbow node's stub ≤ 0.2 m")
+    add("pitch encoder (AS5048A, SPI) read by the torso node, 0.16 m pigtail at ≤ 1 MHz", "0.16 m", "≤ 0.3 m", True,
+        "SPI does not cross the detach plug or the clock springs; the shoulder node keeps yaw (SPI) + roll (PWM on a 28 AWG core)")
+    add("torso node (RP2040, hub tray): USB CDC to the hub, 2 × AS5048A (pitch L / R), TTL 3 (head), chest light, I²S speaker amp", "+1 node", "–", True,
+        "on USB, not CAN: the pitch frames (500 Hz) do not load B1 / C1 (46 %), one node serves both arms; powered from the hub's 5 V")
+    # 7. W25b wrist camera: USB UVC on the static jaw side
+    l_cad = sum(v[0] for v in USB_PATH.values())
+    l_cut = sum(v[1] for v in USB_PATH.values())
+    add("(without a forearm hub) wrist camera USB from the tray hub to the jaw (pitch + shoulder + forearm + hand ribbons + pigtail)", f"{l_cad:.2f} m ({l_cut:.2f} m cut)",
+        f"≤ {USB2['l_max']:.0f} m per USB 2.0 segment", l_cad <= USB2["l_max"],
+        "over the limit: a USB 2.0 hub chip (FE1.1s class) on the forearm, in the old CSI-bridge pocket, re-times it")
+    l_up = USB_PATH["pitch"][1] + USB_PATH["shoulder"][1] + USB_PATH["forearm"][1]
+    l_dn = USB_PATH["hand"][1] + USB_PATH["pigtail"][1]
+    add("with the forearm hub: tray hub → forearm hub / forearm hub → camera (cut)", f"{l_up:.2f} / {l_dn:.2f} m", f"≤ {USB2['l_max']:.0f} m each", max(l_up, l_dn) <= USB2["l_max"], USB2["src"])
+    for nm, px in WRIST_CAM["modes"]:
+        bps = px * 8 if "MJPEG" not in nm else px * 8
+        ok = bps / 8 <= USB2["iso_max"]
+        add(f"wrist camera bandwidth, {nm}", f"{bps / 1e6:.0f} Mbit/s ({bps / 8 / USB2['iso_max']:.0%} of a HS isochronous slot)", "≤ 196 Mbit/s", ok,
+            "per arm on its own detach-plug pair and hub port; the head RGB-D uses the hub's USB 3 lanes" if ok else "too much for USB 2.0: run binned (640 × 400) or MJPEG")
+    v_cam = 5.0 - WRIST_CAM["i"] * 2 * l_dn * AWG_OHM_M[28]
+    add("camera 5 V at the jaw (forearm hub's 5 V, 28 AWG 5 V / GND cores over the hand ribbon)", f"{v_cam:.2f} V", f"≥ {USB2['v_min_dev']:.2f} V", v_cam >= USB2["v_min_dev"],
+        f"camera ≈ {WRIST_CAM['i']} A ESTIMATE; the hub board makes 5 V from the arm's 24 V (≈ $2 buck)")
+    w_new = RIBBON_OLD_ROLL + USB_FLAT_W
+    add("wrist-roll ribbon width with the USB lead (STS lead + Qwiic + 4-core flat USB) in the 10 mm cassette", f"{w_new:.1f} mm", f"≤ {ROLL_CASSETTE_H - 0.5:.1f} mm",
+        w_new <= ROLL_CASSETTE_H - 0.5, "D+ / D− adjacent with GND and 5 V either side; ≈ 110–130 Ω differential in a flat lay (90 Ω nominal): fine over 1.9 m, bench-test the stream "
+        "at both roll ends; the wrist-pitch ribbon loses the 16 mm CSI FFC: 22.8 → ≈ 9.4 mm")
+    return rows
+
+
+def harness_followup_lines(d=BASELINE):
+    rows = harness_followups(d)
+    L = ["## Harness electrical follow-ups (W27a: the W24c CAD harness and the W25b wrist camera)", "",
+         "harness.md *Harness as built* changed the wiring; these are its electrical checks. The branch table above keeps its rows (the lift's "
+         "feed moves into the base-ring trunk but stays on its F 10 A branch after K1; the pawl's 12 V comes from the torso converter).", "",
+         "| Item | Value | Limit | | Note |", "|---|---|---|---|---|"]
+    L += [f"| {a} | {v} | {lim} | {'✅' if ok else '❌ (not used)'} | {n} |" for a, v, lim, ok, n in rows]
+    L += ["", "**Wrist camera (W25b): the CSI module and the CSI → USB bridge are dropped.** The camera rides the wrist roll on the static jaw side, so its lead must "
+          "cross the roll cassette, where a 16 mm CSI FFC cannot wind but a 4-core USB lead can (10 mm cassette). A UVC board (the bridge is on it) replaces the "
+          "module + bridge. Its USB path from the tray hub is over USB 2.0's 5 m, so the old bridge pocket on the forearm gets a small USB 2.0 hub board "
+          "(FE1.1s class + 12 MHz crystal + a 24 → 5 V buck, ESTIMATE ≈ $6 per arm). Run it at 640 × 400 Y8 60 fps or MJPEG: full 1280 × 800 Y8 at 30 fps does not fit a "
+          "USB 2.0 isochronous slot. Each arm's camera has its own detach-plug pogo pair and hub port.", "",
+          "**For the harness / sw owners (not changed here):** the lidar's 5 V from the base node (not the umbilical), its TX / RX on pogo pins 13–14 to the "
+          "Pi's UART0; the lift pair in the base ring is its own pair from the F 10 A branch, never a VBUS_B T-splice; can_map B2 / C2 "
+          "`termination: [adapter, wpitch]` (done in sw/config, W27a); the torso node on USB; the forearm hub board in the bridge pocket.", ""]
+    return L
+
+
 def report(d=BASELINE):
     rows = branches(d)
     cont = sum(r[1] for r in rows)
@@ -1195,7 +1322,7 @@ def report(d=BASELINE):
          "                                                            └─ PRE-CHARGE branch around it: relay K_PRE (opens on every stop) + 3.3 Ω RH-50 (A5 v2: switched, never permanent)",
          "                                                              ├─ REGEN CLAMP / BUS DISCHARGE on the motor bus: TLV3202 comparator on 26.0 / off 25.7 V ± 1 %, 2 µs filter, 50 µs min on-time → 3 × IRFB7530 → 3 × 0.56 Ω NH-50, each with a freewheel Schottky (Neon #2 F1); forced on by a 100 ms one-shot on the contactor's opening edge (never while K_PRE is closed)",
          "                                                              ├─ 12 V 10 A DC-DC → STS3215 servos (A5: now downstream of the contactor)",
-         "                                                              ├─ F 10 A → lift cartridge + pawl solenoid (CAN bus A)",
+         "                                                              ├─ F 10 A → lift cartridge (on the deck: its own pair in the base-ring trunk; CAN bus A); pawl solenoid on the torso 12 V",
          "                                                              ├─ F 20 A → left arm via detach plug (CAN bus B, TTL bus 1)",
          "                                                              └─ F 20 A → right arm via detach plug (CAN bus C, TTL bus 2)",
          "LOGIC 24 V ─ F 1 A ─ D11 FACE SCREEN (ESP32-S3-Touch-LCD-4.3B, 7–36 V input; CAN A drop at the head; isolated DI senses the e-stop loop)",
@@ -1235,28 +1362,32 @@ def report(d=BASELINE):
           f"| CAN B1 / C1 (one per arm) | shoulder pitch, roll, yaw + the encoder frame of the elbow node | 1 Mbps, 500 Hz | {can_load(3, 1, 500):.0%} |",
           f"| CAN B2 / C2 (one per arm) | elbow + DM-J4310 wrist pitch + the elbow node (tactile/ToF frame, TTL bridge for wrist roll + gripper, D14) | 1 Mbps, 500 Hz | {can_load(2, 3, 500):.0%} |",
           "| TTL 3 | head pan + tilt (torso node) | 1 Mbps half-duplex | light |",
+          "| USB (torso node) | the torso node (W27a): both pitch encoders (500 Hz), TTL 3 bridge, chest light, speaker | USB 2.0 FS (CDC) | light |",
+          f"| UART0 (Pi GPIO14 / 15) | lidar ({LIDAR['name']}, W24c: was USB) across the coupling's 14-pin pogo | {LIDAR['baud']} bit/s | – |",
           f"| *Loop 39 layout, for reference* | *one bus per arm: 5 motors + node at 500 Hz (with D14's bridge)* | | *{can_load(5, 4, 500):.0%}: too high (review finding 15)* |",
           "",
           "**A14 (loop 40):** each arm gets two CAN channels (≈ 45 % each, room for retries and jitter) and the base runs at 250 Hz. Five channels in all: "
           "five candleLight USB-CAN adapters (FYSETC UCAN class, gs_usb SocketCAN; loop 47 cost pass replaced the 2-channel SPI HAT). **M1 needs 2 channels** (one arm). "
           "Load model: 2 frames per motor per cycle (command + reply) and node frames, ≈ 130 bit per 8-byte frame with stuffing.",
-          "| USB3 | head RGB-D (Gemini 2), 2 wrist cameras, lidar | – | Pi 5 has 2 × USB3; use a powered USB3 hub |", "",
+          "| USB3 | head RGB-D (Gemini 2); USB 2.0: 2 wrist UVC cameras (W25b, each behind a forearm hub), mic, torso node | – | Pi 5 has 2 × USB3; use a powered USB3 hub |", "",
           "## Connectors",
           "| Interface | Power | Signal |", "|---|---|---|",
           "| Arm detach plug (blind-mate, floats in a printed mount beside the V-band) | **XT60** (Amass 30 A cont. / 60 A burst; was XT30, 15 A, under the 20 A fuse and the 38 A peak: Neon #2 F10) | "
           "**10-pin** 2 mm pogo block: CAN1 H/L, CAN2 H/L, **USB D+/D− (adjacent, GND pins either side)**, 3 × GND, ID strap (the old 6-pin block had no USB at all; rnd/harness.py) |",
           "| Upper ↔ base coupling (under the cam lever) | **3 × XT60**: left arm, right arm, lift + 12 V + logic (one XT60 at 30 A was under the upper's sustained load; rnd/harness.py *Lift umbilical*) | "
-          "12-pin pogo: CAN A H/L, e-stop loop ×2 (torso mushroom), ESTOP_SENSE, heartbeat, AUX_OK, 5 V sense, GND ×2, always-on logic 24 V ×2 (≤ 4 A) |",
+          "**14-pin** pogo (W24c: was 12): CAN A H/L, e-stop loop ×2 (torso mushroom), ESTOP_SENSE, heartbeat, AUX_OK, 5 V sense, GND ×2, always-on logic 24 V ×2 (≤ 4 A), "
+          "LIDAR_TX, LIDAR_RX |",
           "| Battery slide-out | **XT90** (keyed; 40 A cont. / 90 A burst) | balance lead to the charger only |",
           f"| Dock contacts (skirt at 45°, flush brass pads) | + at {DOCK_PADS['+'][0]:.0f} mm, − at {DOCK_PADS['−'][0]:.0f} mm, {DOCK_PAD_W:.0f} × {DOCK_PADS['+'][1]:.0f} mm pads, 5 A (Neon #2 F12: were 60 × 12 mm at 60 / 100) | "
           f"ID pad at {DOCK_PADS['ID'][0]:.0f} mm ({DOCK_PAD_W:.0f} × {DOCK_PADS['ID'][1]:.0f}) → 1 kΩ + 5.6 V TVS → base sensor node (handshake, stop-charge command); dock_sim.md *Contacts and retention* |",
-          "| Every joint cartridge | 2-pin JST-VH (24 V) or GH (12 V) | 4-pin JST-GH CAN/TTL daisy chain |", "",
+          "| Every GIM / DM motor (W24c) | **XT30(2+2)**: 24 V + CAN H/L in one plug (15 A), T-spliced onto the trunk | (in the same plug); the STS servos keep their 3-pin leads |", "",
           "**Cable routing (loop 32, rnd/harness.py):** torsion through the short shaft bores can't absorb the joint ranges (cable rated ~±360°/m). "
           "Every joint crossing uses a **clock-spring spiral** in an annular cavity around the joint axis. No slip rings. "
-          "D12 keeps the stiffest cable at Ø2.2 mm: the wrist camera is MIPI-CSI on a flat-flex through the wrist, with a USB bridge on the forearm. "
+          "D12 kept the stiffest cable at Ø2.2 mm with a MIPI-CSI flat-flex and a USB bridge on the forearm; W25b moves the camera to the jaw (a USB UVC board, a 4-core "
+          "USB lead through the 10 mm roll cassette, a USB 2.0 hub on the forearm: *Harness electrical follow-ups*). "
           "Loop 40: yaw back to ±150° with a real clock-spring cassette; **D14:** the elbow node makes 12 V and drives the TTL servo bus, so only 24 V, CAN (two pairs, A14) "
           "and USB cross the shoulder joints. Neon #2 F10: the 24 V pair is 16 AWG thin-wall fluoropolymer (was 20 AWG silicone), the USB crosses the detach plug on its own pogo pair "
-          "to a hub in the torso e-tray, and the base → torso lift umbilical is now specified. See [harness.md](harness.md)."]
+          "to a hub in the torso e-tray, and the base → torso lift umbilical is now specified. See [harness.md](harness.md).", ""] + harness_followup_lines(d)
     return "\n".join(L), cont, peak
 
 

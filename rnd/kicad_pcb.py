@@ -46,7 +46,7 @@ FAB = OUT / "fab"
 PCB = OUT / "safety_board.kicad_pcb"
 KFP = Path("/usr/share/kicad/footprints")
 OX, OY = 28.0, 10.0             # board origin in KiCad coordinates (mm)
-BW, BH = 240.0, 135.0           # board outline (mm)
+BW, BH = 240.0, float(os.environ.get("PIP_PCB_H", "160"))   # board outline (mm); W27a: 135 → 160 mm for the D32 timers + routing room
 CU = 0.070                      # copper thickness, both layers: 2 oz (70 µm)
 KEEP_IN = 0.8                   # router keepout = zone shrunk by this much; anchors sit in that band
 FR_VER = "1.9.0"
@@ -81,15 +81,19 @@ FIXED = {
     "NT1": (186, 63.6, 270), "NT2": (213, 64.5, 0),
     # test points on the power copper
     "TP1": (190, 36, 0), "TP3": (99, 34, 0), "TP27": (95, 19, 0), "TP16": (36, 22, 0),
-    "H1": (4, 131, 0), "H2": (236, 131, 0), "H3": (236, 4, 0), "H4": (3.5, 40.5, 0),
+    "H1": (4, BH - 4, 0), "H2": (236, BH - 4, 0), "H3": (236, 4, 0), "H4": (3.5, 40.5, 0),
 }
 # shelf-packing regions: (x0, y0, x1, y1) board mm, filled in this order
 CHANNEL = (60.0, 12.5, 87.0, 49.5)
 POCKET = (23.0, 12.5, 31.5, 24.5)
-LOGIC = [(1.0, 63.0, 27.0, 134.0), (39.5, 76.5, 239.0, 134.0), (67.0, 63.0, 187.5, 76.5)]
+LOGIC = [(1.0, 63.0, 27.0, BH - 1), (39.5, 76.5, 239.0, BH - 1), (67.0, 63.0, 187.5, 76.5)]
 CHANNEL_REFS = ["U9", "C18", "R11", "R12", "R13", "R40", "R41", "R42", "TP4", "U31", "R14", "R90", "TP18", "R80", "R81", "C55", "C56", "R82",
                 "R83", "R84", "R85", "R86", "R88", "R89", "TP17", "TP22", "TP23"]
 POCKET_REFS = ["R80", "C55", "R81"]
+# W27a: the clamp / stop-path gates right below the channel's exit, so CLAMP_CMD (U7 → U9), U8_OUT (U8 → U9 INB) and
+# BCLAMP_CMD (U56 → U31) are short direct runs; then the rest of the logic
+NEAR_CH = (61.0, 63.0, 100.0, 76.5)
+NEAR_CH_REFS = ["U7", "U8", "U56", "U57"]
 KEEP_PINS = {"Q6-2", "Q6-3", "R79-1", "R79-2"}   # zone-joined pins the router must still reach: U1's and U21's sense (Kelvin) taps
 
 
@@ -345,14 +349,85 @@ def place(model, comps, pads):
     rem = pack(pocket, [POCKET], 0.6)
     chan = rem + [r for r in CHANNEL_REFS if r not in POCKET_REFS] + [c for c, ic in deco.items() if ic in ("U9", "U31", "U21")]
     rem = pack(chan, [CHANNEL], 1.0)
-    logic = rem + [r for r in order if r not in FIXED and r not in chan and r not in pocket]
+    near = [r for r in NEAR_CH_REFS if r in fps] + [c for c, ic in deco.items() if ic in NEAR_CH_REFS]
+    rem += pack(near, [NEAR_CH], 1.6)
+    logic = rem + [r for r in order if r not in FIXED and r not in chan and r not in pocket and r not in near]
     harness = [r for r in logic if mparts[r]["sheet"] == "conn" and r.startswith("J")]   # the harness connectors along the bottom edge
-    rem = pack(harness, [(2.0, 118.0, 238.0, 134.0)], 3.0)
+    rem = pack(harness, [(2.0, BH - 17, 238.0, BH - 1)], 3.0)
     logic = rem + [r for r in logic if r not in harness]
     rem = pack(logic, LOGIC, float(os.environ.get("PIP_PCB_GAP", "2.6")))
     if rem:
         raise SystemExit(f"no room on the board for {rem}")
+    swap_optimize(fps, [r for r in logic if r not in harness], deco)
     return board, nets, fps
+
+
+# W27a: the shelf packer places parts in sheet / group order with no regard for their connections, which left long logic
+# runs that Freerouting could not finish (W22b: 53 open). This swaps equal-size footprints (0603 for 0603, SOT-23-5 for
+# SOT-23-5, ...) to shorten the nets (half-perimeter wire length, simulated annealing, fixed seed): the slots stay where the
+# packer put them, so nothing new can overlap. The clamp / stop-path nets count triple; each decoupling capacitor is tied to
+# its IC by a virtual net, the rails (poured GND, routed +3V3 / +3V3_T / +12V / +5V) are left out of the length.
+CRIT_NETS = {"CLAMP_CMD": 3.0, "BCLAMP_CMD": 3.0, "G_B": 3.0, "U8_OUT": 3.0, "FORCE": 3.0, "LATCH": 3.0, "FORCE_B": 2.0, "OV": 2.0, "OV_B": 2.0,
+             "U16_Q": 2.0, "U24_Q": 2.0, "SW_A": 2.0, "SW_B": 2.0, "EN_A": 2.0, "EN_B": 2.0}
+RAILS = {"GND", "PGND", "+3V3", "+3V3_T", "+12V", "+5V", "+24V_L", "VIN", "VBUS", "VBUS_B"}
+
+
+def swap_optimize(fps, movable, deco, iters=None, seed=27):
+    import math as _m
+    import random
+    rng = random.Random(seed)
+    iters = iters or int(os.environ.get("PIP_PCB_SWAPS", "120000"))
+    pos, pads, cls = {}, {}, {}
+    for ref, fp in fps.items():
+        p = fp.GetPosition()
+        pos[ref] = (pcbnew.ToMM(p.x), pcbnew.ToMM(p.y))
+        pads[ref] = [(pd.GetNetname(), pcbnew.ToMM(pd.GetPosition().x) - pos[ref][0], pcbnew.ToMM(pd.GetPosition().y) - pos[ref][1])
+                     for pd in fp.Pads() if pd.GetNetname()]
+    for ref in movable:
+        b = bbox_mm(fps[ref])
+        cls.setdefault((round(b[2] - b[0], 1), round(b[3] - b[1], 1), len(pads[ref])), []).append(ref)
+    nets, w = {}, {}
+    for ref, pl in pads.items():
+        for n, dx, dy in pl:
+            if n not in RAILS:
+                nets.setdefault(n, []).append((ref, dx, dy))
+    for c, ic in deco.items():                     # virtual net: a decoupling capacitor stays at its IC
+        if c in pads and ic in pads:
+            n = f"~dec~{c}"
+            nets[n] = [(c, 0.0, 0.0), (ic, 0.0, 0.0)]
+            w[n] = 1.5
+    nets = {n: v for n, v in nets.items() if len({r for r, _, _ in v}) > 1}
+    by_ref = {}
+    for n, v in nets.items():
+        for r, _, _ in v:
+            by_ref.setdefault(r, set()).add(n)
+
+    def hp(n):
+        xs = [pos[r][0] + dx for r, dx, dy in nets[n]]
+        ys = [pos[r][1] + dy for r, dx, dy in nets[n]]
+        return (max(xs) - min(xs) + max(ys) - min(ys)) * w.get(n, CRIT_NETS.get(n, 1.0))
+    cur = {n: hp(n) for n in nets}
+    total0 = sum(cur.values())
+    groups = [g for g in cls.values() if len(g) > 1]
+    weights = [len(g) for g in groups]
+    t0, t1 = 20.0, 0.05
+    for k in range(iters):
+        T = t0 * (t1 / t0) ** (k / iters)
+        g = rng.choices(groups, weights)[0]
+        a, b = rng.sample(g, 2)
+        aff = by_ref.get(a, set()) | by_ref.get(b, set())
+        old = sum(cur[n] for n in aff)
+        pos[a], pos[b] = pos[b], pos[a]
+        new_v = {n: hp(n) for n in aff}
+        d = sum(new_v.values()) - old
+        if d <= 0 or rng.random() < _m.exp(-d / T):
+            cur.update(new_v)
+        else:
+            pos[a], pos[b] = pos[b], pos[a]
+    for ref in movable:
+        x, y = pos[ref]
+        fps[ref].SetPosition(pcbnew.VECTOR2I(MM(x), MM(y)))
+    print(f"placement swaps: weighted half-perimeter length {total0:.0f} → {sum(cur.values()):.0f} mm ({len(groups)} size classes, {iters} tries)")
 
 
 def zones(board, nets):
@@ -558,7 +633,7 @@ def main(argv=None):
     nets = {n: board.FindNet(n) for n in set(pads.values())}
     zones(board, nets)
     for layer in ("B.Cu", "F.Cu"):
-        add_zone(board, nets, "GND", layer, [(1, 61.5 if layer == "B.Cu" else 62.5), (239, 61.5 if layer == "B.Cu" else 62.5), (239, 134), (1, 134)], 0, 0.5)
+        add_zone(board, nets, "GND", layer, [(1, 61.5 if layer == "B.Cu" else 62.5), (239, 61.5 if layer == "B.Cu" else 62.5), (239, BH - 1), (1, BH - 1)], 0, 0.5)
     for ref in ("NT1", "NT2"):          # net-tie copper: no pour of any other net over it
         fp = board.FindFootprintByReference(ref)
         if fp:
