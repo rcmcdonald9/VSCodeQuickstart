@@ -61,6 +61,7 @@ class Gripper:
     f_cap: float = 30.0               # parallel: N per jaw
     stroke_mm: float = 100.0          # parallel: max opening
     flat_tilt: float = 0.0            # pivot: wrist pitch (deg) for flat objects, so the jaw arc is ≈ tangent to the table
+    v_groove: bool = False            # parallel (a), (a′): handles (power grasps) sit in the V-groove
     clear_x: float = 21.0             # pivot: innermost x of anything under the fixed face a top-down approach must miss
                                       # (current: the D21 hook foot reaches 9 mm past the face, to x = 12)
     notes: str = ""
@@ -153,14 +154,34 @@ class Gripper:
         s = 1 if side == "a" else -1                    # a on +x, faces −x
         return [(0, -112), (s * 9, -112), (s * 2.5, -182), (0, -182)]
 
+    V = dict(top=-122.0, mid=-136.0, bot=-150.0, depth=4.0)     # V-groove in the inner face (mm), parallel fingers (a), (a′)
+
+    def _finger_pieces(self, side):
+        """Convex x-z pieces of a parallel finger: 12 mm at the root, 10 mm 15 mm above the tip, a 2 mm tip (Fable #1),
+        with a 4 mm deep V-groove between z −122 and −150 (MuJoCo collides convex hulls, so the V is two flanks)."""
+        s = 1 if side == "a" else -1
+        xo = lambda z: 12 - 2 * (-112 - z) / 55 if z >= -167 else 10 - 8 * (-167 - z) / 15      # outer face
+        v = self.V
+        return [[(0, -112), (s * 12, -112), (s * xo(v["top"]), v["top"]), (0, v["top"])],
+                [(0, v["top"]), (s * xo(v["top"]), v["top"]), (s * xo(v["mid"]), v["mid"]), (s * v["depth"], v["mid"])],
+                [(s * v["depth"], v["mid"]), (s * xo(v["mid"]), v["mid"]), (s * xo(v["bot"]), v["bot"]), (0, v["bot"])],
+                [(0, v["bot"]), (s * xo(v["bot"]), v["bot"]), (s * 10, -167), (s * 2, -182), (0, -182)]]
+
+    def _finger_geoms(self, p, side, in_body=True, pos="0 0 0"):
+        assets, geoms = "", ""
+        for k, pc in enumerate(self._finger_pieces(side)):
+            assets += _prism(f"{p}m_f{side}{k}", pc, -11, 11)
+            geoms += f'<geom name="{p}finger_{side}{"" if k == 0 else k}" type="mesh" mesh="{p}m_f{side}{k}" pos="{pos}" class="pad"/>'
+        return assets, geoms
+
     def _mjcf_parallel_rack(self, p, mu):
         assets, body = "", self._parallel_housing(p)
         for side, s in (("a", 1), ("b", -1)):
-            assets += _prism(f"{p}m_f{side}", self._finger_xz(side), -11, 11)
+            a_, g_ = self._finger_geoms(p, side)
+            assets += a_
             body += (f'<body name="{p}finger_{side}" pos="{_f(s * 0.0005, 0, 0)}" gravcomp="1">'
                      f'<joint name="{p}slide_{side}" type="slide" axis="{s} 0 0" range="0 {self.stroke_mm / 2 * MM}" damping="3" armature="0.05"/>'
-                     f'<inertial pos="{_f(s * 0.003, 0, -0.15)}" mass="0.025" diaginertia="1e-5 1e-5 1e-5"/>'
-                     f'<geom name="{p}finger_{side}" type="mesh" mesh="{p}m_f{side}" class="pad"/></body>')
+                     f'<inertial pos="{_f(s * 0.003, 0, -0.15)}" mass="0.025" diaginertia="1e-5 1e-5 1e-5"/>{g_}</body>')
         eq = f'<joint joint1="{p}slide_b" joint2="{p}slide_a" polycoef="0 1 0 0 0" solref="0.004 1"/>'
         act = (f'<position name="{p}grip" joint="{p}slide_a" kp="{self.f_cap / 0.002:.0f}" kv="40" '
                f'forcerange="{-self.f_cap} {self.f_cap}" ctrlrange="-0.004 {self.stroke_mm / 2 * MM}"/>')
@@ -194,17 +215,19 @@ class Gripper:
     def _mjcf_parallel_fixed1(self, p, mu):
         """One fixed finger (b, inner face at x = −0.5 mm) + one finger on a rack (a), 0–100 mm (Fable's variant: the pad,
         its cable, the hook and the camera view stay static; not self-centring)."""
-        assets = _prism(f"{p}m_fa", self._finger_xz("a"), -11, 11) + _prism(f"{p}m_fb", self._finger_xz("b"), -11, 11)
+        aa, ga = self._finger_geoms(p, "a")
+        ab, gb = self._finger_geoms(p, "b", pos="-0.0005 0 0")
+        assets = aa + ab
         body = "".join([
             _box(f"{p}palm", (-25, -23, -98), (35, 23, -40), "hard"),
             _box(f"{p}housing", (-12, -20, -112), (112, 20, -96), "hard"),
             _box(f"{p}servo", (-12, -21, -96), (16, 21, -70), "hard"),
             _box(f"{p}wrist_cam", (-40, -15, -112), (-16, 15, -90), "hard"),
-            f'<geom name="{p}finger_b" type="mesh" mesh="{p}m_fb" pos="-0.0005 0 0" class="pad"/>',
+            gb,
             f'<body name="{p}finger_a" pos="0.0005 0 0" gravcomp="1">'
             f'<joint name="{p}slide_a" type="slide" axis="1 0 0" range="0 {self.stroke_mm * MM}" damping="3" armature="0.05"/>'
             f'<inertial pos="0.003 0 -0.15" mass="0.025" diaginertia="1e-5 1e-5 1e-5"/>'
-            f'<geom name="{p}finger_a" type="mesh" mesh="{p}m_fa" class="pad"/></body>'])
+            f'{ga}</body>'])
         act = (f'<position name="{p}grip" joint="{p}slide_a" kp="{self.f_cap / 0.002:.0f}" kv="40" '
                f'forcerange="{-self.f_cap} {self.f_cap}" ctrlrange="-0.004 {self.stroke_mm * MM}"/>')
         return body, act, "", assets
@@ -244,13 +267,13 @@ GRIPPERS = {
                        notes="hook foot is the lowest point"),
     "pivot_fixed": Gripper("pivot_fixed", "(c) pivot, cranked jaw + nails", "pivot", mass_kg=0.38, cost_usd=3.0, lowest_mm=-178, flat_tilt=25.0,
                            notes="printed jaw + 2 stainless nail strips (ESTIMATE $3); D21 hook as a clip-on"),
-    "parallel_rack": Gripper("parallel_rack", "(a) parallel, STS3215 rack", "parallel", mass_kg=0.40, cost_usd=25.0, lowest_mm=-182,
+    "parallel_rack": Gripper("parallel_rack", "(a) parallel, STS3215 rack", "parallel", mass_kg=0.40, cost_usd=25.0, lowest_mm=-182, v_groove=True,
                              notes="Robonine-class: 2 racks on one printed module-1 18T pinion (Ø18: 100 mm in one turn, "
                                    "F = τ/18 mm), Ø6 rods, 4 bushings (ESTIMATE +$25 vs today's gripper)"),
     "parallel_finray": Gripper("parallel_finray", "(b) parallel, UMI fin-ray", "parallel", mass_kg=0.42, cost_usd=27.0, lowest_mm=-182,
                                notes="as (a) + TPU fin-ray fingers"),
     "parallel_fixed1": Gripper("parallel_fixed1", "(a′) one fixed + one rack finger", "parallel1", mass_kg=0.39, cost_usd=20.0,
-                               lowest_mm=-182, notes="one rack, Ø36 pinion, one rod set; touch-then-close grasps (ESTIMATE +$20)"),
+                               lowest_mm=-182, v_groove=True, notes="one rack, Ø36 pinion, one rod set; touch-then-close grasps (ESTIMATE +$20)"),
 }
 
 

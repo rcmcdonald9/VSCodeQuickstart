@@ -112,6 +112,8 @@ def hand_target(g: Gripper, obj: dict, noise=(0, 0, 0, 0)):
     pitch = -math.pi / 2 if front else math.radians(g.flat_tilt) if tilt else 0.0
     R = Rotation.from_euler("ZYX", [yaw, pitch, 0.0]).as_matrix()
     tcp = np.array([g.tcp_x(w), 0.0, (g.lowest_mm * 1e-3 + C_ABOVE_LOWEST[g.key])])
+    if gr.get("power") and g.v_groove:              # handles go into the V-groove at the finger roots
+        tcp[2] = g.V["mid"] * 1e-3
     if tilt:                                        # pinch at the nail tips, pressed 1.5 mm into the support
         tcp[2] = (g.lowest_mm + 1.5) * 1e-3
         pos = c - R @ tcp
@@ -240,7 +242,7 @@ def _side(m, gi, p="h_"):
     bname = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, m.geom_bodyid[gi]) or ""
     if bname.startswith((f"{p}jaw", f"{p}finger_a", f"{p}fa")):
         return "A"
-    if bname.startswith((f"{p}finger_b", f"{p}fb")) or gname in (f"{p}finray_fixed", f"{p}nail_fixed", f"{p}finger_b"):
+    if bname.startswith((f"{p}finger_b", f"{p}fb")) or gname in (f"{p}finray_fixed", f"{p}nail_fixed") or gname.startswith(f"{p}finger_b"):
         return "B"
     return None
 
@@ -268,6 +270,10 @@ def _worker(args):
 
 # ------------------------------------------------------------------ two-handed stick vacuum
 VAC = dict(theta=math.radians(60), head=(0.45, 0.0, 0.03), L=1.0, s_handle=0.93, s_wand=0.38)
+# Vacuum script (s): 0–0.6 welded while the jaws close; 1.2–2.2 push 0.15 m along the floor against 25 N of carpet drag on
+# the head; 2.3–3.2 lift 5 cm (carry); 3.7–4.3 set down. Logged: slip and rotation in the hands, and the moment the vacuum
+# puts on each hand about its wrist-pitch-axis origin, in the hand frame (y = wrist pitch, z = wrist roll, x = a tilting
+# moment the wrist-pitch bearing carries).
 
 
 def _vac_point(s):
@@ -276,7 +282,7 @@ def _vac_point(s):
     return np.array([hx - s * math.cos(th), hy, hz + s * math.sin(th)])
 
 
-def vacuum_xml(gk, noise_a=(0, 0, 0), noise_b=(0, 0, 0)):
+def vacuum_xml(gk, noise_a=(0, 0, 0), noise_b=(0, 0, 0), collar=False):
     """2.5 kg stick vacuum (Dyson-V8-class, ESTIMATE): head 0.6 kg on the floor, wand Ø32 0.25 kg, motor + battery
     1.4 kg just under the handle, handle Ø36 0.25 kg; wand 60° from the floor. Two hands: on the handle and on the wand."""
     th = VAC["theta"]
@@ -286,6 +292,8 @@ def vacuum_xml(gk, noise_a=(0, 0, 0), noise_b=(0, 0, 0)):
              f'<geom type="capsule" fromto="{_f3(P(0.03))} {_f3(P(0.70))}" size="0.016" mass="0.25" friction="0.6 0.01 0.0005" condim="4" rgba=".7 .2 .6 1"/>'
              f'<geom type="cylinder" fromto="{_f3(P(0.70))} {_f3(P(0.86))}" size="0.045" mass="1.4" rgba=".5 .5 .55 1"/>'
              f'<geom type="capsule" fromto="{_f3(P(0.87))} {_f3(P(0.99))}" size="0.018" mass="0.25" friction="0.6 0.01 0.0005" condim="4" rgba=".2 .2 .22 1"/>')
+    if collar:   # Fable #2: a printed collar on the handle that the jaw closes above (≈ $1 fixture on the object)
+        geoms += f'<geom type="cylinder" fromto="{_f3(P(VAC["s_handle"] - 0.026))} {_f3(P(VAC["s_handle"] - 0.020))}" size="0.028" mass="0.01" rgba=".9 .6 .1 1"/>'
     vac = f'<body name="obj" pos="0 0 0"><freejoint name="obj"/>{geoms}</body>'
     # hands: fingers along −y (approach from +y), closing axis = the wand normal in the x-z plane
     n = np.array([math.sin(th), 0, math.cos(th)])
@@ -296,7 +304,7 @@ def vacuum_xml(gk, noise_a=(0, 0, 0), noise_b=(0, 0, 0)):
         g = GRIPPERS[gk]
         r_obj = 0.018 if p == "h_" else 0.016
         # grasp: the wand point at the contact height of the gripper (lowest point + C_ABOVE_LOWEST along −z_hand)
-        zc = g.lowest_mm * 1e-3 + C_ABOVE_LOWEST[gk]
+        zc = g.V["mid"] * 1e-3 if g.v_groove else g.lowest_mm * 1e-3 + C_ABOVE_LOWEST[gk]
         tcp_local = np.array([g.tcp_x(2 * r_obj), 0, zc])
         Rn = Rotation.from_euler("ZYX", ypr + np.array([0, 0, nz[2]])).as_matrix()
         pos = P(s + nz[0]) + n * nz[1] - Rn @ tcp_local
@@ -309,7 +317,7 @@ def _f3(v):
     return " ".join(f"{x:.5f}" for x in v)
 
 
-def vacuum_trial(gk, seed=-1, record=None):
+def vacuum_trial(gk, seed=-1, record=None, collar=False):
     if seed < 0:
         na = nb = (0, 0, 0)
     else:
@@ -318,14 +326,14 @@ def vacuum_trial(gk, seed=-1, record=None):
         nb = (r.uniform(-1, 1) * 0.01, r.uniform(-1, 1) * 0.004, r.uniform(-1, 1) * math.radians(8))
     g = GRIPPERS[gk]
     calibrate(g)
-    vac, floor, hands = vacuum_xml(gk, na, nb)
+    vac, floor, hands = vacuum_xml(gk, na, nb, collar=collar)
     mounts = [(p, (0, 0, 0)) for p, _, _ in hands]
     xml = scene_xml(gk, None, extra_world=floor + vac, hands=mounts)
     xml = xml.replace("</worldbody>", "</worldbody>").replace("<actuator>", '<equality><weld name="hold" body1="obj" active="true"/></equality><actuator>', 1) \
         if "<equality>" not in xml else xml.replace("<equality>", '<equality><weld name="hold" body1="obj" active="true"/>', 1)
     xml = xml.replace('size="0.5 0.5 0.02"', 'size="2 2 0.02"')             # a floor, not a table
     XML_DIR.mkdir(exist_ok=True)
-    (XML_DIR / f"{gk}__vacuum.xml").write_text(xml)
+    (XML_DIR / f"{gk}__vacuum{'_collar' if collar else ''}.xml").write_text(xml)
     m = mujoco.MjModel.from_xml_string(xml)
     d = mujoco.MjData(m)
     ax = ("x", "y", "z", "yaw", "pitch", "roll")
@@ -349,17 +357,42 @@ def vacuum_trial(gk, seed=-1, record=None):
     T = 4.4
     h0 = rot0 = None
     worst_slip, worst_rot = 0.0, 0.0
+    wrench = {p: np.zeros(3) for p in tg}                               # max |moment| at the wrist (hand frame x, y = pitch, z = roll)
+    hand_bodies = {p: {b for b in range(m.nbody) if _root_is(m, b, hb[p])} for p in tg}
+    head = _vac_point(0.0)
+    DRAG = 25.0                                                         # N, carpet drag on the head while pushing (§2, ESTIMATE)
 
     def in_hand(p):
         Ro = d.xmat[ob].reshape(3, 3)
         w = d.xpos[ob] + Ro @ mat[p]
         return d.xmat[hb[p]].reshape(3, 3).T @ (w - d.xpos[hb[p]])
+
+    def wrist_moment(p):
+        M = np.zeros(3)
+        f6 = np.zeros(6)
+        for i in range(d.ncon):
+            c = d.contact[i]
+            b1, b2 = m.geom_bodyid[c.geom1], m.geom_bodyid[c.geom2]
+            sgn = 1.0 if (b2 in hand_bodies[p] and b1 == ob) else -1.0 if (b1 in hand_bodies[p] and b2 == ob) else 0.0
+            if not sgn:
+                continue
+            mujoco.mj_contactForce(m, d, i, f6)
+            F = sgn * (c.frame.reshape(3, 3).T @ f6[:3])
+            M += np.cross(c.pos - d.xpos[hb[p]], F)
+        return d.xmat[hb[p]].reshape(3, 3).T @ M
     for i in range(int(T / DT)):
         t = i * DT
         if t >= 0.6:
             d.eq_active[weld] = 0
-        dz = 0.05 * _mj((t - 1.2) / 1.0) - 0.05 * _mj((t - 3.4) / 0.8)
-        dx = 0.15 * _mj((t - 2.2) / 1.0)
+        dx = 0.15 * _mj((t - 1.2) / 1.0)                                # push along the floor (head down) against the drag
+        dz = 0.05 * _mj((t - 2.3) / 0.9) - 0.05 * _mj((t - 3.7) / 0.6)    # then lift 5 cm (carry) and set down
+        d.xfrc_applied[ob] = 0
+        if 1.2 <= t <= 2.25:
+            F = np.array([-DRAG, 0.0, 0.0])
+            com = d.xpos[ob] + d.xmat[ob].reshape(3, 3) @ m.body_ipos[ob]
+            hw = d.xpos[ob] + d.xmat[ob].reshape(3, 3) @ head
+            d.xfrc_applied[ob, :3] = F
+            d.xfrc_applied[ob, 3:] = np.cross(hw - com, F)
         for p in tg:
             q = tg[p].copy(); q[0] += dx; q[2] += dz
             for k, a in enumerate(ax):
@@ -375,51 +408,95 @@ def vacuum_trial(gk, seed=-1, record=None):
             worst_slip = max(worst_slip, max(float(np.linalg.norm(in_hand(p) - h0[p])) for p in tg))
             rot = d.xmat[hb["h_"]].reshape(3, 3).T @ d.xmat[ob].reshape(3, 3)
             worst_rot = max(worst_rot, math.degrees(Rotation.from_matrix(rot0.T @ rot).magnitude()))
-    return dict(ok=worst_slip < 0.010 and worst_rot < 5.0, slip=round(worst_slip, 4), rot=round(worst_rot, 2), seed=seed)
+            if i % 10 == 0:
+                for p in tg:
+                    wrench[p] = np.maximum(wrench[p], np.abs(wrist_moment(p)))
+    Mx = max(float(w[0]) for w in wrench.values()); My = max(float(w[1]) for w in wrench.values()); Mz = max(float(w[2]) for w in wrench.values())
+    return dict(ok=worst_slip < 0.010 and worst_rot < 5.0, slip=round(worst_slip, 4), rot=round(worst_rot, 2), seed=seed,
+                m_tilt=round(Mx, 2), m_pitch=round(My, 2), m_roll=round(Mz, 2))
+
+
+def _root_is(m, b, root):
+    while b > 0:
+        if b == root:
+            return True
+        b = m.body_parentid[b]
+    return False
 
 
 def _vac_worker(args):
-    gk, seeds = args
-    return gk, "vacuum", [vacuum_trial(gk, s) for s in seeds]
+    gk, collar, seeds = args
+    return gk, "vacuum_collar" if collar else "vacuum", [vacuum_trial(gk, s, collar=collar) for s in seeds]
 
 
-def run_all(n=None, grippers=None, objects=None, procs=3):
+def run_all(n=None, grippers=None, objects=None, procs=3, n_cloth=None, log=None):
+    """Monte Carlo over grippers × objects (+ the two vacuum cases). Rigid cells: n noisy trials + 1 nominal; cloth cells
+    (slow, and the cloth model cannot decide cloth anyway, §4 limits): n_cloth; vacuum: n/2. Each finished job is appended
+    to `log` (JSON lines) and jobs already in it are skipped, so a killed run resumes where it stopped."""
     n = 20 if n is None else n
+    n_cloth = n if n_cloth is None else n_cloth
     grippers = grippers or list(GRIPPERS)
     objects = objects or list(OBJECTS)
     seeds = [-1] + list(range(n))
-    jobs = []
+    done = {}
+    if log and Path(log).exists():
+        for line in Path(log).read_text().splitlines():
+            r = json.loads(line)
+            done[r["job"]] = r
+    jobs, vjobs = [], []
     for gk in grippers:
         for ok in objects:
             heavy = OBJECTS[ok]["check"] == "cloth"
-            chunks = [seeds[i::6] for i in range(6)] if heavy else [seeds]
-            jobs += [(gk, ok, c) for c in chunks]
-    vjobs = [(gk, [s for s in seeds[:max(1, n // 2) + 1]]) for gk in grippers]
+            ss = [-1] + list(range(n_cloth)) if heavy else seeds
+            chunks = [ss[i::6] for i in range(6)] if heavy else [ss]
+            jobs += [(gk, ok, c) for c in chunks if f"{gk}|{ok}|{c[0]}|{len(c)}" not in done]
+        for collar in (False, True):
+            vs = seeds[:max(1, n // 2) + 1]
+            if f"{gk}|{'vacuum_collar' if collar else 'vacuum'}|{vs[0]}|{len(vs)}" not in done:
+                vjobs.append((gk, collar, vs))
     t0 = time.time()
-    res = {}
+
+    def keep(gk, ok, out, c0, ln):
+        r = dict(job=f"{gk}|{ok}|{c0}|{ln}", gk=gk, ok=ok, out=out)
+        done[r["job"]] = r
+        if log:
+            with open(log, "a") as f:
+                f.write(json.dumps(r) + "\n")
     with Pool(procs) as pool:
         for gk, ok, out in pool.imap_unordered(_worker, jobs):
-            res.setdefault(gk, {}).setdefault(ok, []).extend(out)
+            keep(gk, ok, out, out and min(r["seed"] for r in out), len(out))
             print(f"{gk:16s} {ok:12s} {sum(r['ok'] for r in out)}/{len(out)}  ({time.time() - t0:.0f} s)", flush=True)
         for gk, ok, out in pool.imap_unordered(_vac_worker, vjobs):
-            res.setdefault(gk, {})[ok] = out
-            print(f"{gk:16s} vacuum {sum(r['ok'] for r in out)}/{len(out)}", flush=True)
+            keep(gk, ok, out, out[0]["seed"], len(out))
+            print(f"{gk:16s} {ok} {sum(r['ok'] for r in out)}/{len(out)}  ({time.time() - t0:.0f} s)", flush=True)
+    res = {}
+    for r in done.values():
+        res.setdefault(r["gk"], {}).setdefault(r["ok"], []).extend(r["out"])
     summary = {gk: {ok: dict(nominal=next((r["ok"] for r in rs if r["seed"] == -1), None),
                              rate=round(sum(r["ok"] for r in rs if r["seed"] >= 0) / max(1, sum(1 for r in rs if r["seed"] >= 0)), 2),
                              n=sum(1 for r in rs if r["seed"] >= 0), detail=sorted(rs, key=lambda r: r["seed"]))
                     for ok, rs in d_.items()} for gk, d_ in res.items()}
-    gaps = {gk: GRIPPERS[gk]._gap for gk in grippers if GRIPPERS[gk].kind == "pivot"}
+    for gk, d_ in summary.items():                   # wrist moments from the vacuum cases (max over the trials)
+        for ok in ("vacuum", "vacuum_collar"):
+            if ok in d_:
+                for k in ("m_tilt", "m_pitch", "m_roll"):
+                    d_[ok][k] = max(r.get(k, 0.0) for r in d_[ok]["detail"])
+    gaps = {gk: calibrate(GRIPPERS[gk]) for gk in grippers if GRIPPERS[gk].kind == "pivot"}
     return dict(noise=dict(xy_mm=NOISE["xy"] * 1000, z_mm=NOISE["z"] * 1000, yaw_deg=round(math.degrees(NOISE["yaw"]))),
-                trials=n, summary=summary, pivot_gap=gaps, wall_s=round(time.time() - t0))
+                trials=n, trials_cloth=n_cloth, trials_vacuum=max(1, n // 2), summary=summary, pivot_gap=gaps,
+                wall_s=round(time.time() - t0))
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=20)
+    ap.add_argument("--n-cloth", type=int, default=None)
     ap.add_argument("--only", default="")
     ap.add_argument("--objects", default="")
+    ap.add_argument("--log", default="")
     ap.add_argument("--out", default="")
     a = ap.parse_args()
-    r = run_all(a.n, [x for x in a.only.split(",") if x] or None, [x for x in a.objects.split(",") if x] or None)
+    r = run_all(a.n, [x for x in a.only.split(",") if x] or None, [x for x in a.objects.split(",") if x] or None,
+                n_cloth=a.n_cloth, log=a.log or None)
     if a.out:
         Path(a.out).write_text(json.dumps(r, indent=1))

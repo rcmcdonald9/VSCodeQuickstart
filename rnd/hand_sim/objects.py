@@ -127,6 +127,6 @@ OBJECTS = {
     "sock": dict(label="sock-size cloth, crumpled", xml=cloth(9, 0.012, 0.04, z=0.03, name="cloth"), mu=0.7, settle=0.6,
                  grasp=dict(c=(0, 0, 0.0), w=0.006, yaw=0.0, h=0.0), check="cloth", task="sock (floor)"),
     "drawer": dict(label="drawer bar handle Ø12, 30 N", xml=drawer, mu=0.6, table=False,
-                   grasp=dict(c=(0.02, 0, 0.30), w=0.012, yaw=0.0, h=0.30, approach="front"), check="drawer",
+                   grasp=dict(c=(0.02, 0, 0.30), w=0.012, yaw=0.0, h=0.30, approach="front", power=True), check="drawer",
                    task="drawer bar handle Ø12, 30 mm stand-off"),
 }
