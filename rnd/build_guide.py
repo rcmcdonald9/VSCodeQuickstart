@@ -27,7 +27,7 @@ STEPS = [
      "2 × M3 × 10 into the lugs); D26 integral pinion shaft (stub v5, the 20T hobbed on it: no key, no pulley) on the output (8 × DIN 7984 M3 × 6, "
      "Loctite 243), 6001 (lift: 61901) pressed on its k5 seat; label + CAN ID (pitch, yaw, elbow × 2 + lift)", 7, 9),
     ("4b Wrist cartridges", "D24: DM-J4310 into its can, bolted can flange and output flange (inserts + 6 × M3 each); label + CAN ID", 2, 9),
-    ("4c KX + servo cartridges", "Wheels ×4: motor into its can (3 screws), torque pin, KX adapter (4 screws); STS3215 sleeves ×6", 10, 6),
+    ("4c KX + servo cartridges", "Wheels ×4: motor into its can (3 × M3 × 8), torque pin, bolted hub onto the GIM output (4 × M3 × 12, W24b); STS3215 sleeves ×6", 10, 6),
     ("5 Belt stages", "D26 direct stage + D19: the one-piece shaft-pulley with its bearings into the capped U-slots, caps on (2 × M4 / M3); belt round the "
      "big pulley; cartridge in through wall A's Ø40.6 hole (pitch, lift: along its exit slot) with the stub's 6001 into the wall-B bushing, nose into the "
      "counterbore, 4 ear screws M4 × 12 + washers into captive / side-fed nuts (pitch: the rear pair M4 × 16 from the pulley side through the outer wall); "
@@ -45,8 +45,12 @@ STEPS = [
      "radial into the blocks; rear plate + 8 Ø6 crush sleeves, 8 × M4 × 25 ISO 10642 into the motor (no stop bushes since W16c); 61806 on the stub "
      "(DIN 471), outer race bonded with Loctite 660 at mid-travel; clevis-arm M5 in 8 Ø8 crush sleeves (W8c)", 2, 38),
     ("8 Mast + torso + head", "Ratchet strip segments, lift drive + belt, carriage (8 × 625), torso halves around the carriage, head bracket + pan/tilt + shell", 1, 150),
-    ("9 Base", "4 wheel modules (pods, shafts, hubs, wheels), deck quarters, skirt, coupling, battery bay, lidar, electronics; 4 D18b casters (rods, lock plate, "
-     "spring, 24 V solenoid) into their guides, 2 ballast stacks bolted and dropped into their cradles (W8d)", 1, 150),
+    ("9 Base", "W24b fasteners (docs/rnd/base_fasteners.md: 237 screws, 181 inserts / nuts, set the inserts first): belly quarters + battery tray as the build "
+     "plate; pods on it (4 × M3 countersunk from below each), shafts into the bearings; cartridges in, 4 × M4 × 55 shaft ties from the wheel side; liners "
+     "(2 × M3), wheels (6 × M5 × 55); skirt bottom tabs from below; deck quarters joined upside down on the bench (6 × M4 seam bolts), then on as one piece: "
+     "pods 4 × M5, hangers 2 × M5, caster guides 4 × M4 (square nuts), cradles 2 × M3, skirt top tabs; rim (8 arcs, 16 × M3); 4 D18b casters (foot 4 × M4, "
+     "rods 2 × M4, solenoid 2 × M3; lock plate, spring) into their guides; ballast bars dropped into their cradles; lidar (3 × M3), ring clips (8 × M3), "
+     "coupling 6 × M5 × 60", 1, 210),
     ("10 Wiring", "Pre-made daisy-chain harness segments (JST-GH CAN/TTL, VH power) per module; power distribution board; detach plugs", 1, 120),
     ("10b Sensors (D9)", "Joint-side encoder magnets + boards (9), fingertip tactile pads (4), palm ToF (2), cliff ToF (4), 3 RP2040 CAN sensor nodes", 1, 160),
     ("11 Bring-up", "sw/bringup.py per arm (enumerate, drive limits to flash, e-stop + watchdog, hard-stop zeroing, 10 % jog, gravity hold); "
