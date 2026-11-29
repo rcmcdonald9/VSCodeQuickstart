@@ -1449,7 +1449,8 @@
       "{S}-TRK-P": "sub:Shoulder pitch modules#3",
       "{S}-TRK-T": "sub:Torso#0",
       "U-UMB": "sub:Torso#0",
-      "H-NECK": "sub:Head#3"
+      "H-NECK": "sub:Head#3",
+      "{S}-TRK-R": "sub:Shoulder roll#2"
     },
     "end_plug": {
       "B-RING:a": "hookup:2:0",

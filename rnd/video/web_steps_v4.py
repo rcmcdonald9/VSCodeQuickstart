@@ -333,7 +333,7 @@ d["harness"] = {
                # v5 (harness swept): the pitch ribbon's hub run after the hub is on; the torso run and the umbilical after the
                # electronics deck (their ends are on the hub board, which stands on it)
                "{S}-TRK-P": "sub:Shoulder pitch modules#3", "{S}-TRK-T": "sub:Torso#0", "U-UMB": "sub:Torso#0",
-               "H-NECK": "sub:Head#3"},   # the neck run through the −Y pivot stub, once the head halves (and their stubs) are on
+               "H-NECK": "sub:Head#3", "{S}-TRK-R": "sub:Shoulder roll#2"},   # the shoulder ribbon after the roll motor and the front collar (both came in along it); the neck run through the −Y pivot stub, once the head halves (and their stubs) are on
   # trunk-end connectors that are parked when laid and plugged later (the others are fixed in their housings)
   "end_plug": {"B-RING:a": "hookup:2:0", "B-PLUG:b": "sub:Mast, lift drive and carriage#0", "U-UMB:a": "hookup:13:1",
                "U-UMB:b": "hookup:14:0", "H-LIFT:a": "hookup:14:1", "{S}-TRK-T:a": "hookup:14:2", "H-NECK:b": "sub:Head#4"},
