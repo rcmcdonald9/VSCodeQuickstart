@@ -95,7 +95,7 @@ def cases():
     C.append(("D16 wrist-roll spindle (loop 43: from above, shoulder on the upper bearing; bearings from below, end cap)", sp,
               [(zf - 10.0, zf - 3.0, hand.BRG_WR["d"]), (zf - 17.0, zf - 10.0, hand.BRG_WR["d"])], None))
     ws = base.wheel_shaft()
-    C.append(("wheel shaft + flange (×4; W24b: plates 4 mm inboard, tied to the hub by 4 × M4)", ws,
+    C.append(("wheel shaft + flange (×4; W24b: plates 4 mm inboard, tied to the hub by 2 × M4 (W25d, was 4))", ws,
               [(z0 + 0.5, z0 + 7.5, 40.0) for z0 in base.POD_PLATES], None))
     return C
 
