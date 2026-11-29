@@ -635,7 +635,7 @@ def build(argv):
                     add_via(board, nets, net, x, y)
                 y += p
             x += p
-    if LAY.get("planes"):               # W31a: also with --ses: Freerouting's session leaves out the locked ("fix") wiring
+    if LAY.get("planes") and "--ses" not in argv:     # with --ses the routed DSN's locked wiring is added back (import_dsn_fixed)
         netclasses(board)
         n_f, failed = fanout(board)
         for tr in board.GetTracks():
@@ -670,10 +670,10 @@ def build(argv):
     if "--no-route" not in argv:
         ses_in = argv[argv.index("--ses") + 1] if "--ses" in argv else None
         pre = [n for n in PREROUTE if n in nets]
-        if pre and os.environ.get("PIP_PCB_PREROUTE", "1") != "0":
-            # W27a: the clamp / stop-path nets first, short and direct, locked (Freerouting routes round them). W31a: also before
-            # an --ses import: Freerouting's session does not carry locked ("fix") wiring, so the same (deterministic) pre-route
-            # is rebuilt here (W27a's import had lost it: its open list held LATCH, U8_OUT and G_B)
+        if not ses_in and pre and os.environ.get("PIP_PCB_PREROUTE", "1") != "0":
+            # W27a: the clamp / stop-path nets first, short and direct, locked (Freerouting routes round them). W31a: Freerouting's
+            # session carries only part of this locked ("fix") wiring, so an --ses import adds it back from the DSN that was
+            # routed (import_dsn_fixed; W27a's import had lost some: its open list held LATCH, U8_OUT and G_B)
             board = pcbnew.LoadBoard(str(PCB))
             netclasses(board)
             n_pre, n_left = patch_open(board, only=pre)
@@ -686,6 +686,9 @@ def build(argv):
         board = pcbnew.LoadBoard(str(PCB))
         if ses is not None:
             import_ses(board, ses)
+            if ses_in:
+                n_fx = import_dsn_fixed(board, WORK / f"{LAY['file']}.dsn")
+                print(f"{LAY['name']}: locked wiring added back from the routed DSN (pre-route, fanout, stitching): {n_fx} items")
         prune_anchors(board)
         drop_edge(board)
         merge_close_vias(board)
@@ -738,6 +741,62 @@ def build(argv):
     fab()
     print(f"PCB {LAY['name']}: {BW:.0f} x {BH:.0f} mm bounding box ({summary['area_mm2']} mm²), {LAY['layers']} layers, {CU * 1000:.0f} µm copper, "
           f"{len(fps)} footprints; tracks {summary['tracks']} ({summary['track_m']:.2f} m), vias {summary['vias']}; DRC: {summary['drc']}; {summary['kinds']}")
+
+
+def import_dsn_fixed(board, dsn):
+    """W31a: the DSN's locked ("fix") wires and vias (the generator's stop-path pre-route, plane fanout and stitching) onto the
+    board, unless the same copper is already there: Freerouting's session file carries only part of them. DSN units: µm, y up."""
+    txt = Path(dsn).read_text()
+    if "(wiring" not in txt:
+        return 0
+    txt = txt[txt.index("(wiring"):]           # (the DSN header's (string_quote ") defeats the s-expression reader: regexes)
+    have_t = {(t.GetNetname(), t.GetLayer(), tuple(sorted(((t.GetStart().x // 1000, t.GetStart().y // 1000), (t.GetEnd().x // 1000, t.GetEnd().y // 1000)))))
+              for t in board.GetTracks() if t.GetClass() == "PCB_TRACK"}
+    have_v = {(t.GetPosition().x // 1000, t.GetPosition().y // 1000) for t in board.GetTracks() if t.GetClass() == "PCB_VIA"}
+    n = 0
+    for m in re.finditer(r'\(wire \(path (\S+) ([\d.]+)\s+([-\d.\s]+)\)\(net "?([^")]+)"?\)\(type (\w+)\)\)', txt):
+        lname, w, coords, net, typ = m.groups()
+        ni = board.FindNet(net)
+        if typ not in ("fix", "protect") or ni is None:
+            continue
+        layer = pcbnew.F_Cu if lname == "F.Cu" else pcbnew.B_Cu
+        xy = [float(v) / 1000 for v in coords.split()]
+        pts = [(xy[i], -xy[i + 1]) for i in range(0, len(xy) - 1, 2)]
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            a, b = pcbnew.VECTOR2I(MM(x0), MM(y0)), pcbnew.VECTOR2I(MM(x1), MM(y1))
+            key = (ni.GetNetname(), layer, tuple(sorted(((a.x // 1000, a.y // 1000), (b.x // 1000, b.y // 1000)))))
+            if key in have_t or a == b:
+                continue
+            tr = pcbnew.PCB_TRACK(board)
+            tr.SetStart(a)
+            tr.SetEnd(b)
+            tr.SetWidth(MM(float(w) / 1000))
+            tr.SetLayer(layer)
+            tr.SetNet(ni)
+            tr.SetLocked(True)
+            board.Add(tr)
+            have_t.add(key)
+            n += 1
+    for m in re.finditer(r'\(via "([^"]+)"\s+([-\d.]+) ([-\d.]+) \(net "?([^")]+)"?\)\(type (\w+)\)\)', txt):
+        stack, x, y, net, typ = m.groups()
+        ni = board.FindNet(net)
+        if typ not in ("fix", "protect") or ni is None:
+            continue
+        mm_ = re.search(r"_(\d+):(\d+)_um", stack)
+        d, drill = (int(mm_.group(1)) / 1000, int(mm_.group(2)) / 1000) if mm_ else (0.8, 0.4)
+        p = pcbnew.VECTOR2I(MM(float(x) / 1000), MM(-float(y) / 1000))
+        if (p.x // 1000, p.y // 1000) in have_v:
+            continue
+        v = pcbnew.PCB_VIA(board)
+        v.SetPosition(p)
+        v.SetWidth(MM(d))
+        v.SetDrill(MM(drill))
+        v.SetNet(ni)
+        v.SetLocked(True)
+        board.Add(v)
+        have_v.add((p.x // 1000, p.y // 1000))
+        n += 1
+    return n
 
 
 def import_ses(board, ses):
