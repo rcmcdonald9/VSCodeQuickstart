@@ -38,9 +38,14 @@ redesign: the default CAD (rnd/parts/hand.py) is not changed.
 - W23b findings folded in (the hook foot blocks 3 of 8 use cases; the basket elbow-rim clash): recommend (a′) with the hook
   as a lip on the fixed finger. W24c harness items folded into the §5 CAD checks.
 
-## Next
-1. `python -m rnd.hand_study` (report from the cached hand_sim.json; frames figure only if missing); commit.
-2. `python -m rnd.check --since fdcc3c3`; hand back.
+- Report regenerated (docs/rnd/hand_study.md, figures). `python -m rnd.check --since fdcc3c3`: no check covers these
+  files (all new; rnd/parts/hand.py untouched). Handed back to the lead.
+
+## Next (for the lead / a gripper-redesign track)
+1. CAD of (a′) in a new file behind a params switch (fork Robonine/Pinc'Open; ≥ 110 mm; hook lip on the fixed finger;
+   W24c cassettes, palm camera, lead grooves); then pinch / dexterity / basket re-runs.
+2. M1 bench B1–B3 (one STS3215, $0–3) → T0, B4–B5 (print (c)), B6–B8 as in hand_study.md §6.
+3. S2 (wrist pitch/roll torque over the workspace for the bottle and the basket) in rnd/tasks_sim.
 
 ## Resume
 ```
