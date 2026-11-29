@@ -2,18 +2,23 @@
 
 Owner (2026-11-29): a snap-on adapter a person clips once onto any household pole, so the robot can dock its gripper into it, use the tool and let go. Then: *"That could be a good idea or a bad idea, don't automatically run with it."* So this is an evaluation at concept depth, not a design commitment: a pole survey, a concept and its robot-side interface, a quasi-static load calc and a MuJoCo comparison of a perfect grip, the concept and the plain friction grip on the (a′) gripper (docs/rnd/hand_study.md §5). No part CAD was drawn. Numbers without a source are ESTIMATE.
 
-## Recommendation: **defer. Do not build the adapter now; drop the stick vacuum as a Pip task in favour of a robot vacuum**
+## Recommendation: **defer.** Don't build the adapter now. Use a robot vacuum for the floor; keep the adapter as a cheap, bench-proven option if the owner wants Pip to mop or scrub
 
-**Pass/fail line: the adapter does NOT make the vacuum, mop and broom tasks feasible on its own.** In simulation it fixes part of the grip problem (it is the right physics for pushes), but the jaw still has to hold the pull strokes. Arm reach, base motion and the people-near pauses limit these tasks with any grip, and a $200–300 robot vacuum-mop does the floor jobs better without Pip.
+**Pass/fail line:**
+- **Vacuum: feasible without the adapter in the hand simulation.** The plain (a′) grip with the fingers in the stroke plane is enough.
+- **Mop: the hold becomes feasible only with the adapter** (the plain grip drops it).
+- **Broom: see the table.**
+- **None of the three is feasible end to end yet.** Arm reach, base motion and the people-near pauses limit them whatever the grip, and a $200–300 robot vacuum-mop does the floor jobs better without Pip. So the adapter is the right physics for a pole held in two parallel jaws, but it is not what decides whether these tasks are worth doing.
 
-Deciding evidence:
+Deciding evidence (50 noisy trials per cell; 'strict' = hand_sim's < 10 mm and < 5° in both hands, 'secure' = < 10 mm and < 10°, i.e. not lost and the play bounded):
 
-1. **The grip really is a limit** (the owner's diagnosis holds). Plain (a′) friction holds the vacuum in 0 % of trials (side posture), the in-line mop in – and the broom in –. A perfect (welded) grip holds them in 100 % / – / –. hand_sim's own vacuum case re-run gives – (28 % reported; push stroke only).
-2. **The wrist torque is not the limit once the grip holds.** With the weld the median per-trial p90 wrist pitch is 1.45 (vacuum), None (mop), None (broom) N·m in the side posture, and 0.21 / None / None N·m with the fingers in the stroke plane: inside the DM-J4310's 3 N·m rating. hand_study's 3.3–3.8 N·m came from the grip slipping and the hand-across posture; choosing the posture is a $0 planner rule.
-3. **The adapter concept recovers only part of the perfect grip:** vacuum 0 % / – (side / under), mop in line – / –, mop side to side – / –, broom – / –. A printed passive part is form-closed only toward the palm and along the pole. The closing axis and the pull-out direction are still held by the 25–30 N jaw, and the mop's pull couple (≈ 70 N on the lower hand) exceeds that. Closing that gap needs a latch (a sprung catch behind the fixed finger's hook lip), which is more design, a release motion and another failure mode.
-4. **Docking is not free.** With the brief's ± 8 mm / ± 8° the passive features seat – of the time. ± 8 mm of position is absorbed, but more than ≈ 3° of yaw jams the fixed finger in its slot. With the orientation taken from the AprilTag (± 3° yaw, ± 2° tilt) and the arm switched to a compliant mode while the jaw closes, it seats – (24 mm slot) and – (30 mm slot). That is a tag detector, a compliant-control mode and docking data for the learned policy, for every tool.
-5. **The grip is not the only limit.** W23b's whole-robot run (task_sim.md, F4 and F8) found the vacuum infeasible as designed (the load box keeps the hands within 0.45 m). With a $0 'floor-supported tool' load box it passes nominally, but only 1/50 under noise: 21 of 50 failed on reach (the shared lift) and the rest split between coverage (77–85 % vs 85 %) and the vacuum slipping out of the hands. A perfect grip removes only the last of those. Coverage costs ≈ 86 s per m² of arm-stroked floor (≈ 20 min for a 15 m² room), and every task pauses while anyone is within 3.5 m.
-6. **A cheaper alternative exists for the floor jobs.** A robot vacuum-mop costs $200–300 (2026 roundups: [Tom's Guide](https://www.tomsguide.com/best-picks/best-cheap-robot-vacuums), [Vacuum Wars](https://vacuumwars.com/best-budget-robot-vacuum)), runs unattended and gets under furniture. It costs Pip's BOM nothing, and no part of Pip has to change.
+1. **The grip is a real limit for the mop, less so for the vacuum.** Plain (a′) friction, side posture (hand_sim's): vacuum 0 % strict / 54 % secure, mop 0 % secure (dropped in 50 of 50). A perfect (welded) grip holds every case (100 %, 100 %, –, – strict). hand_sim's own vacuum case, re-run unchanged: – strict (28 % reported; push stroke only, 25 trials).
+2. **Posture is a $0 fix the brief's numbers missed.** With the fingers in the stroke plane ('under'), the plain grip holds the vacuum securely in 100 % of trials, and the wrist pitch drops from 3.82 to 0.52 N·m (median of the per-trial p90). The in-plane push/pull then runs along the fingers and into the housing instead of across the jaw. It does not save the mop: 0 % secure, because the 35 N pull couple out-pulls 2 μN.
+3. **The adapter rescues the mop's hold:** secure 84 % (side) / 100 % (under), against 0 % / 0 % with the plain grip. But it holds with ≈ 6–9° of play (strict 0 % / 0 %). That play is the slot and ridge clearance docking needs, and the jaw still carries the closing-axis and pull-out loads. Side to side: – / – secure. Broom: – / – (plain grip – / –).
+4. **Wrist torque is a posture question, not a grip one.** With a perfect grip the wrist-pitch p90 is 1.45 / 2.83 / None N·m (vacuum / mop / broom, side) and 0.21 / 0.5 / None N·m (under), against the DM-J4310's 3 N·m rated. With the adapter, the mop in the side posture is over the rating (4.64 N·m) and under it in the under posture (0.84 N·m). hand_study's 3.3–3.8 N·m came from the hand-across posture plus slip.
+5. **Docking is not free.** With the brief's ± 8 mm / ± 8° the passive features seat – of the time. ± 8 mm of position is absorbed, but more than ≈ 3° of yaw jams the fixed finger in its slot. With the orientation taken from the AprilTag (± 3° yaw, ± 2° tilt) and the arm compliant while the jaw closes, it seats – (24 mm slot) and – (30 mm slot). That means a tag detector, a compliant-control mode and docking data for the learned policy, for every tool.
+6. **The grip is not the only limit.** W23b's whole-robot run (task_sim.md F4 and F8) found the vacuum infeasible as designed (the load box keeps the hands within 0.45 m). With a $0 'floor-supported tool' load box it passes nominally, but only 1/50 under noise: 21 failed on reach (the shared lift), and the rest split between coverage (77–85 % against 85 %) and the vacuum slipping out of the hands. A better grip removes only the last. Arm-stroked coverage is ≈ 86 s per m² (≈ 20 min for 15 m²), and every task pauses while anyone is within 3.5 m.
+7. **A cheaper alternative exists for the floor jobs.** A robot vacuum-mop costs $200–300 in the 2026 roundups ([Tom's Guide](https://www.tomsguide.com/best-picks/best-cheap-robot-vacuums), [Vacuum Wars](https://vacuumwars.com/best-budget-robot-vacuum)). It runs unattended, gets under furniture, adds nothing to Pip's BOM and needs no change to Pip.
 
 
 ## Robot-side interface (concept spec for the gripper engineer)
@@ -98,11 +103,11 @@ Two (a′) hands on hand_sim's compliant arm stand-in (≈ 3 N/mm, here capped a
 
 | Tool and stroke | Posture | Plain friction (a′) | Adapter concept | Perfect grip (weld) | Wrist pitch p90, median (N·m): friction / adapter / weld | max (N·m) |
 |---|---|---|---|---|---|---|
-| stick vacuum, 25 N push + pull, then a 5 cm carry | side | 0 % strict, 54 % secure; slip 3.2 mm, turn 9.91° | 0 % strict, 100 % secure; slip 3.5 mm, turn 6.33° | 100 % strict, 100 % secure; slip 0.5 mm, turn 1.54° | 3.82 / 2.18 / 1.45 | 4.53 / 2.96 / 2.04 |
-| stick vacuum, 25 N push + pull, then a 5 cm carry | under | 6 % strict, 100 % secure; slip 1.9 mm, turn 5.12° | – | 100 % strict, 100 % secure; slip 0.3 mm, turn 0.11° | 0.52 / – / 0.21 | 4.17 / – / 0.79 |
-| mop, 35 N, push–pull in line | side | – | – | – | – / – / – | – / – / – |
-| mop, 35 N, push–pull in line | under | – | – | – | – / – / – | – / – / – |
-| mop, 35 N, side to side | side | – | – | – | – / – / – | – / – / – |
+| stick vacuum, 25 N push + pull, then a 5 cm carry | side | 0 % strict, 54 % secure; slip 3.2 mm, turn 9.91° | 0 % strict, 100 % secure; slip 3.55 mm, turn 6.33° | 100 % strict, 100 % secure; slip 0.5 mm, turn 1.54° | 3.82 / 2.23 / 1.45 | 4.53 / 2.98 / 2.04 |
+| stick vacuum, 25 N push + pull, then a 5 cm carry | under | 6 % strict, 100 % secure; slip 1.9 mm, turn 5.12° | 100 % strict, 100 % secure; slip 2.65 mm, turn 4.33° | 100 % strict, 100 % secure; slip 0.3 mm, turn 0.11° | 0.52 / 0.65 / 0.21 | 4.17 / 3.53 / 0.79 |
+| mop, 35 N, push–pull in line | side | 0 % strict, 0 % secure (50 dropped); slip 126.0 mm, turn 40.61° | 0 % strict, 84 % secure; slip 6.0 mm, turn 8.94° | 100 % strict, 100 % secure; slip 5.0 mm, turn 2.46° | 1.96 / 4.64 / 2.83 | 9.07 / 5.08 / 3.22 |
+| mop, 35 N, push–pull in line | under | 0 % strict, 0 % secure; slip 16.75 mm, turn 35.78° | 0 % strict, 100 % secure; slip 6.8 mm, turn 7.73° | 100 % strict, 100 % secure; slip 1.0 mm, turn 0.2° | 2.34 / 0.84 / 0.5 | 7.27 / 4.14 / 1.11 |
+| mop, 35 N, side to side | side | 0 % strict, 0 % secure; slip 33.85 mm, turn 8.2° | – | – | 0.8 / – / – | 5.2 / – / – |
 | mop, 35 N, side to side | under | – | – | – | – / – / – | – / – / – |
 | broom, 15 N, sideways then in line | side | – | – | – | – / – / – | – / – / – |
 | broom, 15 N, sideways then in line | under | – | – | – | – / – / – | – / – / – |
@@ -116,45 +121,47 @@ Two (a′) hands on hand_sim's compliant arm stand-in (≈ 3 N/mm, here capped a
 
 | Option | Cost | What it fixes | What it does not | Verdict |
 |---|---|---|---|---|
-| **Drop the floor-pole tasks from Pip; the household buys a robot vacuum-mop** | $0 to Pip ($200–300 household) | vacuum, mop, sweep, unattended, under furniture | stairs, spot jobs, a task the owner wants Pip to do | **recommended for vacuum / mop / broom** |
-| Procedure: push-only strokes, light (head-lifted or unloaded) return, the robot presses down along the pole | $0 (planner) | the pull couple (the 28–71 N across load on the lower hand) and most of the axial load | carpet drag on the return of a vacuum (the head must stay down) | adopt with any pole task |
-| Posture: fingers in the stroke plane ('under') | $0 (planner) | wrist pitch → ≈ 0 for in-plane loads (sim: plain friction 6 % vacuum, – broom) | side strokes load the closing axis instead; reach of this wrist pose is not checked in task_sim | adopt as the default pole posture |
-| Plain (a′) grip with the root V-groove | $0 (already in (a′)) | light tools: duster (≈ 14 N across, < 1 N axial), squeegee light passes | anything with a pull stroke or a side scrub (sim above) | enough for the duster |
-| Adapter (this concept) | ≈ $1.6 per adapter, 2 per tool (§6) | pushes, axial and toward-palm loads; vacuum and broom in sim | jaw-limited pull-out and closing axis (mop), yaw docking, fitting by a person | **defer** |
-| Adapter + latch behind the fixed finger's hook lip | ≈ $2 per adapter + design | the mop's pull couple too (in principle; not simulated) | release motion, more docking data, every downside below | only if a pole task is kept |
-| Fixed tool mount on the robot (a mop pad or squeegee on the base front; the base does the strokes) | ≈ $5–10 + base CAD | mopping hard floors with no grip at all | carpet (R4), stairs, adds to the base the owner has to service | not now: a robot mop does the same |
-| Robot-owned tools with the dock block built in (a cheap broom + printed handle bonded on) | ≈ $10 per tool | fitting and losing adapters | still the jaw-limited lock and the reach / base limits | variant of the adapter, same verdict |
+| **Drop the floor-pole tasks from Pip; the household buys a robot vacuum-mop** | $0 to Pip ($200–300 household) | vacuum, mop and sweep, unattended, under furniture | stairs, spot jobs, a task the owner specifically wants Pip to do | **recommended for vacuum / mop / broom** |
+| Posture: fingers in the stroke plane ('under') | $0 (planner rule) | wrist pitch on in-plane loads; the vacuum held securely by the plain grip (100 %) | the mop (0 % secure with the plain grip); side strokes load the closing axis instead; its reach is not checked in task_sim | **adopt as the default pole posture** |
+| Procedure: push-only strokes with a light return (head unloaded); press down along the pole on the push | $0 (planner) | the pull couple (28–71 N across on the lower hand, §3) and most of the axial load | a vacuum's carpet drag on the return (the head must stay down) | adopt with any pole task; not simulated (the sim strokes both ways) |
+| Plain (a′) grip with the root V-groove | $0 (already in (a′)) | the vacuum in the under posture; light tools (the duster: ≈ 14 N across, < 1 N axial) | the mop, any pull-heavy or side-scrub task | enough for the vacuum and the duster |
+| Adapter (this concept) | ≈ $1.6 per adapter, 2 per tool (§10) | the mop's hold (100 % secure under, against 0 %) | 6–9° of play, a jaw-limited pull-out and closing axis, yaw docking, fitting by a person | **defer**: build only if a mop or scrub task is kept |
+| Adapter + latch behind the fixed finger's hook lip | ≈ $2 per adapter + design | pull-out independent of the jaw (in principle; not simulated) | release motion, more docking data, every downside below | only if the bench shows the ridge is not enough |
+| Fixed tool mount on the robot (a mop pad or squeegee on the base front; the base does the strokes) | ≈ $5–10 + base CAD | hard-floor mopping with no grip at all | carpet (R4), stairs, and another part on the base the owner has to service | not now: a robot mop does the same |
+| Robot-owned tools with the dock built in (a cheap mop + a printed handle bonded on) | ≈ $10 per tool | fitting and losing adapters | the same jaw-limited lock and the reach / base limits | variant of the adapter, same verdict |
 
 ## 6. Downsides, plainly
 
-- **A person fits every tool.** Two adapters per two-handed tool, at spacings the robot can reach, strapped tight enough (the twist check is marginal on Ø16–24 poles). If a person moves an adapter, the robot's grasp points move.
-- **Adapters get lost, clutter the tools and can mark them.** A 96 × 70 × 58 mm block on a broom catches on door frames and in cupboards. TPU and a strap don't mar, but a wet mop handle will make the strap slip and leave it smelling.
-- **The robot has to find, fetch and park the tools.** That means a known parking spot (a wall clip or hook), tag detection, and a pick-and-hand-over between two arms to get both hands on. Parking is a new task with its own failure modes: a broom leaning on a wall falls over when it's bumped.
-- **Docking needs learned-policy data and a compliant control mode.** ± 8° of yaw is not absorbed passively (§4), so the policy needs the tag pose. Docking, using and releasing are three skills per tool to teleoperate and train.
-- **Software and teleop complexity.** A tool registry (which adapter is on which tool, where), the push-only stroke planner, the floor-supported load box, and contact detection at the housing stop.
-- **Even with a perfect grip, the floor tasks are marginal.** Arm reach and the shared lift (21/50 reach failures in task_sim), coverage ≈ 86 s/m², the base not moving with > 2.5 kg in the hands unless nobody is within 9.5 m, and every task pausing when someone is within 3.5 m. A robot vacuum has none of these.
-- **Household value against effort.** Vacuuming and mopping are the jobs the cheapest household robots already do well. The pole tasks a robot vacuum cannot do (high dusting, cobwebs, shower squeegee, tub scrubbing) are light-load and rare, and the plain grip probably covers the light ones.
+- **A person fits every tool.** Two adapters per two-handed tool, at spacings the robot can reach, strapped tight enough (the twist check is marginal on Ø16–24 poles). If someone moves an adapter, the robot's grasp points move with it.
+- **Adapters get lost, clutter the tools and can mark them.** A 96 × 70 × 58 mm block on a broom catches on door frames and in cupboards. TPU and a strap don't mar, but on a wet mop handle the strap slips and gets dirty.
+- **The robot has to find, fetch and park the tools.** That needs a known parking spot (a wall clip or hook), tag detection, and a pick-and-regrasp to get both hands on. Parking is a new task with its own failures: a broom leaning on a wall falls over when bumped.
+- **Two-hand use needs two adapters, and two docks per use.** Each dock is a chance to jam (§4). The second hand docks onto a tool that is already held, so it moves.
+- **Docking needs learned-policy data and a compliant control mode.** ± 8° of yaw is not absorbed passively (§4), so the policy needs the tag pose. Docking, use and release are three skills per tool to teleoperate and train.
+- **Software and teleop complexity.** A tool registry (which adapter is on which tool, and where), the push-only stroke planner, the floor-supported load box, and contact detection at the housing stop.
+- **Even with a perfect grip the floor tasks are marginal.** Arm reach and the shared lift caused 21/50 failures in task_sim. Coverage is ≈ 86 s/m². The base won't move with > 2.5 kg in the hands unless nobody is within 9.5 m, and every task pauses when someone is within 3.5 m. A robot vacuum has none of these limits.
+- **Household value against effort.** Vacuuming and mopping are the jobs the cheapest household robots already do well. The pole jobs a robot vacuum cannot do (high dusting, cobwebs, a shower squeegee, scrubbing a tub) are rare, and the light ones are probably within the plain grip.
 
 ## 7. What still limits the pole tasks (with any grip)
 
 - **Arm reach and the lift:** the hands must sit 0.45–0.65 m out with the pole at 50–60° (task_sim F4: the load box and the shared lift). It is the first failure in 21/50 noisy vacuum runs.
-- **Base motion:** a stroke is ≈ 0.15 m of arm travel. Covering a floor means stepping the holonomic base between lanes, and the supervisor stops the base with > 2.5 kg in the hands when people are near (SW-T7).
-- **Wrist torque:** not the limit with a good grip and a chosen posture (≤ 3 N·m p90 in sim). Single-trial peaks during slips reach the 7 N·m peak rating, so a slipping grip is also a wrist-overload risk.
-- **Wrist roll:** the sim's roll moments sit under ≈ 1–2 N·m p90. That is near the STS3215's 0.98 N·m rated on side strokes, and a posture rule has to cover it, as hand_study §5 already notes for off-axis loads.
+- **Base motion:** one stroke is ≈ 0.15 m of arm travel. Covering a floor means stepping the holonomic base between lanes, and the supervisor stops the base when there are > 2.5 kg in the hands and people are near (SW-T7).
+- **Wrist torque:** with a good grip and the under posture it is not the limit (≤ 1 N·m p90 in sim). In the side posture the mop exceeds 3 N·m even with the adapter (4.64). Slips spike single trials toward the 7 N·m peak, so a slipping grip is also a wrist-overload risk.
+- **Wrist roll:** the median p90 roll moment is ≤ 2.6 N·m with a held tool. That is above the STS3215's 0.98 N·m rated in the side posture (mop ≈ 2 N·m), and much lower under, so the posture rule helps here too (hand_study §5 already flags off-axis roll loads).
 
 ## 8. Bench test before anything else ($0–3, no robot needed)
 
-1. **Measure the real task forces** (the deciding numbers here are ESTIMATEs: 25 N vacuum, 35 N mop, 15 N broom). Use a luggage scale on a real stick vacuum, mop and broom handle, on carpet and on hard floor, push and pull, at 50–60°. Pass: know the pull-stroke force to ± 20 %. If the pulls are under ≈ 15 N, the plain grip plus the push-only procedure may be enough.
-2. **Print one adapter** (≈ 31 g PETG + a TPU liner, ≈ $0.75, plus a strap you already have), strap it on a real broom, a Swiffer-type pole and a vacuum wand. Pull it along the pole and twist it with a lever and the luggage scale. Pass: ≥ 60 N axial and ≥ 1.5 N·m twist on each pole without slipping, no marks.
-3. **Finger mock-up:** print two (a′) finger profiles (22 mm wide, root groove as drawn) on a bar clamp set to ≈ 27 N with the scale. Measure the pull-out force of the ridge, with and without pads in the groove. Pass: ≥ 2 × the measured pull-stroke force, or the latch is needed.
+1. **Measure the real task forces.** The deciding numbers here (25 N vacuum, 35 N mop, 15 N broom) are ESTIMATEs. Put a luggage scale on a real stick vacuum, mop and broom handle, on carpet and on hard floor, pushing and pulling at 50–60°. Pass: the pull-stroke force known to ± 20 %. If the mop's pull is under ≈ 15 N, the plain grip in the under posture with push-only strokes may be enough, and the adapter is not needed at all.
+2. **Print one adapter** (≈ 31 g PETG + a TPU liner, ≈ $0.75, and a strap you already have). Strap it on a real broom, a Swiffer-type pole and a vacuum wand, then pull it along the pole and twist it with a lever and the luggage scale. Pass: ≥ 60 N axial and ≥ 1.5 N·m twist on each pole without slipping, and no marks.
+3. **Finger mock-up:** print two (a′) finger profiles (22 mm wide, root groove as drawn) on a bar clamp set to ≈ 27 N with the scale. Measure the ridge's pull-out force and the play, with and without pads in the groove. Pass: ≥ 2 × the measured pull-stroke force and ≤ 5° of play. Otherwise the latch is needed.
 4. Only if 1–3 pass and the owner keeps a pole task: dock and stroke on the real (a′) gripper at bench B8 (hand_study §6).
 
 ## 9. Owner tasks this would open (if it went ahead)
 
-- **Stick vacuum, mop, broom:** possible in sim with the adapter on push strokes. They stay marginal on reach and coverage, and a robot vacuum does them better.
-- **High dusting, cobwebs, ceiling corners on an extension pole:** light (≈ 3 N). The plain grip probably suffices, and Pip's reach plus a pole is the one thing a robot vacuum cannot do. **The best candidate if the owner wants a pole task.**
-- **Shower or window squeegee, tub-and-tile scrubbing:** pull strokes of 15–40 N (ESTIMATE). They need the latch version or a push-only technique. Not checked here.
-- **Paint-roller extension pole (3/4 in ACME):** same as the mop. Out of the household brief.
+- **Mop and scrub (tub, tile, deck):** the hold works only with the adapter (sim). These are the real case for it.
+- **Stick vacuum:** it does not need the adapter (under posture). Reach and coverage remain, and a robot vacuum does it better.
+- **Broom:** see §4. A sweep also needs a dustpan pickup, which is a separate dexterous task.
+- **High dusting, cobwebs, ceiling corners on an extension pole:** light (≈ 3 N) and within the plain grip. Pip's reach plus a pole is the one floor-free job a robot vacuum cannot do. **The best candidate if the owner wants a pole task, and it needs no adapter.**
+- **Shower or window squeegee:** pull strokes of 15–40 N (ESTIMATE). It needs the adapter or a push-only technique. Not simulated.
 
 ## 10. BOM (if built; nothing is bought)
 
