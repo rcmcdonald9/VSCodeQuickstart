@@ -15,10 +15,19 @@ Contact is found with FCL (mesh BVHs, after a bounding-box prefilter); its depth
 surface point (vertices + 600 even surface samples) of either part inside the other (trimesh signed distance).
 **Allowance:** the overlap the same pair already has in the finished CAD (designed mates: press fits, threads in
 undersized tapped holes, the mates rnd/spacing.py lists as MATE, nominal-zero clearances), measured the same way. A
-sample fails when its depth exceeds that seated overlap by more than tol (0.2 mm). The harness (cable tubes, ties,
-connectors and their sockets, from docs/rnd/harness_guide.json) is not swept: its routes and clearances are checked by
-rnd/parts/harness_cad.py (W24c: 0 through solids once the part owners cut the listed mounting features), and it is drawn
-growing in place, with each connector sliding a few mm along its own axis into its socket.
+sample fails when its depth exceeds that seated overlap by more than tol (0.2 mm).
+
+v5 (owner, 2026-11-29: "the wiring has no collision checks"): the harness (docs/rnd/harness_guide.json: every lead and
+trunk segment's tube, its ties and label sleeve, every connector body and the socket it plugs into) is swept like the CAD
+parts, on the guide's global clock: a tube and its ties are tested when they are laid (pre-wire / hook-up), against
+everything in place and everything moving in that sub-step; a parked connector sits at its park point (the page's "pk"
+offset) from the moment it appears until its plug move, which is swept as a path into its socket; once in place every
+harness piece is an obstacle to every later part, both ways. **No allowance** applies to a harness piece (its seated
+overlap counts in full); only the pieces of one harness object (a tube, its ties and label, its connector and socket) and
+the designed connector pairs listed under harness "mated" are not tested against each other. Each plug action also gets a
+finger / tool probe: a Ø FINGER_D (20 mm) envelope on the connector's axis from its rear face at home back past its park
+point by FINGER_L (30 mm), tested at the plug's start against every rigid piece in place (CAD parts, fasteners, connector
+bodies and sockets; flexible leads are taken as pushed aside).
 
 Contacts that no motion can avoid because of the CAD as drawn are listed in web_steps.json under "findings" (with the
 depth they may reach and why); they are reported in their own section as design findings, not counted as passes and
@@ -29,6 +38,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import sys
 import time
 from pathlib import Path
@@ -125,6 +135,9 @@ def _body(i):
 
 
 def _baseline(i, k):
+    """The overlap the pair already has in the finished CAD (designed mates). v5: none for a harness piece (no allowances)."""
+    if i in G["cable"] or k in G["cable"]:
+        return 0.0
     key = (min(i, k), max(i, k))
     if key not in G["base"]:
         a, b = _body(i), _body(k)
@@ -132,48 +145,71 @@ def _baseline(i, k):
     return G["base"][key]
 
 
+def hgroup(name):
+    """The harness object a piece belongs to: h_<lead or trunk segment> for its tube, ties (+ label sleeve), connector(s) and
+    mate(s): pieces of one object are one physical thing (the ties clamp the tube, the connector ends it, the mate is
+    the socket it is drawn plugged into), so they are not tested against each other."""
+    if not name.startswith("h_"):
+        return None
+    g = re.sub(r"_(ties|conn|mate)$", "", name)
+    return re.sub(r"_[ab]$", "", g)
+
+
+def _skip(i, k):
+    gi, gk = G["group"][i], G["group"][k]
+    return (gi is not None and gi == gk) or (min(i, k), max(i, k)) in G["mated"]
+
+
+def _timeline(steps, plugs, names):
+    """Every part's moves on the guide's global clock: (step, sub, t0, t1, vector, kind). The page's parked-connector
+    offset ("pk": park vector until its plug move) becomes a move of the connector at its plug sub-step."""
+    gm = {}
+    for si, st in enumerate(steps):
+        for m in st["moves"]:
+            for i in m["p"]:
+                gm.setdefault(i, []).append((si, m["s"], m["t"][0], m["t"][1], np.asarray(m["v"], float), "grow" if m.get("g") else "move"))
+    for n, pk in plugs.items():
+        gm.setdefault(names.index(n), []).append((pk["s"], pk["j"], pk["t"][0], pk["t"][1], np.asarray(pk["v"], float), "plug"))
+    return gm
+
+
 def check_sub(task):
-    """One sub-step: sweep its moving parts; returns (fails, checked row, log line)."""
+    """One sub-step: sweep everything that moves or appears in it (CAD parts, fasteners and, v5, harness pieces: grown
+    tubes and ties, parked connectors, plug moves, mates) against everything visible, plus the finger probe of each plug;
+    returns (fails, checked row, log line)."""
     si, j = task
     t_start = time.time()
-    st, sd, names, step_of, cable = G["steps"][si], G["sd"], G["names"], G["step_of"], G["cable"]
+    sd, names, gm, first = G["sd"], G["names"], G["gm"], G["first"]
     tol, step_mm = G["tol"], G["step_mm"]
     tag, title = f"{si + 1}.{j + 1}", sd["steps"][si]["title"]
-    mv = [m for m in st["moves"] if m["s"] == j and not m.get("g")]
-    moving = sorted({i for m in mv for i in m["p"]} - cable)
+    here = G["by_sub"].get((si, j), [])
+    moving = sorted({i for i, _ in here})
     if not moving:
-        return [], (tag, title, 0, 0, 0), f"{tag:6s} nothing moves (cables only)"
-    pm = {}
-    for m in st["moves"]:
-        if not m.get("g"):
-            for i in m["p"]:
-                pm.setdefault(i, []).append(m)
-    first = {i: min((m["s"], m["t"][0]) for m in ms) for i, ms in pm.items()}
+        return [], (tag, title, 0, 0, 0), f"{tag:6s} nothing moves"
 
     def offset(i, u):
         off = np.zeros(3)
-        for m in pm.get(i, []):
-            if m["s"] > j:
-                off += m["v"]
-            elif m["s"] == j:
-                t0, t1 = m["t"]
+        for (s_, j_, t0, t1, v, _) in gm.get(i, ()):
+            if (s_, j_) > (si, j):
+                off += v
+            elif (s_, j_) == (si, j):
                 x = np.clip((u - t0) / max(1e-6, t1 - t0), 0, 1)
-                off += np.asarray(m["v"]) * (1 - ease(x))
+                off += v * (1 - ease(x))
         return off
 
-    static = [k for k in range(len(names)) if k not in cable and (step_of[names[k]] < si or (
-        step_of[names[k]] == si and k not in moving and k in first and first[k] < (j, 0.0)))]
-    s_off = np.array([offset(k, 0.0) if step_of[names[k]] == si else np.zeros(3) for k in static]).reshape(-1, 3)
+    mset = set(moving)
+    static = [k for k in range(len(names)) if k not in mset and k in first and first[k] < (si, j, 0.0)]
+    s_off = np.array([offset(k, 0.0) for k in static]).reshape(-1, 3)
     s_lo = np.array([G["lo"][k] for k in static]).reshape(-1, 3) + s_off
     s_hi = np.array([G["hi"][k] for k in static]).reshape(-1, 3) + s_off
-    # samples: ≤ step_mm of travel between them (the ease runs up to 1.5 × the mean speed; ×3 margin), plus breakpoints
-    L = max(sum(np.linalg.norm(m["v"]) for m in pm[i] if m["s"] == j) for i in moving)
+    # samples: <= step_mm of travel between them (the ease runs up to 1.5 x the mean speed; x3 margin), plus breakpoints
+    L = max([sum(np.linalg.norm(v) for (s_, j_, _, _, v, _) in gm[i] if (s_, j_) == (si, j)) for i in moving] + [0.0])
     n = int(min(4000, max(20, math.ceil(3 * L / step_mm))))
-    us = sorted(set(np.linspace(0, 1, n + 1).round(5)) | {round(x, 5) for m in mv for x in m["t"]})
+    us = sorted(set(np.linspace(0, 1, n + 1).round(5)) | {round(x, 5) for _, m in here for x in m[2:4]})
     worst, last_eval, tests = {}, {}, 0
     for u in us:
         offs = {i: offset(i, u) for i in moving}
-        vis = [i for i in moving if first[i] <= (j, u + 1e-9)]
+        vis = [i for i in moving if first[i] <= (si, j, u + 1e-9)]
         for a_i in vis:
             a = _body(a_i)
             lo, hi = a.lo + offs[a_i], a.hi + offs[a_i]
@@ -181,6 +217,8 @@ def check_sub(task):
             others = [(static[c], s_off[c]) for c in cand] + [(k, offs[k]) for k in vis if k > a_i and
                                                                 overlap(lo, hi, G["lo"][k] + offs[k], G["hi"][k] + offs[k])]
             for k, ok in others:
+                if _skip(a_i, k):
+                    continue
                 rel = offs[a_i] - ok
                 key = (a_i, k)
                 if key in last_eval:                       # re-measure after 0.5 step of relative travel (2 mm in seated contact)
@@ -198,10 +236,60 @@ def check_sub(task):
                 last_eval[key] = (ex, rel)
                 if ex > tol and ex > worst.get(key, (0,))[0]:
                     worst[key] = (ex, d, u, offs[a_i].round(1).tolist())
-    fails = [dict(sub=tag, title=title, moving=names[a_i], other=names[k], excess=round(ex, 2), depth=round(d, 2), u=round(u, 3), offset=off)
+    fails = [dict(sub=tag, title=title, moving=names[a_i], other=names[k], excess=round(ex, 2), depth=round(d, 2), u=round(u, 3), offset=off,
+                  kind=_kind(a_i, k))
              for (a_i, k), (ex, d, u, off) in sorted(worst.items(), key=lambda kv: -kv[1][0])]
-    line = f"{tag:6s} {len(moving):3d} moving, {len(us):4d} samples, {tests:6d} pair tests -> {len(worst)} fail  ({time.time() - t_start:.0f} s)"
-    return fails, (tag, title, len(moving), len(us), len(worst)), line
+    # finger / tool access: a FINGER_D envelope along each plug's approach, from the connector's rear face at home back past
+    # its park point by FINGER_L, against everything rigid in place at the plug's start (flexible leads are pushed aside)
+    nprobe = 0
+    for i, m in here:
+        if m[5] != "plug":
+            continue
+        nprobe += 1
+        pb, (p_lo, p_hi) = G["probe"][i]
+        u0 = m[2]
+        offs = {k: offset(k, u0) for k in moving}
+        cands = [(static[c], s_off[c]) for c in np.nonzero(np.all(p_lo < s_hi, axis=1) & np.all(s_lo < p_hi, axis=1))[0]]
+        cands += [(k, offs[k]) for k in moving if k != i and first[k] <= (si, j, u0 + 1e-9)
+                  and overlap(p_lo, p_hi, G["lo"][k] + offs[k], G["hi"][k] + offs[k])]
+        for k, ok in cands:
+            if k == i or _skip(i, k) or G["flex"][k]:
+                continue
+            b = _body(k)
+            tests += 1
+            if collide(pb, (0, 0, 0), b, ok):
+                d = pair_depth(pb, (0, 0, 0), b, ok)
+                if d > tol:
+                    fails.append(dict(sub=tag, title=title, moving=f"finger@{names[i]}", other=names[k], excess=round(d, 2), depth=round(d, 2),
+                                      u=round(u0, 3), offset=[0, 0, 0], kind="finger"))
+    line = (f"{tag:6s} {len(moving):3d} moving, {len(us):4d} samples, {nprobe:2d} plug probes, {tests:6d} pair tests -> {len(fails)} fail"
+            f"  ({time.time() - t_start:.0f} s)")
+    return fails, (tag, title, len(moving), len(us), len(fails)), line
+
+
+def _kind(i, k):
+    c = G["cable"]
+    return "harness" if (i in c or k in c) else "cad"
+
+
+FINGER_D, FINGER_L = 20.0, 30.0                   # mm: the finger / tool envelope of a plug action
+
+
+def _probe(part, park):
+    """The finger envelope of a parked connector: a FINGER_D cylinder on its axis from its rear face at home back by the
+    park travel + FINGER_L (>= 30 mm)."""
+    a = -np.asarray(park, float)
+    a /= np.linalg.norm(a)
+    v = np.asarray(part["mesh"].vertices, float)
+    c = part["mesh"].bounds.mean(axis=0)
+    t = (v - c) @ a
+    rear = c + a * t.min()
+    Lp = float(np.linalg.norm(park)) + FINGER_L
+    cyl = trimesh.creation.cylinder(radius=FINGER_D / 2, height=Lp, sections=16)
+    T = trimesh.geometry.align_vectors([0, 0, 1], a)
+    T[:3, 3] = rear - a * (Lp / 2)
+    cyl.apply_transform(T)
+    return Body("finger", cyl), cyl.bounds
 
 
 def log(line, fails):
@@ -217,12 +305,29 @@ def log(line, fails):
 def run(o):
     sd = json.loads(Path(o["--steps"]).read_text())
     parts = wa.load_all(Path(o["--src"]), "parts.txt", sd)
-    step_of, steps = wa.resolve(sd["steps"], parts, sd["poses"], wa.load_frames(o["--src"]))
+    plugs = {}
+    step_of, steps = wa.resolve(sd["steps"], parts, sd["poses"], wa.load_frames(o["--src"]), plugs)
     names = [p["name"] for p in parts]
-    cable = {i for i, p in enumerate(parts) if p.get("cable") or p.get("harness") or "_conn" in p["name"]}
+    cable = {i for i, p in enumerate(parts) if p.get("cable") or p.get("harness") or p["name"].startswith("h_")}
+    gm = _timeline(steps, plugs, names)
+    first = {i: min((s_, j_, t0) for (s_, j_, t0, _, _, _) in ms) for i, ms in gm.items()}
+    by_sub = {}
+    for i, ms in gm.items():
+        for m in ms:
+            by_sub.setdefault((m[0], m[1]), []).append((i, m))
+    idx = {n: i for i, n in enumerate(names)}
+    mated = set()
+    for a_, b_ in sd.get("harness", {}).get("mated", []):          # designed connector pairs (a plug in its fixed counterpart)
+        for x in (("L", "R") if "{S}" in a_ + b_ else ("",)):
+            ia, ib = idx.get(a_.replace("{S}", x)), idx.get(b_.replace("{S}", x))
+            if ia is not None and ib is not None:
+                mated.add((min(ia, ib), max(ia, ib)))
     G.update(sd=sd, parts=parts, step_of=step_of, steps=steps, names=names, cable=cable, bodies={}, base={},
              lo=[p["mesh"].bounds[0] for p in parts], hi=[p["mesh"].bounds[1] for p in parts],
-             tol=float(o["--tol"]), step_mm=float(o["--step-mm"]), stream=o["--stream"])
+             tol=float(o["--tol"]), step_mm=float(o["--step-mm"]), stream=o["--stream"], gm=gm, first=first, by_sub=by_sub,
+             group=[hgroup(n) for n in names], mated=mated,
+             flex=[bool(parts[i].get("cable")) for i in range(len(names))],                 # tubes and ties (flexible)
+             probe={idx[n]: _probe(parts[idx[n]], pk["v"]) for n, pk in plugs.items()})
     only = o["--only"]
     tasks = [(si, j) for si, st in enumerate(steps) for j in range(len(st["subs"]))
              if not only or any(f"{si + 1}.{j + 1}" == x or ("." not in x and str(si + 1) == x) for x in only.split(","))]
@@ -274,8 +379,11 @@ def report(fails, checked, n_parts, n_cable, o, found=()):
          f"(sampled at ≤ {o['--step-mm']} mm of travel and at every move's start and end) against every part already in place "
          "and every part moving with it. A sample fails when the two overlap by more than "
          f"{o['--tol']} mm beyond the overlap the same pair has in the finished CAD (designed mates and seated fits).",
-         "", f"Parts: {n_parts} ({n_cable} harness pieces not swept: routes and clearances are rnd/parts/harness_cad.py's check (W24c); "
-         "drawn growing in place, connectors sliding a few mm along their own axis into their sockets).", "",
+         "", f"Parts: {n_parts}, of which {n_cable} harness pieces (tubes, ties and label sleeves, connector bodies, sockets): swept "
+         "like the CAD parts when laid, plugged and as obstacles afterwards, with no seated-overlap allowance; every plug also "
+         f"gets a Ø{FINGER_D:.0f} mm finger / tool envelope from the connector's rear face back past its park point by {FINGER_L:.0f} mm.", "",
+         f"By kind: {sum(1 for f in fails if f.get('kind') == 'cad')} CAD × CAD, {sum(1 for f in fails if f.get('kind') == 'harness')} involving a "
+         f"harness piece, {sum(1 for f in fails if f.get('kind') == 'finger')} finger / tool access.", "",
          f"**Result: {len(fails)} interference{'s' if len(fails) != 1 else ''} in the guide's motion"
          + (f"; {len(found)} contact{'s' if len(found) != 1 else ''} that no motion can avoid, listed below as design findings" if found else "") + ".**", ""]
     if found:
@@ -285,9 +393,9 @@ def report(fails, checked, n_parts, n_cable, o, found=()):
             L.append(f"| {f['sub']} {f['title']} | {f['moving']} | {f['other']} | {f['excess']} | {f['why']} |")
         L.append("")
     if fails:
-        L += ["| Sub-step | Moving part | Hits | Beyond seated (mm) | Depth (mm) | At u | Offset (mm) |", "|---|---|---|---|---|---|---|"]
+        L += ["| Sub-step | Kind | Moving part | Hits | Beyond seated (mm) | Depth (mm) | At u | Offset (mm) |", "|---|---|---|---|---|---|---|---|"]
         for f in fails:
-            L.append(f"| {f['sub']} {f['title']} | {f['moving']} | {f['other']} | {f['excess']} | {f['depth']} | {f['u']} | {f['offset']} |")
+            L.append(f"| {f['sub']} {f['title']} | {f.get('kind', '')} | {f['moving']} | {f['other']} | {f['excess']} | {f['depth']} | {f['u']} | {f['offset']} |")
         L.append("")
     L += ["## Sub-steps checked", "", "| Sub-step | Step | Moving parts | Samples | Failing pairs |", "|---|---|---|---|---|"]
     for tag, title, n, s, f in checked:

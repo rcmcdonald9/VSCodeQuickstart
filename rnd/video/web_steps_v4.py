@@ -245,11 +245,12 @@ s3 = {
   {"hx": 2, "caption": "Fit the four skirt quarters round the sides: their bottom pegs drop into the belly's holes, no screws. Their top tabs carry the rim's inserts.",
    "fasteners": ["Skirt: no screws (bottom pegs into the belly; the top tabs are held by the rim screws)", "Inserts already set in each quarter: {eachn:base_rim_ins} × M3 (rim, top tabs), {eachn:base_clip_ins} × M3 (light-ring clips)"],
    "moves": [mv(["skirt*", "fx_base_rim_ins_*", "fx_base_clip_ins_*"], [0, 0, 1], 260, (0, 0.9), per="^(?:.*_)?(skirt\\d)", stagger=0.04)], "dur": 2.6},
-  {"caption": "Lay the aluminium chassis plate on the pods and the torque hangers' flanges, its holes over theirs. It has no screws of its own: "
+  # hx 3 (v3: the deck): the base hook-up and its plugs come before the plate, which closes the bay from above
+  {"hx": 3, "caption": "Lay the aluminium chassis plate on the pods and the torque hangers' flanges, its holes over theirs. It has no screws of its own: "
               "the pod, hanger and coupling bolts clamp it, and the coupling's screws thread into it.",
    "fasteners": ["Chassis plate: 3 mm 6061, clamped by the pod, hanger and coupling bolts (the coupling's M5 thread into it)"],
    "moves": [mv(["deck_plate*"], [0, 0, 1], 220, (0, 0.9))], "dur": 2.4, "view": {"az": 35, "el": 50}},
-  {"hx": 3, "caption": "Lay the four ribbed deck quarters upside down on the bench and join them along the two front seams with {fx:base_seam} "
+  {"caption": "Lay the four ribbed deck quarters upside down on the bench and join them along the two front seams with {fx:base_seam} "
                        "screws and nuts in the lugs' hex pockets. The deck's inserts for the lidar are set first.",
    "fasteners": ["Deck seams: {fx:base_seam} + {n:base_seam_nut} M4 nuts", "Inserts already set in the deck: {n:base_lidar_ins} × M3 (lidar)"],
    "moves": [appear(["fx_base_lidar_ins_*"]),
