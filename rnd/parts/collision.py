@@ -146,7 +146,7 @@ HULLS = {
     "hand": {
         "gripbase": [("arm_hand", n, None) for n in ("hand_grip_base", "hand_grip_servo_sleeve", "hand_grip_servo", "hand_wr_dog", "hand_grip_rack", "hand_grip_rod_0", "hand_grip_rod_1", "hand_grip_pinion",
                                                       "hand_wr_spindle", "hand_wrist_cam", "hand_palm_tof")],
-        "jaws": [("arm_hand", n, None) for n in ("hand_jaw_moving", "hand_jaw_fixed", "hand_finray_fixed", "hand_pad_fixed", "hand_finger_hook", "hand_pad_moving", "hand_jaw_b", "hand_grip_rack_a", "hand_grip_rack_b")],   # W25b: + the rack gripper parts (PIP_GRIPPER)
+        "jaws": [("arm_hand", n, None) for n in ("hand_jaw_moving", "hand_jaw_fixed", "hand_finray_fixed", "hand_pad_fixed", "hand_finger_hook", "hand_pad_moving", "hand_jaw_b", "hand_grip_rack_a", "hand_grip_rack_b", "hand_grip_shroud")],   # W25b: + the rack gripper parts (PIP_GRIPPER)
     },
     "torso": {   # the static pitch module up to the torso shell's side face (y 195); the rest of the torso is twin primitives
         "pitchmod": [("shoulder", n, dict(y=(None, TORSO_HALF_W))) for n in ("bracket", "bracket_wall", "can", "can_cap", "motor",
