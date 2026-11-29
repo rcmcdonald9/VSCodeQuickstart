@@ -2,122 +2,134 @@
 
 Every part the web build guide (rnd/video/web_assembly.py, web_steps.json) moves is swept along its animated path (sampled at ≤ 1.0 mm of travel and at every move's start and end) against every part already in place and every part moving with it. A sample fails when the two overlap by more than 0.2 mm beyond the overlap the same pair has in the finished CAD (designed mates and seated fits).
 
-Parts: 586 (33 cable pieces not checked: simplified routes, drawn growing in place).
+Parts: 1249 (272 harness pieces not swept: routes and clearances are rnd/parts/harness_cad.py's check (W24c); drawn growing in place, connectors sliding a few mm along their own axis into their sockets).
 
-**Result: 0 interferences in the guide's motion; 31 contacts that no motion can avoid, listed below as design findings.**
+**Result: 1 interference in the guide's motion.**
 
-## Design findings (the CAD as drawn, not the guide's motion)
-
-| Sub-step | Moving part | Hits | Beyond seated (mm) | Why |
-|---|---|---|---|---|
-| 1.2 Wheel pods, belly and battery | belly_0 | w90_pod | 0.99 | covers.base_frame cuts the belly pan round the pod solid with zero clearance; in the export a lip of the pan stays over each pod plate's foot (≈ 1 mm), so the pan cannot pass the pod plates from below, above or the side. Needs a clearance cut (e.g. the pod plates grown 0.5 mm before the subtraction). |
-| 1.2 Wheel pods, belly and battery | belly_2 | w270_pod | 0.99 | covers.base_frame cuts the belly pan round the pod solid with zero clearance; in the export a lip of the pan stays over each pod plate's foot (≈ 1 mm), so the pan cannot pass the pod plates from below, above or the side. Needs a clearance cut (e.g. the pod plates grown 0.5 mm before the subtraction). |
-| 1.2 Wheel pods, belly and battery | belly_3 | w0_pod | 0.99 | covers.base_frame cuts the belly pan round the pod solid with zero clearance; in the export a lip of the pan stays over each pod plate's foot (≈ 1 mm), so the pan cannot pass the pod plates from below, above or the side. Needs a clearance cut (e.g. the pod plates grown 0.5 mm before the subtraction). |
-| 1.2 Wheel pods, belly and battery | belly_1 | w180_pod | 0.99 | covers.base_frame cuts the belly pan round the pod solid with zero clearance; in the export a lip of the pan stays over each pod plate's foot (≈ 1 mm), so the pan cannot pass the pod plates from below, above or the side. Needs a clearance cut (e.g. the pod plates grown 0.5 mm before the subtraction). |
-| 3.1 Wheels, skirt and deck | liner_w180 | belly_1 | 0.26 | each wheel-well liner sits ≈ 0.8 mm into its belly quarter in the CAD; in the last 1 mm of any approach (down, out, or diagonal) the depth reads 0.14–0.26 mm over that seated overlap. A modelled overlap, not a path problem (the liner is raised 2.8 mm and dropped straight onto its seat). |
-| 8.2 Shoulder roll | l_roll_roll_gim_housing | l_roll_roll_link | 10.41 | inline roll (roll.py says the motor slides into the link from +X): moved 3 mm out along the roll axis the GIM8108 housing already overlaps the roll link by ≈ 9 cm³ (x 25–53, the cup / side block round the motor's rear), and at 60–100 mm its front still hits the link's front (x 113–129, z 788–807, the stop-block / collar region). The link needs an open path for the motor. |
-| 8.2 Shoulder roll | r_roll_roll_gim_housing | r_roll_roll_link | 10.36 | inline roll (roll.py says the motor slides into the link from +X): moved 3 mm out along the roll axis the GIM8108 housing already overlaps the roll link by ≈ 9 cm³ (x 25–53, the cup / side block round the motor's rear), and at 60–100 mm its front still hits the link's front (x 113–129, z 788–807, the stop-block / collar region). The link needs an open path for the motor. |
-| 8.3 Shoulder roll | r_roll_cover_roll_front | r_roll_roll_link | 5.89 | same root cause as the roll motor: the static front collar sits on the motor's face inside the link's front, and the link front (stop-block / collar region) leaves no straight axial path for it (≈ 6 mm from +X). |
-| 8.3 Shoulder roll | l_roll_cover_roll_front | l_roll_roll_link | 5.68 | same root cause as the roll motor: the static front collar sits on the motor's face inside the link's front, and the link front (stop-block / collar region) leaves no straight axial path for it (≈ 6 mm from +X). |
-| 8.3 Shoulder roll | r_roll_roll_outflange | r_roll_roll_link | 0.47 | as above: sliding in along the roll axis, the output adapter's rim catches the link's front by ≈ 0.5 mm. |
-| 8.3 Shoulder roll | l_roll_roll_outflange | l_roll_roll_link | 0.47 | as above: sliding in along the roll axis, the output adapter's rim catches the link's front by ≈ 0.5 mm. |
-| 9.3 Yaw stage and upper arm | r_roll_yaw_flange | r_roll_yaw_shaft | 6.77 | the yaw flange's hollow hex spigot (roll.yaw_flange) overlaps the yaw shaft solid by ≈ 1.1 cm³ at its seat: the socket it goes into isn't cut in the shaft, so the flange can't be shown going on without passing through it. |
-| 9.3 Yaw stage and upper arm | l_roll_yaw_flange | l_roll_yaw_shaft | 6.77 | the yaw flange's hollow hex spigot (roll.yaw_flange) overlaps the yaw shaft solid by ≈ 1.1 cm³ at its seat: the socket it goes into isn't cut in the shaft, so the flange can't be shown going on without passing through it. |
-| 9.3 Yaw stage and upper arm | l_roll_yaw_plate_bot | l_roll_yaw_band | 0.36 | the bottom plate and the band share a face with ≈ 0.2–0.4 mm of overlap in the CAD; any approach direction shows the same ≈ 0.36 mm, so it is a modelled line-on-line fit, not a path problem. |
-| 9.7 Yaw stage and upper arm | r_roll_cover_yaw_tpu_skirt | r_roll_yaw_can | 1.6 | the yaw hood's TPU 95A skirt is soft: in the CAD it sits ≈ 0.5 mm into the yaw can and has to stretch ≈ 1.5 mm over it on the way down. Expected for a flexible part; listed so the rigid-part check stays strict. |
-| 9.7 Yaw stage and upper arm | l_roll_cover_yaw_tpu_skirt | l_roll_yaw_can | 1.52 | the yaw hood's TPU 95A skirt is soft: in the CAD it sits ≈ 0.5 mm into the yaw can and has to stretch ≈ 1.5 mm over it on the way down. Expected for a flexible part; listed so the rigid-part check stays strict. |
-| 9.7 Yaw stage and upper arm | l_roll_cover_yaw_tpu_skirt | l_roll_yaw_can_cap | 1.11 | as for the TPU skirt and the yaw can: the soft skirt flexes ≈ 1.1 mm over the can's rear cap on its way down. |
-| 9.7 Yaw stage and upper arm | r_roll_cover_yaw_tpu_skirt | r_roll_yaw_can_cap | 1.1 | as for the TPU skirt and the yaw can: the soft skirt flexes ≈ 1.1 mm over the can's rear cap on its way down. |
-| 9.7 Yaw stage and upper arm | r_roll_cover_yaw_tpu_skirt | r_fx_yaw_ear_140 | 0.37 | as for the TPU skirt and the yaw can: the soft skirt brushes two of the yaw ear-screw heads (≈ 0.3–0.4 mm) on its way down. |
-| 9.7 Yaw stage and upper arm | l_roll_cover_yaw_tpu_skirt | l_fx_yaw_ear_009 | 0.31 | as for the TPU skirt and the yaw can: the soft skirt brushes two of the yaw ear-screw heads (≈ 0.3–0.4 mm) on its way down. |
-| 10.2 Roll clock spring and elbow cassette | r_arm_e_cassette | r_arm_upper_bone | 1.37 | the elbow cassette goes in from below (BUILD_v4 step 6), but its outboard plate (y 301–312 on the left arm) catches the upper bone's bottom opening by ≈ 1–1.8 mm while it is 85–95 mm below its seat; no 2 mm sideways shift clears it. The opening needs ≈ 2 mm more room on that side (the upper bone mesh is also not watertight in the export: depths near it are approximate). |
-| 10.2 Roll clock spring and elbow cassette | l_arm_e_cassette | l_arm_upper_bone | 1.35 | the elbow cassette goes in from below (BUILD_v4 step 6), but its outboard plate (y 301–312 on the left arm) catches the upper bone's bottom opening by ≈ 1–1.8 mm while it is 85–95 mm below its seat; no 2 mm sideways shift clears it. The opening needs ≈ 2 mm more room on that side (the upper bone mesh is also not watertight in the export: depths near it are approximate). |
-| 13.1 Head | mast_cap | belt_idler | 2.91 | covers.mast_cap is a closed sleeve round the head bracket and the belt idler (top plate, open below only round the mast and the belt duct): from above its top plate hits the bracket, idler and handle; from below its duct opening catches the idler by ≈ 1.7 mm. As drawn it can't go on once the idler is fitted; it needs a split or a slot (the guide brings it up the last 12 mm from below). |
-| 13.1 Head | mast_cap | ratchet | 1.08 | as for the mast cap and the idler: the closed sleeve's mast opening. |
-| 16.1 Covers | lift_cover | lift_can | 1.43 | covers.lift_covers: the lift drive cover is a closed hood round the lift cartridge and bracket; it clears them in no straight line (≈ 1–1.5 mm from above, more from the sides). It needs a split or a slot to go on after the drive. |
-| 16.1 Covers | lift_cover | belt_duct | 1.35 | as above (the duct's lowest segment runs into the hood). |
-| 16.1 Covers | lift_cover | fx_lift_cap_114 | 1.25 | as above (the cartridge's rear-cap screws inside the hood). |
-| 16.1 Covers | lift_cover | lift_can_cap | 1.2 | covers.lift_covers: the lift drive cover is a closed hood round the lift cartridge and bracket; it clears them in no straight line (≈ 1–1.5 mm from above, more from the sides). It needs a split or a slot to go on after the drive. |
-| 16.1 Covers | lift_cover | fx_lift_cap_112 | 1.17 | as above (the cartridge's rear-cap screws inside the hood). |
-| 16.1 Covers | lift_cover | lift_bracket | 1.06 | covers.lift_covers: the lift drive cover is a closed hood round the lift cartridge and bracket; it clears them in no straight line (≈ 1–1.5 mm from above, more from the sides). It needs a split or a slot to go on after the drive. |
-| 16.1 Covers | lift_cover | fx_lift_insert_115 | 0.2 | as above (the cartridge's rear-cap screws inside the hood). |
+| Sub-step | Moving part | Hits | Beyond seated (mm) | Depth (mm) | At u | Offset (mm) |
+|---|---|---|---|---|---|---|
+| 7.3 Torso | torso_shell_l | l_sh_bracket_wall_spring_ring | 0.34 | 0.34 | 0.827 | [1.3, 2.8, 0.0] |
 
 ## Sub-steps checked
 
 | Sub-step | Step | Moving parts | Samples | Failing pairs |
 |---|---|---|---|---|
-| 1.1 | Wheel pods, belly and battery | 12 | 667 | 0 |
-| 1.2 | Wheel pods, belly and battery | 4 | 361 | 4 |
-| 1.3 | Wheel pods, belly and battery | 2 | 781 | 0 |
-| 1.4 | Wheel pods, belly and battery | 1 | 901 | 0 |
-| 2.1 | Wheel motors and casters | 8 | 218 | 0 |
-| 2.2 | Wheel motors and casters | 12 | 727 | 0 |
-| 2.3 | Wheel motors and casters | 4 | 661 | 0 |
-| 2.4 | Wheel motors and casters | 4 | 455 | 0 |
-| 2.5 | Wheel motors and casters | 2 | 781 | 0 |
-| 3.1 | Wheels, skirt and deck | 4 | 621 | 1 |
-| 3.2 | Wheels, skirt and deck | 4 | 601 | 0 |
-| 3.3 | Wheels, skirt and deck | 4 | 781 | 0 |
-| 3.4 | Wheels, skirt and deck | 5 | 961 | 0 |
+| 1.1 | Belly, wheel pods and electronics | 8 | 429 | 0 |
+| 1.2 | Belly, wheel pods and electronics | 0 | 0 | 0 |
+| 1.3 | Belly, wheel pods and electronics | 60 | 625 | 0 |
+| 1.4 | Belly, wheel pods and electronics | 28 | 487 | 0 |
+| 1.5 | Belly, wheel pods and electronics | 14 | 601 | 0 |
+| 1.6 | Belly, wheel pods and electronics | 0 | 0 | 0 |
+| 2.1 | Wheel motors, battery and casters | 56 | 325 | 0 |
+| 2.2 | Wheel motors, battery and casters | 0 | 0 | 0 |
+| 2.3 | Wheel motors, battery and casters | 84 | 853 | 0 |
+| 2.4 | Wheel motors, battery and casters | 6 | 486 | 0 |
+| 2.5 | Wheel motors, battery and casters | 0 | 0 | 0 |
+| 2.6 | Wheel motors, battery and casters | 72 | 407 | 0 |
+| 2.7 | Wheel motors, battery and casters | 72 | 601 | 0 |
+| 2.8 | Wheel motors, battery and casters | 0 | 0 | 0 |
+| 2.9 | Wheel motors, battery and casters | 6 | 781 | 0 |
+| 3.1 | Wheels, skirt and deck | 12 | 601 | 0 |
+| 3.2 | Wheels, skirt and deck | 28 | 630 | 0 |
+| 3.3 | Wheels, skirt and deck | 36 | 795 | 0 |
+| 3.4 | Wheels, skirt and deck | 0 | 0 | 0 |
+| 3.5 | Wheels, skirt and deck | 0 | 0 | 0 |
+| 3.6 | Wheels, skirt and deck | 0 | 0 | 0 |
+| 3.7 | Wheels, skirt and deck | 0 | 0 | 0 |
+| 3.8 | Wheels, skirt and deck | 0 | 0 | 0 |
+| 3.9 | Wheels, skirt and deck | 0 | 0 | 0 |
+| 3.10 | Wheels, skirt and deck | 39 | 119 | 0 |
+| 3.11 | Wheels, skirt and deck | 39 | 1261 | 0 |
+| 3.12 | Wheels, skirt and deck | 50 | 176 | 0 |
+| 3.13 | Wheels, skirt and deck | 17 | 502 | 0 |
 | 4.1 | Ballast, lidar and light ring | 4 | 901 | 0 |
-| 4.2 | Ballast, lidar and light ring | 1 | 661 | 0 |
-| 4.3 | Ballast, lidar and light ring | 1 | 361 | 0 |
-| 5.1 | Mast, lift drive and carriage | 2 | 781 | 0 |
+| 4.2 | Ballast, lidar and light ring | 4 | 664 | 0 |
+| 4.3 | Ballast, lidar and light ring | 0 | 0 | 0 |
+| 4.4 | Ballast, lidar and light ring | 9 | 369 | 0 |
+| 4.5 | Ballast, lidar and light ring | 0 | 0 | 0 |
+| 5.1 | Mast, lift drive and carriage | 8 | 786 | 0 |
 | 5.2 | Mast, lift drive and carriage | 1 | 721 | 0 |
 | 5.3 | Mast, lift drive and carriage | 23 | 478 | 0 |
-| 5.4 | Mast, lift drive and carriage | 4 | 86 | 0 |
-| 5.5 | Mast, lift drive and carriage | 5 | 2101 | 0 |
-| 5.6 | Mast, lift drive and carriage | 3 | 1562 | 0 |
-| 5.7 | Mast, lift drive and carriage | 3 | 661 | 0 |
+| 5.4 | Mast, lift drive and carriage | 0 | 0 | 0 |
+| 5.5 | Mast, lift drive and carriage | 4 | 86 | 0 |
+| 5.6 | Mast, lift drive and carriage | 5 | 2101 | 0 |
+| 5.7 | Mast, lift drive and carriage | 0 | 0 | 0 |
+| 5.8 | Mast, lift drive and carriage | 3 | 1562 | 0 |
+| 5.9 | Mast, lift drive and carriage | 0 | 0 | 0 |
+| 5.10 | Mast, lift drive and carriage | 3 | 661 | 0 |
 | 6.1 | Shoulder pitch modules | 2 | 993 | 0 |
 | 6.2 | Shoulder pitch modules | 8 | 667 | 0 |
-| 6.3 | Shoulder pitch modules | 10 | 550 | 0 |
-| 6.4 | Shoulder pitch modules | 12 | 555 | 0 |
-| 6.5 | Shoulder pitch modules | 46 | 482 | 0 |
-| 6.6 | Shoulder pitch modules | 8 | 105 | 0 |
-| 6.7 | Shoulder pitch modules | 14 | 372 | 0 |
+| 6.3 | Shoulder pitch modules | 0 | 0 | 0 |
+| 6.4 | Shoulder pitch modules | 10 | 550 | 0 |
+| 6.5 | Shoulder pitch modules | 0 | 0 | 0 |
+| 6.6 | Shoulder pitch modules | 12 | 555 | 0 |
+| 6.7 | Shoulder pitch modules | 46 | 482 | 0 |
+| 6.8 | Shoulder pitch modules | 0 | 0 | 0 |
+| 6.9 | Shoulder pitch modules | 8 | 105 | 0 |
+| 6.10 | Shoulder pitch modules | 14 | 372 | 0 |
 | 7.1 | Torso | 4 | 841 | 0 |
-| 7.2 | Torso | 3 | 1201 | 0 |
-| 7.3 | Torso | 2 | 421 | 0 |
-| 8.1 | Shoulder roll | 6 | 786 | 0 |
-| 8.2 | Shoulder roll | 18 | 633 | 2 |
-| 8.3 | Shoulder roll | 10 | 315 | 4 |
+| 7.2 | Torso | 0 | 0 | 0 |
+| 7.3 | Torso | 3 | 1201 | 1 |
+| 7.4 | Torso | 2 | 421 | 0 |
+| 7.5 | Torso | 0 | 0 | 0 |
+| 8.1 | Shoulder roll | 8 | 790 | 0 |
+| 8.2 | Shoulder roll | 0 | 0 | 0 |
+| 8.3 | Shoulder roll | 20 | 629 | 0 |
+| 8.4 | Shoulder roll | 0 | 0 | 0 |
+| 8.5 | Shoulder roll | 0 | 0 | 0 |
+| 8.6 | Shoulder roll | 10 | 315 | 0 |
 | 9.1 | Yaw stage and upper arm | 2 | 22 | 0 |
 | 9.2 | Yaw stage and upper arm | 4 | 545 | 0 |
-| 9.3 | Yaw stage and upper arm | 8 | 516 | 3 |
-| 9.4 | Yaw stage and upper arm | 18 | 764 | 0 |
-| 9.5 | Yaw stage and upper arm | 50 | 1285 | 0 |
-| 9.6 | Yaw stage and upper arm | 56 | 409 | 0 |
-| 9.7 | Yaw stage and upper arm | 4 | 451 | 6 |
+| 9.3 | Yaw stage and upper arm | 8 | 520 | 0 |
+| 9.4 | Yaw stage and upper arm | 0 | 0 | 0 |
+| 9.5 | Yaw stage and upper arm | 18 | 764 | 0 |
+| 9.6 | Yaw stage and upper arm | 0 | 0 | 0 |
+| 9.7 | Yaw stage and upper arm | 50 | 1285 | 0 |
+| 9.8 | Yaw stage and upper arm | 0 | 0 | 0 |
+| 9.9 | Yaw stage and upper arm | 56 | 409 | 0 |
+| 9.10 | Yaw stage and upper arm | 0 | 0 | 0 |
+| 9.11 | Yaw stage and upper arm | 0 | 0 | 0 |
+| 9.12 | Yaw stage and upper arm | 4 | 451 | 0 |
 | 10.1 | Roll clock spring and elbow cassette | 6 | 491 | 0 |
-| 10.2 | Roll clock spring and elbow cassette | 10 | 664 | 2 |
-| 10.3 | Roll clock spring and elbow cassette | 12 | 370 | 0 |
-| 10.4 | Roll clock spring and elbow cassette | 10 | 429 | 0 |
+| 10.2 | Roll clock spring and elbow cassette | 0 | 0 | 0 |
+| 10.3 | Roll clock spring and elbow cassette | 10 | 664 | 0 |
+| 10.4 | Roll clock spring and elbow cassette | 12 | 370 | 0 |
+| 10.5 | Roll clock spring and elbow cassette | 10 | 429 | 0 |
+| 10.6 | Roll clock spring and elbow cassette | 0 | 0 | 0 |
 | 11.1 | Elbow motor cartridge | 8 | 338 | 0 |
 | 11.2 | Elbow motor cartridge | 12 | 378 | 0 |
 | 11.3 | Elbow motor cartridge | 22 | 360 | 0 |
 | 11.4 | Elbow motor cartridge | 4 | 365 | 0 |
 | 11.5 | Elbow motor cartridge | 46 | 574 | 0 |
 | 11.6 | Elbow motor cartridge | 8 | 94 | 0 |
+| 11.7 | Elbow motor cartridge | 0 | 0 | 0 |
 | 12.1 | Forearm, wrist and hand | 8 | 601 | 0 |
-| 12.2 | Forearm, wrist and hand | 18 | 301 | 0 |
-| 12.3 | Forearm, wrist and hand | 26 | 530 | 0 |
-| 12.4 | Forearm, wrist and hand | 20 | 458 | 0 |
-| 13.1 | Head | 2 | 601 | 2 |
-| 13.2 | Head | 1 | 781 | 0 |
-| 13.3 | Head | 2 | 421 | 0 |
-| 13.4 | Head | 4 | 661 | 0 |
-| 13.5 | Head | 5 | 541 | 0 |
-| 14.1 | Wiring: base and lift | 0 | 0 | 0 |
-| 14.2 | Wiring: base and lift | 0 | 0 | 0 |
-| 14.3 | Wiring: base and lift | 0 | 0 | 0 |
-| 14.4 | Wiring: base and lift | 0 | 0 | 0 |
-| 15.1 | Wiring: torso, head and arms | 0 | 0 | 0 |
-| 15.2 | Wiring: torso, head and arms | 0 | 0 | 0 |
-| 15.3 | Wiring: torso, head and arms | 0 | 0 | 0 |
-| 15.4 | Wiring: torso, head and arms | 0 | 0 | 0 |
-| 15.5 | Wiring: torso, head and arms | 0 | 0 | 0 |
-| 16.1 | Covers | 3 | 601 | 7 |
+| 12.2 | Forearm, wrist and hand | 0 | 0 | 0 |
+| 12.3 | Forearm, wrist and hand | 18 | 301 | 0 |
+| 12.4 | Forearm, wrist and hand | 0 | 0 | 0 |
+| 12.5 | Forearm, wrist and hand | 26 | 530 | 0 |
+| 12.6 | Forearm, wrist and hand | 0 | 0 | 0 |
+| 12.7 | Forearm, wrist and hand | 20 | 458 | 0 |
+| 12.8 | Forearm, wrist and hand | 0 | 0 | 0 |
+| 13.1 | Head | 3 | 601 | 0 |
+| 13.2 | Head | 0 | 0 | 0 |
+| 13.3 | Head | 1 | 781 | 0 |
+| 13.4 | Head | 0 | 0 | 0 |
+| 13.5 | Head | 2 | 421 | 0 |
+| 13.6 | Head | 0 | 0 | 0 |
+| 13.7 | Head | 4 | 662 | 0 |
+| 13.8 | Head | 5 | 542 | 0 |
+| 13.9 | Head | 0 | 0 | 0 |
+| 14.1 | Hook-up: lift, lidar and umbilical | 0 | 0 | 0 |
+| 14.2 | Hook-up: lift, lidar and umbilical | 0 | 0 | 0 |
+| 14.3 | Hook-up: lift, lidar and umbilical | 0 | 0 | 0 |
+| 14.4 | Hook-up: lift, lidar and umbilical | 0 | 0 | 0 |
+| 15.1 | Hook-up: torso, head and arms | 0 | 0 | 0 |
+| 15.2 | Hook-up: torso, head and arms | 0 | 0 | 0 |
+| 15.3 | Hook-up: torso, head and arms | 0 | 0 | 0 |
+| 15.4 | Hook-up: torso, head and arms | 0 | 0 | 0 |
+| 15.5 | Hook-up: torso, head and arms | 0 | 0 | 0 |
+| 16.1 | Covers | 3 | 601 | 0 |
 | 16.2 | Covers | 6 | 367 | 0 |
 | 16.3 | Covers | 8 | 748 | 0 |
 | 17.1 | Finished robot | 0 | 0 | 0 |

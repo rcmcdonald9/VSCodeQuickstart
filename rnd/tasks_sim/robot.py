@@ -195,10 +195,12 @@ class Kin:
         ET.SubElement(world, "geom", name="floor", type="box", pos="0 0 -0.05", size="6 6 0.05", contype="2", conaffinity="1", rgba="0 0 0 0")
         hb = ET.SubElement(world, "body", name="held", mocap="true", pos="0 0 -20")
         ET.SubElement(hb, "geom", name="held", type="box", size="0.6 0.6 0.6", contype="2", conaffinity="1", rgba="0 1 0 .3", margin="0.01")
+        # W25a: the carried object against the furniture too (the shelf box hit the boards on a transfer in W23b's runs)
+        ET.SubElement(hb, "geom", name="heldf", type="box", size="0.6 0.6 0.6", contype="4", conaffinity="0", rgba="0 1 0 .3", margin=str(furn_clear))
         if furniture_xml:
             for e in ET.fromstring(f"<w>{furniture_xml}</w>"):
                 for g in e.iter("geom"):
-                    g.set("contype", "2"); g.set("conaffinity", "1"); g.set("margin", str(furn_clear))
+                    g.set("contype", "2"); g.set("conaffinity", "5"); g.set("margin", str(furn_clear))
                 world.append(e)
         self.m = mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
         self.d = mujoco.MjData(self.m)
@@ -227,6 +229,8 @@ class Kin:
         self.held = None                         # dict(half, off, sides[, yaw]): a carried object as a box obstacle
         self.n_random = 12                       # random IK restarts after the structured seeds
         self.held_gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "held")
+        self.heldf_gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "heldf")
+        self.furn_gids = [g for g in range(m.ngeom) if m.geom_bodyid[g] == 0 and m.geom_contype[g] == 2 and m.geom_conaffinity[g] == 5]
 
     def _under(self, b, top):
         while b > 0:
@@ -255,13 +259,21 @@ class Kin:
         m, d = self.m, self.d
         if self.held is not None:                            # the carried object, placed from the hands (an obstacle for the arms)
             h = self.held
-            c = np.mean([d.site_xpos[self.site[s]] for s in h["sides"]], axis=0) + np.asarray(h["off"])
+            if "hand_off" in h:                              # held in one hand: rigid in that hand's frame (W25a)
+                Rh = d.xmat[self.hand[h["sides"][0]]].reshape(3, 3)
+                c = d.site_xpos[self.site[h["sides"][0]]] + Rh @ np.asarray(h["hand_off"])
+                qv = np.zeros(4)
+                mujoco.mju_mat2Quat(qv, (Rh @ np.asarray(h["R_rel"])).reshape(-1))
+                d.mocap_quat[0] = qv
+            else:
+                c = np.mean([d.site_xpos[self.site[s]] for s in h["sides"]], axis=0) + np.asarray(h["off"])
+                yaw = h.get("yaw", 0.0)
+                d.mocap_quat[0] = (math.cos(yaw / 2), 0, 0, math.sin(yaw / 2))
             d.mocap_pos[0] = c
-            yaw = h.get("yaw", 0.0)
-            d.mocap_quat[0] = (math.cos(yaw / 2), 0, 0, math.sin(yaw / 2))
-            m.geom_size[self.held_gid] = h["half"]
-            m.geom_rbound[self.held_gid] = float(np.linalg.norm(h["half"]))
-            m.geom_aabb[self.held_gid] = (0, 0, 0, *h["half"])
+            for gid in (self.held_gid, self.heldf_gid):
+                m.geom_size[gid] = h["half"]
+                m.geom_rbound[gid] = float(np.linalg.norm(h["half"]))
+                m.geom_aabb[gid] = (0, 0, 0, *h["half"])
             mujoco.mj_kinematics(m, d)
         else:
             d.mocap_pos[0] = (0, 0, -20)
@@ -287,6 +299,13 @@ class Kin:
                 if c.dist < self.furn_clear:
                     out.append(("furniture", mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, rb),
                                 mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, c.geom2 if r1 else c.geom1), c.dist))
+        if self.held is not None and self.held.get("furniture", True):
+            # the carried object vs the furniture (W25a): a mocap body is static, so mj_collision skips it against the world's
+            # geoms; measured directly instead
+            for g in self.furn_gids:
+                dist = mujoco.mj_geomDistance(m, d, self.heldf_gid, g, self.furn_clear + 0.01, None)
+                if dist < self.furn_clear:
+                    out.append(("furniture", "held", mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, g), dist))
         return out
 
     def seeds(self, sides, down=True):
@@ -461,10 +480,10 @@ class Caps:
         from sw import safety as S
         self.S = S
 
-    def supervisor(self, payload=0.0, people="clear", area_clear=True, transit=False):
+    def supervisor(self, payload=0.0, people="clear", area_clear=True, transit=False, mode="carry"):
         S = self.S
         sv = S.Supervisor(power=False)
-        sv.set_payload(payload)
+        sv.set_payload(payload, mode=mode)
         sv.set_area_clear(area_clear)
         if people == "approach":
             sv.set_person_approach(True)
@@ -474,8 +493,8 @@ class Caps:
             sv.release_casters("transit")
         return sv
 
-    def base(self, payload=0.0, people="clear", area_clear=True, transit=False):
-        sv = self.supervisor(payload, people, area_clear, transit)
+    def base(self, payload=0.0, people="clear", area_clear=True, transit=False, mode="carry"):
+        sv = self.supervisor(payload, people, area_clear, transit, mode)
         return sv.base_speed_limit(), sv.base_accel_limit(), sv.caster_state()["state"]
 
     def joint_v(self, people="clear"):
@@ -489,13 +508,16 @@ class Caps:
                 return v
         return self.S.V_HAND_PN[-1][1]
 
-    def workspace(self, payload, people="clear"):
-        """(lo, hi) hand box in the base frame (m), or None (no box beyond the joint limits)."""
+    def workspace(self, payload, people="clear", mode="carry"):
+        """(lo, hi) hand box in the base frame (m), or None (no box beyond the joint limits). Read from sw/safety.py's
+        Supervisor itself (set_payload with the task's load mode, LOAD_MODES; people boxes intersected), not re-implemented."""
         S = self.S
-        box = None
-        if payload > S.LOAD_KG:
-            box = S.LOAD_WS
-        if people in ("approach", "near"):
-            pb = S.PERSON_WS
-            box = pb if box is None else (np.maximum(box[0], pb[0]), np.minimum(box[1], pb[1]))
-        return box
+        if payload <= S.LOAD_KG and people not in ("approach", "near"):
+            return None
+        sv = S.Supervisor(power=False, ws_lo=(-9.0, -9.0, -9.0), ws_hi=(9.0, 9.0, 9.0))
+        sv.set_payload(payload, mode=mode)
+        if people == "approach":
+            sv.set_person_approach(True)
+        elif people == "near":
+            sv.set_people_near(True)
+        return (sv.ws_lo.copy(), sv.ws_hi.copy())

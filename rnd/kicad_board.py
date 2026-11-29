@@ -1,9 +1,9 @@
-"""Safety board netlist v4 (rnd/electrical.py) → KiCad 7 project in hardware/safety_board/.
+"""Safety board netlist v5 (rnd/electrical.py) → KiCad 7 project in hardware/safety_board/.
 
     python -m rnd.kicad_board            # schematic, netlist, PDF, BOM, model JSON, netlist ERC
     python -m rnd.kicad_board --pcb      # + the board (rnd/kicad_pcb.py under /usr/bin/python3, which has pcbnew)
 
-Source of truth: rnd/electrical.py. Every netlist-v4 part comes from the ref table that `safety_board_lines()` prints
+Source of truth: rnd/electrical.py. Every netlist-v5 part comes from the ref table that `safety_board_lines()` prints
 (electrical.md *Safety board*); values come from electrical.py's constants (watchdog / one-shot R·C, debounce, clamp
 window and filter, pre-charge and bleeder resistors, bulk C, fuses) or, where electrical.py has no constant, from that
 table's own text, checked by `need()` so a change in electrical.py stops the generator instead of drifting. The
@@ -165,7 +165,7 @@ class Part:
     fp: str                      # footprint lib:name, "" for chassis parts
     sheet: str
     pins: dict                   # pin number → net (None = no connect)
-    origin: str = "netlist v4"   # or "added: <why>"
+    origin: str = "netlist v5"   # or "added: <why>"
     nl: str = ""                 # electrical.py ref this part implements (block ref)
     loc: str = "board"           # board / chassis
     variant: str = "all"         # all / robot (base channel: not populated on the M1 bench) / M1
@@ -229,7 +229,7 @@ def DEC(ic, vcc, gnd="GND", val="100n", **kw):
 
 
 def TP(ref, net, what, **kw):
-    kw.setdefault("origin", "netlist v4" if ref in TESTS_TP else "added: test point")
+    kw.setdefault("origin", "netlist v5" if ref in TESTS_TP else "added: test point")
     return P(ref, "Connector:TestPoint", what, TPFP, {1: net}, basis="safety_board_tests.md scope point" if ref in TESTS_TP else "", **kw)
 
 
@@ -263,7 +263,7 @@ def ONESHOT(ref, a_n, b, clr_n, q, r_ref, c_ref, r_val, c_val, **kw):
     rn, cn = f"{ref}_RC", f"{ref}_C"
     P(ref, "74xGxx:74LVC1G123", "74LVC1G123", VSSOP8, {1: a_n, 2: b, 3: clr_n, 5: q, 6: cn, 7: rn, 4: "GND", 8: "+3V3"},
       units=[1, 2], basis=basis, **kw)
-    sub = dict(origin=kw.get("origin", "netlist v4"), nl=kw.get("nl", ref), variant=kw.get("variant", "all"))
+    sub = dict(origin=kw.get("origin", "netlist v5"), nl=kw.get("nl", ref), variant=kw.get("variant", "all"))
     R(r_ref, r_val, "+3V3", rn, basis=basis, **sub)
     C(c_ref, c_val, cn, rn, fp=C1206 if "u" in c_val else C0603, basis=basis + " (C0G / film)", **sub)
     DEC(ref, "+3V3", variant=sub["variant"])
@@ -289,7 +289,7 @@ def MOS(ref, val, g, d, s, fp=TO220, lib="Device:Q_NMOS_GDS", **kw):
 
 TESTS_TP = {f"TP{i}" for i in range(1, 14)}
 
-ADDED_GLUE = "added: glue gate for a netlist boolean term (electrical.md gives the term, not the gate)"
+GLUE = "netlist v5 (glue gate, N11)"   # electrical.py v5 allocates every boolean term to a named gate
 
 
 def design():
@@ -333,52 +333,73 @@ def design():
         ("AUX debounce R_c / R_d / C_db", f"{fr(D['r_c'])} / {fr(D['r_d'])} / {fc(D['c'])} (AUX_DEBOUNCE)", f"R20 {fr(D['r_c'])} / R21 {fr(D['r_d'])} / C20 {fc(D['c'])}"),
         ("pre-charge R, bleeders, bulk C, clamp R", f"{el.R_PRE} Ω, {fr(el.R_BLEED)}, {el.C_BULK * 1e3:.1f} mF, {clamp['r_each']} Ω",
          f"R5 {el.R_PRE}, R6/R8 {fr(el.R_BLEED)} 3 W, C1 {el.C_BULK * 1e3:.1f} mF, R1-R3/R7 {clamp['r_each']}"),
+        ("LM5069 limit / breaker / P_FET / fault", f"{el.BASE_SWITCH['i_limit']:.0f} A intent (BASE_SWITCH)",
+         (lambda b: f"R79 {el.BASE_SW['r_s'] * 1e3:.1f} mΩ: {b['i_lim'][1]:.1f} A ({b['i_lim'][0]:.1f}-{b['i_lim'][2]:.1f}) / {b['i_cb'][1]:.0f} A; "
+                    f"R82 {fr(el.BASE_SW['r_pwr'])}: {b['p_fet'][1]:.0f} W; C56 {fc(el.BASE_SW['c_t'])}: {b['t_flt'][1] * 1e3:.1f} ms")(el.base_switch_values())),
+        ("LM5069 soft-start", f"{el.BASE_SWITCH['t_soft'] * 1e3:.0f} ms (BASE_SWITCH t_soft)",
+         f"C55 {fc(el.BASE_SW['c_dvdt'])}: {el.base_switch_values()['t_ramp'] * 1e3:.0f} ms to 25.2 V at 16 µA"),
+        ("TL431 bias / decoupling", "≥ 1 mA; C < 1 nF (TL431_DEC)",
+         f"R43 {fr(el.TL431_DEC['r_bias'])}: {(el.TL431_DEC['v_rail_min'] - el.TL431_DEC['v_ref_max']) / el.TL431_DEC['r_bias'] * 1e3:.2f} mA at 3.2 V; C44 {fc(el.TL431_DEC['c'])} C0G"),
+        ("brown-out U34", f"≈ {el.BROWNOUT['v_trip']:.1f} V (BROWNOUT)", "MCP120-300 open-drain on LATCH_CLRn"),
     ])
     # drift guards on the table text the drawing relies on (values with no electrical.py constant)
     need("F1", "60 A MIDI", "PSU+", "F1_OUT")
     need("U1, Q6", "LM74700", "IRFB7530", "F1_OUT → VIN")
     need("K1", "ALEV100", "VIN ↔ VBUS", "COIL+ / COIL−", "AUX_A / AUX_B")
     need("D1, Z1", "1N4007", "1N5359B", "in series across the K1 coil")
-    need("Q4", "100 V", "IRL540N", "COIL− → GND", "gate U8_OUT")
-    need("U8", "SN74LVC1G11", "SN74LVC1G32 OR (PRE_OK ∨ AUX_DB)")
-    need("S1, S2", "S1a/S2a: +24V_L → COIL+ (series)", "S1b/S2b: 3V3 → U10 / U13")
-    need("SB1", "3V3 → U10 CLK")
+    need("Q4", "100 V", "IRL540N", "COIL− → PGND", "gate U9 OUTB (12 V) via R15", "R16 10 kΩ pull-down", "U9 INB = U8_OUT")
+    need("U8, U57", "U8 SN74LVC1G11", "U57 SN74LVC1G32 OR (PRE_OK ∨ AUX_DB)")
+    need("S1, S2", "4 NC blocks each", "S1a/S2a: +24V_L → COIL+ (series)", "S1b/S2b: 3V3 → U10 / U13", "S1c/S2c: U20 ch1", "S1d/S2d: U20 ch2")
+    need("SB1", "2 NO", "3V3 → SB1a → ARM_RAW → U10 CLK")
+    need("R62, R63, C49, U59", "R63 100 kΩ pull-down", "R62 10 kΩ + C49 100 nF", "U59 74LVC1G17")
+    need("U40, U41, U60, U61", "U40 SN74LVC1G11", "U41 / U61 SN74LVC1G08", "U60 SN74LVC1G04")
+    need("U43, U44, U62, U63, D21", "U43 / U44 SN74LVC1G332", "U62 SN74LVC1G04", "U63 SN74LVC1G08", "D21 BAT54")
+    need("U46, U47", "2 × SN74LVC1G08")
+    need("U52", "SN74LVC1G08", "AUX_DB ∧ DISC_N → U6_TRIG")
+    need(el.BROWNOUT["ref"], "MCP120-300", "open-drain RESET̄ on LATCH_CLRn")
+    need("U32", "MCP1703A-5002", "+12V → +5V")
+    need("F5", "2 A slow-blow", "VIN → +24V_L")
+    need("F4", "20 A ATO", "VBUS_B → BASE_OUT")
     need("U10", "SN74LVC1G74")
     need("U28", "D = 3V3, CLK = AUX_DB (rising), CLR̄ = LATCH → RUN")
-    need("U29, R_c, R_d, D_db, C_db", "74LVC1G17", "BAT54")
+    need("U29, R20, R21, D20, C20", "74LVC1G17", "BAT54", "R20 = R_c, R21 = R_d, D20 = the BAT54, C20 = C_db")
     need("R9, C9", "100 kΩ + 1 µF", "3V3 → CLR̄")
-    need("K2, Q5", "G5LE-1", "IRLML6344", "VIN → K2_C → R3 → VBUS", "gate = K2_DRIVE")
-    need("R3", "RH-50", "K2_C → VBUS")
+    need("K2, Q5, D9", "G5LE-1", "MMBTA06", "D9 1N4148W", "VIN → K2_C → R5 → VBUS", "Q5 base = K2_DRIVE via R17 1.5 kΩ", "R18 10 kΩ to PGND")
+    need("R5", "RH-50", "K2_C → VBUS")
     need("U11", "1 s", "PRE_TIMEOUT")
-    need("U4", "TLV3202", "TL431B", "0.1 %", "PRE_OK (VBUS ≥ VIN − 3 V)")
+    need("U4", "TLV3202", "U33 TL431B", f"R43 {el.TL431_DEC['r_bias']:.0f} Ω", f"C44 {el.TL431_DEC['c'] * 1e12:.0f} pF C0G", "0.1 %", "PRE_OK (VBUS ≥ VIN − 3 V)")
     need("U16", "50 µs", "B = OV (rising)", "ORed into U7")
-    need("U17", "SN74LVC1G86", "XOR(Q4 gate, AUX_DB) → DISC")
+    need("U17, U51, D23", "SN74LVC1G86", "U51 TLV3202", "XOR(U8_OUT, AUX_DB) → DISC")
     need("U18", "TLV3012", "10.5 V", "U2 output → UV12")
-    need("U19", "ACS724-30A", "5 s", "16 A", "VBUS → F3 branch → OC")
-    need("U6", "R 100 kΩ, C 1 µF", "Ā = AUX_DB", "B = 3V3", "CLR̄ = ¬K2_DRIVE")
+    need("U19, U53", "ACS724LLCTR-30AB", "from U32", "5 s", "16 A", "VBUS → U19 → F3 branch")
+    need("U6", "R67 100 kΩ, C51 1 µF", "Ā = AUX_DB** ∧ ¬DISC (U6_TRIG", "B = 3V3", "CLR̄ = ¬K2_DRIVE")
     need("U15", "SN74LVC1G04", "K2_DRIVE → U6 CLR̄")
-    need("U7, U9", "SN74LVC1G32", "UCC27524", "OV ∨ FORCE")
+    need("U7, U9", "SN74LVC1G332 3-input OR", "UCC27524", "OV ∨ U16 ∨ FORCE → U9 OUTA", "U8_OUT → U9 OUTB → R15 → Q4 gate")
+    need("R11–R13, R14", "10 Ω 1206")
     need("Q1–Q3 / R1–R3", "IRFB7530", "NH-50 0.56 Ω", "VBUS → R → Q → GND")
     need("D4–D6", "VS-40CPQ060", "anode at Q drain, cathode at VBUS")
     need("TH1", "85 °C NC")
     need("R6", "1 kΩ 3 W", "VBUS → GND")
     need("C1, C2, D3", "4.7 mF 35 V", "10 µF film", "SMDJ33A")
-    need("U5", "R4 250 kΩ", "C3 100 nF C0G", "Ā = GND", "Q = WD_OK")
+    need("U5, U30", "R4 250 kΩ", "C3 100 nF C0G", "U30 74LVC1G17", "Ā = GND", "Q = WD_OK")
     need("U2, U3", "24 → 12 V 1 A buck", "MCP1703A-3302", "F2 (1 A) from VIN")
-    need("U12, U13", "PC817", "GPIO27", "GPIO22")
+    need("U12, U13, U58", "PC817", "U58 74LVC1G14", "R60 pull-up", "GPIO27", "GPIO22")
     need("F3", "20 A ATO")
     need("U20", "G9SA-321-T075")
     need("U27", "AQV252G", "LED driven by LATCH")
-    need("Q9, U21", "LM5069-1", "1 mΩ sense", "VIN → VBUS_B")
+    bsw = el.BASE_SW
+    need("Q9, U21", "LM5069-1", "1.5 mΩ sense", "VIN → R79 → VBUS_B", f"R82 {bsw['r_pwr'] / 1e3:.1f} kΩ", f"C56 {bsw['c_t'] * 1e9:.0f} nF",
+         f"C55 {bsw['c_dvdt'] * 1e9:.0f} nF + R81", "UVLO R83/R84", "OVLO R85/R86")
     need("U22", "25 ms", "GPIO23", "Q = WD_B")
-    need("Q10, R7, D7, U23, U24, U22b", "UCC27517", "VBUS_B → R7 → Q10 → GND")
-    need("U25", "100 ms", "Ā = U21 EN (falling)")
-    need("U26", "50 ms", "DISC_B (GPIO24)")
+    need("Q10, R7, D7, C4, U23, U24, U56, U31", "UCC27517", "C4 10 µF film", "R94 · C59", "U56 SN74LVC1G332", "VBUS_B → R7 → Q10 → GND")
+    need("U25", "100 ms", "R95 100 kΩ, C60 1 µF", "Ā = U21 EN (falling")
+    need("U26, U54, U55", "50 ms", "U54 SN74LVC1G04", "U55 SN74LVC1G08", "DISC_B (GPIO24)")
+    need("U22", "R96, C62")
     need("R8", "1 kΩ 3 W", "VBUS_B → GND")
-    need("Q11", "flyback diode", "100 kΩ pull-down")
-    need_art("F2 1A", "F 20A", "U21 EN ← +24V_L ─ U20 delayed contact 1 ─ U20 delayed contact 2",
-             "ch1 = S1c ─ S2c ─ U27 photoMOS (LATCH), ch2 = S1d ─ S2d; reset = SB1b", "GPIO17 heartbeat ─ U5a 74LVC1G17",
-             "AUX_RAW (TP8)", "AUX_DB (TP12)", "RUN (TP13)")
+    need("Q11, D8", "IRLML2060", "D8 1N4007 flyback", el.CASTER_GPIO + " (CASTER_REL", "R105 100 Ω, R106 100 kΩ pull-down")
+    need_art("F2 1A", "F5 2A", "F4 20A", "U32 5V LDO", "U21 EN ← +24V_L ─ U20 delayed contact 1 ─ U20 delayed contact 2",
+             "ch1 = S1c ─ S2c ─ U27 photoMOS (LATCH), ch2 = S1d ─ S2d; reset = SB1b", "GPIO17 heartbeat ─ U30 74LVC1G17",
+             "AUX_RAW (TP8)", "AUX_DB (TP12)", "RUN (TP13)", "POR = R9·C9 ∨ U34 brown-out", "U58 74LVC1G14")
     if el.R_PRE != 3.3 or el.BENCH_FUSE != 20 or el.MAIN_FUSE["rating"] != 60:
         print("note: electrical.py fuse / pre-charge constants changed; the drawing follows them")
 
@@ -405,34 +426,31 @@ def design():
     P("K1", f"{PLIB}:ALEV100", "ALEV100 24V coil", "", {"A1": "VIN", "A2": "VBUS", "X1": "COIL+", "X2": "COIL-", "3": "AUX_A", "4": "AUX_B"},
       loc="chassis", nl="K1", basis="electrical.py CONTACTOR")
     STUD("J5", "VBUS", "M5 stud VBUS (from K1 A2)")
-    P("NT1", "Device:NetTie_2", "VBUS sense tie", "NetTie:NetTie-2_SMD_Pad0.5mm", {1: "VBUS", 2: "VBUS_SNS"},
+    P("NT1", "Device:NetTie_2", "VBUS sense tie", "NetTie:NetTie-2_SMD_Pad2.0mm", {1: "VBUS", 2: "VBUS_SNS"},
       origin="added: Kelvin sense point for the comparator dividers (checklist: divider sense at the VBUS terminal)")
     P("D1", "Device:D", "1N4007", "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal", {1: "COIL+", 2: "K1_SNUB"}, nl="D1, Z1")
     P("Z1", "Device:D_Zener", "1N5359B 24V 5W", "Diode_THT:D_DO-201AE_P15.24mm_Horizontal", {1: "COIL-", 2: "K1_SNUB"}, nl="D1, Z1",
       basis="drain clamps at 24 V + Vz + Vf ≈ 50 V (safety_board_sim.md: 52 V)")
-    MOS("Q4", "IRL540N 100V", "Q4_G", "COIL-", "PGND", nl="Q4", basis="design change 1: driven from U9 OUTB at 12 V (not specified at 3.3 V)")
-    R("R15", "10", "Q4_DRV", "Q4_G", origin="added: Q4 gate resistor", nl="Q4")
-    R("R16", "10k", "Q4_G", "PGND", origin="added: Q4 gate pull-down (checklist: dead driver = off)", nl="Q4")
+    MOS("Q4", "IRL540N 100V", "Q4_G", "COIL-", "PGND", nl="Q4", basis="netlist v5 (N10): driven from U9 OUTB at 12 V")
+    R("R15", "10", "Q4_DRV", "Q4_G", nl="Q4", basis="netlist v5: Q4 gate resistor")
+    R("R16", "10k", "Q4_G", "PGND", nl="Q4", basis="netlist v5: Q4 gate pull-down (dead driver = off)")
     TP("TP6", "Q4_G", "TP6 Q4 gate")
     TP("TP7", "COIL-", "TP7 Q4 drain")
     TP("TP29", "PGND", "TP29 PGND (Q4)", origin="added: scope ground next to TP6/TP7")
 
     group("K2 pre-charge relay + R3 (RH-50, chassis); +24V_L feed")
     P("K2", "Relay:G5LE-1", "G5LE-1 24VDC", "Relay_THT:Relay_SPDT_Omron-G5LE-1", {1: "VIN", 2: "K2_COIL-", 3: None, 4: "K2_C", 5: "COIL+"},
-      nl="K2, Q5", basis="coil from the coil chain node COIL+ (block diagram: '+24V_L ─ S1a/S2a (same chain) ─ K2 coil'); NO = pin 4")
-    P("D9", "Device:D", "1N4148W", "Diode_SMD:D_SOD-123", {1: "COIL+", 2: "K2_COIL-"},
-      origin="added: K2 coil flyback diode (checklist: coil suppression on K2 too; not in the netlist)", nl="K2, Q5")
-    MOS("Q5", "IRLML6344", "Q5_G", "K2_COIL-", "PGND", fp=SOT23, lib="Device:Q_NMOS_GSD", nl="K2, Q5",
-        basis="netlist part; 30 V (design change 1 asks >= 60 V: issue N5)")
-    R("R17", "100", "K2_DRIVE", "Q5_G", origin="added: Q5 gate series resistor", nl="K2, Q5")
-    R("R18", "100k", "Q5_G", "PGND", origin="added: Q5 gate pull-down", nl="K2, Q5")
+      nl="K2, Q5, D9", basis="coil from the coil chain node COIL+ (block diagram: '+24V_L ─ S1a/S2a (same chain) ─ K2 coil'); NO = pin 4")
+    P("D9", "Device:D", "1N4148W", "Diode_SMD:D_SOD-123", {1: "COIL+", 2: "K2_COIL-"}, nl="K2, Q5, D9", basis="netlist v5 (N5): K2 coil flyback, cathode at COIL+")
+    P("Q5", "Device:Q_NPN_BEC", "MMBTA06 80V", SOT23, {1: "Q5_B", 2: "PGND", 3: "K2_COIL-"}, nl="K2, Q5, D9",
+      basis="netlist v5 (N5): 80 V NPN; SOT-23 1 B, 2 E, 3 C")
+    R("R17", "1.5k", "K2_DRIVE", "Q5_B", nl="K2, Q5, D9", basis="I_B ≈ (3.3 − 0.8) / 1.5k = 1.7 mA: forced β ≈ 10 at the ≈ 17 mA G5LE coil")
+    R("R18", "10k", "Q5_B", "PGND", nl="K2, Q5, D9", basis="base pull-down (dead driver = off)")
     P("J6", "Connector_Generic:Conn_01x02", "Pre-charge resistor leads", "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
       {1: "K2_C", 2: "VBUS"}, origin="added: board terminal for the off-board RH-50")
-    P("R5", "Device:R", f"{el.R_PRE} RH-50", "", {1: "K2_C", 2: "VBUS"}, loc="chassis", nl="R3",
-      origin="netlist v4 (as 'R3': duplicate ref with the clamp NH-50 R3, issue N1)", basis="electrical.py R_PRE")
-    P("F5", "Device:Fuse", "2A slow 1206", "Fuse:Fuse_1206_3216Metric", {1: "VIN", 2: "+24V_L"},
-      origin="added: +24V_L has no source in the netlist (issue N2); fused from VIN, separate from F2 ('nothing else may hang on it')",
-      basis="K1 coil + K2 coil + U20 + aux opto ≈ 0.4 A ESTIMATE")
+    P("R5", "Device:R", f"{el.R_PRE} RH-50", "", {1: "K2_C", 2: "VBUS"}, loc="chassis", nl="R5", basis="electrical.py R_PRE")
+    P("F5", "Device:Fuse", "2A slow 1206", "Fuse:Fuse_1206_3216Metric", {1: "VIN", 2: "+24V_L"}, nl="F5",
+      basis="netlist v5 (N2): K1 coil + K2 coil + U20 + aux opto ≈ 0.4 A ESTIMATE; apart from F2")
 
     group("Bulk capacitor C1 (star point PGND/GND), arm branch: U19 current sensor, F3")
     P("C1", "Device:C_Polarized", f"{el.C_BULK * 1e3:.1f}mF 35V", "Capacitor_THT:CP_Radial_D30.0mm_P10.00mm_SnapIn",
@@ -440,10 +458,10 @@ def design():
     P("NT2", "Device:NetTie_2", "Star point at C1-", "NetTie:NetTie-2_SMD_Pad2.0mm", {1: "PGND", 2: "GND"},
       origin="added: the only joint between power return and logic ground (checklist: star point at C1)")
     P("U19", "Sensor_Current:ACS724xLCTR-30AB", "ACS724LLCTR-30AB", SOIC8,
-      {1: "VBUS", 2: "VBUS", 3: "ARM_F", 4: "ARM_F", 5: "GND", 6: "U19_FILT", 7: "OC_V", 8: "+5V"}, nl="U19",
+      {1: "VBUS", 2: "VBUS", 3: "ARM_F", 4: "ARM_F", 5: "GND", 6: "U19_FILT", 7: "OC_V", 8: "+5V"}, nl="U19, U53",
       basis="66 mV/A at 5 V (ESTIMATE until the datasheet is checked)")
-    C("C53", "1n", "U19_FILT", "GND", origin="added: U19 pin 6 (FILTER per the KiCad symbol; issue R6)", nl="U19")
-    DEC("U19", "+5V")
+    C("C53", "1n", "U19_FILT", "GND", origin="added: U19 pin 6 (FILTER per the KiCad symbol; reviewer: link to GND if the variant has BW_SEL there)", nl="U19, U53")
+    DEC("U19", "+5V", nl="U19, U53")
     P("F3", "Device:Fuse", f"{el.BENCH_FUSE}A ATO", ATO, {1: "ARM_F", 2: "ARM_LEAD"}, nl="F3", basis="electrical.py BENCH_FUSE")
     STUD("J11", "ARM_LEAD", "M4 stud arm lead +", fp=STUD4)
     STUD("J12", "PGND", "M4 stud arm lead -", fp=STUD4)
@@ -463,15 +481,15 @@ def design():
     C("C14", "1u", "+12V", "GND", origin="added: MCP1703 input 1 µF (datasheet)", nl="U2, U3")
     C("C15", "1u", "+3V3", "GND", origin="added: MCP1703 output 1 µF (datasheet)", nl="U2, U3")
     P("U32", "Regulator_Linear:MCP1703Ax-500xxDB", "MCP1703A-5002", "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
-      {1: "+12V", 2: "GND", 3: "+5V"}, origin="added: the ACS724 is a 5 V part and the netlist has no 5 V rail (issue N3)")
-    C("C16", "1u", "+12V", "GND", origin="added: MCP1703 input", nl="U19")
-    C("C17", "1u", "+5V", "GND", origin="added: MCP1703 output", nl="U19")
+      {1: "+12V", 2: "GND", 3: "+5V"}, nl="U32", basis="netlist v5 (N3): 5 V for the ACS724")
+    C("C16", "1u", "+12V", "GND", origin="added: MCP1703 input 1 µF (datasheet)", nl="U32")
+    C("C17", "1u", "+5V", "GND", origin="added: MCP1703 output 1 µF (datasheet)", nl="U32")
     TP("TP14", "+12V", "TP14 +12V (T0)")
     TP("TP15", "+3V3", "TP15 +3V3 (T0)")
     TP("TP26", "GND", "TP26 GND")
     NOTES["power"] = [
         "Power path: PSU+ -> F1 (60 A MIDI, chassis) -> J2 -> Q6/U1 ideal diode -> VIN -> J4 -> K1 (chassis) -> J5 -> VBUS.",
-        "Pre-charge: VIN -> K2 (NO, pin 4) -> J6 -> R3/RH-50 3.3 ohm (drawn R5, chassis) -> VBUS. K2 coil and K1 coil both hang on COIL+, after S1a-S2a.",
+        "Pre-charge: VIN -> K2 (NO, pin 4) -> J6 -> R5 RH-50 3.3 ohm (chassis) -> VBUS. K2 coil (D9 flyback, Q5 MMBTA06) and K1 coil both hang on COIL+, after S1a-S2a.",
         "K1 coil: +24V_L -> S1a -> S2a -> COIL+ -> coil -> COIL- -> Q4 (100 V) -> PGND; D1 + Z1 across the coil (clamp ~50 V).",
         "Q4 is driven at 12 V from U9 OUTB (design change 1); its logic command is U8_OUT = LATCH & WD_OK & (PRE_OK | AUX_DB).",
         "PGND (power return) and GND (logic) meet only at NT2, at C1-. VBUS_SNS is Kelvin-tied to VBUS at NT1 (J5).",
@@ -487,7 +505,7 @@ def design():
           basis="electrical.py CLAMP r_each; Vishay NH-50 on the Al plate, 10 AWG leads")
         P(f"D{3 + i}", f"{PLIB}:VS-40CPQ060", "VS-40CPQ060-N3", TO247, {1: f"DRN{i}", 3: f"DRN{i}", 2: "VBUS"}, nl="D4–D6")
         MOS(f"Q{i}", "IRFB7530", f"G{i}", f"DRN{i}", "PGND", nl="Q1–Q3 / R1–R3")
-        R(f"R{10 + i}", "10 1206", "CLAMP_DRV", f"G{i}", fp=R1206, nl="R_G", basis="≈ 10–22 ohm, set on the scope for ≈ 0.3 µs edges")
+        R(f"R{10 + i}", "10 1206", "CLAMP_DRV", f"G{i}", fp=R1206, nl="R11–R13, R14", basis="≈ 10–22 ohm, set on the scope for ≈ 0.3 µs edges")
         R(f"R{39 + i}", "10k", f"G{i}", "PGND", origin="added: gate pull-down (checklist)", nl="Q1–Q3 / R1–R3")
     C("C2", "10u 63V film", "VBUS", "PGND", fp=FILM10U, nl="C1, C2, D3", basis="at Q1-Q3: closes the 30 nH MOSFET-diode loop")
     P("D3", "Device:D_Zener", "SMDJ33A TVS", "Diode_SMD:D_SMC", {1: "VBUS", 2: "PGND"}, nl="C1, C2, D3", basis="edge snubber only (unidirectional, cathode at VBUS)")
@@ -497,11 +515,10 @@ def design():
     TP("TP27", "PGND", "TP27 PGND at Q1 source", origin="added: scope ground spring for TP3/TP4")
 
     group("Gate drive: U7 OR3 (OV | U16 | FORCE) → U9 UCC27524 (A: clamp, B: K1 coil Q4)")
-    G3("U7", "74LVC1G332", "OV", "U16_Q", "FORCE", "CLAMP_CMD", nl="U7, U9",
-       basis="3 terms (OV, FORCE and U16's on-time): the netlist's 2-input SN74LVC1G32 cannot take them (issue N4)")
+    G3("U7", "74LVC1G332", "OV", "U16_Q", "FORCE", "CLAMP_CMD", nl="U7, U9", basis="netlist v5 (N4): OV ∨ U16 ∨ FORCE")
     DEC("U7", "+3V3")
     P("U9", f"{PLIB}:UCC27524", "UCC27524", SOIC8, {1: "+12V", 2: "CLAMP_CMD", 3: "PGND", 4: "U8_OUT", 5: "Q4_DRV", 6: "+12V", 7: "CLAMP_DRV", 8: "+12V"},
-      nl="U7, U9", basis="ENA/ENB tied to VDD; channel B drives Q4 (design change 1)")
+      nl="U7, U9", basis="ENA/ENB tied to VDD; channel B drives Q4 (netlist v5, N10)")
     C("C18", "1u 25V", "+12V", "PGND", fp=C1206, origin="added: UCC27524 VDD bulk", nl="U7, U9")
     DEC("U9", "+12V", "PGND")
     ONESHOT("U16", "GND", "OV", "+3V3", "U16_Q", "R52", "C46", fr(r_on), fc(c_on) + " C0G", nl="U16",
@@ -511,8 +528,10 @@ def design():
     CMP2("U4", ("OV_P", "VREF", "OV"), ("PRE_P", "PRE_N", "PRE_OK"), nl="U4")
     P("U33", "Reference_Voltage:TL431DBZ", "TL431B", SOT23, {1: "VREF", 2: "VREF", 3: "GND"}, nl="U4",
       basis="TL431B as a 2.495 V shunt (K = REF); also the reference of U23")
-    R("R43", "680", "+3V3", "VREF", origin="added: TL431 bias (≈ 1.2 mA ≥ 1 mA min)", nl="U4")
-    C("C44", "1n C0G", "VREF", "GND", origin="added: TL431 decoupling (checklist); below the TL431 stability boundary, reviewer re-check", nl="U4")
+    td = el.TL431_DEC
+    R("R43", fr(td["r_bias"]), "+3V3", "VREF", nl="U4", basis=f"TL431 bias: ({td['v_rail_min']} − {td['v_ref_max']}) / {td['r_bias']:.0f} = "
+      f"{(td['v_rail_min'] - td['v_ref_max']) / td['r_bias'] * 1e3:.2f} mA ≥ 1 mA at the rail's − 3 %")
+    C("C44", f"{td['c'] * 1e12:.0f}p C0G", "VREF", "GND", nl="U4", basis="TL431 decoupling < 1 nF: the unconditionally stable region (electrical.py TL431_DEC)")
     R("R44", fr(ov["r_top"]) + " 0.1%", "VBUS_SNS", "OV_P", nl="U4", basis=f"OV divider: on {ov['on']:.2f} V / off {ov['off']:.2f} V "
       f"(electrical.py CLAMP v_on ± hyst = {v_on:.2f} / {v_off:.2f} V)")
     R("R45", fr(ov["r_bot"]) + " 0.1%", "OV_P", "GND", nl="U4", basis="OV divider bottom")
@@ -536,70 +555,75 @@ def design():
     # ============================================================ sheet 3: logic
     sheet("logic")
     group("Arm watchdog: GPIO17 → U5a (U30) Schmitt → U5 '123, 25 ms → WD_OK")
-    R("R55", "100", "GPIO17", "HB_IN", origin="added: series resistor on the Pi line", nl="U5")
-    R("R56", "100k", "HB_IN", "GND", origin="added: pull-down (Pi unplugged = no edges)", nl="U5")
-    INV("U30", "74LVC1G17", "HB_IN", "HB_BUF", nl="U5a", origin="netlist v4 (as 'U5a')")
+    R("R55", "100", "GPIO17", "HB_IN", origin="added: series resistor on the Pi line", nl="U5, U30")
+    R("R56", "100k", "HB_IN", "GND", origin="added: pull-down (Pi unplugged = no edges)", nl="U5, U30")
+    INV("U30", "74LVC1G17", "HB_IN", "HB_BUF", nl="U5, U30")
     DEC("U30", "+3V3")
-    ONESHOT("U5", "GND", "HB_BUF", "+3V3", "WD_OK", "R4", "C3", fr(r_wd) + " 1%", "100n C0G", nl="U5",
+    ONESHOT("U5", "GND", "HB_BUF", "+3V3", "WD_OK", "R4", "C3", fr(r_wd) + " 1%", "100n C0G", nl="U5, U30",
             basis=f"t = R4·C3 = {r_wd * 100e-9 * 1e3:.0f} ms (bringup.yaml watchdog_s)")
     TP("TP5", "WD_OK", "TP5 WD_OK")
 
     group("E-stop channel b (S1b-S2b in series = S1b ∧ S2b) and U13 → GPIO22 ESTOP_SENSE")
     R("R57", "10k", "ESTOP_CH2", "GND", origin="added: pull-down (open loop = stop)", nl="S1, S2")
     C("C48", "10n", "ESTOP_CH2", "GND", origin="added: cable noise filter", nl="S1, S2")
-    R("R58", "470", "ESTOP_CH2", "ESTOP_LED", origin="added: U13 LED resistor (≈ 4 mA)", nl="U12, U13")
-    P("U13", "Isolator:PC817", "PC817", "Package_DIP:DIP-4_W7.62mm", {1: "ESTOP_LED", 2: "GND", 3: "GND", 4: "GPIO22"}, nl="U12, U13",
+    R("R58", "470", "ESTOP_CH2", "ESTOP_LED", origin="added: U13 LED resistor (≈ 4 mA)", nl="U12, U13, U58")
+    P("U13", "Isolator:PC817", "PC817", "Package_DIP:DIP-4_W7.62mm", {1: "ESTOP_LED", 2: "GND", 3: "GND", 4: "GPIO22"}, nl="U12, U13, U58",
       basis="open collector to GPIO22 (Pi pull-up)")
-    R("R60", "10k", "+3V3", "AUX_RAW_N", origin="added: U12 collector pull-up", nl="U12, U13")
+    R("R60", "10k", "+3V3", "AUX_RAW_N", nl="U12, U13, U58", basis="netlist v5 (N12): U12 collector pull-up")
 
     group("K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)")
-    R("R59", "4.7k", "+24V_L", "AUX_A", origin="added: aux loop current ≈ 5 mA (+24V_L → aux → U12 LED)", nl="U12, U13")
-    P("U12", "Isolator:PC817", "PC817", "Package_DIP:DIP-4_W7.62mm", {1: "AUX_B", 2: "GND", 3: "GND", 4: "AUX_RAW_N"}, nl="U12, U13")
-    INV("U58", "74LVC1G14", "AUX_RAW_N", "AUX_RAW", origin="added: stiff push-pull AUX_RAW for the debounce RC (its model assumes a stiff source; "
-        "an opto emitter with a pull-down would add ~10k to R_d); the PC817 collector output is inverted back", nl="U12, U13")
+    R("R59", "4.7k", "+24V_L", "AUX_A", nl="U12, U13, U58", basis="netlist v5: aux loop current ≈ 5 mA (+24V_L → aux → U12 LED)")
+    P("U12", "Isolator:PC817", "PC817", "Package_DIP:DIP-4_W7.62mm", {1: "AUX_B", 2: "GND", 3: "GND", 4: "AUX_RAW_N"}, nl="U12, U13, U58")
+    INV("U58", "74LVC1G14", "AUX_RAW_N", "AUX_RAW", nl="U12, U13, U58", basis="netlist v5 (N12): push-pull AUX_RAW; inverts the PC817 collector back")
     DEC("U58", "+3V3")
-    R("R61", "100", "AUX_RAW", "GPIO27", origin="added: series resistor to the Pi (AUX_OK)", nl="U12, U13")
+    R("R61", "100", "AUX_RAW", "GPIO27", origin="added: series resistor to the Pi (AUX_OK)", nl="U12, U13, U58")
     TP("TP8", "AUX_RAW", "TP8 AUX_RAW")
-    R("R20", fr(D["r_c"]) + " 1%", "AUX_RAW", "AUX_C", nl="R_c", origin="netlist v4 (as 'R_c')", basis="electrical.py AUX_DEBOUNCE r_c")
-    P("D20", BAT54, "BAT54W", "Package_TO_SOT_SMD:SOT-323_SC-70", {1: "AUX_C", 3: "AUX_RD", 2: None}, nl="D_db", origin="netlist v4 (as 'D_db')",
-      basis="anode at C_db: discharges it when AUX_RAW falls")
-    R("R21", fr(D["r_d"]) + " 1%", "AUX_RD", "AUX_RAW", nl="R_d", origin="netlist v4 (as 'R_d')", basis="electrical.py AUX_DEBOUNCE r_d")
-    C("C20", fc(D["c"]) + " C0G", "AUX_C", "GND", nl="C_db", origin="netlist v4 (as 'C_db')", basis="electrical.py AUX_DEBOUNCE c")
-    INV("U29", "74LVC1G17", "AUX_C", "AUX_DB", nl="U29, R_c, R_d, D_db, C_db")
+    dbr = "U29, R20, R21, D20, C20"
+    R("R20", fr(D["r_c"]) + " 1%", "AUX_RAW", "AUX_C", nl=dbr, basis="electrical.py AUX_DEBOUNCE r_c (R_c)")
+    P("D20", BAT54, "BAT54W", "Package_TO_SOT_SMD:SOT-323_SC-70", {1: "AUX_C", 3: "AUX_RD", 2: None}, nl=dbr,
+      basis="anode at C_db: discharges it when AUX_RAW falls (D_db)")
+    R("R21", fr(D["r_d"]) + " 1%", "AUX_RD", "AUX_RAW", nl=dbr, basis="electrical.py AUX_DEBOUNCE r_d (R_d)")
+    C("C20", fc(D["c"]) + " C0G", "AUX_C", "GND", nl=dbr, basis="electrical.py AUX_DEBOUNCE c (C_db)")
+    INV("U29", "74LVC1G17", "AUX_C", "AUX_DB", nl=dbr)
     DEC("U29", "+3V3")
     TP("TP12", "AUX_DB", "TP12 AUX_DB")
-    INV("U60", "74LVC1G04", "AUX_DB", "AUX_DB_N", origin=ADDED_GLUE + ": ¬AUX_DB", nl="U10")
+    INV("U60", "74LVC1G04", "AUX_DB", "AUX_DB_N", origin=GLUE, nl="U40, U41, U60, U61")
     DEC("U60", "+3V3")
 
     group("STOP / ARM terms: RUN_OK = ¬STOP = S1b∧S2b∧WD_OK∧TH1∧WD_B; ARM_OK (U10 D) = RUN_OK ∧ ¬AUX_DB")
-    G3("U40", "74LVC1G11", "ESTOP_CH2", "WD_OK", "TH1_OK", "OK3", origin=ADDED_GLUE, nl="U10")
+    G3("U40", "74LVC1G11", "ESTOP_CH2", "WD_OK", "TH1_OK", "OK3", origin=GLUE, nl="U40, U41, U60, U61")
     DEC("U40", "+3V3")
-    G1("U41", "74LVC1G08", "OK3", "WD_B", "RUN_OK", origin=ADDED_GLUE, nl="U10")
+    G1("U41", "74LVC1G08", "OK3", "WD_B", "RUN_OK", origin=GLUE, nl="U40, U41, U60, U61")
     DEC("U41", "+3V3")
-    G1("U61", "74LVC1G08", "RUN_OK", "AUX_DB_N", "ARM_OK", origin=ADDED_GLUE, nl="U10")
+    G1("U61", "74LVC1G08", "RUN_OK", "AUX_DB_N", "ARM_OK", origin=GLUE, nl="U40, U41, U60, U61")
     DEC("U61", "+3V3")
     P("JP1", "Jumper:SolderJumper_2_Open", "WD_B=1 (M1 only)", "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm", {1: "+3V3", 2: "WD_B"},
       variant="M1", origin="added: on the M1 bench (no base channel, U22 not fitted) WD_B is tied high; open on the robot", nl="U22")
 
     group("LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)")
-    G3("U43", "74LVC1G332", "FORCE", "PRE_TIMEOUT", "DISC", "FAULT_A", origin=ADDED_GLUE, nl="U10")
+    G3("U43", "74LVC1G332", "FORCE", "PRE_TIMEOUT", "DISC", "FAULT_A", origin=GLUE, nl="U43, U44, U62, U63, D21")
     DEC("U43", "+3V3")
-    G3("U44", "74LVC1G332", "FAULT_A", "UV12", "OC", "FAULT", origin=ADDED_GLUE, nl="U10")
+    G3("U44", "74LVC1G332", "FAULT_A", "UV12", "OC", "FAULT", origin=GLUE, nl="U43, U44, U62, U63, D21")
     DEC("U44", "+3V3")
-    INV("U62", "74LVC1G04", "FAULT", "FAULT_N", origin=ADDED_GLUE, nl="U10")
+    INV("U62", "74LVC1G04", "FAULT", "FAULT_N", origin=GLUE, nl="U43, U44, U62, U63, D21")
     DEC("U62", "+3V3")
-    G1("U63", "74LVC1G08", "RUN_OK", "FAULT_N", "CLR_CMD", origin=ADDED_GLUE, nl="U10")
+    G1("U63", "74LVC1G08", "RUN_OK", "FAULT_N", "CLR_CMD", origin=GLUE, nl="U43, U44, U62, U63, D21")
     DEC("U63", "+3V3")
     P("D21", BAT54, "BAT54W", "Package_TO_SOT_SMD:SOT-323_SC-70", {1: "LATCH_CLRn", 3: "CLR_CMD", 2: None},
-      origin="added: wired-AND of the clear command with the R9·C9 POR node", nl="R9, C9")
+      origin=GLUE, nl="U43, U44, U62, U63, D21", basis="wired-AND of the clear command with the R9·C9 POR node")
     R("R9", "100k", "+3V3", "LATCH_CLRn", nl="R9, C9", basis="POR τ = 0.1 s (electrical.md)")
     C("C9", "1u", "LATCH_CLRn", "GND", fp=C1206, nl="R9, C9", basis="POR τ = 0.1 s")
+    bo = el.BROWNOUT
+    P(bo["ref"], "Power_Supervisor:MCP120-xxxxTT", "MCP120-300", SOT23, {1: "LATCH_CLRn", 2: "+3V3", 3: "GND"}, nl=bo["ref"],
+      basis=f"brown-out: open-drain RESET̄ below ≈ {bo['v_trip']:.1f} V ({bo['src']})")
+    DEC(bo["ref"], "+3V3")
 
     group("ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)")
-    R("R63", "100k", "ARM_RAW", "GND", origin="added: SB1 pull-down", nl="SB1")
-    R("R62", "10k", "ARM_RAW", "ARM_RC", origin="added: SB1 debounce (checklist: 'SB1 is the clock, debounced'; not in the netlist)", nl="SB1")
-    C("C49", "100n", "ARM_RC", "GND", origin="added: SB1 debounce τ 1 ms", nl="SB1")
-    INV("U59", "74LVC1G17", "ARM_RC", "ARM_CLK", origin="added: SB1 debounce Schmitt", nl="SB1")
+    sbd = "R62, R63, C49, U59"
+    R("R63", "100k", "ARM_RAW", "GND", nl=sbd, basis="SB1 pull-down")
+    R("R62", "10k", "ARM_RAW", "ARM_RC", nl=sbd, basis="netlist v5 (N9): SB1 debounce, τ = R62·C49 = 1 ms")
+    C("C49", "100n", "ARM_RC", "GND", nl=sbd, basis="SB1 debounce τ 1 ms")
+    INV("U59", "74LVC1G17", "ARM_RC", "ARM_CLK", nl=sbd, basis="SB1 debounce Schmitt")
     DEC("U59", "+3V3")
     DFF("U10", "ARM_CLK", "ARM_OK", "LATCH_CLRn", "+3V3", "LATCH", None, nl="U10")
     TP("TP10", "LATCH", "TP10 LATCH")
@@ -607,13 +631,13 @@ def design():
     TP("TP13", "RUN", "TP13 RUN")
 
     group("K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)")
-    G1("U47", "74LVC1G08", "LATCH", "RUN_N", "K2X", origin=ADDED_GLUE + ": LATCH ∧ ¬RUN (also starts U11)", nl="U11")
+    G1("U47", "74LVC1G08", "LATCH", "RUN_N", "K2X", origin=GLUE, nl="U46, U47", basis="LATCH ∧ ¬RUN (also starts U11)")
     DEC("U47", "+3V3")
-    G1("U46", "74LVC1G08", "K2X", "PRE_TO_N", "K2_DRIVE", origin=ADDED_GLUE, nl="K2, Q5")
+    G1("U46", "74LVC1G08", "K2X", "PRE_TO_N", "K2_DRIVE", origin=GLUE, nl="U46, U47")
     DEC("U46", "+3V3")
     TP("TP11", "K2_DRIVE", "TP11 K2_DRIVE")
     R("R64", fr(r_pt), "K2X", "PT_RC", nl="U11", basis=f"τ = {r_pt * 1e-6:.2f} s to {rt_frac:.3f}·3.3 V (electrical.py T_PRE_TIMEOUT {el.T_PRE_TIMEOUT:.1f} s)")
-    P("D22", BAT54, "BAT54W", "Package_TO_SOT_SMD:SOT-323_SC-70", {1: "PT_RC", 3: "K2X", 2: None}, origin="added: fast reset of the timer RC", nl="U11")
+    P("D22", BAT54, "BAT54W", "Package_TO_SOT_SMD:SOT-323_SC-70", {1: "PT_RC", 3: "K2X", 2: None}, nl="U11", basis="fast reset of the timer RC")
     C("C50", "1u film", "PT_RC", "GND", fp=C1206, nl="U11")
     R("R65", fr(rt_top), "+3V3", "PT_REF", nl="U11")
     R("R66", fr(rt_bot), "PT_REF", "GND", nl="U11")
@@ -624,26 +648,27 @@ def design():
     group("FORCE one-shot U6: Ā = AUX_DB ∧ ¬DISC (falling = K1 opened or DISC), B = 3V3, CLR̄ = ¬K2_DRIVE (U15) (TP9)")
     INV("U15", "74LVC1G04", "K2_DRIVE", "U6_CLRn", nl="U15")
     DEC("U15", "+3V3")
-    G1("U52", "74LVC1G08", "AUX_DB", "DISC_N", "U6_TRIG", origin=ADDED_GLUE + ": DISC → U6 trigger (netlist: 'DISC → U6 trigger')", nl="U17")
+    G1("U52", "74LVC1G08", "AUX_DB", "DISC_N", "U6_TRIG", origin=GLUE, nl="U52", basis="DISC → U6 trigger")
     DEC("U52", "+3V3")
     ONESHOT("U6", "U6_TRIG", "+3V3", "U6_CLRn", "FORCE", "R67", "C51", fr(r_force), "1u", nl="U6",
             basis=f"t = R·C = {r_force * 1e-6 * 1e3:.0f} ms (electrical.py T_FORCE)")
     TP("TP9", "FORCE", "TP9 FORCE")
 
     group("Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC")
-    G1("U57", "74LVC1G32", "PRE_OK", "AUX_DB", "HOLD", nl="U8", origin="netlist v4 (U8's OR)")
+    G1("U57", "74LVC1G32", "PRE_OK", "AUX_DB", "HOLD", nl="U8, U57")
     DEC("U57", "+3V3")
-    G3("U8", "74LVC1G11", "LATCH", "WD_OK", "HOLD", "U8_OUT", nl="U8")
+    G3("U8", "74LVC1G11", "LATCH", "WD_OK", "HOLD", "U8_OUT", nl="U8, U57")
     DEC("U8", "+3V3")
-    G1("U17", "74LVC1G86", "U8_OUT", "AUX_DB", "DISC_X", nl="U17", basis="XOR(coil command, AUX_DB); the logic-level command stands for 'Q4 gate' (12 V)")
+    dsc = "U17, U51, D23"
+    G1("U17", "74LVC1G86", "U8_OUT", "AUX_DB", "DISC_X", nl=dsc, basis="netlist v5 (N10): XOR(U8_OUT = the logic-level Q4 gate command, AUX_DB)")
     DEC("U17", "+3V3")
-    R("R68", fr(r_disc), "DISC_X", "DISC_RC", nl="U17", basis=f"window {r_disc * 1e-6 * math.log(1 / (1 - rt_frac)) * 1e3:.1f} ms (electrical.py DISC_WINDOW 40 ms)")
-    P("D23", BAT54, "BAT54W", "Package_TO_SOT_SMD:SOT-323_SC-70", {1: "DISC_RC", 3: "DISC_X", 2: None},
-      origin="added: reset diode, so the window measures one continuous mismatch", nl="U17")
-    C("C52", "1u film", "DISC_RC", "GND", fp=C1206, nl="U17")
-    R("R69", fr(rt_top), "+3V3", "DISC_REF", nl="U17")
-    R("R70", fr(rt_bot), "DISC_REF", "GND", nl="U17")
-    CMP2("U51", ("DISC_RC", "DISC_REF", "DISC"), ("DISC_REF", "DISC_RC", "DISC_N"), nl="U17", origin="netlist v4 (U17's comparator)")
+    R("R68", fr(r_disc), "DISC_X", "DISC_RC", nl=dsc, basis=f"window {r_disc * 1e-6 * math.log(1 / (1 - rt_frac)) * 1e3:.1f} ms (electrical.py DISC_WINDOW 40 ms)")
+    P("D23", BAT54, "BAT54W", "Package_TO_SOT_SMD:SOT-323_SC-70", {1: "DISC_RC", 3: "DISC_X", 2: None}, nl=dsc,
+      basis="reset diode, so the window measures one continuous mismatch")
+    C("C52", "1u film", "DISC_RC", "GND", fp=C1206, nl=dsc)
+    R("R69", fr(rt_top), "+3V3", "DISC_REF", nl=dsc)
+    R("R70", fr(rt_bot), "DISC_REF", "GND", nl=dsc)
+    CMP2("U51", ("DISC_RC", "DISC_REF", "DISC"), ("DISC_REF", "DISC_RC", "DISC_N"), nl=dsc)
     TP("TP25", "DISC", "TP25 DISC")
 
     group("Supervision: U18 12 V UVLO (10.5 V) → UV12; U19 branch overload (16 A, 5 s) → OC")
@@ -656,16 +681,17 @@ def design():
     DEC("U18", "+3V3")
     thr = (2.5 + 16.0 * 0.066) / 2
     r77 = e96(10e3 * thr / (VDD - thr))
-    R("R74", "1M", "OC_V", "OC_RC", nl="U19", basis="÷2 + 5 s RC: (1M ∥ 1M) × 10 µF")
-    R("R75", "1M", "OC_RC", "GND", nl="U19")
-    C("C54", "10u", "OC_RC", "GND", fp=C1206, nl="U19")
-    R("R76", "10k", "+3V3", "OC_REF", nl="U19")
-    R("R77", fr(r77), "OC_REF", "GND", nl="U19", basis=f"16 A threshold: {(2 * VDD * r77 / (10e3 + r77) - 2.5) / 0.066:.1f} A (66 mV/A ESTIMATE)")
-    CMP2("U53", ("OC_RC", "OC_REF", "OC"), None, nl="U19", origin="netlist v4 (U19's comparator)")
+    R("R74", "1M", "OC_V", "OC_RC", nl="U19, U53", basis="÷2 + 5 s RC: (1M ∥ 1M) × 10 µF")
+    R("R75", "1M", "OC_RC", "GND", nl="U19, U53")
+    C("C54", "10u", "OC_RC", "GND", fp=C1206, nl="U19, U53")
+    R("R76", "10k", "+3V3", "OC_REF", nl="U19, U53")
+    R("R77", fr(r77), "OC_REF", "GND", nl="U19, U53", basis=f"16 A threshold: {(2 * VDD * r77 / (10e3 + r77) - 2.5) / 0.066:.1f} A (66 mV/A ESTIMATE)")
+    CMP2("U53", ("OC_RC", "OC_REF", "OC"), None, nl="U19, U53")
     NOTES["logic"] = ["U10 D = " + el.U10_D, "U10 CLRn = " + el.U10_CLR,
                       "K2_DRIVE = LATCH & !RUN & !PRE_TIMEOUT; FORCE = U6 (An = AUX_DB & !DISC, B = 3V3, CLRn = !K2_DRIVE).",
                       "Every logic input reads AUX_DB; only U29 (debounce) and GPIO27 read AUX_RAW.",
-                      "Glue gates U40-U63 build the netlist's boolean terms (Origin = added)."]
+                      "Glue gates U40-U63 build the netlist's boolean terms (electrical.py v5 rows, N11).",
+                      "U34 (MCP120-300) pulls LATCH_CLRn low on a 3.3 V brown-out, in parallel with the R9-C9 POR."]
 
     # ============================================================ sheet 4: base channel
     sheet("base")
@@ -681,21 +707,25 @@ def design():
     group("Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20")
     P("U21", f"{PLIB}:LM5069-1", "LM5069-1", "Package_SO:MSOP-10_3x3mm_P0.5mm",
       {1: "Q9_D", 2: "VIN", 3: "U21_UV", 4: "U21_OV", 5: "GND", 6: "U21_TMR", 7: "U21_PWR", 8: None, 9: "VBUS_B", 10: "U21_GATE"}, nl="Q9, U21", **rv)
-    R("R79", "1m 3W", "VIN", "Q9_D", fp=R2512, nl="Q9, U21", basis="electrical.py BASE_SWITCH '1 mΩ sense' (issue R4: 55 mV / 1 mΩ = 55 A, not 35 A)", **rv)
+    bv = el.base_switch_values()
+    R("R79", f"{bsw['r_s'] * 1e3:.1f}m 3W 1%", "VIN", "Q9_D", fp=R2512, nl="Q9, U21",
+      basis=f"electrical.py BASE_SW r_s: limit {bv['i_lim'][1]:.1f} A ({bv['i_lim'][0]:.1f}-{bv['i_lim'][2]:.1f}), breaker {bv['i_cb'][1]:.0f} A", **rv)
     MOS("Q9", "IRFB7530", "Q9_G", "Q9_D", "VBUS_B", nl="Q9, U21", **rv)
     R("R80", "10", "U21_GATE", "Q9_G", origin="added: gate resistor", nl="Q9, U21", **rv)
-    R("R81", "1k", "U21_GATE", "U21_SS", origin="added: dv/dt soft-start leg", nl="Q9, U21", **rv)
-    C("C55", "47n 50V", "U21_SS", "GND", origin="added: dv/dt cap, ≈ 50 ms ramp at 20 µA gate current (ESTIMATE)", nl="Q9, U21", **rv)
-    C("C56", "1u", "U21_TMR", "GND", fp=C1206, origin="added: LM5069 fault timer (ESTIMATE; reviewer sizes for Q9 SOA)", nl="Q9, U21", **rv)
-    R("R82", "20k", "U21_PWR", "GND", origin="added: LM5069 power limit (ESTIMATE; reviewer sizes for Q9 SOA)", nl="Q9, U21", **rv)
-    R("R83", "38.3k", "U21_EN", "U21_UV", origin="added: UVLO divider: on above ≈ 12 V of U21_EN", nl="Q9, U21", **rv)
-    R("R84", "10k", "U21_UV", "GND", origin="added: UVLO divider", nl="Q9, U21", **rv)
-    R("R85", "102k", "VIN", "U21_OV", origin="added: OVLO divider: off above ≈ 28 V", nl="Q9, U21", **rv)
-    R("R86", "10k", "U21_OV", "GND", origin="added: OVLO divider", nl="Q9, U21", **rv)
+    R("R81", "1k", "U21_GATE", "U21_SS", nl="Q9, U21", basis="dv/dt leg series resistor", **rv)
+    C("C55", f"{fc(bsw['c_dvdt'])} 50V", "U21_SS", "GND", nl="Q9, U21",
+      basis=f"dv/dt: 16 µA / {fc(bsw['c_dvdt'])} = {bv['slew']:.0f} V/s, 25.2 V in {bv['t_ramp'] * 1e3:.0f} ms, inrush {bv['i_inrush']:.2f} A", **rv)
+    C("C56", f"{fc(bsw['c_t'])} X7R", "U21_TMR", "GND", nl="Q9, U21",
+      basis=f"fault timer {bv['t_flt'][1] * 1e3:.1f} ms ({bv['t_flt'][0] * 1e3:.1f}-{bv['t_flt'][2] * 1e3:.1f}); insertion {bv['t_ins'][1] * 1e3:.0f} ms", **rv)
+    R("R82", fr(bsw["r_pwr"]), "U21_PWR", "GND", nl="Q9, U21", basis=f"power limit {bv['p_fet'][1]:.0f} W ({bv['p_fet'][0]:.0f}-{bv['p_fet'][2]:.0f})", **rv)
+    R("R83", fr(bsw["r_uv"][0]), "U21_EN", "U21_UV", nl="Q9, U21", basis=f"UVLO: on above {bv['uv_on']:.1f} V of U21_EN, {bv['uv_hys']:.2f} V hysteresis", **rv)
+    R("R84", fr(bsw["r_uv"][1]), "U21_UV", "GND", nl="Q9, U21", basis="UVLO divider", **rv)
+    R("R85", fr(bsw["r_ov"][0]), "VIN", "U21_OV", nl="Q9, U21", basis=f"OVLO: off above {bv['ov_off'][1]:.1f} V ({bv['ov_off'][0]:.1f}-{bv['ov_off'][2]:.1f})", **rv)
+    R("R86", fr(bsw["r_ov"][1]), "U21_OV", "GND", nl="Q9, U21", basis="OVLO divider", **rv)
     DEC("U21", "VIN", "GND", "100n 50V", **rv)
     R("R88", "68k", "U21_EN", "BEN_L", origin="added: 24 V enable → 3.3 V logic (U25, U26)", nl="U25", **rv)
     R("R89", "10k", "BEN_L", "GND", origin="added: enable divider", nl="U25", **rv)
-    P("F4", "Device:Fuse", "20A ATO", ATO, {1: "VBUS_B", 2: "BASE_OUT"}, origin="netlist v4 (block diagram 'F 20A'; no ref, issue N6)", nl="F 20A", **rv)
+    P("F4", "Device:Fuse", "20A ATO", ATO, {1: "VBUS_B", 2: "BASE_OUT"}, nl="F4", **rv)
     STUD("J20", "BASE_OUT", "M4 stud base +", fp=STUD4, **rv)
     STUD("J21", "PGND", "M4 stud base -", fp=STUD4, **rv)
     R("R8", f"{fr(el.R_BLEED)} 3W", "VBUS_B", "PGND", fp=R3W, nl="R8", **rv)
@@ -705,24 +735,24 @@ def design():
     group("Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517")
     STUD("J23", "VBUS_B", "M4 stud VBUS_B (R7 lead)", fp=STUD4, **rv)
     STUD("J22", "DRN_B", "M4 stud DRN_B (R7 lead)", fp=STUD4, **rv)
-    P("R7", "Device:R", f"{clamp['r_each']} NH-50", "", {1: "VBUS_B", 2: "DRN_B"}, loc="chassis", nl="Q10, R7, D7, U23, U24, U22b", **rv)
-    P("D7", f"{PLIB}:VS-40CPQ060", "VS-40CPQ060-N3", TO247, {1: "DRN_B", 3: "DRN_B", 2: "VBUS_B"}, nl="Q10, R7, D7, U23, U24, U22b", **rv)
-    MOS("Q10", "IRFB7530", "G_B", "DRN_B", "PGND", nl="Q10, R7, D7, U23, U24, U22b", **rv)
-    R("R14", "10 1206", "BCLAMP_DRV", "G_B", fp=R1206, nl="R_G", origin="netlist v4 (R_G of the base leg)", **rv)
-    R("R90", "10k", "G_B", "PGND", origin="added: gate pull-down", nl="Q10, R7, D7, U23, U24, U22b", **rv)
-    C("C4", "10u 63V film", "VBUS_B", "PGND", fp=FILM10U, origin="added: local film cap for the base leg's MOSFET-diode loop (the arm leg's C2; issue N7)",
-      nl="Q10, R7, D7, U23, U24, U22b", **rv)
-    CMP2("U23", ("OVB_P", "VREF", "OV_B"), None, nl="Q10, R7, D7, U23, U24, U22b", **rv)
-    R("R91", fr(ov["r_top"]) + " 0.1%", "VBUS_B", "OVB_P", nl="Q10, R7, D7, U23, U24, U22b", basis="as R44-R46", **rv)
-    R("R92", fr(ov["r_bot"]) + " 0.1%", "OVB_P", "GND", nl="Q10, R7, D7, U23, U24, U22b", **rv)
-    R("R93", fr(ov["r_hys"]) + " 0.1%", "OV_B", "OVB_P", nl="Q10, R7, D7, U23, U24, U22b", **rv)
-    C("C58", fc(c_filt) + " C0G", "OVB_P", "GND", nl="Q10, R7, D7, U23, U24, U22b", basis="2 µs filter", **rv)
-    ONESHOT("U24", "GND", "OV_B", "+3V3", "U24_Q", "R94", "C59", fr(r_on), fc(c_on) + " C0G", nl="Q10, R7, D7, U23, U24, U22b", basis="50 µs", **rv)
+    P("R7", "Device:R", f"{clamp['r_each']} NH-50", "", {1: "VBUS_B", 2: "DRN_B"}, loc="chassis", nl="Q10, R7, D7, C4, U23, U24, U56, U31", **rv)
+    P("D7", f"{PLIB}:VS-40CPQ060", "VS-40CPQ060-N3", TO247, {1: "DRN_B", 3: "DRN_B", 2: "VBUS_B"}, nl="Q10, R7, D7, C4, U23, U24, U56, U31", **rv)
+    MOS("Q10", "IRFB7530", "G_B", "DRN_B", "PGND", nl="Q10, R7, D7, C4, U23, U24, U56, U31", **rv)
+    R("R14", "10 1206", "BCLAMP_DRV", "G_B", fp=R1206, nl="R11–R13, R14", **rv)
+    R("R90", "10k", "G_B", "PGND", origin="added: gate pull-down", nl="Q10, R7, D7, C4, U23, U24, U56, U31", **rv)
+    C("C4", "10u 63V film", "VBUS_B", "PGND", fp=FILM10U, basis="netlist v5 (N7): the base leg's MOSFET-diode loop (as C2)",
+      nl="Q10, R7, D7, C4, U23, U24, U56, U31", **rv)
+    CMP2("U23", ("OVB_P", "VREF", "OV_B"), None, nl="Q10, R7, D7, C4, U23, U24, U56, U31", **rv)
+    R("R91", fr(ov["r_top"]) + " 0.1%", "VBUS_B", "OVB_P", nl="Q10, R7, D7, C4, U23, U24, U56, U31", basis="as R44-R46", **rv)
+    R("R92", fr(ov["r_bot"]) + " 0.1%", "OVB_P", "GND", nl="Q10, R7, D7, C4, U23, U24, U56, U31", **rv)
+    R("R93", fr(ov["r_hys"]) + " 0.1%", "OV_B", "OVB_P", nl="Q10, R7, D7, C4, U23, U24, U56, U31", **rv)
+    C("C58", fc(c_filt) + " C0G", "OVB_P", "GND", nl="Q10, R7, D7, C4, U23, U24, U56, U31", basis="2 µs filter", **rv)
+    ONESHOT("U24", "GND", "OV_B", "+3V3", "U24_Q", "R94", "C59", fr(r_on), fc(c_on) + " C0G", nl="Q10, R7, D7, C4, U23, U24, U56, U31", basis="50 µs", **rv)
     ONESHOT("U25", "BEN_L", "+3V3", "+3V3", "FORCE_B", "R95", "C60", fr(r_force), "1u", nl="U25", basis="100 ms", **rv)
-    G3("U56", "74LVC1G332", "OV_B", "U24_Q", "FORCE_B", "BCLAMP_CMD", origin=ADDED_GLUE + ": OV_B ∨ U24 ∨ FORCE_B", nl="Q10, R7, D7, U23, U24, U22b", **rv)
+    G3("U56", "74LVC1G332", "OV_B", "U24_Q", "FORCE_B", "BCLAMP_CMD", origin=GLUE, basis="OV_B ∨ U24 ∨ FORCE_B", nl="Q10, R7, D7, C4, U23, U24, U56, U31", **rv)
     DEC("U56", "+3V3", **rv)
     P("U31", f"{PLIB}:UCC27517", "UCC27517", SOT235, {1: "+12V", 2: "PGND", 3: "BCLAMP_CMD", 4: "GND", 5: "BCLAMP_DRV"},
-      nl="U22b", origin="netlist v4 (as 'U22b')", **rv)
+      nl="Q10, R7, D7, C4, U23, U24, U56, U31", **rv)
     DEC("U31", "+12V", "PGND", "1u", **rv)
     TP("TP18", "G_B", "TP18 Q10 gate (T18)", **rv)
     TP("TP19", "FORCE_B", "TP19 FORCE_B (T18)", **rv)
@@ -733,29 +763,28 @@ def design():
     ONESHOT("U22", "GND", "HB_B", "+3V3", "WD_B", "R96", "C62", fr(r_wd) + " 1%", "100n C0G", nl="U22", basis="25 ms as U5", **rv)
     TP("TP21", "WD_B", "TP21 WD_B", **rv)
     r100 = e96(100e3 * VREF / (12.0 - VREF))
-    CMP2("U26", ("VBB_SNS", "VREF", "VBB_UP"), ("DISCB_RC", "DISCB_REF", "DISC_B"), nl="U26", **rv)
-    R("R99", "100k", "VBUS_B", "VBB_SNS", nl="U26", basis=f"'VBUS_B up' above {VREF * (1 + 100e3 / r100):.1f} V (ESTIMATE threshold)", **rv)
-    R("R100", fr(r100), "VBB_SNS", "GND", nl="U26", **rv)
-    INV("U54", "74LVC1G04", "BEN_L", "BEN_N", origin=ADDED_GLUE + ": ¬EN", nl="U26", **rv)
+    CMP2("U26", ("VBB_SNS", "VREF", "VBB_UP"), ("DISCB_RC", "DISCB_REF", "DISC_B"), nl="U26, U54, U55", **rv)
+    R("R99", "100k", "VBUS_B", "VBB_SNS", nl="U26, U54, U55", basis=f"'VBUS_B up' above {VREF * (1 + 100e3 / r100):.1f} V (ESTIMATE threshold)", **rv)
+    R("R100", fr(r100), "VBB_SNS", "GND", nl="U26, U54, U55", **rv)
+    INV("U54", "74LVC1G04", "BEN_L", "BEN_N", origin=GLUE, nl="U26, U54, U55", **rv)
     DEC("U54", "+3V3", **rv)
-    G1("U55", "74LVC1G08", "VBB_UP", "BEN_N", "DISCB_X", origin=ADDED_GLUE, nl="U26", **rv)
+    G1("U55", "74LVC1G08", "VBB_UP", "BEN_N", "DISCB_X", origin=GLUE, nl="U26, U54, U55", **rv)
     DEC("U55", "+3V3", **rv)
     r101 = e96(0.050 / 1e-6 * math.log(1 / (1 - frac)) / math.log(1 / (1 - rt_frac)))
-    R("R101", fr(r101), "DISCB_X", "DISCB_RC", nl="U26", basis="50 ms RC", **rv)
-    P("D24", BAT54, "BAT54W", "Package_TO_SOT_SMD:SOT-323_SC-70", {1: "DISCB_RC", 3: "DISCB_X", 2: None}, origin="added: reset diode", nl="U26", **rv)
-    C("C63", "1u film", "DISCB_RC", "GND", fp=C1206, nl="U26", **rv)
-    R("R102", fr(rt_top), "+3V3", "DISCB_REF", nl="U26", **rv)
-    R("R103", fr(rt_bot), "DISCB_REF", "GND", nl="U26", **rv)
-    R("R104", "100", "DISC_B", "GPIO24", origin="added: series resistor to the Pi", nl="U26", **rv)
+    R("R101", fr(r101), "DISCB_X", "DISCB_RC", nl="U26, U54, U55", basis="50 ms RC", **rv)
+    P("D24", BAT54, "BAT54W", "Package_TO_SOT_SMD:SOT-323_SC-70", {1: "DISCB_RC", 3: "DISCB_X", 2: None}, nl="U26, U54, U55", basis="reset diode", **rv)
+    C("C63", "1u film", "DISCB_RC", "GND", fp=C1206, nl="U26, U54, U55", **rv)
+    R("R102", fr(rt_top), "+3V3", "DISCB_REF", nl="U26, U54, U55", **rv)
+    R("R103", fr(rt_bot), "DISCB_REF", "GND", nl="U26, U54, U55", **rv)
+    R("R104", "100", "DISC_B", "GPIO24", origin="added: series resistor to the Pi", nl="U26, U54, U55", **rv)
     TP("TP20", "DISC_B", "TP20 DISC_B (T19)", **rv)
 
     group("Caster-release solenoid driver Q11 on VBUS_B (gate from the Pi, 100k pull-down)")
-    MOS("Q11", "IRLML2060 60V", "Q11_G", "SOL_N", "PGND", fp=SOT23, lib="Transistor_FET:IRLML2060", nl="Q11",
-        basis="'logic-level MOSFET' (no part in the netlist); 60 V for the 26.3 V clamp + flyback", **rv)
-    R("R105", "100", "CASTER_REL", "Q11_G", origin="added: gate series resistor", nl="Q11", **rv)
-    R("R106", "100k", "Q11_G", "PGND", nl="Q11", basis="netlist '100 kΩ pull-down'", **rv)
-    P("D8", "Device:D", "1N4007", "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal", {1: "VBUS_B", 2: "SOL_N"}, nl="Q11",
-      origin="netlist v4 ('flyback diode', no ref)", **rv)
+    MOS("Q11", "IRLML2060 60V", "Q11_G", "SOL_N", "PGND", fp=SOT23, lib="Transistor_FET:IRLML2060", nl="Q11, D8",
+        basis="60 V for the 26.3 V clamp + flyback; reviewer: R_DS(on) at the Pi's 3.3 V gate drive", **rv)
+    R("R105", "100", "CASTER_REL", "Q11_G", nl="Q11, D8", basis="gate series resistor", **rv)
+    R("R106", "100k", "Q11_G", "PGND", nl="Q11, D8", basis="netlist '100 kΩ pull-down'", **rv)
+    P("D8", "Device:D", "1N4007", "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal", {1: "VBUS_B", 2: "SOL_N"}, nl="Q11, D8", **rv)
     P("J24", "Connector_Generic:Conn_01x02", "Caster solenoid", "Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical", {1: "VBUS_B", 2: "SOL_N"},
       origin="added: solenoid connector", **rv)
     NOTES["base"] = ["Robot board only: not populated on the M1 bench (Variant = robot); JP1 ties WD_B high on M1.",
@@ -789,10 +818,10 @@ def design():
     P("J19", "Connector_Generic:Conn_02x06_Odd_Even", "U20 G9SA harness", "Connector_Molex:Molex_Micro-Fit_3.0_43045-1200_2x06_P3.00mm_Horizontal",
       {1: "+24V_L", 2: "GND", 3: "U20_T11", 4: "U20_T12", 5: "U20_T21", 6: "U20_T22", 7: "U20_T31", 8: "U20_T32", 9: "+24V_L", 10: "U20_D1",
        11: "U20_D1", 12: "U21_EN"}, origin="added: board ↔ U20 (DIN rail)", variant="robot")
-    group("Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release)")
+    group(f"Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on {el.CASTER_GPIO})")
     P("J18", "Connector_Generic:Conn_01x08", "Pi interface", "Connector_JST:JST_PH_B8B-PH-K_1x08_P2.00mm_Vertical",
       {1: "GPIO17", 2: "GPIO27", 3: "GPIO22", 4: "GPIO23", 5: "GPIO24", 6: "CASTER_REL", 7: "GND", 8: "GND"},
-      origin="added: Pi harness (the caster-release GPIO is not named in the netlist: issue N8)")
+      origin=f"added: Pi harness (pin 6 CASTER_REL = {el.CASTER_GPIO}, netlist v5 N8)")
     for i in range(1, 5):
         P(f"H{i}", "Mechanical:MountingHole", "M3", "MountingHole:MountingHole_3.2mm_M3", {}, origin="added: board mounting hole")
     NOTES["conn"] = ["Mushroom blocks: a = coil chain (+24V_L -> S1a -> S2a -> COIL+), b = logic (3V3 -> S1b -> S2b -> ESTOP_CH2),",
@@ -995,8 +1024,8 @@ def write_schematic(parts, libs):
                 labels.append((net, ex, ey, ang, net in glob))
         # ---- file
         out = ['(kicad_sch (version 20230121) (generator eeschema)', f'  (uuid "{uid("file", sname)}")', f'  (paper "{paper[0]}")',
-               '  (title_block', f'    (title "Pip v4 safety board: {stitle}")', '    (date "2026-11-28")', '    (rev "netlist v4")',
-               '    (company "Pip v4 home robot (R&D)")', '    (comment 1 "Generated by rnd/kicad_board.py from rnd/electrical.py (netlist v4): do not edit by hand")',
+               '  (title_block', f'    (title "Pip v4 safety board: {stitle}")', '    (date "2026-11-28")', '    (rev "netlist v5")',
+               '    (company "Pip v4 home robot (R&D)")', '    (comment 1 "Generated by rnd/kicad_board.py from rnd/electrical.py (netlist v5): do not edit by hand")',
                '    (comment 2 "Not a certified safety function. Review gate G-SB: docs/rnd/safety_board_tests.md")', '  )', '  (lib_symbols']
         for lid, s in lib_syms.items():
             out.append(dump(s, 2).replace("\n", "\n    ").join(["    ", ""]))
@@ -1026,7 +1055,7 @@ def write_schematic(parts, libs):
         (OUT / f"{sname}.kicad_sch").write_text("\n".join(out) + "\n")
     # ---- root sheet
     r = ['(kicad_sch (version 20230121) (generator eeschema)', f'  (uuid "{root_uuid}")', '  (paper "A3")',
-         '  (title_block', '    (title "Pip v4 safety board (netlist v4)")', '    (date "2026-11-28")', '    (rev "netlist v4")',
+         '  (title_block', '    (title "Pip v4 safety board (netlist v5)")', '    (date "2026-11-28")', '    (rev "netlist v5")',
          '    (company "Pip v4 home robot (R&D)")', '    (comment 1 "Generated by rnd/kicad_board.py from rnd/electrical.py: do not edit by hand")',
          '    (comment 2 "Mandatory M1 bench board + robot base channel. Not a certified safety function.")', '  )', '  (lib_symbols)']
     for i, (sname, stitle) in enumerate(SHEETS):
@@ -1036,10 +1065,10 @@ def write_schematic(parts, libs):
                  f'    (property "Sheetname" {Qs(SHEET_NAME[sname])} (at {x} {fmt(yy - 0.7)} 0) (effects (font (size 1.27 1.27)) (justify left bottom)))\n'
                  f'    (property "Sheetfile" "{sname}.kicad_sch" (at {x} {fmt(yy + 30.6)} 0) (effects (font (size 1.27 1.27)) (justify left top)))\n'
                  f'    (instances (project "{PROJECT}" (path "/{root_uuid}" (page "{i + 2}"))))\n  )')
-    intro = ("Pip v4 safety board, netlist v4 (rnd/electrical.py -> docs/rnd/electrical.md *Safety board*).\n"
+    intro = ("Pip v4 safety board, netlist v5 (rnd/electrical.py -> docs/rnd/electrical.md *Safety board*).\n"
              "Generated by `python -m rnd.kicad_board`; the drawing cannot drift from the analysed netlist:\n"
              "rnd/kicad_check.py compares the exported netlist with the model and with electrical.py's table.\n"
-             "Fields on every symbol: Origin (netlist v4 / added: why), NetlistRef (the electrical.py ref it implements),\n"
+             "Fields on every symbol: Origin (netlist v5 / added: why), NetlistRef (the electrical.py ref it implements),\n"
              "Location (board / chassis), Variant (all / robot / M1), Basis (where the value comes from).\n"
              "Review: docs/rnd/safety_board_kicad.md and the G-SB checklist in docs/rnd/safety_board_tests.md.")
     r.append(f'  (text {Qs(intro)} (at 30 150 0) (effects (font (size 2 2)) (justify left bottom)) (uuid "{uid("root", "intro")}"))')
@@ -1063,11 +1092,11 @@ def write_project():
                  "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25, "diff_pair_width": 0.2, "microvia_diameter": 0.3,
                  "microvia_drill": 0.1, "wire_width": 6, "bus_width": 12, "line_style": 0, "pcb_color": "rgba(0, 0, 0, 0.000)",
                  "schematic_color": "rgba(0, 0, 0, 0.000)"},
-                {"name": "POWER", "clearance": 0.5, "track_width": 6.0, "via_diameter": 1.6, "via_drill": 0.8,
+                {"name": "POWER", "clearance": 0.5, "track_width": 0.6, "via_diameter": 1.0, "via_drill": 0.5,
                  "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25, "diff_pair_width": 0.2, "microvia_diameter": 0.3,
                  "microvia_drill": 0.1, "wire_width": 6, "bus_width": 12, "line_style": 0, "pcb_color": "rgba(0, 0, 0, 0.000)",
                  "schematic_color": "rgba(0, 0, 0, 0.000)"},
-                {"name": "GATE", "clearance": 0.25, "track_width": 0.8, "via_diameter": 1.0, "via_drill": 0.5,
+                {"name": "GATE", "clearance": 0.25, "track_width": 0.4, "via_diameter": 0.8, "via_drill": 0.4,
                  "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25, "diff_pair_width": 0.2, "microvia_diameter": 0.3,
                  "microvia_drill": 0.1, "wire_width": 6, "bus_width": 12, "line_style": 0, "pcb_color": "rgba(0, 0, 0, 0.000)",
                  "schematic_color": "rgba(0, 0, 0, 0.000)"}],

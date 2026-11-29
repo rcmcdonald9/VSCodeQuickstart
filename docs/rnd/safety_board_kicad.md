@@ -1,19 +1,135 @@
-# Safety board in KiCad (netlist v4 → schematic + board, for review gate G-SB)
+# Safety board in KiCad (netlist v5 → schematic + routed board, for review gate G-SB)
 
-**What this is:** the electrical.md *Safety board* netlist (v4, rnd/electrical.py) drawn as a real KiCad 7 project in
+**What this is:** the electrical.md *Safety board* netlist (**v5**, rnd/electrical.py) drawn as a KiCad 7 project in
 [hardware/safety_board/](../../hardware/safety_board/), generated from the netlist source so the drawing cannot drift from the
 analysed design. It is the "board drawn in KiCad" that RND_PLAN §4 item 5 and the G-SB gate ([safety_board_tests.md](safety_board_tests.md))
-wait for. **Schematic: complete, ERC clean. PCB: placed with power pours, not routed.** Not a certified safety function.
+wait for. **W22b (owner, 2026-11-28: "Fix the safety board first, then we'll review"):** the 13 netlist issues the W20b drawing patched
+(N1–N13) are fixed in electrical.py itself, the open design values are chosen (*For the reviewers* below), and the board is routed.
+**Review revision: commit `065df47489693fcafbb91978c7e75757a177cf94`** (the commit after it only writes this hash into this page) (the reviewers are the owner and the owner's father, D30; nothing here is reviewed or signed). Not a certified safety function.
 
 | | Result |
 |---|---|
-| Schematic | 6 sheets (root + Power, Clamp, Logic, Base, Connectors), 302 parts (141 from netlist v4, 161 added by the drawing, each with its reason), 153 nets, every IC pin connected or flagged |
-| KiCad ERC (eeschema 7.0.11) | **0 errors, 0 warnings** ([safety_board_erc_kicad.rpt](../../hardware/safety_board/safety_board_erc_kicad.rpt); screenshot `out/erc_gui_2_result.png`) |
+| Schematic | 6 sheets (root + Power, Clamp, Logic, Base, Connectors), 304 parts (186 from netlist v5, 118 added by the drawing: pull / series resistors, decoupling, regulator capacitors, connectors, studs, test points, each with its reason), 153 nets, every IC pin connected or flagged |
+| KiCad ERC (eeschema 7.0.11) | **0 errors, 0 warnings** ([safety_board_erc_kicad.rpt](../../hardware/safety_board/safety_board_erc_kicad.rpt)) |
 | Netlist ERC (KiCad pin matrix on the exported netlist) | 0 errors, 0 warnings ([safety_board_erc.txt](../../hardware/safety_board/safety_board_erc.txt)) |
-| Cross-check drawing ↔ model ↔ electrical.py | 153/153 nets identical node-for-node; 43/43 netlist rows drawn, 118/118 named nets on the named parts; 15/15 block-diagram chains ([safety_board_crosscheck.txt](../../hardware/safety_board/safety_board_crosscheck.txt)) |
-| PCB | 240 × 135 mm, 2 layers, 2 oz (70 µm) copper, 288 footprints placed, power pours filled; **signal routing not done** |
-| KiCad DRC (pcbnew 7.0.11) | **0 rule errors** (clearance, courtyard, mask, edge); 499 unconnected pads (= the unrouted board); warnings: 39 silk overlaps, 2 silk-to-edge, 199 "footprint not found in library" (headless library-table artefact, below) ([safety_board_drc.rpt](../../hardware/safety_board/safety_board_drc.rpt)) |
-| Exports | [schematic PDF](../../hardware/safety_board/safety_board_schematic.pdf), [board netlist](../../hardware/safety_board/safety_board.net) (for the PCB), [full netlist with the chassis parts](../../hardware/safety_board/safety_board_full_netlist.xml), [BOM CSV](../../hardware/safety_board/safety_board_bom.csv) (185 lines, with Location / Variant / Origin / Netlist ref), [PCB front](../../hardware/safety_board/safety_board_pcb_front.pdf) / [back](../../hardware/safety_board/safety_board_pcb_back.pdf) |
+| Cross-check drawing ↔ model ↔ electrical.py | **0 differences**: 153/153 nets identical node-for-node; 51/51 netlist rows drawn, 186/186 net claims, 19/19 block-diagram chains ([safety_board_crosscheck.txt](../../hardware/safety_board/safety_board_crosscheck.txt)). **No generator patches left for N1–N13**: every part the W20b drawing added for them is now a netlist-v5 part (Origin `netlist v5`) |
+| Board sim (`python -m rnd.safety_board_sim`, ngspice) | re-run on v5: same verdicts as before (111 ✅ / 49 ❌ rows, the ❌ being the documented counter-examples and limits); see *Sim re-run* below |
+| PCB | 240 × 135 mm, 2 layers, 2 oz (70 µm), 290 footprints; power copper as zones; logic **autorouted with Freerouting 1.9.0**: 3070 track segments (14.2 m), 306 vias; **53 connections left unrouted** (listed under *Routing status*) |
+| KiCad DRC (pcbnew 7.0.11) | **0 clearance errors**; rule violations: none; unconnected: 53; warnings: 27 silk overlaps, 1 silk-to-edge, 1 silk clipped by mask, 0 dangling vias, 2 dangling track stubs (from the removed edge run), 199 "footprint not found in library" (headless library-table artefact, as in W20b) ([safety_board_drc.rpt](../../hardware/safety_board/safety_board_drc.rpt)) |
+| Fabrication outputs | [hardware/safety_board/fab/](../../hardware/safety_board/fab/): Gerbers (F/B copper, mask, paste, silk, edge), Excellon drill (PTH / NPTH) + drill map, PCB front / back PDFs, schematic PDF, BOM CSV, pick-and-place CSV |
+
+## W22b: what changed (netlist v4 → v5, routed board)
+
+**N1–N13 fixed at the source** (rnd/electrical.py `safety_board_lines()`; electrical.md *Safety board*, "Netlist v5" paragraph). The KiCad
+generator now only checks the v5 table (`need()`) and draws it; none of these parts is `added: issue Nx` any more, and kicad_check.py
+lost its R3→R5 and S1c/d special cases.
+
+| # | W20b issue | v5 in electrical.py |
+|---|---|---|
+| N1 | duplicate R3 (clamp NH-50 and pre-charge RH-50) | pre-charge resistor is **R5** (row "R5"; block diagram "K2 contact ─ R5 3.3Ω RH-50") |
+| N2 | +24V_L had no source | row **F5** 2 A slow-blow VIN → +24V_L (coil chain, aux loop, U20), apart from F2 |
+| N3 | no 5 V for the ACS724 | row **U32** MCP1703A-5002 (+12V → +5V, U19 only); U19's row says "5 V, from U32" |
+| N4 | U7 was a 2-input OR for three terms | U7 **SN74LVC1G332** 3-input OR: OV ∨ U16 ∨ FORCE |
+| N5 | Q5 30 V; no K2 coil suppression | row "K2, Q5, D9": Q5 **MMBTA06** (80 V NPN, drive specified at 3.3 V), R17 1.5 k / R18 10 k, **D9** 1N4148W across the coil |
+| N6 | unreferenced parts | F4, D8, R11–R13 / R14 (gate resistors), R52·C46, R67·C51, R94·C59, R95·C60, R96·C62, R20/R21/D20/C20 (were R_c / R_d / D_db / C_db), U30 (was U5a), U31 (was U22b), U57, U51, U53 |
+| N7 | base clamp leg had no film cap | **C4** 10 µF film in the base leg row |
+| N8 | caster GPIO unnamed | **GPIO26** (`CASTER_GPIO`), CASTER_REL on J18 pin 6 |
+| N9 | SB1 not debounced | row "R62, R63, C49, U59": 10 k / 100 nF (τ 1 ms), 100 k pull-down, 74LVC1G17 |
+| N10 | Q4 driven at 3.3 V; U17 would see 12 V | Q4 gate = **U9 OUTB (12 V)** via R15 / R16, U9 INB = U8_OUT; U17 = XOR(**U8_OUT**, AUX_DB) |
+| N11 | boolean terms had no gates | rows "U40, U41, U60, U61" (D / STOP), "U43, U44, U62, U63, D21" (CLR̄), "U46, U47" (K2_DRIVE), "U52" (DISC → U6), "U26, U54, U55" (DISC_B), U56 (base clamp OR) |
+| N12 | AUX_RAW not stiff | row "U12, U13, U58": PC817 collector + R60 pull-up → **U58 74LVC1G14** → AUX_RAW push-pull |
+| N13 | 2 vs 4 NC blocks | "S1, S2": **4 NC blocks each** (a, b every board; c, d to U20); the separate S1c/d row is gone |
+
+**Also new in v5:** brown-out supervisor **U34** (MCP120-300, open-drain on U10's CLR̄ node ∥ R9·C9); the LM5069 support values
+(R79 1.5 mΩ, R82 18.7 k, C56 100 nF, C55 33 nF) with their checks in electrical.md; TL431 bias R43 560 Ω and decoupling C44 470 pF;
+NT1 on the 2 mm net-tie footprint (as NT2). The logic terms (`U10_D`, `U10_CLR`), every threshold and every timer are unchanged.
+The decoupling capacitors are numbered in generation order, so U34's 100 nF moved C132–C138 by one (values per IC unchanged).
+
+**Sim re-run (`python -m rnd.safety_board_sim`):** every row has the verdict it had before (111 ✅ / 49 ❌, where the ❌ rows are the
+documented counter-examples: v3 as drawn, all-joints-at-peak regen, the base bus without its clamp leg, the caster snag cases).
+The only numbers that moved are in §6 (base): the twin's mass is 32.0 kg (was 31.9 kg, an upstream CAD change, not this revision),
+which moves the unclamped base-bus peaks 36.45 → 36.46 V / 45.17 → 45.18 V, the clamp-leg energy 7.1 → 7.2 J and one snag force
+3612 → 3613 N. The netlist-v5 changes do not enter the model (same logic, thresholds, timers). **Found and fixed:** the sim regenerates
+safety_board_tests.md, and its generator still wrote the pre-D30 G-SB text (routes A–C only): a reviewer's re-run (evidence item 5)
+would have silently removed route D. `tests_md()` now emits the committed D30 text; the regenerated file is byte-identical.
+safety_board_tests.md itself is untouched (its T4 still says "R3 temperature" for the pre-charge resistor, now R5: for the tests owner).
+
+## For the reviewers (W22b: every value chosen in this revision, with its source)
+
+The owner and the owner's father review this revision for G-SB (D30). Nothing below is reviewed or signed here; each line is
+a value to check. **Datasheet access:** ti.com, microchip.com and the distributor PDF hosts are not reachable from the
+drafting environment, so TI/Microchip numbers were taken from web-search extracts of the datasheets on 2026-11-28 and are
+marked as such; re-read them from the PDFs.
+
+**Base switch U21 (LM5069-1) and Q9** (electrical.py `LM5069`, `BASE_SW`, `base_switch_values()`; electrical.md *LM5069-1 base switch* table)
+
+| Part | Value | How it was chosen | Source / status |
+|---|---|---|---|
+| R79 sense | **1.5 mΩ 1 % 3 W 2512** (was 1 mΩ) | current limit = V_CL / R_S = 48.5 / 55 / 61.5 mV → **32.3 / 36.7 / 41.0 A**: typical ≈ the 35 A intent, low corner above the base's threshold-climb peak 28.8 A + caster solenoid 1.1 A = 29.9 A; circuit breaker 80 / 105 / 130 mV → 53 / 70 / 87 A | TI SNVS452G electrical table (web-search extract) |
+| R82 power limit | **18.7 kΩ** (was 20 k ESTIMATE) | P_FET = R_PWR / (1.25·10⁵ · R_S) = **100 W** (76–124 W, the table's 19–31 mV spread taken as ± 24 %); the dv/dt start dissipates ≤ 28.8 W (25.2 V × (0.92 A inrush + 0.2 A idle + 25 mA bleeder)), so power limiting and the fault timer never run during a normal start | equation from the LM5069 eval-board text; it reproduces the datasheet test point (25 mV at 48 V, 150 kΩ). Reviewer: the power-limit accuracy at a 6 mV sense voltage (4 A × 1.5 mΩ) is the weak point |
+| C56 timer | **100 nF X7R** (was 1 µF ESTIMATE) | fault time = C·4.0 V / I_flt (51 / 85 / 120 µA) = **3.3 / 4.7 / 7.8 ms**; Q9 energy at a fault ≤ 124 W × 7.8 ms = **0.97 J**; insertion delay C·4.0 V / 5.5 µA (3–8 µA) = 50 / 73 / 133 ms after U21 EN | SNVS452G (web-search extract). **Reviewer: IRFB7530 SOA at 25 V for 8 ms (≈ 5 A), not checked here** |
+| C55 + R81 dv/dt | **33 nF + 1 kΩ** (was 47 nF) | VBUS_B slew = I_GATE / C = 16 µA / 33 nF = 485 V/s → **25.2 V in 52 ms** (BASE_SWITCH t_soft 50 ms); inrush into the 1.89 mF of drives + C4 = 0.92 A (T19 allows ≤ 12 A); Q9's C_gd neglected (makes the ramp slightly slower) | gate current 16 µA: SNVS452G (web-search extract) |
+| R83 / R84 UVLO | 38.3 k / 10 k (unchanged) | on at 2.5 V × (1 + 38.3/10) = **12.1 V** of U21_EN (= +24V_L through U20's contacts), 21 µA × 38.3 k = 0.80 V hysteresis | 2.5 V / 21 µA: SNVS452G (web-search extract) |
+| R85 / R86 OVLO | 102 k / 10 k (unchanged) | off at **28.0 V** (26.9–29.1 V with the 2.4–2.6 V threshold), above the clamp's highest VIN of 26.3 V | as above |
+
+**Logic supply and reset**
+
+| Part | Value | How it was chosen | Source / status |
+|---|---|---|---|
+| U34 brown-out | **MCP120-300** (open-drain, SOT-23-3), on LATCH_CLRn ∥ R9·C9 | the checklist asks that a brown-out below 2.5 V clears LATCH; a ≈ 3.0 V trip clears it before the TLV3202 comparators leave their 2.7 V minimum supply and stays below the 3.3 V rail's − 3 % (3.2 V, T0) | suffix → trip voltage and the reset hold-off are ESTIMATEs (Microchip MCP120 family; datasheet not reachable): **reviewer confirms the -300 threshold (≈ 2.9–3.0 V)** |
+| R43 TL431 bias | **560 Ω** (was 680 Ω) | (3.2 − 2.507) / 560 = **1.24 mA** at the rail's − 3 % and the TL431B's + 0.5 % ≥ the 1 mA minimum cathode current (680 Ω gave 1.03 mA, plus the divider loads) | TL431 I_K(min) 1 mA |
+| C44 TL431 decoupling | **470 pF C0G** (was 1 nF) | the TL431 is unconditionally stable for C_L < 1 nF (or > 10 µF); 1 nF sat on that bound, 470 pF leaves margin for the comparator inputs and copper (≈ 20 pF) | TI stability-boundary chart as summarised on Wikipedia; a TI E2E answer puts the unstable region's start near 6.5 nF at 2.6 mA. **Reviewer: check the chart (curve A, V_KA = V_REF) at 1.2 mA** |
+| U32 5 V | MCP1703A-5002 from +12 V | the ACS724 is a 5 V part (N3); ≈ 10 mA × 7 V = 70 mW | – |
+| F5 | 2 A slow-blow 1206, VIN → +24V_L | K1 coil + K2 coil + aux loop + U20 ≈ 0.4 A ESTIMATE (N2) | **reviewer: the ALEV100 coil current** |
+
+**Coil drivers**
+
+| Part | Value | How it was chosen | Source / status |
+|---|---|---|---|
+| Q5 | **MMBTA06** (80 V NPN, SOT-23; was the 30 V IRLML6344) | V_CEO 80 V ≥ 2 × 28 V (checklist); a BJT's drive is specified at 3.3 V (V_BE(sat)), which no 60 V SOT-23 MOSFET found here was | ESTIMATE: G5LE-1 24 V coil ≈ 17 mA (≈ 400 mW) |
+| R17 / R18 | **1.5 kΩ / 10 kΩ** (were 100 Ω / 100 kΩ for the MOSFET) | I_B = (3.3 − 0.8) / 1.5 k = 1.7 mA → forced β ≈ 10 at 17 mA; 10 k base pull-down (dead driver = off) | – |
+| D9 | 1N4148W across K2's coil | checklist: coil suppression on K2 too. A plain diode slows K2's release (ESTIMATE ≤ 10 ms): on an aborted pre-charge FORCE can overlap it, ≤ 24 V / 3.3 Ω = 7.3 A through R5 for ≤ 10 ms ≈ 1.8 J (RH-50 rating 1250 J) | reviewer: acceptable, or a Zener in series as on K1 |
+| Q4 drive | U9 OUTB (12 V) → R15 10 Ω → Q4 gate, R16 10 k pull-down; U17 reads U8_OUT | N10: the IRL540N is specified at V_GS 10 V; U17's XOR stays at 3.3 V | – |
+
+**Values unchanged but now named in electrical.py (N-fixes):** U7 74LVC1G332 (OV ∨ U16 ∨ FORCE); U58 74LVC1G14 + R60 10 k (push-pull AUX_RAW);
+SB1 debounce R62 10 k / C49 100 nF (τ 1 ms) + R63 100 k + U59 74LVC1G17; C4 10 µF film on VBUS_B; the caster release on **GPIO26**
+(the sw/ owner assigns it in the bring-up config); 4 NC blocks per mushroom.
+
+**Still open for the reviewers (not changed by this revision):** the project-library pinouts drawn from memory (TLV3202, 74LVC1G74,
+TLV3012, UCC27524, UCC27517, LM5069-1, AQV252G, VS-40CPQ060, G9SA-321-T, ALEV100, and now MCP120-xxxxTT from the KiCad library);
+U19 pin 6 (FILTER vs BW_SEL) and the 66 mV/A sensitivity; Q11 (IRLML2060) R_DS(on) at the Pi's 3.3 V gate drive; R-78B12-2.0 for U2;
+D1 + Z1 wording in the checklist; **D32's board-level timer pair is not drawn yet: U20 is still the G9SA footprint/terminals.**
+
+## PCB: placement, power copper, routing, DRC (W22b)
+
+Board images: [front](../../hardware/safety_board/safety_board_pcb_front.pdf), [back](../../hardware/safety_board/safety_board_pcb_back.pdf). The W20b
+placement had the power pins above their pours (499 unconnected pads) and the logic packed too tightly to route; W22b re-placed the board.
+
+**Stack-up:** 240 × 135 mm, 2 layers, 2 oz (70 µm) both sides, 1.6 mm FR4, ENIG; 4 × M3 holes (H4 moved to the left edge, x 3.5 / y 40.5, clear of Q6).
+
+**Power stage (top band, y 0–62)**
+
+- **One heatsink row** along the top edge (pins at y = 9, tabs to the edge, one insulated Al bar): Q6 (ideal diode), Q9 (base switch), D7 + Q10 (base clamp leg), then Q1/D4, Q2/D5, Q3/D6 (arm clamp legs). Q4 left the row (its coil current needs no heatsink) and sits with J13 in the logic area.
+- **One net per layer where pins interleave** (a vertical TO-220 has G-D-S, the common-cathode TO-247 A-K-A):
+  - *Supply:* F1_OUT on **B.Cu** (J2 stud → Q6 source, 16 mm wide), VIN on **F.Cu** (Q6 drain → J4 stud and R79, 16 mm; also B.Cu around J4, stitched). The Q6 drain is the middle pin: its finger is ≈ 2.2 mm wide for ≈ 1 mm below the pad before the 16 mm copper (0.5 mm power-to-power clearance there).
+  - *Arm clamp:* **VBUS on F.Cu over a solid PGND plane on B.Cu** (parallel plates). Each leg's drain is an F.Cu island (Q drain, diode anode 1, M4 stud J7 / J8 / J9; 12.9 mm wide); the diode's second anode reaches the island through a **B.Cu bridge** under the cathode; the cathode and C2+ / J10 / C1+ / J5 / R6 are on the VBUS copper; the MOSFET sources, C2−, C1−, D3's anode and R6's far end on the PGND plane. J3 (supply −) and J12 (arm return) also have PGND on F.Cu at the right edge.
+  - *Base:* Q9's source feeds VBUS_B on **B.Cu** (8.5 mm), stitched to the VBUS_B **F.Cu** copper that covers the base leg (D7 cathode, J23, C4+, F4, R8); the base leg's drain is a **B.Cu island** (Q10 drain, both D7 anodes, J22) under it; Q10's source, C4− and R8 on a PGND region joined to the main plane along the channel's bottom; BASE_OUT (F4 → J20) on F.Cu.
+  - *Arm branch:* U19's IP+ pins on a VBUS finger, ARM_F (U19 IP− → F3) and ARM_LEAD (F3 → J11, 29 mm wide) on F.Cu; J12 next to J11.
+- **Base switch Kelvin pocket:** R79 (1.5 mΩ 2512) stands vertically under Q9's drain; the copper reaches only the outer half of each pad, and U21 (LM5069) sits beside it, with **SENSE and VIN routed from R79's pads** (checked in the routed board: U21-1 ← R79-2, U21-2 ← R79-1). The router also ran a VIN tap for the OVLO divider and the logic VIN pads from that same trace down through the VIN copper, so the VIN sense is not a pure Kelvin tap: it also touches the VIN zone 1–5 mm from the pad (≈ 3 mV at 30 A against the 48.5 mV limit threshold, ESTIMATE). Reviewer: accept, or cut that branch at R79 when the open connections are finished. Q9_D is a 1.9 mm finger from Q9's drain to R79 (≈ 7 mm, ≈ 1 mΩ): fine for the 2.2 A sustained base current, ≈ 0.8 W for the seconds of a 30 A threshold climb (reviewer: acceptable, or widen with a B.Cu finger and vias).
+- **Gates:** every gate pin leaves upward into a copper-free strip along the top edge (the zones stop at y = 7.5) and runs to its driver in the **channel** (x 58–88: U9 + R11–R13 + R40–R42, U31 + R14 + R90, the LM5069 passives, U1 sits in the top strip next to Q6). The first ≈ 3 mm of each gate trace pass under the package's own body (solder mask + lead standoff; the drain tab is on the far side). Arm clamp gate runs are ≤ ≈ 95 mm over the PGND plane (≈ 60 nH ESTIMATE, damped by the 10 Ω R_G).
+- **Clamp commutation loop** (checklist: ≤ 30 nH): film cap C2 → VBUS plane (F.Cu) → diode cathode … MOSFET source → PGND plane (B.Cu) → C2. The planes are 1.46 mm apart, ≥ 20 mm wide over ≈ 40 mm: ≈ 4 nH; with C2's lead / ESL (≈ 10 nH) and the TO-247 / TO-220 leads (≈ 5–7 nH each) the loop is **≈ 25–30 nH (ESTIMATE)**. C2 sits 35–40 mm below the row: a reviewer wanting margin can ask for a 1 µF / 100 V ceramic per leg at the row.
+- **Copper vs current (IPC-2221 external, 20 K rise, 70 µm):** supply 37.3 A sustained needs 14.5 mm (16 mm on each of F1_OUT and VIN ✓); the 52 A SE-1000 trip needs 23 mm (only until the supply's latch-off); arm branch 20 A needs 6.1 mm (ARM_F ≥ 8.6 mm, ARM_LEAD 29 mm ✓); a clamp leg's 9.4 A rms needs 2.2 mm (DRN islands 12.9 mm ✓); base branch 20 A fuse rating 6.1 mm (VBUS_B ≥ 8.5 mm ✓). The routed signal tracks are 0.2 mm (Default), 0.4 mm (GATE) and 0.6 mm (POWER taps: dividers, bleeders, sense lines and the solenoid).
+- **Creepage:** VBUS, VIN, VBUS_B, F1_OUT, BASE_OUT and the arm-branch zones keep **1.0 mm** from every other net (checklist: ≥ 1 mm VBUS ↔ logic), except at the pin fingers between two power nets (0.5 mm); PGND / DRN zones 0.5 mm.
+- **Grounds:** logic GND is a pour on both layers over the logic area (and the routed GND tracks); it meets PGND only at the net tie **NT2**, beside C1 (its PGND pad on an anchor via into the PGND plane ≈ 25 mm from C1−). NT1 ties VBUS_SNS to VBUS at the VBUS copper edge near J5. Both net ties have a no-pour / no-track area around their copper.
+
+**Routing status.** Freerouting 1.9.0 on the DSN, 6 passes (≈ 70 min wall on a shared 4-core machine), spread placement; the 3 routed segments it laid within 0.5 mm of the board edge (one VREF run) were removed, which reopened that connection. Two longer runs (a 12-pass continuation on the routed board, and a re-placement with the LM5069 passives in the pocket, 8 passes) did not finish inside this environment's 2 h limit for a background job.
+
+**53 connections are not routed** (KiCad DRC 'unconnected items'; each is a ratsnest line in pcbnew). By net:
+
+- supply / ground nets: +3V3 5, PGND 3, +12V 2, GND 2, VBUS_B 2, +24V_L 1, VBUS 1, VIN 1
+- logic nets (one connection each unless noted): ARM_RAW, AUX_DB (2), BCLAMP_CMD, BEN_L (2), CLAMP_CMD, DISC, DISCB_RC, DISCB_REF, DISC_N, FORCE (2), FORCE_B, GPIO24, G_B, HB_B, LATCH, OC_REF, OV, PRE_OK, PT_RC, RUN, RUN_N, U16_RC, U21_EN, U21_OV, U21_PWR, U24_C, U25_RC, U5_C, U6_CLRn, U8_OUT (2), VBUS_SNS, VREF
+
+**Safety-relevant among them (finish these first):** ARM_RAW, AUX_DB, BCLAMP_CMD, BEN_L, CLAMP_CMD, DISC, DISCB_RC, DISCB_REF, DISC_N, FORCE, FORCE_B, G_B, HB_B, LATCH, OC_REF, OV, PRE_OK, PT_RC, RUN, RUN_N, U16_RC, U21_EN, U21_OV, U21_PWR, U24_C, U25_RC, U5_C, U6_CLRn, U8_OUT, VBUS_SNS. Most are long logic runs across the board (the channel's drivers to the logic area, the Pi connector, the base-channel one-shots); the supply / ground ones are small taps (decoupling, dividers, a pull-down) to a rail or to the edge of a zone, not the high-current copper, which the zones carry. They are finished by another Freerouting pass on the routed board (`--continue`, then `--ses`) or by hand in pcbnew before ordering; the DRC has no clearance error with them open, and every routed connection is in the Gerbers.
 
 ## Tooling and how to reproduce
 
@@ -21,19 +137,23 @@ wait for. **Schematic: complete, ERC clean. PCB: placed with power pours, not ro
 - **kicad-cli 7.0.11 has no `sch erc` and no `pcb drc`** (both arrived in KiCad 8.0; the KiCad 8 PPA and Flathub are blocked from this environment). So:
   ERC = eeschema's own ERC dialog driven headless in a virtual X server (`apt-get install -y xvfb xdotool imagemagick`, `python -m rnd.kicad_erc_gui`), plus a netlist-level ERC with KiCad's default pin-conflict matrix (rnd/kicad_check.py) that runs on every generation;
   DRC = `pcbnew.WriteDRCReport` from KiCad's python module (rnd/kicad_pcb.py, system `/usr/bin/python3`, which has `pcbnew`). On KiCad 8+ use `kicad-cli sch erc` / `kicad-cli pcb drc` on the same files.
+- **Routing: Freerouting 1.9.0** (GitHub release jar, Java 21 from `apt-get install -y default-jre`; it needs a display even in batch mode, so it runs under `xvfb-run`). rnd/kicad_pcb.py exports a Specctra DSN in which the power copper is a set of keepouts and the pins the zones already join are left out of the network, runs Freerouting, reads its SES back (its own parser: `pcbnew.ImportSpecctraSES` needs the GUI board in KiCad 7), then fills the zones. A full run takes ≈ 1 h on one core, so it can run apart: `--dsn-only`, then the printed `xvfb-run … java -jar freerouting-1.9.0.jar -de … -do … -mp 30 -mt 1 -oit 100`, then `--ses <file>`. The jar is `$PIP_FREEROUTING_JAR` or `~/.cache/pip_freerouting/freerouting-1.9.0.jar` (downloaded if missing); not committed.
+- **Net classes:** pcbnew's standalone `LoadBoard` does not apply the project's net-class patterns and its `Save` rewrites the .kicad_pro without them (the W20b project had lost them that way: its DRC ran everything as Default). rnd/kicad_pcb.py now assigns Default / POWER / GATE itself before the DSN export and the DRC, and writes them back into the .kicad_pro after every save.
 - First run of pcbnew on a fresh machine: `cp /usr/share/kicad/template/fp-lib-table ~/.config/kicad/7.0/` (eeschema's first-run dialog creates the symbol table; rnd/kicad_erc_gui.py clicks it).
 
 ```
-python -m rnd.kicad_board --pcb      # schematic + project + netlists + PDF + BOM + cross-check + netlist ERC, then the PCB + DRC
+python -m rnd.kicad_board --pcb      # schematic + project + netlists + PDF + BOM + cross-check + netlist ERC, then the PCB (placement, Freerouting, zones, DRC, fab/)
+/usr/bin/python3 -m rnd.kicad_pcb --dsn-only                          # PCB placement + DSN only; prints the Freerouting command
+/usr/bin/python3 -m rnd.kicad_pcb --ses hardware/safety_board/out/route/safety_board.ses   # import that route, fill, DRC, fab/
 python -m rnd.kicad_erc_gui          # KiCad's own ERC (eeschema under Xvfb) → safety_board_erc_kicad.rpt
 python -m rnd.kicad_check            # cross-check only (after a generation)
 ```
 
-Files: rnd/kicad_board.py (design model + schematic writer), rnd/kicad_symbols.py (project symbol library), rnd/kicad_sexp.py (S-expression reader / writer, library flattening), rnd/kicad_check.py (cross-check + netlist ERC), rnd/kicad_pcb.py (board), rnd/kicad_erc_gui.py (GUI ERC). **Do not edit the .kicad_sch files by hand**: change electrical.py (or the drawing layer in kicad_board.py) and regenerate. If electrical.py's table changes in a way the drawing assumed (a part, a net, a value with no constant), `need()` stops the generator with the row that drifted.
+Files: rnd/kicad_board.py (design model + schematic writer), rnd/kicad_symbols.py (project symbol library), rnd/kicad_sexp.py (S-expression reader / writer, library flattening), rnd/kicad_check.py (cross-check + netlist ERC), rnd/kicad_pcb.py (board: placement, zones, Freerouting round trip, DRC, fabrication outputs), rnd/kicad_erc_gui.py (GUI ERC). **Do not edit the .kicad_sch files by hand**: change electrical.py (or the drawing layer in kicad_board.py) and regenerate. If electrical.py's table changes in a way the drawing assumed (a part, a net, a value with no constant), `need()` stops the generator with the row that drifted.
 
 ## How the drawing follows electrical.py
 
-- **Parts**: every ref in electrical.md's ref table and block diagram is a symbol; the KiCad field `NetlistRef` gives the electrical.py ref (block) it implements, `Origin` says `netlist v4` or `added: <why>`, `Location` board / chassis, `Variant` all / robot (base channel, not fitted on the M1 bench) / M1, `Basis` where its value comes from.
+- **Parts**: every ref in electrical.md's ref table and block diagram is a symbol; the KiCad field `NetlistRef` gives the electrical.py ref (block) it implements, `Origin` says `netlist v5` (`netlist v5 (glue gate, N11)` for the named boolean gates) or `added: <why>`, `Location` board / chassis, `Variant` all / robot (base channel, not fitted on the M1 bench) / M1, `Basis` where its value comes from.
 - **Values** come from electrical.py's constants where they exist (watchdog R4 from `bringup.yaml watchdog_s`, one-shots from `T_FORCE` / `T_ON_MIN`, debounce from `AUX_DEBOUNCE`, clamp divider from `CLAMP` and `CMP_FILTER`, timers from `T_PRE_TIMEOUT` / `DISC_WINDOW`, `R_PRE`, `R_BLEED`, `C_BULK`, fuses), otherwise from the table text (checked). Resistors are E96, the comparator divider 0.1 %:
 
 | Quantity | electrical.py | Drawn |
@@ -49,11 +169,13 @@ Files: rnd/kicad_board.py (design model + schematic writer), rnd/kicad_symbols.p
 | DISC_B (U26) | 50 ms | 50.3 ms |
 | 12 V UVLO U18 | 10.5 V | 10.56 V (75 k / 10 k on the TLV3012's 1.242 V) |
 | arm overload U19 | 16 A, 5 s | 16.2 A, 5.0 s (66 mV/A ESTIMATE) |
-| debounce, R3/R5, bleeders, C1, NH-50 | as electrical.py | identical |
+| debounce, R5 (pre-charge), bleeders, C1, NH-50 | as electrical.py | identical |
+| LM5069 limit / P_FET / fault / ramp (U21) | 35 A intent, 50 ms (BASE_SWITCH, BASE_SW) | 36.7 A (32.3–41.0), 100 W, 4.7 ms, 52 ms (R79 1.5 mΩ, R82 18.7 k, C56 100 nF, C55 33 nF) |
+| TL431 bias / decoupling (U33) | TL431_DEC | 1.24 mA at 3.2 V (R43 560 Ω); C44 470 pF C0G |
 
-`python -m rnd.safety_board_sim` was not re-run: every drawn value above is the electrical.py value or inside the tolerance band the simulation already applies (± 1 % thresholds, ± 10–20 % timers). The G-SB reviewer re-runs it anyway (gate evidence item 5).
+`python -m rnd.safety_board_sim` was re-run on v5 (W22b): every row keeps its verdict (*W22b: what changed*). The G-SB reviewers re-run it anyway (gate evidence item 5).
 
-- **Pin level.** electrical.md names functions and nets, not pins. The drawing adds what a buildable circuit needs and marks it: 16 glue gate ICs for the boolean terms (U10 D and CLR̄, K2_DRIVE, DISC → U6 trigger, the base clamp OR and DISC_B AND), gate pull-downs and series resistors, decoupling (one 100 nF per IC), the comparator dividers, the LM5069 support parts, the studs and harness connectors for the chassis parts, test points.
+- **Pin level.** electrical.md names functions and nets, not pins. Since v5 the glue gates for the boolean terms (U10 D and CLR̄, K2_DRIVE, DISC → U6 trigger, the base clamp OR and DISC_B AND) are electrical.py rows; the drawing still adds, and marks, gate pull-downs and series resistors, decoupling (one 100 nF per IC), the comparator dividers, the LM5069 support parts, the studs and harness connectors for the chassis parts, test points.
 - **Chassis parts** (F1, K1, R1–R3 / R7 NH-50, R5 pre-charge RH-50, S1, S2, SB1, TH1, U20, the supply cable J1, TP2 at the dummy bank) are drawn with `on_board no`: they are in the schematic, the full netlist and the BOM, and reach the board through M5 / M4 studs (10 AWG lugs) and keyed Micro-Fit / JST-VH harnesses.
 - **Net names = electrical.py names** (all nets are global labels): VIN, VBUS, VBUS_B, COIL+ / COIL-, AUX_A / AUX_B / AUX_RAW / AUX_DB, LATCH, RUN, K2_DRIVE, PRE_OK, OV, FORCE, FORCE_B, WD_OK, WD_B, DISC, DISC_B, UV12, OC, PRE_TIMEOUT, U8_OUT, K2_C, F1_OUT, GPIO17 / 22 / 23 / 24 / 27. Two drawing-only nets: **PGND** (power return) joins **GND** (logic) only at net tie NT2 at C1−, and **VBUS_SNS** is Kelvin-tied to VBUS at NT1 (checklist layout items).
 
@@ -61,54 +183,18 @@ Files: rnd/kicad_board.py (design model + schematic writer), rnd/kicad_symbols.p
 
 | Sheet | Contents |
 |---|---|
-| Power | supply → F1 → ideal diode U1/Q6 → VIN; K1 (chassis) and its coil driver Q4 (100 V, 12 V gate from U9 OUTB), D1 + Z1; K2 + R3 pre-charge (drawn R5), Q5; C1, NT1, NT2; arm branch U19 + F3; logic supply F2 → U2 → U3 (+ U32 5 V); F5 → +24V_L |
-| Clamp | R1–R3 (chassis) ∥ D4–D6, Q1–Q3, R_G, pull-downs, C2, D3, R6; U7 OR3 → U9; U16; U4 (OV, PRE_OK) + TL431B |
-| Logic | U30 (U5a) + U5 watchdog; S1b·S2b chain + U13; aux opto U12 → U58 → AUX_RAW → debounce U29 → AUX_DB; STOP / ARM / CLR̄ glue; SB1 debounce; U10 LATCH, U28 RUN; K2_DRIVE, U11; U15, U52, U6 FORCE; U8 + U57; U17 + U51 DISC; U18 UV12; U19's comparator U53 (OC) |
-| Base (robot only) | U20 + U27; Q9 / U21 LM5069-1 + shunt; F4; R7 ∥ D7, Q10, C4, R8; U23, U24, U25, U56 → U31 (U22b); U22 WD_B; U26 DISC_B; Q11 caster solenoid driver |
+| Power | supply → F1 → ideal diode U1/Q6 → VIN; K1 (chassis) and its coil driver Q4 (100 V, 12 V gate from U9 OUTB), D1 + Z1; K2 + R5 pre-charge, Q5 (MMBTA06) + D9; C1, NT1, NT2; arm branch U19 + F3; logic supply F2 → U2 → U3 (+ U32 5 V); F5 → +24V_L |
+| Clamp | R1–R3 (chassis) ∥ D4–D6, Q1–Q3, R11–R13 (R_G), pull-downs, C2, D3, R6; U7 OR3 → U9; U16; U4 (OV, PRE_OK) + TL431B |
+| Logic | U30 + U5 watchdog; S1b·S2b chain + U13; aux opto U12 → U58 → AUX_RAW → debounce U29 → AUX_DB; STOP / ARM / CLR̄ glue; SB1 debounce; U10 LATCH (+ U34 brown-out), U28 RUN; K2_DRIVE, U11; U15, U52, U6 FORCE; U8 + U57; U17 + U51 DISC; U18 UV12; U19's comparator U53 (OC) |
+| Base (robot only) | U20 + U27; Q9 / U21 LM5069-1 + shunt; F4; R7 ∥ D7, Q10, C4, R8; U23, U24, U25, U56 → U31; U22 WD_B; U26 DISC_B; Q11 caster solenoid driver |
 | Connectors | K1 coil/aux J13; mushroom harnesses J14 / J15 and S1, S2 (4 NC each); ARM J16 + SB1; TH1 J17; U20 harness J19; Pi J18; mounting holes |
 
 **Test points** (safety_board_tests.md): TP1 VBUS, TP2 VBUS at the dummy bank (off-board probe point on ARM_LEAD), TP3 Q1 drain, TP4 Q1 gate, TP5 WD_OK, TP6 Q4 gate, TP7 Q4 drain, TP8 AUX_RAW, TP9 FORCE, TP10 LATCH, TP11 K2_DRIVE, TP12 AUX_DB, TP13 RUN. Added: TP14 +12 V and TP15 +3V3 (T0), TP16 VBUS_B, TP17 Q9 enable, TP18 Q10 gate, TP19 FORCE_B, TP20 DISC_B, TP21 WD_B (T17–T19), TP22 PRE_OK, TP23 OV, TP24 PRE_TIMEOUT, TP25 DISC, and scope-ground points TP26 GND, TP27 PGND at Q1, TP29 PGND at Q4.
 
-## Netlist issues found (to fix in rnd/electrical.py, not fixed there)
+## What the G-SB reviewers get (and what is still open)
 
-| # | Issue | How the drawing handles it |
-|---|---|---|
-| N1 | **Duplicate ref R3**: "R1–R3 0.56 Ω NH-50" (clamp) and "R3 Vishay RH-50 3.3 Ω" (pre-charge) | clamp keeps R1–R3; the pre-charge resistor is **R5** (NetlistRef "R3") |
-| N2 | **+24V_L has no source** (coil chain, K2 coil, aux loop, U20) and U2's row says nothing else may hang on F2 | **F5** 2 A from VIN → +24V_L (added) |
-| N3 | **U19 ACS724 is a 5 V part**; the netlist has 12 V and 3.3 V only | **U32** MCP1703A-5002 (added); output halved into the 3.3 V comparator |
-| N4 | **U7 is listed as SN74LVC1G32 (2 inputs) but must OR three terms** (OV, FORCE, U16's on-time) | drawn as **74LVC1G332** (3-input OR) |
-| N5 | **Q5 = IRLML6344 (30 V)** while design change 1 says Q5 ≥ 60 V; **K2's coil has no suppression** in the netlist (checklist asks for it) | Q5 drawn as listed (flagged); **D9** flyback across K2's coil added |
-| N6 | Parts with no ref: the base fuse "F 20A", Q11's flyback diode, the R/C of U6 / U16 / U22 / U24 / U25, the base leg's gate resistor | F4, D8, R67/C51, R52/C46, R96/C62, R94/C59, R95/C60, R14 |
-| N7 | **Base clamp leg has no local film capacitor** (the arm leg's C2 closes the 30 nH MOSFET–diode loop) | **C4** 10 µF film on VBUS_B (added) |
-| N8 | Caster-release gate "from the Pi": no GPIO named | J18 pin 6 `CASTER_REL` (assign a GPIO in sw/) |
-| N9 | **SB1 must be debounced** (checklist) but the netlist has no parts for it | R62 / R63 / C49 + U59 Schmitt (τ 1 ms) |
-| N10 | Q4 "gate U8_OUT" (3.3 V) but IRL540N is not specified at 3.3 V; design change 1 says drive it from the UCC27524's spare channel at 12 V. Then U17's "XOR(Q4 gate, …)" input would be 12 V on a 5.5 V part | Q4 driven by **U9 OUTB** from U8_OUT; U17 reads the logic-level command U8_OUT |
-| N11 | U10's D and CLR̄, K2_DRIVE and "DISC → U6 trigger" are boolean terms with no gates allocated (≈ 10 single-gate ICs, as route C notes) | glue U40, U41, U43, U44, U46, U47, U52, U60–U63 (+ U58, U59 above); CLR̄ = gate output wired-AND with the R9·C9 POR through D21 |
-| N12 | The debounce model assumes a stiff AUX_RAW; an opto emitter with a pull-down would put ≈ 10 kΩ in series with R_d (fall time ≈ 3×) | PC817 collector + pull-up → **U58 74LVC1G14** → AUX_RAW (push-pull) |
-| N13 | Minor: row "S1, S2" says 2 NC each, row "S1c/d, S2c/d" adds two more (4 each on the robot) | drawn with 4 NC blocks each |
-
-## Reviewer: verify (pinouts and values the drawing could not check against a datasheet here)
-
-- **Project-library pinouts** (pip_safety.kicad_sym, drawn from memory of the datasheets): TLV3202 (LM2903 body), 74LVC1G74 DCU, TLV3012 (SOT-23-6, open-drain, 1.242 V REF), UCC27524, UCC27517, LM5069-1 (MSOP-10), AQV252G, VS-40CPQ060 (1, 3 = A, 2 = K), G9SA-321-T terminal names, ALEV100 terminals. KiCad library parts used as-is (LM74700, PC817, G5LE-1 with NO = pin 4, ACS724, TL431DBZ, MCP1703, R-78B12).
-- **LM5069 sense**: electrical.py's "1 mΩ sense" with "35 A breaker": the LM5069 current-limit threshold (≈ 55 mV, check) gives ≈ 55 A on 1 mΩ; 35 A needs ≈ 1.5 mΩ. Timer C56, power-limit R82 and the dv/dt soft-start (C55 / R81) are ESTIMATEs to size for Q9's SOA.
-- U19 pin 6: FILTER per the KiCad symbol (1 nF fitted); if the chosen ACS724 variant has BW_SEL there, replace C53 by a link to GND. Sensitivity 66 mV/A ESTIMATE.
-- TL431B decoupling C44 1 nF: check the TL431 stability boundary at ≈ 1.2 mA.
-- R-78B12-2.0 chosen for U2 (32 V input) over the 28 V R-78E: the drive limit is 27.5 V.
-- POR: R9·C9 gives ≥ 50 ms after 3.3 V; the checklist's "brown-out below 2.5 V clears it too" needs a supervisor (not in the netlist, not drawn).
-- Checklist wording: with D1 + Z1 in series the Zener is reverse-biased only at turn-off (clamping); in normal operation D1 blocks and the Zener carries no current.
-
-## PCB (stretch): placement, copper, DRC
-
-- **Outline** 240 × 135 mm, 2 layers, **2 oz (70 µm) copper both sides**, 1.6 mm FR4, ENIG; 4 × M3 holes.
-- **Placement**: one heatsink row along the top edge (Q6, Q9, Q10, D7, Q1, D4, Q2, D5, Q3, D6, Q4; one aluminium bar, insulated pads under the drain tabs); the 10 AWG studs straight under their devices (J2 F1_OUT, J4 VIN, J22/J23 base leg, J7–J9 DRN1–3, J10 NH-50 common, J5 VBUS, J3 PGND); C2 between the clamp legs, C1 at the right with the VBUS stud and the arm branch (U19, F3, J11/J12); K2 and the pre-charge terminal J6 in the middle; the logic packed below on its own GND plane (B.Cu), which meets PGND only at NT2.
-- **Copper for the currents in electrical.md** (IPC-2221 external, 20 K rise, 70 µm): supply path 52 A (SE-1000 trip) needs ≈ 23 mm on one layer, the robot's 37.3 A sustained ≈ 14.5 mm; arm and base branches 20 A ≈ 6.1 mm; a clamp leg 9.4 A rms (150 W continuous over three legs) ≈ 2.2 mm, with 49 A pulses ≤ 0.4 s (adiabatic: not the sizing case). Poured: F1_OUT 16 × 22 mm and VIN 23 × 22 mm on both layers (≥ 2 × the 52 A width), VBUS 154 × 39 mm on both layers, VBUS_B 36 × 22 mm, the DRN pads 11–13 × 13–15 mm, PGND on B.Cu under the power stage and on F.Cu under the MOSFET sources; pads join the pours solidly (no thermal reliefs).
-- **Not routed**: the logic, the gate drives and the drain / gate pins of the heatsink row (whose pads sit above the pours) are not connected; DRC lists them as 499 unconnected pads. Routing, the clamp loop (≤ 15 × 15 mm, ≤ 30 nH: C2 → J10 → NH-50 → J7–J9 → D/Q → PGND → C2) and the creepage gaps between VBUS and logic (≥ 1 mm) are the next step, then the checklist's layout lines.
-- **DRC**: 0 clearance / courtyard / mask / edge errors. Warnings: 39 silkscreen overlaps and 2 silk-to-edge (cosmetic), 199 "footprint not found in library": the headless pcbnew used for DRC does not load the footprint library table (the footprints are the stock KiCad 7.0.11 ones, loaded by path); not re-checked in the pcbnew GUI.
-
-## What the G-SB reviewer still needs
-
-1. The routed board (the PCB here is a placement + pour start) and its DRC; the layout half of the checklist cannot be signed before it.
-2. The electrical.py fixes N1–N13 adopted (or accepted) and the board regenerated; then a commit hash to review (gate evidence item 2).
-3. The datasheet checks above (project-library pinouts, LM5069 sense value, ACS724 pin 6, TL431 stability).
-4. Their own `python -m rnd.safety_board_sim` run on the drawn values (crosscheck section 5 lists them).
-5. The owner's choice of route and reviewer (RND_PLAN §4 item 3); this drawing does not close the gate.
+1. **The revision to review:** commit `065df47489693fcafbb91978c7e75757a177cf94` on this branch (gate evidence item 2): electrical.md / electrical.py netlist v5, safety_board_sim.md as re-run, the KiCad project in hardware/safety_board/ and its fab/ outputs. Their own `python -m rnd.safety_board_sim` re-run (evidence item 5) now reproduces safety_board_tests.md byte for byte.
+2. **The values in *For the reviewers*** above, each with its source; the TI / Microchip numbers there come from web-search extracts and are to be re-read from the PDFs.
+3. **The layout items in *PCB*:** clamp-loop inductance (ESTIMATE), the Q6 / Q9 pin necks, gate traces under the package bodies, the star point and Kelvin taps, the creepage choices, and anything listed under *Routing status*.
+4. **Not in this revision (owner / lead calls):** D32's board-level OFF-delay timer pair (the drawing still has the G9SA U20 and its harness J19); the K1 coil current (sizes F5 and Q4's dissipation); the G5LE-1 coil current (Q5's base drive); safety_board_tests.md T4 still names the pre-charge resistor "R3" (now R5): the tests owner edits that file, not this branch.
+5. The review itself: route D (owner primary, owner's father second, D30), each signing separately; this page does not review, sign or close anything.

@@ -1,71 +1,64 @@
-# Web build guide: progress (round 3: interferences, fasteners, wiring)
+# Web build guide: progress (round 4, guide v4: base fasteners, pre-wiring, findings closed)
 
-Working notes for the interactive build guide (published by the lead from the scratchpad `asm_page/` folder). A resumed
-session should be able to continue from this file alone.
+Working notes for the interactive build guide (published by the lead from a scratchpad `asm_page/` folder). A resumed
+session should be able to continue from this file alone. Owner feedback on v3 (2026-11-28): the base showed no screws;
+the wiring was all at the end; the assembly findings need attention. W24a/b/c fixed those in the CAD and data; v4 shows it.
 
 ## Files
 
 | File | What |
 |---|---|
-| `rnd/video/web_export_cad.py` | Exports today's CAD to `rnd/out/web/` (gitignored): one STL per part + `parts.txt` (robot.build(covers=True), default lift and arm poses), `fasteners.json` (every fastener with a CAD/data position), `frames.json` (each cartridge's stage frame in world coordinates) |
-| `rnd/video/web_steps_build.py` | Builds `web_steps.json` from the round-2 file (`git show 84e56ff:rnd/video/web_steps.json`). Edit this, then rebuild. |
-| `rnd/video/web_steps.json` | The guide: 17 steps, 75 sub-steps (captions, fasteners, moves, cameras), cables, design findings |
-| `rnd/video/web_assembly.py` | Builds the page folder: meshes (CAD + fasteners + cable tubes) → `models/sNN.txt` (base64), `steps.json`, `index.html` |
-| `rnd/video/web_assembly_page.html` | The page (three.js 0.147.0): sub-step playback, fastener spin, cable growth, reduced-motion button |
-| `rnd/video/web_assembly_check.py` | Interference sweep of every animated move; report → `docs/video/assembly_check.md` |
+| `rnd/video/web_export_cad.py` | Exports today's CAD to `rnd/out/web/` (gitignored): one STL per part + `parts.txt`, `fasteners.json` (arm/lift fasteners + W24b `assembly_seq.base_fasteners()`, renamed `fx_base_<group>[_ins\|_nut]_<unit>_NNN`), `frames.json` |
+| `rnd/video/web_steps_v4.py` | Builds `web_steps.json` (v4) from the v3 file (`git show 54932aa:rnd/video/web_steps.json`): W24a patch, W24b base steps, W24c hook-ups. Edit this, then rebuild. |
+| `rnd/video/web_steps_build.py` | Round 3 builder (v2 → v3), kept for history |
+| `rnd/video/web_steps.json` | The guide definition (steps, sub-steps, moves, harness anchors) |
+| `rnd/video/web_assembly.py` | Builds the page folder; reads `docs/rnd/harness_guide.json` at build time (pre-wire / plug sub-steps, cable tubes, connectors) |
+| `rnd/video/web_assembly_page.html` | The page (three.js 0.147.0) |
+| `rnd/video/web_assembly_check.py` | Interference sweep → `docs/video/assembly_check.md` |
 
 ## Resume commands (from the repo root)
 
 ```bash
-pip install python-fcl manifold3d rtree mapbox-earcut                 # check + capped torso / head split
-python -m rnd.video.web_export_cad                                    # ≈ 6 min: STLs, fasteners.json, frames.json → rnd/out/web/
-git show 84e56ff:rnd/video/web_steps.json > /tmp/steps_base.json
-python rnd/video/web_steps_build.py rnd/video/web_steps.json /tmp/steps_base.json
-python rnd/video/web_assembly.py <page folder>                        # e.g. the scratchpad asm_page/ (≈ 14 MB)
-python rnd/video/web_assembly_check.py --jobs 4 --stream /tmp/check.jsonl    # ≈ 30–45 min; writes docs/video/assembly_check.md
-python rnd/video/web_assembly_check.py --only 9,10.2 --jobs 4          # some steps / sub-steps (no report written)
+pip install python-fcl manifold3d rtree mapbox-earcut
+python -m rnd.video.web_export_cad                     # ≈ 8 min: STLs, fasteners.json, frames.json → rnd/out/web/
+git show 54932aa:rnd/video/web_steps.json > /tmp/steps_v3.json
+python rnd/video/web_steps_v4.py rnd/video/web_steps.json /tmp/steps_v3.json
+python rnd/video/web_assembly.py <page folder>         # e.g. <scratchpad>/gv4/asm_page
+python rnd/video/web_assembly_check.py --jobs 2 --stream /tmp/check.jsonl   # full sweep, writes docs/video/assembly_check.md
+python rnd/video/web_assembly_check.py --only 1,2.3 --jobs 2                # some steps / sub-steps (no report)
 ```
-
-Page test: serve the folder (`python -m http.server 8765`) and load it in Playwright with the jsDelivr three@0.147.0 URLs
-routed to a local `npm install three@0.147.0` (the sandbox can't reach the CDN); index.html is content only, so wrap it
-in a doctype/head/body skeleton for local testing.
 
 ## Done
 
-- Merged main (W14–W20 CAD), re-exported the CAD (308 parts; tolerance 0.05 mm / 0.2 rad keeps the page ≈ 14 MB).
-- Fasteners: 243 from assembly_seq.fasteners, cartridge_m.cap_fasteners, belt_stage.STUB, roll dowels, the V-band clamp;
-  drawn as ISO-proportioned screws/nuts/inserts/dowels/clamp, driven in along their axes with a turn.
-- Cartridge routes from docs/rnd/assembly_seq.md: pitch and lift come in sideways through the exit slot then 8.5 mm
-  axially; elbow and yaw straight along the axis (130–190 mm, no stretch).
-- Wiring: two steps (base and lift; torso, head and arms), cables as tubes along simplified routes, connector blocks.
-- Re-ordered so things go in: base (pods → belly → electronics → battery → motor cartridges → casters → liners → wheels →
-  skirt → deck); shoulder modules before the torso halves; yaw stage + upper arm built on the bench and mounted as one
-  piece (the tie screws need the tube top); roll clock spring after the clevis; torso collars and the belt duct threaded
-  on with the mast; mast cap before the head; head shell as two halves round the yoke; covers order.
-- Interference check (FCL + signed-distance depth vs the seated overlap), parallel (`--jobs`), streamed (`--stream`).
+- Exporter: base fasteners appended (418 entries: 237 screws + 181 inserts/nuts at the W24b commit), renamed with their
+  unit (w0, caster45, skirt0, cradle_l; caster square nuts _o/_i by slot side); the W22a V-band clamp, bundled in the
+  ferrule_m solid, is exported as its own part `<side>_roll_vband_clamp` (guide only; split in two halves by web_steps "split").
+- web_steps_v4.py: W24a patch; base steps restructured (W24b); findings = []; hook-up steps emptied for the harness.
+- web_assembly.py: `prepare()` inserts pre-wire / plug / hook-up sub-steps from harness_guide.json ("hx" anchors = v3
+  numbering), fills caption templates from fasteners.json; harness drawn as tubes + ties + label sleeves + connectors +
+  sockets; parked connectors (`pk`) ease home at their plug sub-step; one shared geometry per fastener size; no stored
+  normals (page computes them): 14.85 MB.
+- Page: pk offsets, plug highlight, note_lead, geoms. Renders in Chromium (gv4/tools/shoot.js), no console errors.
+- Base check findings fixed: battery tray lips (tray from below), electronics tray screws (set in the tray floor),
+  hub can't drop through the pod bridge (cartridge lowered inboard, then slid out along the axis; battery now goes in
+  after the cartridges, from below in its tray = the service path), caster bench order + square nuts into side slots,
+  clip inserts per skirt quarter, deck inserts.
 
-## Interferences
+- Re-export done (314 parts incl. the two vband clamps). Base steps 1–5 check at 0. 8.1 at 0 (clamp halves close 6 mm
+  from inside the torso's dish). 7.3: the hub-flange contact is a path problem (halves 1.3 mm forward, then settle);
+  the remaining torso × spring-ring contact (0.34 mm) is a CAD overlap in the seated model (47.8 mm³ a side): reported.
+- Page: <scratchpad>/gv4/asm_page, 14.85 MB, 17 steps / 119 sub-steps.
 
-Full run on 83b4cf6 (2026-11-28): **0 interferences**, 31 design-finding contacts (all listed in `web_steps.json`
-"findings" and in `docs/video/assembly_check.md`). Last fixes: yaw cartridge and hood fitted after the stage is
-mounted; hood lowered 8 mm behind its seat then slid forward (clears the rear arm); roll output adapter purely axial.
+- Full check (2026-11-29, --jobs 2, 21 min): **1 interference, 0 findings** (findings list empty): 7.3 torso_shell_l ×
+  l_sh_bracket_wall_spring_ring +0.34 mm, a seated CAD overlap (see above). docs/video/assembly_check.md committed.
+- Page <scratchpad>/gv4/asm_page (14.85 MB: index.html, steps.json, models/s01–s16.txt); renders in Chromium at
+  1440 × 900 and 390 × 844, no console errors, no horizontal scroll; shots in <scratchpad>/gv4/shots/{desk,phone}.
+  Shoot: `cd <scratchpad>/gv4/tools && NODE_PATH=$(npm root -g) node shoot.js ../asm_page ../shots/desk 1440 900 0 0 s03_6:#step-3-6:50`
 
-## Design findings (listed in web_steps.json "findings", reported in the check, not hidden)
+## Next (owners / lead)
 
-- Belly pan × wheel-pod plates: zero-clearance cut leaves a ≈ 1 mm lip; the pan can't pass the plates (covers.base_frame).
-- Roll motor × roll link: the motor can't slide in from +X as roll.py says (cup / side block and the front blocks).
-- Yaw flange × yaw shaft: the flange's hex spigot overlaps the shaft (socket not cut).
-- Elbow cassette × upper bone: the cassette's outboard plate catches the bone's bottom opening by ≈ 1–1.8 mm.
-- Mast cap: closed sleeve round the head bracket and idler; can't go on once the idler is fitted.
-- Battery (resolved by order, still a finding): can't slide out the back (rear wheel module, torque hangers ≈ 2 mm).
-- Wheel-well liners: the inner wall has only a shaft hole, so a liner goes on before the wheel (fine, worth knowing).
-- Roll front collar and output adapter × roll link: same root cause as the motor (the link's front leaves no axial path).
-- Yaw hood / TPU skirt × rear arm (≈ 3 mm) and TPU skirt × yaw can / ferrule (soft part, ≈ 1–2 mm).
-- Yaw bottom plate × band: ≈ 0.36 mm line-on-line overlap in the CAD, any direction.
-- Lift cover: closed hood round the lift drive (≈ 1.6 mm).
-
-## Next
-
-1. Done: full check at 0, page rebuilt (≈ 14 MB, 18 files), screenshots in the scratchpad `shots3/`.
-2. Open (owner/lead): the design findings above; fastener positions not in the CAD (wheel/base/head/mast screws,
-   captive and side-fed nuts, roll rear plate, wrist output flange screws); real harness routes for the wiring steps.
+1. Lead: publish <scratchpad>/gv4/asm_page.
+2. Re-export + rebuild after each CAD merge (hand W23a, W25d fastener count, W24c harness features): no step edits needed
+   unless a part is renamed; the counts in the texts follow fasteners.json, the harness follows harness_guide.json.
+3. Open for owners: spring-ring × torso overlap (7.3), ferrule_m bundles the V-band, base_electronics solid with its
+   screws inside, B-BLT plug listed before its pre-wire, the 40 W24c harness features (cables cross solids until cut).

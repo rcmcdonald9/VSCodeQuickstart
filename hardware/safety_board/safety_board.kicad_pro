@@ -185,21 +185,55 @@
   "net_settings": {
     "classes": [
       {
-        "bus_width": 12,
+        "name": "Default",
         "clearance": 0.2,
+        "track_width": 0.25,
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
-        "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "Default",
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0,
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.2,
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
-        "wire_width": 6
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "POWER",
+        "clearance": 0.5,
+        "track_width": 0.6,
+        "via_diameter": 1.0,
+        "via_drill": 0.5,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "GATE",
+        "clearance": 0.25,
+        "track_width": 0.4,
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
       }
     ],
     "meta": {
@@ -207,7 +241,104 @@
     },
     "net_colors": null,
     "netclass_assignments": null,
-    "netclass_patterns": []
+    "netclass_patterns": [
+      {
+        "netclass": "POWER",
+        "pattern": "PSU+"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "F1_OUT"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "VIN"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "PGND"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "DRN1"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "DRN2"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "DRN3"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "ARM_F"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "ARM_LEAD"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "K2_C"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "Q9_D"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "VBUS_B"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "BASE_OUT"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "DRN_B"
+      },
+      {
+        "netclass": "GATE",
+        "pattern": "G1"
+      },
+      {
+        "netclass": "GATE",
+        "pattern": "G2"
+      },
+      {
+        "netclass": "GATE",
+        "pattern": "G3"
+      },
+      {
+        "netclass": "GATE",
+        "pattern": "G_B"
+      },
+      {
+        "netclass": "GATE",
+        "pattern": "Q4_G"
+      },
+      {
+        "netclass": "GATE",
+        "pattern": "Q6_G"
+      },
+      {
+        "netclass": "GATE",
+        "pattern": "Q9_G"
+      },
+      {
+        "netclass": "GATE",
+        "pattern": "CLAMP_DRV"
+      },
+      {
+        "netclass": "GATE",
+        "pattern": "BCLAMP_DRV"
+      }
+    ]
   },
   "pcbnew": {
     "last_paths": {

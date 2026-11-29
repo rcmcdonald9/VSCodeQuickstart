@@ -127,7 +127,7 @@ def drawing_vs_model(model, comps, nets):
 ALIAS = {"3V3": "+3V3", "COIL−": "COIL-", "COIL+": "COIL+", "+24V_L": "+24V_L", "PSU+": "PSU+", "STOP": "RUN_OK", "POR": "LATCH_CLRn",
          "AUX_OK": "GPIO27", "ESTOP_SENSE": "GPIO22", "S1b": "ESTOP_CH2", "S2b": "ESTOP_CH2", "TH1": "TH1_OK", "WD_B": "WD_B",
          "EN": "U21_EN", "SB1": "ARM_RAW", "SB1b": "U20_T31", "S1a": "S1A_S2A", "S2a": "COIL+", "S1c": "S1C_S2C", "S2c": "S2C_U27",
-         "S1d": "S1D_S2D", "S2d": "U20_T22", "GND": "GND"}
+         "S1d": "S1D_S2D", "S2d": "U20_T22", "GND": "GND", "SB1a": "ARM_RAW"}
 GND_SET = {"GND", "PGND"}
 NOT_NETS = {"IRFB7530", "ALEV100", "RH", "NH", "ATO", "AWG", "XOR", "AND", "OR", "NC", "NO", "LED", "BMS", "SMDJ33A", "TLV3202",
             "UCC27524", "UCC27517", "LM74700", "LM5069", "ACS724", "PC817", "BAT54", "C0G", "RC", "Q", "D", "CLK", "B", "U2", "F3",
@@ -151,8 +151,9 @@ def graph(model):
     """net adjacency through 'transparent' parts: added glue / passives, the gate drivers, net ties, inverters"""
     adj = defaultdict(set)
     for p in model["parts"]:
-        transparent = (p["origin"].startswith("added") or p["ref"] in ("U9", "U31", "U15", "U30", "U58", "U57", "U19", "U27")
-                       or p["lib"].startswith("Device:NetTie") or p["nl"] == "R_G")
+        transparent = (p["origin"].startswith("added") or "glue" in p["origin"]
+                       or p["ref"] in ("U9", "U31", "U15", "U30", "U58", "U57", "U19", "U27", "U59")
+                       or p["lib"].startswith(("Device:NetTie", "Device:R", "Device:C", "Device:D")))
         if not transparent:
             continue
         nets = {n for n in p["pins"].values() if n and n not in ("GND", "PGND", "+3V3", "+12V", "+5V")}
@@ -163,7 +164,7 @@ def graph(model):
     return adj
 
 
-def reach(adj, start, targets, depth=4):
+def reach(adj, start, targets, depth=6):
     seen, dq = {start: []}, deque([start])
     while dq:
         n = dq.popleft()
@@ -185,12 +186,7 @@ def model_vs_electrical(model, rows):
     L, bad, n_claims, n_ok = [], 0, 0, 0
     for cell, (part, nets_txt, func) in rows.items():
         refs = expand_refs(cell)
-        mine = [p for p in parts if p["nl"] == cell or p["ref"] in refs or p["nl"] in refs
-                or any(p["nl"] == r for r in refs) or (p["ref"] == "R5" and "R3" in refs and "pre-charge" in func)]
-        if cell == "R3":
-            mine = [p for p in parts if p["ref"] == "R5"]
-        if cell == "S1c/d, S2c/d":
-            mine = [p for p in parts if p["ref"] in ("S1", "S2")]
+        mine = [p for p in parts if p["nl"] == cell or p["ref"] in refs or p["nl"] in refs]
         if not mine:
             L.append(f"  row {cell}: NOT DRAWN")
             bad += 1
@@ -231,24 +227,33 @@ CHAINS = [  # (text in electrical.py's block diagram, [(ref, pin, net), ...]) �
     ("+24V_L ─ S1a NC ─ S2a NC ─ K1 coil (D1 + Z1 suppression) ─ Q4 drain",
      [("S1", "11", "+24V_L"), ("S1", "12", "S1A_S2A"), ("S2", "11", "S1A_S2A"), ("S2", "12", "COIL+"), ("K1", "X1", "COIL+"),
       ("K1", "X2", "COIL-"), ("Q4", "2", "COIL-"), ("D1", "1", "COIL+"), ("Z1", "1", "COIL-")]),
-    ("+24V_L ─ S1a/S2a (same chain) ─ K2 coil ─ Q5", [("K2", "5", "COIL+"), ("K2", "2", "K2_COIL-"), ("Q5", "3", "K2_COIL-")]),
+    ("+24V_L ─ S1a/S2a (same chain) ─ K2 coil (D9 flyback) ─ Q5 MMBTA06 (80 V)",
+     [("K2", "5", "COIL+"), ("K2", "2", "K2_COIL-"), ("D9", "1", "COIL+"), ("D9", "2", "K2_COIL-"), ("Q5", "3", "K2_COIL-"), ("Q5", "2", "PGND"),
+      ("Q5", "1", "Q5_B"), ("R17", "1", "K2_DRIVE")]),
+    ("VIN ─ F5 2A ─ +24V_L", [("F5", "1", "VIN"), ("F5", "2", "+24V_L")]),
+    ("Q4 gate = U9 OUTB (12 V) ← U8_OUT", [("U9", "4", "U8_OUT"), ("U9", "5", "Q4_DRV"), ("R15", "2", "Q4_G"), ("Q4", "1", "Q4_G"), ("U8", "4", "U8_OUT")]),
+    ("SB1 ARM (NO) ─ R62·C49 + U59 74LVC1G17 (1 ms debounce) → U10", [("SB1", "14", "ARM_RAW"), ("R62", "1", "ARM_RAW"), ("C49", "1", "ARM_RC"),
+                                                                    ("U59", "2", "ARM_RC"), ("U59", "4", "ARM_CLK"), ("U10", "1", "ARM_CLK")]),
+    ("POR = R9·C9 ∨ U34 brown-out", [("R9", "2", "LATCH_CLRn"), ("C9", "1", "LATCH_CLRn"), ("U34", "1", "LATCH_CLRn"), ("U10", "6", "LATCH_CLRn")]),
     ("K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT", [("U47", "1", "LATCH"), ("U47", "2", "RUN_N"), ("U28", "3", "RUN_N"),
-                                                ("U46", "1", "K2X"), ("U46", "2", "PRE_TO_N"), ("U46", "4", "K2_DRIVE"), ("Q5", "1", "Q5_G")]),
+                                                ("U46", "1", "K2X"), ("U46", "2", "PRE_TO_N"), ("U46", "4", "K2_DRIVE"), ("Q5", "1", "Q5_B")]),
     ("U28 SN74LVC1G74: D = 3V3, CLK = AUX_DB ↑, CLR̄ = LATCH", [("U28", "2", "+3V3"), ("U28", "1", "AUX_DB"), ("U28", "6", "LATCH"),
                                                               ("U28", "5", "RUN")]),
-    ("K1 aux (NO) ─ U12 PC817 ─ AUX_RAW (TP8)", [("K1", "3", "AUX_A"), ("K1", "4", "AUX_B"), ("U12", "1", "AUX_B"), ("TP8", "1", "AUX_RAW")]),
-    ("R_c 100k ∥ (BAT54 + R_d 4.7k) ─ C_db 47nF C0G ─ U29 74LVC1G17 → AUX_DB (TP12)",
+    ("K1 aux (NO) ─ U12 PC817 ─ U58 74LVC1G14 ─ AUX_RAW (TP8)", [("K1", "3", "AUX_A"), ("K1", "4", "AUX_B"), ("U12", "1", "AUX_B"), ("U12", "4", "AUX_RAW_N"),
+                                                               ("U58", "2", "AUX_RAW_N"), ("U58", "4", "AUX_RAW"), ("TP8", "1", "AUX_RAW")]),
+    ("R20 100k ∥ (D20 BAT54 + R21 4.7k) ─ C20 47nF C0G ─ U29 74LVC1G17 → AUX_DB (TP12)",
      [("R20", "1", "AUX_RAW"), ("R20", "2", "AUX_C"), ("D20", "1", "AUX_C"), ("R21", "2", "AUX_RAW"), ("C20", "1", "AUX_C"),
       ("U29", "2", "AUX_C"), ("U29", "4", "AUX_DB"), ("TP12", "1", "AUX_DB")]),
-    ("FORCE = U6 one-shot, Ā = AUX_DB (falling edge), B = 3V3, CLR̄ = ¬K2_DRIVE (U15)",
-     [("U6", "1", "U6_TRIG"), ("U52", "1", "AUX_DB"), ("U6", "2", "+3V3"), ("U6", "3", "U6_CLRn"), ("U15", "2", "K2_DRIVE"),
+    ("FORCE = U6 one-shot, Ā = AUX_DB ∧ ¬DISC (U52, falling edge), B = 3V3, CLR̄ = ¬K2_DRIVE (U15)",
+     [("U6", "1", "U6_TRIG"), ("U52", "1", "AUX_DB"), ("U52", "2", "DISC_N"), ("U52", "4", "U6_TRIG"), ("U6", "2", "+3V3"), ("U6", "3", "U6_CLRn"), ("U15", "2", "K2_DRIVE"),
       ("U15", "4", "U6_CLRn"), ("U6", "5", "FORCE")]),
-    ("U7 OR( OV , FORCE ) → U9 UCC27524 → R_G → Q1–Q3", [("U7", "1", "OV"), ("U7", "6", "FORCE"), ("U7", "3", "U16_Q"), ("U9", "2", "CLAMP_CMD"),
+    ("U7 OR3( OV , U16 , FORCE ) → U9 UCC27524 OUTA → R11–R13 → Q1–Q3", [("U7", "1", "OV"), ("U7", "6", "FORCE"), ("U7", "3", "U16_Q"), ("U9", "2", "CLAMP_CMD"),
                                                        ("U9", "7", "CLAMP_DRV"), ("R11", "2", "G1"), ("Q1", "1", "G1"), ("Q2", "1", "G2"), ("Q3", "1", "G3")]),
-    ("GPIO17 heartbeat ─ U5a 74LVC1G17 ─ U5 SN74LVC1G123 B (rising edge), Ā = GND, CLR̄ = 3V3 (R4·C3) → WD_OK",
+    ("GPIO17 heartbeat ─ U30 74LVC1G17 ─ U5 SN74LVC1G123 B (rising edge), Ā = GND, CLR̄ = 3V3 (R4·C3) → WD_OK",
      [("U30", "4", "HB_BUF"), ("U5", "2", "HB_BUF"), ("U5", "1", "GND"), ("U5", "3", "+3V3"), ("U5", "5", "WD_OK")]),
-    ("U17 XOR(Q4 gate, AUX_DB) > 40 ms", [("U17", "1", "U8_OUT"), ("U17", "2", "AUX_DB"), ("U51", "1", "DISC")]),
-    ("VIN ─ Q9 IRFB7530 (U21 LM5069-1: soft-start, 35 A breaker) ─ VBUS_B", [("R79", "1", "VIN"), ("Q9", "2", "Q9_D"), ("Q9", "3", "VBUS_B")]),
+    ("U17 XOR(U8_OUT = the Q4 gate command, AUX_DB) > 40 ms", [("U17", "1", "U8_OUT"), ("U17", "2", "AUX_DB"), ("U51", "1", "DISC")]),
+    ("VIN ─ R79 1.5mΩ ─ Q9 IRFB7530 (U21 LM5069-1: soft-start, 35 A breaker) ─ VBUS_B ─┬─ F4 20A", [("R79", "1", "VIN"), ("R79", "2", "Q9_D"), ("Q9", "2", "Q9_D"),
+                                                                                               ("Q9", "3", "VBUS_B"), ("F4", "1", "VBUS_B"), ("F4", "2", "BASE_OUT")]),
     ("U21 EN ← +24V_L ─ U20 delayed contact 1 ─ U20 delayed contact 2", [("U20", "47", "+24V_L"), ("U20", "48", "U20_D1"),
                                                                        ("U20", "57", "U20_D1"), ("U20", "58", "U21_EN")]),
     ("ch1 = S1c ─ S2c ─ U27 photoMOS (LATCH), ch2 = S1d ─ S2d; reset = SB1b",
@@ -256,8 +261,8 @@ CHAINS = [  # (text in electrical.py's block diagram, [(ref, pin, net), ...]) �
       ("S2", "42", "U20_T22"), ("SB1", "23", "U20_T31"), ("SB1", "24", "U20_T32")]),
     ("FORCE_B:                    U25 SN74LVC1G123 100 ms one-shot on U21 EN falling → Q10 gate",
      [("U25", "1", "BEN_L"), ("U25", "5", "FORCE_B"), ("U56", "6", "FORCE_B"), ("U31", "5", "BCLAMP_DRV"), ("Q10", "1", "G_B")]),
-    ("R7 0.56Ω NH-50 ∥ D7 VS-40CPQ060 ── Q10 IRFB7530 ── GND", [("R7", "1", "VBUS_B"), ("R7", "2", "DRN_B"), ("D7", "1", "DRN_B"),
-                                                              ("D7", "2", "VBUS_B"), ("Q10", "2", "DRN_B"), ("Q10", "3", "PGND")]),
+    ("R7 0.56Ω NH-50 ∥ D7 VS-40CPQ060 ── Q10 IRFB7530 ── GND; C4 10µF film", [("R7", "1", "VBUS_B"), ("R7", "2", "DRN_B"), ("D7", "1", "DRN_B"),
+                                                              ("D7", "2", "VBUS_B"), ("Q10", "2", "DRN_B"), ("Q10", "3", "PGND"), ("C4", "1", "VBUS_B"), ("C4", "2", "PGND")]),
 ]
 
 
@@ -322,8 +327,8 @@ def main(argv=None):
     b1 += set(bcomps) != board
     txt = ["Safety board KiCad cross-check (python -m rnd.kicad_check; generated, do not edit)", ""] + s1[:1] + sb + s1[1:] + [""] + s2 + [""] + s3 + [""]
     added = [p for p in model["parts"] if p["origin"].startswith("added")]
-    txt += [f"Parts: {len(model['parts'])} drawn, {len(model['parts']) - len(added)} from netlist v4, {len(added)} added by the drawing "
-            f"(glue gates, pull / series resistors, decoupling, connectors, test points: the Origin field gives each reason)."]
+    txt += [f"Parts: {len(model['parts'])} drawn, {len(model['parts']) - len(added)} from netlist v5, {len(added)} added by the drawing "
+            f"(pull / series resistors, decoupling, regulator capacitors, connectors and studs, test points: the Origin field gives each reason; the glue gates are netlist v5 rows)."]
     txt += ["", "5. Drawn values vs electrical.py (values follow electrical.py's constants; rnd/safety_board_sim.py models these)"]
     txt += [f"  {a:<40} electrical.py: {b:<44} drawn: {c}" for a, b, c in VALUES]
     (OUT / "safety_board_crosscheck.txt").write_text("\n".join(txt) + "\n")

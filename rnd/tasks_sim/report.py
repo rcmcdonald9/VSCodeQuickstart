@@ -44,58 +44,79 @@ def row_for(key, r):
     return f"| {r.get('label', key)} | {'✅ pass' if n.get('ok') else '❌ fail'} | {fmt_fail(n.get('fail'))} | {mc_s} | {cyc} | {tq} | {tip} |"
 
 
-# task: (hands, as-designed run, limiting factor in words, (variant run, what it changes) or None, human time s ESTIMATE)
-SUMMARY = {
-    "basket": (2, "basket/d20", "reach: with the hands down on the end bars, the elbows meet the basket rim at handles ≈ 0.74–0.77 m (lift at its 1.05 m top); a 0.55 m bed needs ≥ 0.83 m; LOAD_WS z ≤ 0.80 also blocks it",
-               ("basket/d20_lift", "lift + mast +0.10 m, load box z ≤ 0.85 m"), 15),
-    "fetch": (1, "fetch/as", "gripper opening for ≥ 50 mm objects (a Ø66 can is knocked over); counter placement only ≈ 8 cm deep (elbow vs counter edge)",
-              None, 8),
-    "floor": (1, "floor/as", "top-down floor reach has ≈ 1 cm to spare at the lift's 0.35 m bottom; the D21 hook foot sets the grasp height",
-              ("floor/nohook", "without the hook foot"), 5),
-    "kitchen": (1, "kitchen/as", "the elbow hits the lower rack's front when the plate goes down into it from beyond the open door",
-                ("kitchen/nohook", "without the hook foot"), 6),
-    "shelf": (1, "shelf/as", "the D21 hook foot (9 mm proud at the fingertip) stops the fingers closing on the box; 1.45 m is at the edge of reach",
-              ("shelf/nohook", "without the hook foot"), 5),
-    "vacuum": (2, "vacuum/as", "LOAD_WS x ≤ 0.45 m (> 1 kg declared) puts the handle 0.19 m out, against the torso: the right hand cannot reach it",
-               ("vacuum/wide", "load box x ≤ 0.65 m for a floor-supported tool"), 20),
-    "towel": (2, "towel/as", "reach: laying the far half at 0.35 m into a 0.75 m table puts the elbow on the table top; with the lift raised the open-loop fold drags the towel",
-              ("towel/nohook_lift20", "no hook foot, lift + mast +0.20 m"), 10),
-    "tshirt": (2, "tshirt/nohook", "reach: the bottom-up fold carries the hem 0.62 m away from the robot; 0.12 m short even with the lift +0.20 m",
-               ("tshirt/nohook_lift20", "no hook foot, lift + mast +0.20 m"), 15),
-}
+# W25a before / after. W23b: docs/rnd/task_sim_w23b.json (the as-designed run, and the configuration its Monte Carlo
+# was run on); W25a: this run (planner rules + load-box modes as designed; study variants no hook foot / lift +0.10 m).
+HUMAN = {"basket": 15, "fetch": 8, "floor": 5, "kitchen": 6, "shelf": 5, "vacuum": 20, "towel": 10, "tshirt": 15}
+W23B = {"basket": ("basket/d20", "basket/d20_lift"), "fetch": ("fetch/as", "fetch/as"), "floor": ("floor/as", "floor/as"),
+        "kitchen": ("kitchen/as", None), "shelf": ("shelf/as", "shelf/nohook"), "vacuum": ("vacuum/as", "vacuum/wide"),
+        "towel": ("towel/as", None), "tshirt": ("tshirt/nohook", None)}
+W25A = {"basket": ("basket/d20", "basket/d20_nohook", "basket/d20_lift"), "towel": ("towel/as", "towel/nohook", "towel/nohook_lift10"),
+        "tshirt": ("tshirt/as", "tshirt/nohook", None)}
 
 
-def summary(runs):
-    L = ["## Summary", "",
-         "| Task | Hands | As designed | Limiting factor | Cheapest fix simulated | With the fix | Monte Carlo (noise) | Cycle (s) / human (ESTIMATE) |",
-         "|---|---|---|---|---|---|---|---|"]
+def cell(runs, k):
+    """'✅ 41/50' / '✅ (no MC)' / '❌ kind' for a run key."""
+    r = runs.get(k) if k else None
+    if not r:
+        return "—"
+    n = r.get("nominal", {})
+    if not n:
+        return "error"
+    if not n.get("ok"):
+        return "❌ " + (n.get("fail") or ["?"])[0]
+    mc = r.get("mc")
+    return "✅ " + (f"MC {mc['ok']}/{mc['n']}" if mc else "(no MC)")
+
+
+def summary(runs, before):
+    L = ["## Summary: before (W23b) → after (W25a: $0 planner rules + supervisor load-box modes)", "",
+         "Nominal run pass / fail (the first limiting factor when it fails) and, on a passing configuration, the 50-trial Monte "
+         "Carlo (pose, object, mass, friction, base start, joint zeros, perception noise). W23b ran its Monte Carlo on one "
+         "configuration per task (named); W25a runs it on every configuration that passes. Default motor set unless named.", "",
+         "| Task | W23b as designed | W23b Monte Carlo (on) | **W25a as designed** | W25a without the D21 hook foot | W25a lift + mast +0.10 m | Cycle (s) / human (ESTIMATE) |",
+         "|---|---|---|---|---|---|---|"]
     for t in TASK_ORDER:
-        if t not in SUMMARY:
-            continue
-        h, k0, why, fix, hum = SUMMARY[t]
-        r0 = runs.get(k0, {}).get("nominal", {})
-        as_ok = "✅ feasible" if r0.get("ok") else "❌ not feasible"
-        fx, fx_ok, mc_s, cyc = "—", "—", "—", "—"
-        best = runs.get(k0, {})
-        if fix:
-            k1, what = fix
-            r1 = runs.get(k1, {})
-            fx = what
-            fx_ok = ("✅ pass" if r1.get("nominal", {}).get("ok") else "❌ still fails: " + (r1.get("nominal", {}).get("fail") or ["?"])[0]) if r1 else "not run"
-            if r1.get("nominal", {}).get("ok"):
-                best = r1
-        if best.get("nominal", {}).get("ok"):
-            cyc = f"{best['nominal']['cycle']:.0f} / {hum}"
-        mc = best.get("mc") or runs.get(k0, {}).get("mc")
-        if mc:
-            mc_s = f"{mc['ok']}/{mc['n']}"
-        L.append(f"| {TITLES[t]} | {h} | {as_ok} | {why} | {fx} | {fx_ok} | {mc_s} | {cyc} |")
+        b0, bmc = W23B[t]
+        mc = before.get(bmc, {}).get("mc") if bmc else None
+        mc_s = f"{mc['ok']}/{mc['n']} ({before[bmc]['label'][:48]})" if mc else "—"
+        a0, a1, a2 = W25A.get(t, (f"{t}/as", f"{t}/nohook", f"{t}/lift10"))
+        cyc = "—"
+        for k in (a0, a1, a2):
+            n = runs.get(k, {}).get("nominal", {}) if k else {}
+            if n.get("ok"):
+                cyc = f"{n['cycle']:.0f} / {HUMAN[t]}"
+                break
+        L.append(f"| {TITLES[t]} | {cell(before, b0)} | {mc_s} | **{cell(runs, a0)}** | {cell(runs, a1)} | {cell(runs, a2)} | {cyc} |")
     return L
+
+
+def tip_section():
+    f = DOCS / "task_sim_tip.json"
+    if not f.exists():
+        return []
+    d = json.loads(f.read_text())
+    L = ["## Tip re-check of the load-box modes (rnd/tasks_sim/tipcheck.py, docs/rnd/tip.md method)", "",
+         d["method"], "",
+         "| Mode (box) | Loads | ZMP reserve worst (cases ≥ 30 mm) | Load toward a wheel (0°), braking 0.3 m/s² | E-stop: decel to 30 mm reserve vs the ramp | Snag at the locked cap (energy / force per foot) | SW-T6 transition → radius (≤ 3.5 m) | Gate |",
+         "|---|---|---|---|---|---|---|---|"]
+    for m in d["modes"]:
+        wheel = [r for r in m["rows"] if r["az"] == 0 and r["a"] > 0]
+        w_s = ", ".join(f"{r['load']:g} kg {r['reserve'] * 1000:.0f} mm" for r in wheel)
+        est = ", ".join(f"{e['load']:g} kg {e['a30']:.2f} vs {e['ramp']:.2f}" for e in m["estop"])
+        sn = ", ".join(f"{x['load']:g} kg{' hung' if 'hung' in x['conv'] else ''} {x['frac'] * 100:.0f} % / {x['F']:.0f} N at {x['v']:.2f} m/s" for x in m["snag"])
+        tr = m["transition"]
+        box = f"x ≤ {m['box'][1][0]:.2f}, z ≤ {m['box'][1][2]:.2f} m"
+        L.append(f"| {m['name']} ({box}) | {', '.join(f'{x:g}' for x in m['loads'])} kg | {m['worst'] * 1000:.0f} mm ({m['n_ok']}/{m['n']}) | {w_s} | {est} | {sn} | "
+                 f"{tr['t']:.2f} s → {tr['R']:.1f} m{' (basket: stop + set down, SW-T7)' if 'basket' in m['name'] else ''} | {'✅' if m['ok'] else '❌'} |")
+    for m in d["modes"]:
+        for r in m.get("info", []):
+            L.append(f"\n*{m['name']}*: {r['what']}: reserve {r['reserve'] * 1000:.0f} mm.")
+    return L + [""]
 
 
 def main():
     data = json.loads((DOCS / "task_sim.json").read_text())
-    for extra in sorted(DOCS.glob("task_sim_*.json")):    # batches run in parallel (cloth, dexterity map): merged into one
+    for extra in sorted(DOCS.glob("task_sim_batch_*.json")):    # batches run in parallel (cloth, dexterity map): merged into one
         e = json.loads(extra.read_text())
         data["runs"].update(e.get("runs", {}))
         if e.get("dexmap"):
@@ -103,10 +124,15 @@ def main():
         extra.unlink()
     (DOCS / "task_sim.json").write_text(json.dumps(data, indent=1))
     runs = data["runs"]
+    bf = DOCS / "task_sim_w23b.json"
+    before = json.loads(bf.read_text())["runs"] if bf.exists() else {}
+    if not data.get("dexmap") and bf.exists():                 # dexmap.py is unchanged since W23b: its map is kept, not re-run
+        data["dexmap"] = json.loads(bf.read_text()).get("dexmap")
     L = []
     L.append(Path(__file__).with_name("task_sim_head.md").read_text().rstrip())
-    L += [""] + summary(runs)
+    L += [""] + summary(runs, before)
     L.append(Path(__file__).with_name("task_sim_findings.md").read_text().rstrip())
+    L += [""] + tip_section()
     L += ["", "## Results by task (generated from docs/rnd/task_sim.json)", "",
           "Columns: nominal run (no noise) pass / fail and the first limiting factor; Monte Carlo success (pose, object, mass, "
           "friction, base start and joint-zero noise; perception σ 10 mm head / 3 mm wrist); cycle time of the scripted run "
