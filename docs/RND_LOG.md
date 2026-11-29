@@ -1567,3 +1567,8 @@ One long push instead of half-hour runs. In order:
 - The CAD jaw cannot close (stops at +45.4°, 10.1 mm gap; pinch ≥ 23 mm above a table); the D21 hook foot blocks flat grasps. MuJoCo (5 grippers × 14 cases, ± 8 mm noise): current ≥ 80 % on 3/14, $3 pivot fix 4/14, parallel rack 11/14. Benchmark: every published cloth/dish result uses parallel jaws with tips that meet.
 - Lead decision: draw (a′), one fixed + one rack finger on the same STS3215 (≈ +$20, +25 g; symmetric (a) behind a switch), hook as a lip on the fixed finger; buy nothing until bench B1–B3 and the $3 (c) print. Vacuum push and the R2d elbow-on-rim posture are open.
 - Two owner-approved Fable answers recorded with adopted/rejected tables (hand_study.md §7). Cost +$0 until the bench.
+
+## 2026-11-29 W24b base fasteners merged
+- 237 screws + 181 inserts/nuts in the base CAD and assembly_seq.base_fasteners(), every joint hand-calced (min margin 2.1 on estimated insert pull-out), tool access 237/237. Pods stand on a 3 mm belly (build plate), the deck is joined on the bench, hub/shaft/wheel are bolted. The battery drops out on a new belly_4 tray.
+- Base guide findings 5 → 0, steps 1–4 at 0 interferences. rnd.check at the agent: 5/6 (pinch unchanged at 5 nips / 0 exposed, +3 tier-2 warnings); tip 16/16 (worst 33 mm), threshold ok, stow 554.
+- Cost since D29: +$33 (base fasteners, rule 7a). Base +1.1 kg → params Base.struct_mass 2.0 → 3.09 (lead); params checks + tip re-run in progress. Build time +1.0 h.
