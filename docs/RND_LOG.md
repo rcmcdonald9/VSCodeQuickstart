@@ -1611,3 +1611,8 @@ One long push instead of half-hour runs. In order:
 - Flagged for the lead: chassis ring $40 (not in the base CAD → W25d's deck FEA decides), "Fasteners (other)" $60 lump (replace with W26a's audit), tactile pads 4 vs 1 drawn per gripper, USB 3 FPC, camera/CSI FFC overlap (W27a), gripper PETG-CF, D29 #9 status, the deferrable W22a lines.
 - **D29 #9 (one caster solenoid on 4 cables) fails its adoption re-check** on the current mass: real-state A10 8/16 vs 9/16 for four solenoids, plus a single-point stuck-plunger failure. D29 adopts a row only when its re-check passes, so the params default goes back to "four" (≈ +$15) once the running merged-tree check finishes.
 - D29 #9 reverted (PIP_CASTER_RELEASE default "four"): rnd.check (basket, test_params, bom, run_all --quick) ✅; tip A10 16/16 worst 37 mm; BOM $6,851 → **$6,869** (+$18 landed); base 8.9 kg ≤ 10.
+
+## 2026-11-29 W28b task sim with the rack1 hand merged
+- 5/8 as designed (W25a 4/8). MC fetch 17 → 45, Ø66 can ✗ → 45, kitchen ✗ → 14, floor 31, shelf 20, vacuum 32 → 10/50 (pole rule push-only + a closed head loop, 116 s; push+pull 14/50).
+- Basket: the hook lip gives 5 mm under the bar and sits 10 mm lower on the hand; the elbows still hit at the raise (lift +0.10 m now fails narrowly). The $0 fallback (b), floor by the bed + set-down box x ≤ 0.50 (safety.py basket_setdown, base stopped, tip 39 mm), passes 30/50. Elbows-out and wrist-pitch postures fail; the 20° tilt overloads wrist pitch, so hands stay vertical.
+- Wrists: vacuum pitch 4.7 / roll 1.5 N·m peaks (over 3 / 0.98); every non-pole task keeps roll ≤ 0.33 N·m. People near: a typical home adds +2–11 s per rigid run and +3–4 min per basket run. sw tests pass.
