@@ -20,6 +20,11 @@ it also accepted NaN or stale feedback and released most faults on the next cycl
    basket study passed (rnd/basket.py: load ≤ 0.45 m in front of the base centre, hands ≤ 0.80 m high, ≥ 0.20 m
    up), and `base_accel_limit()` drops from 1.0 to 0.3 m/s² (tip margin while braking, rnd/tip.py). Pointing the load at a
    wheel is the base planner's job; `load_heading_ok(heading)` checks it (within ±20° of a wheel axis).
+   **6b. Task load-box modes (W25a, docs/rnd/task_sim.md):** `set_payload(kg, mode=...)` with a LOAD_MODES entry widens the
+   box for the one task that needs it: "floor_tool" (a stick vacuum, ≤ 2.5 kg declared: hands to x ≤ 0.65 m) and "basket"
+   (the R2d bed set-down, ≤ 10 kg: hands to z ≤ 0.85 m). Over its max_kg a mode is refused ("load mode refused", LOAD_WS
+   applies); it ends at the next set_payload() that does not declare it, and at or under LOAD_KG. The accel cap, SW-T8 caps
+   and the people-near / approach boxes are unchanged (they still intersect). Tip re-check: rnd/tasks_sim/tipcheck.py.
 5. **Heartbeat:** `heartbeat_ok()` is true only after a complete healthy cycle; the loop toggles the hardware watchdog line
    only then (electrical.md A5; the A5 v2 watchdog times out after 8 ms, four missed cycles).
 7. **Collision detection (D23 / R17, loop 47):** with a `collision=CollisionDetector(...)` (sw/collision.py) and the measured
@@ -56,7 +61,7 @@ it also accepted NaN or stale feedback and released most faults on the next cycl
    `release_casters("transit")` (no load, arms parked: the planner's call, speed ≤ BASE_V_MAX) is refused with a person
    approaching or near or a latched fault, and is ended if either appears or the payload rises past the mode's limit.
    **A lock waits for ≤ min(V_CASTER_LOCK, the SW-T8 locked cap) (0.25 m/s, W15b, docs/rnd/safety_board_sim.md *Caster
-   lock at speed*; with SW-T8 (18.) 0.20 m/s up to 6 kg, 0.15 m/s up to 10 kg):** engaging
+   lock at speed*; with SW-T8 (18.) 0.20 m/s up to 2.5 kg, 0.15 m/s up to 10 kg):** engaging
    is harmless, but a caster locked at 0.8 m/s turns a floor step into a snag (80–116 % of the tip energy, ≈ 3.6 kN on a
    foot). So a forced lock (fault, person, payload) or a planner `lock_casters()` above that speed goes to state
    "locking" (counted "caster lock deferred"): the solenoids stay energised, the casters stay released (`casters_locked()`
@@ -114,7 +119,8 @@ it also accepted NaN or stale feedback and released most faults on the next cycl
 18. **SW-T8 payload-dependent locked cap (W17d, docs/rnd/tip.md *Snag at the locked cap*):** travelling locked, a D18b foot
    that meets a step edge stops dead and the robot pitches about the support polygon; at the flat 0.25 m/s only 2 of the 23
    travel states passed (every loaded or arms-out state over the 440 N rod limit, the basket at up to 43 % of the tip
-   energy). `caster_locked_v_for(payload)` (a staticmethod, as `base_stop_decel_for`): ≤ 6 kg 0.20 m/s, ≤ 10 kg 0.15 m/s,
+   energy). `caster_locked_v_for(payload)` (a staticmethod, as `base_stop_decel_for`): ≤ 2.5 kg 0.20 m/s (≤ 6 kg before W25a's
+   heavier base), ≤ 10 kg 0.15 m/s,
    above 10 kg 0 (no travel with the casters locked) is the cap `base_speed_limit()` applies whenever the casters are
    locked, locking or pulsing. `set_payload()` into a heavier band while the base moves faster than the new cap brakes it to
    the new cap first, at the limit it was moving under (never past BASE_STOP_DECEL(payload)). A deferred lock (11.)
@@ -142,6 +148,19 @@ V_FAULT, TRACK_FAULT = 4.0, 0.35                          # rad/s measured, rad 
 KP_MAX, KD_MAX = 60.0, 3.0
 LOAD_KG = 1.0
 LOAD_WS = ((0.10, -0.45, 0.20), (0.45, 0.45, 0.80))               # base frame, m (R2d basket study)                                # N·m/rad, N·m·s/rad at the joint (bench defaults)
+# 6b. task load-box modes (W25a, docs/rnd/task_sim.md; tip re-check: rnd/tasks_sim/tipcheck.py → docs/rnd/task_sim_tip.json).
+# set_payload(kg, mode=...) declares one for the task in hand; any later set_payload without it returns to "carry" (LOAD_WS).
+# Each mode only widens LOAD_WS where its tip re-check passed, only up to its max_kg; the people-near boxes still intersect.
+LOAD_MODES = {
+    "carry": dict(box=LOAD_WS, max_kg=math.inf),
+    # a floor-supported tool (stick vacuum: most of its weight on the floor head): hands up to 0.65 m out, ≤ 2.5 kg declared.
+    # Re-check (W24b base): head on the floor (1.75 kg + 15 N head drag) and head lifted (2.5 / 2.6 / 3.0 kg at the hands),
+    # A_LOAD braking: ZMP reserve ≥ 46 mm (16/16 ≥ 30), e-stop ≥ 0.92 m/s² vs the 0.3 ramp, snag ≤ 3 % / 403 N, SW-T6 3.4 m ≤ 3.5
+    "floor_tool": dict(box=((0.10, -0.45, 0.20), (0.65, 0.45, 0.80)), max_kg=2.5),
+    # the R2d basket's bed set-down: hands up to 0.85 m high, ≤ 10 kg (SW-T8's last travel band). Re-check: 9.07 / 10 kg at
+    # the far face, A_LOAD braking ≥ 37 mm; snag at the 0.15 m/s basket cap passes (≤ 18 % of the tip energy, ≤ 285 N)
+    "basket": dict(box=((0.10, -0.45, 0.20), (0.45, 0.45, 0.85)), max_kg=10.0),
+}
 PN_EXIT_SPEED = 0.2               # rad/s: how fast entering people-near mode walks a joint out of its restricted zone (D25)
 PN_RADIUS, PN_RELEASE, PN_HOLD_S, PN_STALE_S = 1.5, 1.8, 2.0, 0.5   # people-near trigger: on within 1.5 m, off beyond 1.8 m for 2 s
 # base limits (A10 v2, rnd/tip.py): accel m/s², speed m/s
@@ -153,10 +172,12 @@ PERSON_WS = (LOAD_WS[0], (PERSON_X, LOAD_WS[1][1], PERSON_Z))
 PERSON_MAX_KG = 2.5               # SW-T1: heavier loads (R2d basket) are not carried with a person within reach: base stops
 # SW-T8 (W17d, docs/rnd/tip.md *Snag at the locked cap*): the locked-travel cap by payload, (payload kg up to, m/s); above the
 # last band 0 (no travel with the casters locked). The lowest allowed snag speed of any pose the supervisor allows in the band
-# (polygon pivot: energy ≤ 25 % of the tip energy, ≤ 440 N per foot), rounded down to 0.05 m/s: ≤ 6 kg 0.202 → 0.20, 6–10 kg
-# (the R2d basket) 0.168 → 0.15. Replaces the flat 0.25 m/s of W16a (2/23 snag states passed at it).
-CASTER_LOCKED_V_BY = ((6.0, 0.20), (10.0, 0.15))
-CASTER_LOCKED_V = CASTER_LOCKED_V_BY[0][1]   # the highest locked cap (≤ 6 kg; was the flat 0.25 for any load, 0.3 before W16a)
+# (polygon pivot: energy ≤ 25 % of the tip energy, ≤ 440 N per foot), rounded down to 0.05 m/s. W17d: ≤ 6 kg 0.202 → 0.20,
+# 6–10 kg (the R2d basket) 0.168 → 0.15. W25a (the W24b base, Base.struct_mass 2.0 → 3.09 kg): tip.md's bands now derive
+# ≤ 2.5 kg 0.20 (2.5 kg far face 0.214 → 0.20), 2.5–10 kg 0.15 (6 kg far face 0.199 → 0.15; it failed at 0.20: 22/23), so the
+# 0.20 band ends at 2.5 kg (tip.md printed the edge as "2 kg" until W25a: a :.0f format). Replaces the flat 0.25 m/s of W16a.
+CASTER_LOCKED_V_BY = ((2.5, 0.20), (10.0, 0.15))
+CASTER_LOCKED_V = CASTER_LOCKED_V_BY[0][1]   # the highest locked cap (≤ 2.5 kg; was the flat 0.25 for any load, 0.3 before W16a)
 V_CASTER_LOCK = 0.25              # SW-T2: a lock engages only at ≤ min(this, the SW-T8 cap) (W15b snag model allows 0.28 m/s; rnd/safety_board_sim.py)
 CASTER_RELEASED_A = 0.5           # SW-T2: accel cap while released / pulsing (wheels only; tip.py: transit passes at 1.0, 99 mm; ESTIMATE margin)
 CASTER_PULSE_S, CASTER_RESEAT_M = 0.10, 0.30   # SW-T2: re-seat pulse length; locked travel between pulses
@@ -275,6 +296,7 @@ class Supervisor:
         self.healthy_cycle = False
         self.counts = {}
         self.payload = 0.0
+        self.load_mode = "carry"          # 6b.: the task load-box mode in force (LOAD_MODES)
         self._ws_free = (self.ws_lo.copy(), self.ws_hi.copy())
         self._load_box = self._person_box = None
         # SW-T2 casters ("locked" | "released" | "locking" | "reseat") and the base command state (SW-T1/T2/T4)
@@ -378,9 +400,13 @@ class Supervisor:
                 self.lo[k], self.hi[k] = limits[n][0] + self._margin, limits[n][1] - self._margin
 
     # ---- load mode (R2d)
-    def set_payload(self, kg, box=None):
-        """box: (lo, hi) in the supervisor's FK frame; default LOAD_WS (full-robot base frame). Enter load mode only with
-        the hand inside the box (the planner moves there first); targets outside it are then rejected.
+    def set_payload(self, kg, box=None, mode="carry"):
+        """box: (lo, hi) in the supervisor's FK frame; default the mode's box (LOAD_WS for "carry", full-robot base frame).
+        Enter load mode only with the hand inside the box (the planner moves there first); targets outside it are then rejected.
+        mode (6b., W25a): a task load-box mode from LOAD_MODES ("floor_tool": hands to 0.65 m out; "basket": hands to 0.85 m
+        high), declared with the payload by the task that needs it. It is refused (counted "load mode refused", the "carry"
+        box applies) above its max_kg; it lasts only until the next set_payload() call that does not declare it again, and
+        ends at or under LOAD_KG. The people-near / approach boxes (SW-T1 / SW-T6) still intersect it unchanged.
         SW-T8: a heavier locked-cap band while the base moves faster than the new cap brakes it to that cap first, at the
         limit in force before the change (the one it was moving under, never past BASE_STOP_DECEL(new payload)): the next
         limit_base() calls do it whatever the planner commands (counted "locked cap lowered (payload)")."""
@@ -390,7 +416,13 @@ class Supervisor:
         if self.collision is not None and hasattr(self.collision.twin, "set_payload"):
             self.collision.twin.set_payload(self.payload)          # the twin must know what the hand carries
             self.collision.reset()
-        self._load_box = tuple(map(np.array, box or LOAD_WS)) if self.payload > LOAD_KG else None
+        if mode not in LOAD_MODES:
+            raise ValueError(f"unknown load mode {mode!r} (LOAD_MODES: {', '.join(LOAD_MODES)})")
+        if mode != "carry" and self.payload > LOAD_MODES[mode]["max_kg"] + 1e-9:
+            self._count("load mode refused")
+            mode = "carry"
+        self.load_mode = mode if self.payload > LOAD_KG else "carry"
+        self._load_box = tuple(map(np.array, box or LOAD_MODES[self.load_mode]["box"])) if self.payload > LOAD_KG else None
         self._update_ws()
         self._caster_tick()                                         # a heavier load may end a caster release
         v_now = float(np.hypot(*self._v_base))
@@ -547,7 +579,7 @@ class Supervisor:
 
     def base_speed_limit(self):
         """Base speed cap (m/s): caster_locked_v_for(payload) with the casters locked (or locking, or pulsing; SW-T8: 0.20
-        up to 6 kg, 0.15 up to 10 kg, 0 above), threshold_speed() while released for a threshold, BASE_V_MAX released for
+        up to 2.5 kg, 0.15 up to 10 kg, 0 above), threshold_speed() while released for a threshold, BASE_V_MAX released for
         transit; ≤ 0.1 with a person near, 0 with a person near and > PERSON_MAX_KG in the hands, 0 with any latched fault."""
         self._caster_tick()
         if self.latched or (self.payload > PERSON_MAX_KG and (self.approaching() or not self.area_clear)):
@@ -560,7 +592,7 @@ class Supervisor:
     @staticmethod
     def caster_locked_v_for(payload):
         """SW-T8: the base speed cap with the casters locked (or locking / pulsing) for a payload (kg): CASTER_LOCKED_V_BY
-        (≤ 6 kg 0.20 m/s, ≤ 10 kg 0.15 m/s), 0 above the last band (no travel with the casters locked)."""
+        (≤ 2.5 kg 0.20 m/s, ≤ 10 kg 0.15 m/s), 0 above the last band (no travel with the casters locked)."""
         for kg, v in CASTER_LOCKED_V_BY:
             if payload <= kg + 1e-9:
                 return v
@@ -749,7 +781,7 @@ class Supervisor:
     def lock_casters(self):
         """Planner: end a release. The lock re-engages with a re-seat pulse (CASTER_PULSE_S), then holds; above
         _caster_lock_v() it is deferred first ("locking": the base brakes to the locked cap, the lock engages at ≤ min(
-        V_CASTER_LOCK, caster_locked_v_for(payload)): 0.20 m/s up to 6 kg)."""
+        V_CASTER_LOCK, caster_locked_v_for(payload)): 0.20 m/s up to 2.5 kg)."""
         self._caster_tick()
         if self._caster == "released":
             if self._caster_speed() > self._caster_lock_v() + 1e-9:

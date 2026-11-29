@@ -30,7 +30,7 @@
    slowdown); threshold mode locks at once; the unloaded locked-travel cap (0.20 m/s since SW-T8; 0.25 in W16a) passes the
    W15b snag model, 0.30 m/s does not.
 8c. SW-T8 payload-dependent locked cap (W17d, docs/rnd/tip.md *Snag at the locked cap*): `caster_locked_v_for` at the band
-   edges (6.0 / 6.01 / 10.0 / 10.01 kg → 0.20 / 0.15 / 0.15 / 0 m/s), applied while locked, locking and pulsing and held with
+   edges (2.5 / 2.51 / 10.0 / 10.01 kg → 0.20 / 0.15 / 0.15 / 0 m/s; the 0.20 band was ≤ 6 kg before the W24b base), applied while locked, locking and pulsing and held with
    0.8 m/s commanded; a payload step into a heavier band while moving brakes to the new cap at the limit in force; a
    deferred lock engages at the lower speed of the heavier band; no travel above 10 kg; threshold mode stays at 0.12 m/s.
 12. Base stop category 1 (sw/safety.py 17., tip.md *E-stop / snag braking*): BASE_STOP_DECEL is read from tip.json's 30 mm
@@ -39,6 +39,10 @@
    harder; the arm heartbeat drops at once while the base channel keeps its heartbeat until the ramp ends, then base
    torque goes off; wheels still turning hold it on until stopped, but never past the ramp + BASE_STOP_GRACE; a
    collision hold ramps the base and keeps it powered; a stationary base loses torque at once; reset re-enables it.
+12b. Task load-box modes (sw/safety.py 6b., W25a; tip re-check rnd/tasks_sim/tipcheck.py): "floor_tool" lets a 1.75 kg hand load
+   reach 0.60 m out (stops at the 0.65 m face) where the default box stops it at 0.45 m; "basket" lets 9.07 kg go to 0.85 m
+   high, still x ≤ 0.45; over max_kg a mode is refused; a set_payload without the mode returns to LOAD_WS; a person
+   approaching gives PERSON_WS (and the basket stop) in either mode; ≤ 1 kg no mode; an unknown mode is an error.
 13. Twin IK determinism (rnd/twin.py): a target solved, then another, then the first again, and on a fresh solver gives
    identical solutions (the random restarts are seeded per call from the call's inputs, not from one shared RNG).
 """
@@ -46,6 +50,8 @@ from __future__ import annotations
 
 import math
 import os
+import json
+from pathlib import Path
 
 import numpy as np
 
@@ -782,7 +788,7 @@ def test_casters():
 
     def wait(secs):
         t[0] += secs
-    # default: locked, solenoid off, 0.20 m/s (SW-T8 ≤ 6 kg band; the flat 0.25 of W16a failed the W17d snag rows), 1.0 m/s²; SW-T4 value
+    # default: locked, solenoid off, 0.20 m/s (SW-T8 ≤ 2.5 kg band; the flat 0.25 of W16a failed the W17d snag rows), 1.0 m/s²; SW-T4 value
     assert CASTER_LOCKED_V == 0.20 and s.casters_locked() and not s.caster_solenoid() and s.base_speed_limit() == CASTER_LOCKED_V and s.base_accel_limit() == 1.0
     assert Supervisor.threshold_speed() == s.threshold_speed() == THRESHOLD_SPEED == 0.12
     # threshold release: free, speed ≤ 0.12, accel ≤ 0.5 (0.3 loaded)
@@ -862,13 +868,13 @@ def test_caster_lock_at_speed():
     """8b. SW-T2 change (W15b, docs/rnd/safety_board_sim.md *Caster lock at speed*): a lock waits for ≤ V_CASTER_LOCK;
     threshold mode locks at once; the unloaded locked-travel cap (0.20 m/s, SW-T8) checked against the W15b snag model.
     SW-T8 changed the numbers, not the logic: the lock now engages at ≤ min(V_CASTER_LOCK, caster_locked_v_for(payload))
-    = 0.20 m/s for these ≤ 6 kg cases (was V_CASTER_LOCK = CASTER_LOCKED_V = 0.25), so the planned times are 1.20 s."""
+    = 0.20 m/s for these ≤ 2.5 kg cases (was V_CASTER_LOCK = CASTER_LOCKED_V = 0.25), so the planned times are 1.20 s."""
     from rnd import safety_board_sim as sb
     from sw.safety import (BASE_STOP_GRACE, CASTER_LOCKED_V, CASTER_RELEASED_A, PERSON_V, THRESHOLD_SPEED, V_CASTER_LOCK,
                            Supervisor)
     dt = 0.002
     assert V_CASTER_LOCK == 0.25 and CASTER_LOCKED_V == Supervisor.caster_locked_v_for(1.5) == 0.20 and sb.V_CASTER_LOCK == V_CASTER_LOCK
-    V_ENG = min(V_CASTER_LOCK, CASTER_LOCKED_V)                      # SW-T8: where a deferred lock engages (≤ 6 kg)
+    V_ENG = min(V_CASTER_LOCK, CASTER_LOCKED_V)                      # SW-T8: where a deferred lock engages (≤ 2.5 kg)
 
     def rig(release="transit", v=0.8):
         t = [0.0]
@@ -1002,9 +1008,9 @@ def test_locked_cap():
                            THRESHOLD_SPEED, V_CASTER_LOCK, Supervisor)
     dt = 0.002
     f = Supervisor.caster_locked_v_for
-    # 1. the bands and their edges (the tip.md table: ≤ 6 kg 0.20, 6–10 kg 0.15, above 10 kg 0)
-    assert CASTER_LOCKED_V_BY == ((6.0, 0.20), (10.0, 0.15))
-    edges = {0.0: 0.20, 2.5: 0.20, 6.0: 0.20, 6.01: 0.15, 9.07: 0.15, 10.0: 0.15, 10.01: 0.0, 20.0: 0.0}
+    # 1. the bands and their edges (the tip.md table with the W24b base: ≤ 2.5 kg 0.20, 2.5–10 kg 0.15, above 10 kg 0)
+    assert CASTER_LOCKED_V_BY == ((2.5, 0.20), (10.0, 0.15))
+    edges = {0.0: 0.20, 1.0: 0.20, 2.5: 0.20, 2.51: 0.15, 6.0: 0.15, 9.07: 0.15, 10.0: 0.15, 10.01: 0.0, 20.0: 0.0}
     assert all(f(kg) == v for kg, v in edges.items()), {kg: f(kg) for kg in edges}
     assert all(THRESHOLD_SPEED <= v for _, v in CASTER_LOCKED_V_BY)                 # threshold mode is under every travel cap
 
@@ -1030,7 +1036,7 @@ def test_locked_cap():
         return float(np.hypot(*out[:2]))
 
     out = []
-    # 2. the cap in force at each edge, locked, held with 0.8 m/s commanded (> 6 kg needs the area clear, SW-T7)
+    # 2. the cap in force at each edge, locked, held with 0.8 m/s commanded (> 2.5 kg needs the area clear, SW-T7)
     held = {}
     for kg, v in edges.items():
         s, t = rig(kg)
@@ -1047,13 +1053,13 @@ def test_locked_cap():
     drive(s, t, 0.8, 2.0)
     s.set_payload(8.0)                                           # past the transit limit and into the 0.15 band
     assert s.caster_state()["state"] == "locking" and s.base_speed_limit() == 0.15
-    out.append("cap at 6.0 / 6.01 / 10.0 / 10.01 kg: " + " / ".join(f"{held[kg]:.2f}" for kg in (6.0, 6.01, 10.0, 10.01)) + " m/s held")
+    out.append("cap at 2.5 / 2.51 / 10.0 / 10.01 kg: " + " / ".join(f"{held[kg]:.2f}" for kg in (2.5, 2.51, 10.0, 10.01)) + " m/s held")
     # 3. threshold mode stays at 0.12 m/s at any payload it allows
     for kg in (0.0, 2.5):
         s, t = rig(kg, "threshold")
         assert s.base_speed_limit() == THRESHOLD_SPEED and drive(s, t, 0.8, 2.0) <= THRESHOLD_SPEED + 1e-9, kg
     # 4. a payload step into a heavier band while moving (locked): braked to the new cap at the limit in force, then held
-    for kg0, kg1, v0, v1 in ((4.0, 9.07, 0.20, 0.15), (0.0, 8.0, 0.20, 0.15), (9.07, 10.01, 0.15, 0.0), (0.0, 12.0, 0.20, 0.0)):
+    for kg0, kg1, v0, v1 in ((1.5, 9.07, 0.20, 0.15), (1.5, 3.0, 0.20, 0.15), (0.0, 8.0, 0.20, 0.15), (9.07, 10.01, 0.15, 0.0), (0.0, 12.0, 0.20, 0.0)):
         s, t = rig(kg0)
         assert abs(drive(s, t, 0.8, 3.0) - v0) < 1e-9
         a_force = s.base_accel_limit()
@@ -1074,9 +1080,9 @@ def test_locked_cap():
     #    a lighter band raises the cap without a brake count; the same band changes nothing
     s, t = rig(9.07)
     drive(s, t, 0.8, 2.0)
-    s.set_payload(4.0)
+    s.set_payload(1.5)
     assert s.base_speed_limit() == 0.20 and "locked cap lowered (payload)" not in s.counts
-    s.set_payload(5.0)
+    s.set_payload(2.5)
     assert "locked cap lowered (payload)" not in s.counts
     # 5. a deferred forced lock engages at ≤ min(V_CASTER_LOCK, the new band's cap): 0.8 m/s transit, then 8 kg in the hands
     s, t = rig(0.0, "transit")
@@ -1102,7 +1108,7 @@ def test_locked_cap():
     drive(s, t, 0.8, 3.0, v_meas=[0.8, 0.0], trace=tr)
     t_to = (next(i for i, (_, lk, _) in enumerate(tr) if lk) + 1) * dt
     assert abs(t_to - ((0.8 - v_eng) / a_br + BASE_STOP_GRACE)) < 2 * dt and s.counts.get("caster lock timeout") == 1, t_to
-    #    an unloaded deferral (a person approaching) engages at the ≤ 6 kg cap, 0.20 m/s
+    #    an unloaded deferral (a person approaching) engages at the ≤ 2.5 kg cap, 0.20 m/s
     s, t = rig(0.0, "transit")
     drive(s, t, 0.8, 3.0)
     s.set_person_approach(True)
@@ -1117,7 +1123,7 @@ def test_locked_cap():
         assert drive(s, t, 0.5, 2.0) == 0.0 and s.casters_locked()
         assert not s.release_casters("transit") and not s.release_casters("threshold")
     out.append("> 10 kg: base held at 0 m/s (area clear), releases refused")
-    return ("SW-T8 payload-dependent locked cap (`caster_locked_v_for`: ≤ 6 kg 0.20, ≤ 10 kg 0.15, above 0 m/s; threshold mode "
+    return ("SW-T8 payload-dependent locked cap (`caster_locked_v_for`: ≤ 2.5 kg 0.20, ≤ 10 kg 0.15, above 0 m/s; threshold mode "
             f"{THRESHOLD_SPEED} m/s): " + "; ".join(out) + " ✅")
 
 
@@ -1371,7 +1377,7 @@ def test_base_stop():
 
     out = []
     # 1. e-stop at each payload's top speed: ramp at min(limit in force, table), heartbeat split, torque off at the end
-    # (locked rows at the SW-T8 cap for the payload: 0.20 m/s ≤ 6 kg, 0.15 m/s for the basket; was the flat 0.25 for all)
+    # (locked rows at the SW-T8 cap for the payload: 0.20 m/s ≤ 2.5 kg, 0.15 m/s above (the basket); was the flat 0.25 for all)
     for payload, release, clear, v in ((0.0, "transit", False, 0.8), (0.0, None, False, VL), (2.5, None, False, VL),
                                        (9.07, None, True, Supervisor.caster_locked_v_for(9.07))):
         s, t, q = rig(payload, release, clear)
@@ -1428,6 +1434,78 @@ def test_base_stop():
             f"still turning hold it until < {V_STOPPED} m/s, at most ramp + {BASE_STOP_GRACE} s); a collision hold keeps the "
             "base powered at 0; a stationary base loses torque at once ✅")
 
+def test_load_modes():
+    """6b. task load-box modes (W25a): floor_tool (x ≤ 0.65) and basket (z ≤ 0.85) widen LOAD_WS only while declared, only
+    up to their max_kg; the people-near / approach boxes and base caps are unchanged."""
+    from sw.safety import LOAD_MODES, LOAD_WS, PERSON_WS, A_LOAD, PERSON_V, Supervisor
+    J = json.loads(Path(__file__).resolve().parent.joinpath("description", "joints.json").read_text())
+    t = [0.0]
+    dt = 0.002
+    # a stand-in fk in the full-robot base frame: the hand point is the first three joint values (m), limits opened to ±5
+    sup = Supervisor(fk=lambda q: np.array(q[:3], float), clock=lambda: t[0], ws_lo=(0.0, -1.0, 0.0), ws_hi=(1.0, 1.0, 1.4), power=False,
+                     limits={j["name"]: (-5.0, 5.0) for j in J})
+    rest = np.zeros(sup.n - 3)
+
+    def reach(p_start, p_want, n=400):
+        """Reset with the hand at p_start, then command p_want for n cycles; returns the farthest hand point reached."""
+        q = np.r_[p_start, rest]
+        assert sup.reset(q, 0.002)
+        qm, far = q.copy(), np.array(p_start, float)
+        for _ in range(n):
+            t[0] += dt; sup.tick()
+            v = sup.check(np.r_[p_want, rest], 20 * np.ones(sup.n), np.ones(sup.n), None, qm, np.zeros(sup.n), 0.002)
+            assert not v.stop, v.reasons
+            qm = v.q.copy()
+            far = np.where(np.abs(qm[:3] - p_start) > np.abs(far - p_start), qm[:3], far)
+        return far
+    out = []
+    # floor tool: 1.75 kg declared, the vacuum handle at 0.60 m out is reachable; 0.70 m is not (stops at the 0.65 face)
+    sup.set_payload(1.75, mode="floor_tool")
+    assert sup.load_mode == "floor_tool" and np.allclose(sup.ws_hi, LOAD_MODES["floor_tool"]["box"][1]) and sup.base_accel_limit() == A_LOAD
+    f1 = reach((0.30, 0.0, 0.70), (0.60, 0.0, 0.70))
+    f2 = reach((0.30, 0.0, 0.70), (0.80, 0.0, 0.70))
+    assert abs(f1[0] - 0.60) < 1e-6 and 0.64 < f2[0] <= 0.65 + 1e-6, (f1, f2)
+    # the same load in the default carry box: x ≤ 0.45
+    sup.set_payload(1.75)
+    assert sup.load_mode == "carry" and np.allclose(sup.ws_hi, LOAD_WS[1])
+    f3 = reach((0.30, 0.0, 0.70), (0.60, 0.0, 0.70))
+    assert f3[0] <= 0.45 + 1e-6, f3
+    out.append(f"floor_tool 1.75 kg: hand to {f1[0]:.2f} m out (asked 0.80 → stops at {f2[0]:.3f}); carry box: stops at {f3[0]:.3f}")
+    # over its max_kg the mode is refused and counted
+    sup.set_payload(3.0, mode="floor_tool")
+    assert sup.load_mode == "carry" and sup.counts.get("load mode refused") == 1 and np.allclose(sup.ws_hi, LOAD_WS[1])
+    # basket: 9.07 kg, handles to 0.85 m (0.90 asked stops at 0.85), still x ≤ 0.45; the SW-T8 basket cap and A_LOAD unchanged
+    sup.set_area_clear(True)
+    sup.set_payload(9.07, mode="basket")
+    assert sup.load_mode == "basket" and np.allclose(sup.ws_hi, LOAD_MODES["basket"]["box"][1])
+    assert sup.base_speed_limit() == Supervisor.caster_locked_v_for(9.07) == 0.15 and sup.base_accel_limit() == A_LOAD
+    b1 = reach((0.40, 0.0, 0.70), (0.40, 0.0, 0.90))
+    b2 = reach((0.40, 0.0, 0.70), (0.55, 0.0, 0.70))
+    assert 0.84 < b1[2] <= 0.85 + 1e-6 and 0.44 < b2[0] <= 0.45 + 1e-6, (b1, b2)   # the last 3 mm slew step inside
+    # declared again without the mode (e.g. the next task step): back to LOAD_WS (z ≤ 0.80)
+    sup.set_payload(9.07)
+    assert sup.load_mode == "carry" and np.allclose(sup.ws_hi, LOAD_WS[1])
+    out.append(f"basket 9.07 kg: handles to {b1[2]:.2f} m (asked 0.90), x stops at {b2[0]:.3f}; base cap 0.15 m/s, {A_LOAD} m/s² unchanged")
+    # people rules unchanged: a person approaching intersects PERSON_WS with the mode's box; > 2.5 kg stops the base
+    sup.set_payload(1.75, mode="floor_tool")
+    sup.set_person_approach(True)
+    assert np.allclose(sup.ws_hi, PERSON_WS[1]) and sup.base_speed_limit() == PERSON_V
+    sup.set_payload(9.07, mode="basket")
+    assert np.allclose(sup.ws_hi, PERSON_WS[1]) and sup.base_speed_limit() == 0.0
+    sup.set_person_approach(False)
+    # at or under LOAD_KG no mode and no box; an unknown mode is an error
+    sup.set_payload(0.8, mode="basket")
+    assert sup.load_mode == "carry" and np.allclose(sup.ws_hi, (1.0, 1.0, 1.4))
+    try:
+        sup.set_payload(2.0, mode="bed")
+        raise AssertionError("unknown mode accepted")
+    except ValueError:
+        pass
+    sup.set_payload(0.0)
+    return ("Task load-box modes (6b., W25a): " + "; ".join(out) + "; floor_tool at 3.0 kg refused (counted, LOAD_WS applies); "
+            "a person approaching gives PERSON_WS in either mode and stops the base with the basket; ≤ 1 kg: no mode; unknown mode → ValueError ✅")
+
+
 def test_twin_ik_determinism():
     """13. rnd/twin.py IK: the random restarts are seeded per call from its inputs, so results don't depend on run order."""
     import time
@@ -1450,7 +1528,7 @@ def test_twin_ik_determinism():
 
 def main():
     out = [test_mit(), test_driver(), test_supervisor(), test_people_near(), test_collision(), test_power(), test_person_reach(), test_casters(), test_caster_lock_at_speed(), test_locked_cap(),
-           test_hand_speed(), test_person_approach(), test_roll_latch(), test_base_stop(),
+           test_hand_speed(), test_person_approach(), test_roll_latch(), test_base_stop(), test_load_modes(),
            test_twin_ik_determinism()]
     from pathlib import Path
     Path("docs/sw").mkdir(parents=True, exist_ok=True)

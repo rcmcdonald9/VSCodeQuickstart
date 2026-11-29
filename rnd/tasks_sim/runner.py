@@ -31,6 +31,10 @@ def octagon(d, rc):
 G = 9.81
 HAND_V, HAND_A = 0.6, 2.0             # m/s, m/s²: planner hand caps, free hand (ESTIMATE: a brisk, careful reach)
 HAND_V_LOAD, HAND_A_LOAD = 0.25, 0.5   # with more than LOAD_KG in the hands (ESTIMATE: gentle handling of a heavy load)
+# planner rule (W25a, $0): a large joint-space transfer runs at ≤ V_LARGE per joint, not the supervisor's full 1.5 rad/s slew:
+# at 1.5 rad/s the wrist pitch (DM-J4310) saturated and lagged ≈ 19° on fetch / shelf transfers, next to TRACK_FAULT (20°)
+V_LARGE, LARGE_RAD = 1.0, 0.5           # rad/s; a move is "large" when any arm joint travels more than LARGE_RAD
+PATH_STEP = 0.04                       # rad: path collision-check spacing (largest joint)
 
 
 class PlanFail(Exception):
@@ -129,10 +133,30 @@ class Run:
         self.tip_rule = tip_rule
         self.ws_zmax = None                                  # variant: a different load-box height (software rule)
         self.ws_xmax = None                                  # variant: a deeper load box (software rule)
+        self.load_mode = "carry"                             # sw/safety.py LOAD_MODES: declared with the payload (set_hold)
+        self.v_large = V_LARGE                               # planner slew for large transfers (None: the supervisor's slew)
+        self._ws_cache = {}
         self.welds = {}                                      # side -> [eq ids] active (cloth pinch)
+        self.relocalize = True                               # localize() after each drive (False: e.g. vacuum strokes)
         self.probe = None                                    # callable(R) at the log rate (task metrics)
         self.K.set_base(self.base)
         self._eq_off()
+        self.localize()
+
+    LOCALIZE = (0.010, 1.0)       # planner rule (W25a): σ (m, °) of the head camera's fix on the furniture in view
+
+    def localize(self):
+        """Planner rule (W25a, $0): after every drive (and at the start) the robot re-localizes against the furniture it is
+        about to work at (head camera, σ LOCALIZE), so its belief carries that error, not the base's open-loop drift (σ 2 cm
+        in the Monte Carlo): W23b planned furniture clearances from the drifted belief, and in noisy trials the hand or a
+        held object brushed the table / dishwasher it had planned 4 mm clear of."""
+        if not self.LOCALIZE or not self.noise:
+            return
+        b = self.true_base()
+        b[:2] += self.rng.normal(0, self.LOCALIZE[0], 2)
+        b[2] += math.radians(self.rng.normal(0, self.LOCALIZE[1]))
+        self.base = b
+        self.K.set_base(self.base)
 
     # ------------------------------------------------------------------------------------------------ helpers
     def _under(self, b, top):
@@ -185,9 +209,13 @@ class Run:
         return q
 
     def _check_path(self, Q, base_path, n=6, what=""):
-        """Kinematic collision check along a joint-space path (self + furniture)."""
+        """Kinematic collision check along a joint-space path (self + furniture). W25a: sampled at least every PATH_STEP rad
+        of the largest joint's travel (W23b: 4 samples per leg, so a long transfer could clip a table edge between them:
+        the fetch reach hit the table with the hook foot, which saturated the wrist pitch and lagged 18°)."""
         for k in range(len(Q) - 1):
-            for u in np.linspace(0, 1, n)[1:-1]:
+            span = float(np.max(np.abs(np.asarray(Q[k + 1])[1:] - np.asarray(Q[k])[1:])))
+            n_k = max(n, int(math.ceil(span / PATH_STEP)) + 2)
+            for u in np.linspace(0, 1, n_k)[1:-1]:
                 q = Q[k] + u * (Q[k + 1] - Q[k])
                 b = base_path[0] + (base_path[-1] - base_path[0]) * ((k + u) / (len(Q) - 1))
                 self.K.set_base(b)
@@ -199,7 +227,10 @@ class Run:
         self.K.set_base(self.base)
 
     def _ws_check(self, Q, name, payload):
-        box = self.caps.workspace(payload, self.people)
+        key = (round(float(payload), 4), self.people, self.load_mode)
+        if key not in self._ws_cache:
+            self._ws_cache[key] = self.caps.workspace(payload, self.people, self.load_mode)
+        box = self._ws_cache[key]
         if box is not None and self.ws_zmax is not None:
             box = (box[0], (box[1][0], box[1][1], self.ws_zmax))
         if box is not None and self.ws_xmax is not None:
@@ -229,6 +260,8 @@ class Run:
         vj = self.caps.joint_v(self.people)
         if nseg > 0:
             D = np.max(np.abs(np.diff(np.asarray(Q), axis=0)), axis=0)
+            if self.v_large and float(np.max(np.abs(np.asarray(Q[-1])[1:] - np.asarray(Q[0])[1:]))) > LARGE_RAD:
+                vj = min(vj, self.v_large)                     # planner rule: large transfers at ≤ 1 rad/s
             for i, n in enumerate(self.jn):
                 if n == "lift":
                     v = self.lim["lift"][2]
@@ -250,7 +283,7 @@ class Run:
         if base_path is not None and len(base_path) > 1:
             L = sum(float(np.linalg.norm(np.asarray(base_path[k + 1][:2]) - np.asarray(base_path[k][:2]))) for k in range(len(base_path) - 1))
             dyaw = abs(base_path[-1][2] - base_path[0][2])
-            v, a, _ = self.caps.base(payload, self.people, self.area_clear, self.transit)
+            v, a, _ = self.caps.base(payload, self.people, self.area_clear, self.transit, self.load_mode if payload > self.caps.S.LOAD_KG else "carry")
             if (L > 1e-4 or dyaw > 1e-3) and v <= 0:
                 raise PlanFail("supervisor base rule", f"base speed cap 0 m/s with {payload:.1f} kg declared (people: {self.people}, area clear: {self.area_clear})")
             if L > 1e-4:
@@ -357,6 +390,44 @@ class Run:
                            f"'{name}' at {info.get('at', 0) * 100:.0f} % of the line: {why}")
         self._exec(name, [self.q.copy()] + qs, None, grip, payload, dwell)
 
+    REPOSITION = ((0.0, 0.0), (0.04, 0.0), (-0.04, 0.0), (0.0, 0.05), (0.0, -0.05), (0.06, 0.05), (0.06, -0.05))
+
+    def retry_from_base(self, name, attempt, offsets=None, kinds=("reach / joint limits", "furniture clearance")):
+        """Planner rule (W25a, $0): when a reach fails to plan (no IK, or no collision-free path), the holonomic base moves by
+        the next offset (robot frame, m) and the reach is planned again (attempt() re-measures its target from there),
+        instead of aborting. Other failures (supervisor rules, task outcome) are not retried."""
+        b0 = self.base.copy()
+        first, n = None, 0
+        offs = offsets or self.REPOSITION
+        for k, (dx, dy) in enumerate(offs):
+            if k:
+                try:
+                    self.drive(f"{name}: re-position the base ({k})", RB.to_world(b0, (dx, dy, 0.0))[:2].tolist() + [b0[2]])
+                except PlanFail as e:
+                    self.events.append((round(self.t, 2), f"'{name}': base offset {k} not reachable: {e.why[:60]}"))
+                    continue
+            try:
+                return attempt()
+            except PlanFail as e:
+                if e.kind not in kinds:
+                    raise
+                first = first or e
+                n += 1
+                self.events.append((round(self.t, 2), f"'{name}' from base offset {k}: {e.kind}"))
+        raise PlanFail(first.kind, f"{first.why} (also from {n - 1} other base positions; {len(offs) - n} not reachable)")
+
+    def line_or_goto(self, name, to, n=8, **kw):
+        """Planner rule (W25a, $0): a free-space Cartesian line with no continuous IK (a branch jump) is re-planned as a
+        collision-checked joint-space move to the same targets. Only for moves in free space (lift, withdraw, carry): a move
+        that has to stay on its line (into a slot, along a shelf) keeps line()."""
+        try:
+            self.line(name, to, n=n, **kw)
+        except PlanFail as e:
+            if e.kind != "reach / joint limits":
+                raise
+            self.events.append((round(self.t, 2), f"'{name}': line re-planned in joint space ({e.why[:60]})"))
+            self.goto(name + " (joint space)", targets=to, flip=False, **kw)
+
     def approach(self, name, target, back, side="r", n=6, stage=None, go_in=True, **kw):
         """Grasp-first planning: solve the grasp pose, then walk the approach line backwards from it (continuation, same
         IK branch) to the pre-grasp (target − back) and, optionally, a staging point (pre-grasp − stage); move there in
@@ -393,6 +464,8 @@ class Run:
         self.K.set_base(self.base)
         Q = [self.q.copy()] + ([np.asarray(q, float)] if q is not None else [self.q.copy()])
         self._exec(name, Q, bp, None, payload, 0.0)
+        if self.relocalize:
+            self.localize()
 
     def grip(self, name, sides, close=True, T=0.8, tau=None):
         """Close (to the closed stop: the force-limited servo squeezes) or open the jaws."""
@@ -442,7 +515,25 @@ class Run:
             self.data.eq_active[i] = 0
         self.welds[s] = []
 
-    def set_hold(self, kg_r=None, kg_l=None, payload=None):
+    def hold_object(self, side, center, half, R_world=None, furniture=True):
+        """Planner model of a rigid object just grasped by one hand (W25a): a box (half extents, axes R_world, default
+        the world axes) at `center` (world, the planner's estimate), fixed in that hand's frame from the current plan, an
+        obstacle for the arm links (10 mm) and the furniture (4 mm) on every later path check. release_object() ends it."""
+        self.K.set_base(self.base)
+        self.K.fk(self.q)
+        Rh = self.K.d.xmat[self.K.hand[side]].reshape(3, 3).copy()
+        site = self.K.d.site_xpos[self.K.site[side]].copy()
+        Rw = np.eye(3) if R_world is None else np.asarray(R_world, float)
+        self.K.held = dict(half=tuple(map(float, half)), hand_off=Rh.T @ (np.asarray(center, float) - site), R_rel=Rh.T @ Rw, sides=(side,),
+                           furniture=furniture)
+
+    def release_object(self):
+        self.K.held = None
+
+    def set_hold(self, kg_r=None, kg_l=None, payload=None, mode="carry"):
+        """The planner's payload estimate per hand (feed-forward) and what it declares to the supervisor: payload (default the
+        sum) with a load-box mode (sw/safety.py LOAD_MODES; every declaration names its mode, "carry" by default)."""
+        self.load_mode = mode
         if kg_r is not None:
             self.hold["r"] = kg_r
         if kg_l is not None:
@@ -544,6 +635,9 @@ class Run:
             L["bound"][(sd_, j)].append(float(abs(RB.KP * e[k_]) + abs(RB.KD * ev[k_]) + abs(ff[k_])))
         L["lift"].append(float(D.actuator_force[self.a["a_lift"]]))
         L["track"].append(float(np.max(np.abs(e))))
+        if L["track"][-1] >= max(L["track"]):
+            j = int(np.argmax(np.abs(e)))
+            self._track_at = (f"{RB.ARM[j % 6]}_{RB.SIDES[j // 6]}", name)
         # robot–furniture contacts (hands allowed where the task says so, e.g. a cloth pinch on the table)
         for ci in range(D.ncon):
             c = D.contact[ci]
@@ -629,6 +723,8 @@ class Run:
         lift = np.abs(np.array(L["lift"]))
         out["lift_use"] = float(lift.max() / self.lim["lift"][1]) if len(lift) else 0.0
         out["track_max_deg"] = math.degrees(max(L["track"])) if L["track"] else 0.0
+        out["track_fault"] = bool(L["track"]) and max(L["track"]) > self.caps.S.TRACK_FAULT   # the supervisor would latch a stop
+        out["track_at"] = getattr(self, "_track_at", None)                                       # (joint, segment) of the worst error
         zd, zo = np.array(L["zmp_d"][5:]), np.array(L["zmp_o"][5:])
         out["zmp_dia_mm"] = float(zd.min() * 1000) if len(zd) else float("nan")
         out["zmp_oct_mm"] = float(zo.min() * 1000) if len(zo) else float("nan")
