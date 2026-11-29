@@ -38,7 +38,7 @@ def logic():
         name="logic", file="safety_logic", outline=L_OUT, layers=2, cu_oz=1.0, fixed=fixed,
         blocked=[(x - 4.0, y - 4.0, x + 4.0, y + 4.0) for x, y in STACKS_L],
         passes=[],
-        rest_regions=[(1.0, 15.5, 127.0, 63.0), (1.0, 63.0, 61.0, 127.0)], rest_gap=float(__import__("os").environ.get("PIP_PCB_GAP_L", "2.0")),
+        rest_regions=[(1.0, 15.5, 127.0, 63.0), (1.0, 63.0, 61.0, 127.0)], rest_gap=float(__import__("os").environ.get("PIP_PCB_GAP_L", "2.6")),
         zones=lambda: [], anchors=[], stitch=[], keep_pins=set(), drop_pins=set(), row=None, ties=(),
         gnd_pours=[("B.Cu", L_OUT, 0, 0.5), ("F.Cu", L_OUT, 0, 0.5)],
         edge_band=0.9,
