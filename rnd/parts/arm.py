@@ -608,9 +608,11 @@ HX = {
 # closing the cavity, driven by two dogs into pockets in the forearm's hub face and captured axially between the ring's back
 # face (1.0 mm) and the forearm (0.3 mm): no fastener. Cavity y 55.6 … 73.9 (18.3 mm for the 16 mm ribbon). The ribbon comes
 # in through a 12 × 6 window at the top of the back face (from the +Y slab channel) and leaves through a 6 × 12 window in
-# the hub tube facing the forearm's CF tube. 5.9 mm static ↔ forearm gap, constant (planes normal to the elbow axis; ≤ 8 mm).
-ESPRING = dict(r_in=35.0, r_out=52.0, wall=1.6, y_face=54.0, back_t=1.6, cav=(55.6, 73.9), sleeve_r=27.3, hub_t=1.6, lid_t=1.2,
-               gap=0.3, run=1.0, dog=dict(w=5.6, r=(33.4, 39.7), depth=3.7, ang=(90.0, 270.0)), win_ring=(12.0, 6.0), win_hub=(6.0, 12.0))
+# the hub tube facing the forearm's CF tube. 2.4 mm static ↔ forearm gap, constant (planes normal to the elbow axis; ≤ 8 mm).
+# The ring stands 2.5 mm off the housing face on a collar round the sleeve (r 27.3 … 33), so the +Y seat caps' M3 keep their
+# straight Ø12 driver path (y ≤ 55.5; rnd/assembly_seq.py R14 c); the cavity is 16.8 mm (0.4 a side of the 16 mm ribbon).
+ESPRING = dict(r_in=35.0, r_out=52.0, wall=1.6, y_face=54.0, stand=2.5, collar_r=33.0, back_t=1.6, cav=(58.1, 74.9), sleeve_r=27.3, hub_t=1.6,
+               lid_t=1.2, gap=0.3, run=1.0, dog=dict(w=5.6, r=(33.4, 39.7), depth=3.7, ang=(90.0, 270.0)), win_ring=(12.0, 6.0), win_hub=(6.0, 12.0))
 
 
 def _ax_ring(y0, r0, r1, L, z=-ELBOW_Z):
@@ -621,9 +623,10 @@ def _ax_ring(y0, r0, r1, L, z=-ELBOW_Z):
 def elbow_spring_ring() -> Part:
     """W26a: static outer wall + back face of the elbow clock spring (arm frame)."""
     k = ESPRING
-    y0, (c0, c1) = k["y_face"], k["cav"]
+    y0, (c0, c1) = k["y_face"] + k["stand"], k["cav"]
     r_o = k["r_out"] + k["wall"]
-    ring = _ax_ring(y0, k["r_out"], r_o, c1 + k["lid_t"] + 1.5 - y0) + _ax_ring(y0, k["sleeve_r"], r_o, k["back_t"])
+    ring = _ax_ring(y0, k["r_out"], r_o, c1 + k["lid_t"] + 1.0 - y0) + _ax_ring(y0, k["sleeve_r"], r_o, k["back_t"])
+    ring += _ax_ring(k["y_face"], k["sleeve_r"], k["collar_r"], k["stand"] + 0.01)      # stand-off collar on the housing face (bonded)
     w, h = k["win_ring"]
     ring -= Pos(0, y0 + k["back_t"] / 2, -ELBOW_Z + k["r_out"] - h / 2 - 0.5) * Box(w, k["back_t"] + 1, h)    # ribbon in from the +Y slab
     return ring
@@ -635,7 +638,8 @@ def elbow_spring_hub() -> Part:
     c0, c1 = k["cav"]
     ri, ro = k["r_in"] - k["hub_t"], k["r_in"]
     fy = FORE_Y - 11.0                                                       # forearm's inner face (79.5)
-    hub = _ax_ring(k["y_face"] + k["back_t"] + k["run"], ri, ro, fy - k["gap"] - (k["y_face"] + k["back_t"] + k["run"]), z=0.0)
+    yb = k["y_face"] + k["stand"] + k["back_t"] + k["run"]
+    hub = _ax_ring(yb, ri, ro, fy - k["gap"] - yb, z=0.0)
     hub += _ax_ring(c1, ri, k["r_out"] - k["run"], k["lid_t"], z=0.0)                    # 1.0 mm running gaps to the ring (rnd.spacing running ≥ 0.3)
     d = k["dog"]
     for a in d["ang"]:
