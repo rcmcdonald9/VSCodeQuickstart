@@ -2,14 +2,14 @@
 
 6000 random right-arm poses across the full joint ranges (MuJoCo twin, static). A pitch-only balancer τ = K·sin(pitch) (zero-free-length spring + cable: Anglepoise / Herder gravity balancing) is fitted to the arm's own weight.
 
-**Design K = 5.40 N·m** (spring torque at the horizontal arm; `params.arm.spring_k_nm`). A least-squares fit to the bare arm gives 5.39 N·m. The spring preload is screw-adjustable (pulley A's slot, Anglepoise precedent), so K can be re-tuned per task. W32a: 4.5 → 5.4 N·m once the arm covers carried their mass (params.ARM_COVERS, placed at their CAD centroids here); the sweep below (pitch p95, N·m) falls with K up to the slot's end at every payload.
+**Design K = 5.40 N·m** (spring torque at the horizontal arm; `params.arm.spring_k_nm`). A least-squares fit to the bare arm gives 5.40 N·m. The spring preload is screw-adjustable (pulley A's slot, Anglepoise precedent), so K can be re-tuned per task. W32a: 4.5 → 5.4 N·m once the arm covers carried their mass (params.ARM_COVERS, placed at their CAD centroids here); the sweep below (pitch p95, N·m) falls with K up to the slot's end at every payload.
 
 | K (N·m) | 4.5 | 5.0 | 5.4 | 5.6 |
 |---|---|---|---|---|
-| p95, 0 kg | 5.41 | 5.27 | 5.25 | 5.28 |
-| p95, 0.5 kg | 7.65 | 7.38 | 7.25 | 7.18 |
-| p95, 1 kg | 10.00 | 9.70 | 9.49 | 9.41 |
-| rated / p95 at 1 kg | 1.425 | 1.469 | 1.502 | 1.515 |
+| p95, 0 kg | 5.42 | 5.27 | 5.26 | 5.28 |
+| p95, 0.5 kg | 7.66 | 7.39 | 7.26 | 7.19 |
+| p95, 1 kg | 10.01 | 9.71 | 9.49 | 9.41 |
+| rated / p95 at 1 kg | 1.424 | 1.467 | 1.502 | 1.514 |
 
 | Motor torque needed at the pitch joint | 95th percentile | Worst pose |
 |---|---|---|
@@ -28,7 +28,7 @@ The planar check in [arm sizing](arm_sizing.md) only looks at a straight horizon
 | Joint | Actuator × ratio | Need: 95th pct / worst (N·m) | Rated / peak | Margin rated/p95 | Margin peak/worst |
 |---|---|---|---|---|---|
 | shoulder_pitch | GIM6010-8 × 3 | 9.5 / 13.0 | 14.2 / 31.3 | 1.50 | 2.41 ✅ |
-| shoulder_roll | GIM8108-36 × 1 | 14.5 / 18.6 | 35.1 / 102.9 | 2.42 | 5.53 ✅ |
+| shoulder_roll | GIM8108-36 × 1 | 14.5 / 18.6 | 35.1 / 102.9 | 2.42 | 5.52 ✅ |
 | upper_yaw | GIM6010-8 × 2 | 5.7 / 7.6 | 9.5 / 20.9 | 1.66 | 2.76 ✅ |
 | elbow | GIM6010-8 × 2.2 | 6.7 / 7.6 | 10.4 / 23.0 | 1.57 | 3.04 ✅ |
 | wrist_pitch | DM-J4310-2EC_V1.1 × 1 | 1.8 / 1.9 | 3.0 / 7.0 | 1.64 | 3.64 ✅ |
