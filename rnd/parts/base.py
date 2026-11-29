@@ -308,10 +308,15 @@ def deck_sites():
 # four seams and carries the mast moment to the pods. Every stack keeps its height (the plate replaces 3 mm of the deck), so
 # no screw changes length except the coupling's (M5 × 60 into inserts → M5 × 50 into the plate). Fitted in step 3: laid on the
 # pod bridges + hanger flanges, then the bench-joined deck is lowered over it (its pocket locates the plate).
-CHASSIS = dict(t=3.0, clear=0.3, r_max=178.0, tap=4.2, density=2.70e-3,
-               keep=(("box", -60.0, 0.0, 120.0, 120.0, 0.0),        # under the coupling (x −110 … −10, |y| ≤ 50) + 10 mm round it
-                     ("box", -25.0, 0.0, 70.0, 300.0, 0.0)),        # the band to the w90 / w270 pods' inner bolts (x −34, y ±133)
-               cut=(("rbox", -60.0, 0.0, 44.0, 44.0, 8.0),))        # window under the mast foot (low stress: the coupling is rigid)
+CHASSIS = dict(t=3.0, clear=0.3, r_max=178.0, tap=4.2, density=2.70e-3, round=4.0,
+               keep=(("box", -56.0, 0.0, 112.0, 120.0, 0.0),        # under the coupling (x −110 … −10, |y| ≤ 50): x −112 … 0, |y| ≤ 60
+                     ("box", -25.0, 0.0, 70.0, 292.0, 0.0)),        # the band to the w90 / w270 pods' inner bolts (x −34, y ±133): x −60 … 10
+               cut=(("rbox", -60.0, 0.0, 44.0, 44.0, 8.0),          # window under the mast foot (low stress: the coupling is rigid)
+                    ("poly", ((-113.0, 41.0), (-113.0, 61.0), (-93.0, 61.0))),     # rear corners (low stress)
+                    ("poly", ((-113.0, -41.0), (-93.0, -61.0), (-113.0, -61.0)))))
+#                                             W30a iterations (mast case, fea_deck): v0 a 0.44 kg spider 9.8 / 80 MPa, 1.14 mm; v2 + a w180 arm
+#                                             0.23 kg 10.8 / 115 MPa, 1.86 mm; v6 (this, before the trims) 0.20 kg 10.6 / 129 MPa, 1.96 mm; v7 + a w0 arm
+#                                             0.27 kg 10.2 / 118 MPa, 1.38 mm (over the 10 kg base, D33)
 #                                             keep: the plate's outline as a union of primitives (world mm): ("box", cx, cy, w, h, deg),
 #                                             ("arm", azimuth, r0, r1, width), ("disc", cx, cy, r), ("poly", ((x, y), …)); then the keep-outs
 #                                             (chassis_keepout) and the r_max circle trim it
@@ -365,6 +370,16 @@ def chassis_outline(spec=None):
     f &= Circle(c["r_max"])
     for k in chassis_keepout():
         f -= k
+    if c.get("round", 0) > 0:                                                    # laser-cut corners rounded (the re-entrant ones are
+        from build123d import Sketch, fillet as _fil                             # the plate's stress raisers)
+        faces = []
+        for fc in f.faces():
+            try:
+                fc = _fil([v for v in fc.vertices()], c["round"])
+            except Exception:
+                pass
+            faces.append(fc)
+        f = Sketch() + faces
     return f
 
 

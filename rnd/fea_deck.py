@@ -300,10 +300,13 @@ def solve(ctx, fixkey, fixed, loads, joints_=()):
     mesh, e, ib, K, bnd, mids = (ctx[k] for k in ("mesh", "e", "ib", "K", "bnd", "mids"))
     f = np.zeros(K.shape[0])
     P1 = ElementTetP1()
+    load_nodes = None
     for sel, F, M in loads:
         facets = bnd[sel(mids)]
         if len(facets) == 0:
             raise ValueError("load selection is empty")
+        if load_nodes is None:
+            load_nodes = np.unique(mesh.facets[:, facets])
         fb1 = FacetBasis(mesh, P1, facets=facets)
         area = asm(LinearForm(lambda v, w: v), fb1)                     # nodal area weights (P1, sums to the area)
         nodes = np.nonzero(area)[0]
@@ -389,7 +392,7 @@ def solve(ctx, fixkey, fixed, loads, joints_=()):
             m = np.hypot(ctx["dof_xy"][0, Dr] - c.X, ctx["dof_xy"][1, Dr] - c.Y) < base.TUBE_RO + 1
             dd = Dr[m]
             ring_force[f"{az:.0f}"] = float(math.hypot(Kr[dd[ctx["dof_c"][dd] == 0]].sum(), Kr[dd[ctx["dof_c"][dd] == 1]].sum()))
-    return dict(vm=vm, cen=cen, vol=vol, dmax=float(np.sqrt((un ** 2).sum(axis=0)).max()), sag=float(-un[2, top].min()),
+    return dict(vm=vm, cen=cen, vol=vol, dmax=float(np.sqrt((un ** 2).sum(axis=0)).max()), sag=float(-un[2, top].min()), load_uz=float(un[2, load_nodes].mean()),
                 n=mesh.t.shape[1], ndof=int(K.shape[0]), how=how, t_solve=time.time() - t0, joints=jf, ring=ring_force)
 
 
@@ -405,7 +408,7 @@ def _pod_patch(ang, zb, r=POD_PATCH):
     return sel
 
 
-CASE_KEYS = ("mast", "snag135", "snag45", "bump0", "bump90", "bump0i", "bump90i")
+CASE_KEYS = ("mast", "snag135", "snag45", "bump0", "bump90")   # (+ "bump0i", "bump90i": the bump with the upper's inertia, on request)
 
 
 def cases():
@@ -537,7 +540,7 @@ def run_case(ctx, key, fixkey, name, fixed, loads, J):
     quarter = [q for q in range(4) if base._in_quarter(q, pk[0], pk[1])][0]
     band = {lo: float(r["vol"][dm & (r["vm"] >= lo)].sum() / r["vol"][dm].sum()) for lo in (0.5, 1.0, 2.0, 4.0)}
     row = dict(key=key, case=name, n=r["n"], ndof=r["ndof"], how=r["how"], t=round(r["t_solve"]), vm99=float(np.quantile(vmd, 0.995)), vmax=float(vmd.max()),
-               peak=[round(float(v), 1) for v in pk], peak_quarter=quarter, dmax=r["dmax"], sag=r["sag"], band=band, joints=r["joints"], ring=r["ring"])
+               peak=[round(float(v), 1) for v in pk], peak_quarter=quarter, dmax=r["dmax"], sag=r["sag"], load_uz=r["load_uz"], band=band, joints=r["joints"], ring=r["ring"])
     if pm.any():
         kp = np.argmax(np.where(pm, r["vm"], -1))
         row.update(al99=float(np.quantile(r["vm"][pm], 0.995)), almax=float(r["vm"][pm].max()), al_peak=[round(float(v), 1) for v in r["cen"][:, kp]])
