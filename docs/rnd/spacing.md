@@ -14,15 +14,19 @@ pair is classified, and the first matching rule wins:
 Swept checks over the joint ranges are separate (rnd/swept.py, rnd/pinch.py); the head is also checked here at both
 ends of its tilt range (upper.TILT_RANGE), since its pivot moves the shell round the yoke.
 
-**Pairs under target: 10; under the hard limit: 0.**
+**Pairs under target: 14; under the hard limit: 2.**
 
 | Module | Part A | Part B | Kind | Gap (mm) | Target / hard | |
 |---|---|---|---|---|---|---|
+| arm | hand_grip_rod_0 | hand_jaw_moving | running | 0.0 | 0.3 / 0.2 | ❌ hard |
+| arm | hand_grip_rod_1 | hand_jaw_moving | running | 0.0 | 0.3 / 0.2 | ❌ hard |
 | roll/yaw | roll_gim_housing | roll_outflange | running | 0.3 | 0.3 / 0.2 | ⚠️ target |
 | roll/yaw | yaw_flange | yaw_stop_pin | running | 0.3 | 0.3 / 0.2 | ⚠️ target |
+| arm | hand_wr_cassette_hub | hand_wr_spindle | static | 0.6 | 1.0 / 0.5 | ⚠️ target |
 | upper | lift_bracket | lift_cover | static | 0.84 | 1.0 / 0.5 | ⚠️ target |
 | roll/yaw | roll_arm_rear | yaw_can | static | 0.98 | 1.0 / 0.5 | ⚠️ target |
 | arm | upper_bone | e_brg_B_bushing | static | 1.0 | 1.0 / 0.5 | ⚠️ target |
+| arm | hand_grip_base | hand_jaw_moving | static | 1.0 | 1.0 / 0.5 | ⚠️ target |
 | base | w90_hub | w90_pod | static | 1.0 | 1.0 / 0.5 | ⚠️ target |
 | base | w180_hub | w180_pod | static | 1.0 | 1.0 / 0.5 | ⚠️ target |
 | base | w270_hub | w270_pod | static | 1.0 | 1.0 / 0.5 | ⚠️ target |
