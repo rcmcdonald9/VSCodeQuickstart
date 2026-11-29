@@ -484,10 +484,11 @@ PIGTAILS = [
              mate="one core of the shoulder ribbon (28 AWG) at the roll ring", park="groove on the ring's outer face", trunk=f"{S} shoulder ribbon", step=9, sub=0,
              test="PWM duty changes with roll (scope)"),
         dict(route=f"{S}-ELB", module=f"{nm.capitalize()} elbow cartridge (GIM6010-8, {c}2 0x04)", label=f"{S}-ELB-PC {c}2:0x04", circ=f"24 V + CAN {c}2",
-             conn="XT30-22", mate="elbow-node drop at the neck tube's bottom", park="over the cartridge top, under the elbow bay dome", trunk=f"{S} elbow node",
+             conn="XT30-22", mate="elbow-node XT30 socket (node on the housing's top edge, −Y side, in the bay cover's pod)", park="in the pod, short of the node board",
+             trunk=f"{S} elbow node",
              step=10, sub=5, test="as the wheels"),
-        dict(route=f"{S}-EEN", module=f"{nm.capitalize()} elbow encoder (AS5048A)", label=f"{S}-EEN-S", circ="SPI", conn="GH6", mate="elbow-node header",
-             park="beside the elbow lead", trunk=f"{S} elbow node", step=10, sub=5, test="angle reads"),
+        dict(route=f"{S}-EEN", module=f"{nm.capitalize()} elbow encoder (AS5048A)", label=f"{S}-EEN-S", circ="SPI", conn="GH6", mate="elbow-node header (+X face)",
+             park="in the pod, short of the node board", trunk=f"{S} elbow node", step=10, sub=5, test="angle reads"),
         dict(route=f"{S}-WRP", module=f"{nm.capitalize()} wrist-pitch motor (DM-J4310, {c}2 0x05, bus end)", label=f"{S}-WRP-PC {c}2:0x05", circ=f"24 V + CAN {c}2 (120 Ω in the plug)",
              conn="XT30-22", mate="forearm-ribbon tail socket beside the wrist can's +X side", park="above its socket beside the can, under the wrist cover",
              trunk=f"{S} forearm ribbon", step=11, sub=1,
@@ -525,6 +526,10 @@ TRUNKS = [
            ends=f"detach plug arm half → drops: roll XT30(2+2), yaw XT30(2+2), shoulder node SM4 (B1 end) → elbow node (24 V, CAN {c}2, USB through)", step=7, sub=0,
            when="arm half in the ferrule at step 7, yaw spiral at step 8, roll spiral at step 9; drops plugged as each motor goes in")
       for s, (S, nm, c) in SIDES.items()],
+    *[dict(routes=[f"{S}-TRK-E"], name=f"{S} elbow-node lead (node in the bay cover's pod ↔ the arm ribbon in the neck)", label=f"{S}-RBE",
+           ends=f"elbow node (24 V + CAN {c}2 in, 12 V / TTL + I²C out) ↔ the arm ribbon's tap at the neck tube's bottom", step=8, sub=4,
+           when="laid with the shoulder ribbon (W33c: the node clips on the housing's top edge, −Y side)")
+      for s, (S, nm, c) in SIDES.items()],
     *[dict(routes=[f"{S}-TRK-F"], name=f"{S} forearm ribbon (elbow node → elbow clock spring → CF tube → wrist)", label=f"{S}-RBF",
            ends="elbow node → drops: DM-J4310 XT30(2+2) (B2 end), CSI bridge (USB) → hand ribbon", step=9, sub=1, when="spiral wound into the elbow cassette; the tube run is threaded through the CF tube at step 11")
       for s, (S, nm, c) in SIDES.items()],
@@ -548,7 +553,8 @@ def plug_at(pt):
     own = {"ROL": (7, "before sub-step 2 (the front collar encloses the roll-link channel)"),
            "YAW": (8, "before sub-step 6 (the yaw hood)"), "YEN": (8, "at once (on the bench: the node is on the band's shelf, the hood's rear bay open)"),
            "SND": (8, "at once (on the bench: the node is on the band's shelf, the hood's rear bay open)"),
-           "REN": (9, "soldered into the ribbon's spare core at once"), "WRR": (11, "at once (the palm closes)"), "WRP": (11, "at once (the forearm is open; the wrist covers close over it)"), "GRP": (11, "at once (the gripper closes)"),
+           "REN": (9, "soldered into the ribbon's spare core at once"), "WRR": (11, "at once (the palm closes)"), "WRP": (11, "at once (the forearm is open; the wrist covers close over it)"),
+           "ELB": (10, "at once (the elbow bay is open; the bay cover's pod closes over the node)"), "EEN": (10, "at once (the elbow bay is open)"), "GRP": (11, "at once (the gripper closes)"),
            "TOF": (11, "at once"), "TAC": (11, "at once"), "CAM": (11, "at once"), "H-TLT": (12, "with the head shell halves (sub-step 3)"),
            "H-CAM": (12, "at sub-step 4 (face and camera)")}
     key = r if r.startswith("H-") else r.split("-", 1)[1] if r[:2] in ("L-", "R-") else ""
