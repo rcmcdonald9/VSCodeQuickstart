@@ -132,7 +132,7 @@
    "fiducial": "AprilTag 36h11, 24 mm, on the block's top face, tilted 30° toward the wrist camera's side (static side of (a′)); a printed-paper tag under clear tape (ESTIMATE: ≥ 0.35 m detection at 640 × 480)",
    "release": "open the jaw ≥ 10 mm, move the hand 6 mm so the fixed finger leaves its flat (still inside the ear slot; the ridge clears the groove), withdraw along +z",
    "park": "Ø8 hang hole through the ear pair (wall hook), or lean the tool: the block stays at the same height so the robot finds it again",
-   "capture": "x: touch-then-close (jaw sweeps ± 10 mm); y: the ear flare (± 8 mm plus 182 mm × tilt at the fingertip ≈ ± 21 mm); z: the housing stop; yaw: NOT passive. A fixed finger yawed > ≈ 3° jams in the slot (two-point contact, μ 0.6) and the 27.5 N jaw cannot square a stiff wrist, so the orientation must come from the AprilTag (± 3° yaw, ± 2° tilt) and the arm must go compliant (low-gain impedance) while the jaw closes",
+   "capture": "x: touch-then-close (jaw sweeps ± 10 mm); y: the ear flare (± 8 mm plus 182 mm × tilt at the fingertip ≈ ± 21 mm); z: the housing stop; yaw: NOT passive. A fixed finger yawed > ≈ 3° jams in the slot (two-point contact, μ 0.6) and the 27.5 N jaw cannot square the wrist, so the orientation must come from the AprilTag (± 3° yaw, ± 2° tilt): 86–94 % seated in sim, against 32–36 % with the brief's ± 8°",
    "latch": "option, not in the concept sim: a sprung printed catch on the ear that snaps behind the hook lip on the back of the fixed finger, so pull-out no longer depends on the jaw force or the groove's 16° wedge (the mop's pull couple, 70 N, exceeds both)"
   },
   "w_block": 64.0,
@@ -1479,6 +1479,1190 @@
    "roll_p90_p90": 0.35,
    "tilt_p90_med": 0.55,
    "tilt_p90_p90": 0.59,
+   "dropped": 0
+  },
+  "hold|mop_lateral|friction|under": {
+   "n": 50,
+   "rate": 0.0,
+   "nominal": {
+    "tool": "mop_lateral",
+    "mode": "friction",
+    "posture": "under",
+    "seed": -1,
+    "ok": false,
+    "slip_mm": 1.2,
+    "rot_deg": 6.63,
+    "dropped": false,
+    "pitch_p50": 1.56,
+    "pitch_p90": 3.41,
+    "pitch_max": 4.05,
+    "roll_p50": 0.48,
+    "roll_p90": 1.18,
+    "roll_max": 1.41,
+    "tilt_p50": 0.22,
+    "tilt_p90": 0.5,
+    "tilt_max": 0.8
+   },
+   "rate_secure": 1.0,
+   "slip_mm_med": 1.2,
+   "slip_mm_p90": 1.3,
+   "rot_deg_med": 6.54,
+   "rot_deg_p90": 6.71,
+   "pitch_p50_med": 1.56,
+   "pitch_p50_p90": 1.61,
+   "pitch_p90_med": 3.35,
+   "pitch_p90_p90": 3.5,
+   "pitch_max_med": 4.12,
+   "pitch_max_p90": 4.25,
+   "roll_p90_med": 1.15,
+   "roll_p90_p90": 1.17,
+   "tilt_p90_med": 0.52,
+   "tilt_p90_p90": 0.54,
+   "dropped": 0
+  },
+  "hold|mop_lateral|rigid|side": {
+   "n": 50,
+   "rate": 1.0,
+   "nominal": {
+    "tool": "mop_lateral",
+    "mode": "rigid",
+    "posture": "side",
+    "seed": -1,
+    "ok": true,
+    "slip_mm": 2.4,
+    "rot_deg": 1.01,
+    "dropped": false,
+    "pitch_p50": 0.19,
+    "pitch_p90": 0.46,
+    "pitch_max": 1.24,
+    "roll_p50": 0.05,
+    "roll_p90": 0.33,
+    "roll_max": 0.46,
+    "tilt_p50": 0.61,
+    "tilt_p90": 1.42,
+    "tilt_max": 1.57
+   },
+   "rate_secure": 1.0,
+   "slip_mm_med": 2.3,
+   "slip_mm_p90": 4.21,
+   "rot_deg_med": 0.97,
+   "rot_deg_p90": 1.15,
+   "pitch_p50_med": 0.21,
+   "pitch_p50_p90": 0.33,
+   "pitch_p90_med": 0.52,
+   "pitch_p90_p90": 0.77,
+   "pitch_max_med": 1.27,
+   "pitch_max_p90": 1.34,
+   "roll_p90_med": 0.36,
+   "roll_p90_p90": 0.48,
+   "tilt_p90_med": 1.44,
+   "tilt_p90_p90": 1.61,
+   "dropped": 0
+  },
+  "hold|mop_lateral|rigid|under": {
+   "n": 50,
+   "rate": 1.0,
+   "nominal": {
+    "tool": "mop_lateral",
+    "mode": "rigid",
+    "posture": "under",
+    "seed": -1,
+    "ok": true,
+    "slip_mm": 0.4,
+    "rot_deg": 2.44,
+    "dropped": false,
+    "pitch_p50": 0.95,
+    "pitch_p90": 1.99,
+    "pitch_max": 2.44,
+    "roll_p50": 0.93,
+    "roll_p90": 2.0,
+    "roll_max": 2.41,
+    "tilt_p50": 0.18,
+    "tilt_p90": 0.38,
+    "tilt_max": 0.61
+   },
+   "rate_secure": 1.0,
+   "slip_mm_med": 0.4,
+   "slip_mm_p90": 0.4,
+   "rot_deg_med": 2.44,
+   "rot_deg_p90": 2.46,
+   "pitch_p50_med": 0.97,
+   "pitch_p50_p90": 1.01,
+   "pitch_p90_med": 1.97,
+   "pitch_p90_p90": 2.02,
+   "pitch_max_med": 2.43,
+   "pitch_max_p90": 2.46,
+   "roll_p90_med": 1.98,
+   "roll_p90_p90": 2.03,
+   "tilt_p90_med": 0.38,
+   "tilt_p90_p90": 0.4,
+   "dropped": 0
+  },
+  "hold|mop_lateral|adapter|side": {
+   "n": 50,
+   "rate": 0.38,
+   "nominal": {
+    "tool": "mop_lateral",
+    "mode": "adapter",
+    "posture": "side",
+    "seed": -1,
+    "ok": false,
+    "slip_mm": 10.7,
+    "rot_deg": 4.26,
+    "dropped": false,
+    "pitch_p50": 0.43,
+    "pitch_p90": 1.04,
+    "pitch_max": 1.37,
+    "roll_p50": 0.06,
+    "roll_p90": 0.17,
+    "roll_max": 0.33,
+    "tilt_p50": 0.42,
+    "tilt_p90": 0.8,
+    "tilt_max": 1.01
+   },
+   "rate_secure": 0.36,
+   "slip_mm_med": 10.4,
+   "slip_mm_p90": 29.31,
+   "rot_deg_med": 4.42,
+   "rot_deg_p90": 5.73,
+   "pitch_p50_med": 0.47,
+   "pitch_p50_p90": 0.52,
+   "pitch_p90_med": 1.11,
+   "pitch_p90_p90": 1.21,
+   "pitch_max_med": 2.86,
+   "pitch_max_p90": 4.43,
+   "roll_p90_med": 0.17,
+   "roll_p90_p90": 0.22,
+   "tilt_p90_med": 0.79,
+   "tilt_p90_p90": 0.92,
+   "dropped": 0
+  },
+  "hold|mop_lateral|adapter|under": {
+   "n": 50,
+   "rate": 0.28,
+   "nominal": {
+    "tool": "mop_lateral",
+    "mode": "adapter",
+    "posture": "under",
+    "seed": -1,
+    "ok": false,
+    "slip_mm": 2.6,
+    "rot_deg": 5.15,
+    "dropped": false,
+    "pitch_p50": 1.06,
+    "pitch_p90": 2.54,
+    "pitch_max": 3.06,
+    "roll_p50": 0.66,
+    "roll_p90": 1.49,
+    "roll_max": 1.77,
+    "tilt_p50": 0.23,
+    "tilt_p90": 0.37,
+    "tilt_max": 0.62
+   },
+   "rate_secure": 1.0,
+   "slip_mm_med": 2.75,
+   "slip_mm_p90": 3.4,
+   "rot_deg_med": 5.25,
+   "rot_deg_p90": 5.89,
+   "pitch_p50_med": 1.12,
+   "pitch_p50_p90": 1.19,
+   "pitch_p90_med": 2.49,
+   "pitch_p90_p90": 2.7,
+   "pitch_max_med": 3.07,
+   "pitch_max_p90": 3.24,
+   "roll_p90_med": 1.5,
+   "roll_p90_p90": 1.67,
+   "tilt_p90_med": 0.39,
+   "tilt_p90_p90": 0.42,
+   "dropped": 0
+  },
+  "hold|broom|friction|side": {
+   "n": 50,
+   "rate": 0.0,
+   "nominal": {
+    "tool": "broom",
+    "mode": "friction",
+    "posture": "side",
+    "seed": -1,
+    "ok": false,
+    "slip_mm": 4.1,
+    "rot_deg": 22.59,
+    "dropped": false,
+    "pitch_p50": 0.39,
+    "pitch_p90": 2.08,
+    "pitch_max": 2.5,
+    "roll_p50": 0.1,
+    "roll_p90": 0.46,
+    "roll_max": 0.59,
+    "tilt_p50": 0.44,
+    "tilt_p90": 1.57,
+    "tilt_max": 1.9
+   },
+   "rate_secure": 0.0,
+   "slip_mm_med": 3.8,
+   "slip_mm_p90": 6.4,
+   "rot_deg_med": 21.27,
+   "rot_deg_p90": 29.34,
+   "pitch_p50_med": 0.45,
+   "pitch_p50_p90": 0.54,
+   "pitch_p90_med": 2.04,
+   "pitch_p90_p90": 2.25,
+   "pitch_max_med": 2.63,
+   "pitch_max_p90": 3.99,
+   "roll_p90_med": 0.46,
+   "roll_p90_p90": 0.53,
+   "tilt_p90_med": 1.56,
+   "tilt_p90_p90": 1.63,
+   "dropped": 0
+  },
+  "hold|broom|friction|under": {
+   "n": 50,
+   "rate": 0.0,
+   "nominal": {
+    "tool": "broom",
+    "mode": "friction",
+    "posture": "under",
+    "seed": -1,
+    "ok": false,
+    "slip_mm": 1.5,
+    "rot_deg": 13.1,
+    "dropped": false,
+    "pitch_p50": 1.19,
+    "pitch_p90": 4.36,
+    "pitch_max": 4.6,
+    "roll_p50": 0.42,
+    "roll_p90": 1.09,
+    "roll_max": 1.33,
+    "tilt_p50": 0.34,
+    "tilt_p90": 1.48,
+    "tilt_max": 1.82
+   },
+   "rate_secure": 0.0,
+   "slip_mm_med": 1.5,
+   "slip_mm_p90": 1.6,
+   "rot_deg_med": 13.22,
+   "rot_deg_p90": 13.66,
+   "pitch_p50_med": 1.24,
+   "pitch_p50_p90": 1.4,
+   "pitch_p90_med": 4.33,
+   "pitch_p90_p90": 4.38,
+   "pitch_max_med": 4.58,
+   "pitch_max_p90": 4.62,
+   "roll_p90_med": 1.08,
+   "roll_p90_p90": 1.1,
+   "tilt_p90_med": 1.46,
+   "tilt_p90_p90": 1.51,
+   "dropped": 0
+  },
+  "hold|broom|rigid|side": {
+   "n": 50,
+   "rate": 1.0,
+   "nominal": {
+    "tool": "broom",
+    "mode": "rigid",
+    "posture": "side",
+    "seed": -1,
+    "ok": true,
+    "slip_mm": 1.2,
+    "rot_deg": 1.47,
+    "dropped": false,
+    "pitch_p50": 0.19,
+    "pitch_p90": 1.32,
+    "pitch_max": 1.44,
+    "roll_p50": 0.09,
+    "roll_p90": 0.9,
+    "roll_max": 1.02,
+    "tilt_p50": 0.25,
+    "tilt_p90": 1.01,
+    "tilt_max": 1.38
+   },
+   "rate_secure": 1.0,
+   "slip_mm_med": 1.2,
+   "slip_mm_p90": 1.3,
+   "rot_deg_med": 1.46,
+   "rot_deg_p90": 1.56,
+   "pitch_p50_med": 0.28,
+   "pitch_p50_p90": 0.38,
+   "pitch_p90_med": 1.31,
+   "pitch_p90_p90": 1.44,
+   "pitch_max_med": 1.4,
+   "pitch_max_p90": 1.55,
+   "roll_p90_med": 0.94,
+   "roll_p90_p90": 1.0,
+   "tilt_p90_med": 1.0,
+   "tilt_p90_p90": 1.06,
+   "dropped": 0
+  },
+  "hold|broom|rigid|under": {
+   "n": 50,
+   "rate": 1.0,
+   "nominal": {
+    "tool": "broom",
+    "mode": "rigid",
+    "posture": "under",
+    "seed": -1,
+    "ok": true,
+    "slip_mm": 0.4,
+    "rot_deg": 3.14,
+    "dropped": false,
+    "pitch_p50": 0.72,
+    "pitch_p90": 1.57,
+    "pitch_max": 1.71,
+    "roll_p50": 0.65,
+    "roll_p90": 2.04,
+    "roll_max": 2.23,
+    "tilt_p50": 0.06,
+    "tilt_p90": 0.54,
+    "tilt_max": 0.77
+   },
+   "rate_secure": 1.0,
+   "slip_mm_med": 0.4,
+   "slip_mm_p90": 0.5,
+   "rot_deg_med": 3.13,
+   "rot_deg_p90": 3.18,
+   "pitch_p50_med": 0.73,
+   "pitch_p50_p90": 0.76,
+   "pitch_p90_med": 1.58,
+   "pitch_p90_p90": 1.59,
+   "pitch_max_med": 1.7,
+   "pitch_max_p90": 1.73,
+   "roll_p90_med": 2.04,
+   "roll_p90_p90": 2.06,
+   "tilt_p90_med": 0.55,
+   "tilt_p90_p90": 0.57,
+   "dropped": 0
+  },
+  "hold|broom|adapter|side": {
+   "n": 50,
+   "rate": 0.98,
+   "nominal": {
+    "tool": "broom",
+    "mode": "adapter",
+    "posture": "side",
+    "seed": -1,
+    "ok": true,
+    "slip_mm": 2.9,
+    "rot_deg": 3.71,
+    "dropped": false,
+    "pitch_p50": 0.32,
+    "pitch_p90": 1.36,
+    "pitch_max": 1.48,
+    "roll_p50": 0.06,
+    "roll_p90": 0.69,
+    "roll_max": 0.87,
+    "tilt_p50": 0.42,
+    "tilt_p90": 1.18,
+    "tilt_max": 1.28
+   },
+   "rate_secure": 1.0,
+   "slip_mm_med": 3.0,
+   "slip_mm_p90": 4.7,
+   "rot_deg_med": 3.74,
+   "rot_deg_p90": 4.35,
+   "pitch_p50_med": 0.55,
+   "pitch_p50_p90": 0.88,
+   "pitch_p90_med": 1.38,
+   "pitch_p90_p90": 2.02,
+   "pitch_max_med": 1.56,
+   "pitch_max_p90": 3.7,
+   "roll_p90_med": 0.69,
+   "roll_p90_p90": 0.73,
+   "tilt_p90_med": 1.13,
+   "tilt_p90_p90": 1.53,
+   "dropped": 0
+  },
+  "dock|brief|24|compliant": {
+   "n": 50,
+   "rate": 0.32,
+   "nominal": {
+    "seed": -1,
+    "noise_kind": "brief",
+    "slot": 24.0,
+    "compliant": true,
+    "ok": true,
+    "err_mm": [
+     -0.05,
+     0.25,
+     -0.49
+    ],
+    "ang_deg": 0.52,
+    "jaw_mm": -0.14,
+    "noise": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fails": [
+    {
+     "noise": [
+      -5.27,
+      2.92,
+      2.87,
+      1.81,
+      -0.0,
+      -6.46
+     ],
+     "err": [
+      -1.51,
+      -4.35,
+      -0.14
+     ],
+     "ang": 5.78
+    },
+    {
+     "noise": [
+      4.61,
+      3.19,
+      -3.59,
+      -3.27,
+      -1.77,
+      -4.32
+     ],
+     "err": [
+      -0.78,
+      -2.26,
+      -0.06
+     ],
+     "ang": 3.79
+    },
+    {
+     "noise": [
+      -3.04,
+      -6.28,
+      -0.39,
+      3.08,
+      -0.33,
+      6.14
+     ],
+     "err": [
+      -1.21,
+      3.0,
+      0.21
+     ],
+     "ang": 5.48
+    },
+    {
+     "noise": [
+      3.67,
+      5.94,
+      -3.94,
+      3.13,
+      2.08,
+      -4.42
+     ],
+     "err": [
+      -0.65,
+      -2.75,
+      -0.79
+     ],
+     "ang": 3.48
+    },
+    {
+     "noise": [
+      6.01,
+      -3.13,
+      -0.55,
+      -0.02,
+      -1.32,
+      5.03
+     ],
+     "err": [
+      -0.83,
+      2.37,
+      -0.43
+     ],
+     "ang": 3.92
+    },
+    {
+     "noise": [
+      6.76,
+      7.97,
+      1.82,
+      -2.8,
+      -2.3,
+      5.37
+     ],
+     "err": [
+      0.31,
+      5.59,
+      70.37
+     ],
+     "ang": 5.82
+    },
+    {
+     "noise": [
+      7.74,
+      -5.06,
+      -3.96,
+      -2.14,
+      -1.68,
+      3.31
+     ],
+     "err": [
+      0.13,
+      -7.39,
+      69.97
+     ],
+     "ang": 3.68
+    },
+    {
+     "noise": [
+      4.47,
+      -0.62,
+      -2.39,
+      2.56,
+      -2.05,
+      -7.09
+     ],
+     "err": [
+      -1.46,
+      -4.13,
+      -0.28
+     ],
+     "ang": 5.89
+    },
+    {
+     "noise": [
+      -3.99,
+      -7.29,
+      -0.59,
+      3.19,
+      2.73,
+      3.3
+     ],
+     "err": [
+      -0.32,
+      0.81,
+      0.09
+     ],
+     "ang": 3.28
+    },
+    {
+     "noise": [
+      -0.05,
+      3.3,
+      -0.25,
+      -3.8,
+      -0.52,
+      -5.13
+     ],
+     "err": [
+      -0.94,
+      -2.81,
+      -0.04
+     ],
+     "ang": 4.17
+    },
+    {
+     "noise": [
+      2.78,
+      -7.64,
+      3.55,
+      3.71,
+      3.79,
+      0.02
+     ],
+     "err": [
+      0.04,
+      -0.66,
+      -0.19
+     ],
+     "ang": 3.9
+    },
+    {
+     "noise": [
+      1.46,
+      3.94,
+      2.25,
+      -3.62,
+      3.86,
+      4.18
+     ],
+     "err": [
+      -0.68,
+      3.07,
+      -0.58
+     ],
+     "ang": 3.37
+    }
+   ]
+  },
+  "dock|tag|24|compliant": {
+   "n": 50,
+   "rate": 0.86,
+   "nominal": {
+    "seed": -1,
+    "noise_kind": "tag",
+    "slot": 24.0,
+    "compliant": true,
+    "ok": true,
+    "err_mm": [
+     -0.05,
+     0.25,
+     -0.49
+    ],
+    "ang_deg": 0.52,
+    "jaw_mm": -0.14,
+    "noise": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fails": [
+    {
+     "noise": [
+      6.76,
+      7.97,
+      1.82,
+      -1.4,
+      -1.15,
+      2.01
+     ],
+     "err": [
+      -0.26,
+      2.15,
+      -0.35
+     ],
+     "ang": 2.69
+    },
+    {
+     "noise": [
+      2.78,
+      -7.64,
+      3.55,
+      1.85,
+      1.89,
+      0.01
+     ],
+     "err": [
+      0.01,
+      -0.55,
+      -0.13
+     ],
+     "ang": 3.21
+    },
+    {
+     "noise": [
+      -4.18,
+      -7.21,
+      -2.63,
+      1.91,
+      1.14,
+      -2.07
+     ],
+     "err": [
+      -0.36,
+      -1.96,
+      0.19
+     ],
+     "ang": 3.53
+    },
+    {
+     "noise": [
+      -2.1,
+      -3.29,
+      0.82,
+      -0.92,
+      -0.74,
+      -2.73
+     ],
+     "err": [
+      -0.51,
+      -2.13,
+      -0.23
+     ],
+     "ang": 2.07
+    },
+    {
+     "noise": [
+      6.46,
+      -1.87,
+      -0.61,
+      -1.35,
+      -1.29,
+      -2.71
+     ],
+     "err": [
+      -0.38,
+      -2.07,
+      -0.65
+     ],
+     "ang": 1.89
+    },
+    {
+     "noise": [
+      -7.23,
+      -7.18,
+      -2.72,
+      -0.87,
+      -1.36,
+      0.33
+     ],
+     "err": [
+      -0.74,
+      -0.57,
+      0.96
+     ],
+     "ang": 3.02
+    },
+    {
+     "noise": [
+      1.3,
+      3.76,
+      0.5,
+      1.18,
+      0.35,
+      2.83
+     ],
+     "err": [
+      -0.43,
+      2.31,
+      -0.65
+     ],
+     "ang": 2.19
+    }
+   ]
+  },
+  "dock|brief|30|compliant": {
+   "n": 50,
+   "rate": 0.36,
+   "nominal": {
+    "seed": -1,
+    "noise_kind": "brief",
+    "slot": 30.0,
+    "compliant": true,
+    "ok": true,
+    "err_mm": [
+     -0.05,
+     0.25,
+     -0.49
+    ],
+    "ang_deg": 0.52,
+    "jaw_mm": -0.14,
+    "noise": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fails": [
+    {
+     "noise": [
+      -5.27,
+      2.92,
+      2.87,
+      1.81,
+      -0.0,
+      -6.46
+     ],
+     "err": [
+      -1.29,
+      -1.66,
+      -0.22
+     ],
+     "ang": 5.56
+    },
+    {
+     "noise": [
+      4.61,
+      3.19,
+      -3.59,
+      -3.27,
+      -1.77,
+      -4.32
+     ],
+     "err": [
+      -0.84,
+      -4.8,
+      0.23
+     ],
+     "ang": 4.15
+    },
+    {
+     "noise": [
+      -3.04,
+      -6.28,
+      -0.39,
+      3.08,
+      -0.33,
+      6.14
+     ],
+     "err": [
+      -1.03,
+      4.6,
+      0.58
+     ],
+     "ang": 5.12
+    },
+    {
+     "noise": [
+      3.67,
+      5.94,
+      -3.94,
+      3.13,
+      2.08,
+      -4.42
+     ],
+     "err": [
+      -0.59,
+      0.4,
+      -0.7
+     ],
+     "ang": 3.57
+    },
+    {
+     "noise": [
+      6.01,
+      -3.13,
+      -0.55,
+      -0.02,
+      -1.32,
+      5.03
+     ],
+     "err": [
+      -0.69,
+      -0.57,
+      -0.74
+     ],
+     "ang": 3.91
+    },
+    {
+     "noise": [
+      6.76,
+      7.97,
+      1.82,
+      -2.8,
+      -2.3,
+      5.37
+     ],
+     "err": [
+      0.31,
+      5.59,
+      70.37
+     ],
+     "ang": 5.82
+    },
+    {
+     "noise": [
+      7.74,
+      -5.06,
+      -3.96,
+      -2.14,
+      -1.68,
+      3.31
+     ],
+     "err": [
+      0.13,
+      -7.39,
+      69.97
+     ],
+     "ang": 3.68
+    },
+    {
+     "noise": [
+      4.47,
+      -0.62,
+      -2.39,
+      2.56,
+      -2.05,
+      -7.09
+     ],
+     "err": [
+      -1.39,
+      -1.57,
+      -0.37
+     ],
+     "ang": 6.26
+    },
+    {
+     "noise": [
+      -3.99,
+      -7.29,
+      -0.59,
+      3.19,
+      2.73,
+      3.3
+     ],
+     "err": [
+      -0.21,
+      2.77,
+      0.59
+     ],
+     "ang": 3.96
+    },
+    {
+     "noise": [
+      -0.05,
+      3.3,
+      -0.25,
+      -3.8,
+      -0.52,
+      -5.13
+     ],
+     "err": [
+      -1.01,
+      -5.51,
+      0.31
+     ],
+     "ang": 4.57
+    },
+    {
+     "noise": [
+      2.78,
+      -7.64,
+      3.55,
+      3.71,
+      3.79,
+      0.02
+     ],
+     "err": [
+      0.03,
+      1.73,
+      0.15
+     ],
+     "ang": 4.74
+    },
+    {
+     "noise": [
+      -4.18,
+      -7.21,
+      -2.63,
+      3.82,
+      2.28,
+      -5.53
+     ],
+     "err": [
+      -1.2,
+      -2.09,
+      0.39
+     ],
+     "ang": 6.88
+    }
+   ]
+  },
+  "dock|tag|30|compliant": {
+   "n": 50,
+   "rate": 0.94,
+   "nominal": {
+    "seed": -1,
+    "noise_kind": "tag",
+    "slot": 30.0,
+    "compliant": true,
+    "ok": true,
+    "err_mm": [
+     -0.05,
+     0.25,
+     -0.49
+    ],
+    "ang_deg": 0.52,
+    "jaw_mm": -0.14,
+    "noise": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fails": [
+    {
+     "noise": [
+      6.76,
+      7.97,
+      1.82,
+      -1.4,
+      -1.15,
+      2.01
+     ],
+     "err": [
+      -0.3,
+      5.1,
+      -0.56
+     ],
+     "ang": 2.0
+    },
+    {
+     "noise": [
+      -4.18,
+      -7.21,
+      -2.63,
+      1.91,
+      1.14,
+      -2.07
+     ],
+     "err": [
+      -0.32,
+      -2.39,
+      0.12
+     ],
+     "ang": 3.48
+    },
+    {
+     "noise": [
+      1.3,
+      3.76,
+      0.5,
+      1.18,
+      0.35,
+      2.83
+     ],
+     "err": [
+      -0.39,
+      5.07,
+      -0.56
+     ],
+     "ang": 1.89
+    }
+   ]
+  },
+  "dock|tag|30|stiff": {
+   "n": 50,
+   "rate": 0.94,
+   "nominal": {
+    "seed": -1,
+    "noise_kind": "tag",
+    "slot": 30.0,
+    "compliant": false,
+    "ok": true,
+    "err_mm": [
+     0.04,
+     0.3,
+     -0.82
+    ],
+    "ang_deg": 0.23,
+    "jaw_mm": -0.25,
+    "noise": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fails": [
+    {
+     "noise": [
+      -4.18,
+      -7.21,
+      -2.63,
+      1.91,
+      1.14,
+      -2.07
+     ],
+     "err": [
+      -0.27,
+      -2.89,
+      -0.52
+     ],
+     "ang": 3.11
+    },
+    {
+     "noise": [
+      -2.1,
+      -3.29,
+      0.82,
+      -0.92,
+      -0.74,
+      -2.73
+     ],
+     "err": [
+      -0.43,
+      -5.08,
+      -0.33
+     ],
+     "ang": 2.2
+    },
+    {
+     "noise": [
+      1.3,
+      3.76,
+      0.5,
+      1.18,
+      0.35,
+      2.83
+     ],
+     "err": [
+      -0.37,
+      5.12,
+      -0.74
+     ],
+     "ang": 2.28
+    }
+   ]
+  },
+  "ref|vacuum": {
+   "n": 50,
+   "rate": 0.28,
+   "nominal": {
+    "ok": true,
+    "slip": 0.0069,
+    "rot": 3.72,
+    "seed": -1,
+    "m_tilt": 2.22,
+    "m_pitch": 3.53,
+    "m_roll": 0.31,
+    "tool": "vacuum_ref",
+    "mode": "hand_sim",
+    "posture": "side"
+   },
+   "m_pitch_med": 3.42,
+   "m_pitch_p90": 4.19,
+   "slip_med": 0.01,
+   "slip_p90": 0.02,
+   "rot_med": 6.19,
+   "rot_p90": 14.36,
+   "dropped": 0
+  },
+  "hold|broom|adapter|under": {
+   "n": 50,
+   "rate": 0.0,
+   "nominal": {
+    "tool": "broom",
+    "mode": "adapter",
+    "posture": "under",
+    "seed": -1,
+    "ok": false,
+    "slip_mm": 3.0,
+    "rot_deg": 5.5,
+    "dropped": false,
+    "pitch_p50": 1.29,
+    "pitch_p90": 2.25,
+    "pitch_max": 2.33,
+    "roll_p50": 0.56,
+    "roll_p90": 1.52,
+    "roll_max": 1.84,
+    "tilt_p50": 0.19,
+    "tilt_p90": 1.43,
+    "tilt_max": 1.64
+   },
+   "rate_secure": 1.0,
+   "slip_mm_med": 3.5,
+   "slip_mm_p90": 4.21,
+   "rot_deg_med": 6.07,
+   "rot_deg_p90": 6.8,
+   "pitch_p50_med": 1.28,
+   "pitch_p50_p90": 1.38,
+   "pitch_p90_med": 2.25,
+   "pitch_p90_p90": 2.28,
+   "pitch_max_med": 2.35,
+   "pitch_max_p90": 2.44,
+   "roll_p90_med": 1.58,
+   "roll_p90_p90": 1.7,
+   "tilt_p90_med": 1.42,
+   "tilt_p90_p90": 1.48,
    "dropped": 0
   }
  }

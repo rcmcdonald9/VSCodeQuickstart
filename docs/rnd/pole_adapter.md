@@ -5,18 +5,18 @@ Owner (2026-11-29): a snap-on adapter a person clips once onto any household pol
 ## Recommendation: **defer.** Don't build the adapter now. Use a robot vacuum for the floor; keep the adapter as a cheap, bench-proven option if the owner wants Pip to mop or scrub
 
 **Pass/fail line:**
-- **Vacuum: feasible without the adapter in the hand simulation.** The plain (a′) grip with the fingers in the stroke plane is enough.
+- **Vacuum: holdable without the adapter in the hand simulation.** The plain (a′) grip held 'under' (fingers in the pole's vertical plane) is enough.
 - **Mop: the hold becomes feasible only with the adapter** (the plain grip drops it).
-- **Broom: see the table.**
+- **Broom (side then in-line strokes): the hold needs the adapter** (plain grip 0 % / 0 % secure, adapter 100 % / 100 %).
 - **None of the three is feasible end to end yet.** Arm reach, base motion and the people-near pauses limit them whatever the grip, and a $200–300 robot vacuum-mop does the floor jobs better without Pip. So the adapter is the right physics for a pole held in two parallel jaws, but it is not what decides whether these tasks are worth doing.
 
 Deciding evidence (50 noisy trials per cell; 'strict' = hand_sim's < 10 mm and < 5° in both hands, 'secure' = < 10 mm and < 10°, i.e. not lost and the play bounded):
 
-1. **The grip is a real limit for the mop, less so for the vacuum.** Plain (a′) friction, side posture (hand_sim's): vacuum 0 % strict / 54 % secure, mop 0 % secure (dropped in 50 of 50). A perfect (welded) grip holds every case (100 %, 100 %, –, – strict). hand_sim's own vacuum case, re-run unchanged: – strict (28 % reported; push stroke only, 25 trials).
-2. **Posture is a $0 fix the brief's numbers missed.** With the fingers in the stroke plane ('under'), the plain grip holds the vacuum securely in 100 % of trials, and the wrist pitch drops from 3.82 to 0.52 N·m (median of the per-trial p90). The in-plane push/pull then runs along the fingers and into the housing instead of across the jaw. It does not save the mop: 0 % secure, because the 35 N pull couple out-pulls 2 μN.
-3. **The adapter rescues the mop's hold:** secure 84 % (side) / 100 % (under), against 0 % / 0 % with the plain grip. But it holds with ≈ 6–9° of play (strict 0 % / 0 %). That play is the slot and ridge clearance docking needs, and the jaw still carries the closing-axis and pull-out loads. Side to side: – / – secure. Broom: – / – (plain grip – / –).
-4. **Wrist torque is a posture question, not a grip one.** With a perfect grip the wrist-pitch p90 is 1.45 / 2.83 / None N·m (vacuum / mop / broom, side) and 0.21 / 0.5 / None N·m (under), against the DM-J4310's 3 N·m rated. With the adapter, the mop in the side posture is over the rating (4.64 N·m) and under it in the under posture (0.84 N·m). hand_study's 3.3–3.8 N·m came from the hand-across posture plus slip.
-5. **Docking is not free.** With the brief's ± 8 mm / ± 8° the passive features seat – of the time. ± 8 mm of position is absorbed, but more than ≈ 3° of yaw jams the fixed finger in its slot. With the orientation taken from the AprilTag (± 3° yaw, ± 2° tilt) and the arm compliant while the jaw closes, it seats – (24 mm slot) and – (30 mm slot). That means a tag detector, a compliant-control mode and docking data for the learned policy, for every tool.
+1. **The grip is a real limit for the mop, less so for the vacuum.** Plain (a′) friction, side posture (hand_sim's): vacuum 0 % strict / 54 % secure, mop 0 % secure (dropped in 50 of 50). A perfect (welded) grip holds every case (100 %, 100 %, 100 %, 100 % strict). hand_sim's own vacuum case re-run unchanged over 50 trials: 28 % strict (hand_study.md: 28 % over 25; push stroke only, the fixed finger preloaded by its 10 mm stand-off). This study's version also drags on the pull stroke.
+2. **Posture is a $0 fix the brief's numbers missed: hold the pole 'under'** (the hand turned 90° about the pole, fingers in the pole's vertical plane). The plain grip then holds the vacuum securely in 100 % of trials, and the wrist pitch drops from 3.82 to 0.52 N·m (median of the per-trial p90): the in-line push and pull run along the fingers, into the housing or against the groove, instead of across the jaw. The side-to-side mop also holds securely under (100 %, against 0 % side, where the stroke pulls the pole out of the fingers' mouth). The wrist cost is 3.35 N·m p90, because a side stroke then loads the jaw's closing axis. 'Under' does not save the in-line mop (0 % secure): its 35 N pull couple out-pulls 2μN. Nor does it save the broom (0 %).
+3. **The adapter rescues the mop's hold:** secure 84 % (side) / 100 % (under), against 0 % / 0 % with the plain grip. But it holds with ≈ 6–9° of play (strict 0 % / 0 %). That play is the slot and ridge clearance docking needs, and the jaw still carries the closing-axis and pull-out loads. Side to side: 36 % / 100 % secure. Broom: 100 % / 100 % (plain grip 0 % / 0 %).
+4. **Wrist torque is a posture question, not a grip one.** With a perfect grip the wrist-pitch p90 is 1.45 / 2.83 / 1.31 N·m (vacuum / mop / broom, side) and 0.21 / 0.5 / 1.58 N·m (under), against the DM-J4310's 3 N·m rated. With the adapter, the mop in the side posture is over the rating (4.64 N·m) and under it in the under posture (0.84 N·m). hand_study's 3.3–3.8 N·m came from the hand-across posture plus slip.
+5. **Docking is not free.** With the brief's ± 8 mm / ± 8° the passive features seat 32 % of the time. ± 8 mm of position is absorbed, but more than ≈ 3° of yaw jams the fixed finger in its slot. With the orientation taken from the AprilTag (± 3° yaw, ± 2° tilt) it seats 86 % (24 mm slot) and 94 % (30 mm slot) with the arm compliant while the jaw closes, and 94 % with the stiff stand-in. So the tag pose is what matters, not the control mode, and the 30 mm slot trades ± 4 mm of axial play for the docking margin (24 mm slot: 32 % → 30 mm: 36 % with the brief's noise). That means a tag detector and docking data for the learned policy, for every tool.
 6. **The grip is not the only limit.** W23b's whole-robot run (task_sim.md F4 and F8) found the vacuum infeasible as designed (the load box keeps the hands within 0.45 m). With a $0 'floor-supported tool' load box it passes nominally, but only 1/50 under noise: 21 failed on reach (the shared lift), and the rest split between coverage (77–85 % against 85 %) and the vacuum slipping out of the hands. A better grip removes only the last. Arm-stroked coverage is ≈ 86 s per m² (≈ 20 min for 15 m²), and every task pauses while anyone is within 3.5 m.
 7. **A cheaper alternative exists for the floor jobs.** A robot vacuum-mop costs $200–300 in the 2026 roundups ([Tom's Guide](https://www.tomsguide.com/best-picks/best-cheap-robot-vacuums), [Vacuum Wars](https://vacuumwars.com/best-budget-robot-vacuum)). It runs unattended, gets under furniture, adds nothing to Pip's BOM and needs no change to Pip.
 
@@ -35,7 +35,7 @@ Written against (a′) as modelled in rnd/hand_sim/grippers.py: fixed finger at 
 | fiducial | AprilTag 36h11, 24 mm, on the block's top face, tilted 30° toward the wrist camera's side (static side of (a′)); a printed-paper tag under clear tape (ESTIMATE: ≥ 0.35 m detection at 640 × 480) |
 | release | open the jaw ≥ 10 mm, move the hand 6 mm so the fixed finger leaves its flat (still inside the ear slot; the ridge clears the groove), withdraw along +z |
 | park | Ø8 hang hole through the ear pair (wall hook), or lean the tool: the block stays at the same height so the robot finds it again |
-| capture | x: touch-then-close (jaw sweeps ± 10 mm); y: the ear flare (± 8 mm plus 182 mm × tilt at the fingertip ≈ ± 21 mm); z: the housing stop; yaw: NOT passive. A fixed finger yawed > ≈ 3° jams in the slot (two-point contact, μ 0.6) and the 27.5 N jaw cannot square a stiff wrist, so the orientation must come from the AprilTag (± 3° yaw, ± 2° tilt) and the arm must go compliant (low-gain impedance) while the jaw closes |
+| capture | x: touch-then-close (jaw sweeps ± 10 mm); y: the ear flare (± 8 mm plus 182 mm × tilt at the fingertip ≈ ± 21 mm); z: the housing stop; yaw: NOT passive. A fixed finger yawed > ≈ 3° jams in the slot (two-point contact, μ 0.6) and the 27.5 N jaw cannot square the wrist, so the orientation must come from the AprilTag (± 3° yaw, ± 2° tilt): 86–94 % seated in sim, against 32–36 % with the brief's ± 8° |
 | latch | option, not in the concept sim: a sprung printed catch on the ear that snaps behind the hook lip on the back of the fixed finger, so pull-out no longer depends on the jaw force or the groove's 16° wedge (the mop's pull couple, 70 N, exceeds both) |
 
 What the gripper CAD would need to change for this: nothing for the concept as simulated. Two asks if the adapter goes ahead: (1) a root groove with steeper flanks (≥ 30°, no pad inside), which multiplies the pull-out capacity (below); (2) keep the hook lip on the back of the fixed finger reachable from the side, so a printed catch could latch behind it.
@@ -97,32 +97,39 @@ Plain (a′) friction capacity per hand at 27.5 N grip, μ 0.6: **33.0 N along t
 
 ## 4. Simulation (MuJoCo, rnd/tool_sim/sim.py, (a′) from rnd/hand_sim)
 
-Two (a′) hands on hand_sim's compliant arm stand-in (≈ 3 N/mm, here capped at 80 N and 7 N·m so the moment a posture needs is measured rather than clipped). The tool is stroked along the floor against a drag on the head that opposes its motion. Noise per hand: friction and weld ± 8 mm along the pole and ± 8° about it; adapter ± 1 mm and ± 2° (the docking residual; docking itself is simulated separately). Held = < 10 mm slip and < 5° rotation in both hands (hand_sim's criterion). Wrist moments are the contact and weld forces the tool puts on each hand, about the wrist-pitch-axis origin; each trial's p90 over the strokes, worst hand, then the median over the trials. 50 noisy trials per cell.
+Two (a′) hands on hand_sim's compliant arm stand-in (≈ 3 N/mm, here capped at 80 N and 7 N·m so the moment a posture needs is measured rather than clipped). The tool is stroked along the floor against a drag on the head that opposes its motion. Noise per hand: friction and weld ± 8 mm along the pole and ± 8° about it; adapter ± 1 mm and ± 2° (the docking residual; docking itself is simulated separately). Strict = < 10 mm slip and < 5° rotation in both hands (hand_sim's criterion); secure = < 10 mm and < 10° (not lost, bounded play). Wrist moments are the contact and weld forces the tool puts on each hand, about the wrist-pitch-axis origin; each trial's p90 over the strokes, worst hand, then the median over the trials. 50 noisy trials per cell.
 
 ![hold](img/pole_adapter_hold.png)
 
-| Tool and stroke | Posture | Plain friction (a′) | Adapter concept | Perfect grip (weld) | Wrist pitch p90, median (N·m): friction / adapter / weld | max (N·m) |
+| Tool and stroke | Posture | Plain friction (a′) | Adapter concept | Perfect grip (weld) | Wrist pitch p90, median over trials (N·m): friction / adapter / weld | per-trial peak, p90 over trials (N·m) |
 |---|---|---|---|---|---|---|
 | stick vacuum, 25 N push + pull, then a 5 cm carry | side | 0 % strict, 54 % secure; slip 3.2 mm, turn 9.91° | 0 % strict, 100 % secure; slip 3.55 mm, turn 6.33° | 100 % strict, 100 % secure; slip 0.5 mm, turn 1.54° | 3.82 / 2.23 / 1.45 | 4.53 / 2.98 / 2.04 |
 | stick vacuum, 25 N push + pull, then a 5 cm carry | under | 6 % strict, 100 % secure; slip 1.9 mm, turn 5.12° | 100 % strict, 100 % secure; slip 2.65 mm, turn 4.33° | 100 % strict, 100 % secure; slip 0.3 mm, turn 0.11° | 0.52 / 0.65 / 0.21 | 4.17 / 3.53 / 0.79 |
 | mop, 35 N, push–pull in line | side | 0 % strict, 0 % secure (50 dropped); slip 126.0 mm, turn 40.61° | 0 % strict, 84 % secure; slip 6.0 mm, turn 8.94° | 100 % strict, 100 % secure; slip 5.0 mm, turn 2.46° | 1.96 / 4.64 / 2.83 | 9.07 / 5.08 / 3.22 |
 | mop, 35 N, push–pull in line | under | 0 % strict, 0 % secure; slip 16.75 mm, turn 35.78° | 0 % strict, 100 % secure; slip 6.8 mm, turn 7.73° | 100 % strict, 100 % secure; slip 1.0 mm, turn 0.2° | 2.34 / 0.84 / 0.5 | 7.27 / 4.14 / 1.11 |
-| mop, 35 N, side to side | side | 0 % strict, 0 % secure; slip 33.85 mm, turn 8.2° | – | – | 0.8 / – / – | 5.2 / – / – |
-| mop, 35 N, side to side | under | – | – | – | – / – / – | – / – / – |
-| broom, 15 N, sideways then in line | side | – | – | – | – / – / – | – / – / – |
-| broom, 15 N, sideways then in line | under | – | – | – | – / – / – | – / – / – |
+| mop, 35 N, side to side | side | 0 % strict, 0 % secure; slip 33.85 mm, turn 8.2° | 38 % strict, 36 % secure; slip 10.4 mm, turn 4.42° | 100 % strict, 100 % secure; slip 2.3 mm, turn 0.97° | 0.8 / 1.11 / 0.52 | 5.2 / 4.43 / 1.34 |
+| mop, 35 N, side to side | under | 0 % strict, 100 % secure; slip 1.2 mm, turn 6.54° | 28 % strict, 100 % secure; slip 2.75 mm, turn 5.25° | 100 % strict, 100 % secure; slip 0.4 mm, turn 2.44° | 3.35 / 2.49 / 1.97 | 4.25 / 3.24 / 2.46 |
+| broom, 15 N, sideways then in line | side | 0 % strict, 0 % secure; slip 3.8 mm, turn 21.27° | 98 % strict, 100 % secure; slip 3.0 mm, turn 3.74° | 100 % strict, 100 % secure; slip 1.2 mm, turn 1.46° | 2.04 / 1.38 / 1.31 | 3.99 / 3.7 / 1.55 |
+| broom, 15 N, sideways then in line | under | 0 % strict, 0 % secure; slip 1.5 mm, turn 13.22° | 0 % strict, 100 % secure; slip 3.5 mm, turn 6.07° | 100 % strict, 100 % secure; slip 0.4 mm, turn 3.13° | 4.33 / 2.25 / 1.58 | 4.62 / 2.44 / 1.73 |
+
+**Re-check of hand_sim's own vacuum case** (rnd/hand_sim/trials.vacuum_trial, (a′), unchanged): 28 % held over 50 trials (hand_study.md reported 28 % over 25); median wrist pitch peak 3.42 N·m. The friction row above is this repo's like-for-like version (fixed finger touching, drag on both strokes).
 
 **Docking** (rnd/tool_sim/sim.py dock_trial: a parked broom with the adapter, a fixed static pole; one hand comes in from 90 mm with the fixed finger 10 mm off, descends to the housing stop, closes, relaxes. Seated = the jaw on both flats, the TCP within 2 mm in x and z, inside the slot's play + 1 mm in y, and within 3°):
 
 | Pose error at contact | Slot | Arm while closing | Seated | Typical failure |
 |---|---|---|---|---|
+| ± 8 mm, ± 8° yaw, ± 4° tilt (the brief) | 24 mm | compliant | 32 % | angle 3.9° median (yaw left in), y 2.9 mm |
+| ± 8 mm, ± 3° yaw, ± 2° tilt (orientation from the tag) | 24 mm | compliant | 86 % | angle 2.7° median (yaw left in), y 2.1 mm |
+| ± 8 mm, ± 8° yaw, ± 4° tilt (the brief) | 30 mm | compliant | 36 % | angle 4.7° median (yaw left in), y 2.4 mm |
+| ± 8 mm, ± 3° yaw, ± 2° tilt (orientation from the tag) | 30 mm | compliant | 94 % | angle 2.0° median (yaw left in), y 5.1 mm |
+| ± 8 mm, ± 3° yaw, ± 2° tilt (orientation from the tag) | 30 mm | stiff | 94 % | angle 2.3° median (yaw left in), y 5.1 mm |
 
 ## 5. Is it worth doing at all? The alternatives, compared fairly
 
 | Option | Cost | What it fixes | What it does not | Verdict |
 |---|---|---|---|---|
 | **Drop the floor-pole tasks from Pip; the household buys a robot vacuum-mop** | $0 to Pip ($200–300 household) | vacuum, mop and sweep, unattended, under furniture | stairs, spot jobs, a task the owner specifically wants Pip to do | **recommended for vacuum / mop / broom** |
-| Posture: fingers in the stroke plane ('under') | $0 (planner rule) | wrist pitch on in-plane loads; the vacuum held securely by the plain grip (100 %) | the mop (0 % secure with the plain grip); side strokes load the closing axis instead; its reach is not checked in task_sim | **adopt as the default pole posture** |
+| Posture: hold the pole 'under' (fingers in its vertical plane) | $0 (planner rule) | wrist pitch on in-line strokes; the vacuum held securely by the plain grip (100 %) | the in-line mop (0 % secure with the plain grip); the broom (0 % / 0 %); the reach of the wrist pose is not checked in task_sim | **adopt as the pole-posture rule** |
 | Procedure: push-only strokes with a light return (head unloaded); press down along the pole on the push | $0 (planner) | the pull couple (28–71 N across on the lower hand, §3) and most of the axial load | a vacuum's carpet drag on the return (the head must stay down) | adopt with any pole task; not simulated (the sim strokes both ways) |
 | Plain (a′) grip with the root V-groove | $0 (already in (a′)) | the vacuum in the under posture; light tools (the duster: ≈ 14 N across, < 1 N axial) | the mop, any pull-heavy or side-scrub task | enough for the vacuum and the duster |
 | Adapter (this concept) | ≈ $1.6 per adapter, 2 per tool (§10) | the mop's hold (100 % secure under, against 0 %) | 6–9° of play, a jaw-limited pull-out and closing axis, yaw docking, fitting by a person | **defer**: build only if a mop or scrub task is kept |
@@ -136,7 +143,7 @@ Two (a′) hands on hand_sim's compliant arm stand-in (≈ 3 N/mm, here capped a
 - **Adapters get lost, clutter the tools and can mark them.** A 96 × 70 × 58 mm block on a broom catches on door frames and in cupboards. TPU and a strap don't mar, but on a wet mop handle the strap slips and gets dirty.
 - **The robot has to find, fetch and park the tools.** That needs a known parking spot (a wall clip or hook), tag detection, and a pick-and-regrasp to get both hands on. Parking is a new task with its own failures: a broom leaning on a wall falls over when bumped.
 - **Two-hand use needs two adapters, and two docks per use.** Each dock is a chance to jam (§4). The second hand docks onto a tool that is already held, so it moves.
-- **Docking needs learned-policy data and a compliant control mode.** ± 8° of yaw is not absorbed passively (§4), so the policy needs the tag pose. Docking, use and release are three skills per tool to teleoperate and train.
+- **Docking needs learned-policy data and a good tag pose.** ± 8° of yaw is not absorbed passively (§4), so the policy needs the tag pose. Docking, use and release are three skills per tool to teleoperate and train.
 - **Software and teleop complexity.** A tool registry (which adapter is on which tool, and where), the push-only stroke planner, the floor-supported load box, and contact detection at the housing stop.
 - **Even with a perfect grip the floor tasks are marginal.** Arm reach and the shared lift caused 21/50 failures in task_sim. Coverage is ≈ 86 s/m². The base won't move with > 2.5 kg in the hands unless nobody is within 9.5 m, and every task pauses when someone is within 3.5 m. A robot vacuum has none of these limits.
 - **Household value against effort.** Vacuuming and mopping are the jobs the cheapest household robots already do well. The pole jobs a robot vacuum cannot do (high dusting, cobwebs, a shower squeegee, scrubbing a tub) are rare, and the light ones are probably within the plain grip.
@@ -145,8 +152,8 @@ Two (a′) hands on hand_sim's compliant arm stand-in (≈ 3 N/mm, here capped a
 
 - **Arm reach and the lift:** the hands must sit 0.45–0.65 m out with the pole at 50–60° (task_sim F4: the load box and the shared lift). It is the first failure in 21/50 noisy vacuum runs.
 - **Base motion:** one stroke is ≈ 0.15 m of arm travel. Covering a floor means stepping the holonomic base between lanes, and the supervisor stops the base when there are > 2.5 kg in the hands and people are near (SW-T7).
-- **Wrist torque:** with a good grip and the under posture it is not the limit (≤ 1 N·m p90 in sim). In the side posture the mop exceeds 3 N·m even with the adapter (4.64). Slips spike single trials toward the 7 N·m peak, so a slipping grip is also a wrist-overload risk.
-- **Wrist roll:** the median p90 roll moment is ≤ 2.6 N·m with a held tool. That is above the STS3215's 0.98 N·m rated in the side posture (mop ≈ 2 N·m), and much lower under, so the posture rule helps here too (hand_study §5 already flags off-axis roll loads).
+- **Wrist torque:** with a good grip and the posture matched to the stroke it is not the limit (perfect grip ≤ 1.3 N·m p90 in sim; ≤ 2.8 N·m in either posture). With the fingers across the stroke it reaches 4.64 N·m for the in-line mop even with the adapter, because the adapter's 6–9° of play lets the pole knock about. Slips spike single trials toward the 7 N·m peak, so a slipping grip is also a wrist-overload risk.
+- **Wrist roll:** the median p90 roll moment is ≤ 2.6 N·m with a held tool (adapter or weld), and between 0.1 and that depending on tool and posture. Several cells are over the STS3215's 0.98 N·m rated: the in-line mop side, and the broom and side-to-side mop under, at ≈ 2 N·m. So the roll servo, not the pitch, is the wrist joint to watch with pole tools. It is a posture and planner rule to add, as hand_study §5 already flags for off-axis loads.
 
 ## 8. Bench test before anything else ($0–3, no robot needed)
 
@@ -159,7 +166,7 @@ Two (a′) hands on hand_sim's compliant arm stand-in (≈ 3 N/mm, here capped a
 
 - **Mop and scrub (tub, tile, deck):** the hold works only with the adapter (sim). These are the real case for it.
 - **Stick vacuum:** it does not need the adapter (under posture). Reach and coverage remain, and a robot vacuum does it better.
-- **Broom:** see §4. A sweep also needs a dustpan pickup, which is a separate dexterous task.
+- **Broom:** the hold needs the adapter (100 % secure, against 0 % with the plain grip). A sweep also needs a dustpan pickup, which is a separate dexterous task, and a robot vacuum does the job.
 - **High dusting, cobwebs, ceiling corners on an extension pole:** light (≈ 3 N) and within the plain grip. Pip's reach plus a pole is the one floor-free job a robot vacuum cannot do. **The best candidate if the owner wants a pole task, and it needs no adapter.**
 - **Shower or window squeegee:** pull strokes of 15–40 N (ESTIMATE). It needs the adapter or a push-only technique. Not simulated.
 

@@ -7,36 +7,36 @@ duster) so the gripper docks into it with form closure. Owner's scope change, th
 or a bad idea, don't automatically run with it."* So this is an **evaluation at concept depth** that ends in a go /
 no-go / defer recommendation. No detailed CAD, no exporter, no fasteners.
 
-Files (mine only): rnd/tool_sim/ (concept.py, sim.py, report.py; imports rnd/hand_sim read-only),
-docs/rnd/pole_adapter.md + .json + img/pole_adapter_hold.png. rnd/parts/pole_adapter.py is **not** created (concept
-depth; only if the owner says go).
+Files (mine only): rnd/tool_sim/ (concept.py, sim.py, report.py, verdict.py; imports rnd/hand_sim read-only),
+rnd/out/tool_sim/log.jsonl (raw MC log), docs/rnd/pole_adapter.md + .json + img/pole_adapter_hold.png.
+rnd/parts/pole_adapter.py is **not** created (concept depth; only if the owner says go).
+
+## Status: DONE (report delivered; recommendation = defer)
 
 ## Done
-- Read hand_study.md (§4 vacuum, §5), task_sim.md (vacuum), RND_PLAN §1, rnd/hand_sim.
 - Pole survey (web, cited) → concept.SURVEY: broom/mop standard 23.8–25.4 mm, Swiffer ≈ 16, telescopic 22–38, Dyson
   wand 35, vacuum wands sometimes oval. Size set: one 90° V-saddle + TPU liner + hook-and-loop strap, Ø16–40.
-- Quasi-static load calc (concept.two_hand): push along the pole is easy (≤ 30 N axial, ≈ 0 across); the **pull stroke
-  needs a hand couple** (lower hand across 34 N vacuum / 71 N mop / 28 N broom) > friction (33 N), and 3.8–9.6 N·m on
-  wrist pitch in the side posture. Twist on side strokes 0.75–1.4 N·m > friction 0.26–0.53.
-- Sim (rnd/tool_sim/sim.py): hold trials friction / adapter geometry / weld × side / under postures × vacuum, mop
-  (in-line, lateral), broom; docking with a static parked pole. Moments from efc rows (contacts + weld), J^T f.
-- Docking findings while building it: ±4° tilt moves the fingertips ±13 mm (needs a ±30 mm flare); ears must cover
-  the fixed finger's 10 mm stand-off; ears on the fixed-finger side only (the moving finger arrives ±9 mm off at ±8°
-  yaw); yaw > ≈ 3° jams the fixed finger in the slot → orientation must come from the AprilTag + a compliant arm while
-  closing. 20 noisy trials: brief noise 7/20 seated; tag-level orientation 18/20 (24 mm slot), 20/20 (30 mm slot).
-- Nominal hold: weld holds every tool with wrist pitch p90 ≤ 2.9 N·m; friction fails all; adapter holds vacuum and
-  broom, not the mop (the jaw is pushed open by the pull couple).
+- Interface spec (concept.SPEC, top of pole_adapter.md): flats W 64, ridge matching the root groove, ears flanking the
+  fixed finger only (24–30 mm slot, flare to ± 30), housing z-stop, AprilTag, release, park; latch option.
+- Quasi-static loads: pushes easy; the pull stroke needs a hand couple (lower hand across 34 / 71 / 28 N for vacuum /
+  mop / broom) > friction 33 N; twist on side strokes 0.75–1.4 N·m > friction 0.26–0.53 N·m. Clip, ear, ridge checks OK
+  at 2×, clip twist marginal on thin poles. ≈ $1.59 / adapter.
+- MC, 50 noisy trials per cell (4 tool cases × friction / adapter / weld × side / under, docking 5 cases, hand_sim
+  vacuum reference re-run 28 %). Key results: weld holds all (wrist pitch p90 ≤ 2.8 N·m); plain grip 'under' holds the
+  vacuum (100 % secure, pitch 0.5) and the side-to-side mop; the in-line mop and the broom need the adapter (0 → 84–100 %
+  secure), which holds with 6–9° play (jaw-limited). Docking: 32–36 % with ± 8° yaw; 86–94 % with tag-level orientation.
+- Verdict: defer; robot vacuum for the floor; posture 'under' as a $0 rule; bench steps ($0–3) listed.
+- `python -m rnd.check --since cf8d33d`: no checks map to these files; pyflakes clean; generators re-run clean.
 
-## Next
-1. Full MC running: `python -m rnd.tool_sim.sim --n 50` (resumable log rnd/out/tool_sim/log.jsonl; ≈ 1.5–2 h on the
-   shared machine).
-2. `python -m rnd.tool_sim.report` → docs/rnd/pole_adapter.md; write the verdict (go / no-go / defer) + alternatives.
-3. `python -m rnd.check --since cf8d33d`, commit, report.
+## Next (for whoever picks it up)
+- Owner decision: keep any pole task? If yes: bench steps 1–3 in pole_adapter.md §8, then rnd/parts/pole_adapter.py.
+- Hand to the gripper engineer: the two interface asks (steeper root-groove flanks without a pad; hook lip reachable).
+- Hand to the planner track: 'under' pole posture, push-only strokes, roll-torque rule for pole tools.
 
 ## Resume
 ```
 cd <worktree>; git log --oneline cf8d33d..HEAD
 python -m rnd.tool_sim.concept          # load calc (also part of the report)
-python -m rnd.tool_sim.sim --n 50       # resumes from rnd/out/tool_sim/log.jsonl (skips finished jobs)
+python -m rnd.tool_sim.sim --n 50       # resumes from rnd/out/tool_sim/log.jsonl (skips finished jobs; all done now)
 python -m rnd.tool_sim.report           # docs/rnd/pole_adapter.md + .json + img/pole_adapter_hold.png
 ```

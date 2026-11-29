@@ -400,7 +400,6 @@ def dock_trial(seed=-1, noise="brief", slot=24.0, record=None, compliant=True):
     gr = GRIPPERS[GK]
     press = Re @ np.array([0, 0, -0.003])
     T = 3.2
-    tgt = pose6(Re, p_start)
     relax_q = None
     fr = []
     for i in range(int(T / DT)):

@@ -95,8 +95,8 @@ SPEC = dict(
     park="Ø8 hang hole through the ear pair (wall hook), or lean the tool: the block stays at the same height so the robot finds it again",
     capture="x: touch-then-close (jaw sweeps ± 10 mm); y: the ear flare (± 8 mm plus 182 mm × tilt at the fingertip ≈ ± 21 mm); z: the "
             "housing stop; yaw: NOT passive. A fixed finger yawed > ≈ 3° jams in the slot (two-point contact, μ 0.6) and the 27.5 N jaw "
-            "cannot square a stiff wrist, so the orientation must come from the AprilTag (± 3° yaw, ± 2° tilt) and the arm must "
-            "go compliant (low-gain impedance) while the jaw closes",
+            "cannot square the wrist, so the orientation must come from the AprilTag (± 3° yaw, ± 2° tilt): 86–94 % seated in sim, "
+            "against 32–36 % with the brief's ± 8°",
     latch="option, not in the concept sim: a sprung printed catch on the ear that snaps behind the hook lip on the back of the fixed finger, "
           "so pull-out no longer depends on the jaw force or the groove's 16° wedge (the mop's pull couple, 70 N, exceeds both)",
 )

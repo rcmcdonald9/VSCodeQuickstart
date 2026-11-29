@@ -19,7 +19,7 @@ IMG = ROOT / "docs" / "rnd" / "img"
 TOOL_LABEL = dict(vacuum="stick vacuum, 25 N push + pull, then a 5 cm carry", mop="mop, 35 N, push–pull in line",
                   mop_lateral="mop, 35 N, side to side", broom="broom, 15 N, sideways then in line")
 MODE_LABEL = dict(friction="plain (a′) friction grip", adapter="adapter concept (jaw-limited)", rigid="perfect grip (weld)")
-POST_LABEL = dict(side="side (hand_sim's posture)", under="under (fingers in the stroke plane)")
+POST_LABEL = dict(side="side (hand_sim's posture)", under="under (fingers in the pole's vertical plane)")
 # validated default categorical slots 1–3 (dataviz skill, references/palette.md, light surface)
 COL = dict(friction="#257de0", adapter="#f47230", rigid="#00b894")
 
@@ -65,7 +65,7 @@ def figure(S):
                         ax.text(x_, max(v, s_) + 1.5, f"{v:.0f}/{s_:.0f}", ha="center", va="bottom", fontsize=6.5, color="#191919")
             if metric != "rate":
                 ax.axhline(3.0, color="#666666", lw=1, ls="--")
-                ax.text(len(tools) - 0.55, 3.05, "DM-J4310 rated 3 N·m", ha="right", va="bottom", fontsize=8, color="#666666")
+                ax.text(2.0 if post == "side" else 1.0, 3.05, "DM-J4310 rated 3 N·m", ha="center", va="bottom", fontsize=8, color="#666666")
             ax.set_xticks(np.arange(len(tools)))
             ax.set_xticklabels([t.replace("_", "\n") for t in tools], fontsize=9)
             ax.set_ylabel(ylab if j == 0 else "", fontsize=9, color="#191919")
@@ -183,11 +183,11 @@ def main():
     w("Two (a′) hands on hand_sim's compliant arm stand-in (≈ 3 N/mm, here capped at 80 N and 7 N·m so the moment a posture needs is "
       "measured rather than clipped). The tool is stroked along the floor against a drag on the head that opposes its motion. "
       "Noise per hand: friction and weld ± 8 mm along the pole and ± 8° about it; adapter ± 1 mm and ± 2° (the docking residual; "
-      "docking itself is simulated separately). Held = < 10 mm slip and < 5° rotation in both hands (hand_sim's criterion). Wrist "
+      "docking itself is simulated separately). Strict = < 10 mm slip and < 5° rotation in both hands (hand_sim's criterion); secure = < 10 mm and < 10° (not lost, bounded play). Wrist "
       "moments are the contact and weld forces the tool puts on each hand, about the wrist-pitch-axis origin; each trial's p90 over the "
       f"strokes, worst hand, then the median over the trials. {S.get('hold|vacuum|friction|side', {}).get('n', 0)} noisy trials per cell.\n")
     w("![hold](img/pole_adapter_hold.png)\n")
-    w("| Tool and stroke | Posture | Plain friction (a′) | Adapter concept | Perfect grip (weld) | Wrist pitch p90, median (N·m): friction / adapter / weld | max (N·m) |")
+    w("| Tool and stroke | Posture | Plain friction (a′) | Adapter concept | Perfect grip (weld) | Wrist pitch p90, median over trials (N·m): friction / adapter / weld | per-trial peak, p90 over trials (N·m) |")
     w("|---|---|---|---|---|---|---|")
     for tk in TOOLS:
         for post in POSTURES:
