@@ -297,7 +297,7 @@ def scorecard(d, res):
         *((("R3 each arm (detaches at the shoulder KX)", f"{tot['arm (each, detachable)']:.1f} kg", "≤ 10 kg", tot['arm (each, detachable)'] <= 10),)
           if "arm (each, detachable)" in tot else ()),
         ("R3 assembled upper (core + arms, for reference)", f"{budget.upper_total(mb):.1f} kg", "info", None),
-        ("R3 base module mass", f"{tot['base']:.1f} kg", "≤ 10 kg (D33)", tot["base"] <= 10),
+        ("R3 base module mass", f"{tot['base']:.1f} kg", "≤ 12 kg (D35)", tot["base"] <= 12),
         ("R3 battery mass", f"{tot['battery']:.1f} kg", "≤ 3 kg", tot["battery"] <= 3),
         *((("R3 ballast blocks (A10 v2, removable, each its own carry piece)", f"2 × {mb['ballast (2 removable blocks)'][0][1]:.2f} kg", "≤ 10 kg each",
             max(m for _, m in mb['ballast (2 removable blocks)']) <= 10),) if "ballast (2 removable blocks)" in mb else ()),

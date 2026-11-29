@@ -12,7 +12,9 @@ Sources: rnd/assembly_seq.py fasteners() (the drive-train screws R14 (c) probes:
 pitch hub tie nuts, outer wall, elbow seat caps, forearm pinch, yaw tie, palm, wrist can flange, inline-roll motor and
 clevis screws), cartridge_m.cap_fasteners (rear-cap and motor screws of every bolted cartridge), belt_stage.STUB (the 8
 drive-stub screws of each direct stage), roll (the output adapter's 3 dowels) and shoulder.FERRULE (the V-band clamp at
-the detach plane), and rnd/assembly_seq.py base_fasteners() (W24b: every base screw, heat-set insert and nut, already in
+the detach plane, only when the CAD has none), assembly_seq.w26a_fasteners() (W26a: the shoulder ties' M5, the head
+bracket's M5, the electronics deck's M3), hand.gripper_fasteners() (W25b: the rack1 gripper's screws, set screws and hook
+pin, following PIP_GRIPPER), and rnd/assembly_seq.py base_fasteners() (W24b: every base screw, heat-set insert and nut, already in
 this format with names fx_base_<group>_NNN, so a re-export picks up any change to the base's fastener design). Mast and
 head screws have no positions in the CAD: they are not drawn.
 """
@@ -29,42 +31,11 @@ POSES = {"l": dict(pitch=-15, elbow=-70, wrist=-20), "r": dict(pitch=-70, elbow=
 LIFT = 0.75
 
 
-def _split_detach_clamp(parts):
-    """W22a put the stock V-band clamp in the arm ferrule's solid (roll.module_inline: "ferrule_m" = ferrule + clamp), so
-    the guide can't show the ferrule going onto the pitch hub (a closed band can't pass the hub's flange) or the clamp
-    closing. For the guide only (the CAD is unchanged), the ferrule and the clamp are exported as two parts, placed exactly
-    as robot.build places the module: <side>_roll_ferrule_m and <side>_roll_vband_clamp. Skipped (with a note) if the
-    ferrule_m solid no longer is ferrule + clamp."""
-    from build123d import Plane, Pos, Rot, mirror
-    from rnd.params import BASELINE as D
-    from rnd.parts import roll
-    if not (getattr(roll, "INLINE", False) and hasattr(roll, "detach_clamp") and hasattr(roll, "detach_ferrule_male")):
-        return parts
-    a = D.arm
-    fer, clamp = roll.detach_ferrule_male(), roll.detach_clamp()
-    out = []
-    for n, p, c in parts:
-        side = n[0]
-        if n.endswith("_roll_ferrule_m") and side in "lr":
-            s = 1 if side == "l" else -1
-            piv = Pos(a.shoulder_x * 1000, s * a.shoulder_y * 1000, LIFT * 1000) * Rot(0, POSES[side]["pitch"], 0)
-            mir = (lambda q: q) if s == 1 else (lambda q: mirror(q, Plane.XZ))
-            f1, c1 = piv * mir(fer), piv * mir(clamp)
-            if abs(f1.volume + c1.volume - p.volume) > 0.02 * p.volume:
-                print(f"note: {n} is not ferrule + clamp any more; exported as one part")
-                out.append((n, p, c))
-                continue
-            out += [(n, f1, c), (f"{side}_roll_vband_clamp", c1, "steel")]
-        else:
-            out.append((n, p, c))
-    return out
-
-
 def export_parts():
     from build123d import export_stl
     from rnd.parts import robot
     OUT.mkdir(parents=True, exist_ok=True)
-    parts = _split_detach_clamp(robot.build(LIFT, POSES, covers=True))
+    parts = robot.build(LIFT, POSES, covers=True)   # W26a: the V-band clamp is its own CAD part (<side>_roll_vband_clamp)
     lines = []
     for n, p, c in parts:
         export_stl(p, str(OUT / f"{n}.stl"), tolerance=0.05, angular_tolerance=0.2)   # ≈ the earlier asm_cmp exports (web size)
@@ -143,8 +114,8 @@ def fasteners():
                 add(sd, j, lab, "shcs", 4.0, 12.0, place, T, pt, ax, "BUILD_v4 step 5, M1 kit (4 × M4 × 12); shoulder.slot_key_fasteners", key="pitch_strap")
             elif lab.startswith("idler axle"):
                 continue                                       # the idler axle is a CAD part (l_sh_idler_axle)
-            elif lab.startswith("pitch hub tie nut"):
-                add(sd, j, lab, "nut", 4.0, 3.2, place, T, pt, ax, "M1 kit (M4 nuts on the tie-rod studs); shoulder.HUB_TIE", key="pitch_tie")
+            elif lab.startswith("pitch hub tie nut"):     # v5: on the hub, which the guide turns with the pitch (web_assembly.PITCH_OUTPUT)
+                add(sd, j, lab, "nut", 4.0, 3.2, _placement(side, "pivot"), T, pt, ax, "M1 kit (M4 nuts on the tie-rod studs); shoulder.HUB_TIE", key="pitch_tie")
             elif lab.startswith("outer wall"):
                 add(sd, j, lab, "shcs", 4.0, 12.0, place, T, pt, ax, "BUILD_v4 step 7 (3 × M4); length not stated, drawn 12 mm; shoulder.WEB_INSERTS_Z", key="pitch_wall")
             elif lab.startswith("seat cap"):
@@ -159,7 +130,7 @@ def fasteners():
             elif lab.startswith("palm"):
                 add(sd, j, lab, "shcs", 3.0, 60.0, place, T, pt, ax, "hand.py (6 × M3 × 60 from the palm's −Y face); assembly_seq", key="palm")
             elif lab.startswith("can flange"):
-                add(sd, j, lab, "shcs", 3.0, 12.0, place, T, pt, ax, "hand.CAN_FL (6 × M3 × 12 into nuts); BUILD_v4 step 4b", key="wrist_flange")
+                add(sd, j, lab, "shcs", 3.0, 10.0, place, T, pt, ax, "hand.CAN_FL (6 × M3 × 10 into nuts, W26a: was × 12); arm.WRIST_NUT", key="wrist_flange")
             elif lab.startswith("motor"):
                 k = int(round(math.degrees(math.atan2(pt[2], pt[1] - roll.ROLL_Y)) - math.degrees(roll.REAR_ANG0)) % 360 // 45)
                 kind_s = "shcs" if k in roll.STOP_K else "csk"
@@ -194,6 +165,32 @@ def fasteners():
                 pt = (roll.X_ADAPT[1] - 1.0, roll.ROLL_Y + m36["out_pcd"] / 2 * math.cos(t), m36["out_pcd"] / 2 * math.sin(t))
                 add(side, "roll (inline)", f"output adapter dowel {k}", "dowel", 4.0, 10.0, _placement(side, "pivot"), fr["roll"], pt, (1, 0, 0),
                     "BUILD_v4 step 7b (3 dowels, Loctite 638); roll.MOT36 out_pcd, X_ADAPT (Ø4 × 10 ESTIMATE)", key="roll_dowel")
+        # W26a structural fasteners (assembly_seq.w26a_fasteners, kept out of fasteners() there): the shoulder tie's 2 × M5
+        # into the carriage, the head bracket's M5 into the mast's rivet nut and the electronics deck's 2 × M3 (robot frame)
+        for j, lab, T, pt, ax, cb, removed, kind in aseq.w26a_fasteners(fr):
+            if j == "lift":
+                if side == "r":
+                    continue
+                place, sd = None, "l"
+            else:
+                place, sd = _placement(side, "shoulder" if j == "pitch" else "pivot"), side
+            if lab.startswith("shoulder tie"):
+                add(sd, j, lab, "shcs", 5.0, 20.0, place, T, pt, ax, "W26a shoulder tie (2 × M5 into the carriage's top end); length not stated, drawn 20 mm; shoulder.SHOULDER_TIE", key="sh_tie")
+            elif lab.startswith("head bracket"):
+                add(sd, j, lab, "shcs", 5.0, 16.0, place, T, pt, ax, "W26a head bracket sleeve + 1 × M5 into a rivet nut in the mast; length not stated, drawn 16 mm; upper.HEAD_SOCKET", key="head_bracket")
+            elif lab.startswith("electronics deck"):
+                add(sd, j, lab, "shcs", 3.0, 10.0, place, T, pt, ax, "W26a electronics deck (2 × M3 into carriage inserts); length not stated, drawn 10 mm; upper.HUB_TRAY", key="edeck")
+            else:
+                add(sd, j, lab, "shcs", 4.0, 12.0, place, T, pt, ax, "assembly_seq.w26a_fasteners", key=j)
+        # W25b: the gripper's own fasteners (hand.gripper_fasteners(), hand frame; follows PIP_GRIPPER, [] for the pivot)
+        from rnd.parts import hand
+        GKEY = (("base → spindle", "grip_spindle"), ("rack M3", "grip_rack"), ("rod set screw", "grip_set"), ("servo retainer", "grip_servo"),
+                ("pinion → horn", "grip_horn"), ("shroud", "grip_shroud"), ("sleeve → plate", "grip_sleeve"), ("rack a", "grip_rack"),
+                ("rack b", "grip_rack"), ("hook pin", "grip_pin"), ("hook", "grip_hook"), ("camera", "grip_cam"))
+        for g in hand.gripper_fasteners():
+            key = next((k for pre, k in GKEY if g["label"].startswith(pre)), "grip")
+            add(side, "gripper", g["label"], g["kind"], g["d"], g["L"], _placement(side, "pivot"), fr["hand"], g["head"], g["axis"],
+                g["src"] + "; gripper_rack.fasteners", key=key)
         # the V-band clamp at the detach plane (shoulder frame y = Y_FER + 18), round the two ferrules; since W22a the CAD
         # draws the real clamp (roll.detach_clamp, exported as <side>_roll_vband_clamp), so this stand-in is only drawn without it
         f = shoulder.FERRULE
@@ -217,8 +214,6 @@ def fasteners():
         elif e["key"] == "base_clip":                          # light-ring clip inserts sit in skirt quarter q (90q … 90q + 90°)
             unit = f"skirt{int(math.degrees(math.atan2(e['head'][1], e['head'][0])) % 360 // 90)}"
         kind = {"insert": "ins", "nut": "nut"}.get(e["kind"])
-        if e["key"] == "base_electronics" and e["kind"] == "csk":
-            kind = "standoff"                          # from below into the standoffs (the tray screws go in from the top)
         e["key"] = e["key"] + (f"_{kind}" if kind else "")
         slot = ""
         if e["key"] == "base_caster_deck_nut":                 # the side slot opens outboard (local +x) or inboard
