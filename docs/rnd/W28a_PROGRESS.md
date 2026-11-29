@@ -17,8 +17,12 @@ Landed total before: **$6,659.38** (bom.json at a899638; $6,926.18 with D20). Ta
 - Regenerated: **$6,659 → $6,851 landed (+$192; +$167 of lines)**; with D20 $7,118; g9sa option $7,419. Ledger since D29 +$485.
   PIP_GRIPPER=pivot $6,830; PIP_BASE_TIMER=g9sa has exactly one U20 line.
 
-## Next
-1. `python -m rnd.check --since a899638`; final commit; report (totals, change table, flags, RND_LOG entry).
+- `python -m rnd.bom` ✅; `python -m rnd.check --since a899638` ✅ (1 check: rnd.bom, 47 s).
+
+## Next (for the lead)
+- Decide the 8 flags in BOM_v4.md's W28a block (chassis ring, Fasteners (other) lump, tactile count, USB 3 FPC, camera / CSI FFC
+  overlap, PETG-CF, D29 row 9 status, deferrable W22a lines). RND_PLAN §4 item 7 still says $6,543 (lead's file).
+- When W25d regenerates base_fasteners.json or rnd.harness regenerates harness.md, re-run `python -m rnd.bom`.
 
 ## Resume
 ```
