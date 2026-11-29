@@ -414,7 +414,8 @@
         "lidar",
         "fx_base_lidar_[0-9]*",
         "bumper_light",
-        "fx_base_clip_skirt*"
+        "fx_base_clip_skirt*",
+        "top_cover_deck_*"
       ],
       "subs": [
         {
@@ -438,11 +439,12 @@
         },
         {
           "hx": 2,
-          "caption": "Fit the bumper light ring round the skirt from underneath and screw its {n:base_clip} clips to the skirt.",
+          "caption": "Fit the bumper light ring round the skirt from underneath and screw its {n:base_clip} clips to the skirt. Snap the cosmetic deck cover on last (no screws; it lifts off by hand).",
           "fasteners": ["Clips: {fx:base_clip} button head, radial"],
           "moves": [
             {"parts": ["bumper_light"], "from": [0, 0, -1], "dist": 120, "t": [0, 0.6]},
-            {"parts": ["fx_base_clip_skirt*"], "from": "axis", "dist": 14, "t": [0.6, 0.95], "stagger": 0.02, "spin": 720}
+            {"parts": ["fx_base_clip_skirt*"], "from": "axis", "dist": 14, "t": [0.6, 0.95], "stagger": 0.02, "spin": 720},
+            {"parts": ["top_cover_deck_*"], "from": [0.0, 0.0, 1.0], "dist": 60.0, "t": [0.4, 1.0]}
           ],
           "dur": 2.6
         }
@@ -492,7 +494,8 @@
         "carriage",
         "fx_lift_*",
         "fx_base_coupling_[0-9]*",
-        "fx_base_hanger_w180_*"
+        "fx_base_hanger_w180_*",
+        "lift_cover"
       ],
       "subs": [
         {
@@ -539,11 +542,19 @@
           "hx": 3
         },
         {
+          "caption": "Fit the lift cover over the lift drive (its pocket closes over the lift lead's plug), 4 × M3 into the deck.",
+          "moves": [
+            {"parts": ["lift_cover"], "from": [0, 0, 1], "dist": 200, "t": [0, 0.9]}
+          ],
+          "dur": 2.4
+        },
+        {
           "caption": "Lower the mast into the coupling and lock it with the cam lever. The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face, and the lift belt runs up beside it. Set the belt duct over the belt: its top is clamped later by the mast cap halves, its foot by the lift cover.",
           "moves": [
             {"parts": ["mast", "ratchet", "lift_belt"], "from": [0, 0, 1], "dist": 700, "t": [0, 0.5]},
             {"parts": ["cam_lever"], "from": [0, 1, 0], "dist": 90, "t": [0.45, 0.62]},
-            {"parts": ["belt_duct"], "from": [-1, 0, 0], "dist": 160, "t": [0.65, 0.95]}
+            {"parts": ["belt_duct"], "from": [-1, 0, 0], "dist": 160, "t": [0.65, 0.875]},
+            {"parts": ["belt_duct"], "from": [0, 0, 1], "dist": 8, "t": [0.875, 0.95]}
           ],
           "dur": 3.0,
           "hx": 4
@@ -1381,12 +1392,11 @@
         "docs/rnd/W26a_features.md (W26a: harness features, structural fixes)",
         "docs/rnd/fastener_audit.md (D33 fastener count)"
       ],
-      "parts": ["lift_cover", "spine_pod", "back_plate", "{s}_arm_cover_*"],
+      "parts": ["spine_pod", "back_plate", "{s}_arm_cover_*"],
       "subs": [
         {
-          "caption": "Fit the cover over the lift drive, then the spine pod and the back plate behind the torso.",
+          "caption": "Fit the spine pod and the back plate behind the torso.",
           "moves": [
-            {"parts": ["lift_cover"], "from": [0, 0, 1], "dist": 200, "t": [0, 0.34]},
             {"parts": ["spine_pod"], "from": [-1, 0, 0], "dist": 180, "t": [0.36, 0.66]},
             {"parts": ["back_plate"], "from": [0, -1, 0], "dist": 150, "t": [0.68, 0.96]}
           ],
