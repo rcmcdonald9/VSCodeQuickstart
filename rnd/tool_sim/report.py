@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import concept
+from . import concept, verdict
 from .sim import DOCK_CASES, DOCK_NOISE, MODES, OUTD, POSTURES, TOOLS, summarise
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -99,7 +99,7 @@ def main():
       "evaluation at concept depth, not a design commitment: a pole survey, a concept and its robot-side interface, a quasi-static "
       "load calc and a MuJoCo comparison of a perfect grip, the concept and the plain friction grip on the (a′) gripper "
       "(docs/rnd/hand_study.md §5). No part CAD was drawn. Numbers without a source are ESTIMATE.\n")
-    w(open(Path(__file__).with_name("verdict.md")).read() if Path(__file__).with_name("verdict.md").exists() else "")
+    w(verdict.head(S))
     # ---- interface spec
     w("## Robot-side interface (concept spec for the gripper engineer)\n")
     w("Written against (a′) as modelled in rnd/hand_sim/grippers.py: fixed finger at hand x −0.5 mm, a 22 mm wide moving finger on a "
@@ -221,8 +221,32 @@ def main():
         w(f"| ± {N['xy']:.0f} mm, ± {N['yaw']:.0f}° yaw, ± {N['tilt']:.0f}° tilt ({'the brief' if nz == 'brief' else 'orientation from the tag'}) | "
           f"{slot} mm | {comp} | {pct(e['rate'])} | {why} |")
     w("")
-    DOC.write_text("\n".join(L) + "\n" + (open(Path(__file__).with_name("verdict_tail.md")).read()
-                                          if Path(__file__).with_name("verdict_tail.md").exists() else ""))
+    w(verdict.tail(S))
+    w("| Item | Qty / adapter | Cost | Need it closes | $0 alternative considered |\n|---|---|---|---|---|")
+    for b in C["bom"]:
+        w(f"| {b['item']} | {b['qty']} | ${b['cost']:.2f} | {b['need']} | {b['alt0']} |")
+    w(f"| **Per adapter** | | **${C['bom_total']:.2f}** (ESTIMATE prices; filament $20–30/kg) | | |")
+    w(f"| Per two-handed tool (2 adapters) | | ${2 * C['bom_total']:.2f} | | |\n")
+    w("Not on Pip's BOM: the adapters belong to the household's tools. Robot-side cost: $0 (the interface uses (a′) as drawn). "
+      "Deferral: everything here waits for bench step 1 (§8) and an owner decision to keep a pole task. **Cost since D29: +$0.**\n")
+    w("## 11. Limits of this evaluation\n")
+    w("- **Concept depth:** the adapter is boxes and prisms in MuJoCo, not CAD. There is no strap or saddle compliance, the clip "
+      "is assumed not to slip on the pole (the clip is checked by hand calc, §3), and there are no print tolerances.")
+    w("- **Loads are ESTIMATEs:** a constant-magnitude drag opposing the head's velocity (25 / 35 / 15 N), not a carpet or "
+      "wet-floor model. The heads are rigid boxes on the pole (no swivel), so some moment goes to the floor that a swivel mop "
+      "would not take.")
+    w("- **The arm is hand_sim's 6-DoF compliant stand-in** (no reach limits, no arm collisions). Reach, the base and the "
+      "supervisor come from task_sim.md, which this study did not re-run. The 'under' posture's reachability is not checked.")
+    w("- **Docking uses a rigidly parked pole** (a wall clip) and a scripted approach plus a compliant close. A leaning tool moves "
+      "when touched, and a learned policy would close the loop on the tag earlier.")
+    w("- **Contacts:** MuJoCo soft contacts, μ 0.6 pads (the max-rule makes every finger face a pad), μ 0.5 PETG. The weld (perfect "
+      "grip) is a soft equality, so its 'slip' of a few mm is constraint compliance.\n")
+    w("## Files\n")
+    w("- rnd/tool_sim/concept.py: survey, interface spec, size set, quasi-static loads, adapter checks, BOM.")
+    w("- rnd/tool_sim/sim.py: hold and docking trials (imports rnd/hand_sim read-only); resumable log in rnd/out/tool_sim/log.jsonl.")
+    w("- rnd/tool_sim/report.py and verdict.py: this page, docs/rnd/pole_adapter.json and img/pole_adapter_hold.png.")
+    w("- Not created: rnd/parts/pole_adapter.py (no CAD at concept depth; only if the owner says go).")
+    DOC.write_text("\n".join(L) + "\n")
     print("wrote", DOC)
 
 

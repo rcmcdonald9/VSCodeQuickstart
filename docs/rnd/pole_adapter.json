@@ -126,13 +126,14 @@
   "spec": {
    "dock_block": "two parallel flats the jaw closes on, W = 64.0 ± 0.3 mm apart (fixed-finger flat = datum A), ≥ 40 mm tall along the fingers, centred on the root V-groove band (hand z −116…−156)",
    "ridge": "a 3.0 mm, 90° ridge on each flat, length 20 mm, centred at hand z −136: it seats in the finger's root V-groove (pull-out lock). Needs from the gripper: groove ≥ 3.5 mm deep with flanks ≥ 30° from the face and no pad inside the groove (today's model: 4 mm × 16°)",
-   "ears": "two ears either side of the fingers, 24.0 mm apart (finger 22 mm + 1 mm a side), 5 mm thick, standing 13 mm proud of each flat (past the 12 mm finger root); top edges chamfered 8 mm × 30° from the approach axis (y lead-in ± 8 mm), x-facing edges chamfered 4 mm × 45° for the closing moving finger",
+   "ears": "two ears either side of the FIXED finger only, a 24.0 mm slot (finger 22 mm + 1 mm a side; 30 mm docks more reliably, see the sim) with 18 mm of straight wall at the bottom, flaring to ± 30 mm at the top (≈ 34° from the approach axis); they run from 32 mm outside the fixed flat (the 10 mm stand-off + 8 mm error + the 12 mm finger) to the moving flat and no further: the moving finger, 64 mm away, arrives ± 9 mm off in y at ± 8° yaw and must not have to enter a slot",
    "z_stop": "block top 1 mm under the gripper housing (hand z −113): the hand descends until it touches (current / force detection); a push toward the palm bears on the housing, not on friction",
    "clearances": "jaw open ≥ W + 10 mm fixed-finger stand-off + 8 mm pose error + 4 mm margin = 86 mm (≤ the 110 mm stroke); nothing of the adapter within 8 mm of the fingertip chamfer (z < −174) so the tips never bear",
    "fiducial": "AprilTag 36h11, 24 mm, on the block's top face, tilted 30° toward the wrist camera's side (static side of (a′)); a printed-paper tag under clear tape (ESTIMATE: ≥ 0.35 m detection at 640 × 480)",
    "release": "open the jaw ≥ 10 mm, move the hand 6 mm away from the fixed finger (ridge clears the groove), withdraw along +z",
    "park": "Ø8 hang hole through the ear pair (wall hook), or lean the tool: the block stays at the same height so the robot finds it again",
-   "capture": "x: touch-then-close (jaw sweeps ± 10 mm); y: ear lead-in ± 8 mm; z: the housing stop; yaw: the 24 mm slot accepts the 22 × 12 finger to ± 8°, the flats square it up as the jaw closes"
+   "capture": "x: touch-then-close (jaw sweeps ± 10 mm); y: the ear flare (± 8 mm plus 182 mm × tilt at the fingertip ≈ ± 21 mm); z: the housing stop; yaw: NOT passive. A fixed finger yawed > ≈ 3° jams in the slot (two-point contact, μ 0.6) and the 27.5 N jaw cannot square a stiff wrist, so the orientation must come from the AprilTag (± 3° yaw, ± 2° tilt) and the arm must go compliant (low-gain impedance) while the jaw closes",
+   "latch": "option, not in the concept sim: a sprung printed catch on the ear that snaps behind the hook lip on the back of the fixed finger, so pull-out no longer depends on the jaw force or the groove's 16° wedge (the mop's pull couple, 70 N, exceeds both)"
   },
   "w_block": 64.0,
   "tools": {
@@ -918,8 +919,8 @@
   },
   "ear": {
    "F_n": 58.8,
-   "sigma_mpa": 7.6,
-   "sf": 3.3
+   "sigma_mpa": 4.1,
+   "sf": 6.1
   },
   "ridge": {
    "F_n": 70.0,
@@ -928,22 +929,22 @@
   },
   "print": {
    "envelope_mm": [
-    90,
-    34,
+    96,
+    70,
     58
    ],
    "orientation": "on the saddle's back (V opening up), ears vertical; ridges at 45° need no support",
-   "mass_g": 28,
-   "petg_g": 24,
+   "mass_g": 35,
+   "petg_g": 31,
    "tpu_g": 4,
-   "time_h": 1.6,
+   "time_h": 2.0,
    "bed_ok": true
   },
   "bom": [
    {
-    "item": "adapter body, PETG (printed)",
+    "item": "adapter body, PETG (printed, ≈ 31 g)",
     "qty": 1,
-    "cost": 0.5,
+    "cost": 0.62,
     "need": "the dock block, V-saddle and ears",
     "alt0": "–"
    },
@@ -969,7 +970,85 @@
     "alt0": "none (needed for a learned dock)"
    }
   ],
-  "bom_total": 1.47,
+  "bom_total": 1.59,
   "worst_axial_n": 29.4
+ },
+ "sim": {
+  "hold|vacuum|friction|side": {
+   "n": 50,
+   "rate": 0.0,
+   "nominal": {
+    "tool": "vacuum",
+    "mode": "friction",
+    "posture": "side",
+    "seed": -1,
+    "ok": false,
+    "slip_mm": 3.3,
+    "rot_deg": 9.74,
+    "dropped": false,
+    "pitch_p50": 1.06,
+    "pitch_p90": 3.77,
+    "pitch_max": 4.59,
+    "roll_p50": 0.19,
+    "roll_p90": 0.86,
+    "roll_max": 1.14,
+    "tilt_p50": 1.27,
+    "tilt_p90": 2.92,
+    "tilt_max": 3.11
+   },
+   "slip_mm_med": 3.2,
+   "slip_mm_p90": 3.5,
+   "rot_deg_med": 9.91,
+   "rot_deg_p90": 11.02,
+   "pitch_p50_med": 1.07,
+   "pitch_p50_p90": 1.12,
+   "pitch_p90_med": 3.82,
+   "pitch_p90_p90": 3.94,
+   "pitch_max_med": 4.31,
+   "pitch_max_p90": 4.53,
+   "roll_p90_med": 0.88,
+   "roll_p90_p90": 0.9,
+   "tilt_p90_med": 2.87,
+   "tilt_p90_p90": 2.96,
+   "dropped": 0
+  },
+  "hold|vacuum|friction|under": {
+   "n": 25,
+   "rate": 0.0,
+   "nominal": {
+    "tool": "vacuum",
+    "mode": "friction",
+    "posture": "under",
+    "seed": -1,
+    "ok": false,
+    "slip_mm": 2.1,
+    "rot_deg": 5.04,
+    "dropped": false,
+    "pitch_p50": 0.16,
+    "pitch_p90": 0.42,
+    "pitch_max": 1.58,
+    "roll_p50": 0.14,
+    "roll_p90": 0.23,
+    "roll_max": 0.7,
+    "tilt_p50": 1.41,
+    "tilt_p90": 1.69,
+    "tilt_max": 2.01
+   },
+   "slip_mm_med": 1.9,
+   "slip_mm_p90": 2.16,
+   "rot_deg_med": 5.12,
+   "rot_deg_p90": 5.28,
+   "pitch_p50_med": 0.22,
+   "pitch_p50_p90": 0.28,
+   "pitch_p90_med": 0.52,
+   "pitch_p90_p90": 0.72,
+   "pitch_max_med": 2.83,
+   "pitch_max_p90": 4.15,
+   "roll_p90_med": 0.24,
+   "roll_p90_p90": 0.31,
+   "tilt_p90_med": 1.69,
+   "tilt_p90_p90": 1.73,
+   "dropped": 0
+  }
  }
 }
