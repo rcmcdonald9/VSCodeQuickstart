@@ -405,7 +405,7 @@ def _pod_patch(ang, zb, r=POD_PATCH):
     return sel
 
 
-CASE_KEYS = ("mast", "snag135", "snag45", "bump0", "bump90")
+CASE_KEYS = ("mast", "snag135", "snag45", "bump0", "bump90", "bump0i", "bump90i")
 
 
 def cases():
@@ -449,9 +449,15 @@ def cases():
         contact = np.array([base.R_W * u[0], base.R_W * u[1], 0.0])
         M = np.cross(contact - c, F)
         others = [b for b in (0, 90, 180, 270) if b != a]
+        fix3 = lambda x, o=others: pods[o[0]](x) | pods[o[1]](x) | pods[o[2]](x)
         C.append((f"bump{a}", f"pods but w{a}", f"bump w{a}: wheel {Fz:.0f} N up + {Ft:.0f} N radial at the floor (M {np.linalg.norm(M) / 1000:.1f} N·m on the pod), upper weight + basket moment on the coupling",
-                  lambda x, o=others: pods[o[0]](x) | pods[o[1]](x) | pods[o[2]](x),
-                  [(pods[a], tuple(F), tuple(M)), (top, (0.0, 0.0, -m_up * G), (0.0, Mbasket * 1000, 0.0))]))
+                  fix3, [(pods[a], tuple(F), tuple(M)), (top, (0.0, 0.0, -m_up * G), (0.0, Mbasket * 1000, 0.0))]))
+        # W30a: the same bump with the upper's inertia (inertia relief): the dynamic half of the wheel force (Fz / 2 over the static share)
+        # accelerates the whole robot by a = (Fz / 2) / m, so the upper + basket press on the coupling with m_up (g + a); the three other
+        # pods react the rest (≥ 0: W25d's force-controlled case needs them to hold the deck DOWN by Fz − m_up g)
+        a_z = (Fz / 2) / (L["m_robot"] + L["m_basket"])
+        C.append((f"bump{a}i", f"pods but w{a}", f"bump w{a}, upper inertia: as bump w{a}, the coupling loaded with the upper + basket × (g + {a_z:.1f} m/s²) = {m_up * (G + a_z):.0f} N",
+                  fix3, [(pods[a], tuple(F), tuple(M)), (top, (0.0, 0.0, -m_up * (G + a_z)), (0.0, Mbasket * (1 + a_z / G) * 1000, 0.0))]))
     return C
 
 
