@@ -27,7 +27,7 @@
     "1": "PSU+",
     "2": "F1_OUT"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "F1",
    "loc": "chassis",
    "variant": "all",
@@ -80,7 +80,7 @@
     "5": "Q6_G",
     "6": "F1_OUT"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U1, Q6",
    "loc": "board",
    "variant": "all",
@@ -115,7 +115,7 @@
     "2": "VIN",
     "3": "F1_OUT"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U1, Q6",
    "loc": "board",
    "variant": "all",
@@ -152,7 +152,7 @@
     "3": "AUX_A",
     "4": "AUX_B"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "K1",
    "loc": "chassis",
    "variant": "all",
@@ -179,7 +179,7 @@
    "ref": "NT1",
    "lib": "Device:NetTie_2",
    "value": "VBUS sense tie",
-   "fp": "NetTie:NetTie-2_SMD_Pad0.5mm",
+   "fp": "NetTie:NetTie-2_SMD_Pad2.0mm",
    "sheet": "power",
    "pins": {
     "1": "VBUS",
@@ -202,7 +202,7 @@
     "1": "COIL+",
     "2": "K1_SNUB"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "D1, Z1",
    "loc": "board",
    "variant": "all",
@@ -219,7 +219,7 @@
     "1": "COIL-",
     "2": "K1_SNUB"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "D1, Z1",
    "loc": "board",
    "variant": "all",
@@ -237,11 +237,11 @@
     "2": "COIL-",
     "3": "PGND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "Q4",
    "loc": "board",
    "variant": "all",
-   "basis": "design change 1: driven from U9 OUTB at 12 V (not specified at 3.3 V)",
+   "basis": "netlist v5 (N10): driven from U9 OUTB at 12 V",
    "group": "K1 main contactor (chassis) and coil driver Q4 (12 V gate drive from U9 channel B)"
   },
   {
@@ -254,11 +254,11 @@
     "1": "Q4_DRV",
     "2": "Q4_G"
    },
-   "origin": "added: Q4 gate resistor",
+   "origin": "netlist v5",
    "nl": "Q4",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "netlist v5: Q4 gate resistor",
    "group": "K1 main contactor (chassis) and coil driver Q4 (12 V gate drive from U9 channel B)"
   },
   {
@@ -271,11 +271,11 @@
     "1": "Q4_G",
     "2": "PGND"
    },
-   "origin": "added: Q4 gate pull-down (checklist: dead driver = off)",
+   "origin": "netlist v5",
    "nl": "Q4",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "netlist v5: Q4 gate pull-down (dead driver = off)",
    "group": "K1 main contactor (chassis) and coil driver Q4 (12 V gate drive from U9 channel B)"
   },
   {
@@ -287,7 +287,7 @@
    "pins": {
     "1": "Q4_G"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "TP6",
    "loc": "board",
    "variant": "all",
@@ -303,7 +303,7 @@
    "pins": {
     "1": "COIL-"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "TP7",
    "loc": "board",
    "variant": "all",
@@ -339,8 +339,8 @@
     "4": "K2_C",
     "5": "COIL+"
    },
-   "origin": "netlist v4",
-   "nl": "K2, Q5",
+   "origin": "netlist v5",
+   "nl": "K2, Q5, D9",
    "loc": "board",
    "variant": "all",
    "basis": "coil from the coil chain node COIL+ (block diagram: '+24V_L ─ S1a/S2a (same chain) ─ K2 coil'); NO = pin 4",
@@ -356,63 +356,63 @@
     "1": "COIL+",
     "2": "K2_COIL-"
    },
-   "origin": "added: K2 coil flyback diode (checklist: coil suppression on K2 too; not in the netlist)",
-   "nl": "K2, Q5",
+   "origin": "netlist v5",
+   "nl": "K2, Q5, D9",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "netlist v5 (N5): K2 coil flyback, cathode at COIL+",
    "group": "K2 pre-charge relay + R3 (RH-50, chassis); +24V_L feed"
   },
   {
    "ref": "Q5",
-   "lib": "Device:Q_NMOS_GSD",
-   "value": "IRLML6344",
+   "lib": "Device:Q_NPN_BEC",
+   "value": "MMBTA06 80V",
    "fp": "Package_TO_SOT_SMD:SOT-23",
    "sheet": "power",
    "pins": {
-    "1": "Q5_G",
+    "1": "Q5_B",
     "2": "PGND",
     "3": "K2_COIL-"
    },
-   "origin": "netlist v4",
-   "nl": "K2, Q5",
+   "origin": "netlist v5",
+   "nl": "K2, Q5, D9",
    "loc": "board",
    "variant": "all",
-   "basis": "netlist part; 30 V (design change 1 asks >= 60 V: issue N5)",
+   "basis": "netlist v5 (N5): 80 V NPN; SOT-23 1 B, 2 E, 3 C",
    "group": "K2 pre-charge relay + R3 (RH-50, chassis); +24V_L feed"
   },
   {
    "ref": "R17",
    "lib": "Device:R",
-   "value": "100",
+   "value": "1.5k",
    "fp": "Resistor_SMD:R_0603_1608Metric",
    "sheet": "power",
    "pins": {
     "1": "K2_DRIVE",
-    "2": "Q5_G"
+    "2": "Q5_B"
    },
-   "origin": "added: Q5 gate series resistor",
-   "nl": "K2, Q5",
+   "origin": "netlist v5",
+   "nl": "K2, Q5, D9",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "I_B ≈ (3.3 − 0.8) / 1.5k = 1.7 mA: forced β ≈ 10 at the ≈ 17 mA G5LE coil",
    "group": "K2 pre-charge relay + R3 (RH-50, chassis); +24V_L feed"
   },
   {
    "ref": "R18",
    "lib": "Device:R",
-   "value": "100k",
+   "value": "10k",
    "fp": "Resistor_SMD:R_0603_1608Metric",
    "sheet": "power",
    "pins": {
-    "1": "Q5_G",
+    "1": "Q5_B",
     "2": "PGND"
    },
-   "origin": "added: Q5 gate pull-down",
-   "nl": "K2, Q5",
+   "origin": "netlist v5",
+   "nl": "K2, Q5, D9",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "base pull-down (dead driver = off)",
    "group": "K2 pre-charge relay + R3 (RH-50, chassis); +24V_L feed"
   },
   {
@@ -442,8 +442,8 @@
     "1": "K2_C",
     "2": "VBUS"
    },
-   "origin": "netlist v4 (as 'R3': duplicate ref with the clamp NH-50 R3, issue N1)",
-   "nl": "R3",
+   "origin": "netlist v5",
+   "nl": "R5",
    "loc": "chassis",
    "variant": "all",
    "basis": "electrical.py R_PRE",
@@ -459,11 +459,11 @@
     "1": "VIN",
     "2": "+24V_L"
    },
-   "origin": "added: +24V_L has no source in the netlist (issue N2); fused from VIN, separate from F2 ('nothing else may hang on it')",
+   "origin": "netlist v5",
    "nl": "F5",
    "loc": "board",
    "variant": "all",
-   "basis": "K1 coil + K2 coil + U20 + aux opto ≈ 0.4 A ESTIMATE",
+   "basis": "netlist v5 (N2): K1 coil + K2 coil + U20 + aux opto ≈ 0.4 A ESTIMATE; apart from F2",
    "group": "K2 pre-charge relay + R3 (RH-50, chassis); +24V_L feed"
   },
   {
@@ -476,7 +476,7 @@
     "1": "VBUS",
     "2": "PGND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "C1, C2, D3",
    "loc": "board",
    "variant": "all",
@@ -516,8 +516,8 @@
     "7": "OC_V",
     "8": "+5V"
    },
-   "origin": "netlist v4",
-   "nl": "U19",
+   "origin": "netlist v5",
+   "nl": "U19, U53",
    "loc": "board",
    "variant": "all",
    "basis": "66 mV/A at 5 V (ESTIMATE until the datasheet is checked)",
@@ -533,8 +533,8 @@
     "1": "U19_FILT",
     "2": "GND"
    },
-   "origin": "added: U19 pin 6 (FILTER per the KiCad symbol; issue R6)",
-   "nl": "U19",
+   "origin": "added: U19 pin 6 (FILTER per the KiCad symbol; reviewer: link to GND if the variant has BW_SEL there)",
+   "nl": "U19, U53",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -551,7 +551,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U19",
-   "nl": "C100",
+   "nl": "U19, U53",
    "loc": "board",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
@@ -567,7 +567,7 @@
     "1": "ARM_F",
     "2": "ARM_LEAD"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "F3",
    "loc": "board",
    "variant": "all",
@@ -615,7 +615,7 @@
    "pins": {
     "1": "VBUS"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "TP1",
    "loc": "board",
    "variant": "all",
@@ -631,7 +631,7 @@
    "pins": {
     "1": "ARM_LEAD"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "TP2",
    "loc": "chassis",
    "variant": "all",
@@ -648,7 +648,7 @@
     "1": "VIN",
     "2": "F2_OUT"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U2, U3",
    "loc": "board",
    "variant": "all",
@@ -666,7 +666,7 @@
     "2": "GND",
     "3": "+12V"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U2, U3",
    "loc": "board",
    "variant": "all",
@@ -718,7 +718,7 @@
     "2": "GND",
     "3": "+3V3"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U2, U3",
    "loc": "board",
    "variant": "all",
@@ -770,11 +770,11 @@
     "2": "GND",
     "3": "+5V"
    },
-   "origin": "added: the ACS724 is a 5 V part and the netlist has no 5 V rail (issue N3)",
+   "origin": "netlist v5",
    "nl": "U32",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "netlist v5 (N3): 5 V for the ACS724",
    "group": "Logic supply: F2 → U2 24→12 V → U3 3.3 V (watchdog/logic only), U32 5 V for U19"
   },
   {
@@ -787,8 +787,8 @@
     "1": "+12V",
     "2": "GND"
    },
-   "origin": "added: MCP1703 input",
-   "nl": "U19",
+   "origin": "added: MCP1703 input 1 µF (datasheet)",
+   "nl": "U32",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -804,8 +804,8 @@
     "1": "+5V",
     "2": "GND"
    },
-   "origin": "added: MCP1703 output",
-   "nl": "U19",
+   "origin": "added: MCP1703 output 1 µF (datasheet)",
+   "nl": "U32",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -901,7 +901,7 @@
     "1": "VBUS",
     "2": "DRN1"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "Q1–Q3 / R1–R3",
    "loc": "chassis",
    "variant": "all",
@@ -919,7 +919,7 @@
     "3": "DRN1",
     "2": "VBUS"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "D4–D6",
    "loc": "board",
    "variant": "all",
@@ -937,7 +937,7 @@
     "2": "DRN1",
     "3": "PGND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "Q1–Q3 / R1–R3",
    "loc": "board",
    "variant": "all",
@@ -954,8 +954,8 @@
     "1": "CLAMP_DRV",
     "2": "G1"
    },
-   "origin": "netlist v4",
-   "nl": "R_G",
+   "origin": "netlist v5",
+   "nl": "R11–R13, R14",
    "loc": "board",
    "variant": "all",
    "basis": "≈ 10–22 ohm, set on the scope for ≈ 0.3 µs edges",
@@ -1004,7 +1004,7 @@
     "1": "VBUS",
     "2": "DRN2"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "Q1–Q3 / R1–R3",
    "loc": "chassis",
    "variant": "all",
@@ -1022,7 +1022,7 @@
     "3": "DRN2",
     "2": "VBUS"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "D4–D6",
    "loc": "board",
    "variant": "all",
@@ -1040,7 +1040,7 @@
     "2": "DRN2",
     "3": "PGND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "Q1–Q3 / R1–R3",
    "loc": "board",
    "variant": "all",
@@ -1057,8 +1057,8 @@
     "1": "CLAMP_DRV",
     "2": "G2"
    },
-   "origin": "netlist v4",
-   "nl": "R_G",
+   "origin": "netlist v5",
+   "nl": "R11–R13, R14",
    "loc": "board",
    "variant": "all",
    "basis": "≈ 10–22 ohm, set on the scope for ≈ 0.3 µs edges",
@@ -1107,7 +1107,7 @@
     "1": "VBUS",
     "2": "DRN3"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "Q1–Q3 / R1–R3",
    "loc": "chassis",
    "variant": "all",
@@ -1125,7 +1125,7 @@
     "3": "DRN3",
     "2": "VBUS"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "D4–D6",
    "loc": "board",
    "variant": "all",
@@ -1143,7 +1143,7 @@
     "2": "DRN3",
     "3": "PGND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "Q1–Q3 / R1–R3",
    "loc": "board",
    "variant": "all",
@@ -1160,8 +1160,8 @@
     "1": "CLAMP_DRV",
     "2": "G3"
    },
-   "origin": "netlist v4",
-   "nl": "R_G",
+   "origin": "netlist v5",
+   "nl": "R11–R13, R14",
    "loc": "board",
    "variant": "all",
    "basis": "≈ 10–22 ohm, set on the scope for ≈ 0.3 µs edges",
@@ -1194,7 +1194,7 @@
     "1": "VBUS",
     "2": "PGND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "C1, C2, D3",
    "loc": "board",
    "variant": "all",
@@ -1211,7 +1211,7 @@
     "1": "VBUS",
     "2": "PGND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "C1, C2, D3",
    "loc": "board",
    "variant": "all",
@@ -1228,7 +1228,7 @@
     "1": "VBUS",
     "2": "PGND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "R6",
    "loc": "board",
    "variant": "all",
@@ -1244,7 +1244,7 @@
    "pins": {
     "1": "DRN1"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "TP3",
    "loc": "board",
    "variant": "all",
@@ -1260,7 +1260,7 @@
    "pins": {
     "1": "G1"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "TP4",
    "loc": "board",
    "variant": "all",
@@ -1297,11 +1297,11 @@
     "4": "CLAMP_CMD",
     "5": "+3V3"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U7, U9",
    "loc": "board",
    "variant": "all",
-   "basis": "3 terms (OV, FORCE and U16's on-time): the netlist's 2-input SN74LVC1G32 cannot take them (issue N4)",
+   "basis": "netlist v5 (N4): OV ∨ U16 ∨ FORCE",
    "group": "Gate drive: U7 OR3 (OV | U16 | FORCE) → U9 UCC27524 (A: clamp, B: K1 coil Q4)"
   },
   {
@@ -1337,11 +1337,11 @@
     "7": "CLAMP_DRV",
     "8": "+12V"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U7, U9",
    "loc": "board",
    "variant": "all",
-   "basis": "ENA/ENB tied to VDD; channel B drives Q4 (design change 1)",
+   "basis": "ENA/ENB tied to VDD; channel B drives Q4 (netlist v5, N10)",
    "group": "Gate drive: U7 OR3 (OV | U16 | FORCE) → U9 UCC27524 (A: clamp, B: K1 coil Q4)"
   },
   {
@@ -1394,7 +1394,7 @@
     "4": "GND",
     "8": "+3V3"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U16",
    "loc": "board",
    "variant": "all",
@@ -1411,7 +1411,7 @@
     "1": "+3V3",
     "2": "U16_RC"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U16",
    "loc": "board",
    "variant": "all",
@@ -1428,7 +1428,7 @@
     "1": "U16_C",
     "2": "U16_RC"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U16",
    "loc": "board",
    "variant": "all",
@@ -1468,7 +1468,7 @@
     "8": "+3V3",
     "4": "GND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
    "variant": "all",
@@ -1503,7 +1503,7 @@
     "2": "VREF",
     "3": "GND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
    "variant": "all",
@@ -1513,35 +1513,35 @@
   {
    "ref": "R43",
    "lib": "Device:R",
-   "value": "680",
+   "value": "560",
    "fp": "Resistor_SMD:R_0603_1608Metric",
    "sheet": "clamp",
    "pins": {
     "1": "+3V3",
     "2": "VREF"
    },
-   "origin": "added: TL431 bias (≈ 1.2 mA ≥ 1 mA min)",
+   "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "TL431 bias: (3.2 − 2.507) / 560 = 1.24 mA ≥ 1 mA at the rail's − 3 %",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
   },
   {
    "ref": "C44",
    "lib": "Device:C",
-   "value": "1n C0G",
+   "value": "470p C0G",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
    "sheet": "clamp",
    "pins": {
     "1": "VREF",
     "2": "GND"
    },
-   "origin": "added: TL431 decoupling (checklist); below the TL431 stability boundary, reviewer re-check",
+   "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "TL431 decoupling < 1 nF: the unconditionally stable region (electrical.py TL431_DEC)",
    "group": "Clamp comparator U4 (A: OV on/off, B: PRE_OK) + TL431B reference"
   },
   {
@@ -1554,7 +1554,7 @@
     "1": "VBUS_SNS",
     "2": "OV_P"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
    "variant": "all",
@@ -1571,7 +1571,7 @@
     "1": "OV_P",
     "2": "GND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
    "variant": "all",
@@ -1588,7 +1588,7 @@
     "1": "OV",
     "2": "OV_P"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
    "variant": "all",
@@ -1605,7 +1605,7 @@
     "1": "OV_P",
     "2": "GND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
    "variant": "all",
@@ -1622,7 +1622,7 @@
     "1": "VBUS_SNS",
     "2": "PRE_P"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
    "variant": "all",
@@ -1639,7 +1639,7 @@
     "1": "VREF",
     "2": "PRE_P"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
    "variant": "all",
@@ -1656,7 +1656,7 @@
     "1": "PRE_P",
     "2": "GND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
    "variant": "all",
@@ -1673,7 +1673,7 @@
     "1": "VIN",
     "2": "PRE_N"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
    "variant": "all",
@@ -1690,7 +1690,7 @@
     "1": "PRE_N",
     "2": "GND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U4",
    "loc": "board",
    "variant": "all",
@@ -1740,7 +1740,7 @@
     "2": "HB_IN"
    },
    "origin": "added: series resistor on the Pi line",
-   "nl": "U5",
+   "nl": "U5, U30",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -1757,7 +1757,7 @@
     "2": "GND"
    },
    "origin": "added: pull-down (Pi unplugged = no edges)",
-   "nl": "U5",
+   "nl": "U5, U30",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -1776,8 +1776,8 @@
     "5": "+3V3",
     "1": null
    },
-   "origin": "netlist v4 (as 'U5a')",
-   "nl": "U5a",
+   "origin": "netlist v5",
+   "nl": "U5, U30",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -1816,8 +1816,8 @@
     "4": "GND",
     "8": "+3V3"
    },
-   "origin": "netlist v4",
-   "nl": "U5",
+   "origin": "netlist v5",
+   "nl": "U5, U30",
    "loc": "board",
    "variant": "all",
    "basis": "t = R4·C3 = 25 ms (bringup.yaml watchdog_s)",
@@ -1833,8 +1833,8 @@
     "1": "+3V3",
     "2": "U5_RC"
    },
-   "origin": "netlist v4",
-   "nl": "U5",
+   "origin": "netlist v5",
+   "nl": "U5, U30",
    "loc": "board",
    "variant": "all",
    "basis": "t = R4·C3 = 25 ms (bringup.yaml watchdog_s)",
@@ -1850,8 +1850,8 @@
     "1": "U5_C",
     "2": "U5_RC"
    },
-   "origin": "netlist v4",
-   "nl": "U5",
+   "origin": "netlist v5",
+   "nl": "U5, U30",
    "loc": "board",
    "variant": "all",
    "basis": "t = R4·C3 = 25 ms (bringup.yaml watchdog_s) (C0G / film)",
@@ -1883,7 +1883,7 @@
    "pins": {
     "1": "WD_OK"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "TP5",
    "loc": "board",
    "variant": "all",
@@ -1935,7 +1935,7 @@
     "2": "ESTOP_LED"
    },
    "origin": "added: U13 LED resistor (≈ 4 mA)",
-   "nl": "U12, U13",
+   "nl": "U12, U13, U58",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -1953,8 +1953,8 @@
     "3": "GND",
     "4": "GPIO22"
    },
-   "origin": "netlist v4",
-   "nl": "U12, U13",
+   "origin": "netlist v5",
+   "nl": "U12, U13, U58",
    "loc": "board",
    "variant": "all",
    "basis": "open collector to GPIO22 (Pi pull-up)",
@@ -1970,11 +1970,11 @@
     "1": "+3V3",
     "2": "AUX_RAW_N"
    },
-   "origin": "added: U12 collector pull-up",
-   "nl": "U12, U13",
+   "origin": "netlist v5",
+   "nl": "U12, U13, U58",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "netlist v5 (N12): U12 collector pull-up",
    "group": "E-stop channel b (S1b-S2b in series = S1b ∧ S2b) and U13 → GPIO22 ESTOP_SENSE"
   },
   {
@@ -1987,11 +1987,11 @@
     "1": "+24V_L",
     "2": "AUX_A"
    },
-   "origin": "added: aux loop current ≈ 5 mA (+24V_L → aux → U12 LED)",
-   "nl": "U12, U13",
+   "origin": "netlist v5",
+   "nl": "U12, U13, U58",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "netlist v5: aux loop current ≈ 5 mA (+24V_L → aux → U12 LED)",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
   },
   {
@@ -2006,8 +2006,8 @@
     "3": "GND",
     "4": "AUX_RAW_N"
    },
-   "origin": "netlist v4",
-   "nl": "U12, U13",
+   "origin": "netlist v5",
+   "nl": "U12, U13, U58",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -2026,11 +2026,11 @@
     "5": "+3V3",
     "1": null
    },
-   "origin": "added: stiff push-pull AUX_RAW for the debounce RC (its model assumes a stiff source; an opto emitter with a pull-down would add ~10k to R_d); the PC817 collector output is inverted back",
-   "nl": "U12, U13",
+   "origin": "netlist v5",
+   "nl": "U12, U13, U58",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "netlist v5 (N12): push-pull AUX_RAW; inverts the PC817 collector back",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
   },
   {
@@ -2061,7 +2061,7 @@
     "2": "GPIO27"
    },
    "origin": "added: series resistor to the Pi (AUX_OK)",
-   "nl": "U12, U13",
+   "nl": "U12, U13, U58",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -2076,7 +2076,7 @@
    "pins": {
     "1": "AUX_RAW"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "TP8",
    "loc": "board",
    "variant": "all",
@@ -2093,11 +2093,11 @@
     "1": "AUX_RAW",
     "2": "AUX_C"
    },
-   "origin": "netlist v4 (as 'R_c')",
-   "nl": "R_c",
+   "origin": "netlist v5",
+   "nl": "U29, R20, R21, D20, C20",
    "loc": "board",
    "variant": "all",
-   "basis": "electrical.py AUX_DEBOUNCE r_c",
+   "basis": "electrical.py AUX_DEBOUNCE r_c (R_c)",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
   },
   {
@@ -2111,11 +2111,11 @@
     "3": "AUX_RD",
     "2": null
    },
-   "origin": "netlist v4 (as 'D_db')",
-   "nl": "D_db",
+   "origin": "netlist v5",
+   "nl": "U29, R20, R21, D20, C20",
    "loc": "board",
    "variant": "all",
-   "basis": "anode at C_db: discharges it when AUX_RAW falls",
+   "basis": "anode at C_db: discharges it when AUX_RAW falls (D_db)",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
   },
   {
@@ -2128,11 +2128,11 @@
     "1": "AUX_RD",
     "2": "AUX_RAW"
    },
-   "origin": "netlist v4 (as 'R_d')",
-   "nl": "R_d",
+   "origin": "netlist v5",
+   "nl": "U29, R20, R21, D20, C20",
    "loc": "board",
    "variant": "all",
-   "basis": "electrical.py AUX_DEBOUNCE r_d",
+   "basis": "electrical.py AUX_DEBOUNCE r_d (R_d)",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
   },
   {
@@ -2145,11 +2145,11 @@
     "1": "AUX_C",
     "2": "GND"
    },
-   "origin": "netlist v4 (as 'C_db')",
-   "nl": "C_db",
+   "origin": "netlist v5",
+   "nl": "U29, R20, R21, D20, C20",
    "loc": "board",
    "variant": "all",
-   "basis": "electrical.py AUX_DEBOUNCE c",
+   "basis": "electrical.py AUX_DEBOUNCE c (C_db)",
    "group": "K1 aux: AUX_A ← +24V_L, AUX_B → U12 → U58 → AUX_RAW (TP8) → GPIO27; debounce U29 → AUX_DB (TP12)"
   },
   {
@@ -2165,8 +2165,8 @@
     "5": "+3V3",
     "1": null
    },
-   "origin": "netlist v4",
-   "nl": "U29, R_c, R_d, D_db, C_db",
+   "origin": "netlist v5",
+   "nl": "U29, R20, R21, D20, C20",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -2198,7 +2198,7 @@
    "pins": {
     "1": "AUX_DB"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "TP12",
    "loc": "board",
    "variant": "all",
@@ -2217,8 +2217,8 @@
     "4": "AUX_DB_N",
     "5": "+3V3"
    },
-   "origin": "added: glue gate for a netlist boolean term (electrical.md gives the term, not the gate): ¬AUX_DB",
-   "nl": "U10",
+   "origin": "netlist v5 (glue gate, N11)",
+   "nl": "U40, U41, U60, U61",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -2255,8 +2255,8 @@
     "4": "OK3",
     "5": "+3V3"
    },
-   "origin": "added: glue gate for a netlist boolean term (electrical.md gives the term, not the gate)",
-   "nl": "U10",
+   "origin": "netlist v5 (glue gate, N11)",
+   "nl": "U40, U41, U60, U61",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -2292,8 +2292,8 @@
     "4": "RUN_OK",
     "5": "+3V3"
    },
-   "origin": "added: glue gate for a netlist boolean term (electrical.md gives the term, not the gate)",
-   "nl": "U10",
+   "origin": "netlist v5 (glue gate, N11)",
+   "nl": "U40, U41, U60, U61",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -2329,8 +2329,8 @@
     "4": "ARM_OK",
     "5": "+3V3"
    },
-   "origin": "added: glue gate for a netlist boolean term (electrical.md gives the term, not the gate)",
-   "nl": "U10",
+   "origin": "netlist v5 (glue gate, N11)",
+   "nl": "U40, U41, U60, U61",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -2384,8 +2384,8 @@
     "4": "FAULT_A",
     "5": "+3V3"
    },
-   "origin": "added: glue gate for a netlist boolean term (electrical.md gives the term, not the gate)",
-   "nl": "U10",
+   "origin": "netlist v5 (glue gate, N11)",
+   "nl": "U43, U44, U62, U63, D21",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -2422,8 +2422,8 @@
     "4": "FAULT",
     "5": "+3V3"
    },
-   "origin": "added: glue gate for a netlist boolean term (electrical.md gives the term, not the gate)",
-   "nl": "U10",
+   "origin": "netlist v5 (glue gate, N11)",
+   "nl": "U43, U44, U62, U63, D21",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -2458,8 +2458,8 @@
     "4": "FAULT_N",
     "5": "+3V3"
    },
-   "origin": "added: glue gate for a netlist boolean term (electrical.md gives the term, not the gate)",
-   "nl": "U10",
+   "origin": "netlist v5 (glue gate, N11)",
+   "nl": "U43, U44, U62, U63, D21",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -2495,8 +2495,8 @@
     "4": "CLR_CMD",
     "5": "+3V3"
    },
-   "origin": "added: glue gate for a netlist boolean term (electrical.md gives the term, not the gate)",
-   "nl": "U10",
+   "origin": "netlist v5 (glue gate, N11)",
+   "nl": "U43, U44, U62, U63, D21",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -2530,11 +2530,11 @@
     "3": "CLR_CMD",
     "2": null
    },
-   "origin": "added: wired-AND of the clear command with the R9·C9 POR node",
-   "nl": "R9, C9",
+   "origin": "netlist v5 (glue gate, N11)",
+   "nl": "U43, U44, U62, U63, D21",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "wired-AND of the clear command with the R9·C9 POR node",
    "group": "LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)"
   },
   {
@@ -2547,7 +2547,7 @@
     "1": "+3V3",
     "2": "LATCH_CLRn"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "R9, C9",
    "loc": "board",
    "variant": "all",
@@ -2564,11 +2564,46 @@
     "1": "LATCH_CLRn",
     "2": "GND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "R9, C9",
    "loc": "board",
    "variant": "all",
    "basis": "POR τ = 0.1 s",
+   "group": "LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)"
+  },
+  {
+   "ref": "U34",
+   "lib": "Power_Supervisor:MCP120-xxxxTT",
+   "value": "MCP120-300",
+   "fp": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "logic",
+   "pins": {
+    "1": "LATCH_CLRn",
+    "2": "+3V3",
+    "3": "GND"
+   },
+   "origin": "netlist v5",
+   "nl": "U34",
+   "loc": "board",
+   "variant": "all",
+   "basis": "brown-out: open-drain RESET̄ below ≈ 3.0 V (Microchip MCP120 family (thresholds by suffix; datasheet not reachable here: ESTIMATE, reviewer confirms))",
+   "group": "LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)"
+  },
+  {
+   "ref": "C117",
+   "lib": "Device:C",
+   "value": "100n",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "sheet": "logic",
+   "pins": {
+    "1": "+3V3",
+    "2": "GND"
+   },
+   "origin": "added: decoupling for U34",
+   "nl": "C117",
+   "loc": "board",
+   "variant": "all",
+   "basis": "100 nF X7R at the supply pin",
    "group": "LATCH clear: CLR̄ = ¬(STOP ∨ FORCE ∨ PRE_TIMEOUT ∨ DISC ∨ UV12 ∨ OC), POR = R9·C9 (wired-AND through D21)"
   },
   {
@@ -2581,11 +2616,11 @@
     "1": "ARM_RAW",
     "2": "GND"
    },
-   "origin": "added: SB1 pull-down",
-   "nl": "SB1",
+   "origin": "netlist v5",
+   "nl": "R62, R63, C49, U59",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "SB1 pull-down",
    "group": "ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)"
   },
   {
@@ -2598,11 +2633,11 @@
     "1": "ARM_RAW",
     "2": "ARM_RC"
    },
-   "origin": "added: SB1 debounce (checklist: 'SB1 is the clock, debounced'; not in the netlist)",
-   "nl": "SB1",
+   "origin": "netlist v5",
+   "nl": "R62, R63, C49, U59",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "netlist v5 (N9): SB1 debounce, τ = R62·C49 = 1 ms",
    "group": "ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)"
   },
   {
@@ -2615,11 +2650,11 @@
     "1": "ARM_RC",
     "2": "GND"
    },
-   "origin": "added: SB1 debounce τ 1 ms",
-   "nl": "SB1",
+   "origin": "netlist v5",
+   "nl": "R62, R63, C49, U59",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "SB1 debounce τ 1 ms",
    "group": "ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)"
   },
   {
@@ -2635,15 +2670,15 @@
     "5": "+3V3",
     "1": null
    },
-   "origin": "added: SB1 debounce Schmitt",
-   "nl": "SB1",
+   "origin": "netlist v5",
+   "nl": "R62, R63, C49, U59",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "SB1 debounce Schmitt",
    "group": "ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)"
   },
   {
-   "ref": "C117",
+   "ref": "C118",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -2653,7 +2688,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U59",
-   "nl": "C117",
+   "nl": "C118",
    "loc": "board",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
@@ -2675,7 +2710,7 @@
     "7": "+3V3",
     "8": "+3V3"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U10",
    "loc": "board",
    "variant": "all",
@@ -2683,7 +2718,7 @@
    "group": "ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)"
   },
   {
-   "ref": "C118",
+   "ref": "C119",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -2693,7 +2728,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U10",
-   "nl": "C118",
+   "nl": "C119",
    "loc": "board",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
@@ -2708,7 +2743,7 @@
    "pins": {
     "1": "LATCH"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "TP10",
    "loc": "board",
    "variant": "all",
@@ -2731,7 +2766,7 @@
     "7": "+3V3",
     "8": "+3V3"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U28",
    "loc": "board",
    "variant": "all",
@@ -2739,7 +2774,7 @@
    "group": "ARM button debounce, U10 LATCH (TP10), U28 RUN (TP13)"
   },
   {
-   "ref": "C119",
+   "ref": "C120",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -2749,7 +2784,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U28",
-   "nl": "C119",
+   "nl": "C120",
    "loc": "board",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
@@ -2764,7 +2799,7 @@
    "pins": {
     "1": "RUN"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "TP13",
    "loc": "board",
    "variant": "all",
@@ -2784,15 +2819,15 @@
     "4": "K2X",
     "5": "+3V3"
    },
-   "origin": "added: glue gate for a netlist boolean term (electrical.md gives the term, not the gate): LATCH ∧ ¬RUN (also starts U11)",
-   "nl": "U11",
+   "origin": "netlist v5 (glue gate, N11)",
+   "nl": "U46, U47",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "LATCH ∧ ¬RUN (also starts U11)",
    "group": "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)"
   },
   {
-   "ref": "C120",
+   "ref": "C121",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -2802,7 +2837,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U47",
-   "nl": "C120",
+   "nl": "C121",
    "loc": "board",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
@@ -2821,15 +2856,15 @@
     "4": "K2_DRIVE",
     "5": "+3V3"
    },
-   "origin": "added: glue gate for a netlist boolean term (electrical.md gives the term, not the gate)",
-   "nl": "K2, Q5",
+   "origin": "netlist v5 (glue gate, N11)",
+   "nl": "U46, U47",
    "loc": "board",
    "variant": "all",
    "basis": "",
    "group": "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)"
   },
   {
-   "ref": "C121",
+   "ref": "C122",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -2839,7 +2874,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U46",
-   "nl": "C121",
+   "nl": "C122",
    "loc": "board",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
@@ -2854,7 +2889,7 @@
    "pins": {
     "1": "K2_DRIVE"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "TP11",
    "loc": "board",
    "variant": "all",
@@ -2871,7 +2906,7 @@
     "1": "K2X",
     "2": "PT_RC"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U11",
    "loc": "board",
    "variant": "all",
@@ -2889,11 +2924,11 @@
     "3": "K2X",
     "2": null
    },
-   "origin": "added: fast reset of the timer RC",
+   "origin": "netlist v5",
    "nl": "U11",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "fast reset of the timer RC",
    "group": "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)"
   },
   {
@@ -2906,7 +2941,7 @@
     "1": "PT_RC",
     "2": "GND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U11",
    "loc": "board",
    "variant": "all",
@@ -2923,7 +2958,7 @@
     "1": "+3V3",
     "2": "PT_REF"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U11",
    "loc": "board",
    "variant": "all",
@@ -2940,7 +2975,7 @@
     "1": "PT_REF",
     "2": "GND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U11",
    "loc": "board",
    "variant": "all",
@@ -2963,7 +2998,7 @@
     "8": "+3V3",
     "4": "GND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U11",
    "loc": "board",
    "variant": "all",
@@ -2971,7 +3006,7 @@
    "group": "K2_DRIVE = LATCH ∧ ¬RUN ∧ ¬PRE_TIMEOUT; U11 1 s pre-charge timer (TP11 K2_DRIVE)"
   },
   {
-   "ref": "C122",
+   "ref": "C123",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -2981,7 +3016,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U11",
-   "nl": "C122",
+   "nl": "C123",
    "loc": "board",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
@@ -3015,7 +3050,7 @@
     "4": "U6_CLRn",
     "5": "+3V3"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U15",
    "loc": "board",
    "variant": "all",
@@ -3023,7 +3058,7 @@
    "group": "FORCE one-shot U6: Ā = AUX_DB ∧ ¬DISC (falling = K1 opened or DISC), B = 3V3, CLR̄ = ¬K2_DRIVE (U15) (TP9)"
   },
   {
-   "ref": "C123",
+   "ref": "C124",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -3033,7 +3068,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U15",
-   "nl": "C123",
+   "nl": "C124",
    "loc": "board",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
@@ -3052,15 +3087,15 @@
     "4": "U6_TRIG",
     "5": "+3V3"
    },
-   "origin": "added: glue gate for a netlist boolean term (electrical.md gives the term, not the gate): DISC → U6 trigger (netlist: 'DISC → U6 trigger')",
-   "nl": "U17",
+   "origin": "netlist v5 (glue gate, N11)",
+   "nl": "U52",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "DISC → U6 trigger",
    "group": "FORCE one-shot U6: Ā = AUX_DB ∧ ¬DISC (falling = K1 opened or DISC), B = 3V3, CLR̄ = ¬K2_DRIVE (U15) (TP9)"
   },
   {
-   "ref": "C124",
+   "ref": "C125",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -3070,7 +3105,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U52",
-   "nl": "C124",
+   "nl": "C125",
    "loc": "board",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
@@ -3092,7 +3127,7 @@
     "4": "GND",
     "8": "+3V3"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U6",
    "loc": "board",
    "variant": "all",
@@ -3109,7 +3144,7 @@
     "1": "+3V3",
     "2": "U6_RC"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U6",
    "loc": "board",
    "variant": "all",
@@ -3126,7 +3161,7 @@
     "1": "U6_C",
     "2": "U6_RC"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U6",
    "loc": "board",
    "variant": "all",
@@ -3134,7 +3169,7 @@
    "group": "FORCE one-shot U6: Ā = AUX_DB ∧ ¬DISC (falling = K1 opened or DISC), B = 3V3, CLR̄ = ¬K2_DRIVE (U15) (TP9)"
   },
   {
-   "ref": "C125",
+   "ref": "C126",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -3144,7 +3179,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U6",
-   "nl": "C125",
+   "nl": "C126",
    "loc": "board",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
@@ -3159,7 +3194,7 @@
    "pins": {
     "1": "FORCE"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "TP9",
    "loc": "board",
    "variant": "all",
@@ -3179,15 +3214,15 @@
     "4": "HOLD",
     "5": "+3V3"
    },
-   "origin": "netlist v4 (U8's OR)",
-   "nl": "U8",
+   "origin": "netlist v5",
+   "nl": "U8, U57",
    "loc": "board",
    "variant": "all",
    "basis": "",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
   },
   {
-   "ref": "C126",
+   "ref": "C127",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -3197,7 +3232,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U57",
-   "nl": "C126",
+   "nl": "C127",
    "loc": "board",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
@@ -3217,15 +3252,15 @@
     "4": "U8_OUT",
     "5": "+3V3"
    },
-   "origin": "netlist v4",
-   "nl": "U8",
+   "origin": "netlist v5",
+   "nl": "U8, U57",
    "loc": "board",
    "variant": "all",
    "basis": "",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
   },
   {
-   "ref": "C127",
+   "ref": "C128",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -3235,7 +3270,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U8",
-   "nl": "C127",
+   "nl": "C128",
    "loc": "board",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
@@ -3254,15 +3289,15 @@
     "4": "DISC_X",
     "5": "+3V3"
    },
-   "origin": "netlist v4",
-   "nl": "U17",
+   "origin": "netlist v5",
+   "nl": "U17, U51, D23",
    "loc": "board",
    "variant": "all",
-   "basis": "XOR(coil command, AUX_DB); the logic-level command stands for 'Q4 gate' (12 V)",
+   "basis": "netlist v5 (N10): XOR(U8_OUT = the logic-level Q4 gate command, AUX_DB)",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
   },
   {
-   "ref": "C128",
+   "ref": "C129",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -3272,7 +3307,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U17",
-   "nl": "C128",
+   "nl": "C129",
    "loc": "board",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
@@ -3288,8 +3323,8 @@
     "1": "DISC_X",
     "2": "DISC_RC"
    },
-   "origin": "netlist v4",
-   "nl": "U17",
+   "origin": "netlist v5",
+   "nl": "U17, U51, D23",
    "loc": "board",
    "variant": "all",
    "basis": "window 39.5 ms (electrical.py DISC_WINDOW 40 ms)",
@@ -3306,11 +3341,11 @@
     "3": "DISC_X",
     "2": null
    },
-   "origin": "added: reset diode, so the window measures one continuous mismatch",
-   "nl": "U17",
+   "origin": "netlist v5",
+   "nl": "U17, U51, D23",
    "loc": "board",
    "variant": "all",
-   "basis": "",
+   "basis": "reset diode, so the window measures one continuous mismatch",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
   },
   {
@@ -3323,8 +3358,8 @@
     "1": "DISC_RC",
     "2": "GND"
    },
-   "origin": "netlist v4",
-   "nl": "U17",
+   "origin": "netlist v5",
+   "nl": "U17, U51, D23",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -3340,8 +3375,8 @@
     "1": "+3V3",
     "2": "DISC_REF"
    },
-   "origin": "netlist v4",
-   "nl": "U17",
+   "origin": "netlist v5",
+   "nl": "U17, U51, D23",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -3357,8 +3392,8 @@
     "1": "DISC_REF",
     "2": "GND"
    },
-   "origin": "netlist v4",
-   "nl": "U17",
+   "origin": "netlist v5",
+   "nl": "U17, U51, D23",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -3380,15 +3415,15 @@
     "8": "+3V3",
     "4": "GND"
    },
-   "origin": "netlist v4 (U17's comparator)",
-   "nl": "U17",
+   "origin": "netlist v5",
+   "nl": "U17, U51, D23",
    "loc": "board",
    "variant": "all",
    "basis": "",
    "group": "Coil command U8 = LATCH ∧ WD_OK ∧ (PRE_OK ∨ AUX_DB); discrepancy U17 (40 ms) → DISC"
   },
   {
-   "ref": "C129",
+   "ref": "C130",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -3398,7 +3433,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U51",
-   "nl": "C129",
+   "nl": "C130",
    "loc": "board",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
@@ -3430,7 +3465,7 @@
     "1": "+12V",
     "2": "V12_SNS"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U18",
    "loc": "board",
    "variant": "all",
@@ -3447,7 +3482,7 @@
     "1": "V12_SNS",
     "2": "GND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U18",
    "loc": "board",
    "variant": "all",
@@ -3468,7 +3503,7 @@
     "6": "+3V3",
     "2": "GND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U18",
    "loc": "board",
    "variant": "all",
@@ -3493,7 +3528,7 @@
    "group": "Supervision: U18 12 V UVLO (10.5 V) → UV12; U19 branch overload (16 A, 5 s) → OC"
   },
   {
-   "ref": "C130",
+   "ref": "C131",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -3503,7 +3538,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U18",
-   "nl": "C130",
+   "nl": "C131",
    "loc": "board",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
@@ -3519,8 +3554,8 @@
     "1": "OC_V",
     "2": "OC_RC"
    },
-   "origin": "netlist v4",
-   "nl": "U19",
+   "origin": "netlist v5",
+   "nl": "U19, U53",
    "loc": "board",
    "variant": "all",
    "basis": "÷2 + 5 s RC: (1M ∥ 1M) × 10 µF",
@@ -3536,8 +3571,8 @@
     "1": "OC_RC",
     "2": "GND"
    },
-   "origin": "netlist v4",
-   "nl": "U19",
+   "origin": "netlist v5",
+   "nl": "U19, U53",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -3553,8 +3588,8 @@
     "1": "OC_RC",
     "2": "GND"
    },
-   "origin": "netlist v4",
-   "nl": "U19",
+   "origin": "netlist v5",
+   "nl": "U19, U53",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -3570,8 +3605,8 @@
     "1": "+3V3",
     "2": "OC_REF"
    },
-   "origin": "netlist v4",
-   "nl": "U19",
+   "origin": "netlist v5",
+   "nl": "U19, U53",
    "loc": "board",
    "variant": "all",
    "basis": "",
@@ -3587,8 +3622,8 @@
     "1": "OC_REF",
     "2": "GND"
    },
-   "origin": "netlist v4",
-   "nl": "U19",
+   "origin": "netlist v5",
+   "nl": "U19, U53",
    "loc": "board",
    "variant": "all",
    "basis": "16 A threshold: 16.2 A (66 mV/A ESTIMATE)",
@@ -3610,15 +3645,15 @@
     "8": "+3V3",
     "4": "GND"
    },
-   "origin": "netlist v4 (U19's comparator)",
-   "nl": "U19",
+   "origin": "netlist v5",
+   "nl": "U19, U53",
    "loc": "board",
    "variant": "all",
    "basis": "",
    "group": "Supervision: U18 12 V UVLO (10.5 V) → UV12; U19 branch overload (16 A, 5 s) → OC"
   },
   {
-   "ref": "C131",
+   "ref": "C132",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -3628,7 +3663,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U53",
-   "nl": "C131",
+   "nl": "C132",
    "loc": "board",
    "variant": "all",
    "basis": "100 nF X7R at the supply pin",
@@ -3663,7 +3698,7 @@
     "57": "U20_D1",
     "58": "U21_EN"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U20",
    "loc": "chassis",
    "variant": "robot",
@@ -3684,7 +3719,7 @@
     "5": null,
     "6": "U20_T12"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U27",
    "loc": "board",
    "variant": "robot",
@@ -3726,7 +3761,7 @@
     "9": "VBUS_B",
     "10": "U21_GATE"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
    "variant": "robot",
@@ -3736,18 +3771,18 @@
   {
    "ref": "R79",
    "lib": "Device:R",
-   "value": "1m 3W",
+   "value": "1.5m 3W 1%",
    "fp": "Resistor_SMD:R_2512_6332Metric",
    "sheet": "base",
    "pins": {
     "1": "VIN",
     "2": "Q9_D"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
    "variant": "robot",
-   "basis": "electrical.py BASE_SWITCH '1 mΩ sense' (issue R4: 55 mV / 1 mΩ = 55 A, not 35 A)",
+   "basis": "electrical.py BASE_SW r_s: limit 36.7 A (32.3-41.0), breaker 70 A",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
   },
   {
@@ -3761,7 +3796,7 @@
     "2": "Q9_D",
     "3": "VBUS_B"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
    "variant": "robot",
@@ -3795,62 +3830,62 @@
     "1": "U21_GATE",
     "2": "U21_SS"
    },
-   "origin": "added: dv/dt soft-start leg",
+   "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
    "variant": "robot",
-   "basis": "",
+   "basis": "dv/dt leg series resistor",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
   },
   {
    "ref": "C55",
    "lib": "Device:C",
-   "value": "47n 50V",
+   "value": "33n 50V",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
    "sheet": "base",
    "pins": {
     "1": "U21_SS",
     "2": "GND"
    },
-   "origin": "added: dv/dt cap, ≈ 50 ms ramp at 20 µA gate current (ESTIMATE)",
+   "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
    "variant": "robot",
-   "basis": "",
+   "basis": "dv/dt: 16 µA / 33n = 485 V/s, 25.2 V in 52 ms, inrush 0.92 A",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
   },
   {
    "ref": "C56",
    "lib": "Device:C",
-   "value": "1u",
-   "fp": "Capacitor_SMD:C_1206_3216Metric",
+   "value": "100n X7R",
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
    "sheet": "base",
    "pins": {
     "1": "U21_TMR",
     "2": "GND"
    },
-   "origin": "added: LM5069 fault timer (ESTIMATE; reviewer sizes for Q9 SOA)",
+   "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
    "variant": "robot",
-   "basis": "",
+   "basis": "fault timer 4.7 ms (3.3-7.8); insertion 73 ms",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
   },
   {
    "ref": "R82",
    "lib": "Device:R",
-   "value": "20k",
+   "value": "18.7k",
    "fp": "Resistor_SMD:R_0603_1608Metric",
    "sheet": "base",
    "pins": {
     "1": "U21_PWR",
     "2": "GND"
    },
-   "origin": "added: LM5069 power limit (ESTIMATE; reviewer sizes for Q9 SOA)",
+   "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
    "variant": "robot",
-   "basis": "",
+   "basis": "power limit 100 W (76-124)",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
   },
   {
@@ -3863,11 +3898,11 @@
     "1": "U21_EN",
     "2": "U21_UV"
    },
-   "origin": "added: UVLO divider: on above ≈ 12 V of U21_EN",
+   "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
    "variant": "robot",
-   "basis": "",
+   "basis": "UVLO: on above 12.1 V of U21_EN, 0.80 V hysteresis",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
   },
   {
@@ -3880,11 +3915,11 @@
     "1": "U21_UV",
     "2": "GND"
    },
-   "origin": "added: UVLO divider",
+   "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
    "variant": "robot",
-   "basis": "",
+   "basis": "UVLO divider",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
   },
   {
@@ -3897,11 +3932,11 @@
     "1": "VIN",
     "2": "U21_OV"
    },
-   "origin": "added: OVLO divider: off above ≈ 28 V",
+   "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
    "variant": "robot",
-   "basis": "",
+   "basis": "OVLO: off above 28.0 V (26.9-29.1)",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
   },
   {
@@ -3914,15 +3949,15 @@
     "1": "U21_OV",
     "2": "GND"
    },
-   "origin": "added: OVLO divider",
+   "origin": "netlist v5",
    "nl": "Q9, U21",
    "loc": "board",
    "variant": "robot",
-   "basis": "",
+   "basis": "OVLO divider",
    "group": "Base switch Q9 / U21 LM5069-1 (soft-start, 35 A breaker): VIN → VBUS_B, enable through U20"
   },
   {
-   "ref": "C132",
+   "ref": "C133",
    "lib": "Device:C",
    "value": "100n 50V",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -3932,7 +3967,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U21",
-   "nl": "C132",
+   "nl": "C133",
    "loc": "board",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
@@ -3982,8 +4017,8 @@
     "1": "VBUS_B",
     "2": "BASE_OUT"
    },
-   "origin": "netlist v4 (block diagram 'F 20A'; no ref, issue N6)",
-   "nl": "F 20A",
+   "origin": "netlist v5",
+   "nl": "F4",
    "loc": "board",
    "variant": "robot",
    "basis": "",
@@ -4031,7 +4066,7 @@
     "1": "VBUS_B",
     "2": "PGND"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "R8",
    "loc": "board",
    "variant": "robot",
@@ -4112,8 +4147,8 @@
     "1": "VBUS_B",
     "2": "DRN_B"
    },
-   "origin": "netlist v4",
-   "nl": "Q10, R7, D7, U23, U24, U22b",
+   "origin": "netlist v5",
+   "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "chassis",
    "variant": "robot",
    "basis": "",
@@ -4130,8 +4165,8 @@
     "3": "DRN_B",
     "2": "VBUS_B"
    },
-   "origin": "netlist v4",
-   "nl": "Q10, R7, D7, U23, U24, U22b",
+   "origin": "netlist v5",
+   "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
    "variant": "robot",
    "basis": "",
@@ -4148,8 +4183,8 @@
     "2": "DRN_B",
     "3": "PGND"
    },
-   "origin": "netlist v4",
-   "nl": "Q10, R7, D7, U23, U24, U22b",
+   "origin": "netlist v5",
+   "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
    "variant": "robot",
    "basis": "",
@@ -4165,8 +4200,8 @@
     "1": "BCLAMP_DRV",
     "2": "G_B"
    },
-   "origin": "netlist v4 (R_G of the base leg)",
-   "nl": "R_G",
+   "origin": "netlist v5",
+   "nl": "R11–R13, R14",
    "loc": "board",
    "variant": "robot",
    "basis": "",
@@ -4183,7 +4218,7 @@
     "2": "PGND"
    },
    "origin": "added: gate pull-down",
-   "nl": "Q10, R7, D7, U23, U24, U22b",
+   "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
    "variant": "robot",
    "basis": "",
@@ -4199,11 +4234,11 @@
     "1": "VBUS_B",
     "2": "PGND"
    },
-   "origin": "added: local film cap for the base leg's MOSFET-diode loop (the arm leg's C2; issue N7)",
-   "nl": "Q10, R7, D7, U23, U24, U22b",
+   "origin": "netlist v5",
+   "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
    "variant": "robot",
-   "basis": "",
+   "basis": "netlist v5 (N7): the base leg's MOSFET-diode loop (as C2)",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
   },
   {
@@ -4222,15 +4257,15 @@
     "8": "+3V3",
     "4": "GND"
    },
-   "origin": "netlist v4",
-   "nl": "Q10, R7, D7, U23, U24, U22b",
+   "origin": "netlist v5",
+   "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
    "variant": "robot",
    "basis": "",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
   },
   {
-   "ref": "C133",
+   "ref": "C134",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -4240,7 +4275,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U23",
-   "nl": "C133",
+   "nl": "C134",
    "loc": "board",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
@@ -4256,8 +4291,8 @@
     "1": "VBUS_B",
     "2": "OVB_P"
    },
-   "origin": "netlist v4",
-   "nl": "Q10, R7, D7, U23, U24, U22b",
+   "origin": "netlist v5",
+   "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
    "variant": "robot",
    "basis": "as R44-R46",
@@ -4273,8 +4308,8 @@
     "1": "OVB_P",
     "2": "GND"
    },
-   "origin": "netlist v4",
-   "nl": "Q10, R7, D7, U23, U24, U22b",
+   "origin": "netlist v5",
+   "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
    "variant": "robot",
    "basis": "",
@@ -4290,8 +4325,8 @@
     "1": "OV_B",
     "2": "OVB_P"
    },
-   "origin": "netlist v4",
-   "nl": "Q10, R7, D7, U23, U24, U22b",
+   "origin": "netlist v5",
+   "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
    "variant": "robot",
    "basis": "",
@@ -4307,8 +4342,8 @@
     "1": "OVB_P",
     "2": "GND"
    },
-   "origin": "netlist v4",
-   "nl": "Q10, R7, D7, U23, U24, U22b",
+   "origin": "netlist v5",
+   "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
    "variant": "robot",
    "basis": "2 µs filter",
@@ -4330,8 +4365,8 @@
     "4": "GND",
     "8": "+3V3"
    },
-   "origin": "netlist v4",
-   "nl": "Q10, R7, D7, U23, U24, U22b",
+   "origin": "netlist v5",
+   "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
    "variant": "robot",
    "basis": "50 µs",
@@ -4347,8 +4382,8 @@
     "1": "+3V3",
     "2": "U24_RC"
    },
-   "origin": "netlist v4",
-   "nl": "Q10, R7, D7, U23, U24, U22b",
+   "origin": "netlist v5",
+   "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
    "variant": "robot",
    "basis": "50 µs",
@@ -4364,15 +4399,15 @@
     "1": "U24_C",
     "2": "U24_RC"
    },
-   "origin": "netlist v4",
-   "nl": "Q10, R7, D7, U23, U24, U22b",
+   "origin": "netlist v5",
+   "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
    "variant": "robot",
    "basis": "50 µs (C0G / film)",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
   },
   {
-   "ref": "C134",
+   "ref": "C135",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -4382,7 +4417,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U24",
-   "nl": "C134",
+   "nl": "C135",
    "loc": "board",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
@@ -4404,7 +4439,7 @@
     "4": "GND",
     "8": "+3V3"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U25",
    "loc": "board",
    "variant": "robot",
@@ -4421,7 +4456,7 @@
     "1": "+3V3",
     "2": "U25_RC"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U25",
    "loc": "board",
    "variant": "robot",
@@ -4438,7 +4473,7 @@
     "1": "U25_C",
     "2": "U25_RC"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U25",
    "loc": "board",
    "variant": "robot",
@@ -4446,7 +4481,7 @@
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
   },
   {
-   "ref": "C135",
+   "ref": "C136",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -4456,7 +4491,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U25",
-   "nl": "C135",
+   "nl": "C136",
    "loc": "board",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
@@ -4476,15 +4511,15 @@
     "4": "BCLAMP_CMD",
     "5": "+3V3"
    },
-   "origin": "added: glue gate for a netlist boolean term (electrical.md gives the term, not the gate): OV_B ∨ U24 ∨ FORCE_B",
-   "nl": "Q10, R7, D7, U23, U24, U22b",
+   "origin": "netlist v5 (glue gate, N11)",
+   "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
    "variant": "robot",
-   "basis": "",
+   "basis": "OV_B ∨ U24 ∨ FORCE_B",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
   },
   {
-   "ref": "C136",
+   "ref": "C137",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -4494,7 +4529,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U56",
-   "nl": "C136",
+   "nl": "C137",
    "loc": "board",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
@@ -4513,15 +4548,15 @@
     "4": "GND",
     "5": "BCLAMP_DRV"
    },
-   "origin": "netlist v4 (as 'U22b')",
-   "nl": "U22b",
+   "origin": "netlist v5",
+   "nl": "Q10, R7, D7, C4, U23, U24, U56, U31",
    "loc": "board",
    "variant": "robot",
    "basis": "",
    "group": "Base clamp leg: R7 NH-50 (chassis) ∥ D7, Q10; U23 window, U24 50 µs, U25 FORCE_B 100 ms → U56 → U31 (U22b) UCC27517"
   },
   {
-   "ref": "C137",
+   "ref": "C138",
    "lib": "Device:C",
    "value": "1u",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -4531,7 +4566,7 @@
     "2": "PGND"
    },
    "origin": "added: decoupling for U31",
-   "nl": "C137",
+   "nl": "C138",
    "loc": "board",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
@@ -4619,7 +4654,7 @@
     "4": "GND",
     "8": "+3V3"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U22",
    "loc": "board",
    "variant": "robot",
@@ -4636,7 +4671,7 @@
     "1": "+3V3",
     "2": "U22_RC"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U22",
    "loc": "board",
    "variant": "robot",
@@ -4653,7 +4688,7 @@
     "1": "U22_C",
     "2": "U22_RC"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "U22",
    "loc": "board",
    "variant": "robot",
@@ -4661,7 +4696,7 @@
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
   },
   {
-   "ref": "C138",
+   "ref": "C139",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -4671,7 +4706,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U22",
-   "nl": "C138",
+   "nl": "C139",
    "loc": "board",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
@@ -4709,15 +4744,15 @@
     "8": "+3V3",
     "4": "GND"
    },
-   "origin": "netlist v4",
-   "nl": "U26",
+   "origin": "netlist v5",
+   "nl": "U26, U54, U55",
    "loc": "board",
    "variant": "robot",
    "basis": "",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
   },
   {
-   "ref": "C139",
+   "ref": "C140",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -4727,7 +4762,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U26",
-   "nl": "C139",
+   "nl": "C140",
    "loc": "board",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
@@ -4743,8 +4778,8 @@
     "1": "VBUS_B",
     "2": "VBB_SNS"
    },
-   "origin": "netlist v4",
-   "nl": "U26",
+   "origin": "netlist v5",
+   "nl": "U26, U54, U55",
    "loc": "board",
    "variant": "robot",
    "basis": "'VBUS_B up' above 12.1 V (ESTIMATE threshold)",
@@ -4760,8 +4795,8 @@
     "1": "VBB_SNS",
     "2": "GND"
    },
-   "origin": "netlist v4",
-   "nl": "U26",
+   "origin": "netlist v5",
+   "nl": "U26, U54, U55",
    "loc": "board",
    "variant": "robot",
    "basis": "",
@@ -4779,15 +4814,15 @@
     "4": "BEN_N",
     "5": "+3V3"
    },
-   "origin": "added: glue gate for a netlist boolean term (electrical.md gives the term, not the gate): ¬EN",
-   "nl": "U26",
+   "origin": "netlist v5 (glue gate, N11)",
+   "nl": "U26, U54, U55",
    "loc": "board",
    "variant": "robot",
    "basis": "",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
   },
   {
-   "ref": "C140",
+   "ref": "C141",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -4797,7 +4832,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U54",
-   "nl": "C140",
+   "nl": "C141",
    "loc": "board",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
@@ -4816,15 +4851,15 @@
     "4": "DISCB_X",
     "5": "+3V3"
    },
-   "origin": "added: glue gate for a netlist boolean term (electrical.md gives the term, not the gate)",
-   "nl": "U26",
+   "origin": "netlist v5 (glue gate, N11)",
+   "nl": "U26, U54, U55",
    "loc": "board",
    "variant": "robot",
    "basis": "",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
   },
   {
-   "ref": "C141",
+   "ref": "C142",
    "lib": "Device:C",
    "value": "100n",
    "fp": "Capacitor_SMD:C_0603_1608Metric",
@@ -4834,7 +4869,7 @@
     "2": "GND"
    },
    "origin": "added: decoupling for U55",
-   "nl": "C141",
+   "nl": "C142",
    "loc": "board",
    "variant": "robot",
    "basis": "100 nF X7R at the supply pin",
@@ -4850,8 +4885,8 @@
     "1": "DISCB_X",
     "2": "DISCB_RC"
    },
-   "origin": "netlist v4",
-   "nl": "U26",
+   "origin": "netlist v5",
+   "nl": "U26, U54, U55",
    "loc": "board",
    "variant": "robot",
    "basis": "50 ms RC",
@@ -4868,11 +4903,11 @@
     "3": "DISCB_X",
     "2": null
    },
-   "origin": "added: reset diode",
-   "nl": "U26",
+   "origin": "netlist v5",
+   "nl": "U26, U54, U55",
    "loc": "board",
    "variant": "robot",
-   "basis": "",
+   "basis": "reset diode",
    "group": "Base watchdog U22 (GPIO23, 25 ms) → WD_B; DISC_B (U26): VBUS_B up ∧ ¬EN > 50 ms → GPIO24"
   },
   {
@@ -4885,8 +4920,8 @@
     "1": "DISCB_RC",
     "2": "GND"
    },
-   "origin": "netlist v4",
-   "nl": "U26",
+   "origin": "netlist v5",
+   "nl": "U26, U54, U55",
    "loc": "board",
    "variant": "robot",
    "basis": "",
@@ -4902,8 +4937,8 @@
     "1": "+3V3",
     "2": "DISCB_REF"
    },
-   "origin": "netlist v4",
-   "nl": "U26",
+   "origin": "netlist v5",
+   "nl": "U26, U54, U55",
    "loc": "board",
    "variant": "robot",
    "basis": "",
@@ -4919,8 +4954,8 @@
     "1": "DISCB_REF",
     "2": "GND"
    },
-   "origin": "netlist v4",
-   "nl": "U26",
+   "origin": "netlist v5",
+   "nl": "U26, U54, U55",
    "loc": "board",
    "variant": "robot",
    "basis": "",
@@ -4937,7 +4972,7 @@
     "2": "GPIO24"
    },
    "origin": "added: series resistor to the Pi",
-   "nl": "U26",
+   "nl": "U26, U54, U55",
    "loc": "board",
    "variant": "robot",
    "basis": "",
@@ -4970,11 +5005,11 @@
     "2": "PGND",
     "3": "SOL_N"
    },
-   "origin": "netlist v4",
-   "nl": "Q11",
+   "origin": "netlist v5",
+   "nl": "Q11, D8",
    "loc": "board",
    "variant": "robot",
-   "basis": "'logic-level MOSFET' (no part in the netlist); 60 V for the 26.3 V clamp + flyback",
+   "basis": "60 V for the 26.3 V clamp + flyback; reviewer: R_DS(on) at the Pi's 3.3 V gate drive",
    "group": "Caster-release solenoid driver Q11 on VBUS_B (gate from the Pi, 100k pull-down)"
   },
   {
@@ -4987,11 +5022,11 @@
     "1": "CASTER_REL",
     "2": "Q11_G"
    },
-   "origin": "added: gate series resistor",
-   "nl": "Q11",
+   "origin": "netlist v5",
+   "nl": "Q11, D8",
    "loc": "board",
    "variant": "robot",
-   "basis": "",
+   "basis": "gate series resistor",
    "group": "Caster-release solenoid driver Q11 on VBUS_B (gate from the Pi, 100k pull-down)"
   },
   {
@@ -5004,8 +5039,8 @@
     "1": "Q11_G",
     "2": "PGND"
    },
-   "origin": "netlist v4",
-   "nl": "Q11",
+   "origin": "netlist v5",
+   "nl": "Q11, D8",
    "loc": "board",
    "variant": "robot",
    "basis": "netlist '100 kΩ pull-down'",
@@ -5021,8 +5056,8 @@
     "1": "VBUS_B",
     "2": "SOL_N"
    },
-   "origin": "netlist v4 ('flyback diode', no ref)",
-   "nl": "Q11",
+   "origin": "netlist v5",
+   "nl": "Q11, D8",
    "loc": "board",
    "variant": "robot",
    "basis": "",
@@ -5126,7 +5161,7 @@
     "41": "U20_T21",
     "42": "S1D_S2D"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "S1, S2",
    "loc": "chassis",
    "variant": "all",
@@ -5149,7 +5184,7 @@
     "41": "S1D_S2D",
     "42": "U20_T22"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "S1, S2",
    "loc": "chassis",
    "variant": "all",
@@ -5187,7 +5222,7 @@
     "23": "U20_T31",
     "24": "U20_T32"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "SB1",
    "loc": "chassis",
    "variant": "all",
@@ -5221,7 +5256,7 @@
     "1": "+3V3",
     "2": "TH1_OK"
    },
-   "origin": "netlist v4",
+   "origin": "netlist v5",
    "nl": "TH1",
    "loc": "chassis",
    "variant": "all",
@@ -5305,12 +5340,12 @@
     "7": "GND",
     "8": "GND"
    },
-   "origin": "added: Pi harness (the caster-release GPIO is not named in the netlist: issue N8)",
+   "origin": "added: Pi harness (pin 6 CASTER_REL = GPIO26, netlist v5 N8)",
    "nl": "J18",
    "loc": "board",
    "variant": "all",
    "basis": "",
-   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release)"
+   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26)"
   },
   {
    "ref": "H1",
@@ -5324,7 +5359,7 @@
    "loc": "board",
    "variant": "all",
    "basis": "",
-   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release)"
+   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26)"
   },
   {
    "ref": "H2",
@@ -5338,7 +5373,7 @@
    "loc": "board",
    "variant": "all",
    "basis": "",
-   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release)"
+   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26)"
   },
   {
    "ref": "H3",
@@ -5352,7 +5387,7 @@
    "loc": "board",
    "variant": "all",
    "basis": "",
-   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release)"
+   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26)"
   },
   {
    "ref": "H4",
@@ -5366,7 +5401,7 @@
    "loc": "board",
    "variant": "all",
    "basis": "",
-   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release)"
+   "group": "Raspberry Pi interface (heartbeats, AUX_OK, ESTOP_SENSE, DISC_B, caster release on GPIO26)"
   }
  ],
  "power_nets": [

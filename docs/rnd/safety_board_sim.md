@@ -244,11 +244,11 @@ The bench supply latches off at 43.8–52.1 A; F1 (60 A) never acts on the bench
 
 ## 6. Base channel: the category-1 base stop (W14a docs/sw/base_stop.md)
 
-**Netlist (robot board; electrical.md *Safety board*, refs U20–U26, Q9–Q10).** The base branch no longer hangs after K1. **Q9 base switch** (TI LM5069-1 hot-swap controller (latch-off) + IRFB7530 (60 V, 2 mΩ) + 1 mΩ sense: its soft-start into the drives' 1.9 mF is the base pre-charge, 35 A circuit breaker) feeds VBUS_B → F 20 A → the 4 wheel cartridges, and the caster-lock release (one 55 N JF-1264B pull solenoid pulling the 4 lock plates through Ø1 cables (D29 #9), ≈ 1.1 A while released, ESTIMATE). Its enable runs through the two OFF-delay safety contacts of **U20, Omron G9SA-321-T075 AC/DC24 time-delay safety relay (dual-channel input, OFF-delay safety contacts settable 0.5–7.5 s, set 2.0 s)**; U20's dual-channel input is the mushrooms' third and fourth NC contact blocks (S1c/S2c, S1d/S2d) with a photoMOS driven by LATCH in channel 1. So **any e-stop or board STOP starts a fixed delay and the base keeps power during it**, and after 2.0 s U20 removes the base enable whatever the software does; only ARM (SB1's second contact on U20's reset) re-energises it. **WD_B** (a second SN74LVC1G123, 25 ms, GPIO23 toggled by `base_heartbeat_ok()`) is a board STOP term and an ARM condition: a dead base loop stops the arm (category 0) and starts the base delay. **Base clamp leg Q10** on VBUS_B (one more leg of the same parts, same window) with **FORCE_B**, a 100 ms one-shot on the enable's falling edge, and **DISC_B**, the base bus still up 50 ms after the enable dropped (a shorted Q9) → GPIO + the BMS discharge FET off over CAN, the robot's second break.
+**Netlist (robot board; electrical.md *Safety board*, refs U20–U26, Q9–Q10).** The base branch no longer hangs after K1. **Q9 base switch** (TI LM5069-1 hot-swap controller (latch-off) + IRFB7530 (60 V, 2 mΩ) + 1.5 mΩ sense: its soft-start into the drives' 1.9 mF is the base pre-charge, 35 A circuit breaker) feeds VBUS_B → F 20 A → the 4 wheel cartridges, and the caster-lock release (one 55 N JF-1264B pull solenoid pulling the 4 lock plates through Ø1 cables (D29 #9), ≈ 1.1 A while released, ESTIMATE). Its enable runs through the two OFF-delay safety contacts of **U20, Omron G9SA-321-T075 AC/DC24 time-delay safety relay (dual-channel input, OFF-delay safety contacts settable 0.5–7.5 s, set 2.0 s)**; U20's dual-channel input is the mushrooms' third and fourth NC contact blocks (S1c/S2c, S1d/S2d) with a photoMOS driven by LATCH in channel 1. So **any e-stop or board STOP starts a fixed delay and the base keeps power during it**, and after 2.0 s U20 removes the base enable whatever the software does; only ARM (SB1's second contact on U20's reset) re-energises it. **WD_B** (a second SN74LVC1G123, 25 ms, GPIO23 toggled by `base_heartbeat_ok()`) is a board STOP term and an ARM condition: a dead base loop stops the arm (category 0) and starts the base delay. **Base clamp leg Q10** on VBUS_B (one more leg of the same parts, same window) with **FORCE_B**, a 100 ms one-shot on the enable's falling edge, and **DISC_B**, the base bus still up 50 ms after the enable dropped (a shorted Q9) → GPIO + the BMS discharge FET off over CAN, the robot's second break.
 
 ### E-stop sequence (board event model at 0.1 ms + the base's speed; arm watchdog at +20 %)
 
-Transit: 31.9 kg (twin), 0.8 m/s with the casters released, ramp at 0.5 m/s² (CASTER_RELEASED_A, the limit in force); basket: +9.07 kg at 0.15 m/s (its locked cap, SW-T8 `caster_locked_v_for(9.07)`: 0.3 → 0.25 in W16a → 0.15 in W18b), ramp at 0.3 m/s² (load mode). Arm torque off = K1 open + far drive below UVLO (§3) + 1 ms. Base power off = U20's delayed contacts open (Q9 off; FORCE_B then empties VBUS_B in 1.5 ms). Caster lock = SW-T2 as implemented in W16a (sw/safety.py `_caster_tick`): a forced lock is deferred until the base is at ≤ V_CASTER_LOCK = 0.25 m/s, or its power is off (the solenoid drops with VBUS_B). The W15b column *forced at the fault latch* is gone: that was the software before W16a.
+Transit: 32.0 kg (twin), 0.8 m/s with the casters released, ramp at 0.5 m/s² (CASTER_RELEASED_A, the limit in force); basket: +9.07 kg at 0.15 m/s (its locked cap, SW-T8 `caster_locked_v_for(9.07)`: 0.3 → 0.25 in W16a → 0.15 in W18b), ramp at 0.3 m/s² (load mode). Arm torque off = K1 open + far drive below UVLO (§3) + 1 ms. Base power off = U20's delayed contacts open (Q9 off; FORCE_B then empties VBUS_B in 1.5 ms). Caster lock = SW-T2 as implemented in W16a (sw/safety.py `_caster_tick`): a forced lock is deferred until the base is at ≤ V_CASTER_LOCK = 0.25 m/s, or its power is off (the solenoid drops with VBUS_B). The W15b column *forced at the fault latch* is gone: that was the software before W16a.
 
 | Case | Arm torque off | Base stopped | Base power off | Speed at power off | Distance | Casters lock (s @ m/s) | |
 |---|---|---|---|---|---|---|---|
@@ -272,9 +272,9 @@ With K1 open the arm's clamp and FORCE are on the other bus, so the base's braki
 |---|---|---|---|---|---|---|---|---|
 | sinks (charge FET on) | 8 W | ×1.0 | no | 12.8 W / 10.2 J | **25.21 V** | – | idle draw only (> 30 ms) | ✅ |
 | cannot sink (charge FET off) | 8 W | ×1.0 | no | 12.8 W / 10.2 J | **25.31 V** | – | idle draw only (> 30 ms) | ✅ |
-| cannot sink (charge FET off) | 4 W | ×0.5 | no | 12.8 W / 10.2 J | **36.45 V** | – | idle draw only (> 30 ms) | ❌ |
-| cannot sink (charge FET off) | 0 W | ×0.5 | no | 12.8 W / 10.2 J | **45.17 V** | – | idle draw only (> 30 ms) | ❌ |
-| cannot sink (charge FET off) | 0 W | ×0.5 | yes | 12.8 W / 10.2 J | **26.26 V** | 7.1 J | 1.5 ms | ✅ |
+| cannot sink (charge FET off) | 4 W | ×0.5 | no | 12.8 W / 10.2 J | **36.46 V** | – | idle draw only (> 30 ms) | ❌ |
+| cannot sink (charge FET off) | 0 W | ×0.5 | no | 12.8 W / 10.2 J | **45.18 V** | – | idle draw only (> 30 ms) | ❌ |
+| cannot sink (charge FET off) | 0 W | ×0.5 | yes | 12.8 W / 10.2 J | **26.26 V** | 7.2 J | 1.5 ms | ✅ |
 | cannot sink (charge FET off) | 8 W | ×1.0 | yes | 12.8 W / 10.2 J | **25.31 V** | 0.0 J | 1.5 ms | ✅ |
 
 **Reading:** the ramp returns only ≈ 10 J at ≤ 13 W, but with the pack unable to sink it the bus rises unless something on VIN burns it: the logic load (8 W ESTIMATE) and the drives' idle draw just cover it at the estimates, and at half of them the drives see 36–45 V. **So the base bus gets its own clamp leg** (one more NH-50 leg, same window, its own FORCE_B), which holds 26.3 V with no logic load at all and empties VBUS_B within ms when Q9 opens. It must not be the arm clamp through a diode: FORCE on K1's opening would then empty the base bus too (base_stop.md item 5).
@@ -289,18 +289,18 @@ A wheel drive that shorts its phases on disable or power loss brakes each GIM601
 
 | State | Speed | Worst heading (casters on the snag line) | COM behind the line | Energy / tip energy | Pitch reached | Max force per foot (any heading) | |
 |---|---|---|---|---|---|---|---|
-| unloaded transit, arms parked, lift mid (31.9 kg, COM h 0.39 m) | 0.12 m/s | 0° (2) | 132 mm | 2% | 0.2° | 81 N | ✅ |
-| unloaded transit, arms parked, lift mid (31.9 kg, COM h 0.39 m) | 0.20 m/s | 0° (2) | 132 mm | 5% | 0.5° | 226 N | ✅ |
-| unloaded transit, arms parked, lift mid (31.9 kg, COM h 0.39 m) | 0.25 m/s | 0° (2) | 132 mm | 8% | 0.7° | 353 N | ✅ |
-| unloaded transit, arms parked, lift mid (31.9 kg, COM h 0.39 m) | 0.30 m/s | 0° (2) | 132 mm | 11% | 1.1° | 508 N | ❌ |
-| unloaded transit, arms parked, lift mid (31.9 kg, COM h 0.39 m) | 0.50 m/s | 0° (2) | 132 mm | 31% | 3.2° | 1411 N | ❌ |
-| unloaded transit, arms parked, lift mid (31.9 kg, COM h 0.39 m) | 0.80 m/s | 0° (2) | 132 mm | 81% | 10.4° | 3612 N | ❌ |
-| unloaded transit, arms parked, lift top (31.9 kg, COM h 0.55 m) | 0.12 m/s | 0° (2) | 132 mm | 3% | 0.2° | 73 N | ✅ |
-| unloaded transit, arms parked, lift top (31.9 kg, COM h 0.55 m) | 0.20 m/s | 0° (2) | 132 mm | 7% | 0.5° | 203 N | ✅ |
-| unloaded transit, arms parked, lift top (31.9 kg, COM h 0.55 m) | 0.25 m/s | 0° (2) | 132 mm | 11% | 0.8° | 318 N | ✅ |
-| unloaded transit, arms parked, lift top (31.9 kg, COM h 0.55 m) | 0.30 m/s | 0° (2) | 132 mm | 16% | 1.2° | 457 N | ❌ |
-| unloaded transit, arms parked, lift top (31.9 kg, COM h 0.55 m) | 0.50 m/s | 0° (2) | 132 mm | 46% | 3.6° | 1270 N | ❌ |
-| unloaded transit, arms parked, lift top (31.9 kg, COM h 0.55 m) | 0.80 m/s | 0° (2) | 132 mm | 117% **tips** | 13.5° | 3252 N | ❌ |
+| unloaded transit, arms parked, lift mid (32.0 kg, COM h 0.39 m) | 0.12 m/s | 0° (2) | 132 mm | 2% | 0.2° | 81 N | ✅ |
+| unloaded transit, arms parked, lift mid (32.0 kg, COM h 0.39 m) | 0.20 m/s | 0° (2) | 132 mm | 5% | 0.5° | 226 N | ✅ |
+| unloaded transit, arms parked, lift mid (32.0 kg, COM h 0.39 m) | 0.25 m/s | 0° (2) | 132 mm | 8% | 0.8° | 353 N | ✅ |
+| unloaded transit, arms parked, lift mid (32.0 kg, COM h 0.39 m) | 0.30 m/s | 0° (2) | 132 mm | 11% | 1.1° | 508 N | ❌ |
+| unloaded transit, arms parked, lift mid (32.0 kg, COM h 0.39 m) | 0.50 m/s | 0° (2) | 132 mm | 31% | 3.2° | 1411 N | ❌ |
+| unloaded transit, arms parked, lift mid (32.0 kg, COM h 0.39 m) | 0.80 m/s | 0° (2) | 132 mm | 81% | 10.4° | 3613 N | ❌ |
+| unloaded transit, arms parked, lift top (32.0 kg, COM h 0.55 m) | 0.12 m/s | 0° (2) | 132 mm | 3% | 0.2° | 73 N | ✅ |
+| unloaded transit, arms parked, lift top (32.0 kg, COM h 0.55 m) | 0.20 m/s | 0° (2) | 132 mm | 7% | 0.5° | 203 N | ✅ |
+| unloaded transit, arms parked, lift top (32.0 kg, COM h 0.55 m) | 0.25 m/s | 0° (2) | 132 mm | 11% | 0.8° | 318 N | ✅ |
+| unloaded transit, arms parked, lift top (32.0 kg, COM h 0.55 m) | 0.30 m/s | 0° (2) | 132 mm | 16% | 1.2° | 457 N | ❌ |
+| unloaded transit, arms parked, lift top (32.0 kg, COM h 0.55 m) | 0.50 m/s | 0° (2) | 132 mm | 46% | 3.6° | 1270 N | ❌ |
+| unloaded transit, arms parked, lift top (32.0 kg, COM h 0.55 m) | 0.80 m/s | 0° (2) | 132 mm | 117% **tips** | 13.5° | 3252 N | ❌ |
 
 **Verdict: the casters must not lock at 0.8 m/s.** A snag at 0.8 m/s uses 81%–117% of the tip energy (it tips with the lift at the top; the tip speed is 0.74 m/s) and puts ≈ 3.6 kN on a foot whose rods yield at ≈ 880 N. The lowest allowed speed over the states and headings is 0.28 m/s (energy 0.37, rod force 0.28 m/s), so **the forced lock waits for ≤ 0.25 m/s** ✅ (sw/safety.py V_CASTER_LOCK, W16a). The locked-travel cap (SW-T8 `caster_locked_v_for(payload)`: 0.20 m/s unloaded; 0.3 m/s before W16a was just over the rod-force limit on the diagonal heading) is within the limits in this model ✅. The R2d basket at its own cap (0.15 m/s) in this tuck-pose chord model: 41% of the tip energy, 155 N per foot ❌ (the A10 result is tip.md's real carry poses with the polygon pivot, which pass at that cap); a bench snag test of a locked foot into a 10 mm step is still the evidence to get.
 
