@@ -761,7 +761,7 @@ def module():
     for q in range(4):
         out += [(f"deck{q}", deck_quarter(q), "white"), (f"skirt{q}", skirt_quarter(q), "white")]
     c, lever, plug = coupling()
-    out += [("chassis_plate", chassis_plate(), "dark")]                              # W30a: A11, 3 mm 6061 in the deck's underside pocket
+    out += [("deck_plate", chassis_plate(), "dark")]   # W30a: A11, 3 mm 6061 in the deck's underside pocket (named deck_*: it is part of the deck, every deck mate / deck-off rule applies)
     out += [("rim", rim(), "white"), ("battery", battery(), "dark"), ("coupling", c, "white"), ("cam_lever", lever, "orange"), ("plug", plug, "dark"),
             ("lidar", lidar(), "dark"),
             ("bumper_light", bumper_light(), "orange"),
@@ -955,7 +955,7 @@ def fasteners():
 
 
 BASE_OPEN = ("@deck_off",)   # the upper core lifted off, then the deck: the probe keeps only the base parts below the deck (assembly_seq)
-DECK_OFF = ("deck", "rim", "coupling", "cam_lever", "plug", "lidar", "ballast_lid", "chassis_plate")   # W30a: the plate comes off with the deck
+DECK_OFF = ("deck", "rim", "coupling", "cam_lever", "plug", "lidar", "ballast_lid")   # (W30a: the deck_plate comes off with the deck: "deck" prefix)
 BATTERY_TRAY = dict(opening=(80.0, 42.5), lip=(44.0, 50.5), ring=(49.0, 55.5, 3.0), pad_r=4.5, pad_z=Z0 + BELLY_T + 6.5,
                     pads=((36.0, 46.5), (-36.0, 46.5), (36.0, -46.5), (-36.0, -46.5)), screws=((36.0, 46.5), (-36.0, -46.5)),   # W25d: 2 diagonal screws (was 4)
                     wall=(75.5, 38.0, 2.0, 35.0), ribs=(-25.0, 0.0, 25.0))

@@ -456,7 +456,7 @@ BASE_GUIDE_CHANGES = [
     "guide (`fx_base_solenoid_*`); guides now stand on the belly.",
     "Step 3 (liners, wheels, skirt, deck): liners slid in as now, no screws (W25d: captured by the pod bosses, skirt, belly and deck; the old "
     "`fx_base_liner_*` are gone); wheels (`fx_base_wheel_*`, 3 × M5 × 55, was 6); skirt quarters lowered as now, their bottom-tab pegs drop into the "
-    "belly holes (no screws: `fx_base_skirt_bot_*` gone); W30a: the CHASSIS PLATE (`chassis_plate`, 3 mm aluminium) is laid on the w90 / w270 pod "
+    "belly holes (no screws: `fx_base_skirt_bot_*` gone); W30a: the CHASSIS PLATE (`deck_plate`, 3 mm aluminium) is laid on the w90 / w270 pod "
     "bridges and the hanger flanges, its holes over theirs; the DECK is a bench sub-assembly: the 4 quarters joined upside down (`fx_base_seam_*`, "
     "M4 × 20 + nuts, horizontal), then lowered as one piece over the plate (its underside pocket locates it); then from the deck top: pods (`fx_base_pod_deck_*`, 3 per pod: w0's outer one before the "
     "lidar), hangers (`fx_base_hanger_*`, except w180's two, which are coupling bolts in step 5.1), caster guides (`fx_base_caster_deck_*` + square "
@@ -468,7 +468,7 @@ BASE_GUIDE_CHANGES = [
     "Step 5.1 coupling: from the coupling top, straight down: W30a: 4 × M5 × 50 into the chassis plate's tapped holes (`fx_base_coupling_*`, were "
     "M5 × 60 into inserts: the 4 coupling `insert` entries are gone) + the two M5 × 60 `fx_base_hanger_*` at w180.",
     "W30a captions: step 3 \"Lay the four ribbed deck quarters on top …\" → \"Lay the aluminium chassis plate on the pods, then lower the joined deck over it "
-    "and fit the rim …\"; the exporter needs `chassis_plate` in the step-3 deck sub-step (before `deck*`), coloured as metal.",
+    "and fit the rim …\"; `deck_plate` already matches the step-3 `deck*` patterns (it moves with the deck in the animation; colour it as metal).",
     "Findings to drop from web_steps.json: belly × pod plates (fixed: the pods stand on the belly), liner × belly (0.5 mm clear now), and the battery "
     "note (service path through belly_4).",
     "W25d caption text: step 2b \"Slide a liner into each wheel well\" (no screw); \"Fit the four skirt quarters around the sides\" → \"… their bottom pegs "
