@@ -68,7 +68,7 @@ Need: RND_PLAN §4 item 10a (base fasteners) / rule 7a, every row above. $0 alte
 | 25 mm hook-and-loop battery strap, 300 mm | 1 | 1.00 | 1.00 | 15 | battery |
 | **total** | **423** | | **32.88** | **836** | |
 
-Mass: 0.84 kg of fasteners against the 0.12 kg "screws, inserts, cam, connector" line base.masses() carried (now 0.05 for the cam and connector): **+0.77 kg** on the base (params Base.struct_mass is the lead's to update).
+Mass: 0.84 kg of fasteners against the 0.12 kg "screws, inserts, cam, connector" line base.masses() carried (now 0.05 for the cam and connector): **+0.77 kg** from fasteners; with the redrawn printed parts (base.masses() 2.51 → 3.39 kg in all: pods, shafts, deck lugs and bosses up, hubs down) and the 3 mm belly + battery tray (base covers 0.71 → 0.92 kg) the base gains ≈ 1.1 kg (W24b, 2026-11-29; params Base.struct_mass is the lead's to update).
 
 ## Base findings (build guide check, docs/video/assembly_check.md)
 

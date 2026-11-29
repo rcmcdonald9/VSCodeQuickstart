@@ -25,8 +25,16 @@ Base commit: fc89c8e (branch worktree-agent-a1e492cde3802449f)
 - Mass: base.masses() 2.51 → 3.39 kg, base covers 0.71 → 0.92 kg: ≈ +1.1 kg on the base (fasteners 0.84 vs the 0.12
   line); params Base.struct_mass left to the lead.
 
+- Rim / skirt-tab screws moved to r 241.5: their countersinks broke the deck edge (deck3's top face would not
+  tessellate, so pinch crashed on the first check run).
+- Final `python -m rnd.check --since fc89c8e`: assembly_seq ✅, spacing ✅ (7 under target / 0 hard; was 10 / 0),
+  integration ✅ (19/19, 0 clashes), assembly_check ✅ (99/99 printable, 0 clashes), swept ✅ (0 / 0); pinch exits 1 on the
+  same 5 tier-1 nips / 0 exposed as the base commit (R17 queue item 1, not base); 3 new tier-2 reach-clamping warnings
+  (hand / elbow cover reaching deck0, skirt1, w270_pod at joint extremes; 36 → 39).
+- Guide checker on the final export: steps 1–4 0 interferences, 0 findings.
+
 ## Next
-- `python -m rnd.check --since fc89c8e` (running) → report to the lead.
+- Done: reported to the lead (guide changes in docs/rnd/base_fasteners.md §"Build guide changes needed").
 
 ## Resume
 ```
