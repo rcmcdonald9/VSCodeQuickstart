@@ -1,1 +1,1 @@
-Freerouting 1.9.0 from the DSN, 6 passes (≈ 70 min wall on a shared 4-core machine), on the spread placement.
+Freerouting 1.9.0 on the DSN, 6 passes (≈ 70 min wall on a shared 4-core machine), spread placement; the 3 routed segments it laid within 0.5 mm of the board edge (one VREF run) were removed, which reopened that connection. Two longer runs (a 12-pass continuation on the routed board, and a re-placement with the LM5069 passives in the pocket, 8 passes) did not finish inside this environment's 2 h limit for a background job.

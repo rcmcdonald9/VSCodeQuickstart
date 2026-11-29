@@ -84,12 +84,12 @@ FIXED = {
     "H1": (4, 131, 0), "H2": (236, 131, 0), "H3": (236, 4, 0), "H4": (3.5, 40.5, 0),
 }
 # shelf-packing regions: (x0, y0, x1, y1) board mm, filled in this order
-CHANNEL = (60.0, 12.5, 87.0, 54.5)
-POCKET = (22.8, 12.5, 31.6, 33.2)
+CHANNEL = (60.0, 12.5, 87.0, 49.5)
+POCKET = (23.0, 12.5, 31.5, 24.5)
 LOGIC = [(1.0, 63.0, 27.0, 134.0), (39.5, 76.5, 239.0, 134.0), (67.0, 63.0, 187.5, 76.5)]
 CHANNEL_REFS = ["U9", "C18", "R11", "R12", "R13", "R40", "R41", "R42", "TP4", "U31", "R14", "R90", "TP18", "R80", "R81", "C55", "C56", "R82",
                 "R83", "R84", "R85", "R86", "R88", "R89", "TP17", "TP22", "TP23"]
-POCKET_REFS = ["R80", "C55", "R81", "C56", "R82", "R83", "R84", "R85", "R86"]   # U21's own passives stay with it
+POCKET_REFS = ["R80", "C55", "R81"]
 KEEP_PINS = {"Q6-2", "Q6-3", "R79-1", "R79-2"}   # zone-joined pins the router must still reach: U1's and U21's sense (Kelvin) taps
 
 
@@ -113,12 +113,12 @@ def zone_specs():
     # ---- base switch: Q9_D finger from Q9's drain to R79 pad 2; VBUS_B from Q9 S (B.Cu) and over the base leg (F.Cu)
     add("Q9_D", "F.Cu", [(19.6, 7.5), (21.5, 7.5), (21.5, 14.2), (22.4, 14.2), (22.4, 15.4), (18.7, 15.4), (18.7, 14.2), (19.6, 14.2)], 6)
     add("VBUS_B", "B.Cu", rect(22.3, 7.5, 30.8, 60), 4)
-    add("VBUS_B", "F.Cu", [(22.6, 34.0), (32, 34.0), (32, 12), (38.4, 12), (38.4, 7.5), (40.5, 7.5), (40.5, 12), (61, 12), (61, 50), (39, 50),
+    add("VBUS_B", "F.Cu", [(22.6, 25.5), (32, 25.5), (32, 12), (38.4, 12), (38.4, 7.5), (40.5, 7.5), (40.5, 12), (61, 12), (61, 50), (39, 50),
                            (39, 60), (22.6, 60)], 4)
     add("BASE_OUT", "F.Cu", rect(29.5, 50.5, 38.0, 73.5), 5)
     add("DRN_B", "B.Cu", rect(32.0, 7.5, 54.7, 36), 6)
     # ---- base leg PGND region (Q10 S, C4-, R8, J21) joined to the main PGND plane under the channel's bottom
-    pg_ch = [(59.5, 56.0), (87.6, 56.0), (87.6, 60), (59.5, 60)]
+    pg_ch = [(59.5, 50.5), (87.6, 50.5), (87.6, 60), (59.5, 60)]
     add("PGND", "B.Cu", [(55.5, 1), (59.5, 1), (59.5, 60), (66, 60), (66, 75), (54.6, 75), (54.6, 37), (55.5, 37)], 0)
     add("PGND", "B.Cu", pg_ch, 0)
     add("PGND", "B.Cu", rect(87.6, 1, 239, 60), 0)
@@ -142,10 +142,10 @@ def zone_specs():
 ANCHORS = [  # (net, x, y): vias inside a zone's edge band, reachable by the router from the logic side
     ("PGND", 56.0, 74.2), ("PGND", 62.0, 59.4), ("PGND", 75.0, 59.4), ("PGND", 87.0, 55.0), ("PGND", 219.4, 94.2), ("PGND", 211.0, 59.4),
     ("VIN", 19.5, 59.3), ("VIN", 2.0, 59.3), ("VBUS", 100.0, 59.3), ("VBUS", 150.0, 59.3), ("VBUS", 186.0, 59.3),
-    ("VBUS_B", 23.4, 59.3), ("VBUS_B", 60.3, 49.3), ("VBUS_B", 28.0, 34.4), ("BASE_OUT", 37.3, 72.8), ("ARM_LEAD", 189.3, 92.3), ("ARM_F", 191.7, 68.9),
+    ("VBUS_B", 23.4, 59.3), ("VBUS_B", 60.3, 49.3), ("VBUS_B", 28.0, 26.0), ("BASE_OUT", 37.3, 72.8), ("ARM_LEAD", 189.3, 92.3), ("ARM_F", 191.7, 68.9),
 ]
 STITCH = [  # (net, x0, y0, x1, y1, pitch): via arrays joining a net's zones on both layers
-    ("VBUS_B", 24.0, 36.0, 29.5, 58.5, 2.5),
+    ("VBUS_B", 24.0, 27.5, 29.5, 58.5, 2.5),
     ("VIN", 2.5, 47.0, 20.0, 58.5, 2.5),
 ]
 
@@ -307,8 +307,10 @@ def place(model, comps, pads):
             fps[ref].SetPosition(V(x, y))
             occupied.append(bbox_mm(fps[ref]))
     # copper the packer must leave alone (board mm): power zones' footprints of space
-    blocked = [(0, 0, 58.5, 62), (88, 0, 240, 61.5), (58.5, 0, 88, 12), (58.5, 55.5, 88, 62), (187.5, 60, 240, 95.5), (28.5, 50, 39, 75),
+    blocked = [(0, 0, 58.5, 62), (88, 0, 240, 61.5), (58.5, 0, 88, 12), (58.5, 50.0, 88, 62), (187.5, 60, 240, 95.5), (28.5, 50, 39, 75),
                (53.6, 60, 67, 76), (0, 60, 22, 62)]
+    for x0, y0, x1, y1 in blocked:
+        occupied.append((OX + x0, OY + y0, OX + x1, OY + y1))
 
     def pack(refs, regions, gap):
         left = []
@@ -339,11 +341,9 @@ def place(model, comps, pads):
                 left.append(ref)
         return left
     # the pocket first (Kelvin neighbours of U21), then the channel (drivers, gate resistors, LM5069 passives), then the logic
-    pocket = [r for r in POCKET_REFS if r in fps] + [c for c, ic in deco.items() if ic == "U21"]
-    rem = pack(pocket, [POCKET], 0.6)              # the pocket lies inside the blocked power band: pack it first
-    for x0, y0, x1, y1 in blocked:
-        occupied.append((OX + x0, OY + y0, OX + x1, OY + y1))
-    chan = rem + [r for r in CHANNEL_REFS if r not in POCKET_REFS] + [c for c, ic in deco.items() if ic in ("U9", "U31")]
+    pocket = [r for r in POCKET_REFS if r in fps]
+    rem = pack(pocket, [POCKET], 0.6)
+    chan = rem + [r for r in CHANNEL_REFS if r not in POCKET_REFS] + [c for c, ic in deco.items() if ic in ("U9", "U31", "U21")]
     rem = pack(chan, [CHANNEL], 1.0)
     logic = rem + [r for r in order if r not in FIXED and r not in chan and r not in pocket]
     harness = [r for r in logic if mparts[r]["sheet"] == "conn" and r.startswith("J")]   # the harness connectors along the bottom edge
@@ -549,6 +549,7 @@ def main(argv=None):
         board = pcbnew.LoadBoard(str(PCB))
         import_ses(board, ses)
         prune_anchors(board)
+        drop_edge(board)
         board.Save(str(PCB))
         restore_pro()
         routed = True
@@ -633,6 +634,19 @@ def import_ses(board, ses):
             board.Add(via)
         nets[name] = True
     return len(nets)
+
+
+def drop_edge(board, keep=0.5):
+    """routed copper closer than `keep` mm to the board outline (KiCad's copper-to-edge rule; Freerouting only knows the
+    outline) is removed: its connection is left open and listed with the others"""
+    n = 0
+    for tr in list(board.GetTracks()):
+        bb = tr.GetBoundingBox()
+        if (pcbnew.ToMM(bb.GetX()) - OX < keep or pcbnew.ToMM(bb.GetY()) - OY < keep or
+                pcbnew.ToMM(bb.GetRight()) - OX > BW - keep or pcbnew.ToMM(bb.GetBottom()) - OY > BH - keep):
+            board.Delete(tr)
+            n += 1
+    return n
 
 
 def prune_anchors(board):
