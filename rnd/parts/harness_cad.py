@@ -495,8 +495,8 @@ def base_routes():
         end = (RING_R * math.cos(math.radians(a)) * 0.92, RING_R * math.sin(math.radians(a)) * 0.92, RING_Z - 6)
         pts = [_rz((83.0, 0.0, 80.0), ang), _rz((80.0, 4.0, 84.0), ang), _rz((79.0, 32.0, 96.0), ang), _rz((70.0, 40.0, 122.0), ang), end]
         R.append(_mk(f"B-W{ang:03d}", {"16s": 2, "26tp": 1}, pts, group="pigtail", skip=(3.0, 0.0)))
-    R.append(_mk("B-LIFT", {"16s": 2, "26tp": 1}, [(-217.0, -18.0, 199.5), (-231.0, -18.0, 199.5), (-232.0, -45.0, 162.0),
-                 (-200.0, -60.0, 159.0), (-168.0, -62.0, 160.0)], group="pigtail", skip=(2.0, 0.0),   # v5: its XT30 lies on the deck top at the ring drop's hole (hook-up 13)
+    from . import upper
+    R.append(_mk("B-LIFT", {"16s": 2, "26tp": 1}, list(upper.LIFT_LEAD["pts"]) + [upper.LIFT_PLUG["front"]], group="pigtail", skip=(2.0, 0.0),   # W33b: behind the can, then outboard of its −Y lug to the plug pocket (upper.LIFT_PLUG)
                  via={"lift_cover": "lift cover: rear pocket for the lift pigtail's bend", "deck": "deck quarter: Ø12 grommet hole for the lift pigtail"}))
     R.append(_mk("B-SOL", {"18s": 2}, [(0.0, 52.0, 118.0), (30.0, 20.0, 116.0), (45.0, -35.0, 114.0), (75.0, -50.0, 108.0), (104.0, -58.0, 100.0),
                  (104.0, -58.0, 75.5)],

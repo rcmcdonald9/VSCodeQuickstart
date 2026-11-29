@@ -876,7 +876,7 @@ def _duct_hole(z):
     return Pos(xb, yb + (dp - dm) / 2, z) * Box(tb + 8 + 2 * WALL + 6, wb + 8 + 2 * WALL + 6 + dm + dp, 40)     # duct + 3 mm a side (W26a: + DUCT_HOLE_DY)
 
 
-POD = dict(y_wall=63.0, slot_x=-135.0, slot_l=32.0, slot_y=(55.0, 61.0), clip_x=(-152.0, -118.0), clip=(3.0, 3.0, 6.0), clip_z=8.0)
+POD = dict(y_wall=63.0, slot_x=-135.0, slot_l=32.0, slot_y=(55.0, 61.0), clip_x=(-152.0,), clip=(3.0, 3.0, 6.0), clip_z=8.0)   # W33b: rear clips only (was −152, −118)
 DUCT_HOLE_DY = (4.0, 14.0)       # W26a (−y, +y) beyond the duct + 3 mm: −y 7 mm off the duct face (closed to the probe, the head lead's
                                  # fixed leg at y −12.1); +y 17 mm (to y 22.8): the umbilical's fold (z 660 … 672, y 8.1 … 20.1 + the
                                  # ribbon) and its fixed leg (y 20.1) pass through the top collar and the pod floor at lift < 0.72 m
@@ -885,7 +885,8 @@ DUCT_HOLE_DY = (4.0, 14.0)       # W26a (−y, +y) beyond the duct + 3 mm: −y 
 # opening's edge, +x wall from just above the clamp slot (y 2) to it. Inside the well the probe meets only the static duct
 # face (17 mm, constant along the lift: a shear point, listed, not counted) and the ribbon; the pod interior (carriage,
 # pawl, belt clamp) stays behind a ≤ 8 mm opening. ≈ 22 cm³ PETG on the lift (params W26A_DM torso).
-FOLD_WELL = dict(x1=-117.8, y0=2.0)
+FOLD_WELL = dict(x1=-117.8, y0=9.0)   # W33b: +x wall from y 9 (was 2: in the duct's path as the pod slides on; 3 mm past its +y face)
+POD_MOUTH = (-13.0, 9.0)              # W33b: y span of the floor's opening forward of the duct passage (duct y −10 … 6, + 3 mm a side)
 def _torso_box():
     from . import upper
     return _bb([p for n, p, _ in upper.torso(750.0) if n == "torso_shell"][0])
@@ -925,12 +926,21 @@ def torso_frame(lift_mm):
     pod -= _duct_hole(zp)
     hx0, hx1, hy0, hy1 = _duct_hole_xy()                                                 # W26a: fold well walls (FOLD_WELL)
     w = FOLD_WELL
+    xfront = xt + 2                                                                      # the pod's open front, on the torso's back wall
+    # W33b (guide v5 checker 16.1: the pod slides on along +x, behind the torso, over the static belt duct and the two ribbons'
+    # moving runs, which stand up through its floor): its floor is open forward of the duct passage (POD_MOUTH: the duct + 3 mm
+    # a side) and of each ribbon slot, so the duct and the runs come in through the floor as the pod goes on; the well's +x wall
+    # starts past the duct's +y face (it stood in the duct's path, y 2 … 6) and the ribbon clips are only behind the runs (the
+    # front ones met the runs).
+    m = POD_MOUTH
+    pod -= Pos((hx1 - 1.0 + xfront + 1.0) / 2, (m[0] + m[1]) / 2, zp) * Box(xfront - hx1 + 2.0, m[1] - m[0], 3 * WALL)
     pod += Pos((xr + hx1 + WALL) / 2, hy1 + WALL / 2, (zp + zt) / 2) * Box(hx1 + WALL - xr, WALL, zt - zp)
     pod += Pos(hx1 + WALL / 2, (w["y0"] + hy1 + WALL) / 2, (zp + zt) / 2) * Box(WALL, hy1 + WALL - w["y0"], zt - zp)
     k = POD
-    for sy in (1, -1):                                                                   # W26a: floor slots where the moving runs come up
-        pod -= Pos(k["slot_x"], sy * sum(k["slot_y"]) / 2, zp) * Box(k["slot_l"], k["slot_y"][1] - k["slot_y"][0], 3 * WALL)
-        for xx in k["clip_x"]:                                                           # ribbon clips on the inner side walls (the run's edges)
+    for sy in (1, -1):                                                                   # W26a: floor slots where the moving runs come up (W33b: open to the front)
+        x0s = k["slot_x"] - k["slot_l"] / 2
+        pod -= Pos((x0s + xfront + 1.0) / 2, sy * sum(k["slot_y"]) / 2, zp) * Box(xfront + 1.0 - x0s, k["slot_y"][1] - k["slot_y"][0], 3 * WALL)
+        for xx in k["clip_x"]:                                                           # ribbon clips on the inner side walls (the run's rear edge)
             pod += Pos(xx, sy * (k["y_wall"] - WALL - k["clip"][1] / 2 + 0.01), zp + WALL + k["clip_z"]) * Box(k["clip"][0], k["clip"][1], k["clip"][2])
     car = upper.carriage(lift_mm)
     rack = Pos(upper.MAST_X - upper.W / 2 - 5, upper.RACK["y"], (zb + zt) / 2) * Box(20, upper.RACK["w"] + 10, zt - zb + 40)   # rack + 5 mm

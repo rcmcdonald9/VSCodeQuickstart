@@ -418,7 +418,8 @@ PIGTAILS = [
            trunk="base ring", step=1, sub=1, test="+ / − not shorted (> 1 kΩ once the drive's bulk cap charges); H–L open (drive terminator OFF); + pin → drive VIN")
       for a in (0, 90, 180, 270)],
     dict(route="B-LIFT", module="Lift cartridge (GIM6010-8, on the deck)", label="B-LFT-PC A", circ="24 V (F 10 A) + CAN A", conn="XT30-22",
-         mate="deck-top drop XT30(2+2) (comes up through the deck hole; v5: plugged on the deck top beside it)", park="clip on the lift-bracket foot, under the lift cover", trunk="base ring",
+         mate="deck-top drop XT30(2+2) (comes up through the deck hole; W33b: plugged +x outboard of the can, in the lift cover's plug pocket)",
+         park="none: plugged as it is laid (W33b)", trunk="base ring",
          step=4, sub=2, test="as the wheels; drop pins to the power board's F 10 A output"),
     dict(route="B-SOL", module="Caster-release solenoid (JF-1264B)", label="B-CST-P", circ="VBUS_B via Q11, ≈ 1.1 A", conn="VH2",
          mate="power-board Q11 header", park="tied to the battery-box top rail", trunk="power board", step=1, sub=3,
@@ -461,10 +462,12 @@ PIGTAILS = [
     # --- head ---
     dict(route="H-PAN", module="Head pan servo (STS3215, TTL 3 id 1)", label="H-PAN-T", circ="12 V, GND, TTL", conn="STS", mate="head-lead TTL break (SM3) at the mast-cap slot",
          park="beside the pan sleeve", trunk="head lead", step=12, sub=0, test="servo ping on TTL 3"),
-    dict(route="H-TLT", module="Head tilt servo (STS3215, TTL 3 id 2)", label="H-TLT-T", circ="12 V, GND, TTL", conn="STS", mate="head-lead TTL branch in the cross-tube",
-         park="+Y pivot boss", trunk="head lead", step=12, sub=2, test="servo ping on TTL 3"),
-    dict(route="H-CAM", module="Head RGB-D camera (Gemini 2, USB 3.0)", label="H-CAM-U", circ="USB 3.0 (flat FPC)", conn="USBC", mate="head lead FPC",
-         park="camera boss", trunk="head lead", step=12, sub=4, test="enumerates as SuperSpeed at the Pi (lsusb -t: 5000M)"),
+    dict(route="H-TLT", module="Head tilt servo (STS3215, TTL 3 id 2)", label="H-TLT-T", circ="12 V, GND, TTL", conn="STS",
+         mate="head-lead TTL branch on top of the cross-tube (y 40; W33b: out of its Ø8 hole, the stock lead's plug goes down onto it)",
+         park="over the cross-tube, beside its hole", trunk="head lead", step=12, sub=2, test="servo ping on TTL 3"),
+    dict(route="H-CAM", module="Head RGB-D camera (Gemini 2, USB 3.0)", label="H-CAM-U", circ="USB 3.0 (flat FPC)", conn="USBC",
+         mate="the camera's USB-C on its back face (W33b; the FPC branches off the head lead past the −Y stub)",
+         park="behind the camera", trunk="head lead", step=12, sub=4, test="enumerates as SuperSpeed at the Pi (lsusb -t: 5000M)"),
     # --- arms (per side) ---
     *[x for s, (S, nm, c) in SIDES.items() for x in (
         dict(route=f"{S}-ROL", module=f"{nm.capitalize()} shoulder-roll motor (GIM8108-36, {c}1 0x02)", label=f"{S}-ROL-PC {c}1:0x02", circ=f"24 V + CAN {c}1",
@@ -551,7 +554,10 @@ def plug_at(pt):
     if key in own:
         st, w = own[key]
         return dict(step=st, title=GUIDE[st], when=f"step {st}, {w}")
-    if r in ("B-LIFT", "B-LDR"):
+    if r == "B-LIFT":                  # W33b: its deck-top drop is up through the deck since the base hook-up; plugged as the lead is laid
+        return dict(step=4, title=GUIDE[4], when="step 4, at once (the deck-top drop is already up through its hole; the lift cover's "
+                                                 "plug pocket closes over the pair at the covers step)")
+    if r == "B-LDR":
         return dict(step=13, title=GUIDE[13], when="hook-up 13 (lift, lidar, coupling, umbilical)")
     if r.startswith("B-"):
         return dict(step=2, title=GUIDE[2], when="base hook-up, before the deck (step 2, before sub-step 3)")
@@ -618,6 +624,9 @@ def guide_export(R, routes, hc):
         seen_conn.add((cid, end))
         C, lab, radii = rt.centreline(R.F)
         p, q = (C[-1], C[-4]) if end == "b" else (C[0], C[3])
+        if ctype in POCKETED:                  # W33b: a plug half in its pocket is coaxial with it (the route's end segment), not with the
+            P = rt.polyline(R.F)               # filleted bend before it (the torso half sat 11° off the hub bore, into the tie nuts)
+            q = P[-2] if end == "b" else P[1]
         ax = (p - q) / (np.linalg.norm(p - q) + 1e-9)
         dims = list(CONNECTORS[ctype][1])
         # v5 (guide harness check): a connector body ends AT its route's end (its front face there, the lead entering its rear),
@@ -721,7 +730,7 @@ HOOKUP = [
             "CAN A: H–L = 120 Ω at the plug end (node terminator on, the far end not yet connected)",
             "Mate the XT90 last; the e-stop pressed; check the BMS on CAN A with the bench adapter"]),
     dict(step=13, title=GUIDE[13], name="Hook-up: lift, lidar, coupling, umbilical", actions=[
-        "Lift pigtail (B-LFT, XT30(2+2)) onto its deck-top drop under the lift cover; lidar (B-LDR, SM4) onto its drop",
+        "Lidar (B-LDR, SM4) onto its drop (the lift pigtail B-LFT went onto its deck-top drop at step 4, as it was laid)",
         "Seat the umbilical's upper plug half in the coupling (3 × XT60 + 14-pin pogo, blind-mate under the cam lever)",
         "Dress the umbilical on the belt duct's +Y face (feed + fold former at z 660 + fixed run), its U below the spine pod"],
      tests=["Lift the torso through its full stroke by hand (pawl held): the U rolls without touching the lift cover or the pod",

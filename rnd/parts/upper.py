@@ -163,10 +163,43 @@ LIFT_COVER_FIT = dict(duct_gap=1.0, duct_lap=2.0)
 # 2 × 16 AWG + CAN pair, Ø4.7) leaves the rear cap along −X, bends down behind the can and runs under the cover's foot to
 # the deck grommet (rnd/parts/harness_cad.py base_routes). The cover stood on it by 3.4 mm: along the path it gets a
 # raised duct (wall t round a Ø(lead + 1.6) channel), outside the cover only (the cavity is cut after).
-LIFT_LEAD = dict(d=6.3, path=[(-217.0, -18.0, 199.5), (-219.6, -18.0, 199.5), (-224.8, -18.7, 198.5), (-228.9, -20.8, 195.7), (-231.1, -23.6, 191.7),
-                                (-231.3, -26.9, 187.2), (-231.7, -36.8, 173.4), (-231.8, -40.1, 168.9), (-230.7, -43.5, 164.8), (-227.5, -46.8, 162.0),
-                                (-222.7, -49.5, 161.0), (-217.5, -52.0, 160.4), (-210.0, -55.5, 159.6), (-204.2, -57.9, 159.1), (-193.2, -58.7, 159.3),
-                                (-182.0, -59.3, 159.7), (-176.6, -59.6, 158.5), (-172.3, -59.9, 155.0)])
+# W33b (guide v5 checker: the cover came down onto the lead's tunnel, 2.1 mm, and the lead's XT30 lay on the deck top inside
+# the cover's −Y wall, its finger column in the deck and the rim): the lead now runs behind the can (8 mm off its rear cap),
+# down outboard of the cap's −Y lug and forward at y −77 to LIFT_PLUG, a plug pocket on the cover's −Y side; the XT30 plugs
+# +x onto the ring drop's socket, z 174.5 (its finger column, x −197 … −242, z 164.5 … 184.5, clears the rim's top at 163,
+# the lug at z ≥ 194.5 and the can at y ≥ −61). It is plugged as it is laid (step 4: the drop is up since the base hook-up);
+# the cover comes down over both at the covers step: the lead's duct is a "curtain" (two walls and a roof along the lead,
+# open below: LIFT_LEAD foot), so nothing of the cover passes under the lead on the way down. pts: the route's waypoints
+# (rnd/parts/harness_cad.py B-LIFT uses them); d: the duct's channel (the Ø4.7 lead and its Ø6.5 tie bands + 0.45 a side).
+LIFT_LEAD = dict(d=7.4, foot=165.0, pts=[(-217.0, -18.0, 199.5), (-228.0, -18.0, 199.5), (-229.0, -46.0, 186.0), (-224.0, -77.0, 176.0)])
+LIFT_PLUG = dict(front=(-175.0, -77.0, 174.5), L=22.0, w=16.6, h=7.8, gap=1.2,   # XT30(2+2) mated pair (harness.CONNECTORS: 22 × 14.5 × 6.8, socket × 1.14)
+                 drop=(-170.6, -60.0), notch=(10.5, 10.0))                       # the ring drop's deck hole (base.py deck_holes) → a notch in the −Y wall's foot
+
+
+def _lift_lead_path():
+    """The lead's filleted centreline (as rnd/parts/harness_cad.py draws it) from the rear cap to the plug's rear face."""
+    import numpy as np
+    from .harness_cad import fillet_path
+    from .. import harness as H
+    P = np.array(list(LIFT_LEAD["pts"]) + [LIFT_PLUG["front"]], float)
+    C, _ = fillet_path(P, max(1.5 * H.bend_min({"16s": 2, "26tp": 1}, False), 10.0))
+    rear = LIFT_PLUG["front"][0] - LIFT_PLUG["L"]
+    C = [tuple(p) for p in C if p[0] <= rear + 1e-6 or p[1] > LIFT_PLUG["front"][1] + 1.0]
+    return C[::2] + [C[-1]]
+
+
+def _curtain(path, w, z_bot, pad):
+    """A wall-and-roof strip along a path, open below: boxes w wide on each segment's plan line, from z_bot up to the segment's
+    top + pad (ends run on w/2 so the boxes overlap at the joints)."""
+    out = None
+    for a, b in zip(path[:-1], path[1:]):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dy)
+        top = max(a[2], b[2]) + pad
+        bx = Pos((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z_bot) * Rot(0, 0, math.degrees(math.atan2(dy, dx)) if L > 1e-6 else 0.0) * \
+            Box(L + w, w, top - z_bot, align=MIN)
+        out = bx if out is None else out + bx
+    return out
 
 
 def lift_cover() -> Part:
@@ -193,11 +226,17 @@ def lift_cover() -> Part:
 
     g = LIFT_COVER_FIT["duct_gap"]
     outer = box(xc0, xc1, y0, y1, zb - 20, zc_top) + box(xp0, xp1, y0, y1, zb - 20, zp_top)
-    from .shoulder import wire_channel
-    outer += wire_channel(LIFT_LEAD["path"], LIFT_LEAD["d"] + 2 * t)                # W26a: rear pocket round the lift pigtail's bend (below)
+    lead = _lift_lead_path()                                                       # W33b: the lead's duct, open below (LIFT_LEAD)
+    outer += _curtain(lead, LIFT_LEAD["d"] + 2 * t, LIFT_LEAD["foot"], LIFT_LEAD["d"] / 2 + t)
+    k = LIFT_PLUG                                                                  # W33b: the plug pocket on the −Y side, open below
+    fx, fy, fz = k["front"]
+    px0, px1 = fx - k["L"] - k["gap"], max(fx + k["gap"], k["drop"][0] + 5.6)      # on past the drop's deck hole (its notch is inside the pocket)
+    py0, pz1 = fy - k["w"] / 2 - k["gap"], fz + k["h"] / 2 + 3.0
+    outer += Pos((px0 + px1) / 2, (py0 - t + y0 + 1.0) / 2, zb) * Box(px1 - px0 + 2 * t, y0 + 1.0 - py0 + t, pz1 + t - zb, align=MIN)
+    pocket = Pos((px0 + px1) / 2, (py0 + y0) / 2, zb - 30) * Box(px1 - px0, y0 - py0, pz1 - zb + 30, align=MIN)
     outer += Pos(xb, yb, zp_top - 4) * Box(ix + 2 * (g + t), iy + 2 * (g + t), LIFT_COVER_TOP - zp_top + 4, align=MIN)   # chimney (W24a: a sleeve g round the duct's foot)
     inner = (box(xc0 + t, xc1 - t, y0 + t, y1 - t, zb - 30, zc_top - t, 10 - t, 6 - t)
-             + box(xp0 + t, xp1 - t, y0 + t, y1 - t, zb - 30, zp_top - t, 10 - t, 6 - t))
+             + box(xp0 + t, xp1 - t, y0 + t, y1 - t, zb - 30, zp_top - t, 10 - t, 6 - t)) + pocket
     for sy in (1, -1):        # C3 (D24 v2): a bump over each rear-cap lug (they stand 6.2 mm proud of the sleeve), 3 mm round it
         ya, yb_ = LIFT_Y + sy * (can_r + 1.0), LIFT_Y + sy * (lug_r + 3.0)
         lo, hi = min(ya, yb_), max(ya, yb_)
@@ -205,7 +244,9 @@ def lift_cover() -> Part:
         outer += box(xc0, xl1 + t, lo - (t if sy < 0 else 0), hi + (t if sy > 0 else 0), zb - 20, LIFT_Z + lug_w / 2 + 3.0 + t, 4, 2)   # cap screws pass up through as the cover comes down)
         inner += box(xc0 + t, xl1, lo - (0 if sy < 0 else 1), hi + (1 if sy < 0 else 0), zb - 30, LIFT_Z + lug_w / 2 + 3.0, 3, 1.5)
     c = (outer - inner) & Pos((xc0 + xp1) / 2, 0, zb) * Box(xp1 - xc0 + 2, 400, 200, align=MIN)          # open below, 3 mm off the deck
-    c -= wire_channel(LIFT_LEAD["path"], LIFT_LEAD["d"])
+    c -= _curtain(lead, LIFT_LEAD["d"], zb - 30, LIFT_LEAD["d"] / 2)                 # W33b: the channel, open to the foot
+    dx_, dz_ = k["notch"]                                                              # the ring drop's way from its deck hole into the pocket
+    c -= Pos(k["drop"][0] - 1.25, y0 + t / 2, zb - 1.0) * Box(dx_, 3 * t, dz_ + 1.0, align=MIN)
     c -= Pos(xb, yb, LIFT_Z) * Box(wx + 6.4, ty + 6.4, 200, align=MIN)                                   # belt passage (≥ 3 mm round the belt)
     c -= Pos(xb, yb, zb - 1.0) * Box(ix + 2 * g, iy + 2 * g, 400, align=MIN)                              # W24a: the duct's foot comes down into the chimney
     cb = coupling()[0].bounding_box()
@@ -519,6 +560,11 @@ NECK_LEAD = dict(w=13.0, h=4.4,
 # through its side wall into an M5 rivet nut in the mast's −Y wall (the rear has the belt idler in the driver's way) (pull-off: the head and handle loads, ≈ 30 N; a lift
 # by the handle puts the whole upper core's ≈ 20 kg on it: ≈ 200 N, a rivet nut in 2 mm 6063 holds ≈ 2 kN, ESTIMATE).
 HEAD_SOCKET = dict(depth=20.0)
+# W33b (guide v5 checker 13.7: the tilt servo's plug sat inside its sleeve's floor, its finger column in the yoke): the head
+# lead's TTL branch for the tilt servo leaves the cross-tube's bore through a Ø8 hole in its top at y 40 (world x, y at pan 0;
+# rnd/parts/harness_cad.py HEAD_SITE "ttl"), and the servo's stock lead, from its bus socket in the sleeve's top window,
+# plugs down onto it there, with the head's interior open above it.
+TTL_HOLE = dict(x=36.0, y=40.0, d=8.0)
 
 _PIVOT = []
 
@@ -593,6 +639,7 @@ def head(pan_deg: float = 0.0, tilt_deg: float = 0.0):
     from .shoulder import wire_channel
     W0 = Pos(-MAST_X, 0, -yz)                                                          # world (pan 0) → yoke frame
     yoke -= W0 * wire_channel(NECK_LEAD["yoke"], NECK_LEAD["w"], NECK_LEAD["h"], wdir=(0, 1, 0))   # W26a: the head lead along the neck bar
+    yoke -= W0 * Pos(TTL_HOLE["x"], TTL_HOLE["y"], yz + zp) * Cylinder(TTL_HOLE["d"] / 2, TUBE_R + 2.0, align=MIN)   # W33b: the TTL branch's way out
     tilt = Pos(px, BOSS_Y + 5, zp) * Rot(-90, 0, 0) * Rot(0, 0, 180) * cs.sleeve()                              # body points aft, away from the screen
     brg = Pos(px, -BOSS_Y - 5 + BRG_6805["B"] / 2, zp) * Rot(90, 0, 0) * (Cylinder(BRG_6805["D"] / 2, BRG_6805["B"]) - Cylinder(BRG_6805["d"] / 2, BRG_6805["B"]))
     # loop 25: slotted torque pads for the pan and tilt cartridges' Ø4 pins (rnd/parts/torque.py)
