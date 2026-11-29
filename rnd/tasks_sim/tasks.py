@@ -91,20 +91,21 @@ class Basket(Task):
         for s, sg in (("r", -1), ("l", 1)):
             if RB.GRIPPER == "rack1":
                 outw = sg * ey                                          # outward, toward this hand's end wall
+                dj = -outw if self.GRIP_OUTSIDE else outw               # the jaw axis (hand +x, toward the lip)
                 # the tilt along the bar goes the way that keeps the camera side of the hand (its −y: camera and cheeks,
                 # which stand 4 mm past the hook plate) up: tilted the other way the right hand's cheek met the bar top
                 # (the hook stopped 13 mm short of seating; found by the capture check)
-                t_ = math.radians(tilt) * sg
+                t_ = math.radians(tilt) * sg * (-1 if self.GRIP_OUTSIDE else 1)
                 a0 = math.sin(t_) * ex + np.array([0, 0, -math.cos(t_)])
                 ph = math.radians(self.TILT_OUT)
                 a = a0 * math.cos(ph) - outw * math.sin(ph)             # fingertips toward the centre: forearm outside the rim
                 a /= np.linalg.norm(a)
-                xj = outw - (outw @ a) * a
+                xj = dj - (dj @ a) * a
                 xj /= np.linalg.norm(xj)
                 yb = B["L"] / 2 - B["bar_t"] / 2                        # the bar's centre line, from the basket centre
-                p = np.array([c[0], c[1], 0]) + outw * (yb - inward)
+                p = np.array([c[0], c[1], 0]) + outw * yb - dj * inward  # inward: clearance away from the bar, behind the lip
                 p[2] = z
-                out[s] = dict(p=p, a=a, x=xj, off=(self.hook_face() + B["bar_t"] / 2, 0, 0), flip=False)
+                out[s] = dict(p=p, a=a, x=xj, off=(self.hook_face() + B["bar_t"] / 2, 0, self.lip_top_rel()), flip=False)   # the lip-top point
                 continue
             yb = B["L"] / 2 - B["bar_t"]                                # the bar's inner face, from the centre
             p = np.array([c[0], c[1], 0]) + sg * ey * (yb - inward)
@@ -118,13 +119,19 @@ class Basket(Task):
         G = RB.R1
         return (G["F"] + G["t"] + G["hook_plate"]) / 1000
 
+    @staticmethod
+    def lip_top_rel():
+        """rack1: the hook lip's top relative to the grasp site along the hand axis (m; −2 mm): the handle targets place
+        that point (under the bar's centre line), so a tilted hand still seats the lip."""
+        lip_top = (RB.R1["z_tip"] + RB.R1["hook_above"] + RB.R1["hook_h"]) / 1000 + 0.040     # hand-body frame
+        return lip_top - (-0.116)
+
     def z_seat(self):
-        """Grasp-site height with the hook under the bar, 3 mm clear (pivot: the foot's top; rack1: the lip's top, 2 mm
-        under the site)."""
+        """Target height with the hook under the bar, 3 mm clear (pivot: the grasp site, the foot's top 12 mm under it;
+        rack1: the lip-top point itself)."""
         B = W.BASKET
         if RB.GRIPPER == "rack1":
-            lip_top = (RB.R1["z_tip"] + RB.R1["hook_above"] + RB.R1["hook_h"]) / 1000 + 0.040     # hand-body frame
-            return B["H"] - B["bar_h"] - 0.003 + (-0.116 - lip_top)
+            return B["H"] - B["bar_h"] - 0.003
         return B["H"] - B["bar_h"] - 0.003 + 0.012
 
     def hook_load(self, R, side):
@@ -175,11 +182,12 @@ class Basket(Task):
             R.line("seat the hooks (re-seat)", self.handle_targets(c, yaw, z_seat, inward=self.PRELOAD), n=3, tol=TIGHT)
         raise PlanFail("grasp", "ramped capture check: a hook does not carry its share after one re-seat")
 
-    @staticmethod
-    def held(z_seat):
-        """The carried basket as an obstacle for the arm links (hands excluded), placed from the two hand sites."""
+    def held(self, z_seat):
+        """The carried basket as an obstacle for the arm links (hands excluded), placed from the two hand sites (rack1: the
+        targets place the lip-top point, 2 mm under the site)."""
         B = W.BASKET
-        return dict(half=(B["W"] / 2, B["L"] / 2 - 0.02, B["H"] / 2), off=(0.0, 0.0, -z_seat + B["H"] / 2), sides=("r", "l"))
+        z_site = z_seat - (self.lip_top_rel() if RB.GRIPPER == "rack1" and not self.TILT_OUT else 0.0)
+        return dict(half=(B["W"] / 2, B["L"] / 2 - 0.02, B["H"] / 2), off=(0.0, 0.0, -z_site + B["H"] / 2), sides=("r", "l"))
 
     carry_z = 0.70           # handles while travelling (rnd/basket.py carry pose)
     MODE = "basket"          # sw/safety.py LOAD_MODES for the lift-off and the carry (z ≤ 0.85)
@@ -188,6 +196,9 @@ class Basket(Task):
     FLOOR_BY_BED = False     # option (b): set the basket on the floor by the bed instead of on the bed
     ELBOWS_OUT = None        # option (c): both shoulder rolls ≥ this (deg, abduction: elbows out) while the basket is held
     TILT_OUT = 0.0           # option (c): fingertips tilted toward the basket centre (deg), the forearms outside the rim
+    GRIP_OUTSIDE = True      # rack1 (W28b planner rule): the hand outside the end wall, the lip in through the hand slot under the
+                             # bar (the hand axis 50 mm outboard of the bar's centre, |y| 0.344 m); False: inside the wall (the
+                             # hand 50 mm inboard, |y| 0.244: the upper arms over the rim, as W25a's elbows only worse)
     PRELOAD = -0.006         # rack1: a guarded move: the hook plates planned 6 mm into the bars (the arms comply, kp 60), so both seat
     BX_GRASP = 0.50          # basket centre ahead of the base centre at the floor pick (front 2.5 cm clear; at 0.51–0.52 the
                              # hooks seat differently and the set-down jams: contact spike, basket left overhanging)
@@ -196,7 +207,9 @@ class Basket(Task):
                              # height while lifting the hands ≈ 280 N: the robot would tip backwards (ZMP far outside)
     REACH_X = 0.45           # basket centre over the bed (the load box face)
     SOFT_LANDING = True      # planner rule (W25a): hand the weight to the mattress in steps (feed-forward 1 → ½ → 0)
-    CARRY_X = 0.44           # basket centre while carrying (W23b 0.42: the elbows came within 10 mm of the rim)
+    CARRY_X = 0.45           # basket centre while carrying (W23b 0.42: the elbows came within 10 mm of the rim; W25a 0.44; W28b
+                             # rack1 0.45, the load box face: its hand sits 10 mm lower on the basket, at 0.44 the elbows came 9 mm close)
+    Z_CLEAR = 0.025          # basket bottom over the mattress edge for the reach over the bed (m)
     RECENTRE = True          # W25a planner rules (False: W23b's open-loop script, for comparison)
     MEASURE_BED = True
     tilt = 0.0            # W28b (rack1 hook lip): hands vertical along the bar. W25a's 20° tilt (fingertips forward, to save wrist
@@ -256,7 +269,7 @@ class Basket(Task):
             # own drift (σ 2 cm) left the basket overhanging the mattress edge > 6 cm in W23b's MC (19/50)
             edge = R.measure(np.array([self.BED_X, R.true_base()[1], 0.55]), HEAD_SIGMA)
             bed_target_x = float(edge[0]) - 0.27                     # base front 2 cm off the measured edge
-        z_over = 0.55 + z_seat + 0.025                               # basket bottom 25 mm over the mattress edge
+        z_over = 0.55 + z_seat + self.Z_CLEAR                        # basket bottom Z_CLEAR over the mattress edge
         cb = RB.to_world(R.base, (0.42, 0.0, 0.0))
         tg = {s: dict(t, p=np.array([t["p"][0], t["p"][1], z_over])) for s, t in self.handle_targets(cb, 0.0, z_over, inward=pre).items()}
         if self.ELBOWS_OUT:                                          # option (c): shoulders abducted for the raise and the set-down
@@ -308,19 +321,26 @@ class Basket(Task):
 
     def floor_by_bed(self, R, sc, z_seat, pre):
         """Option (b) (W28b): the fallback task definition: carry to the bed and set the basket down on the floor in front of
-        it (its far side FLOOR_GAP from the bed edge), the reverse of the floor pick, inside today's LOAD_WS."""
+        it (its far side FLOOR_GAP from the bed edge), the reverse of the floor pick. Carried at x 0.44 (LOAD_WS) the basket
+        overlaps the base front by ≈ 3 cm on the floor, so it is pushed back out to the pick's 0.50 m first: that needs the
+        base-stopped set-down box (a)."""
         B = W.BASKET
-        far = self.CARRY_X + B["W"] / 2                              # basket far side ahead of the base centre
+        x_set = self.REACH_X if self.SETDOWN_MODE else self.CARRY_X
+        far = x_set + B["W"] / 2                                     # basket far side ahead of the base centre at the set-down
         R.drive("carry to the bed", (self.BED_X - self.FLOOR_GAP - far - 0.10, 0.0, 0.0))
         edge = R.measure(np.array([self.BED_X, R.true_base()[1], 0.55]), HEAD_SIGMA)
         R.drive("stop in front of the bed", (float(edge[0]) - self.FLOOR_GAP - far, 0.0, 0.0))
-        cb = RB.to_world(R.base, (self.CARRY_X, 0.0, 0.0))
+        m_ = sum(R.hold.values())
+        mode = self.SETDOWN_MODE or self.MODE
+        if self.SETDOWN_MODE:                                        # base stopped: the set-down box (x ≤ 0.50)
+            R.set_hold(m_ / 2, m_ / 2, mode=mode)
+            R.line("out to the set-down x", self.handle_targets(RB.to_world(R.base, (x_set, 0.0, 0.0)), 0.0, self.carry_z, inward=pre), n=4, tol=TIGHT)
+        cb = RB.to_world(R.base, (x_set, 0.0, 0.0))
         R.K.held["furniture"] = False
         R.line("lower to the floor", self.handle_targets(cb, 0.0, z_seat + 0.004, inward=pre), n=10, tol=TIGHT)
-        m_ = sum(R.hold.values())
-        R.set_hold(m_ / 4, m_ / 4, payload=m_, mode=self.MODE)
+        R.set_hold(m_ / 4, m_ / 4, payload=m_, mode=mode)
         R.line("set down (half the weight on the floor)", self.handle_targets(cb, 0.0, z_seat - 0.002, inward=pre), n=3, tol=TIGHT)
-        R.set_hold(0.0, 0.0, payload=m_, mode=self.MODE)
+        R.set_hold(0.0, 0.0, payload=m_, mode=mode)
         R.wait("the floor takes the weight", 0.4)
         sc["floor_goal"] = float(edge[0])
         self.unhook(R, cb, z_seat)

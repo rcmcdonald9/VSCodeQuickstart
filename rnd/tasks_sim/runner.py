@@ -796,6 +796,21 @@ class Run:
         out["out_pws_s"] = float(np.sum(L["out_pws"]) * h)                 # hands outside PERSON_WS (a person approaching: pause)
         out["base_fast_s"] = float(np.sum(np.array(L["base_v"]) > self.caps.S.PERSON_V + 0.005) * h)   # base over SW-T1's 0.1 m/s
         out["carry_heavy_s"] = float(np.sum((np.array(L["payload"]) > self.caps.S.PERSON_MAX_KG) & (np.array(L["base_v"]) > 0.005)) * h)
+
+        def runs(mask):
+            """[(t0, t1)] where mask holds (the log's 50 Hz samples)."""
+            iv, t0 = [], None
+            for t, f in zip(L["t"], mask):
+                if f and t0 is None:
+                    t0 = t
+                elif not f and t0 is not None:
+                    iv.append((round(t0, 2), round(t, 2))); t0 = None
+            if t0 is not None:
+                iv.append((round(t0, 2), round(L["t"][-1], 2)))
+            return iv
+        out["out_pws_iv"] = runs(L["out_pws"])
+        out["base_fast_iv"] = runs(np.array(L["base_v"]) > self.caps.S.PERSON_V + 0.005)
+        out["heavy_iv"] = runs(np.array(L["payload"]) > self.caps.S.PERSON_MAX_KG)
         return out
 
     def filmstrip(self, path, title, n=8, picks=None):
