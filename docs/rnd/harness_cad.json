@@ -9,9 +9,9 @@
  },
  "summary": {
   "routes": 74,
-  "static_fail": 0,
+  "static_fail": 2,
   "bend_fail": 0,
-  "features": 85,
+  "features": 86,
   "sweep_hard": 0,
   "sweep_soft": 0,
   "corners": 257,
@@ -36,7 +36,20 @@
     10.2
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "deck0",
+     -3.82
+    ],
+    [
+     "deck2",
+     -3.8
+    ],
+    [
+     "deck3",
+     -3.53
+    ]
+   ],
    "crossings": [],
    "note": "VBUS_B pair (F 20 A, category-1 base channel) + CAN A, T-spliced drops"
   },
@@ -355,7 +368,12 @@
     2.7
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "w0_pod",
+     -6.9
+    ]
+   ],
    "crossings": [],
    "note": "RPLIDAR C1 UART (5 V, GND, TX, RX) to the plug; the USB-UART adapter moves to the torso"
   },
@@ -1577,19 +1595,37 @@
   },
   {
    "route": "B-LDR",
+   "part": "deck0",
+   "owner": "rnd/parts/base.py",
+   "feature": "deck quarter: \u00d88 grommet hole behind the lidar",
+   "depth": 4.9,
+   "at_world": [
+    34.3,
+    39.9,
+    136.0
+   ],
+   "at_part_frame": [
+    34.3,
+    39.9,
+    136.0
+   ],
+   "frame": "world"
+  },
+  {
+   "route": "B-LDR",
    "part": "deck3",
    "owner": "rnd/parts/base.py",
    "feature": "deck quarter: \u00d88 grommet hole behind the lidar",
-   "depth": 3.9,
+   "depth": 4.8,
    "at_world": [
-    145.9,
-    0.0,
-    151.9
+    40.8,
+    34.6,
+    136.0
    ],
    "at_part_frame": [
-    145.9,
-    0.0,
-    151.9
+    40.8,
+    34.6,
+    136.0
    ],
    "frame": "world"
   },
@@ -1616,7 +1652,7 @@
    "part": "skirt0",
    "owner": "rnd/parts/base.py",
    "feature": "skirt quarter: \u00d85 hole for the light-ring lead",
-   "depth": 1.1,
+   "depth": 1.0,
    "at_world": [
     124.0,
     216.6,
@@ -1775,7 +1811,7 @@
   },
   {
    "route": "H-LIFT",
-   "part": "mast_cap",
+   "part": "mast_cap_r",
    "owner": "rnd/parts/covers.py",
    "feature": "mast cap: floor opening beside the duct (\u2212y) + 6 \u00d7 24 ribbon slot in its top beside the head bracket",
    "depth": 2.0,
@@ -1940,7 +1976,7 @@
    "part": "l_arm_upper_bone",
    "owner": "rnd/parts/arm.py",
    "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
-   "depth": 4.1,
+   "depth": 4.6,
    "at_world": [
     105.8,
     294.9,
@@ -2156,16 +2192,16 @@
    "part": "l_arm_upper_bone",
    "owner": "rnd/parts/arm.py",
    "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
-   "depth": 4.2,
+   "depth": 4.5,
    "at_world": [
-    105.7,
-    254.4,
-    579.3
+    105.8,
+    252.5,
+    578.9
    ],
    "at_part_frame": [
     -0.0,
-    -15.6,
-    -77.5
+    -17.5,
+    -77.8
    ],
    "frame": "l.arm"
   },
@@ -2174,16 +2210,16 @@
    "part": "l_arm_upper_bone",
    "owner": "rnd/parts/arm.py",
    "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
-   "depth": 3.1,
+   "depth": 3.4,
    "at_world": [
-    109.1,
-    256.9,
-    580.0
+    109.3,
+    255.0,
+    579.7
    ],
    "at_part_frame": [
-    3.4,
-    -13.1,
-    -77.6
+    3.6,
+    -15.0,
+    -78.0
    ],
    "frame": "l.arm"
   },
@@ -2552,7 +2588,7 @@
    "part": "r_arm_upper_bone",
    "owner": "rnd/parts/arm.py",
    "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
-   "depth": 4.1,
+   "depth": 4.6,
    "at_world": [
     226.3,
     -294.9,
@@ -2768,16 +2804,16 @@
    "part": "r_arm_upper_bone",
    "owner": "rnd/parts/arm.py",
    "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
-   "depth": 4.2,
+   "depth": 4.5,
    "at_world": [
-    226.1,
-    -254.4,
-    689.5
+    226.4,
+    -252.5,
+    689.4
    ],
    "at_part_frame": [
-    -0.0,
-    -15.6,
-    -77.5
+    0.0,
+    -17.5,
+    -77.8
    ],
    "frame": "r.arm"
   },
@@ -2786,16 +2822,16 @@
    "part": "r_arm_upper_bone",
    "owner": "rnd/parts/arm.py",
    "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
-   "depth": 3.1,
+   "depth": 3.4,
    "at_world": [
-    227.4,
-    -256.9,
+    227.8,
+    -255.0,
     692.7
    ],
    "at_part_frame": [
-    3.4,
-    -13.1,
-    -77.6
+    3.6,
+    -15.0,
+    -78.0
    ],
    "frame": "r.arm"
   },
