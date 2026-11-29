@@ -456,6 +456,12 @@ def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
     WORK.mkdir(parents=True, exist_ok=True)
     b = pcbnew.LoadBoard(str(board_path))
     netclasses(b, margin=0.02)
+    if os.environ.get("PIP_FR_UNLOCK") == "1":   # W27a: a continuation DSN with "fix" wiring made Freerouting 1.9 hang at load
+        for tr in b.GetTracks():
+            tr.SetLocked(False)
+    for tr in list(b.GetTracks()):       # zero-length tracks (left by Freerouting's own SES) make Freerouting 1.9 hang on a reload
+        if tr.GetClass() == "PCB_TRACK" and tr.GetStart() == tr.GetEnd():
+            b.Delete(tr)
     for z in list(b.Zones()):            # a routed board (--continue): the router sees keepouts, not the filled copper
         b.Delete(z)
     edge = 0.9                           # board-edge band the router must keep out of (DRC edge clearance 0.5 mm)
@@ -1071,7 +1077,7 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
             tries = ([(x, 12.0, 0.4, 0.2, False) for x in pairs[:6]] + [(x, 6.0, 0.2, 0.05, False) for x in pairs[:4]]   # then a fine grid,
                      + [(x, 30.0, 0.4, 0.2, False) for x in pairs[:2]])                                        # then a wider box
             if allow_rip:
-                tries += [(x, 12.0, 0.4, 0.2, True) for x in pairs[:3]]                                    # then rip-up
+                tries += [(x, 12.0, 0.4, 0.2, True) for x in pairs[:3]] + [(x, 25.0, 0.4, 0.15, True) for x in pairs[:3]]   # then rip-up
             done = False
             for (d, pa, la, pb, lb), box_pad, stp, mg, rp_ in tries:
                 r = try_path(net, pa, la, pb, lb, pad=box_pad, step=stp, margin=mg, rip=rp_)
