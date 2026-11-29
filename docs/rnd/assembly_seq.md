@@ -159,26 +159,23 @@ Every base screw (rnd/parts/base.py fasteners(); loads, sizes and BOM in [base_f
 
 | Group | Joint | Screws | Pass | Blocked (by) |
 |---|---|---|---|---|
-| pod_deck | wheel pod → deck | 16 | 16/16 ✅ | — |
-| pod_belly | wheel pod → belly pan | 16 | 16/16 ✅ | — |
-| liner | wheel-well liner → pod | 8 | 8/8 ✅ | — |
+| pod_deck | wheel pod → deck | 12 | 12/12 ✅ | — |
+| pod_belly | wheel pod → belly pan | 8 | 8/8 ✅ | — |
 | motor_can | wheel motor → can | 12 | 12/12 ✅ | — |
-| hub_motor | wheel hub → GIM output | 16 | 16/16 ✅ | — |
-| tie | wheel shaft → hub | 16 | 16/16 ✅ | — |
-| wheel | omni wheel → shaft flange | 24 | 24/24 ✅ | — |
+| hub_motor | wheel hub → GIM output | 8 | 8/8 ✅ | — |
+| tie | wheel shaft → hub | 8 | 8/8 ✅ | — |
+| wheel | omni wheel → shaft flange | 12 | 12/12 ✅ | — |
 | hanger | torque hanger → deck | 8 | 8/8 ✅ | — |
 | coupling | mast coupling → deck | 4 | 4/4 ✅ | — |
 | caster_deck | caster guide → deck | 16 | 16/16 ✅ | — |
-| caster_foot | caster foot → top plate (bench) | 16 | 16/16 ✅ | — |
+| caster_foot | caster foot → top plate (bench) | 8 | 8/8 ✅ | — |
 | caster_rod | caster guide rod → top plate (bench) | 8 | 8/8 ✅ | — |
 | solenoid | lock solenoid → caster guide (bench) | 8 | 8/8 ✅ | — |
 | cradle | ballast cradle → deck | 4 | 4/4 ✅ | — |
-| skirt_top | skirt top tab → deck | 8 | 8/8 ✅ | — |
-| skirt_bot | skirt bottom tab → belly pan | 8 | 8/8 ✅ | — |
-| rim | rim arcs → deck | 16 | 16/16 ✅ | — |
+| rim | rim arcs + skirt top tabs → deck | 16 | 16/16 ✅ | — |
 | lidar | lidar adapter → deck | 3 | 3/3 ✅ | — |
 | clip | bumper light ring clips → skirt | 8 | 8/8 ✅ | — |
 | seam | deck quarter seams (bench, deck upside down) | 6 | 6/6 ✅ | — |
-| battery | battery tray (belly_4) → belly pan | 4 | 4/4 ✅ | — |
-| electronics | electronics bay → belly pan (standoffs) | 8 | 8/8 ✅ | — |
-| power_board | power board (Al clamp plate) → belly pan | 4 | 4/4 ✅ | — |
+| battery | battery tray (belly_4) → belly pan | 2 | 2/2 ✅ | — |
+| electronics | electronics bay → belly posts | 2 | 2/2 ✅ | — |
+| power_board | power board (Al clamp plate) → belly pan | 2 | 2/2 ✅ | — |

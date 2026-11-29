@@ -524,7 +524,7 @@ def write_base_report(ba=None):
         jn = first[g]["joint"] if g in first else {"liner": "wheel-well liner → pod", "skirt_bot": "skirt bottom tab → belly pan"}.get(g, g)
         m = mrg.get(g2)
         L.append(f"| {jn} | {s0} / {i0}{(' (' + W24B_NOTE[g] + ')') if g in W24B_NOTE and g != 'liner' and g != 'skirt_bot' else ''} | {n_s.get(g, 0)} / {n_i.get(g, 0)}"
-                 f"{(' (' + W24B_NOTE[g] + ')') if g in ('liner', 'skirt_bot') else ''} | {f'{m}×' if m is not None else '— (no load path left)'} |")
+                 f"{(' (' + W24B_NOTE[g] + ')') if g in ('liner', 'skirt_bot') else ''} | {f"{m}×" if m is not None else "— (captured, no load on a fastener)"} |")
     L += [f"| **total** | **{sum(v[0] for v in W24B_COUNTS.values())} / {sum(v[1] for v in W24B_COUNTS.values())}** | **{len(screws)} / {len(fx) - len(screws)}** | |", "",
           "## W24b fastener design (as updated by W25d)", "",
          "RND_PLAN §4 item 10a / §1 rule 7a: the base had no fastener design (the build guide's base steps showed no screws). Every base joint now has "
@@ -532,7 +532,7 @@ def write_base_report(ba=None):
          "`rnd.assembly_seq.base_fasteners()` (the build guide's fasteners.json format). Structure, bottom up: the 3 mm belly pan is the build plate (pods "
          "stand on it, screwed from below); the deck is joined on the bench and goes on as one piece; everything below it hangs on screws driven from the "
          "deck top into inserts set from below, so each screw pulls its insert into its own shoulder; the wheel train is hub → GIM output (bench), shaft → hub "
-         "(4 ties from the wheel side), wheel → flange.", "",
+         "(2 ties from the wheel side; W24b had 4), wheel → flange.", "",
          "**Load cases** (hand calcs, `base.fastener_loads()`): robot " + f"{base.LOADS['m_robot']} kg + the {base.LOADS['m_basket']} kg basket; worst wheel "
          f"{base.LOADS['wheel_share']:.3f} of the weight (COM 86 mm toward it, tip.md) × {base.LOADS['bump']:.0f} for the 15 mm threshold (planner speed: no free "
          f"fall off the edge below ≈ 0.86 m/s); GIM peak {base.LOADS['tau']} N·m at every wheel joint and its {base.LOADS['tau'] / base.LOADS['r_wheel']:.0f} N at the rim, "
