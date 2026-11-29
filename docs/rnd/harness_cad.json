@@ -14,8 +14,8 @@
   "features": 21,
   "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 371,
-  "corners_under_10xOD_everywhere": 99
+  "corners": 373,
+  "corners_under_10xOD_everywhere": 101
  },
  "routes": {
   "B-RING": {
@@ -898,19 +898,19 @@
    "wires": {
     "sh4": 1
    },
-   "length_mm": 183.3,
+   "length_mm": 219.0,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    4.7,
+    5.4,
     4.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "yaw AS5048A (top plate) \u2192 the shoulder node in the hood's rear bay, along the can's +Y side on the top plate"
+   "note": "yaw AS5048A (top plate) \u2192 the shoulder node in the hood's rear bay, along the can's +Y side on the top plate (loose in the 3 mm gap between the can and the hood wall there: no tie, the hood holds it; `flex` only drops those ties)"
   },
   "L-SND": {
    "group": "pigtail",
@@ -918,13 +918,13 @@
     "26tp": 1,
     "16e": 2
    },
-   "length_mm": 291.9,
+   "length_mm": 314.9,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    8.2,
+    6.7,
     5.699999999999999
    ],
    "bend_fail": [],
@@ -999,13 +999,13 @@
     "16e": 2,
     "26tp": 1
    },
-   "length_mm": 61.1,
+   "length_mm": 63.8,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    7.7,
+    8.5,
     5.699999999999999
    ],
    "bend_fail": [],
@@ -1019,13 +1019,13 @@
     "16e": 2,
     "26tp": 1
    },
-   "length_mm": 88.9,
+   "length_mm": 88.5,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    7.0,
+    6.9,
     5.699999999999999
    ],
    "bend_fail": [],
@@ -1393,19 +1393,19 @@
    "wires": {
     "sh4": 1
    },
-   "length_mm": 183.3,
+   "length_mm": 219.0,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    4.7,
+    5.4,
     4.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "yaw AS5048A (top plate) \u2192 the shoulder node in the hood's rear bay, along the can's +Y side on the top plate"
+   "note": "yaw AS5048A (top plate) \u2192 the shoulder node in the hood's rear bay, along the can's +Y side on the top plate (loose in the 3 mm gap between the can and the hood wall there: no tie, the hood holds it; `flex` only drops those ties)"
   },
   "R-SND": {
    "group": "pigtail",
@@ -1413,13 +1413,13 @@
     "26tp": 1,
     "16e": 2
    },
-   "length_mm": 291.9,
+   "length_mm": 314.9,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    8.2,
+    6.7,
     5.699999999999999
    ],
    "bend_fail": [],
@@ -1494,13 +1494,13 @@
     "16e": 2,
     "26tp": 1
    },
-   "length_mm": 61.1,
+   "length_mm": 63.8,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    7.7,
+    8.5,
     5.699999999999999
    ],
    "bend_fail": [],
@@ -1514,13 +1514,13 @@
     "16e": 2,
     "26tp": 1
    },
-   "length_mm": 88.9,
+   "length_mm": 88.5,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    7.0,
+    6.9,
     5.699999999999999
    ],
    "bend_fail": [],
