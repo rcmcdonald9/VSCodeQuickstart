@@ -10,7 +10,7 @@
 | cover belly_2 | 10 × 232 × 232 | 96 | ✅ |
 | cover belly_3 | 10 × 232 × 232 | 97 | ✅ |
 | cover belly_0 | 11 × 232 × 232 | 97 | ✅ |
-| upper bone | 98 × 136 × 231 | 302 | ✅ |
+| upper bone | 98 × 136 × 231 | 307 | ✅ |
 | torso_shell [1] | 180 × 195 × 230 | 303 | ✅ |
 | torso_shell [2] | 180 × 195 × 230 | 303 | ✅ |
 | head_shell | 176 × 230 × 230 | 245 | ✅ |
@@ -39,9 +39,9 @@
 | dock_tower | 50 × 59 × 150 | 435 | ✅ |
 | yoke | 114 × 132 × 150 | 195 | ✅ |
 | cover collar_top | 2 × 110 × 148 | 22 | ✅ |
-| elbow cassette plate A | 6 × 84 × 146 | 30 | ✅ |
-| elbow pulley hub | 67 × 145 × 145 | 122 | ✅ |
-| elbow cassette plate | 5 × 81 × 129 | 20 | ✅ |
+| elbow cassette plate A | 6 × 84 × 146 | 29 | ✅ |
+| elbow pulley hub | 73 × 145 × 145 | 134 | ✅ |
+| elbow cassette plate | 5 × 81 × 128 | 19 | ✅ |
 | palm | 64 × 75 × 122 | 195 | ✅ |
 | cover mast_cap_l | 54 × 122 × 122 | 34 | ✅ |
 | cover mast_cap_r | 54 × 122 × 122 | 33 | ✅ |
@@ -114,8 +114,8 @@
 
 | Piece | kg |
 |---|---|
-| base | 10.00 |
+| base | 10.19 |
 | upper core | 9.26 |
-| arm (each) | 5.13 |
+| arm (each) | 5.49 |
 | battery | 1.10 |
-| total robot | 30.61 |
+| total robot | 31.53 |
