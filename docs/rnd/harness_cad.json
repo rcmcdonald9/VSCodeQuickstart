@@ -9,13 +9,13 @@
  },
  "summary": {
   "routes": 78,
-  "static_fail": 4,
-  "bend_fail": 2,
-  "features": 23,
+  "static_fail": 0,
+  "bend_fail": 0,
+  "features": 21,
   "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 365,
-  "corners_under_10xOD_everywhere": 95
+  "corners": 371,
+  "corners_under_10xOD_everywhere": 99
  },
  "routes": {
   "B-RING": {
@@ -938,22 +938,17 @@
     "18e": 2,
     "26tp": 1
    },
-   "length_mm": 117.4,
+   "length_mm": 115.1,
    "r_env": 1.4,
    "bend_static": 5.4,
    "bend_flex": 18.0,
    "bend_fan": 5.4,
    "corners_min": [
-    8.5,
+    6.2,
     5.4
    ],
    "bend_fail": [],
-   "fails": [
-    [
-     "l_arm_cover_elbow_bay",
-     -2.46
-    ]
-   ],
+   "fails": [],
    "crossings": [],
    "note": "elbow cartridge: lead out of the rear cap, up the bay into the bay cover's pod and +X into the elbow node (W33c)"
   },
@@ -962,22 +957,17 @@
    "wires": {
     "sh4": 1
    },
-   "length_mm": 171.0,
+   "length_mm": 169.4,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    8.2,
+    6.2,
     4.0
    ],
    "bend_fail": [],
-   "fails": [
-    [
-     "l_arm_cover_elbow_bay",
-     -1.49
-    ]
-   ],
+   "fails": [],
    "crossings": [],
    "note": "elbow AS5048A: lead up the bay into the pod and \u2212X into the elbow node (W33c)"
   },
@@ -989,22 +979,16 @@
     "sts3": 1,
     "sh4": 1
    },
-   "length_mm": 80.8,
+   "length_mm": 78.5,
    "r_env": 1.45,
    "bend_static": 6.0,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    5.9,
+    6.9,
     6.0
    ],
-   "bend_fail": [
-    [
-     1,
-     5.9,
-     6.0
-    ]
-   ],
+   "bend_fail": [],
    "fails": [],
    "crossings": [],
    "note": "elbow-node lead: the node (pod) \u2194 the arm ribbon in the neck: 24 V + CAN B2 in, 12 V / TTL + I\u00b2C out (W33c; in the W26a elbow-lead channel under the housing top)"
@@ -1449,22 +1433,17 @@
     "18e": 2,
     "26tp": 1
    },
-   "length_mm": 117.4,
+   "length_mm": 115.1,
    "r_env": 1.4,
    "bend_static": 5.4,
    "bend_flex": 18.0,
    "bend_fan": 5.4,
    "corners_min": [
-    8.5,
+    6.2,
     5.4
    ],
    "bend_fail": [],
-   "fails": [
-    [
-     "r_arm_cover_elbow_bay",
-     -2.46
-    ]
-   ],
+   "fails": [],
    "crossings": [],
    "note": "elbow cartridge: lead out of the rear cap, up the bay into the bay cover's pod and +X into the elbow node (W33c)"
   },
@@ -1473,22 +1452,17 @@
    "wires": {
     "sh4": 1
    },
-   "length_mm": 171.0,
+   "length_mm": 169.4,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    8.2,
+    6.2,
     4.0
    ],
    "bend_fail": [],
-   "fails": [
-    [
-     "r_arm_cover_elbow_bay",
-     -1.49
-    ]
-   ],
+   "fails": [],
    "crossings": [],
    "note": "elbow AS5048A: lead up the bay into the pod and \u2212X into the elbow node (W33c)"
   },
@@ -1500,22 +1474,16 @@
     "sts3": 1,
     "sh4": 1
    },
-   "length_mm": 80.8,
+   "length_mm": 78.5,
    "r_env": 1.45,
    "bend_static": 6.0,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    5.9,
+    6.9,
     6.0
    ],
-   "bend_fail": [
-    [
-     1,
-     5.9,
-     6.0
-    ]
-   ],
+   "bend_fail": [],
    "fails": [],
    "crossings": [],
    "note": "elbow-node lead: the node (pod) \u2194 the arm ribbon in the neck: 24 V + CAN B2 in, 12 V / TTL + I\u00b2C out (W33c; in the W26a elbow-lead channel under the housing top)"
@@ -1730,24 +1698,6 @@
    "frame": "l.grip"
   },
   {
-   "route": "L-TRK-E",
-   "part": "l_arm_upper_bone",
-   "owner": "rnd/parts/arm.py",
-   "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
-   "depth": 1.2,
-   "at_world": [
-    107.0,
-    218.0,
-    574.7
-   ],
-   "at_part_frame": [
-    -0.0,
-    -52.0,
-    -82.2
-   ],
-   "frame": "l.arm"
-  },
-  {
    "route": "L-WRR",
    "part": "l_arm_hand_palm",
    "owner": "rnd/parts/hand.py",
@@ -1926,24 +1876,6 @@
     -82.8
    ],
    "frame": "r.grip"
-  },
-  {
-   "route": "R-TRK-E",
-   "part": "r_arm_upper_bone",
-   "owner": "rnd/parts/arm.py",
-   "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
-   "depth": 1.2,
-   "at_world": [
-    230.6,
-    -218.0,
-    687.9
-   ],
-   "at_part_frame": [
-    0.0,
-    -52.0,
-    -82.2
-   ],
-   "frame": "r.arm"
   },
   {
    "route": "R-WRR",
