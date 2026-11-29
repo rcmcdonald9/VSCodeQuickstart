@@ -346,7 +346,10 @@ def place(model, comps, pads):
     chan = rem + [r for r in CHANNEL_REFS if r not in POCKET_REFS] + [c for c, ic in deco.items() if ic in ("U9", "U31", "U21")]
     rem = pack(chan, [CHANNEL], 1.0)
     logic = rem + [r for r in order if r not in FIXED and r not in chan and r not in pocket]
-    rem = pack(logic, LOGIC, 1.6)
+    harness = [r for r in logic if mparts[r]["sheet"] == "conn" and r.startswith("J")]   # the harness connectors along the bottom edge
+    rem = pack(harness, [(2.0, 118.0, 238.0, 134.0)], 3.0)
+    logic = rem + [r for r in logic if r not in harness]
+    rem = pack(logic, LOGIC, float(os.environ.get("PIP_PCB_GAP", "2.6")))
     if rem:
         raise SystemExit(f"no room on the board for {rem}")
     return board, nets, fps
