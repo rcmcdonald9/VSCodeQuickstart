@@ -754,7 +754,7 @@ def arm_frame():
 # the boot's face and wall were, so the boot is a plain tube r 53.5 … 55.7 (2 mm off the drum, constant at every wrist angle)
 # from y 31 (1 mm behind the hand's parts, which all lie below y 30) to its back wall; the drum's face closes the front. The
 # split bosses move behind the drum (y 79.5 / 91.5, under the axis).
-WRIST_BOOT = dict(bore=27.0, r_in=53.5, face=(31.0, 31.0), back=100.2, boss_r=38.0, boss_y=(79.5, 91.5))
+WRIST_BOOT = dict(bore=27.0, r_in=53.0, face=(31.0, 31.0), back=100.2, boss_r=38.0, boss_y=(79.5, 91.5))
 
 
 def _wrist_boot():

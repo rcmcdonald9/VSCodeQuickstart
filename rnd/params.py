@@ -164,6 +164,14 @@ assert DETACH_FIT in DETACH_FITS, "PIP_DETACH_FIT must be outboard | recess"
 # Applied in Arm below and in with_arm_motors(), so every motor set carries it. Total 68 g per arm (W21a: "+68 g"); + the W22a
 # R17 neck cup on the upper bone (arm.neck_cup, 7.4 cm³ PETG solid, 9.4 g) = 77 g per arm.
 LOAD_CHAIN_DM = dict(bone_mass_upper=0.050 + 0.009, gripper_mech_mass=0.011, pitch_module_mass=0.007)
+# W26a (2026-11-29) harness features + fastener audit, kg FROM CAD (part volumes × 1.27 g/cm³, the thin printed walls taken
+# solid; PETG-CF tie at 1.27 × 0.8), per arm unless noted: upper arm = the elbow clock-spring ring 18.1 cm³ − the bone's
+# lead channels 6.9 cm³; forearm = the cassette hub 10.0 + the wrist cassette's static rings and channels +6.7 + the bigger
+# wrist boot +11.0 cm³ (the arm covers are otherwise in no mass term); hand = the wrist cassette's drum 16.5 cm³; pitch module
+# = the shoulder tie 139.6 cm³; torso = the electronics deck's hub-tray part 34.7 cm³ (robot); head = the bracket's mast
+# sleeve 42.4 cm³ (robot); roll / yaw stages = the lead channels, the ferrule's plug pocket and the yaw-wall rib.
+W26A_DM = dict(bone_mass_upper=0.0142, bone_mass_fore=0.0351, gripper_mech_mass=0.0209, pitch_module_mass=0.142, torso_struct_mass=0.044,
+               head_mass=0.054, roll_stage_mass=0.001, yaw_stage_mass=-0.002)
 
 # W25b gripper (RND_PLAN §4 item 11, docs/rnd/hand_study.md §5, docs/rnd/gripper_rack.md): "rack1" (default, lead decision
 # 2026-11-29) = (a′) one fixed finger + one finger on a carriage that carries the STS3215 and a 36T module-1 pinion
@@ -211,21 +219,21 @@ class Arm:
     })
     spring_k_nm: float = 4.5       # shoulder balancer torque at the horizontal arm, τ = K·sin(pitch). Loop 5 (rnd/spring.py):
                                    # replaces the "85 % everywhere" assumption; K tuned for a 0.5 kg typical payload
-    bone_mass_upper: float = _AM["bone_mass_upper"] + _RD["bone_upper_dm"] + LOAD_CHAIN_DM["bone_mass_upper"]  # W22a: + the W21a bone tie (LOAD_CHAIN_DM); + roll drive delta (ROLL_DRIVES bone_upper_dm; inline: longer neck); ARM_MOTOR_SETS (D20). GIM6010: D24/D19 (2026-11-27, rnd/parts/arm.py masses): 98 mm housing, no elbow KX74 socket / torque arm, Oldham drive + bolted-can nose/flange/cap, integral 40T = −0.06; + 0.10 for the D13 elbow stage metal (steel shaft, alu pulley, 6801s) the loop-38 roll-up never counted. Loop 40: +98 g housing stiffener (A8, P2 FEA; rnd/parts/arm.py housing_stiffener). FROM CAD (loop 23 roll-up: shell + cap + torque arm 216 g, cassette 52 g, CF neck 10 g, 40T hub 92 g, elbow small hub + KX74 108 g, bearings 90 g, hardware 70 g ESTIMATE = 0.638 kg; +9 g for the 110 mm housing = 0.647), rounded up
-    bone_mass_fore: float = 0.28   # D24 (2026-11-27): wrist KX56 socket (57 g) → bolted output flange + can flange + forearm rim (+23 g). FROM CAD (loop 9): side link with CF Ø30 tube + wrist KX56 socket + bearings + fasteners
+    bone_mass_upper: float = _AM["bone_mass_upper"] + _RD["bone_upper_dm"] + LOAD_CHAIN_DM["bone_mass_upper"] + W26A_DM["bone_mass_upper"]  # W22a: + the W21a bone tie (LOAD_CHAIN_DM); + roll drive delta (ROLL_DRIVES bone_upper_dm; inline: longer neck); ARM_MOTOR_SETS (D20). GIM6010: D24/D19 (2026-11-27, rnd/parts/arm.py masses): 98 mm housing, no elbow KX74 socket / torque arm, Oldham drive + bolted-can nose/flange/cap, integral 40T = −0.06; + 0.10 for the D13 elbow stage metal (steel shaft, alu pulley, 6801s) the loop-38 roll-up never counted. Loop 40: +98 g housing stiffener (A8, P2 FEA; rnd/parts/arm.py housing_stiffener). FROM CAD (loop 23 roll-up: shell + cap + torque arm 216 g, cassette 52 g, CF neck 10 g, 40T hub 92 g, elbow small hub + KX74 108 g, bearings 90 g, hardware 70 g ESTIMATE = 0.638 kg; +9 g for the 110 mm housing = 0.647), rounded up
+    bone_mass_fore: float = 0.28 + W26A_DM["bone_mass_fore"]   # W26a: + the elbow / wrist cassettes and the boot (W26A_DM). D24 (2026-11-27): wrist KX56 socket (57 g) → bolted output flange + can flange + forearm rim (+23 g). FROM CAD (loop 9): side link with CF Ø30 tube + wrist KX56 socket + bearings + fasteners
     bone_wall_mm: float = 1.2      # printed shell wall (rnd/bones.py: strength is never binding)
     cf_tubes: bool = True          # carbon-tube neck + forearm (loop 9: bone-bending sag at the hand 4.1 → 1.5 mm)
-    gripper_mech_mass: float = 0.28 + LOAD_CHAIN_DM["gripper_mech_mass"] + GRIPPERS[GRIPPER]["gripper_dm"]  # W25b: + the PIP_GRIPPER delta (GRIPPERS). W22a: + the W21a wrist roll (6061 spindle, full-complement 6804s; LOAD_CHAIN_DM). D24 (2026-11-27, hand.masses 0.390 → 0.365): KX56 hub + collar → palm boss extension + 6 × M3. FROM CAD (loop 16 gripper v2: fin-ray TPU fingers, tactile pads, palm ToF; rnd/parts/hand.py)
+    gripper_mech_mass: float = 0.28 + LOAD_CHAIN_DM["gripper_mech_mass"] + GRIPPERS[GRIPPER]["gripper_dm"] + W26A_DM["gripper_mech_mass"]  # W26a: + the wrist cassette's drum. W25b: + the PIP_GRIPPER delta (GRIPPERS). W22a: + the W21a wrist roll (6061 spindle, full-complement 6804s; LOAD_CHAIN_DM). D24 (2026-11-27, hand.masses 0.390 → 0.365): KX56 hub + collar → palm boss extension + 6 × M3. FROM CAD (loop 16 gripper v2: fin-ray TPU fingers, tactile pads, palm ToF; rnd/parts/hand.py)
     wrist_cam_mass: float = 0.05
     payload: float = 1.0           # kg at the grasp point (R2)
     # Elbow motor placement: None = at the elbow; a distance (m from the shoulder pitch axis) = motor sits up the
     # upper arm, just past the yaw joint, and drives the elbow through a long belt (precedent: Berkeley Blue moves
     # motors back along belts). The elbow then carries only a pulley hub + bearings.
     elbow_motor_at: float | None = None
-    pitch_module_mass: float = _AM["pitch_module_mass"] + LOAD_CHAIN_DM["pitch_module_mass"] + DETACH_FITS[DETACH_FIT]["pitch_dm"]    # W22a: + the V-band disc stack (LOAD_CHAIN_DM) + the outboard plane's longer hub (DETACH_FITS); ARM_MOTOR_SETS (D20). GIM6010: D24/D19 (2026-11-27, shoulder.masses 0.758 → 0.729): bolted cartridge + Oldham, no KX74 socket / torque fork, integral 60T, bolted pitch hub + outer wall. FROM CAD (loop 7; loop 8 lightening 0.81 → 0.76; loop 10 60T pulley 0.79, rnd/parts/shoulder.py): bracket, pitch shaft + 50T pulley + balancer lever +
+    pitch_module_mass: float = _AM["pitch_module_mass"] + LOAD_CHAIN_DM["pitch_module_mass"] + DETACH_FITS[DETACH_FIT]["pitch_dm"] + W26A_DM["pitch_module_mass"]    # W22a: + the V-band disc stack (LOAD_CHAIN_DM) + the outboard plane's longer hub (DETACH_FITS); ARM_MOTOR_SETS (D20). GIM6010: D24/D19 (2026-11-27, shoulder.masses 0.758 → 0.729): bolted cartridge + Oldham, no KX74 socket / torque fork, integral 60T, bolted pitch hub + outer wall. FROM CAD (loop 7; loop 8 lightening 0.81 → 0.76; loop 10 60T pulley 0.79, rnd/parts/shoulder.py): bracket, pitch shaft + 50T pulley + balancer lever +
                                        # KX-V ferrule, small hub + KX74 socket, bearings, spring/cable/pulley A, V-band clamp. Torso side.
-    roll_stage_mass: float = _RD["roll_stage_mass"]      # inline: ROLL_DRIVES. Belt: FROM CAD (loop 40, rnd/parts/roll.py masses(split=True)): ferrule, roll link + spring ring, roll shaft + split 72T + spring hub, D13 stage + KX74 socket, 2×61808. Loop 10: 0.58
-    yaw_stage_mass: float = _RD["yaw_stage_mass"] + _AM.get("yaw_stage_dm", 0.0)       # (+ ARM_MOTOR_SETS yaw_stage_dm: inline-yaw sets only) # inline: ROLL_DRIVES. Belt: FROM CAD (loop 40, incl. the A8 box walls): clevis + yaw block, yaw shaft + flange + split 40T + spring ring, D13 stage + KX74 socket, 2×61808. Loop 10: 0.47
+    roll_stage_mass: float = _RD["roll_stage_mass"] + W26A_DM["roll_stage_mass"]      # inline: ROLL_DRIVES. Belt: FROM CAD (loop 40, rnd/parts/roll.py masses(split=True)): ferrule, roll link + spring ring, roll shaft + split 72T + spring hub, D13 stage + KX74 socket, 2×61808. Loop 10: 0.58
+    yaw_stage_mass: float = _RD["yaw_stage_mass"] + _AM.get("yaw_stage_dm", 0.0) + W26A_DM["yaw_stage_mass"]       # (+ ARM_MOTOR_SETS yaw_stage_dm: inline-yaw sets only) # inline: ROLL_DRIVES. Belt: FROM CAD (loop 40, incl. the A8 box walls): clevis + yaw block, yaw shaft + flange + split 40T + spring ring, D13 stage + KX74 socket, 2×61808. Loop 10: 0.47
     elbow_hub_mass: float = 0.12   # big pulley + hub + 2×61808 + tensioner when the motor is remote (ESTIMATE)
     wrist_pitch_range_deg: float = 120.0   # ±140 folded the hand into the forearm (collision study); ±120 is realistic and reaches more
     # Wrist roll ± range (2026-11-27, harness track finding): ±180° needs 432° of clock-spring capacity (× 1.2) and the 14–24 mm
@@ -277,9 +285,9 @@ class Upper:
     lift_motor_mass: float = 1.48  # D24 v2 (2026-11-27): D50 Oldham +0.03. Lift v2 (2026-11-27, upper.masses): GIM6010-8 0.39 + printed bracket, cover, bolted can/cap 0.24 + D13 stage metal, belt 2.4 m, idler 0.20 (ESTIMATE) + A15 steel rack m1 10 × 10 × 800 mm 0.63 (FROM CAD volume × 7.85). Was 0.81 (KX cartridge, printed ratchet strip)
     lift_motor: str = "GIM6010-8"
     carriage_mass: float = 0.58    # FROM CAD: printed sleeve + 8×625 bearings + pawl + solenoid
-    torso_struct_mass: float = 0.813 + DETACH_FITS[DETACH_FIT]["torso_dm"] # W22a: + the recess walls (DETACH_FITS); FROM CAD (upper.masses, lift v2: bottom at lift − 75, edge r 30; was 0.867): rounded two-piece body enclosing the pitch modules + electronics tray
+    torso_struct_mass: float = 0.813 + DETACH_FITS[DETACH_FIT]["torso_dm"] + W26A_DM["torso_struct_mass"] # W22a: + the recess walls (DETACH_FITS); FROM CAD (upper.masses, lift v2: bottom at lift − 75, edge r 30; was 0.867): rounded two-piece body enclosing the pitch modules + electronics tray
     compute_mass: float = 0.45     # Pi 5 + Jetson option + CAN + DC-DC
-    head_mass: float = 0.94        # FROM CAD (looks pass) 0.82 + D11 (loop 28): 4.3" screen board ~90 g (ESTIMATE), shell +16 mm ~25 g, larger bezel ~8 g, − eye LEDs
+    head_mass: float = 0.94 + W26A_DM["head_mass"]        # FROM CAD (looks pass) 0.82 + D11 (loop 28): 4.3" screen board ~90 g (ESTIMATE), shell +16 mm ~25 g, larger bezel ~8 g, − eye LEDs
     head_on_mast: bool = True      # owner suggestion (2026-11-25): head fixed on top of the spine; torso + arms ride the lift below it
     cable_mass: float = 0.25
     handle_mass: float = 0.0       # now part of the head bracket (FROM CAD)

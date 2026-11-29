@@ -454,17 +454,17 @@ WRIST_NUT = dict(af=5.6, pocket=2.6, clr_d=3.4, screw="ISO 4762 M3 × 10 + ISO 4
 # where it is drawn: its inner wall (r 29.5 … 31) is inside the can (r 31.2), and the cup's y 31 … 55 holds the cartridge's
 # only joint (the can flange r 31 … 40 at y 39 … 43 on the forearm rim r 31.5 … 40 at y 43 … 48, 6 × M3) and the wrist boot
 # (r 42 … 44.2). So the cassette moves behind the rim, round the forearm's wrist housing, and turns inside out: the static
-# side is the forearm (its housing tube thickened to an inner wall r 34.2 over y 49.5 … 73.5, a front ring r 40.5 … 49 on the
-# rim's back face and a back flange r 34.2 … 49 at y 73.5 … 75, printed with it: no fastener), the rotating side a drum on
-# the hand: a Ø103 tube r 50 … 51.5 from the hand's rotating face (hand.wp_cassette_face, y 29.5 … 31, bonded to it by its
+# side is the forearm (its housing tube r 32.7 is the inner wall over y 49.5 … 73.5, a front ring r 40.5 … 49 on the
+# rim's back face and a back flange r 32.2 … 49 at y 73.5 … 74.7, 1.2 mm, printed with it: no fastener), the rotating side a drum on
+# the hand: a Ø102 tube r 50 … 51 (1.0 mm; R2 mass) from the hand's rotating face (hand.wp_cassette_face, y 29.5 … 31, bonded to it by its
 # front ring r 46 … 51.5) back to y 76.5, 1 mm off the static rings (it slides on over them from the hand side with the hand;
-# drawn in the palm's entry). Cavity r 34.2 … 50 × 24 (y 49.5 … 73.5): the 22.8 × 1.3 ribbon, 1.3 m, packs ≈ 1.1 turns
+# drawn in the palm's entry). Cavity r 32.7 … 50 × 24 (y 49.5 … 73.5): the 22.8 × 1.3 ribbon, 1.3 m, packs ≈ 1.1 turns
 # theoretical (≈ 320° at the harness's packing factor) against 264° needed (rnd/harness.py; it was r 31 … 46: 316°). The
 # flange screws stay at r 36 in front of the cavity (heads at y 39, behind the hand), M3 × 10 so their tips end at y 49.
 # The wrist boot grows round the drum (covers._wrist_boot). The inner end is clamped on the sleeve, the outer on the drum;
 # the ribbon reaches the bridge through a slot in the back flange and the hand through the face's window.
-WRIST_CASS = dict(r_in=34.2, r_out=50.0, y=(49.5, 73.5), front=(48.0, 40.5), back_t=1.5, drum_t=1.5, gap=1.0, drum_y=(29.5, 76.5), face=(46.0, 31.0),
-                  slot=(14.0, 4.0))
+WRIST_CASS = dict(r_in=32.7, r_out=50.0, y=(49.5, 73.5), front=(48.0, 40.5), back_t=1.2, drum_t=1.0, gap=1.0, drum_y=(29.5, 75.7), face=(46.0, 31.0),
+                  slot=(14.0, 4.0))   # W26a R2 mass trim: the housing tube itself is the inner wall (r 32.7), 1.2 mm flanges, 1.0 mm drum
 
 
 def _wax(y0, r0, r1, L):
@@ -475,8 +475,7 @@ def _wax(y0, r0, r1, L):
 def wrist_cassette_static() -> Part:
     k = WRIST_CASS
     (y0, y1), r_t = k["y"], (J4310["od"] + 2 * 2.4 + 0.6 + 0.6) / 2      # the housing tube's bore (forearm: can_d / 2)
-    s = _wax(k["front"][0] - 0.5, r_t + WALL - 0.5, k["r_in"], y1 + k["back_t"] - k["front"][0] + 0.5)          # inner wall (the tube thickened)
-    s += _wax(k["front"][0], k["front"][1], k["r_out"] - k["gap"], y0 - k["front"][0])                         # front ring on the rim's back face
+    s = _wax(k["front"][0], k["front"][1], k["r_out"] - k["gap"], y0 - k["front"][0])                          # front ring on the rim's back face (the tube is the inner wall)
     s += _wax(y1, k["r_in"] - 0.5, k["r_out"] - k["gap"], k["back_t"])                                           # back flange
     w, h = k["slot"]
     s -= Pos(0, y1 + k["back_t"] / 2, -FORE_L + (k["r_in"] + k["r_out"]) / 2) * Box(w, k["back_t"] + 2, h)       # ribbon slot toward the bridge
@@ -611,8 +610,8 @@ HX = {
 # the hub tube facing the forearm's CF tube. 2.4 mm static ↔ forearm gap, constant (planes normal to the elbow axis; ≤ 8 mm).
 # The ring stands 2.5 mm off the housing face on a collar round the sleeve (r 27.3 … 33), so the +Y seat caps' M3 keep their
 # straight Ø12 driver path (y ≤ 55.5; rnd/assembly_seq.py R14 c); the cavity is 16.8 mm (0.4 a side of the 16 mm ribbon).
-ESPRING = dict(r_in=35.0, r_out=52.0, wall=1.6, y_face=54.0, stand=2.5, collar_r=33.0, back_t=1.6, cav=(58.1, 74.9), sleeve_r=27.3, hub_t=1.6,
-               lid_t=1.2, gap=0.3, run=1.0, dog=dict(w=5.6, r=(33.4, 39.7), depth=3.7, ang=(90.0, 270.0)), win_ring=(12.0, 6.0), win_hub=(6.0, 12.0))
+ESPRING = dict(r_in=35.0, r_out=52.0, wall=1.2, y_face=54.0, stand=2.5, collar_r=33.0, back_t=1.2, cav=(58.1, 74.9), sleeve_r=27.3, hub_t=1.2,
+               lid_t=1.0, gap=0.3, run=1.0, dog=dict(w=5.6, r=(33.4, 39.7), depth=3.7, ang=(90.0, 270.0)), win_ring=(12.0, 6.0), win_hub=(6.0, 12.0))
 
 
 def _ax_ring(y0, r0, r1, L, z=-ELBOW_Z):
