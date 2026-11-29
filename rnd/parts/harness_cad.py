@@ -978,7 +978,8 @@ def sweep(R, routes, log=print, quick=False):
 
 SPRINGS = {  # joint: (static frame, axis origin, axis, r_in, r_out, cavity centre along the axis) — the cassettes as drawn here
     "pitch": ("sh", (0.0, 0.0, 0.0), (0, 1, 0), 25.5, 45.0, -28.0),     # v5: cavity y −34.3 … −21.5 in the drawn ring (was −22, on its floor)
-    "roll": ("pitch", (0.0, 70.0, 0.0), (1, 0, 0), 23.0, 38.0, 70.7),     # v5: r_in 22 → 23 (the drawn spiral touched the spring hub)
+    "roll": ("pitch", (0.0, 70.0, 0.0), (1, 0, 0), 25.0, 38.0, 70.7),     # v5: r_in 22 → 23 (the drawn spiral touched the spring hub); W33c: → 25: the
+                                                                         # hub (dogs r ≤ 24.3) goes in through the staged cassette (guide 10.1: 0.97 mm)
     "yaw": ("rollout", (0.0, 70.0, 0.0), (0, 0, 1), 22.5, 42.5, -82.5),
     "elbow": ("arm", (0.0, 0.0, -200.7), (0, 1, 0), 35.0, 52.0, 66.5),   # v5: W26a cassette cavity y 58.1 … 74.9 (arm.ESPRING)
     "wrist": ("fore", (0.0, 0.0, -280.0), (0, 1, 0), 32.7, 50.0, 61.5),  # v5: W26a cassette behind the rim, r 32.7 … 50, y 49.5 … 73.5 (arm.WRIST_CASS)
