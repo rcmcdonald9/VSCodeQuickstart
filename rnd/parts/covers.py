@@ -959,8 +959,8 @@ def torso_frame(lift_mm):
     bp = Pos(xt - WALL / 2, 0, (zb + zp + WALL) / 2) * Box(WALL, pas + 4, zp + WALL - zb)
     # W33b: a tongue off the plate's top closes the pod floor's mouth from below once the pod is on (the plate goes on after it,
     # along +y, under the pod floor): with the mouth open the Ø12 probe reached the pitch cans through the back wall's ribbon slots
-    tx0 = hx1 - 1.0
-    bp += Pos((tx0 + xt) / 2, (m[0] + m[1]) / 2, zp - POD_TONGUE["gap"] - WALL / 2) * Box(xt - tx0, m[1] - m[0] + 2 * POD_TONGUE["lap"], WALL)
+    tx0, ty0, ty1 = hx1 - 1.0, -(pas + 4) / 2, m[1] + POD_TONGUE["lap"]          # on −y it runs out to the plate's side strip (the carriage
+    bp += Pos((tx0 + xt) / 2, (ty0 + ty1) / 2, zp - POD_TONGUE["gap"] - WALL / 2) * Box(xt - tx0, ty1 - ty0, WALL)   # cut leaves only those above z 680)
     out.append(("back_plate", _main(bp - car - rack), "white"))
     return out
 
