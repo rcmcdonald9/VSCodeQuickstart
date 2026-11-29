@@ -59,7 +59,7 @@ BACK = 0.97                         # HTD 5M: pitch line → belt back (3.6 thic
 #   - installation: no slack is needed. The small pulley keeps only its motor-side flange (the hub-side flange is turned
 #     off), so with the idler retracted the belt slides axially, in mesh, off the pulley's teeth onto the hub toward wall B
 #     (and back on): Gates' rule for fixed-centre drives (one pulley flangeless on the installation side). The big pulleys
-#     (pitch 60T, yaw 40T flangeless; elbow 40T flanged both sides) and the idler's flanges keep the belt tracking.
+#     (pitch 60T, yaw 40T flangeless; elbow 44T (W32a; was 40T) flanged both sides) and the idler's flanges keep the belt tracking.
 IDLER_TAKEUP = dict(preload=0.25, EA=50e3, tol_belt=0.46, tol_centre=0.4, stretch_in=0.2)
 INSTALL_SLACK = 0.0
 RELEASE_SLACK = 0.5                 # slack with the idler at the retracted end of its slot (the belt slides off loose)
@@ -165,7 +165,7 @@ def centre_for(z_small, z_big, belt_teeth):
 
 
 # Stock belts (teeth = pitch length / 5) per stage. Gates/Optibelt-class HTD 5M stock lengths (ESTIMATE until ordered).
-STOCK_TEETH = {"shoulder_pitch": 71, "shoulder_roll": 95, "upper_yaw": 63, "elbow": 59, "elbow_d20": 76}
+STOCK_TEETH = {"shoulder_pitch": 71, "shoulder_roll": 95, "upper_yaw": 63, "elbow": 61, "elbow_d20": 76}   # W32a: elbow 20T:44T on 305-5M (was 40T, 295-5M)
 
 
 def cad_centres():
@@ -222,7 +222,7 @@ PRINT_CENTRE_TOL = 0.1               # mm, two bearing seats in one FDM print (E
 D26_TENSION = dict(f_err=0.04, mu_err=0.05, span_err=0.02, step=0.30 * math.sin(math.radians(5.0)), bond=0.02, runin=0.05,
                    alpha=68e-6 - 6e-6, dT=(-10.0, 20.0), mu_kg_m=0.06, window=(0.75, 1.35), EA_steel=150e3)
 # mu: HTD 5M 15 mm ≈ 60 g/m (ESTIMATE, weigh one belt); EA_steel: PU steel cord (shoulder.idler, ESTIMATE)
-D26_OFFSET = {"elbow": 0.51, "upper_yaw": 0.55, "elbow_d20": 0.44}   # CAD: mm over the stock belt's exact centre = the target stretch
+D26_OFFSET = {"elbow": 0.55, "upper_yaw": 0.55, "elbow_d20": 0.44}   # CAD: mm over the stock belt's exact centre = the target stretch (W32a: elbow 305-5M off_target 0.548 → 0.55; was 0.51 on 295-5M)
 
 
 GIM6010_OUT_BRG_N = 800.0            # GIM6010-8 output: "max radial load 800 N, max axial 200 N" (OpenELAB reseller listing, found
@@ -620,7 +620,7 @@ def stage(joint, ratio, z_small, centre_mm, width_mm, d: Design = BASELINE):
 # exact centre for its stock belt (70.70 for 295-5M, D20 83.89 for 380-5M); pitch 70 → 70.15 and yaw 80 → 80.93 belong to
 # shoulder.py / roll.py (adjuster() reports what each CAD centre leaves of the ±1 mm eccentric).
 STAGES = [("shoulder_pitch", 3.0, 20, 70, 15), ("shoulder_roll", 80 / 18, 18, 103.3, 15), ("upper_yaw", 2.0, 20, 81.48, 15),
-          ("elbow", BASELINE.arm.elbow_teeth / 20, 20, round(BASELINE.arm.elbow_belt_c * 1000, 2), 15)]   # D20 switch: 20T:40T or 20T:60T
+          ("elbow", BASELINE.arm.elbow_teeth / 20, 20, round(BASELINE.arm.elbow_belt_c * 1000, 2), 15)]   # D20 switch: 20T:44T (W32a; was 20T:40T) or 20T:60T
 from .params import ROLL_DRIVE as _RD                     # D24 (owner, 2026-11-27): the inline GIM8108-36 roll has no belt
 if _RD == "inline":
     STAGES = [s for s in STAGES if s[0] != "shoulder_roll"]

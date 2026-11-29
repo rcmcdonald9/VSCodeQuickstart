@@ -2,17 +2,24 @@
 
 6000 random right-arm poses across the full joint ranges (MuJoCo twin, static). A pitch-only balancer τ = K·sin(pitch) (zero-free-length spring + cable: Anglepoise / Herder gravity balancing) is fitted to the arm's own weight.
 
-**Design K = 4.50 N·m** (spring torque at the horizontal arm; `params.arm.spring_k_nm`). A least-squares fit to the bare arm gives 5.03 N·m; a K sweep showed 4.0 minimises the 95th-percentile motor torque for a 0.5 kg typical payload (0.5 kg: 5.2 N·m; 1 kg: 7.3 N·m). The spring preload is screw-adjustable (Anglepoise precedent), so K can be re-tuned per task.
+**Design K = 5.40 N·m** (spring torque at the horizontal arm; `params.arm.spring_k_nm`). A least-squares fit to the bare arm gives 5.40 N·m. The spring preload is screw-adjustable (pulley A's slot, Anglepoise precedent), so K can be re-tuned per task. W32a: 4.5 → 5.4 N·m once the arm covers carried their mass (params.ARM_COVERS, placed at their CAD centroids here); the sweep below (pitch p95, N·m) falls with K up to the slot's end at every payload.
+
+| K (N·m) | 4.5 | 5.0 | 5.4 | 5.6 |
+|---|---|---|---|---|
+| p95, 0 kg | 5.42 | 5.27 | 5.26 | 5.28 |
+| p95, 0.5 kg | 7.66 | 7.39 | 7.26 | 7.19 |
+| p95, 1 kg | 10.01 | 9.71 | 9.49 | 9.41 |
+| rated / p95 at 1 kg | 1.424 | 1.467 | 1.502 | 1.514 |
 
 | Motor torque needed at the pitch joint | 95th percentile | Worst pose |
 |---|---|---|
-| No spring, 1 kg payload | 13.1 N·m | 17.7 N·m |
-| Spring, arm only | 5.0 N·m | 8.3 N·m |
-| **Spring, 1 kg payload** | **9.5 N·m** | **13.2 N·m** |
+| No spring, 1 kg payload | 13.8 N·m | 18.5 N·m |
+| Spring, arm only | 5.3 N·m | 9.5 N·m |
+| **Spring, 1 kg payload** | **9.6 N·m** | **13.3 N·m** |
 | Joint capacity (GIM6010-8 × 3.0 belt), rated / peak | 14.2 | 31.3 |
 
-The spring cancels **39%** of the arm's self-weight torque at the 95th percentile (arm_sizing assumed 85 % everywhere).
-Margin with payload: rated / 95th pct **1.49×**, peak / worst pose **2.37×**.
+The spring cancels **40%** of the arm's self-weight torque at the 95th percentile (arm_sizing assumed 85 % everywhere).
+Margin with payload: rated / 95th pct **1.48×**, peak / worst pose **2.36×**.
 
 ## Every arm joint over the whole workspace (1 kg payload, static, balancer on)
 
@@ -20,10 +27,10 @@ The planar check in [arm sizing](arm_sizing.md) only looks at a straight horizon
 
 | Joint | Actuator × ratio | Need: 95th pct / worst (N·m) | Rated / peak | Margin rated/p95 | Margin peak/worst |
 |---|---|---|---|---|---|
-| shoulder_pitch | GIM6010-8 × 3 | 9.4 / 13.1 | 14.2 / 31.3 | 1.51 | 2.39 ✅ |
-| shoulder_roll | GIM8108-36 × 1 | 13.8 / 17.8 | 35.1 / 102.9 | 2.54 | 5.78 ✅ |
-| upper_yaw | GIM6010-8 × 2 | 5.5 / 7.3 | 9.5 / 20.9 | 1.73 | 2.87 ✅ |
-| elbow | GIM6010-8 × 2 | 6.4 / 7.3 | 9.5 / 20.9 | 1.48 | 2.87 ⚠️ |
+| shoulder_pitch | GIM6010-8 × 3 | 9.5 / 13.0 | 14.2 / 31.3 | 1.50 | 2.41 ✅ |
+| shoulder_roll | GIM8108-36 × 1 | 14.5 / 18.6 | 35.1 / 102.9 | 2.42 | 5.52 ✅ |
+| upper_yaw | GIM6010-8 × 2 | 5.7 / 7.6 | 9.5 / 20.9 | 1.66 | 2.76 ✅ |
+| elbow | GIM6010-8 × 2.2 | 6.7 / 7.6 | 10.4 / 23.0 | 1.57 | 3.04 ✅ |
 | wrist_pitch | DM-J4310-2EC_V1.1 × 1 | 1.8 / 1.9 | 3.0 / 7.0 | 1.64 | 3.64 ✅ |
 
 **Loop 5 change:** upper-arm yaw DM-J4310 direct (rated/p95 0.65×, ❌) → **GIM6010-8 × 2 belt**. It's cheaper (~$70 per arm), backdrivable, the same part as the other big joints, and adds +0.29 kg per arm. Considered: DM-J4340P direct (1.96×, +70 g, +$29, but 40:1 gearing is barely backdrivable).
