@@ -33,3 +33,52 @@ Caused by: java.lang.NullPointerException: Cannot invoke "com.google.gson.JsonEl
 2026-11-29 20:10:32.072 [Thread-22] WARN  FloatLine: Parameter is null
 2026-11-29 20:10:51.030 [Thread-22] WARN  FloatLine: Parameter is null
 2026-11-29 20:10:51.194 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:11:08.655 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:11:08.938 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:11:28.649 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:11:28.827 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:11:49.731 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:11:50.049 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:12:08.178 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:12:08.357 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:12:26.231 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:12:26.467 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:12:42.110 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:12:42.253 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:12:58.746 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:12:59.109 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:13:16.882 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:13:17.075 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:13:36.586 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:13:36.834 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:13:55.094 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:13:55.250 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:14:12.356 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:14:12.570 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:14:28.491 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:14:28.719 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:14:44.393 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:14:44.563 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:14:59.328 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:14:59.499 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:15:17.510 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:15:17.692 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:15:33.418 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:15:33.633 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:15:48.344 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:15:48.571 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:16:01.683 [Thread-22] WARN  There were only 6.00 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-11-29 20:16:04.679 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:16:04.973 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:16:32.703 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:16:33.011 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:16:53.665 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:16:53.952 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:17:12.380 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:17:12.550 [Thread-22] WARN  FloatLine: Parameter is null
+2026-11-29 20:17:27.678 [Thread-22] INFO  Auto-routing was completed in 7 minute(s) 58.34 seconds.
+2026-11-29 20:17:27.783 [Thread-22] INFO  Starting route optimization on 1 thread...
+2026-11-29 20:17:41.843 [Thread-22] INFO  Route optimization was completed in 14.06 seconds.
+2026-11-29 20:17:41.899 [Thread-22] INFO  Saving 'safety_power_cont7.ses'...
+exit 0
+Sun Nov 29 20:17:42 UTC 2026
