@@ -1838,3 +1838,10 @@ One long push instead of half-hour runs. In order:
   - **Regressions found:** fetch, can and shelf have dropped since W29b (46 → 41, 47 → 39, 20 → 14). They come from W30a–W43, unnoticed because the Monte Carlo wasn't re-run.
   - **New finding:** passing basket trial 1035 has its ZMP 86 mm outside the support polygon (the upper arm presses the basket at 160 N); arm–object contact doesn't fail a run.
   - **Lead decision (tightening, not loosening):** a run whose ZMP leaves the support polygon fails, whatever the cause. A follow-up engineer adds the rule, fixes the basket planner gap, and finds the fetch/can/shelf regressions.
+- **W46a + W46b (task sim: ZMP fail rule, basket set-down, D20-geometry regression): merged.**
+  - **Rule:** a run fails if its ZMP leaves the support polygon. Object forces are averaged over every physics step.
+  - **Basket set-down:** the planner models the basket as its walls and holds the lift ≥ 0.62 m. Worst passing margin −86 → +46 mm.
+  - **Bisect:** the fetch/can/shelf drop since W29b came from the D20 merge, through the larger D20 arm collision shapes (not masses).
+  - **Fixes:** four $0 planner rules bring the Monte Carlo back: fetch 47, can 47, shelf 17 (W29b 20; the 3 missing are a D20 upper-arm geometry effect).
+  - **Totals:** 197/350 on the 7 configurations that pass nominally (W45a 171/350); no run tipped.
+  - **Tasks with no motor set named now run the real robot (D20).** This exposed **vacuum/pushpull failing nominally**: a wpitch_l tracking fault in the pull, 48° against 20°. It passes with gim6010, so the earlier pass came from a motor mix that doesn't exist. Nominal 8/21 → 7/21. → W47a.
