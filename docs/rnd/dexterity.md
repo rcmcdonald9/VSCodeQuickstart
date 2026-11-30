@@ -35,4 +35,4 @@ the body: 78 / 78 / 71 against 78 / 77 / 68 %). The history columns are from the
 | top-down, people near (roll 5…100°; D25) | 19% (-17 points) | (not a target) | | | ℹ️ |
 | 45° angled, people near (roll 5…100°; D25) | 60% (-19 points) | (not a target) | | | ℹ️ |
 | side (horizontal), people near (roll 5…100°; D25) | 67% (-11 points) | (not a target) | | | ℹ️ |
-| side, across the body, people near (roll 5…100°; D25) | 50% (-19 points) | (not a target) | | | ℹ️ |
+| side, across the body, people near (roll 5…100°; D25) | 51% (-18 points) | (not a target) | | | ℹ️ |
