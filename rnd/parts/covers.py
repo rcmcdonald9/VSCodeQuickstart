@@ -808,10 +808,14 @@ def _wrist_boot():
     zc, zl = -arm.FORE_L + (q0 + q1) / 2, q1 - q0
     b += Pos((x0 + x1) / 2, c["back"] - 0.1 + (r["depth"] + 0.1) / 2, zc) * Box(x1 - x0 + 2 * WALL, r["depth"] + 0.1, zl + 2 * WALL)
     b -= Pos((x0 + x1) / 2, c["back"] - WALL - 0.1 + (r["depth"] + 0.1) / 2, zc) * Box(x1 - x0, r["depth"] + 0.1, zl)
+    # the second relief's walls stop at the first pocket (no shelf inside it: the drop crosses the second relief's top edge
+    # inside the first pocket, and the +X half slides on along x over it, guide 16.3)
+    r = WRIST_RELIEF
+    b -= Pos(0, c["back"] - WALL - 0.1 + (r["depth"] + 0.1) / 2, -arm.FORE_L + (r["z"][0] + r["z"][1]) / 2) * Box(r["w"], r["depth"] + 0.1, r["z"][1] - r["z"][0])
     return b
 
 
-WRIST_RELIEF = dict(w=28.0, z=(-35.0, 27.0), depth=3.2)     # wrist-axis-relative z span; pocket depth past the back wall's inner face
+WRIST_RELIEF = dict(w=28.0, z=(-35.0, 27.0), depth=3.6)     # wrist-axis-relative z span; pocket depth past the back wall's inner face (W33c: 3.2 → 3.6, the DM-J4310 drop crosses behind the pigtail in it)
 WRIST_RELIEF_D = dict(x=(0.0, 58.0), z=(-27.0, 11.0), depth=4.4)   # W33c (+X half): x span from the split (no end wall the slide-on would drag over the drop), z, depth
 
 

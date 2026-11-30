@@ -65,8 +65,8 @@ texts in rnd/assembly_seq.py and rnd/run_all.py's belts caption. Base commit: f8
   web_steps.json: 6.2 the crank on from inboard after the shaft (40 mm from −Y; it cannot pass the 61808's Ø40 bore with the
   shaft), 10.1 the roll ring's last sideways approach 8 → 1.5 mm (the spiral rides 1.85 mm off the hub's core). With it both
   read 0 (scratch steps_w33c.json, on the chk3 export).
-- Masses (params.ARM_COVERS, FROM CAD): hood +16.36 cm³, node shelf 16.82, bay cover + pod +12.42, bone fence 5.30, boot +1.71
-  → per arm roll +42.2 g, upper +22.5 g, fore +2.2 g (+60.8 g).
+- Masses (params.ARM_COVERS, FROM CAD): hood +16.36 cm³, node shelf 16.82, bay cover + pod +12.42, bone fence 5.30, boot +1.60
+  → per arm roll +42.2 g, upper +22.5 g, fore +2.0 g (+60.7 g).
 
 ## Next
 1. Export → harness_cad → check 6,8–12,16 (+ the patched 6.2/10.1) → rnd.check --since f84588f.
