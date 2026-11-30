@@ -385,6 +385,10 @@ def build_xml(d, extra_world="", extra_assets="", extra_root="", timestep=0.002)
 class Kin:
     """Kinematic two-arm IK on the twin (CAD hulls for self-collision) with the task's furniture for clearance checks.
     q vector: [lift, pitch_r … wroll_r, pitch_l … wroll_l] (13). Base pose (x, y, yaw) is set, not solved."""
+    N_PLACED = 6                 # W46a: boxes available to model a load being set down (Kin.placed)
+    PLACED_CLEAR = 0.010         # the arm links' clearance to it (m): the load clearance of the held box
+    LIFT_SCAN = True             # W46a: solve() retries a pose whose every solution collides with the lift held higher
+    _placed_set = False
 
     def __init__(self, d, furniture_xml="", furn_clear=0.004):
         root = ET.fromstring(twin.build_xml(d))
@@ -418,6 +422,13 @@ class Kin:
         hc = ET.SubElement(world, "body", name="heldc", mocap="true", pos="0 0 -20")
         ET.SubElement(hc, "geom", name="heldc", type="cylinder", size="0.6 0.6", contype="2", conaffinity="1", rgba="0 1 0 .3", margin="0.01")
         ET.SubElement(hc, "geom", name="heldcf", type="cylinder", size="0.6 0.6", contype="4", conaffinity="0", rgba="0 1 0 .3", margin=str(furn_clear))
+        # W46a: a load the hands are setting down or releasing (the basket on the floor) as its walls, not the held box: boxes
+        # placed in the world (Kin.placed), checked against the arm links with the load clearance (hands and base excluded)
+        # (one mocap body each, compiled large and resized at use, as the held box: the broadphase keeps the compiled bounds)
+        for k in range(self.N_PLACED):
+            pb = ET.SubElement(world, "body", name=f"placed{k}", mocap="true", pos="0 0 -20")
+            ET.SubElement(pb, "geom", name=f"placed{k}", type="box", size="0.6 0.6 0.6", contype="2", conaffinity="1",
+                          rgba="1 .5 0 .3", margin="0.05")
         if furniture_xml:
             for e in ET.fromstring(f"<w>{furniture_xml}</w>"):
                 for g in e.iter("geom"):
@@ -456,6 +467,9 @@ class Kin:
         self.heldf_gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "heldf")
         self.heldc_gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "heldc")
         self.heldcf_gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "heldcf")
+        self.placed = None                       # W46a: [(centre (3,) world, half (3,), yaw rad)] boxes of a load being set down
+        self.placed_gids = [mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, f"placed{k}") for k in range(self.N_PLACED)]
+        self.lift_min = None                     # W46a: a lower bound on the lift (m) while a set-down needs the elbows high
         self.furn_gids = [g for g in range(m.ngeom) if m.geom_bodyid[g] == 0 and m.geom_contype[g] == 2 and m.geom_conaffinity[g] == 5]
 
     def _under(self, b, top):
@@ -467,6 +481,14 @@ class Kin:
 
     def set_base(self, xyyaw):
         self.base = np.asarray(xyyaw, float)
+
+    def set_furn_clear(self, c):
+        """The furniture clearance the checks demand (m; default 4 mm); returns the previous one (W46a: a transfer that sweeps
+        an arm past a furniture edge can ask for more)."""
+        old = self.furn_clear
+        self.furn_clear = float(c)
+        self.m.geom_margin[self.furn_gids] = max(float(c), 0.004)
+        return old
 
     def fk(self, q):
         self.d.qpos[self.badr] = self.base
@@ -514,8 +536,23 @@ class Kin:
         else:
             d.mocap_pos[0] = (0, 0, -20)
             mujoco.mj_kinematics(m, d)
+        if self.placed is not None or self._placed_set:
+            for k, g in enumerate(self.placed_gids):
+                mid = m.body_mocapid[m.geom_bodyid[g]]
+                if self.placed is not None and k < len(self.placed):
+                    c, half, yaw = self.placed[k]
+                    d.mocap_pos[mid] = c
+                    d.mocap_quat[mid] = (math.cos(yaw / 2), 0, 0, math.sin(yaw / 2))
+                    m.geom_size[g] = half
+                    m.geom_rbound[g] = float(np.linalg.norm(half))
+                    m.geom_aabb[g] = (0, 0, 0, *half)
+                else:
+                    d.mocap_pos[mid] = (0, 0, -20)
+            self._placed_set = self.placed is not None
+            mujoco.mj_kinematics(m, d)
         mujoco.mj_collision(m, d)
         out = []
+        pset = set(self.placed_gids) if self.placed is not None else ()
         for i in range(d.ncon):
             c = d.contact[i]
             b1, b2 = m.geom_bodyid[c.geom1], m.geom_bodyid[c.geom2]
@@ -529,6 +566,13 @@ class Kin:
                     if any(rb in self.hand_bodies[s] for s in SIDES) or c.dist > 0.01:      # 10 mm clearance to the load
                         continue
                     out.append(("held object", mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, rb), "held", c.dist))
+                    continue
+                if c.geom1 in pset or c.geom2 in pset:               # W46a: the load being set down / released
+                    if rb == self.robot or any(rb in self.hand_bodies[s] for s in SIDES) or c.dist > self.PLACED_CLEAR:
+                        continue
+                    out.append(("held object", mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, rb), "placed load", c.dist))
+                    continue
+                if not pset and (c.geom1 in self.placed_gids or c.geom2 in self.placed_gids):
                     continue
                 if any(rb in self.hand_bodies[s] for s in self.allow_hand_contact):
                     continue
@@ -576,6 +620,17 @@ class Kin:
                 best, info0 = q, dict(info, signs=signs)
             elif best is None and (info0 is None or info.get("err", 9) < info0.get("err", 9)):
                 info0 = info
+        if best is None and seeds and info0 is not None and info0.get("col") and self.LIFT_SCAN:
+            # W46a planner rule ($0): the pose is reachable but every solution clips something (the D20 upper arm on a counter
+            # or table edge): the lift is the arms' free coordinate, so hold it higher in 2 cm steps and solve the arms alone
+            qc = np.asarray(info0["q"], float)
+            free = [i for s in targets for i in range(1 + 6 * SIDES.index(s), 7 + 6 * SIDES.index(s))]
+            tg = {s: dict(t) for s, t in targets.items()}
+            for lift in np.arange(qc[0] + 0.02, self.hi[0] - 1e-3, 0.02):
+                q1 = qc.copy(); q1[0] = lift
+                q, info = self._solve(tg, q1, free=free, seeds=False, **{k: v for k, v in kw.items() if k != "seeds"})
+                if q is not None:
+                    return q, dict(info, lift_scan=float(lift))
         return best, info0
 
     def _solve(self, targets, q0, free=None, seeds=True, w_axis=0.15, w_jaw=0.10, w_reg=0.002, tol=(0.006, 10.0, 12.0),
@@ -590,6 +645,8 @@ class Kin:
         if self.roll_min is not None and bounds is None:
             for i in (2, 8):                                 # roll_r, roll_l (q index): elbows held out (positive roll abducts)
                 lo[i] = min(max(lo[i], self.roll_min), hi[i] - 1e-3)
+        if self.lift_min is not None and bounds is None:     # W46a: the lift held up (elbows over a load being set down)
+            lo[0] = min(max(lo[0], self.lift_min), hi[0] - 1e-3)
 
         def full(x):
             q = q0.copy(); q[free] = x

@@ -334,6 +334,7 @@ class Basket(Task):
             cb = cb - np.array([0.055, 0.0, 0.0])                    # the basket moved by the push less the free travel (≈ 55 mm)
         R.line("hooks in", self.handle_targets(cb, 0.0, z_seat - 0.015, inward=0.014), n=3, payload=0.0)
         R.line("hands up", self.handle_targets(cb, 0.0, z_seat + 0.12, inward=0.014), n=6, payload=0.0)
+        R.K.placed = R.K.lift_min = None                              # W46a: the hands are out of the basket
 
     FLOOR_GAP = 0.06         # option (b): the basket's far side this far from the bed's edge (m), measured by the head camera (3 cm:
                              # the basket swings ≈ 2 cm out while lowered and caught the bed's side in the Monte Carlo)
@@ -359,10 +360,68 @@ class Basket(Task):
         cb = RB.to_world(R.base, (x_set, 0.0, 0.0))
         R.K.held["furniture"] = False
         z0 = self.z_seat()                                           # the seat geometry (not the post-capture height)
+        if self.SETDOWN_ELBOWS:
+            self.elbows_over_rim(R, cb, z0, pre)
         R.line("lower to 4 cm over the floor", self.handle_targets(cb, 0.0, z0 + 0.040, inward=pre), n=10, tol=TIGHT)
         self.land(R, cb, z0, m_, mode, pre, "floor")
         sc["floor_goal"] = float(edge[0])
         self.unhook(R, cb, z0)
+
+    SETDOWN_ELBOWS = True    # W46a planner rule (below)
+    SWING_X = 0.020          # m: how far the basket may sit off the hands along the bars at the set-down (the hooks slide on the
+                             # bar: in the W45a Monte Carlo it landed up to 11 mm nearer the robot than the hands, and the
+                             # base's own placement adds σ ≈ 5 mm); the near and far walls are modelled this much wider
+
+    def placed_walls(self, cb, yaw_deg, swing=None):
+        """W46a: the basket being set down as its four walls (world boxes), not the held box: the held box is 20 mm short at
+        each end (so the forearms can reach the bars inside the end walls) and stops at the hands' line, which is where the
+        upper arms pass over the near corners. The near / far walls are widened by the swing along the bars."""
+        B = W.BASKET
+        a = self.SWING_X if swing is None else swing
+        yw = math.radians(yaw_deg)
+        ex, ey = np.array([math.cos(yw), math.sin(yw), 0.0]), np.array([-math.sin(yw), math.cos(yw), 0.0])
+        c0 = np.array([cb[0], cb[1], 0.0])
+        H, w = B["H"], B["wall"]
+        out = []
+        for sx in (-1, 1):                                           # near / far long walls, widened by the swing
+            c = c0 + ex * sx * (B["W"] / 2 - w / 2 + a / 2) + np.array([0, 0, H / 2])
+            out.append((c, np.array([w / 2 + a / 2, B["L"] / 2, H / 2]), yw))
+        for sy in (-1, 1):                                           # end walls (with the bar on top), spanning the swing
+            c = c0 + ey * sy * (B["L"] / 2 - w / 2) + np.array([0, 0, H / 2])
+            out.append((c, np.array([B["W"] / 2 + a, w / 2, H / 2]), yw))
+        return out
+
+    def elbows_over_rim(self, R, cb, z0, pre):
+        """Planner rule (W46a, $0): before the basket goes down by the bed, the planner models it as its walls at the set-down
+        place (placed_walls, the arm links ≥ 10 mm clear, hands and base excluded) and raises the lift's lower bound until
+        every set-down and release pose (4 cm over the floor, set down, hooks down, hooks in) has an IK solution clear of
+        them. The hand poses are fixed by the bars; the lift is the arms' one free coordinate, and each 25 mm of lift moves the
+        upper arms ≈ 20 mm off the near corners. W45a's seed 1035: the lift sank to 0.59 m, the upper arms 10–17 mm over the
+        near corners nominally, and with the basket 11 mm nearer than planned the right upper arm pressed on the corner at
+        ≈ 160 N for 0.5 s in 'hooks down' / 'hooks in' (ZMP 86 mm outside the diamond)."""
+        K = R.K
+        K.placed = self.placed_walls(cb, 0.0)
+        poses = [self.handle_targets(cb, 0.0, z0 + 0.040, inward=pre), self.handle_targets(cb, 0.0, z0 - 0.002, inward=pre),
+                 self.handle_targets(cb, 0.0, z0 - 0.015), self.handle_targets(cb, 0.0, z0 - 0.015, inward=0.014)]
+        K.set_base(R.base)
+        q = R.q.copy()
+        found = None
+        for lift in np.arange(max(0.45, float(K.lo[0])), float(K.hi[0]) - 0.005, 0.01):   # the lowest lift that clears
+            ok = True
+            for tg in poses:
+                q0 = q.copy(); q0[0] = lift
+                qs, _ = K._solve(tg, q0, free=list(range(1, 13)), seeds=False)
+                if qs is None:
+                    ok = False
+                    break
+                q = qs
+            if ok:
+                found = float(lift)
+                break
+        if found is None:
+            raise PlanFail("arm–load collision", "no lift keeps the arms 10 mm clear of the basket's walls at the set-down")
+        K.lift_min = found
+        R.events.append((round(R.t, 2), f"set-down: lift held ≥ {found:.2f} m (elbows clear of the basket's walls)"))
 
     def land(self, R, cb, z_seat, m_, mode, pre, what):
         """Planner rule (W28b): a guarded landing. From 4 cm over the support the hands go down in 6 mm steps on the full feed-forward until the hook
@@ -453,6 +512,7 @@ class Fetch(Task):
 
     GRASP_TILT = 45.0        # hand axis from vertical (deg): 45 = D4b's forward-down grasp
     GRASP_DZ = 0.030         # grasp point on the object's axis, below its top (m)
+    TRANSFER_CLEAR = 0.015   # W46a: furniture clearance (m) for the raise to the carry pose
 
     def g45(self, R, p_world, base=None, tilt=None):
         """45° grasp (D4b: counters are reached top-down or at 45°): hand pointing forward-down in the robot's x–z plane,
@@ -481,13 +541,33 @@ class Fetch(Task):
         R.line("lift", {"r": self.g45(R, (p[0], p[1], zg + 0.06))}, n=4)
         R.hold_object("r", (p[0], p[1], 0.75 + self.H_OBJ / 2 + 0.06), (self.W_OBJ / 2, self.W_OBJ / 2, self.H_OBJ / 2))   # W25a: checked on every path
         R.line_or_goto("withdraw", {"r": self.g45(R, (p[0] - 0.12, p[1], zg + 0.10))}, n=6)
-        R.goto("raise to carry (over counter height)", targets={"r": self.g45(R, RB.to_world(R.base, (0.36, -0.22, 1.05)))}, flip=False)
+        # W46a planner rule ($0): this transfer swings the upper arm back past the table's edge; it is planned 15 mm clear of the
+        # furniture (the head camera's fix is σ 10 mm), not 4: the D20 upper arm (W35a hulls) met the table top on the way at
+        # 4 mm planned in 4/100 fetch trials (≈ 70 N, the shoulder pitch 27° behind: a latched fault)
+        fc = R.K.set_furn_clear(self.TRANSFER_CLEAR)
+        try:
+            R.goto("raise to carry (over counter height)", targets={"r": self.g45(R, RB.to_world(R.base, (0.36, -0.22, 1.05)))}, flip=False)
+        finally:
+            R.K.set_furn_clear(fc)
         goal_base = (-1.20 + 0.30, 0.0, math.pi)                     # base front 5 cm off the counter
         gx, gy = sc["goal_rel"]
         R.drive("carry to the counter (turn 180°)", goal_base)
         zp = 0.90 + self.H_OBJ - self.GRASP_DZ + 0.004
-        tg = self.g45(R, RB.to_world(R.base, (gx, gy, zp)))
-        R.approach("over the counter", dict(tg, p=tg["p"] + np.array([0, 0, 0.05])), back=0.10 * tg["a"], go_in=True)
+        b_place = R.base.copy()
+        p_place = RB.to_world(R.base, (gx, gy, zp))                   # the place on the counter, fixed in the world
+
+        def place():
+            # W46a planner rule ($0): the place pose is checked before the approach, and the base backs off 2–4 cm when it
+            # does not plan: the D20 upper arm (W35a hulls) clips the counter's top edge at this reach in 5/50 trials
+            tg = self.g45(R, p_place)
+            R.K.held["furniture"] = False                              # the can stands on the counter in this pose
+            try:
+                R.ik({"r": tg}, flip=False)
+            finally:
+                R.K.held["furniture"] = True
+            R.approach("over the counter", dict(tg, p=tg["p"] + np.array([0, 0, 0.05])), back=0.10 * tg["a"], go_in=True)
+            return tg
+        tg = R.retry_from_base("over the counter", place, offsets=((0.0, 0.0), (-0.02, 0.0), (-0.04, 0.0), (-0.02, 0.03), (-0.02, -0.03)))
         R.K.held["furniture"] = False                                  # the can meets the counter here
         R.line("set down", {"r": tg}, n=4)
         R.set_hold(0.0)
@@ -495,7 +575,7 @@ class Fetch(Task):
         R.release_object()
         sidestep(R)
         R.line("back off", {"r": dict(tg, p=tg["p"] - 0.10 * tg["a"])}, n=5)
-        sc["goal"] = RB.to_world(R.base, (gx, gy, 0.90 + self.H_OBJ / 2))
+        sc["goal"] = RB.to_world(b_place, (gx, gy, 0.90 + self.H_OBJ / 2))
 
     def check(self, R, sc):
         import mujoco
@@ -752,7 +832,9 @@ class Shelf(Task):
         try:
             R.line("pull out", {"r": g(front - 0.10, p[1], zg + 0.015)}, n=8)
         except PlanFail as e:                                         # planner rule (W25a): pull out with the holonomic base
-            if e.kind != "reach / joint limits":
+            # W46a: also when the arm's own pull ends in self-collision: the D20 upper arm (W35a hulls, 18 mm longer, 7 mm
+            # wider) meets the D20 pitch module (25 mm further inboard) at 88 % of the pull; the base pull keeps the arm still
+            if e.kind not in ("reach / joint limits", "self-collision"):
                 raise
             R.drive("pull out with the base", RB.to_world(R.base, (-0.10, 0.0, 0.0))[:2].tolist() + [R.base[2]])
         if RB.to_robot(b_stand, R.base)[0] > 0.01:                     # moved in for the high grasp: back to the standoff first
