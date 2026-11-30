@@ -1,1 +1,1 @@
-{"ok": 6, "n": 6, "ok_nousb": 0, "cad": {"routes": 74, "static_fail": 0, "bend_fail": 0, "features": 20, "sweep_hard": 0, "sweep_soft": 0, "corners": 320, "corners_under_10xOD_everywhere": 72}}
+{"ok": 6, "n": 6, "ok_nousb": 0, "cad": {"routes": 80, "static_fail": 0, "bend_fail": 0, "features": 0, "sweep_hard": 0, "sweep_soft": 0, "corners": 417, "corners_under_10xOD_everywhere": 132}}
