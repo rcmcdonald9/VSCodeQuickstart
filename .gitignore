@@ -8,3 +8,4 @@ rnd/out/check_logs/
 rnd/out/asm_cmp_*
 docs/review/*/packet.md
 rnd/out/web/
+sw/description/meshes/

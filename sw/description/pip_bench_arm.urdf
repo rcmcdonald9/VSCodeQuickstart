@@ -1,14 +1,39 @@
 <?xml version="1.0"?>
 <robot name="pip_bench_arm">
+  <material name="dark"><color rgba=".18 .18 .20 1"/></material>
+  <material name="green"><color rgba=".20 .55 .30 1"/></material>
+  <material name="orange"><color rgba=".95 .55 .20 1"/></material>
+  <material name="steel"><color rgba=".62 .64 .67 1"/></material>
+  <material name="white"><color rgba=".92 .92 .90 1"/></material>
   <link name="world"/>
+  <link name="torso_pitch_module">
+    <visual><geometry><mesh filename="meshes/visual/torso_pitch_module_dark.stl"/></geometry><material name="dark"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/torso_pitch_module_green.stl"/></geometry><material name="green"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/torso_pitch_module_steel.stl"/></geometry><material name="steel"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/torso_pitch_module_white.stl"/></geometry><material name="white"/></visual>
+    <collision><geometry><mesh filename="meshes/collision/torso_pitchmod.stl"/></geometry></collision>
+  </link>
+  <joint name="torso_pitch_module_fixed" type="fixed">
+    <origin xyz="-0.06 0.2 1.15" rpy="0 0 0"/>
+    <parent link="world"/>
+    <child link="torso_pitch_module"/>
+  </joint>
   <link name="sh">
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <mass value="0.1188"/>
       <inertia ixx="7.6032e-05" iyy="7.6032e-05" izz="7.6032e-05" ixy="0" ixz="0" iyz="0"/>
     </inertial>
-    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><sphere radius="0.04"/></geometry></visual>
-    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><sphere radius="0.04"/></geometry></collision>
+    <visual><geometry><mesh filename="meshes/visual/sh_dark.stl"/></geometry><material name="dark"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/sh_green.stl"/></geometry><material name="green"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/sh_orange.stl"/></geometry><material name="orange"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/sh_steel.stl"/></geometry><material name="steel"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/sh_white.stl"/></geometry><material name="white"/></visual>
+    <collision><geometry><mesh filename="meshes/collision/sh_cap.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="meshes/collision/sh_ferrule.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="meshes/collision/sh_rollcart.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="meshes/collision/sh_rolllink2.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="meshes/collision/sh_rolllink.stl"/></geometry></collision>
   </link>
   <joint name="pitch" type="revolute">
     <origin xyz="0 0 1.15" rpy="0 0 0"/>
@@ -23,8 +48,14 @@
       <mass value="1.6539"/>
       <inertia ixx="0.000955293" iyy="0.000955293" izz="0.000955293" ixy="0" ixz="0" iyz="0"/>
     </inertial>
-    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><sphere radius="0.038"/></geometry></visual>
-    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><sphere radius="0.038"/></geometry></collision>
+    <visual><geometry><mesh filename="meshes/visual/roll_dark.stl"/></geometry><material name="dark"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/roll_green.stl"/></geometry><material name="green"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/roll_orange.stl"/></geometry><material name="orange"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/roll_steel.stl"/></geometry><material name="steel"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/roll_white.stl"/></geometry><material name="white"/></visual>
+    <collision><geometry><mesh filename="meshes/collision/roll_xarm.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="meshes/collision/roll_yawblock.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="meshes/collision/roll_yawcart.stl"/></geometry></collision>
   </link>
   <joint name="roll" type="revolute">
     <origin xyz="0 -0.07 0" rpy="0 0 0"/>
@@ -36,9 +67,16 @@
   <link name="upper">
     <inertial>
       <origin xyz="0 0 -0.10035" rpy="0 0 0"/>
-      <mass value="2.2939"/>
-      <inertia ixx="0.0120174" iyy="0.0120174" izz="0.0011333" ixy="0" ixz="0" iyz="0"/>
+      <mass value="2.374"/>
+      <inertia ixx="0.0124371" iyy="0.0124371" izz="0.00117287" ixy="0" ixz="0" iyz="0"/>
     </inertial>
+    <visual><geometry><mesh filename="meshes/visual/upper_dark.stl"/></geometry><material name="dark"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/upper_green.stl"/></geometry><material name="green"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/upper_white.stl"/></geometry><material name="white"/></visual>
+    <collision><geometry><mesh filename="meshes/collision/upper_elbow_cart.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="meshes/collision/upper_flange.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="meshes/collision/upper_housing.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="meshes/collision/upper_neck.stl"/></geometry></collision>
   </link>
   <joint name="yaw" type="revolute">
     <origin xyz="0 0 -0.0993" rpy="0 0 0"/>
@@ -53,6 +91,13 @@
       <mass value="0.8433"/>
       <inertia ixx="0.00472771" iyy="0.00472771" izz="0.000277275" ixy="0" ixz="0" iyz="0"/>
     </inertial>
+    <visual><geometry><mesh filename="meshes/visual/fore_dark.stl"/></geometry><material name="dark"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/fore_steel.stl"/></geometry><material name="steel"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/fore_white.stl"/></geometry><material name="white"/></visual>
+    <collision><geometry><mesh filename="meshes/collision/fore_hub.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="meshes/collision/fore_link.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="meshes/collision/fore_shaft.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="meshes/collision/fore_wrist.stl"/></geometry></collision>
   </link>
   <joint name="elbow" type="revolute">
     <origin xyz="0 0 -0.2007" rpy="0 0 0"/>
@@ -67,8 +112,11 @@
       <mass value="0.3"/>
       <inertia ixx="9.408e-05" iyy="9.408e-05" izz="9.408e-05" ixy="0" ixz="0" iyz="0"/>
     </inertial>
-    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><sphere radius="0.028"/></geometry></visual>
-    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><sphere radius="0.028"/></geometry></collision>
+    <visual><geometry><mesh filename="meshes/visual/wrist_steel.stl"/></geometry><material name="steel"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/wrist_white.stl"/></geometry><material name="white"/></visual>
+    <collision><geometry><mesh filename="meshes/collision/wristb_palm.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="meshes/collision/wristb_plate.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="meshes/collision/wristb_wpcollar.stl"/></geometry></collision>
   </link>
   <joint name="wpitch" type="revolute">
     <origin xyz="0 0 -0.28" rpy="0 0 0"/>
@@ -83,8 +131,11 @@
       <mass value="0.4729"/>
       <inertia ixx="0.000161574" iyy="0.000259937" izz="0.00022447" ixy="0" ixz="0" iyz="0"/>
     </inertial>
-    <visual><origin xyz="0 0 -0.035" rpy="0 0 0"/><geometry><box size="0.064 0.04 0.05"/></geometry></visual>
-    <collision><origin xyz="0 0 -0.035" rpy="0 0 0"/><geometry><box size="0.064 0.04 0.05"/></geometry></collision>
+    <visual><geometry><mesh filename="meshes/visual/hand_dark.stl"/></geometry><material name="dark"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/hand_orange.stl"/></geometry><material name="orange"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/hand_steel.stl"/></geometry><material name="steel"/></visual>
+    <visual><geometry><mesh filename="meshes/visual/hand_white.stl"/></geometry><material name="white"/></visual>
+    <collision><geometry><mesh filename="meshes/collision/hand_gripbase.stl"/></geometry></collision>
   </link>
   <joint name="wroll" type="revolute">
     <origin xyz="0 0 -0.04" rpy="0 0 0"/>

@@ -91,8 +91,10 @@ ARM = ["pitch", "roll", "yaw", "elbow", "wpitch", "wroll"]
 
 
 class BenchEnv:
-    def __init__(self, render=True, img=IMG):
-        self.m = mujoco.MjModel.from_xml_string(xml())
+    def __init__(self, render=True, img=IMG, xml_path=None):
+        # xml_path: load an exported MJCF instead (W42a: sw/description/pip_bench_arm.xml with the CAD meshes; same bodies,
+        # joints, actuators and masses as xml(), see sw/export_description.py)
+        self.m = mujoco.MjModel.from_xml_path(str(xml_path)) if xml_path else mujoco.MjModel.from_xml_string(xml())
         self.d = mujoco.MjData(self.m)
         self.render_on = render
         self.renderer = mujoco.Renderer(self.m, img, img) if render else None
