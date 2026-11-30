@@ -14,7 +14,7 @@ Robot + 2 kg payload = **39.8 kg**; 4 × 6" omni wheels (r = 76 mm) direct-drive
 | Step | Push needed per wheel | Torque if the wheel climbs head-on | Torque at 45° heading | vs 5 N·m rated |
 |---|---|---|---|---|
 | 5 mm | 37 N | 2.84 N·m | 4.01 N·m | ✅ |
-| 10 mm | 56 N | 4.24 N·m | 5.99 N·m | ⚠️ peak |
+| 10 mm | 56 N | 4.24 N·m | 6.00 N·m | ⚠️ peak |
 | 15 mm | 72 N | 5.52 N·m | 7.80 N·m | ⚠️ peak |
 | 20 mm | 89 N | 6.81 N·m | 9.63 N·m | ⚠️ peak |
 

@@ -35,7 +35,7 @@ the loop for grasping in any case. Target R2b: uncompensated ≤ 6 mm, after the
 |---|---|---|---|---|---|---|---|
 | Upper bone / elbow housing | 53,463 | 0.72 → 3.84 | 5.33 | 0.18 | 436 | 1.86 | 2.3 / 1.0 (0.3) MPa |
 | Shoulder pitch bracket | 45,728 | 0.92 → 1.98 | 2.16 | 0.14 | 736 | 1.60 | 30.4 / 2.9 (1.6) MPa |
-| Roll link | 23,297 | 0.59 → 0.88 | 1.50 | 0.03 | 736 | 0.68 | 5.3 / 1.2 (0.7) MPa |
+| Roll link | 23,297 | 0.59 → 0.89 | 1.50 | 0.03 | 736 | 0.68 | 5.3 / 1.2 (0.7) MPa |
 | Clevis + yaw block | 43,647 | 0.31 → 0.47 | 1.54 | 0.04 | 736 | 0.38 | 16.8 / 1.1 (0.6) MPa |
 
 ## 2. Bearing play (shimmed pairs, 30 % of 10 µm C0 clearance)

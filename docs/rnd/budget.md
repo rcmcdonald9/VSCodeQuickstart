@@ -7,7 +7,7 @@
 | ballast (2 removable blocks) | 4.90 | ≤ 10 | ✅ |
 | upper | 9.38 | ≤ 10 | ✅ |
 | arm (each, detachable) | 5.69 | ≤ 10 | ✅ |
-| **total robot** | **37.79** | | |
+| **total robot** | **37.80** | | |
 
 **base detail**
 
@@ -50,7 +50,7 @@
 
 | Item | kg |
 |---|---|
-| arm bones+shells | 1.692 |
+| arm bones+shells | 1.695 |
 | arm shoulder_roll | 1.000 |
 | upper-arm yaw belt stage | 0.738 |
 | roll stage | 0.654 |

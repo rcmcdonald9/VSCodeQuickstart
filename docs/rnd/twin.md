@@ -5,12 +5,12 @@ Model generated from `rnd/params.py`: arm 0.3+0.28+0.156 m, wrist ±120°, shoul
 | Target | Reach coverage | Tip margin per layout (mm / max base accel m/s²) |
 |---|---|---|
 | counter, angled 45° grasp (z 0.95) | 100% | X wheel-fwd R.21 (chosen): 108 / 2.2; X edge-fwd R.21: 97 / 2.0; kiwi R.21 (rejected): 74 / 1.5 |
-| floor pickup (z 0.03, gripper down) | 89% | X wheel-fwd R.21 (chosen): 104 / 3.4; X edge-fwd R.21: 94 / 3.0; kiwi R.21 (rejected): 71 / 2.3 |
-| dishwasher low rack (z 0.20, down) | 90% | X wheel-fwd R.21 (chosen): 102 / 2.9; X edge-fwd R.21: 85 / 2.5; kiwi R.21 (rejected): 71 / 2.0 |
-| table top (z 0.78, down) | 88% | X wheel-fwd R.21 (chosen): 106 / 2.1; X edge-fwd R.21: 93 / 1.8; kiwi R.21 (rejected): 73 / 1.5 |
-| counter top-down only (z 0.95) [info: counters use top-down OR 45°, see D4b] | 71% | X wheel-fwd R.21 (chosen): 106 / 2.1; X edge-fwd R.21: 93 / 1.8; kiwi R.21 (rejected): 73 / 1.4 |
+| floor pickup (z 0.03, gripper down) | 89% | X wheel-fwd R.21 (chosen): 104 / 3.4; X edge-fwd R.21: 94 / 3.1; kiwi R.21 (rejected): 71 / 2.3 |
+| dishwasher low rack (z 0.20, down) | 90% | X wheel-fwd R.21 (chosen): 102 / 2.9; X edge-fwd R.21: 86 / 2.5; kiwi R.21 (rejected): 71 / 2.0 |
+| table top (z 0.78, down) | 88% | X wheel-fwd R.21 (chosen): 107 / 2.1; X edge-fwd R.21: 93 / 1.9; kiwi R.21 (rejected): 73 / 1.5 |
+| counter top-down only (z 0.95) [info: counters use top-down OR 45°, see D4b] | 71% | X wheel-fwd R.21 (chosen): 107 / 2.1; X edge-fwd R.21: 93 / 1.8; kiwi R.21 (rejected): 73 / 1.4 |
 | shelf (z 1.20, horizontal) | 94% | X wheel-fwd R.21 (chosen): 114 / 2.2; X edge-fwd R.21: 101 / 2.0; kiwi R.21 (rejected): 80 / 1.6 |
-| high shelf (z 1.40, horizontal) | 92% | X wheel-fwd R.21 (chosen): 116 / 2.1; X edge-fwd R.21: 109 / 2.0; kiwi R.21 (rejected): 80 / 1.4 |
+| high shelf (z 1.40, horizontal) | 92% | X wheel-fwd R.21 (chosen): 116 / 2.1; X edge-fwd R.21: 110 / 2.0; kiwi R.21 (rejected): 80 / 1.4 |
 
 ## Two-handed tasks (shared lift, both arms, collision-free)
 

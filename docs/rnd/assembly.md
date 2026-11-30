@@ -42,7 +42,7 @@
 | cover collar_top | 2 × 110 × 148 | 22 | ✅ |
 | elbow pulley hub | 102 × 145 × 145 | 168 | ✅ |
 | elbow cassette plate | 5 × 81 × 142 | 23 | ✅ |
-| cover elbow_bay | 42 × 123 × 133 | 61 | ✅ |
+| cover elbow_bay | 62 × 123 × 133 | 63 | ✅ |
 | cover yaw hood (inline roll) | 76 × 97 × 132 | 83 | ✅ |
 | lift cover | 89 × 119 × 125 | 98 | ✅ |
 | palm | 64 × 75 × 122 | 194 | ✅ |
@@ -118,4 +118,4 @@
 | upper core | 9.38 |
 | arm (each) | 5.69 |
 | battery | 1.10 |
-| total robot | 32.89 |
+| total robot | 32.90 |

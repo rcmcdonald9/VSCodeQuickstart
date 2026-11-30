@@ -6,14 +6,14 @@
 
 | K (N·m) | 4.5 | 5.0 | 5.4 | 5.6 |
 |---|---|---|---|---|
-| p95, 0 kg | 5.62 | 5.44 | 5.37 | 5.38 |
-| p95, 0.5 kg | 7.90 | 7.62 | 7.45 | 7.36 |
-| p95, 1 kg | 10.23 | 9.91 | 9.71 | 9.60 |
-| rated / p95 at 1 kg | 2.193 | 2.264 | 2.310 | 2.337 |
+| p95, 0 kg | 5.63 | 5.44 | 5.37 | 5.38 |
+| p95, 0.5 kg | 7.91 | 7.62 | 7.45 | 7.37 |
+| p95, 1 kg | 10.23 | 9.92 | 9.72 | 9.61 |
+| rated / p95 at 1 kg | 2.193 | 2.263 | 2.309 | 2.337 |
 
 | Motor torque needed at the pitch joint | 95th percentile | Worst pose |
 |---|---|---|
-| No spring, 1 kg payload | 14.0 N·m | 18.8 N·m |
+| No spring, 1 kg payload | 14.1 N·m | 18.8 N·m |
 | Spring, arm only | 5.4 N·m | 10.2 N·m |
 | **Spring, 1 kg payload** | **9.5 N·m** | **13.9 N·m** |
 | Joint capacity (GIM6010-8 × 3.15 belt), rated / peak | 22.4 | 65.8 |
