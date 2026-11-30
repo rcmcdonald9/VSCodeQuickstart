@@ -1738,3 +1738,29 @@ One long push instead of half-hour runs. In order:
   - W40a: D20 pinch (covers elbow dome);
   - W40b: hub tray and board re-layout to |y| ≤ 36, guide D20 lead sub-steps and park vectors, strap text 77 × 14 in bom and m1_kit, guide 0 rows.
 - D20 goes to main once both pass.
+
+## 2026-11-30 11:50: W40a + W40b: D20 (GIM8108-8 at pitch and elbow) merged to main
+- **W40b (torso side):**
+  - hub tray ±y edges 46 → 36 mm, so the pitch cartridge swap passes (it was stuck after 0.5 mm);
+  - hub board re-laid inside |y| 35 (hex 20 mm grid, same 13 sites);
+  - AI-bay rear posts moved to (42.5, ±17.5); T-SPK / T-CHL re-routed;
+  - the guide has sub-steps for every D20 lead path (`harness.route_paths()`);
+  - strap text now 77 × 14;
+  - guide 0 rows (was 22), harness_cad 0/0/0, spacing 0 hard, 5/5 swaps;
+  - e_tray −5.6 g.
+- **W40a (pinch):**
+  - the dome's rear corner is chamfered on two planes: pitch-60 bay × torso goes 17.4 → 25.9 mm (≈ the most that corner allows);
+  - `ELBOW_POD_LID` closes the neck pocket over the can top: e_can exposure 57/83 mm² → 0;
+  - +3.5 g per arm;
+  - pinch 4 tier-1 / 0 exposed (main's 4 roll rows).
+- **Lead:**
+  - the strap screws read M4 × 10 + washers in the BOM and M1 kit, matching `shoulder.SLOT_KEY`;
+  - merged d20-int into main.
+- **Gate:** W40a's one `rnd.check` run on the merged tree (W40a + W40b) is the D20 → main gate:
+  - all checks pass, except pinch's expected exit 1 on the 4 roll rows;
+  - R2b 5.9 mm, R2c 1.52×, R2 1.64×, tip 16/16, R5 1.54×, R1 92 %.
+- **D20 total:** ≈ +80 g per arm over W35a's estimate; BOM total $7,003 (W38a's base included).
+- **Still open:**
+  - the D20 purchase gates (24 V speed, flange drawing, belt stock);
+  - R17's 4 roll rows;
+  - assembly_seq doesn't check the covers' own slide-on.
