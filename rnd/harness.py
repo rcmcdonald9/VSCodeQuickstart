@@ -410,7 +410,7 @@ GUIDE = {0: "Wheel pods, belly and battery", 1: "Wheel motors and casters", 2: "
 PIGTAILS = [
     # --- base ---
     dict(route="B-BAT", module="Battery pack + JK BMS (6S2P, base bay)", label="B-BAT-P", circ="pack + / −", conn="XT90", mate="power-board XT90 lead",
-         park="XT90 pair in a printed saddle on the power-board lid, left un-mated", trunk="power board", step=0, sub=3,
+         park="XT90 pair flat on the battery tray's +y wall beside the pack's +y face, left un-mated (W38a; chassis half → F1 in the rear-left cell, J3)", trunk="power board", step=0, sub=3,
          test="pack voltage at the XT90 24.0–25.2 V; + on the keyed red side"),
     dict(route="B-BMS", module="JK BMS (CAN, NTCs)", label="B-BMS-C", circ="CAN A H/L, GND", conn="SM4", mate="base-ring drop SM4 (θ 70°)",
          park="tie tab at the battery front", trunk="base ring", step=0, sub=3, test="H, L, GND continuity to the drop"),
@@ -428,10 +428,11 @@ PIGTAILS = [
     dict(route="B-NODE", module="Base sensor node (RP2040, IMU, optical flow, dock ID)", label="B-BND-PC A", circ="logic 24 V + CAN A (bus end, 120 Ω on)",
          conn="SM4", mate="base-ring end SM4", park="on the node lid", trunk="base ring", step=1, sub=1, test="120 Ω across H–L at the SM4 (terminator on)"),
     *[dict(route=f"B-CLF{k}", module=f"Cliff ToF {k} (VL53L1X, belly window)", label=f"B-CLF{k}-S", circ="3V3, GND, SDA, SCL, XSHUT", conn="GH5",
-           mate="base-node header", park="tied on the path to the node", trunk="base node", step=1, sub=1, test="I²C scan: 0x29 with only its XSHUT high")
-      for k in (1, 2, 3, 4)],
+           mate="base-node header", park="tied on the path to the node", trunk="base node", step=1 if k != 2 else 2, sub=1 if k != 2 else 3,
+           test="I²C scan: 0x29 with only its XSHUT high")
+      for k in (1, 2, 3, 4)],   # W38a: B-CLF2 runs over the logic board's L (z 125–128): laid after the board (guide hx 3), plugged at once
     dict(route="B-DOCK", module="Dock contacts (+, −, ID; skirt at 45°)", label="B-DCK-P", circ="charge + / − (5 A), ID", conn="VH2 + XH2",
-         mate="power-board charge input (VH2); ID to the base node (XH2)", park="pad carrier", trunk="power board", step=2, sub=2,
+         mate="supply input: F1's input stud on the power bracket (rear-left cell; W36c / W38a ESTIMATE of the charge path's entry); ID to the base node (XH2)", park="pad carrier", trunk="power board", step=2, sub=2,
          test="+ pad → charge input, − → GND, ID → node pin; ideal-diode orientation"),
     dict(route="B-LDR", module="Lidar (RPLIDAR C1, UART)", label="B-LDR-S", circ="5 V, GND, TX, RX", conn="SM4", mate="the plug housing's lidar tail (SM4, on its +x face; W27a: lidar UART on the pogo block)",
          park="under the lidar, on the deck", trunk="base ring → plug", step=3, sub=1, test="TX ↔ RX not swapped (loop-back at the torso adapter)"),
@@ -439,7 +440,7 @@ PIGTAILS = [
          park="W25d: fed lead-first through the skirt's Ø5 hole at 60° as the skirt goes on, SM3 plugged at the base hook-up; the ring taped to the "
               "skirt until it is clipped on (step 3)", trunk="base node", step=2, sub=2, test="LED test pattern from the node"),
     dict(route="B-ESB", module="Base e-stop mushroom (2 × NC + sense; not in the CAD)", label="B-ESB-E", circ="ch1 loop, ch2 loop, sense", conn="XH6",
-         mate="safety-board e-stop header", park="lead up through its deck hole as the deck goes on", trunk="power board", step=2, sub=2,
+         mate="safety-board e-stop header (W31a logic board J15)", park="lead up through its deck hole as the deck goes on", trunk="power board", step=2, sub=3,   # W38a: laid once the logic board is on (it ends over it)
          test="each NC loop < 1 Ω released, open when pressed"),
     # --- torso ---
     *[dict(route=f"{S}-PIT", module=f"{nm.capitalize()} shoulder-pitch cartridge (GIM6010-8, {c}1 0x01)", label=f"{S}-PIT-PC {c}1:0x01",
@@ -520,7 +521,7 @@ PIGTAILS = [
 
 # Trunks (pre-made, plugged at hook-up). route ids; where each end lands; the hook-up step / sub-step it happens at.
 TRUNKS = [
-    dict(routes=["B-RING"], name="Base ring trunk", label="B-RNG", ends="power board (VH2 VBUS_B, XH4 CAN A + logic) → drops: 4 × XT30(2+2) wheels, XT30(2+2) lift (up through the deck), "
+    dict(routes=["B-RING"], name="Base ring trunk", label="B-RNG", ends="power board (W31a: J20 / J21 VBUS_B lugs in the strip, fitted from inboard under the w270 hanger; CAN A + logic) → drops: 4 × XT30(2+2) wheels, XT30(2+2) lift (up through the deck), "
          "SM4 BMS, SM4 lidar (up through the deck), SM4 base node (end)", step=2, sub=2, when="laid and plugged in the base hook-up, before the deck goes on (the base is closed after it)"),
     dict(routes=["B-PLUG"], name="Power board → mast-foot plug", label="B-PLG", ends="power board (2 × M5 rings arm feeds, VH2 12 V-input, VH2 logic, XH6 e-stop/safety) → "
          "plug housing: 3 × XT60 + 14-pin pogo", step=1, sub=1, when="laid from the power board once the wheel cartridges are in; its plug end is pushed up through the deck pass-through and seated in the plug housing at step 4 (coupling)"),
@@ -586,8 +587,12 @@ def plug_at(pt):
                                                  "plug pocket closes over the pair at the covers step)")
     if r == "B-LDR":
         return dict(step=13, title=GUIDE[13], when="hook-up 13 (lift, lidar, coupling, umbilical)")
+    if r == "B-CLF2":                  # W38a: laid over the logic board once it is on
+        return dict(step=2, title=GUIDE[2], when="step 2, at once (laid over the logic board once it is on; plugged into the base node as it is laid)")
+    if r == "B-ESB":                   # W38a: J15 is on the W31a logic board: plugged once the board is on, before the chassis plate (hx 30)
+        return dict(step=2, title=GUIDE[2], when="step 2, before sub-step 30 (the chassis plate: the logic board is on, its J15 header open)")
     if r.startswith("B-"):
-        return dict(step=2, title=GUIDE[2], when="base hook-up, before the deck (step 2, before sub-step 3)")
+        return dict(step=2, title=GUIDE[2], when="base hook-up, before the logic board (step 2, before sub-step 3)")
     return dict(step=14, title=GUIDE[14], when="hook-up 14 (torso, head and arms)")
 
 
@@ -747,11 +752,17 @@ MANUAL_FEATURES = [
 
 # Final hook-up (the guide's two wiring steps become these, plus the base hook-up before the deck closes the base)
 HOOKUP = [
-    dict(step=2, title=GUIDE[2], before_sub=3, name="Base hook-up (before the deck)", actions=[
-        "Lay the base ring trunk (B-RNG) on its 4 torque-hanger tabs at r 60 mm, z 140 mm; tie at each tab and at the power board",
-        "Plug the 4 wheel pigtails (B-W000 … B-W270, XT30(2+2)), the BMS (B-BMS, SM4), the base node (B-BND, SM4, ring end), the solenoid (B-CST, VH2 on the board)",
+    # W38a: split round the W31a logic board (the guide's logic-board sub is this hook-up's anchor, hx 3): everything under the
+    # logic board first (the J24–J27 solenoid header, the stud lugs J3, J5, J6, J7–J10, J11 / J12, J22, the strip's J2, J4, J20 / J21,
+    # J23); the logic board's top-edge headers J13–J18 (B-ESB → J15, K1 coil → J13, TH1 → J17) and the ribbon's J31 after it
+    dict(step=2, title=GUIDE[2], before_sub=3, name="Base hook-up (before the logic board)", actions=[
+        "Lay the base ring trunk (B-RNG) on its 4 torque-hanger tabs at r 60 mm, z 140 mm; lug its power-board end onto J20 / J21 in the strip "
+        "from inboard (under the w270 hanger); tie at each tab and at the power board",
+        "Plug the 4 wheel pigtails (B-W000 … B-W270, XT30(2+2)), the BMS (B-BMS, SM4), the base node (B-BND, SM4, ring end), the solenoid (B-CST, VH2 on J24–J27 under the logic board's place)",
         "Pass the lift drop and the lidar drop up through their deck holes; leave them parked on the deck top",
-        "Lay the plug bundle (B-PLG) from the power board to the deck pass-through; base e-stop lead (B-ESB) to the safety board"],
+        "Lay the plug bundle (B-PLG) from its J11 / J12 lugs to the deck pass-through; lug the 10 AWG chassis leads under the logic board's place "
+        "(J3, J5, J6, J7–J10, J22) and on the strip (J2, J4, J23); the dock lead (B-DCK) onto F1's input stud; seat the pack's XT90 pair (B-BAT) "
+        "on the battery tray's +y wall (its halves are mated last, after the tests)"],
      tests=["Continuity of every drop pin to its power-board header (DMM, pack un-mated)",
             "VBUS_B pair: no short (> 10 kΩ with the drives' caps discharged), + to every drop's + pin",
             "CAN A: H–L = 120 Ω at the plug end (node terminator on, the far end not yet connected)",

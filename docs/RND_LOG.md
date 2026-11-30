@@ -1712,3 +1712,7 @@ One long push instead of half-hour runs. In order:
 
 ## 2026-11-30 W36a elbow pod pinch fix merged
 - The elbow pod's ±X/−Y walls run down to z −117 and close on the dome, and the top −Y edge is chamfered; ELB/EEN plugs move +5 mm in y. **Pinch exposed drive parts 5 → 0**, tier-1 fails 5 → 4 (elbow_bay × torso 17.9 → 27.3 mm). The 4 left are the long-standing roll rows at roll −15°. Guide 11/15/16 at 0, harness_cad 0/0/0, stiffness 5.9 mm; +9.3 g the pair, $0.
+
+## 2026-11-30 W38a base guide with the board stack merged
+- Guide base steps 1–4: 54 → **0 interferences** (harness included). The hub/shaft joint is a face joint (0 mm engagement), so the w270 slide is a 22 mm L-path at 24 mm up that clears the power-board strip; no strip cut-back. Service is the same path reversed, deck off, with J20/J21 lugs off first for w270. The F1 + R5 bracket moves to the rear-left cell, the XT90 pair sits beside the pack over the tray wall, the clamp plates move 4 mm out, base routes get separate lanes, and the hook-up is split round the logic board.
+- harness_cad 0/0/0, fastener audit 0 base gaps, spacing 0 hard, rnd.check 8/8. Power centroid updated (lead). Left: kicad_fit reads the board's own 5 post seats as BLOCKED (check_boards, kicad owner); R5 → J6 routed length to confirm ≤ 0.3 m.

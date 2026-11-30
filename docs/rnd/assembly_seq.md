@@ -183,4 +183,10 @@ Every base screw (rnd/parts/base.py fasteners(); loads, sizes and BOM in [base_f
 | seam | deck quarter seams (bench, deck upside down) | 4 | 4/4 ✅ | — |
 | battery | battery tray (belly_4) → belly pan | 2 | 2/2 ✅ | — |
 | electronics | electronics bay → belly posts | 2 | 2/2 ✅ | — |
-| power_board | power board (Al clamp plate) → belly pan | 2 | 2/2 ✅ | — |
+| power_board | power board → printed belly posts (spacers / M3 × 8) | 1 | 1/1 ✅ | — |
+| logic_board | logic board → M3 spacers | 4 | 4/4 ✅ | — |
+| k1 | K1 contactor → printed belly bosses | 2 | 2/2 ✅ | — |
+| power_bracket | power bracket (F1, R5) → belly pan | 2 | 2/2 ✅ | — |
+| bracket_bench | F1 holder → power bracket (bench) | 4 | 4/4 ✅ | — |
+| clamp | clamp plate foot → belly pan | 4 | 4/4 ✅ | — |
+| clamp_bench | NH-50 → clamp plate web (bench) | 10 | 10/10 ✅ | — |

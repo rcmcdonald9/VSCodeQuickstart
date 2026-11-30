@@ -48,7 +48,8 @@
       "fasteners": [
         "Pods to the belly: {fx:base_pod_belly} countersunk ({each:base_pod_belly} per pod)",
         "Electronics tray: {fx:base_electronics} from the tray top into inserts in {n:base_electronics} printed belly posts",
-        "Power board: {fx:base_power_board} countersunk into its aluminium clamp plate",
+        "Power board: on {n:base_power_board_ins} printed posts, the strip's {fx:base_power_board} and 4 M3 × 49.4 stack spacers",
+        "K1 contactor: {fx:base_k1}; power bracket (F1, R5): {fx:base_power_bracket} countersunk from below; clamp plates: {fx:base_clamp} countersunk from below",
         "Heat-set inserts set first: {n:base_pod_deck_ins+base_pod_belly_ins} in the pods, {n:base_battery_ins+base_electronics_ins} in the belly"
       ],
       "src": [
@@ -66,7 +67,15 @@
         "base_electronics",
         "fx_base_electronics_*",
         "power_board",
-        "fx_base_power_board_*"
+        "fx_base_power_board_*",
+        "power_k1",
+        "fx_base_k1_*",
+        "power_bracket",
+        "fx_base_power_bracket_*",
+        "fx_base_bracket_bench_*",
+        "power_clamp_*",
+        "fx_base_clamp_[0-9]*",
+        "fx_base_clamp_bench_*"
       ],
       "view": {"az": 35, "el": 32},
       "subs": [
@@ -74,7 +83,7 @@
           "hx": 1,
           "caption": "Lay the four belly pan quarters on the bench as the build plate, their inserts for the battery tray and the electronics tray's posts already set.",
           "moves": [
-            {"parts": ["belly_[0-3]", "fx_base_battery_ins_*", "fx_base_electronics_ins_*"], "from": [0, 0, 1], "dist": 140, "t": [0, 0.8], "per": "^(belly_\\d|fx)", "stagger": 0.04}
+            {"parts": ["belly_[0-3]", "fx_base_battery_ins_*", "fx_base_electronics_ins_*", "fx_base_power_board_ins_*", "fx_base_k1_ins_*"], "from": [0, 0, 1], "dist": 140, "t": [0, 0.8], "per": "^(belly_\\d|fx)", "stagger": 0.04}
           ],
           "dur": 2.4
         },
@@ -100,18 +109,34 @@
         },
         {
           "hx": 2,
-          "caption": "Set the base electronics tray in its diagonal bay on its {n:base_electronics} printed belly posts and screw it down from the tray top with {n:base_electronics} M3 × 8 screws, then the power board on the belly, screwed from below into its aluminium clamp plate.",
+          "caption": "Set the base electronics tray in its diagonal bay on its {n:base_electronics} printed belly posts and screw it down from the tray top with {n:base_electronics} M3 × 8 screws, then the power board (its heatsink bars and 4 stack spacers fitted on the bench) onto its {n:base_power_board_ins} printed posts: the spacers screw by hand into the 4 stack posts, the strip's post takes an M3 × 8.",
           "fasteners": [
             "Electronics tray: {fx:base_electronics} from the tray top into the posts' inserts (no standoffs)",
-            "Power board: {fx:base_power_board} countersunk from below"
+            "Power board: the strip's M3 × 8 ({fx:base_power_board}); its 4 M3 × 49.4 stack spacers into the other posts' inserts"
           ],
           "moves": [
             {"parts": ["base_electronics"], "from": [0, 0, 1], "dist": 200, "t": [0, 0.45], "exact": true},
             {"parts": ["fx_base_electronics_[0-9]*"], "from": "axis", "dist": 14, "t": [0.45, 0.7], "stagger": 0.03, "spin": 720},
             {"parts": ["power_board"], "from": [0, 0, 1], "dist": 200, "t": [0.4, 0.75]},
-            {"parts": ["fx_base_power_board_*"], "from": "axis", "dist": 14, "t": [0.75, 0.95], "stagger": 0.03, "spin": 720}
+            {"parts": ["fx_base_power_board_[0-9]*"], "from": "axis", "dist": 14, "t": [0.75, 0.95], "stagger": 0.03, "spin": 720}
           ],
           "dur": 3.2
+        },
+        {
+          "caption": "Bolt the K1 contactor in the rear-right corner cell to its two belly bosses with {fx:base_k1} M4 × 12 screws. Lower the power bracket (F1's fuse holder and the R5 pre-charge resistor fitted on the bench) into the rear-left cell and the two aluminium clamp plates (R1–R3, R7 and TH1 fitted on the bench) either side of the electronics tray, then screw them from below: {n:base_power_bracket} and {n:base_clamp} countersunk screws.",
+          "fasteners": [
+            "K1: {fx:base_k1} into the belly bosses' inserts",
+            "Power bracket: {fx:base_power_bracket} countersunk from below into its floor's inserts (bench: F1 and R5, {n:base_bracket_bench} × M3 into the bracket's inserts)",
+            "Clamp plates: {fx:base_clamp} countersunk from below into the tapped feet (bench: the resistors and TH1, {n:base_clamp_bench} × M3 into the tapped webs)"
+          ],
+          "moves": [
+            {"parts": ["power_k1"], "from": [0, 0, 1], "dist": 150, "t": [0, 0.25]},
+            {"parts": ["fx_base_k1_[0-9]*"], "from": "axis", "dist": 14, "t": [0.25, 0.4], "stagger": 0.03, "spin": 720},
+            {"parts": ["power_bracket", "fx_base_bracket_bench_*", "fx_base_power_bracket_ins_*"], "from": [0, 0, 1], "dist": 150, "t": [0.3, 0.55]},
+            {"parts": ["power_clamp_*", "fx_base_clamp_bench_*"], "from": [0, 0, 1], "dist": 150, "t": [0.5, 0.75]},
+            {"parts": ["fx_base_power_bracket_[0-9]*", "fx_base_clamp_[0-9]*"], "from": "axis", "dist": 14, "t": [0.78, 0.96], "stagger": 0.03, "spin": 720}
+          ],
+          "dur": 4.0
         }
       ]
     },
@@ -179,17 +204,21 @@
         },
         {
           "hx": 1,
-          "caption": "Fit the torque pin and hanger, lower each cartridge in just inboard of its pod, can pointing inward, and slide it out along the wheel axis until the hub meets the shaft. Then tie the shaft to the hub with {eachn:base_tie} M4 × 55 screws from the wheel side.",
+          "caption": "Fit the torque pin and hanger, then lower each cartridge, can pointing inward, 22 mm inboard of its seat to 24 mm above it, slide it 22 mm out along the wheel axis (the hub passes under the pod's top bridge) and lower it the last 24 mm, the hub against the shaft's end. Then tie the shaft to the hub with {eachn:base_tie} M4 × 55 screws from the wheel side.",
           "fasteners": ["Shaft to hub: {fx:base_tie}, threadlocker, from the wheel side"],
           "moves": [
-            {"parts": ["w0_can", "w0_motor", "w0_hub", "w0_torque_hanger", "fx_base_motor_can_w0_*", "fx_base_hub_motor_w0_*", "fx_base_tie_ins_w0_*", "fx_base_hanger_ins_w0_*"], "from": [0, 0, 1], "dist": 240, "t": [0.0, 0.4], "exact": true},
-            {"parts": ["w0_can", "w0_motor", "w0_hub", "w0_torque_hanger", "fx_base_motor_can_w0_*", "fx_base_hub_motor_w0_*", "fx_base_tie_ins_w0_*", "fx_base_hanger_ins_w0_*"], "from": "-radial", "dist": 32, "t": [0.44, 0.62], "exact": true},
-            {"parts": ["w90_can", "w90_motor", "w90_hub", "w90_torque_hanger", "fx_base_motor_can_w90_*", "fx_base_hub_motor_w90_*", "fx_base_tie_ins_w90_*", "fx_base_hanger_ins_w90_*"], "from": [0, 0, 1], "dist": 240, "t": [0.04, 0.44], "exact": true},
-            {"parts": ["w90_can", "w90_motor", "w90_hub", "w90_torque_hanger", "fx_base_motor_can_w90_*", "fx_base_hub_motor_w90_*", "fx_base_tie_ins_w90_*", "fx_base_hanger_ins_w90_*"], "from": "-radial", "dist": 32, "t": [0.48, 0.66], "exact": true},
-            {"parts": ["w180_can", "w180_motor", "w180_hub", "w180_torque_hanger", "fx_base_motor_can_w180_*", "fx_base_hub_motor_w180_*", "fx_base_tie_ins_w180_*", "fx_base_hanger_ins_w180_*"], "from": [0, 0, 1], "dist": 240, "t": [0.08, 0.48000000000000004], "exact": true},
-            {"parts": ["w180_can", "w180_motor", "w180_hub", "w180_torque_hanger", "fx_base_motor_can_w180_*", "fx_base_hub_motor_w180_*", "fx_base_tie_ins_w180_*", "fx_base_hanger_ins_w180_*"], "from": "-radial", "dist": 32, "t": [0.52, 0.7], "exact": true},
-            {"parts": ["w270_can", "w270_motor", "w270_hub", "w270_torque_hanger", "fx_base_motor_can_w270_*", "fx_base_hub_motor_w270_*", "fx_base_tie_ins_w270_*", "fx_base_hanger_ins_w270_*"], "from": [0, 0, 1], "dist": 240, "t": [0.12, 0.52], "exact": true},
-            {"parts": ["w270_can", "w270_motor", "w270_hub", "w270_torque_hanger", "fx_base_motor_can_w270_*", "fx_base_hub_motor_w270_*", "fx_base_tie_ins_w270_*", "fx_base_hanger_ins_w270_*"], "from": "-radial", "dist": 32, "t": [0.56, 0.74], "exact": true},
+            {"parts": ["w0_can", "w0_motor", "w0_hub", "w0_torque_hanger", "fx_base_motor_can_w0_*", "fx_base_hub_motor_w0_*", "fx_base_tie_ins_w0_*", "fx_base_hanger_ins_w0_*"], "from": [0, 0, 1], "dist": 216, "t": [0.0, 0.32], "exact": true},
+            {"parts": ["w0_can", "w0_motor", "w0_hub", "w0_torque_hanger", "fx_base_motor_can_w0_*", "fx_base_hub_motor_w0_*", "fx_base_tie_ins_w0_*", "fx_base_hanger_ins_w0_*"], "from": "-radial", "dist": 22, "t": [0.34, 0.48], "exact": true},
+            {"parts": ["w0_can", "w0_motor", "w0_hub", "w0_torque_hanger", "fx_base_motor_can_w0_*", "fx_base_hub_motor_w0_*", "fx_base_tie_ins_w0_*", "fx_base_hanger_ins_w0_*"], "from": [0, 0, 1], "dist": 24, "t": [0.5, 0.64], "exact": true},
+            {"parts": ["w90_can", "w90_motor", "w90_hub", "w90_torque_hanger", "fx_base_motor_can_w90_*", "fx_base_hub_motor_w90_*", "fx_base_tie_ins_w90_*", "fx_base_hanger_ins_w90_*"], "from": [0, 0, 1], "dist": 216, "t": [0.04, 0.36], "exact": true},
+            {"parts": ["w90_can", "w90_motor", "w90_hub", "w90_torque_hanger", "fx_base_motor_can_w90_*", "fx_base_hub_motor_w90_*", "fx_base_tie_ins_w90_*", "fx_base_hanger_ins_w90_*"], "from": "-radial", "dist": 22, "t": [0.38, 0.52], "exact": true},
+            {"parts": ["w90_can", "w90_motor", "w90_hub", "w90_torque_hanger", "fx_base_motor_can_w90_*", "fx_base_hub_motor_w90_*", "fx_base_tie_ins_w90_*", "fx_base_hanger_ins_w90_*"], "from": [0, 0, 1], "dist": 24, "t": [0.54, 0.68], "exact": true},
+            {"parts": ["w180_can", "w180_motor", "w180_hub", "w180_torque_hanger", "fx_base_motor_can_w180_*", "fx_base_hub_motor_w180_*", "fx_base_tie_ins_w180_*", "fx_base_hanger_ins_w180_*"], "from": [0, 0, 1], "dist": 216, "t": [0.08, 0.4], "exact": true},
+            {"parts": ["w180_can", "w180_motor", "w180_hub", "w180_torque_hanger", "fx_base_motor_can_w180_*", "fx_base_hub_motor_w180_*", "fx_base_tie_ins_w180_*", "fx_base_hanger_ins_w180_*"], "from": "-radial", "dist": 22, "t": [0.42000000000000004, 0.5599999999999999], "exact": true},
+            {"parts": ["w180_can", "w180_motor", "w180_hub", "w180_torque_hanger", "fx_base_motor_can_w180_*", "fx_base_hub_motor_w180_*", "fx_base_tie_ins_w180_*", "fx_base_hanger_ins_w180_*"], "from": [0, 0, 1], "dist": 24, "t": [0.58, 0.72], "exact": true},
+            {"parts": ["w270_can", "w270_motor", "w270_hub", "w270_torque_hanger", "fx_base_motor_can_w270_*", "fx_base_hub_motor_w270_*", "fx_base_tie_ins_w270_*", "fx_base_hanger_ins_w270_*"], "from": [0, 0, 1], "dist": 216, "t": [0.12, 0.44], "exact": true},
+            {"parts": ["w270_can", "w270_motor", "w270_hub", "w270_torque_hanger", "fx_base_motor_can_w270_*", "fx_base_hub_motor_w270_*", "fx_base_tie_ins_w270_*", "fx_base_hanger_ins_w270_*"], "from": "-radial", "dist": 22, "t": [0.46, 0.6], "exact": true},
+            {"parts": ["w270_can", "w270_motor", "w270_hub", "w270_torque_hanger", "fx_base_motor_can_w270_*", "fx_base_hub_motor_w270_*", "fx_base_tie_ins_w270_*", "fx_base_hanger_ins_w270_*"], "from": [0, 0, 1], "dist": 24, "t": [0.62, 0.76], "exact": true},
             {"parts": ["fx_base_tie_w*"], "from": "axis", "dist": 14, "t": [0.8, 0.96], "stagger": 0.006, "spin": 720}
           ],
           "dur": 3.8
@@ -297,7 +326,10 @@
         "fx_base_hanger_w270_*",
         "fx_base_caster_deck_caster*",
         "fx_base_cradle_cradle_*",
-        "rim"
+        "rim",
+        "logic_board",
+        "power_board_ribbon*",
+        "fx_base_logic_board_*"
       ],
       "subs": [
         {
@@ -332,6 +364,21 @@
         },
         {
           "hx": 3,
+          "caption": "Plug the 26-way ribbon onto the power board's J30, lower the logic board onto the 4 spacers and screw it down with {fx:base_logic_board} M3 × 6 screws, then fold the ribbon over the leg's edge onto J31. Plug K1's coil lead into J13 and TH1's lead into J17.",
+          "fasteners": [
+            "Logic board: {fx:base_logic_board} into the stack spacers",
+            "Ribbon: IDC sockets on J30 (power) and J31 (logic)"
+          ],
+          "moves": [
+            {"parts": ["power_board_ribbon"], "from": [0, 0, 1], "dist": 120, "t": [0, 0.25]},
+            {"parts": ["logic_board"], "from": [0, 0, 1], "dist": 140, "t": [0.28, 0.62]},
+            {"parts": ["fx_base_logic_board_*"], "from": "axis", "dist": 14, "t": [0.62, 0.8], "stagger": 0.03, "spin": 720},
+            {"parts": ["power_board_ribbon_top"], "from": [0, 0, 1], "dist": 60, "t": [0.82, 1.0]}
+          ],
+          "dur": 3.4
+        },
+        {
+          "hx": 30,
           "caption": "Lay the aluminium chassis plate on the pods and the torque hangers' flanges, its holes over theirs. It has no screws of its own: the pod, hanger and coupling bolts clamp it, and the coupling's screws thread into it.",
           "fasteners": [
             "Chassis plate: 3 mm 6061, clamped by the pod, hanger and coupling bolts (the coupling's M5 thread into it)"
@@ -1473,7 +1520,7 @@
       "H-NECK:b": "sub:Head#4"
     },
     "hookup_titles": {
-      "2": "Base hook-up, before the deck",
+      "2": "Base hook-up, before the logic board",
       "13": "Hook-up: lift, lidar and umbilical",
       "14": "Hook-up: torso, head and arms"
     },
