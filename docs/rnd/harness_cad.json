@@ -11,7 +11,7 @@
   "routes": 80,
   "static_fail": 0,
   "bend_fail": 0,
-  "features": 2,
+  "features": 0,
   "sweep_hard": 0,
   "sweep_soft": 0,
   "corners": 417,
@@ -1662,44 +1662,7 @@
    "note": "the hand ribbon's USB tail (it leaves the breakout bay), along the plate's open \u2212Y lane, up and over the camera into its back"
   }
  },
- "features": [
-  {
-   "route": "L-TRK-RD",
-   "part": "l_roll_roll_link",
-   "owner": "rnd/parts/roll.py",
-   "feature": "roll link: internal ribbon channel 12 \u00d7 4 mm (ferrule bore \u2192 neck \u2192 along the spring bar)",
-   "depth": 9.2,
-   "at_world": [
-    47.1,
-    244.4,
-    797.9
-   ],
-   "at_part_frame": [
-    -0.1,
-    44.4,
-    49.6
-   ],
-   "frame": "l.pitch"
-  },
-  {
-   "route": "R-TRK-RD",
-   "part": "r_roll_roll_link",
-   "owner": "rnd/parts/roll.py",
-   "feature": "roll link: internal ribbon channel 12 \u00d7 4 mm (ferrule bore \u2192 neck \u2192 along the spring bar)",
-   "depth": 9.2,
-   "at_world": [
-    13.4,
-    -244.4,
-    766.9
-   ],
-   "at_part_frame": [
-    -0.1,
-    44.4,
-    49.6
-   ],
-   "frame": "r.pitch"
-  }
- ],
+ "features": [],
  "sweep": [
   {
    "joint": "lift",
