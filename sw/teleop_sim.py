@@ -21,7 +21,7 @@ Teleop-side limits (W14a): the IK is bounded and monotone (never a worse pose th
 is shortened so the hand stays inside the supervisor's workspace box: a rejected target makes the supervisor hold, and
 its catch-up afterwards at its own v_max can outrun a torque-bounded joint into a tracking-error stop.
 A supervisor stop is stop category 0 (electrical.md): torque off, the arm is not held; this twin is gravity compensated,
-so after a stop the arm only coasts on its momentum (≈ 0.08 s × the speed at the stop; `drift_after_stop_rad`).
+so after a stop the arm only coasts on its momentum (`drift_after_stop_rad` ≤ each joint's own coast, `coast_bound`).
 Keyboard: W/S x, A/D y, R/F z, Q/E yaw, I/K pitch, J/L roll, Space gripper, Enter end episode (keep), Backspace discard,
 Esc e-stop (release with Esc again, then Backspace).
 """
@@ -47,6 +47,9 @@ SUB_DT = 0.002
 class SupervisedBench:
     """BenchEnv whose joint servos are replaced by the MIT law behind the Supervisor (500 Hz inner loop)."""
     DQ_STEP = 0.12          # rad per 15 Hz step (1.8 rad/s): the IK target moves continuously, the hand lags a big command
+    DQ_STEP_WROLL = 0.07    # W43a: the wrist roll (STS3215, twin servo) follows ≈ 0.095 rad/step; at 0.12 its lag passed the
+                            # supervisor's 0.35 rad tracking stop on the rack gripper's larger hand twists (the step is scaled, not
+                            # clipped per joint, so the hand keeps its path)
     MARGIN_DEG = 1.0        # supervisor joint-limit margin: the twin's verified top-down picks need the wrist pitch within
                             # 1–2° of its 120° limit, so the bench default (3°) cuts the pick workspace (hard stop at 125°)
 
@@ -136,7 +139,8 @@ class SupervisedBench:
         # and monotone; the plain DLS diverged against the wrist-pitch limit, W14a)
         q_ik = env._ik_continuous(env.ctrl_q, env.target_p, env.target_R, 30)
         dq = q_ik - env.ctrl_q
-        q_goal = env.ctrl_q + dq * min(1.0, self.DQ_STEP / max(float(np.max(np.abs(dq))), 1e-9))
+        lim = np.array([self.DQ_STEP] * 5 + [self.DQ_STEP_WROLL])
+        q_goal = env.ctrl_q + dq * min(1.0, float(np.min(lim / np.maximum(np.abs(dq), 1e-9))))
         q_goal = self._in_box(env.ctrl_q, q_goal)
         env.ctrl_q = q_goal
         d.ctrl[6] = grip_ctrl(a[6])
@@ -209,6 +213,19 @@ class ScriptedLeader:
         return out, self.phase > 7
 
 
+def coast_bound(env, v, t):
+    """Largest free coast (rad) of any arm joint over t s after a category-0 stop: |v_i|·τ_i·(1 − e^(−t/τ_i)), τ_i = the
+    joint's own inertia (mass-matrix diagonal, armature included) / its viscous damping. W43a: replaces the fixed 0.12 s ×
+    the fastest joint's speed, which held while the elbow led the stops (τ ≈ 0.13 s) but not for a shoulder-pitch-led one
+    (τ ≈ 0.23 s: the rack gripper's expert moves the pitch most at the e-stop step)."""
+    import mujoco
+    m, d = env.m, env.d
+    M = np.zeros((m.nv, m.nv))
+    mujoco.mj_fullM(m, M, d.qM) if hasattr(d, "qM") else mujoco.mj_fullM(m, d, M)
+    tau = np.array([M[a, a] / max(m.dof_damping[a], 1e-9) for a in env.dadr])
+    return float(np.max(np.abs(v) * tau * (1 - np.exp(-t / tau))))
+
+
 def state_of(o):
     return np.concatenate([o["qpos"], [o["gripper"]], o["eef_pos"], o["eef_quat"]]).astype(np.float32)
 
@@ -242,6 +259,7 @@ def record(n_episodes=5, out=DST, img=96, seed=0, max_steps=260, estop_episode=N
             if reasons:
                 stop_reasons = reasons
                 q_stop, v_stop = bench.q(), bench.qd()
+                coast = coast_bound(bench.env, v_stop, 5 * bench.n_sub * SUB_DT)
                 for _ in range(5):                              # the arm must stay stopped (torque off, gravcomp holds it)
                     o, _, _ = bench.step(np.zeros(7))
                 drift = float(np.max(np.abs(bench.q() - q_stop)))
@@ -252,6 +270,7 @@ def record(n_episodes=5, out=DST, img=96, seed=0, max_steps=260, estop_episode=N
         if stop_reasons:
             rec["drift_after_stop_rad"] = drift
             rec["speed_at_stop_rad_s"] = float(np.max(np.abs(v_stop)))
+            rec["coast_bound_rad"] = coast
             discarded += 1
             bench.sup.release_estop()
         else:

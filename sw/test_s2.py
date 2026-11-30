@@ -548,7 +548,9 @@ def test_teleop():
     # stop category 0 (electrical.md): torque off, no hold or brake; the gravcomp twin has no sag, so the drift is the
     # coast of the speed at the stop (≈ 0.07–0.08 s × speed with the joint damping, both for this e-stop and for the old
     # seed-3 tracking stop: 0.176 rad at 2.2 rad/s)
-    assert st["drift_after_stop_rad"] < 0.15 and st["drift_after_stop_rad"] <= 0.12 * st["speed_at_stop_rad_s"] + 0.005, st
+    # (W43a: the bound is each joint's own coast, |v|·τ(1 − e^(−t/τ)) with τ = inertia / damping, not 0.12 s × the fastest
+    # joint's speed: a shoulder-pitch-led stop coasts ≈ 0.16 s × its speed)
+    assert st["drift_after_stop_rad"] < 0.15 and st["drift_after_stop_rad"] <= st["coast_bound_rad"] + 0.005, st
     assert res["success"] >= 4, res
     rl = verify(root, 5)
     assert rl["frames"] == res["frames"] and rl["codebase"] == "v3.0", (rl, res)

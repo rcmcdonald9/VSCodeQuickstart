@@ -376,6 +376,8 @@ class BenchEnv:
     GRIP_HOLD = 14          # steps (0.93 s) the expert holds a jaw command: the rack jaw sweeps 110 → 44 mm at ≈ 85 mm/s
     GRASP_CLEAR = 0.003     # the fixed pad face stops this far off the cube face on the way down; the moving jaw sweeps the cube onto it
     HAND_CLEAR = 0.010      # planner: wanted distance of the hand / jaw collision geometry from the arm at every waypoint (m)
+    TWIST_STEP = 0.07       # rad per step about the vertical (1.05 rad/s): the wrist roll's STS3215 lags 0.36 rad at 0.1 (teleop's 0.35 rad tracking stop)
+    TRAVEL_W = 0.05         # planner: cost per rad of joint travel between waypoints
     CLEAR_BODIES = ("fore", "upper", "roll", "sh", "torso_pitch_module")   # the arm links the hand can fold onto (the wrist is its parent)
 
     @staticmethod
@@ -383,6 +385,19 @@ class BenchEnv:
         """Hand pointing down (fingers along world −z), its jaw axis (hand +x, toward the fixed finger) at `yaw`."""
         c, s = math.cos(yaw), math.sin(yaw)
         return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])
+
+    @staticmethod
+    def _down_heading(R):
+        """Heading (world yaw of the hand's +x jaw axis) the hand would have after the shortest tilt to pointing down: the
+        expert tilts that way, so planned yaws and the twist are measured from it (at the home pose the hand points
+        forward-up, where the raw heading of +x is the opposite one)."""
+        a, b = R[:, 2], np.array([0.0, 0.0, 1.0])
+        k, c = np.cross(a, b), float(a @ b)
+        s = float(np.linalg.norm(k))
+        k = k / s if s > 1e-9 else np.array([1.0, 0.0, 0.0])
+        v = R[:, 0]
+        v = v * c + np.cross(k, v) * s + k * (k @ v) * (1 - c)
+        return math.atan2(v[1], v[0])
 
     def _clear_sets(self):
         if not hasattr(self, "_hand_g"):
@@ -416,9 +431,11 @@ class BenchEnv:
 
     def _score(self, q, yaw, points, opening):
         """IK through `points` (site positions, hand down at `yaw`) from q: (cost, last q, smallest clearance). Cost = IK
-        error and clearance deficit below HAND_CLEAR at each point."""
+        error, clearance deficit below HAND_CLEAR and joint travel (TRAVEL_W per rad: of two clear yaws, the one nearer the
+        arm's current pose, which a warm-started teleop IK also reaches without wandering) at each point."""
         Rt, cost, clr = self._Rz(yaw), 0.0, 1.0
         for p in points:
+            q0 = q
             q = self._ik_from(q, p, Rt, 60)
             err = self._ik_err
             if err > 0.005:
@@ -428,7 +445,7 @@ class BenchEnv:
                         q, err = q2, self._ik_err
             c = self.clearance(q, opening)
             clr = min(clr, c)
-            cost += 50 * err + 20 * max(0.0, self.HAND_CLEAR - c)
+            cost += 50 * err + 20 * max(0.0, self.HAND_CLEAR - c) + self.TRAVEL_W * float(np.abs(q - q0).sum())
         return cost, q, clr
 
     def plan_yaws(self, cy, pick_pts, place_pts):
@@ -438,8 +455,7 @@ class BenchEnv:
         scored by IK error, clearance deficit at each waypoint and the turns. A fixed modulo-90° yaw (W42a) could leave the
         gripper's 194 mm base in the wrist-pitch plane, where a folded wrist lays it on the forearm (4/10 meshed seeds); a
         place yaw chosen only after the grasp could find no clear pose from there."""
-        R = self.target_R
-        cur = math.atan2(R[1, 0], R[0, 0])
+        cur = self._down_heading(self.target_R)
         wrap = lambda x: abs((x + math.pi) % (2 * math.pi) - math.pi)
         held = 2 * CUBE_HALF
         best = None
@@ -452,7 +468,10 @@ class BenchEnv:
             c2, q2, r2 = self._score(q1, yp, pts[2:], held)
             for j in (-1, 0, 1):
                 yl = yp + j * math.pi / 2
-                c3, _, r3 = self._score(q2, yl, place_pts(yl), held)
+                pts = place_pts(yl)
+                cm, qm, rm = self._score(q2, yp + j * math.pi / 4, pts[:1], held) if j else (0.0, q2, 1.0)   # mid-twist on the carry
+                c3, _, r3 = self._score(qm, yl, pts, held)
+                c3, r3 = c3 + cm, min(r3, rm)
                 cost = c1 + c2 + c3 + 0.002 * (wrap(yp - cur) + abs(j) * math.pi / 2)
                 if best is None or cost < best[0]:
                     best = (cost, yp, yl, min(r1, r2, r3))
@@ -472,18 +491,25 @@ class BenchEnv:
         if getattr(self, "_plan_n", None) != self._reset_n:
             self._plan_n = self._reset_n
             yp, yl = self.plan_yaws(cy, lambda y: [gp_of(y) + [0, 0, z] for z in (0.12, 0.002, 0.15)],
-                                    lambda y: [pl_of(y) + [0, 0, z] for z in (c[2] + 0.13, TABLE_Z + 0.03, TABLE_Z + 0.18)])
+                                    lambda y: [pl_of(y) + [0, 0, z] for z in (c[2] + 0.13, TABLE_Z + 0.03)])   # (the retreat after release is not scored)
             self._k_pick, self._yaw_place = round((yp - cy) / (math.pi / 2)), yl
         yaw = cy + self._k_pick * math.pi / 2 if phase <= 3 else self._yaw_place
         R_t = self._Rz(yaw)
         R = self.target_R
         er = 0.5 * (np.cross(R[:, 0], R_t[:, 0]) + np.cross(R[:, 1], R_t[:, 1]) + np.cross(R[:, 2], R_t[:, 2]))
-        rot = np.clip(er * 0.8, -0.1, 0.1)
+        # command = the shortest tilt to hand-down + a twist about the hand's own axis (the wrist roll) toward the planned yaw,
+        # not the geodesic to the target: with a yaw up to 135° away the geodesic swings the whole arm (teleop's warm-started
+        # IK wandered to the yaw joint's far side) and lays a still-untwisted base on the forearm
+        tilt = np.cross(R[:, 2], [0.0, 0.0, 1.0])
+        dyaw = (yaw - self._down_heading(R) + math.pi) % (2 * math.pi) - math.pi
+        rot = np.clip(tilt * 0.8, -0.1, 0.1) + R[:, 2] * float(np.clip(dyaw * 0.8, -self.TWIST_STEP, self.TWIST_STEP))
         gp, pl = gp_of(yaw), pl_of(yaw)
         plan = {0: (gp + [0, 0, 0.12], 0.0), 1: (gp + [0, 0, 0.002], 0.0), 2: (gp + [0, 0, 0.002], 1.0), 3: (gp + [0, 0, 0.15], 1.0),
                 4: (pl + [0, 0, c[2] + 0.13], 1.0), 5: (pl + [0, 0, TABLE_Z + 0.03], 1.0), 6: (pl + [0, 0, TABLE_Z + 0.03], 0.0),
                 7: (pl + [0, 0, TABLE_Z + 0.18], 0.0)}
         tgt, grip = plan[phase]
+        if phase == 0:                                   # stay high until the hand points down: tilted, the 194 mm base reaches far below the site
+            tgt = tgt + [0, 0, max(0.0, c[2] + 0.12 + 0.25 * (1 - R[2, 2]) - tgt[2])]
         e = tgt - p
         act_ = np.concatenate([np.clip(e * 0.6, -0.02, 0.02), rot, [grip]])
         track = np.linalg.norm(o["eef_pos"] - self.target_p) < 0.015                 # the arm has caught up with the command
