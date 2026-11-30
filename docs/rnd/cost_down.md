@@ -4,7 +4,7 @@
 
 ## D29 outcome (2026-11-28)
 
-Owner: "I don't love more belts. You can decide the best route for the other stuff"; the lead's route: sourcing-only rows now, the rest only where its re-check passes (each behind a params switch). **$6,713 → $6,366 landed (−$347); with D20 $6,888 → $6,633** (D20's delta grows +$92 because the GIM6010s it replaces got cheaper). Rows counted: −$236 landed. Since then the W15b base channel, the W14b pinch parts, the W16c roll stop, the W17b board v4 parts, the W21a load-chain lines (W22a) and the W28a catch-up (W22b board v5, W24a, W24b base fasteners, W24c harness, W25b gripper): **$7,003** (+$636, U20 `board` timer, D32: board timers for now; `g9sa` $7,570 / $7,837 with D20), +$1,503 against the $5,500 limit (+$1,769 with D20). M1: Step 1a $970, Step 1b $2,060, Step 2 $1,566 (kit $4,596).
+Owner: "I don't love more belts. You can decide the best route for the other stuff"; the lead's route: sourcing-only rows now, the rest only where its re-check passes (each behind a params switch). **$6,713 → $6,366 landed (−$347); with D20 $6,888 → $6,633** (D20's delta grows +$92 because the GIM6010s it replaces got cheaper). Rows counted: −$236 landed. Since then the W15b base channel, the W14b pinch parts, the W16c roll stop, the W17b board v4 parts, the W21a load-chain lines (W22a) and the W28a catch-up (W22b board v5, W24a, W24b base fasteners, W24c harness, W25b gripper): **$7,003** (+$637, U20 `board` timer, D32: board timers for now; `g9sa` $7,570 / $7,837 with D20), +$1,503 against the $5,500 limit (+$1,769 with D20). M1: Step 1a $970, Step 1b $2,060, Step 2 $1,566 (kit $4,596).
 
 | # | Row | D29 | Re-check / sourcing result | Counted (landed) |
 |---|---|---|---|---|
@@ -79,5 +79,5 @@ Ranked by landed saving. Row 1 is the queued belt-roll idea: it is the only larg
 The M1 bench kit's arm and safety-board parts are the robot's (the bench board moves to the robot; the motors, bearings, pinions and hardware of one arm are one of the robot's two). The program's spend is the M1 kit plus the robot BOM less what M1 already bought; only the bench supplies, the Step-1 rig (stand, levers, discs, stops, guard, indicators), the catch, the coupons and the Step-1 test kit stay on the bench ([M1_BENCH_ARM.md](../M1_BENCH_ARM.md)).
 
 - M1 kit, today's plan, with contingency: $4,596 (Step 1a $970, Step 1b $2,060 incl. the test kit $1,252, Step 2 $1,566).
-- Of it, robot parts (ESTIMATE: every line except the bench-only ones and the test kit): ≈ $2,335 → the robot after M1 needs ≈ $4,668 more, and the program total is ≈ $9,264 (≈ $7,971 if the owner already has the test instruments).
+- Of it, robot parts (ESTIMATE: every line except the bench-only ones and the test kit): ≈ $2,335 → the robot after M1 needs ≈ $4,668 more, and the program total is ≈ $9,264 (≈ $7,972 if the owner already has the test instruments).
 

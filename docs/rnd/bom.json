@@ -1,7 +1,7 @@
 {
- "total": 7002.6,
- "with_d20": 7269.400000000001,
- "with_d20_inline": 7269.400000000001,
+ "total": 7002.69,
+ "with_d20": 7269.49,
+ "with_d20_inline": 7269.49,
  "base_timer": {
   "selected": "board",
   "status": "D32 (owner 2026-11-28): board timers for now; G9SA kept as an option",
@@ -117,8 +117,8 @@
  },
  "ledger_since_d29": {
   "d29": 6366.16,
-  "now": 7002.6,
-  "delta": 636.44
+  "now": 7002.69,
+  "delta": 636.53
  },
  "options": {
   "**Roll latch** (PIP_ROLL_GUARD=latch, default off; power_off": 32.199999999999996
