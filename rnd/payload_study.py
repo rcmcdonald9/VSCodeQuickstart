@@ -118,23 +118,26 @@ def main():
     for r in rows:
         cell = lambda j: f"{r['t'][j]:.1f} ({r['rated'][j]:.2f}× / {r['peak'][j]:.2f}×) {'✅' if r['rated'][j] >= 1.5 else ('⚠️ brief only' if r['peak'][j] >= 1.5 else '❌')}"
         L.append(f"| {r['case']} | {cell('shoulder_pitch')} | {cell('elbow')} | {cell('wrist_pitch')} |")
-    # D20 candidate: GIM8108-8 at shoulder pitch and elbow, both 3:1 (owner picked scenario B, 2026-11-27)
+    # W35a (owner 2026-11-30, "Ok upgrade"): D20 is the default set; the old GIM6010-8 set stays behind the switch
     from .params import with_arm_motors
-    d2 = with_arm_motors(BASELINE, "d20")         # 2026-11-27: D20 motors + the D20 CAD masses (params.ARM_MOTOR_SETS)
-    rows2, cap2 = run(d2)
-    L += ["", "## D20 candidate: GIM8108-8 at shoulder pitch and elbow, both 3:1", "",
-          "Capacity: " + "; ".join(f"{k} {c[2]:.1f} / {c[3]:.1f} N·m" for k, c in cap2.items()), "",
+    d0 = with_arm_motors(BASELINE, "gim6010")
+    rows0, cap0 = run(d0)
+    L += ["", "## Old set (PIP_ARM_MOTORS=gim6010): GIM6010-8, pitch 3:1, elbow 2.2:1", "",
+          "Capacity: " + "; ".join(f"{k} {c[2]:.1f} / {c[3]:.1f} N·m" for k, c in cap0.items()), "",
           "| Case | Shoulder pitch (rated× / peak×) | Elbow (rated× / peak×) |", "|---|---|---|"]
-    for r in rows2:
+    for r in rows0:
         L.append(f"| {r['case']} | {r['rated']['shoulder_pitch']:.2f}× / {r['peak']['shoulder_pitch']:.2f}× | {r['rated']['elbow']:.2f}× / {r['peak']['elbow']:.2f}× |")
-    hug = {la: next(r for r in rows2 if r["case"].startswith("B") and f"{la:.2f} m out" in r["case"]) for la in (0.20, 0.25, 0.30)}
+    hug = {la: next(r for r in rows if r["case"].startswith("B") and f"{la:.2f} m out" in r["case"]) for la in (0.20, 0.25, 0.30)}
     w = lambda r, k="rated": min(r[k]["shoulder_pitch"], r[k]["elbow"])
-    h0 = next(r for r in rows if r["case"].startswith("B (R2c spec)"))
+    h0 = next(r for r in rows0 if r["case"].startswith("B (R2c spec)"))
+    rp, re_ = cap["shoulder_pitch"][1], cap["elbow"][1]
     L += ["", "**R2c (owner, 2026-11-27): 20 lb carried two-handed, held close (load on the forearms ≤ 0.25 m from the elbows).** "
-          f"At the spec 0.25 m the D20 motors give **{w(hug[0.25]):.2f}× rated** ({w(hug[0.25], 'peak'):.1f}× peak): just over the 1.5× rule, "
-          f"with equal sharing between the hands and before thermal derating (0.20 m: {w(hug[0.20]):.2f}×, 0.30 m: {w(hug[0.30]):.2f}×). "
-          f"The GIM6010s give {w(h0):.2f}× rated at 0.25 m: a brief lift only ({w(h0, 'peak'):.2f}× peak). Unequal sharing between the "
-          "hands: rnd/basket.py share study (docs/rnd/basket.md)."]
+          f"At the spec 0.25 m the default D20 set gives **{w(hug[0.25]):.2f}× rated** ({w(hug[0.25], 'peak'):.1f}× peak) with equal sharing "
+          f"between the hands, before thermal derating (0.20 m: {w(hug[0.20]):.2f}×, 0.30 m: {w(hug[0.30]):.2f}×). With the upper arm hanging, "
+          "pitch and elbow carry the same forearm + load moment and the balancer adds nothing (K·sin 0), so both ratios set R2c: at 3:1 / 3:1 "
+          f"both read 1.475× (W35a). The smallest stock-belt ratios that pass are pitch {rp:.2f}:1 (20T:63T, 365-5M at the unchanged 70 mm centre) "
+          f"and elbow {re_:.2f}:1 (20T:62T, 385-5M). The GIM6010s give {w(h0):.2f}× rated at 0.25 m: a brief lift only ({w(h0, 'peak'):.2f}× peak). "
+          "Unequal sharing between the hands: rnd/basket.py share study (docs/rnd/basket.md)."]
     L += ["", "## The rest of the robot with 20 lb aboard (R2c ripple check, loop 45)", ""] + ripple()
     (DOCS / "payload_study.md").write_text("\n".join(L))
     (DOCS / "payload_study.json").write_text(json.dumps(rows, default=float))

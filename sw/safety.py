@@ -9,7 +9,10 @@ it also accepted NaN or stale feedback and released most faults on the next cycl
 2. **Total torque bound.** The torque the drive will produce, |kp·(q_cmd − q_meas)| + |kd·v_meas| + |τ_ff|, must stay under
    the joint's rated torque (peak only with `allow_peak`). The supervisor first trims τ_ff, then lowers kp and kd for that
    cycle until the bound holds; gains are also capped at KP_MAX / KD_MAX. The same limit must be set in the drive as a
-   current limit (day-1 checklist): this is the software half.
+   current limit (day-1 checklist): this is the software half. W37b: joints.json's rated / peak already carry the motor-side
+   torque caps of sw/config/can_map.yaml (torque_caps_nm: GIM8108-8 14 N·m × the belt ratio, pitch 44.1 / elbow 43.4 N·m),
+   and bring-up flashes the same number into the drive's torque-limit register (step_limits), so the cap holds in the
+   drive even if this process dies; sw.can_map fails on a description that exceeds it.
 3. **Joint limits, velocity, workspace.** Targets clamped to the limits (margin 3°) and slewed at v_max; a target that takes
    the hand outside the workspace box is rejected (hold the last target, τ_ff = 0).
 4. **Faults, latched:** watchdog (no tick for 50 ms), e-stop, motor error flag, over-temperature (TEMP_C, driver/case

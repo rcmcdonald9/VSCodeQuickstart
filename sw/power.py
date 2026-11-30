@@ -66,6 +66,7 @@ BIN, H_BURST, PLAN_MARGIN = 0.1, 1.0, 0.1      # s window bins; s burst horizon 
 ACTUATORS = {
     "GIM6010-8": (5.0 / 10.5, 0.35, K_CU3, 24.0, I_IDLE_DRIVE, 1.0),         # 5 N·m @ 10.5 A; R 0.35 (0.25–0.50) as rnd/electrical
     "GIM8108-36": (3.86, 0.22, K_CU3, 24.0, I_IDLE_DRIVE, 1.0),              # SDC303 3.86 N·m/A; R 0.22 reseller tables (0.15–0.30)
+    "GIM8108-8": (7.5 / 7.0, 0.25, K_CU3, 24.0, I_IDLE_DRIVE, 1.0),           # D20 (W35a default): 7.5 N·m rated at 7 A (listing); R ESTIMATE, as rnd/electrical MOTOR_CU
     "DM-J4310-2EC_V1.1": (min(3.0 / 2.5, 7.0 / 7.5), 1.0, K_CU3, 24.0, I_IDLE_DRIVE, 1.0),   # 0.93 N·m/A; R 1.0 (0.5–1.5)
     "STS3215-C018": (2.94 / 2.7, 12.0 / 2.7, 1.0, 12.0, 0.18, BUCK_EFF),     # stall 2.94 N·m @ 2.7 A at 12 V → R = 4.4 Ω (3.5–5)
 }

@@ -5,12 +5,12 @@
 | Piece | Best-fit size (mm) | Volume (cm³) | Fits |
 |---|---|---|---|
 | skirt quarter | 124 × 250 × 250 | 103 | ✅ |
+| upper bone | 109 × 136 × 249 | 269 | ✅ |
 | deck quarter | 26 × 246 × 246 | 243 | ✅ |
 | cover belly_1 | 10 × 232 × 232 | 96 | ✅ |
 | cover belly_2 | 10 × 232 × 232 | 96 | ✅ |
 | cover belly_3 | 10 × 232 × 232 | 97 | ✅ |
 | cover belly_0 | 11 × 232 × 232 | 97 | ✅ |
-| upper bone | 100 × 136 × 231 | 312 | ✅ |
 | torso_shell [1] | 180 × 195 × 230 | 303 | ✅ |
 | torso_shell [2] | 180 × 195 × 230 | 302 | ✅ |
 | head_shell | 176 × 230 × 230 | 245 | ✅ |
@@ -28,22 +28,22 @@
 | shoulder bracket body | 175 × 176 × 187 | 279 | ✅ |
 | cover spine_pod | 53 × 126 × 167 | 109 | ✅ |
 | visor | 120 × 166 × 166 | 82 | ✅ |
-| carriage | 88 × 101 × 160 | 553 | ✅ |
+| elbow cassette plate A | 6 × 88 × 165 | 42 | ✅ |
+| carriage | 88 × 101 × 160 | 453 | ✅ |
 | cover belly_4 | 23 × 101 × 159 | 76 | ✅ |
 | cover liner_w180 | 120 × 158 × 158 | 59 | ✅ |
 | cover liner_w270 | 120 × 158 × 158 | 59 | ✅ |
 | cover liner_w90 | 120 × 158 × 158 | 59 | ✅ |
 | cover liner_w0 | 120 × 158 × 158 | 59 | ✅ |
-| shoulder bracket outer wall | 127 × 149 × 150 | 142 | ✅ |
+| shoulder bracket outer wall | 127 × 149 × 150 | 143 | ✅ |
 | e_tray | 87 × 128 × 150 | 89 | ✅ |
 | dock_tower | 50 × 59 × 150 | 435 | ✅ |
 | yoke | 114 × 132 × 150 | 195 | ✅ |
 | cover collar_top | 2 × 110 × 148 | 22 | ✅ |
-| elbow cassette plate A | 6 × 84 × 146 | 29 | ✅ |
-| elbow pulley hub | 73 × 145 × 145 | 134 | ✅ |
+| elbow pulley hub | 102 × 145 × 145 | 168 | ✅ |
+| elbow cassette plate | 5 × 81 × 142 | 23 | ✅ |
+| cover elbow_bay | 42 × 123 × 133 | 64 | ✅ |
 | cover yaw hood (inline roll) | 76 × 97 × 132 | 83 | ✅ |
-| cover elbow_bay | 32 × 108 × 131 | 50 | ✅ |
-| elbow cassette plate | 5 × 81 × 128 | 19 | ✅ |
 | lift cover | 89 × 119 × 125 | 98 | ✅ |
 | palm | 64 × 75 × 122 | 194 | ✅ |
 | cover mast_cap_l | 54 × 122 × 122 | 34 | ✅ |
@@ -52,19 +52,20 @@
 | roll link | 110 × 113 × 121 | 190 | ✅ |
 | forearm (ends) [1] | 72 × 98 × 117 | 48 | ✅ |
 | pulley 72T | 16 × 113 × 113 | 155 | ✅ |
+| cartridge M can (bolted, D24) | 81 × 109 × 111 | 95 | ✅ |
 | cover wrist_f | 60 × 74 × 110 | 36 | ✅ |
 | cover wrist_r | 55 × 74 × 110 | 35 | ✅ |
 | cover collar_bot | 2 × 110 × 110 | 15 | ✅ |
 | forearm (ends) [2] | 36 × 80 × 110 | 89 | ✅ |
-| upper bone cap [1] | 26 × 98 × 103 | 14 | ✅ |
+| upper bone cap [1] | 12 × 103 × 109 | 14 | ✅ |
 | KX74 collar | 20 × 98 × 103 | 38 | ✅ |
 | mast coupling | 40 × 100 × 100 | 213 | ✅ |
-| forearm (ends) [3] | 2 × 98 × 98 | 4 | ✅ |
+| pitch shaft (integral 60T) | 50 × 99 × 99 | 98 | ✅ |
 | cover collar_door [1] | 3 × 27 × 98 | 7 | ✅ |
-| cartridge M can (bolted, D24) | 71 × 94 × 95 | 64 | ✅ |
-| pitch shaft (integral 60T) | 50 × 94 × 94 | 93 | ✅ |
+| forearm (ends) [3] | 2 × 98 × 98 | 4 | ✅ |
+| cartridge M rear cap (D24) | 4 × 96 × 96 | 27 | ✅ |
 | pulley 60T | 16 × 94 × 94 | 107 | ✅ |
-| upper bone cap [2] | 5 × 83 × 93 | 2 | ✅ |
+| upper bone cap [2] | 5 × 93 × 94 | 3 | ✅ |
 | cover roll front collar (inline roll) | 19 × 92 × 92 | 35 | ✅ |
 | pitch hub (balancer disc + ferrule) | 34 × 91 × 91 | 79 | ✅ |
 | ferrule (arm side) | 18 × 91 × 91 | 67 | ✅ |
@@ -77,7 +78,6 @@
 | KX56 collar | 19 × 78 × 85 | 28 | ✅ |
 | KX74 male | 8 × 80 × 80 | 29 | ✅ |
 | cartridge M adapter | 12 × 80 × 80 | 45 | ✅ |
-| cartridge M rear cap (D24) | 4 × 80 × 80 | 18 | ✅ |
 | cartridge D can | 54 × 80 × 80 | 37 | ✅ |
 | cover elbow_cap | 6 × 80 × 80 | 12 | ✅ |
 | head_bracket | 44 × 76 × 76 | 144 | ✅ |
@@ -115,7 +115,7 @@
 | Piece | kg |
 |---|---|
 | base | 10.19 |
-| upper core | 9.26 |
-| arm (each) | 5.56 |
+| upper core | 9.38 |
+| arm (each) | 5.61 |
 | battery | 1.10 |
-| total robot | 31.67 |
+| total robot | 31.90 |

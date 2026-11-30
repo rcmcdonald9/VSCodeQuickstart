@@ -63,9 +63,9 @@
   },
   "wpitch": {
    "drift": {
-    "coulomb_pct": -0.353,
-    "viscous_pct": 0.321,
-    "kt_pct": 0.009,
+    "coulomb_pct": -0.287,
+    "viscous_pct": 0.282,
+    "kt_pct": 0.008,
     "backlash_deg": -0.022,
     "latency_mean_ms": 0.0,
     "latency_p95_ms": 0.0
@@ -93,9 +93,9 @@
     }
    },
    "wpitch": {
-    "coulomb_nm": 0.04539,
-    "viscous_nms": 0.41773,
-    "kt_scale": 1.01845,
+    "coulomb_nm": 0.04532,
+    "viscous_nms": 0.4191,
+    "kt_scale": 1.01846,
     "backlash_rad": 0.005341,
     "latency_ms": {
      "mean": 2.0,
@@ -115,8 +115,8 @@
     }
    },
    "wpitch": {
-    "coulomb_nm": 0.04523,
-    "viscous_nms": 0.41907,
+    "coulomb_nm": 0.04519,
+    "viscous_nms": 0.42028,
     "kt_scale": 1.01854,
     "backlash_rad": 0.004959,
     "latency_ms": {
@@ -152,17 +152,17 @@
    [
     "loop period (SW1: p99 |period \u2212 2 ms| < 1 ms)",
     "\u2139\ufe0f",
-    "p50 0.53, p99.9 5.00, max 11.10 ms; jitter p99 1.65 ms; > 8 ms: 11 \u2014 virtual run: compute time per cycle, not a real-time measurement"
-   ],
-   [
-    "CAN B1 controller health",
-    "\u26a0\ufe0f",
-    "state ERROR-ACTIVE, TEC/REC 0/0, during the run: bus-off +0, restarts +0, bus errors +3, RX dropped +0"
+    "p50 0.51, p99.9 2.38, max 21.97 ms; jitter p99 1.65 ms; > 8 ms: 7 \u2014 virtual run: compute time per cycle, not a real-time measurement"
    ],
    [
     "CAN B2 controller health",
     "\u26a0\ufe0f",
     "state ERROR-ACTIVE, TEC/REC 0/0, during the run: bus-off +0, restarts +0, bus errors +3, RX dropped +2"
+   ],
+   [
+    "CAN B1 controller health",
+    "\u26a0\ufe0f",
+    "state ERROR-ACTIVE, TEC/REC 0/0, during the run: bus-off +0, restarts +0, bus errors +3, RX dropped +0"
    ]
   ],
   "loop": {
@@ -183,39 +183,39 @@
     "> 25"
    ],
    "counts": [
-    57066,
-    3727,
-    119,
-    38,
-    32,
-    24,
-    26,
-    126,
-    11,
-    11,
-    0,
+    58424,
+    2498,
+    175,
+    9,
+    21,
+    12,
+    15,
+    12,
+    7,
+    3,
+    4,
     0
    ],
    "interval_ms": {
-    "p50": 0.532,
-    "p99": 1.298,
-    "p999": 5.003,
-    "p9999": 8.944,
-    "max": 11.095
+    "p50": 0.508,
+    "p99": 1.241,
+    "p999": 2.38,
+    "p9999": 8.787,
+    "max": 21.972
    },
    "jitter_ms": {
-    "p99": 1.645,
-    "p999": 3.003,
-    "max": 9.095
+    "p99": 1.647,
+    "p999": 1.665,
+    "max": 19.972
    },
    "over_ms": {
-    "3": 174,
-    "4": 148,
-    "6": 22,
-    "8": 11,
-    "10": 1,
-    "15": 0,
-    "20": 0,
+    "3": 41,
+    "4": 26,
+    "6": 14,
+    "8": 7,
+    "10": 4,
+    "15": 2,
+    "20": 1,
     "25": 0
    }
   },
@@ -266,9 +266,9 @@
     },
     "cpus": 4,
     "loadavg": [
-     5.4345703125,
-     5.978515625,
-     6.029296875
+     5.98388671875,
+     6.6123046875,
+     5.57080078125
     ],
     "drive_temp_c": {
      "yaw": 38,
@@ -322,9 +322,9 @@
     },
     "cpus": 4,
     "loadavg": [
-     5.56005859375,
-     5.99560546875,
-     6.03466796875
+     6.0654296875,
+     6.619140625,
+     5.57861328125
     ],
     "drive_temp_c": {
      "yaw": 39,
@@ -378,9 +378,9 @@
     },
     "cpus": 4,
     "loadavg": [
-     5.51513671875,
-     5.97900390625,
-     6.02880859375
+     5.97998046875,
+     6.591796875,
+     5.5751953125
     ],
     "drive_temp_c": {
      "yaw": 39,
@@ -434,9 +434,9 @@
     },
     "cpus": 4,
     "loadavg": [
-     5.51513671875,
-     5.97900390625,
-     6.02880859375
+     5.97998046875,
+     6.591796875,
+     5.5751953125
     ],
     "drive_temp_c": {
      "yaw": 40,
@@ -491,9 +491,9 @@
    },
    "cpus": 4,
    "loadavg": [
-    5.9462890625,
-    6.1015625,
-    6.06884765625
+    6.13037109375,
+    6.67431640625,
+    5.5673828125
    ]
   },
   "end": {
@@ -542,9 +542,9 @@
    },
    "cpus": 4,
    "loadavg": [
-    5.8310546875,
-    6.01318359375,
-    6.0380859375
+    6.1650390625,
+    6.591796875,
+    5.6025390625
    ]
   }
  },

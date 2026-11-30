@@ -361,6 +361,59 @@ def staged(T, q0, q1, order):
     return worst
 
 
+# W37b: the planned approach. On the D20 hulls the straight line from twin.TUCK swings the right hand's jaws through the base
+# shell (−13 mm at t ≈ 0.7: the elbow opens while the hand is still low and inboard) and no joint-group order clears it
+# (best of all 720 orders: 0.2 mm). One via pose does: the joint-space midpoint with the lift raised and the shoulder rolls
+# abducted, so the hands pass outside and above the base shell. VIA_GRID: offsets from the midpoint searched (lift m, roll deg).
+VIA_GRID = dict(lift=(0.0, 0.05, 0.10), roll=(0.0, 10.0, 20.0, 30.0))
+VIA_N = 20                       # samples per segment (40 for the reported check)
+
+
+def _path_scan(T, seq, n, skip=frozenset()):
+    """Along the straight segments of seq: (smallest gated gap, smallest gap of the pairs not in skip, floor clearance, at)."""
+    g_all, g_free, zmin, at = 9.0, 9.0, 9.0, None
+    for k, (a, b) in enumerate(zip(seq[:-1], seq[1:])):
+        for t in np.linspace(0.0, 1.0, n + 1):
+            T.set((1 - t) * np.asarray(a) + t * np.asarray(b))
+            gs = T.gaps(0.2, GATE)
+            if gs and gs[0][0] < g_all:
+                g_all, at = gs[0][0], k + t
+            fr = [x[0] for x in gs if (x[1], x[2]) not in skip]
+            g_free = min([g_free] + fr[:1])
+            zmin = min(zmin, T.arm_zmin())
+    return g_all, g_free, zmin, at
+
+
+def plan_via(T, q0, q1, lo=None):
+    """Park (q0) → via → stow (q1), each leg a straight joint-space line. Candidates: the midpoint + VIA_GRID (lift up, either
+    roll out), inside the both-mode bounds. Pick: the gate passes on the whole path (≥ GAP_OPEN, ≥ FLOOR_MIN), then the
+    largest clearance of every pair that is not already within 5 mm of GAP_OPEN at an end pose (those are the poses' own
+    gaps, which no path can raise), then the smallest move off the midpoint. Returns a dict for stow.json."""
+    q0, q1 = np.asarray(q0, float), np.asarray(q1, float)
+    lo = T.pn_lo if lo is None else lo
+    skip = set()
+    for q in (q0, q1):
+        T.set(q)
+        skip |= {(x[1], x[2]) for x in T.gaps(0.2, GATE) if x[0] < GAP_OPEN + 0.005}
+    mid = (q0 + q1) / 2
+    best = None
+    for dl in VIA_GRID["lift"]:
+        for dr in VIA_GRID["roll"]:
+            for dlft in VIA_GRID["roll"]:
+                v = mid.copy()
+                v[0] += dl; v[2] += dr; v[8] += dlft
+                v = np.clip(v, lo, T.hi)
+                g, gf, z, at = _path_scan(T, [q0, v, q1], VIA_N, skip)
+                ok = g >= GAP_OPEN - 1e-4 and z >= FLOOR_MIN - 1e-4
+                key = (ok, round(gf, 3), -(dl * 100 + dr + dlft))
+                if best is None or key > best[0]:
+                    best = (key, v)
+    v = best[1]
+    g, gf, z, at = _path_scan(T, [q0, v, q1], 2 * VIA_N, skip)
+    return dict(q=v.tolist(), gap=g, gap_free=gf, zmin=z, at=at, skip=sorted(f"{a} × {b}" for a, b in skip),
+                d_lift=float(v[0] - mid[0]), d_roll=[float(v[2] - mid[2]), float(v[8] - mid[8])])
+
+
 def tip_cases(T, q):
     """ZMP reserve (rnd/tip.py reserve(), worst heading) with the robot in the stow pose, no load."""
     from . import tip
@@ -408,13 +461,35 @@ def shoulder_floor(T):
     return 2 * max(ys)
 
 
+def approaches(T, tk, q):
+    """The move park (twin.TUCK) → stow: straight line, joint groups one at a time (better of two orders), and the planned
+    via (plan_via, the one the door mode uses)."""
+    ap_lin = approach(T, tk, q)
+    order = [[0], [1, 7], [2, 8], [3, 9], [4, 10], [5, 6, 11, 12]]     # lift, pitch, roll, yaw, elbow, wrist
+    order2 = [[0], [4, 10], [3, 9], [1, 7], [2, 8], [5, 6, 11, 12]]
+    st = min(staged(T, tk, q, order), staged(T, tk, q, order2), key=lambda w: -w[0])
+    return dict(approach_linear=dict(gap=ap_lin[0], zmin=ap_lin[1], at=ap_lin[2]), approach_staged=dict(gap=st[0], zmin=st[1]),
+                approach_via=plan_via(T, tk, q))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--path", action="store_true", help="keep the published stow (stow.json) and re-plan only the approach into it")
     a = ap.parse_args(argv)
     from .params import BASELINE
     from .twin import TUCKS
     T = Twin(BASELINE)
+    if a.path:
+        o = json.loads((DOCS / "stow.json").read_text())
+        q, tk = np.array(o["stow"]["45.0"]["q"]), np.array(o["baseline"][0]["q"])
+        o.update(approaches(T, tk, q))
+        (DOCS / "stow.json").write_text(json.dumps(o, indent=1, default=float))
+        (DOCS / "stow.md").write_text(report(o))
+        v = o["approach_via"]
+        print(f"stow approach: linear {o['approach_linear']['gap'] * 1000:.0f} mm, via {v['gap'] * 1000:.1f} mm "
+              f"(other pairs ≥ {v['gap_free'] * 1000:.0f} mm), floor {v['zmin'] * 1000:.0f} mm")
+        return o
     psis = np.arange(0.0, 180.0, 1.0)
 
     # 1. today's park poses (twin.TUCKS, mirror-symmetric) at mid lift
@@ -455,10 +530,7 @@ def main(argv=None):
     S = res[45.0]
     q = np.array(S["q"])
     tk = np.array(base_rows[0]["q"])
-    ap_lin = approach(T, tk, q)
-    order = [[0], [1, 7], [2, 8], [3, 9], [4, 10], [5, 6, 11, 12]]     # lift, pitch, roll, yaw, elbow, wrist
-    order2 = [[0], [4, 10], [3, 9], [1, 7], [2, 8], [5, 6, 11, 12]]
-    st = min(staged(T, tk, q, order), staged(T, tk, q, order2), key=lambda w: -w[0])
+    aps = approaches(T, tk, q)
     tipr = tip_cases(T, q)
     from sw.safety import LOAD_KG
     cross = crossing(tipr["M"] + LOAD_KG, tipr["com"][2], (45.0,) if a.quick else (40.0, 43.0, 44.0, 45.0, 46.0, 47.0, 50.0))
@@ -495,8 +567,7 @@ def main(argv=None):
                baseline=base_rows, shoulder_floor_w0=floor0, need_dy_fwd=need_dy, geometry=geo,
                stow={str(k): {kk: vv for kk, vv in v.items() if kk != "W"} for k, v in res.items()},
                W_curve={str(k): v["W"] for k, v in res.items() if "W" in v},
-               approach_linear=dict(gap=ap_lin[0], zmin=ap_lin[1], at=ap_lin[2]), approach_staged=dict(gap=st[0], zmin=st[1]),
-               shoulder_gaps=shoulder_gaps, roll_held=roll_held, psi_tol=PSI_TOL, crossing=cross, tip=tipr, pinch_near=pin, mirror_q=mirror.tolist(), w135_mirror=w135, ok=bool(ok45))
+               **aps, shoulder_gaps=shoulder_gaps, roll_held=roll_held, psi_tol=PSI_TOL, crossing=cross, tip=tipr, pinch_near=pin, mirror_q=mirror.tolist(), w135_mirror=w135, ok=bool(ok45))
     (DOCS / "stow.json").write_text(json.dumps(out, indent=1, default=float))
     (DOCS / "stow.md").write_text(report(out))
     print(f"stow: W(45°) {S['w'] * 1000:.0f} mm (≤ {W_MAX * 1000:.0f}), gap {S['gap'] * 1000:.0f} mm, ok={ok45}")
@@ -514,8 +585,17 @@ def scorecard_rows(path=None):
     s = o["stow"]["45.0"]
     rows = [r for r in o["tip"]["rows"] if "static" not in r["case"]]
     tip_ok = all(r["reserve"] >= r["need"] for r in o["tip"]["rows"])
+    av = o.get("approach_via")
+    ap = f", approach via {av['gap'] * 1000:.0f} mm" if av else ""
     return [(lbl, f"{s['w'] * 1000:.0f} mm (clear {o['clear'] * 1000:.0f} − 2 × {o['margin'] * 1000:.0f}), tip ≥ "
-             f"{min(r['reserve'] for r in rows) * 1000:.0f} mm", f"≤ {o['w_max'] * 1000:.0f} mm, tip ≥ 30 mm", bool(o["ok"] and tip_ok))]
+             f"{min(r['reserve'] for r in rows) * 1000:.0f} mm{ap}", f"≤ {o['w_max'] * 1000:.0f} mm, tip ≥ 30 mm, approach ≥ 25 mm",
+             bool(o["ok"] and tip_ok and approach_ok(o)))]
+
+
+def approach_ok(o):
+    """W37b: the planned move park → via → stow clears the gate (GAP_OPEN, FLOOR_MIN) the pose itself has to."""
+    av = o.get("approach_via")
+    return bool(av) and av["gap"] >= o["gap_open"] - 1e-4 and av["zmin"] >= o["floor_min"] - 1e-4
 
 
 def _deg(v):
@@ -594,6 +674,17 @@ def report(o):
           f"| arm parts above the floor | ≥ {mm(S['zf'])} mm | ≥ 50 mm | {ok(S['zf'] >= o['floor_min'] - 1e-4)} |",
           f"| into the stow from twin.TUCK, all joints together | gap ≥ {mm(al['gap'])} mm, ≥ {mm(al['zmin'])} mm off the floor | ≥ 25 / 50 mm | {ok(al['gap'] >= o['gap_open'] - 1e-4 and al['zmin'] >= o['floor_min'] - 1e-4)} |",
           f"| into the stow, one joint group at a time (better of two orders) | gap ≥ {mm(ast['gap'])} mm, ≥ {mm(ast['zmin'])} mm | ≥ 25 / 50 mm | {ok(ast['gap'] >= o['gap_open'] - 1e-4 and ast['zmin'] >= o['floor_min'] - 1e-4)} |"]
+    av = o.get("approach_via")
+    if av:
+        v = av["q"]
+        L += [f"| **into the stow from twin.TUCK via the planned pose (the door mode's path)** | gap ≥ {av['gap'] * 1000:.1f} mm (set by the end "
+              f"poses' own pairs); every other pair ≥ {mm(av['gap_free'])} mm; ≥ {mm(av['zmin'])} mm off the floor | ≥ 25 / 50 mm | "
+              f"{ok(approach_ok(o))} |", "",
+              f"Via pose (W37b, plan_via): the joint-space midpoint of twin.TUCK → stow with the lift {av['d_lift'] * 1000:+.0f} mm and the "
+              f"shoulder rolls {av['d_roll'][0]:+.0f}° / {av['d_roll'][1]:+.0f}° (right / left), so the hands pass outside and above the base "
+              f"shell: lift {v[0]:.2f} m, right " + ", ".join(f"{j} {_deg(v[1 + i])}" for i, j in enumerate(ARM_J)) + "; left (right-arm "
+              "convention) " + ", ".join(f"{j} {_deg(v[7 + i])}" for i, j in enumerate(ARM_J)) + ". Pairs held at the end poses' own gap "
+              f"(not raisable by any path): {', '.join(av['skip']) or 'none'}."]
     sg = o["shoulder_gaps"]
     if sg["stow"]:
         g, gt = sg["stow"][0], (sg["tuck"][0] if sg["tuck"] else None)
@@ -640,8 +731,10 @@ def report(o):
           "1. `planner.door_mode(door)`: crossing heading ψ = 45° or 135° (the mirror stow; whichever needs less base rotation) when "
           "the door has a threshold, ψ = 90° (sideways stow) otherwise; refuse the door and report it if c − W(ψ) < 2 × 40 mm "
           "(W from docs/rnd/stow.json).",
-          "2. Stop ≥ 0.5 m before the door; move lift and arms together along the straight joint-space line from the park pose "
-          "(twin.TUCK) to the stow, the path checked above (joint-by-joint orders close a gap below 25 mm); pan the head to the travel "
+          "2. Stop ≥ 0.5 m before the door; move lift and arms together from the park pose (twin.TUCK) to the planned via pose "
+          "(stow.json approach_via.q), then on to the stow, each leg a straight joint-space line: the path checked above (the "
+          "single straight line and every joint-by-joint order close a gap below 25 mm on the D20 hulls); back out the same way "
+          "(stow → via → park); pan the head to the travel "
           "direction; centre on the door axis (lateral error ≤ (c − W) / 2); cross at ≤ 0.12 m/s (SW-T4, D2b); back to the park pose.",
           "3. Supervisor: the stow puts the hands outside the hand workspace box (ws_lo / ws_hi: x ≥ 0.10 m, z ≥ 0.76 m), so the fk "
           "workspace check would reject it. Proposed `Supervisor.set_door_stow(q_stow | None)`: while set, arm targets must lie within "

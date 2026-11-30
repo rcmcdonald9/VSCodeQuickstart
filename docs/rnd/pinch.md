@@ -83,13 +83,13 @@ two-joint combinations (each joint is swept with the others at the reference pos
 
 **Tiers.** Tier 1 (counted, R17): the moving body against its parent link (the joint's own nips: elbow fold, shoulder–torso, wrist–forearm, head–neck), and for the lift the carriage body against the mast, base, head and bellows. Tier 2 (listed): everything else, e.g. a hand reaching the base at an extreme yaw or a hanging arm on the base rim at the lowest lift; those are clamping zones handled by the planner's keep-outs and force limiting (D23 (5)), not by cover geometry.
 
-**Result: 4 joint-nip gap fails, 0 exposed belt / pulley / motor parts. R17 needs 0 and 0.** Also listed: 78 reach-clamping zones (tier 2) and 8 exposed shafts (warnings).
+**Result: 5 joint-nip gap fails, 2 exposed belt / pulley / motor parts. R17 needs 0 and 0.** Also listed: 79 reach-clamping zones (tier 2) and 8 exposed shafts (warnings).
 
-**People near (D25 soft limits: roll 5…100°): 2 joint-nip gap fails, 0 exposed parts** (4 → 2 on roll; 74 reach-clamping zones; exposure is reported over the full range).
+**People near (D25 soft limits: roll 5…100°): 3 joint-nip gap fails, 2 exposed parts** (4 → 2 on roll; 75 reach-clamping zones; exposure is reported over the full range).
 
-**Soft-guarded (PIP_WEDGE_GUARD=skirt, item 7; not rigid passes): 1 of the 4 joint-nip fails (1 of 2 with people near) are closed to the probe only by the TPU skirt; 3 open with no guard (1 with people near). Second barrier: the roll joint's collision trip (threshold + rel·|τ|, sw/collision.py) must stay ≤ 4.6 N·m with people near (140 N at r 33 mm, the skirt's closest root to the axis).
+**Soft-guarded (PIP_WEDGE_GUARD=skirt, item 7; not rigid passes): 1 of the 5 joint-nip fails (1 of 3 with people near) are closed to the probe only by the TPU skirt; 4 open with no guard (2 with people near). Second barrier: the roll joint's collision trip (threshold + rel·|τ|, sw/collision.py) must stay ≤ 4.6 N·m with people near (140 N at r 33 mm, the skirt's closest root to the axis).
 
-Swept: pitch, elbow, wrist, pan, tilt, roll, yaw, lift. Reference pose {"l": {"pitch": -30.0, "elbow": -60.0, "wrist": -20.0}, "r": {"pitch": -30.0, "elbow": -60.0, "wrist": -20.0}, "head": {"pan": 0.0, "tilt": 0.0}} at lift 0.75 m. Run time 41.1 min.
+Swept: pitch, elbow, wrist, pan, tilt, roll, yaw, lift. Reference pose {"l": {"pitch": -30.0, "elbow": -60.0, "wrist": -20.0}, "r": {"pitch": -30.0, "elbow": -60.0, "wrist": -20.0}, "head": {"pan": 0.0, "tilt": 0.0}} at lift 0.75 m. Run time 39.0 min.
 
 ## Exposed drive parts (accessible to the Ø12 probe at some step)
 
@@ -99,10 +99,12 @@ Swept: pitch, elbow, wrist, pan, tilt, roll, yaw, lift. Reference pose {"l": {"p
 | w0_shaft | rotating shaft | 2580 | roll 30 | ⚠️ shaft |
 | w90_shaft | rotating shaft | 2517 | pitch 60 | ⚠️ shaft |
 | w270_shaft | rotating shaft | 2426 | pitch 60 | ⚠️ shaft |
-| l_arm_e_shaft40 | rotating shaft | 1640 | pitch 20 | ⚠️ shaft |
-| r_arm_e_shaft40 | rotating shaft | 1343 | roll 75 | ⚠️ shaft |
+| l_arm_e_shaft40 | rotating shaft | 1611 | lift 0.9 | ⚠️ shaft |
+| r_arm_e_shaft40 | rotating shaft | 1277 | yaw -65 | ⚠️ shaft |
 | l_roll_yaw_shaft_12 | rotating shaft | 243 | pitch 0 | ⚠️ shaft |
 | r_roll_yaw_shaft_12 | rotating shaft | 229 | pitch -180 | ⚠️ shaft |
+| r_arm_e_can | motor can | 169 | roll 90 | ❌ |
+| l_arm_e_can | motor can | 111 | pitch -180 | ❌ |
 
 ## Compliant covers (TPU 95A boots; rule in item 4 above)
 
@@ -118,7 +120,7 @@ Soft parts with no declared spans (kept as drawn, not judged): roll_cover_yaw_tp
 
 | Guard | Joint (range) | Wall / slot (mm) | Root points: live / trimmed / crushed | Stack margin (mm) | Largest tip opening (mm) | Deepest fin intrusion (mm, fin length) | Fin force per 10 mm (N, ESTIMATE) | Trip budget (N·m at r mm) | Mass (g) | |
 |---|---|---|---|---|---|---|---|---|---|---|
-| cover_yaw_tpu_skirt | roll (-15…100°) | 1.6 / 4.4 | 2283 / 189 / 0 | 0.1 | 67.8 | 8.2 (10.4) | 1.9 | 4.6 at 33 | 32 | ✅ judged |
+| cover_yaw_tpu_skirt | roll (-15…100°) | 1.6 / 4.4 | 2283 / 189 / 0 | 0.1 | 68.4 | 8.2 (10.4) | 1.9 | 4.6 at 33 | 32 | ✅ judged |
 
 Soft-guarded rows (fail with the guard taken out, unreachable by the probe with it in):
 
@@ -130,29 +132,30 @@ Min/max over the sweep for the worst 20 mm cell of the moving part against the n
 
 | Joint | Moving part | Static part | Sides | Min gap (mm) | Max gap (mm) | Min at | | People near (D25) |
 |---|---|---|---|---|---|---|---|---|
+| pitch | arm_cover_elbow_bay | torso_shell | l/r | 17.3 | > 40 | 60 | ❌ | same |
 | roll | roll_yaw_block | roll_ferrule_m | l/r | 2.3 | 12.3 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
 | roll | roll_yaw_band | roll_ferrule_m | l/r | 3.2 | 28.7 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
 | roll | roll_cover_yaw | roll_roll_link | l/r | 3.4 | 19.9 | -15 | ❌ | 7.6 … 14.3 ❌ |
 | roll | roll_cover_yaw | roll_ferrule_m | l/r | 11.7 | 26.0 | -15 | ❌ | 12.3 … 33.1 ❌ |
-| elbow | arm_e_shaft40 | arm_enc_magnet_holder | l/r | 0.1 | 0.7 | -120 | ✅ | same |
+| elbow | arm_e_shaft40 | arm_enc_magnet_holder | l/r | 0.3 | 1.3 | -105 | ✅ | same |
 | elbow | arm_forearm | arm_e_spring_ring | l/r | 0.9 | 1.2 | -30 | ✅ | same |
 | elbow | arm_cf_fore | arm_e_spring_ring | l/r | 7.3 | 8.1 | -15 | ⚠️ shear | same |
 | elbow | arm_cover_forearm_r | arm_e_spring_ring | l/r | 8.2 | 8.2 | -105 | ⚠️ shear | same |
 | elbow | arm_cover_forearm_f | arm_e_spring_ring | l/r | 8.2 | 8.2 | -150 | ⚠️ shear | same |
-| elbow | arm_forearm | arm_upper_bone | l/r | 12.2 | 12.4 | -15 | ⚠️ shear | same |
-| elbow | arm_cover_elbow_cap | arm_upper_bone | l/r | 23.3 | 23.3 | -30 | ⚠️ shear | same |
-| elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | l/r | 23.7 | 23.8 | -60 | ⚠️ shear | same |
+| elbow | arm_forearm | arm_upper_bone | l/r | 12.2 | 12.6 | -45 | ⚠️ shear | same |
+| elbow | arm_cover_elbow_cap | arm_upper_bone | l/r | 23.3 | 23.3 | -90 | ⚠️ shear | same |
+| elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | l/r | 23.6 | 23.7 | -150 | ⚠️ shear | same |
 | lift | back_plate | belt_duct | - | 2.1 | 2.2 | 1.05 | ✅ | same |
 | lift | collar_top | belt_duct | - | 3.0 | 3.2 | 1.05 | ✅ | same |
 | lift | spine_pod | belt_duct | - | 3.0 | 3.3 | 0.35 | ✅ | same |
-| lift | carriage | ratchet | - | 4.0 | 4.5 | 0.35 | ✅ | same |
+| lift | carriage | ratchet | - | 4.0 | 4.2 | 0.35 | ✅ | same |
 | lift | collar_bot | ratchet | - | 5.0 | 5.1 | 1.05 | ✅ | same |
 | lift | collar_top | ratchet | - | 5.0 | 5.3 | 0.75 | ✅ | same |
 | lift | collar_top | mast | - | 5.0 | 5.1 | 0.35 | ✅ | same |
 | lift | collar_bot | mast | - | 5.0 | 5.2 | 0.9 | ✅ | same |
 | lift | spine_pod | ratchet | - | 5.2 | 5.4 | 0.55 | ✅ | same |
 | lift | collar_bot | belt_duct | - | 5.9 | 6.1 | 0.9 | ✅ | same |
-| lift | carriage | belt_duct | - | 7.2 | 7.4 | 1.05 | ✅ | same |
+| lift | carriage | belt_duct | - | 7.3 | 7.5 | 0.55 | ✅ | same |
 | lift | torso_shell | mast | - | 15.0 | 15.0 | 0.75 | ⚠️ shear | same |
 | pan | yoke | pan_sleeve | - | 10.6 | 10.6 | -60 | ⚠️ shear | same |
 | pitch | roll_ferrule_m | sh_pitch_hub | l/r | 0.0 | 0.5 | 0 | ✅ | same |
@@ -197,14 +200,14 @@ Min/max over the sweep for the worst 20 mm cell of the moving part against the n
 | elbow | arm_hand_palm | roll_yaw_band | l/r | 18.5 | > 40 | -150 | ❌ | same |
 | elbow | arm_hand_wp_cassette_face | roll_roll_spring_ring | l/r | 22.6 | > 40 | -150 | ❌ | same |
 | elbow | arm_hand_wp_cassette_face | roll_yaw_band | l/r | 23.0 | > 40 | -150 | ❌ | same |
+| lift | arm_cover_elbow_bay | rim | l/r | 0.2 | > 40 | 0.35 | ❌ | same |
 | lift | arm_cover_elbow_bay | top_cover_deck_q2 | r | 0.2 | > 40 | 0.35 | ❌ | same |
 | lift | arm_cover_elbow_bay | top_cover_deck_q0 | l | 0.2 | > 40 | 0.35 | ❌ | same |
-| lift | arm_cover_elbow_bay | rim | l/r | 0.3 | > 40 | 0.35 | ❌ | same |
+| lift | arm_cover_elbow_bay | skirt0 | l | 0.3 | > 40 | 0.35 | ❌ | same |
+| lift | arm_upper_bone | rim | l/r | 0.3 | > 40 | 0.35 | ❌ | same |
 | lift | arm_cover_elbow_bay | skirt3 | r | 0.3 | > 40 | 0.35 | ❌ | same |
-| lift | arm_cover_elbow_bay | skirt0 | l | 0.4 | > 40 | 0.35 | ❌ | same |
-| lift | arm_upper_bone | rim | l/r | 1.9 | > 40 | 0.35 | ❌ | same |
-| lift | arm_upper_bone | skirt3 | r | 7.0 | > 40 | 0.35 | ❌ | same |
-| lift | arm_upper_bone | skirt0 | l | 7.6 | > 40 | 0.35 | ❌ | same |
+| lift | arm_upper_bone | skirt0 | l | 11.1 | > 40 | 0.35 | ❌ | same |
+| lift | arm_upper_bone | skirt3 | r | 11.3 | > 40 | 0.35 | ❌ | same |
 | lift | arm_enc_bracket | skirt3 | r | 15.5 | > 40 | 0.35 | ❌ | same |
 | lift | arm_enc_bracket | skirt0 | l | 15.9 | > 40 | 0.35 | ❌ | same |
 | pitch | arm_hand_grip_base | skirt1 | l | 0.1 | > 40 | 40 | ❌ | same |
@@ -235,8 +238,9 @@ Min/max over the sweep for the worst 20 mm cell of the moving part against the n
 | roll | roll_yaw_plate_bot | torso_shell | l/r | 8.6 | > 40 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
 | roll | roll_yaw_band | torso_shell | l/r | 10.7 | > 40 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
 | roll | roll_yaw_block | torso_shell | l/r | 13.7 | > 40 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
-| roll | arm_upper_bone | torso_shell | l/r | 14.3 | > 40 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
+| roll | arm_upper_bone | torso_shell | l/r | 14.2 | > 40 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
 | roll | roll_cover_yaw | torso_shell | l/r | 21.5 | > 40 | -15 | ❌ | 22.6 … > 40 ❌ |
+| wrist | arm_hand_grip_base | arm_bone_cap | l/r | 24.1 | > 40 | 120 | ❌ | same |
 | yaw | arm_hand_grip_base | w0_wheel | l/r | 0.0 | > 40 | -125 | ❌ | same |
 | yaw | arm_hand_grip_base | liner_w0 | r | 0.0 | > 40 | -125 | ❌ | same |
 | yaw | arm_hand_grip_shroud | top_cover_deck_q3 | l/r | 0.1 | > 40 | -125 | ❌ | same |
@@ -272,21 +276,21 @@ Min/max over the sweep for the worst 20 mm cell of the moving part against the n
 
 ## W32a aggregation rule: rows that differ from the pre-W32a rule (item 3)
 
-Same sweep, two aggregations: tier-1 gap fails 5 → 4 over the full ranges, 3 → 2 with people near. '—': no row (the cell has no reachable sample under 25 mm). Only cells that had samples the probe never touches can differ.
+Same sweep, two aggregations: tier-1 gap fails 6 → 5 over the full ranges, 4 → 3 with people near. '—': no row (the cell has no reachable sample under 25 mm). Only cells that had samples the probe never touches can differ.
 
 | Range | Joint | Moving part | Static part | Tier | Pre-W32a: min … max (mm) | W32a: min … max (mm) |
 |---|---|---|---|---|---|---|
 | full | elbow | arm_cf_fore | arm_e_spring_ring | 1 | 5.7 … 5.9 at -150 ✅ | 7.3 … 8.1 at -15 ⚠️ shear |
-| full | elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | 1 | 20.6 … 20.7 at -105 ⚠️ shear | 23.7 … 23.8 at -60 ⚠️ shear |
-| full | elbow | arm_cover_elbow_cap | arm_upper_bone | 1 | 20.6 … 20.6 at -90 ⚠️ shear | 23.3 … 23.3 at -30 ⚠️ shear |
-| full | elbow | arm_e_shaft40 | arm_enc_magnet_holder | 1 | 0.0 … 0.3 at -45 ✅ | 0.1 … 0.7 at -120 ✅ |
-| full | elbow | arm_forearm | arm_e_seat_cap_p | 1 | 2.0 … 2.1 at -105 ✅ | — |
-| full | elbow | arm_forearm | arm_upper_bone | 1 | 2.0 … 2.1 at -75 ✅ | 12.2 … 12.4 at -15 ⚠️ shear |
+| full | elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | 1 | 20.6 … 20.6 at -120 ⚠️ shear | 23.6 … 23.7 at -150 ⚠️ shear |
+| full | elbow | arm_cover_elbow_cap | arm_upper_bone | 1 | 20.6 … 20.6 at -105 ⚠️ shear | 23.3 … 23.3 at -90 ⚠️ shear |
+| full | elbow | arm_e_shaft40 | arm_enc_magnet_holder | 1 | 0.0 … 0.2 at -135 ✅ | 0.3 … 1.3 at -105 ✅ |
+| full | elbow | arm_forearm | arm_e_seat_cap_p | 1 | 2.0 … 2.1 at -60 ✅ | — |
+| full | elbow | arm_forearm | arm_upper_bone | 1 | 2.0 … 2.1 at -90 ✅ | 12.2 … 12.6 at -45 ⚠️ shear |
 | full | lift | back_plate | belt_duct | 1 | 2.0 … 2.1 at 0.55 ✅ | 2.1 … 2.2 at 1.05 ✅ |
 | full | lift | back_plate | ratchet | 1 | 5.0 … 5.2 at 0.35 ✅ | — |
-| full | lift | carriage | belt_duct | 1 | — | 7.2 … 7.4 at 1.05 ✅ |
+| full | lift | carriage | belt_duct | 1 | — | 7.3 … 7.5 at 0.55 ✅ |
 | full | lift | carriage | mast | 1 | 1.0 … 1.0 at 0.35 ✅ | — |
-| full | lift | carriage | ratchet | 1 | 3.0 … 3.0 at 1.05 ✅ | 4.0 … 4.5 at 0.35 ✅ |
+| full | lift | carriage | ratchet | 1 | 3.0 … 3.0 at 0.9 ✅ | 4.0 … 4.2 at 0.35 ✅ |
 | full | lift | collar_bot | belt_duct | 1 | 5.8 … 5.9 at 0.9 ✅ | 5.9 … 6.1 at 0.9 ✅ |
 | full | lift | collar_bot | mast | 1 | 5.0 … 5.0 at 0.55 ✅ | 5.0 … 5.2 at 0.9 ✅ |
 | full | lift | collar_bot | ratchet | 1 | 5.0 … 5.0 at 0.75 ✅ | 5.0 … 5.1 at 1.05 ✅ |
@@ -323,22 +327,20 @@ Same sweep, two aggregations: tier-1 gap fails 5 → 4 over the full ranges, 3 �
 | full | wrist | arm_hand_palm | arm_wrist_adapter | 1 | 7.8 … 7.8 at 40 ✅ | 17.7 … 17.8 at 120 ⚠️ shear |
 | full | wrist | arm_hand_wr_sleeve | arm_cover_wrist_f | 1 | 15.9 … 15.9 at -100 ⚠️ shear | 16.0 … 16.0 at -20 ⚠️ shear |
 | full | wrist | arm_hand_wr_sleeve | arm_cover_wrist_r | 1 | 15.9 … 15.9 at 80 ⚠️ shear | 16.1 … 16.1 at 20 ⚠️ shear |
-| full | yaw | arm_cf_neck | roll_yaw_plate_bot | 1 | 16.9 … 17.0 at -95 ⚠️ shear | — |
-| full | yaw | arm_upper_bone | roll_yaw_plate_bot | 1 | 2.2 … 2.3 at -125 ✅ | 2.2 … 2.3 at -125 ✅ |
-| full | yaw | arm_upper_bone | roll_yaw_stop_pin | 1 | 7.8 … 9.1 at -5 ❌ | — |
+| full | yaw | arm_cf_neck | roll_yaw_plate_bot | 1 | 16.3 … 16.4 at -35 ⚠️ shear | — |
+| full | yaw | arm_upper_bone | roll_yaw_plate_bot | 1 | 2.2 … 2.3 at -5 ✅ | 2.2 … 2.3 at -125 ✅ |
+| full | yaw | arm_upper_bone | roll_yaw_stop_pin | 1 | 14.5 … 16.1 at 115 ❌ | — |
 | full | elbow | arm_hand_palm | roll_yaw_band | 2 | 18.5 … > 40 at -150 ❌ | 18.5 … > 40 at -150 ❌ |
-| full | lift | arm_cover_elbow_bay | rim | 2 | 0.2 … > 40 at 0.35 ❌ | 0.3 … > 40 at 0.35 ❌ |
-| full | lift | arm_cover_elbow_bay | skirt0 | 2 | 0.4 … > 40 at 0.35 ❌ | 0.4 … > 40 at 0.35 ❌ |
-| full | lift | arm_upper_bone | rim | 2 | 0.3 … > 40 at 0.35 ❌ | 1.9 … > 40 at 0.35 ❌ |
-| full | lift | arm_upper_bone | skirt0 | 2 | 6.3 … > 40 at 0.35 ❌ | 7.6 … > 40 at 0.35 ❌ |
-| full | lift | arm_upper_bone | skirt3 | 2 | 6.0 … > 40 at 0.35 ❌ | 7.0 … > 40 at 0.35 ❌ |
+| full | lift | arm_upper_bone | rim | 2 | 0.1 … > 40 at 0.35 ❌ | 0.3 … > 40 at 0.35 ❌ |
+| full | lift | arm_upper_bone | skirt0 | 2 | 4.4 … > 40 at 0.35 ❌ | 11.1 … > 40 at 0.35 ❌ |
+| full | lift | arm_upper_bone | skirt3 | 2 | 4.0 … > 40 at 0.35 ❌ | 11.3 … > 40 at 0.35 ❌ |
 | full | pitch | arm_hand_grip_base | bumper_light | 2 | 0.1 … > 40 at 40 ❌ | 0.1 … > 40 at 40 ❌ |
 | full | pitch | arm_hand_grip_servo | bumper_light | 2 | 8.1 … > 40 at 40 ❌ | 24.0 … > 40 at 40 ❌ |
 | full | pitch | arm_hand_grip_servo | w270_wheel | 2 | 14.4 … > 40 at 40 ❌ | 14.4 … > 40 at 40 ❌ |
 | full | pitch | arm_hand_palm | rim | 2 | 18.1 … > 40 at 40 ❌ | 18.3 … > 40 at 40 ❌ |
 | full | pitch | arm_hand_wr_brg_L | rim | 2 | 21.4 … > 40 at 40 ❌ | 24.3 … > 40 at 40 ❌ |
 | full | pitch | arm_hand_wr_cap | rim | 2 | 16.6 … > 40 at 40 ❌ | 17.1 … > 40 at 40 ❌ |
-| full | roll | arm_upper_bone | torso_shell | 2 | 12.8 … > 40 at -15 ❌ | 14.3 … > 40 at -15 ❌ |
+| full | roll | arm_upper_bone | torso_shell | 2 | 12.8 … > 40 at -15 ❌ | 14.2 … > 40 at -15 ❌ |
 | full | roll | roll_yaw_band | torso_shell | 2 | 10.7 … 39.8 at -15 ❌ | 10.7 … > 40 at -15 ❌ |
 | full | yaw | arm_hand_grip_base | base_electronics | 2 | 0.1 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
 | full | yaw | arm_hand_grip_base | deck0 | 2 | 0.2 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
@@ -353,16 +355,16 @@ Same sweep, two aggregations: tier-1 gap fails 5 → 4 over the full ranges, 3 �
 | full | yaw | arm_hand_pad_moving | w90_can | 2 | 0.1 … > 40 at -155 ❌ | — |
 | full | yaw | arm_hand_palm | top_cover_deck_q2 | 2 | 23.5 … > 40 at -155 ❌ | 23.5 … > 40 at -155 ❌ |
 | people near | elbow | arm_cf_fore | arm_e_spring_ring | 1 | 5.7 … 5.9 at -150 ✅ | 7.3 … 8.1 at -15 ⚠️ shear |
-| people near | elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | 1 | 20.6 … 20.7 at -105 ⚠️ shear | 23.7 … 23.8 at -60 ⚠️ shear |
-| people near | elbow | arm_cover_elbow_cap | arm_upper_bone | 1 | 20.6 … 20.6 at -90 ⚠️ shear | 23.3 … 23.3 at -30 ⚠️ shear |
-| people near | elbow | arm_e_shaft40 | arm_enc_magnet_holder | 1 | 0.0 … 0.3 at -45 ✅ | 0.1 … 0.7 at -120 ✅ |
-| people near | elbow | arm_forearm | arm_e_seat_cap_p | 1 | 2.0 … 2.1 at -105 ✅ | — |
-| people near | elbow | arm_forearm | arm_upper_bone | 1 | 2.0 … 2.1 at -75 ✅ | 12.2 … 12.4 at -15 ⚠️ shear |
+| people near | elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | 1 | 20.6 … 20.6 at -120 ⚠️ shear | 23.6 … 23.7 at -150 ⚠️ shear |
+| people near | elbow | arm_cover_elbow_cap | arm_upper_bone | 1 | 20.6 … 20.6 at -105 ⚠️ shear | 23.3 … 23.3 at -90 ⚠️ shear |
+| people near | elbow | arm_e_shaft40 | arm_enc_magnet_holder | 1 | 0.0 … 0.2 at -135 ✅ | 0.3 … 1.3 at -105 ✅ |
+| people near | elbow | arm_forearm | arm_e_seat_cap_p | 1 | 2.0 … 2.1 at -60 ✅ | — |
+| people near | elbow | arm_forearm | arm_upper_bone | 1 | 2.0 … 2.1 at -90 ✅ | 12.2 … 12.6 at -45 ⚠️ shear |
 | people near | lift | back_plate | belt_duct | 1 | 2.0 … 2.1 at 0.55 ✅ | 2.1 … 2.2 at 1.05 ✅ |
 | people near | lift | back_plate | ratchet | 1 | 5.0 … 5.2 at 0.35 ✅ | — |
-| people near | lift | carriage | belt_duct | 1 | — | 7.2 … 7.4 at 1.05 ✅ |
+| people near | lift | carriage | belt_duct | 1 | — | 7.3 … 7.5 at 0.55 ✅ |
 | people near | lift | carriage | mast | 1 | 1.0 … 1.0 at 0.35 ✅ | — |
-| people near | lift | carriage | ratchet | 1 | 3.0 … 3.0 at 1.05 ✅ | 4.0 … 4.5 at 0.35 ✅ |
+| people near | lift | carriage | ratchet | 1 | 3.0 … 3.0 at 0.9 ✅ | 4.0 … 4.2 at 0.35 ✅ |
 | people near | lift | collar_bot | belt_duct | 1 | 5.8 … 5.9 at 0.9 ✅ | 5.9 … 6.1 at 0.9 ✅ |
 | people near | lift | collar_bot | mast | 1 | 5.0 … 5.0 at 0.55 ✅ | 5.0 … 5.2 at 0.9 ✅ |
 | people near | lift | collar_bot | ratchet | 1 | 5.0 … 5.0 at 0.75 ✅ | 5.0 … 5.1 at 1.05 ✅ |
@@ -398,15 +400,13 @@ Same sweep, two aggregations: tier-1 gap fails 5 → 4 over the full ranges, 3 �
 | people near | wrist | arm_hand_palm | arm_wrist_adapter | 1 | 7.8 … 7.8 at 40 ✅ | 17.7 … 17.8 at 120 ⚠️ shear |
 | people near | wrist | arm_hand_wr_sleeve | arm_cover_wrist_f | 1 | 15.9 … 15.9 at -100 ⚠️ shear | 16.0 … 16.0 at -20 ⚠️ shear |
 | people near | wrist | arm_hand_wr_sleeve | arm_cover_wrist_r | 1 | 15.9 … 15.9 at 80 ⚠️ shear | 16.1 … 16.1 at 20 ⚠️ shear |
-| people near | yaw | arm_cf_neck | roll_yaw_plate_bot | 1 | 16.9 … 17.0 at -95 ⚠️ shear | — |
-| people near | yaw | arm_upper_bone | roll_yaw_plate_bot | 1 | 2.2 … 2.3 at -125 ✅ | 2.2 … 2.3 at -125 ✅ |
-| people near | yaw | arm_upper_bone | roll_yaw_stop_pin | 1 | 7.8 … 9.1 at -5 ❌ | — |
+| people near | yaw | arm_cf_neck | roll_yaw_plate_bot | 1 | 16.3 … 16.4 at -35 ⚠️ shear | — |
+| people near | yaw | arm_upper_bone | roll_yaw_plate_bot | 1 | 2.2 … 2.3 at -5 ✅ | 2.2 … 2.3 at -125 ✅ |
+| people near | yaw | arm_upper_bone | roll_yaw_stop_pin | 1 | 14.5 … 16.1 at 115 ❌ | — |
 | people near | elbow | arm_hand_palm | roll_yaw_band | 2 | 18.5 … > 40 at -150 ❌ | 18.5 … > 40 at -150 ❌ |
-| people near | lift | arm_cover_elbow_bay | rim | 2 | 0.2 … > 40 at 0.35 ❌ | 0.3 … > 40 at 0.35 ❌ |
-| people near | lift | arm_cover_elbow_bay | skirt0 | 2 | 0.4 … > 40 at 0.35 ❌ | 0.4 … > 40 at 0.35 ❌ |
-| people near | lift | arm_upper_bone | rim | 2 | 0.3 … > 40 at 0.35 ❌ | 1.9 … > 40 at 0.35 ❌ |
-| people near | lift | arm_upper_bone | skirt0 | 2 | 6.3 … > 40 at 0.35 ❌ | 7.6 … > 40 at 0.35 ❌ |
-| people near | lift | arm_upper_bone | skirt3 | 2 | 6.0 … > 40 at 0.35 ❌ | 7.0 … > 40 at 0.35 ❌ |
+| people near | lift | arm_upper_bone | rim | 2 | 0.1 … > 40 at 0.35 ❌ | 0.3 … > 40 at 0.35 ❌ |
+| people near | lift | arm_upper_bone | skirt0 | 2 | 4.4 … > 40 at 0.35 ❌ | 11.1 … > 40 at 0.35 ❌ |
+| people near | lift | arm_upper_bone | skirt3 | 2 | 4.0 … > 40 at 0.35 ❌ | 11.3 … > 40 at 0.35 ❌ |
 | people near | pitch | arm_hand_grip_base | bumper_light | 2 | 0.1 … > 40 at 40 ❌ | 0.1 … > 40 at 40 ❌ |
 | people near | pitch | arm_hand_grip_servo | bumper_light | 2 | 8.1 … > 40 at 40 ❌ | 24.0 … > 40 at 40 ❌ |
 | people near | pitch | arm_hand_grip_servo | w270_wheel | 2 | 14.4 … > 40 at 40 ❌ | 14.4 … > 40 at 40 ❌ |
@@ -428,15 +428,16 @@ Same sweep, two aggregations: tier-1 gap fails 5 → 4 over the full ranges, 3 �
 
 ## W33c adaptive static-side sampling: rows that differ from the sparse static samples (item 3)
 
-Same sweep, W32a rule, gaps on the sparse static samples vs refined at 10 × the density round each cell whose verdict depends on its numbers: tier-1 gap fails 4 → 4 over the full ranges, 2 → 2 with people near. Refined: pitch 533 cells against 15 parts (largest correction 2.22 mm); elbow 440 cells against 23 parts (largest correction 1.21 mm); wrist 192 cells against 8 parts (largest correction 1.14 mm); pan 8 cells against 1 parts (largest correction 0.75 mm); tilt 308 cells against 3 parts (largest correction 1.80 mm); roll 553 cells against 17 parts (largest correction 1.44 mm); yaw 490 cells against 36 parts (largest correction 2.46 mm).
+Same sweep, W32a rule, gaps on the sparse static samples vs refined at 10 × the density round each cell whose verdict depends on its numbers: tier-1 gap fails 5 → 5 over the full ranges, 3 → 3 with people near. Refined: pitch 568 cells against 15 parts (largest correction 2.22 mm); elbow 440 cells against 19 parts (largest correction 1.21 mm); wrist 222 cells against 12 parts (largest correction 1.14 mm); pan 8 cells against 1 parts (largest correction 0.75 mm); tilt 308 cells against 3 parts (largest correction 1.80 mm); roll 554 cells against 17 parts (largest correction 1.44 mm); yaw 490 cells against 36 parts (largest correction 2.46 mm).
 
 | Range | Joint | Moving part | Static part | Tier | Sparse: min … max (mm) | Refined: min … max (mm) |
 |---|---|---|---|---|---|---|
-| full | elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | 1 | 23.7 … 23.8 at -75 ⚠️ shear | 23.7 … 23.8 at -60 ⚠️ shear |
-| full | elbow | arm_cover_elbow_cap | arm_upper_bone | 1 | 23.3 … 23.5 at -30 ⚠️ shear | 23.3 … 23.3 at -30 ⚠️ shear |
+| full | elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | 1 | 23.6 … 23.8 at -90 ⚠️ shear | 23.6 … 23.7 at -150 ⚠️ shear |
+| full | elbow | arm_cover_elbow_cap | arm_upper_bone | 1 | 23.3 … 23.6 at -30 ⚠️ shear | 23.3 … 23.3 at -90 ⚠️ shear |
 | full | elbow | arm_cover_forearm_f | arm_e_spring_ring | 1 | 8.2 … 8.7 at -90 ⚠️ shear | 8.2 … 8.2 at -150 ⚠️ shear |
 | full | elbow | arm_cover_forearm_r | arm_e_spring_ring | 1 | 8.2 … 8.7 at -90 ⚠️ shear | 8.2 … 8.2 at -105 ⚠️ shear |
 | full | pan | yoke | pan_sleeve | 1 | 10.6 … 10.6 at -90 ⚠️ shear | 10.6 … 10.6 at -60 ⚠️ shear |
+| full | pitch | arm_cover_elbow_bay | torso_shell | 1 | 17.3 … > 40 at 60 ❌ | 17.3 … > 40 at 60 ❌ |
 | full | pitch | roll_cover_roll_front | sh_pitch_hub | 1 | 24.1 … 24.2 at -200 ⚠️ shear | 24.1 … 24.1 at -60 ⚠️ shear |
 | full | pitch | roll_cover_yaw | sh_pitch_hub | 1 | 21.5 … 21.5 at -200 ⚠️ shear | 21.5 … 21.5 at -60 ⚠️ shear |
 | full | pitch | roll_roll_link | sh_pitch_hub | 1 | 8.1 … 8.3 at 0 ⚠️ shear | 8.1 … 8.1 at 0 ⚠️ shear |
@@ -487,10 +488,11 @@ Same sweep, W32a rule, gaps on the sparse static samples vs refined at 10 × the
 | full | pitch | arm_hand_grip_servo | w90_wheel | 2 | 14.4 … > 40 at 40 ❌ | 14.4 … > 40 at 40 ❌ |
 | full | pitch | arm_hand_wr_brg_L | rim | 2 | 24.3 … > 40 at 40 ❌ | 24.3 … > 40 at 40 ❌ |
 | full | pitch | arm_hand_wr_cap | rim | 2 | 17.2 … > 40 at 40 ❌ | 17.1 … > 40 at 40 ❌ |
-| full | roll | arm_upper_bone | torso_shell | 2 | 14.8 … > 40 at -15 ❌ | 14.3 … > 40 at -15 ❌ |
+| full | roll | arm_upper_bone | torso_shell | 2 | 14.6 … > 40 at -15 ❌ | 14.2 … > 40 at -15 ❌ |
 | full | roll | roll_cover_yaw | torso_shell | 2 | 21.5 … > 40 at -15 ❌ | 21.5 … > 40 at -15 ❌ |
 | full | roll | roll_yaw_band | torso_shell | 2 | 10.7 … > 40 at -15 ❌ | 10.7 … > 40 at -15 ❌ |
 | full | roll | roll_yaw_block | torso_shell | 2 | 13.8 … > 40 at -15 ❌ | 13.7 … > 40 at -15 ❌ |
+| full | wrist | arm_hand_grip_base | arm_bone_cap | 2 | 24.1 … > 40 at 120 ❌ | 24.1 … > 40 at 120 ❌ |
 | full | yaw | arm_hand_grip_base | base_electronics | 2 | — | 0.2 … > 40 at -155 ❌ |
 | full | yaw | arm_hand_grip_base | deck0 | 2 | 0.1 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
 | full | yaw | arm_hand_grip_base | deck3 | 2 | 0.4 … > 40 at -125 ❌ | 0.1 … > 40 at -125 ❌ |
@@ -523,11 +525,12 @@ Same sweep, W32a rule, gaps on the sparse static samples vs refined at 10 × the
 | full | yaw | arm_hand_palm | top_cover_deck_q2 | 2 | 23.5 … > 40 at -155 ❌ | 23.5 … > 40 at -155 ❌ |
 | full | yaw | arm_hand_wr_cap | top_cover_deck_q0 | 2 | 23.7 … > 40 at -155 ❌ | 23.7 … > 40 at -155 ❌ |
 | full | yaw | arm_hand_wr_cap | top_cover_deck_q2 | 2 | 22.4 … > 40 at -155 ❌ | 22.3 … > 40 at -155 ❌ |
-| people near | elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | 1 | 23.7 … 23.8 at -75 ⚠️ shear | 23.7 … 23.8 at -60 ⚠️ shear |
-| people near | elbow | arm_cover_elbow_cap | arm_upper_bone | 1 | 23.3 … 23.5 at -30 ⚠️ shear | 23.3 … 23.3 at -30 ⚠️ shear |
+| people near | elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | 1 | 23.6 … 23.8 at -90 ⚠️ shear | 23.6 … 23.7 at -150 ⚠️ shear |
+| people near | elbow | arm_cover_elbow_cap | arm_upper_bone | 1 | 23.3 … 23.6 at -30 ⚠️ shear | 23.3 … 23.3 at -90 ⚠️ shear |
 | people near | elbow | arm_cover_forearm_f | arm_e_spring_ring | 1 | 8.2 … 8.7 at -90 ⚠️ shear | 8.2 … 8.2 at -150 ⚠️ shear |
 | people near | elbow | arm_cover_forearm_r | arm_e_spring_ring | 1 | 8.2 … 8.7 at -90 ⚠️ shear | 8.2 … 8.2 at -105 ⚠️ shear |
 | people near | pan | yoke | pan_sleeve | 1 | 10.6 … 10.6 at -90 ⚠️ shear | 10.6 … 10.6 at -60 ⚠️ shear |
+| people near | pitch | arm_cover_elbow_bay | torso_shell | 1 | 17.3 … > 40 at 60 ❌ | 17.3 … > 40 at 60 ❌ |
 | people near | pitch | roll_cover_roll_front | sh_pitch_hub | 1 | 24.1 … 24.2 at -200 ⚠️ shear | 24.1 … 24.1 at -60 ⚠️ shear |
 | people near | pitch | roll_cover_yaw | sh_pitch_hub | 1 | 21.5 … 21.5 at -200 ⚠️ shear | 21.5 … 21.5 at -60 ⚠️ shear |
 | people near | pitch | roll_roll_link | sh_pitch_hub | 1 | 8.1 … 8.3 at 0 ⚠️ shear | 8.1 … 8.1 at 0 ⚠️ shear |
@@ -577,6 +580,7 @@ Same sweep, W32a rule, gaps on the sparse static samples vs refined at 10 × the
 | people near | pitch | arm_hand_wr_brg_L | rim | 2 | 24.3 … > 40 at 40 ❌ | 24.3 … > 40 at 40 ❌ |
 | people near | pitch | arm_hand_wr_cap | rim | 2 | 17.2 … > 40 at 40 ❌ | 17.1 … > 40 at 40 ❌ |
 | people near | roll | roll_cover_yaw | torso_shell | 2 | 22.7 … > 40 at 30 ❌ | 22.6 … > 40 at 30 ❌ |
+| people near | wrist | arm_hand_grip_base | arm_bone_cap | 2 | 24.1 … > 40 at 120 ❌ | 24.1 … > 40 at 120 ❌ |
 | people near | yaw | arm_hand_grip_base | base_electronics | 2 | — | 0.2 … > 40 at -155 ❌ |
 | people near | yaw | arm_hand_grip_base | deck0 | 2 | 0.1 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
 | people near | yaw | arm_hand_grip_base | deck3 | 2 | 0.4 … > 40 at -125 ❌ | 0.1 … > 40 at -125 ❌ |

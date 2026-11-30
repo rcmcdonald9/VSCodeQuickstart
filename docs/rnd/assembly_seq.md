@@ -26,7 +26,7 @@ things for every drive shaft:
 | pitch shaft (D19: 60T one piece; pitch hub bolted on the outboard double-D, outer wall bolted on after the shaft) | z -54.3…-48.3 (Ø40.0): ✅ −Z end; z -20.3…-14.3 (Ø40.0): ✅ +Z end | ✅ | ✅ |
 | roll stage, D24 inline GIM8108-36 (no shaft or pulley; 61806 onto the roll link's stub from −X, clevis bolted to the output flange) | z -36.0…-29.0 (Ø30.0): ✅ −Z end | ✅ | ✅ |
 | yaw shaft (D19, loop 44: 40T + spring hub one piece; up into the top plate, bottom plate bolted on, flange last) | z -58.0…-52.0 (Ø40.0): ✅ +Z end; z -95.2…-88.2 (Ø40.0): ✅ −Z end | ✅ | ✅ |
-| elbow shaft (D19: 44T one piece; 2 × 61808 in capped U-seats + 2 × 6708; the cassette goes in from below) | z 3.7…9.7 (Ø40.0): ✅ −Z end; z 37.7…42.9 (Ø40.0): ✅ +Z end; z -57.5…-50.5 (Ø40.0): ✅ −Z end; z 50.5…57.5 (Ø40.0): ✅ +Z end | ✅ | ✅ |
+| elbow shaft (D19: 62T one piece; 2 × 61808 in capped U-seats + 2 × 6708; the cassette goes in from below) | z 3.7…9.7 (Ø40.0): ✅ −Z end; z 37.7…42.9 (Ø40.0): ✅ +Z end; z -57.5…-50.5 (Ø40.0): ✅ −Z end; z 50.5…57.5 (Ø40.0): ✅ +Z end | ✅ | ✅ |
 | D26 direct stage, stub v5 (Astra #3 m7: C45+QT integral pinion shaft = Ø42 flange on the motor output + neck + hobbed 20T + Ø12 seat, one piece; the 6001 slides on from its free end) at pitch, yaw, elbow | z -42.0…-34.0 (Ø12.0): ✅ −Z end | ✅ | ✅ |
 | D16 wrist-roll spindle (loop 43: from above, shoulder on the upper bearing; bearings from below, end cap) | z -91.1…-84.1 (Ø20.0): ✅ −Z end; z -98.1…-91.1 (Ø20.0): ✅ −Z end | ✅ | ✅ |
 | wheel shaft + flange (×4; W24b: plates 4 mm inboard, tied to the hub by 2 × M4 (W25d, was 4)) | z -17.5…-10.5 (Ø40.0): ✅ +Z end; z -35.5…-28.5 (Ø40.0): ✅ +Z end | ✅ | ✅ |
@@ -38,7 +38,7 @@ Whole robot (rnd/parts/robot.py), left arm, service pose lift 0.75, pitch 0, elb
 | Joint | Fasteners | Pass | Failures (blocked by) |
 |---|---|---|---|
 | pitch | 18 | 14/18 (3 only by ball-end) ❌ | flange ear screw +40° (M4, site pitch4) (sh_can); flange ear screw -40° (M4, site pitch4) (sh_can); flange ear screw +160° (from the pulley side) (M4, site pitch4) (sh_bracket_wall); flange ear screw -120° (from the pulley side) (M4, site pitch4) (sh_bracket_wall) |
-| elbow | 12 | 8/12 ❌ | flange ear screw +40° (M4, site elbow) (arm_e_can); flange ear screw -40° (M4, site elbow) (arm_e_can); flange ear screw +140° (M4, site elbow) (arm_e_can); flange ear screw -140° (M4, site elbow) (arm_e_can) |
+| elbow | 12 | 8/12 ❌ | flange ear screw +40° (M4, site elbow) (arm_e_can); flange ear screw -40° (M4, site elbow) (arm_e_can); flange ear screw +140° (M4, site elbow) (arm_e_can, arm_upper_bone); flange ear screw -140° (M4, site elbow) (arm_e_can, arm_upper_bone) |
 | yaw | 10 | 6/10 (4 only by ball-end) ❌ | flange ear screw +50° (M4, site yaw) (rolyaw_can); flange ear screw -50° (M4, site yaw) (rolyaw_can); flange ear screw +145° (M4, site yaw) (rolyaw_can); flange ear screw -145° (M4, site yaw) (rolyaw_can) |
 | lift | 7 | 3/7 (4 only by ball-end) ❌ | flange ear screw +40° (M4, site lift4) (lift_can); flange ear screw -40° (M4, site lift4) (lift_can); flange ear screw +140° (M4, site lift4) (lift_can); flange ear screw -140° (M4, site lift4) (lift_can) |
 | wrist | 12 | 12/12 ✅ | — |
@@ -53,12 +53,12 @@ Bone-tie nuts (roll.BONE_TIE, W21a): under the C45 ring round the neck socket, t
 |---|---|---|---|---|
 | pitch | flange ear screw +40° (M4, site pitch4) | swap | ❌ ball-end 15° (az 45°) only (not R14 (c)) | l_sh_can |
 | pitch | flange ear screw -40° (M4, site pitch4) | swap | ❌ ball-end 15° (az 135°) only (not R14 (c)) | l_sh_can |
-| pitch | flange ear screw +160° (from the pulley side) (M4, site pitch4) | swap | ❌ ball-end 25° (az 90°) only (not R14 (c)) | l_sh_bracket_wall |
+| pitch | flange ear screw +160° (from the pulley side) (M4, site pitch4) | swap | ❌ ball-end 15° (az 45°) only (not R14 (c)) | l_sh_bracket_wall |
 | pitch | flange ear screw -120° (from the pulley side) (M4, site pitch4) | swap | ❌ blocked | l_sh_bracket_wall |
 | elbow | flange ear screw +40° (M4, site elbow) | swap | ❌ blocked | l_arm_e_can |
 | elbow | flange ear screw -40° (M4, site elbow) | swap | ❌ blocked | l_arm_e_can |
-| elbow | flange ear screw +140° (M4, site elbow) | swap | ❌ blocked | l_arm_e_can |
-| elbow | flange ear screw -140° (M4, site elbow) | swap | ❌ blocked | l_arm_e_can |
+| elbow | flange ear screw +140° (M4, site elbow) | swap | ❌ blocked | l_arm_e_can, l_arm_upper_bone |
+| elbow | flange ear screw -140° (M4, site elbow) | swap | ❌ blocked | l_arm_e_can, l_arm_upper_bone |
 | yaw | flange ear screw +50° (M4, site yaw) | swap | ❌ ball-end 15° (az 0°) only (not R14 (c)) | l_roll_yaw_can |
 | yaw | flange ear screw -50° (M4, site yaw) | swap | ❌ ball-end 15° (az 135°) only (not R14 (c)) | l_roll_yaw_can |
 | yaw | flange ear screw +145° (M4, site yaw) | swap | ❌ ball-end 15° (az 0°) only (not R14 (c)) | l_roll_yaw_can |
@@ -152,8 +152,8 @@ Flange screws out (rows above), then the cartridge moves along its axis in 2.5 m
 
 | Joint | Swap | How / blocked by |
 |---|---|---|
-| pitch | ✅ | 8.5 mm along its axis, then 150 mm sideways through wall A's exit slot (270°) [the stub needs 33.5 mm along its axis to leave the belt loop and has 8.5: sequence with bracket_wall, pitch_hub, roll, arm + the belt off first] |
-| elbow | ✅ | straight out 113 mm along its axis [belt loop on, stub leaves it after 33.5 mm along its axis] |
+| pitch | ❌ | stuck after 0.0 mm (needs 8.5 to disengage) (l_sh_bracket) |
+| elbow | ❌ | stuck after 0.0 mm (needs 42.5 to disengage) (l_arm_upper_bone) |
 | yaw | ✅ | straight out 113 mm along its axis [belt loop on, stub leaves it after 33.5 mm along its axis] |
 | lift | ✅ | 8.5 mm along its axis, then 150 mm sideways through wall A's exit slot (0°) |
 | wrist (hand off) | ✅ | straight out 69 mm along its axis |

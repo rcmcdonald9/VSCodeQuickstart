@@ -24,7 +24,7 @@ Report: docs/rnd/fastener_audit.md + .json. Exit 1 if a pair in a track-owned fi
 non-base) has no joint; base and hand gaps are listed for their owners (OWNER_GAPS_OK) and do not fail the check until
 their owners declare them.
 
-**343 touching / stacked part pairs** among 226 parts (left arm + everything else; the right arm is its mirror). **323 have a declared joint, 20 have none: 0 in this track's files, 20 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 17.
+**349 touching / stacked part pairs** among 226 parts (left arm + everything else; the right arm is its mirror). **329 have a declared joint, 20 have none: 0 in this track's files, 20 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 17.
 
 | Kind | Pairs |
 |---|---|
@@ -35,10 +35,10 @@ their owners declare them.
 | **none (gap)** | 20 |
 | bond | 19 |
 | press | 13 |
+| abut | 8 |
 | fused | 7 |
 | mesh | 3 |
 | bearing | 2 |
-| abut | 2 |
 | slide | 1 |
 
 ## Fastener count (D33, the track's modules; per arm for the arm modules)
@@ -123,13 +123,16 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | arm_e_can | arm_e_can_cap | 0.0 | screw | 2 × M3 × 10 into the sleeve lugs' heat-set inserts | rnd/parts/arm.py |
 | arm_e_can | arm_e_motor | 0.0 | captured | motor in the can, clamped by its rear cap | rnd/parts/arm.py |
 | arm_e_can | arm_e_tension_ring | 0.0 | captured | ring between the can nose and wall A (clamped by the ears) | rnd/parts/arm.py |
+| arm_e_can | arm_cover_elbow_bay | 0.0 | abut | touching neighbours, each held by its own joints (no load between them) | — |
 | arm_e_can_cap | arm_e_motor | 0.0 | screw | 3 × M3 × 8 DIN 7984: rear cap → motor | rnd/parts/arm.py |
+| arm_e_can_cap | arm_cover_elbow_bay | 0.0 | abut | touching neighbours, each held by its own joints (no load between them) | — |
 | arm_e_cassette | arm_e_can | 0.0 | screw | 4 × M4 × 12 + washers + nuts: D24 v2 flange ears (site elbow) | rnd/parts/arm.py |
 | arm_e_cassette | arm_e_brg_B_bushing | 0.38 | bond | bushing bonded in wall B's Ø38.2 seat (D26) | rnd/parts/arm.py |
 | arm_e_cassette | arm_e_tension_ring | 0.05 | captured | clamped by the flange ears | rnd/parts/arm.py |
 | arm_e_kx_hub_v2 | arm_e_shaft_12 | 0.0 | fused | the D26 drive stub (one C45 part, drawn as hub + shaft) | rnd/parts/arm.py |
 | arm_e_motor | arm_e_kx_hub_v2 | 0.0 | screw | 8 × M3 × 6 DIN 7984 + Loctite 243: drive stub → motor output (belt_stage.STUB) | rnd/parts/arm.py |
-| arm_e_seat_cap_p | arm_e_spring_ring | 0.03 | clear | elbow sleeve inside the ring's locating bore (0.3 mm) | rnd/parts/arm.py |
+| arm_e_motor | arm_cover_elbow_bay | 0.0 | abut | touching neighbours, each held by its own joints (no load between them) | — |
+| arm_e_seat_cap_p | arm_e_spring_ring | 0.0 | clear | elbow sleeve inside the ring's locating bore (0.3 mm) | rnd/parts/arm.py |
 | arm_e_shaft40 | arm_e_hub_core | 0.0 | bond | 6061 core tube bonded in the shaft (Neon #2 finding 7) | rnd/parts/arm.py |
 | arm_e_shaft40 | arm_enc_magnet_holder | 0.04 | press | holder pressed into the shaft's −Y end | rnd/parts/arm.py |
 | arm_e_shaft40 | arm_forearm | 0.14 | screw | 2 × M5 × 25 pinch across the hub disc's slot on the double-D (forearm pinch) | rnd/parts/arm.py |
@@ -146,6 +149,8 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | arm_forearm | arm_cover_wrist_f | 0.0 | screw | 2 × M3 × 16 across the split under the wrist axis (drawn) + 2 snap hooks over it (W26a, D33: was 4 × M3; hooks not drawn); the halves close round the forearm's wrist housing | rnd/parts/arm.py |
 | arm_forearm | arm_cover_wrist_r | 0.0 | screw | 2 × M3 × 16 across the split under the wrist axis (drawn) + 2 snap hooks over it (W26a, D33: was 4 × M3; hooks not drawn); the halves close round the forearm's wrist housing | rnd/parts/arm.py |
 | arm_upper_bone | arm_bone_cap | 0.0 | clip | W26a (D33): 2 snap latches on the cap's ±X lips into windows in the skin; the spigot locates it (was 4 × M3 into corner inserts, ESTIMATE, not drawn); latches not drawn | rnd/parts/arm.py |
+| arm_upper_bone | arm_e_can | 0.0 | abut | touching neighbours, each held by its own joints (no load between them) | — |
+| arm_upper_bone | arm_e_motor | 0.0 | abut | touching neighbours, each held by its own joints (no load between them) | — |
 | arm_upper_bone | arm_e_seat_cap_m | 0.0 | screw | 2 × M4 × 10 from below into the −Y boss lugs' inserts (SEAT_SCREW) | rnd/parts/arm.py |
 | arm_upper_bone | arm_e_seat_cap_p | 0.0 | screw | 2 × M3 × 10 from below into the +Y boss lugs' inserts (SEAT_SCREW) | rnd/parts/arm.py |
 | arm_upper_bone | arm_enc_bracket | 0.0 | screw | 2 × M2 into the −Y boss inserts (encoder.elbow_insert_cuts) | rnd/parts/arm.py |
@@ -402,6 +407,7 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | sh_bracket | sh_can | 0.0 | screw | 4 × M4 × 12 + washers + nuts: D24 v2 flange ears (site pitch4) | rnd/parts/shoulder.py |
 | sh_bracket_slot_key | sh_bracket_slot_strap | 0.0 | screw | the strap's 2 inner M4 (counted with the strap) | rnd/parts/shoulder.py |
 | sh_bracket_slot_key | sh_can | 0.0 | clear | the key closes the slot under the can's stage hole; no load (swap: key and strap off) | rnd/parts/shoulder.py |
+| sh_bracket_slot_strap | sh_can | 0.0 | abut | touching neighbours, each held by its own joints (no load between them) | — |
 | sh_bracket_wall | sh_bracket_wall_spring_ring | 0.0 | clip | W26a (D33): 3 bayonet lugs into the outer wall's spigot, twist-lock + a detent (was 'screwed to the outer wall', 3 × M3 ESTIMATE, not drawn); lugs not drawn | rnd/parts/shoulder.py |
 | sh_bracket_wall | sh_brg_B_bushing | 0.4 | bond | bushing bonded in wall B's Ø38.2 seat (D26) | rnd/parts/shoulder.py |
 | sh_bracket_wall | sh_idler_axle | 0.25 | screw | 1 × M5 idler axle bolt, head on the outer wall, captive nut (D26) | rnd/parts/shoulder.py |

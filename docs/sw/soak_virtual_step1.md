@@ -7,11 +7,11 @@ Motion: 45.0 s, RMS torque {'yaw': 0.517, 'wpitch': 0.511} of rated, supervisor 
 | Joint | F_c start → end | B | K | backlash ° | latency mean / p95 ms | drift | verdict |
 |---|---|---|---|---|---|---|---|
 | yaw | 0.1342 → 0.1343 | 0.136 → 0.140 | 0.9734 → 0.97301 | 1.486 → 1.355 | 2.0/2.0 → 2.0/2.0 | {'coulomb_pct': 0.015, 'viscous_pct': 2.73, 'kt_pct': -0.04, 'backlash_deg': -0.131, 'latency_mean_ms': 0.0, 'latency_p95_ms': 0.0} | ✅ |
-| wpitch | 0.0454 → 0.0452 | 0.418 → 0.419 | 1.01845 → 1.01854 | 0.306 → 0.284 | 2.0/2.0 → 2.0/2.0 | {'coulomb_pct': -0.353, 'viscous_pct': 0.321, 'kt_pct': 0.009, 'backlash_deg': -0.022, 'latency_mean_ms': 0.0, 'latency_p95_ms': 0.0} | ✅ |
+| wpitch | 0.0453 → 0.0452 | 0.419 → 0.420 | 1.01846 → 1.01854 | 0.306 → 0.284 | 2.0/2.0 → 2.0/2.0 | {'coulomb_pct': -0.287, 'viscous_pct': 0.282, 'kt_pct': 0.008, 'backlash_deg': -0.022, 'latency_mean_ms': 0.0, 'latency_p95_ms': 0.0} | ✅ |
 
 - ℹ️ kernel real-time (PREEMPT_RT): 6.18.44-fc-v880 (PREEMPT_DYNAMIC (not RT)); policy SCHED_OTHER prio 0; isolated CPUs —; governor None — not the Pi: informational
 - ℹ️ CPU throttling / under-voltage (vcgencmd get_throttled): not available on this machine (skipped)
 - ℹ️ CPU temperature: no sensor readable (skipped)
-- ℹ️ loop period (SW1: p99 |period − 2 ms| < 1 ms): p50 0.53, p99.9 5.00, max 11.10 ms; jitter p99 1.65 ms; > 8 ms: 11 — virtual run: compute time per cycle, not a real-time measurement
-- ⚠️ CAN B1 controller health: state ERROR-ACTIVE, TEC/REC 0/0, during the run: bus-off +0, restarts +0, bus errors +3, RX dropped +0
+- ℹ️ loop period (SW1: p99 |period − 2 ms| < 1 ms): p50 0.51, p99.9 2.38, max 21.97 ms; jitter p99 1.65 ms; > 8 ms: 7 — virtual run: compute time per cycle, not a real-time measurement
 - ⚠️ CAN B2 controller health: state ERROR-ACTIVE, TEC/REC 0/0, during the run: bus-off +0, restarts +0, bus errors +3, RX dropped +2
+- ⚠️ CAN B1 controller health: state ERROR-ACTIVE, TEC/REC 0/0, during the run: bus-off +0, restarts +0, bus errors +3, RX dropped +0

@@ -54,7 +54,7 @@ from sw.drivers.mit import DM_J4310, Ranges, pack_feedback, unpack_cmd   # noqa:
 SIM_GIM = dict(DM_J4310, NAME="SIM PLACEHOLDER (not the SteadyWin protocol): DM layout, p_max 25 rad",
                RANGES=dict(p_max=25.0, v_max=65.0, t_max=12.0, kp_max=500.0, kd_max=5.0), ABSOLUTE=False)
 ARM = ["pitch", "roll", "yaw", "elbow", "wpitch", "wroll"]
-MOTOR_PEAK = {"gim6010": 11.0, "dm_j4310": 7.0}          # N·m at the motor output (what the drive could give unclamped)
+MOTOR_PEAK = {"gim6010": 11.0, "gim8108": 22.0, "dm_j4310": 7.0}   # N·m at the motor output (what the drive could give unclamped; GIM8108-8: listed stall)
 
 
 class SimClock:

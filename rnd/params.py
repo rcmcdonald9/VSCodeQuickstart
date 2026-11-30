@@ -71,12 +71,17 @@ assert ROLL_DRIVE in ROLL_DRIVES, f"PIP_ROLL_DRIVE must be one of {list(ROLL_DRI
 _RD = ROLL_DRIVES[ROLL_DRIVE]
 
 # D20 actuator switch (R2c, owner 2026-11-27: 20 lb two-handed hug + the R2d laundry basket). "gim6010" = GIM6010-8 at
-# shoulder pitch (3:1) and elbow (2:1, 20T:40T, loops 10–46; W32a 2.2:1, 20T:44T); "d20" = GIM8108-8 at both, 3:1 (elbow 20T:60T). The default
-# stays "gim6010" until the seller confirms the GIM8108-8 runs at 24 V (most listings are 48 V) and sends the flange drawing.
-# PIP_ARM_MOTORS=d20 selects D20 for a whole run (CAD rnd/parts/arm.py + shoulder.py, twin, checks), as PIP_ROLL_DRIVE does.
+# shoulder pitch (3:1) and elbow (2:1, 20T:40T, loops 10–46; W32a 2.2:1, 20T:44T); "d20" = GIM8108-8 at both. W35a (owner,
+# 2026-11-30: "Ok upgrade"): "d20" is the DEFAULT; "gim6010" stays behind the switch (PIP_ARM_MOTORS=gim6010). The GIM8108-8's
+# output flange and 24 V speed are ESTIMATE (reseller data, cartridge_m.MOTOR_8108, specs/actuators.yaml): the seller's
+# drawing + a 24 V speed answer are the owner's purchase gate. W35a ratios: R2c's hug (upper arm hanging, forearm level,
+# 4.54 kg 0.25 m out) puts the SAME 14.49 N·m on pitch and elbow (the balancer gives K·sin 0 = 0), so 3:1 gave 1.475× at both.
+# The smallest stock-belt ratios that pass: elbow 20T:62T (3.1:1, 385-5M, 1.524×); pitch 20T:63T (3.15:1, 365-5M at the
+# unchanged 70 mm centre, 1.549×; the 62T needs a 360-5M and the motor 0.9 mm in, which moves the whole bracket).
+# PIP_ARM_MOTORS=<set> selects a set for a whole run (CAD rnd/parts/arm.py + shoulder.py, twin, checks), as PIP_ROLL_DRIVE does.
 # elbow_belt_c: the elbow belt centre distance in the CAD (arm.BELT_C). The masses are the CAD roll-ups (arm.masses(),
 # shoulder.masses()) for that motor set.
-ARM_MOTORS = os.environ.get("PIP_ARM_MOTORS", "gim6010")
+ARM_MOTORS = os.environ.get("PIP_ARM_MOTORS", "d20")   # W35a: D20 default (owner 2026-11-30)
 ARM_MOTOR_SETS = {
     # elbow_belt_c (Fable M5, 2026-11-27): the exact centre for the stock belt (rnd/belts.py centre_for: 295-5M → 70.70 mm,
     # 380-5M → 83.89 mm), so the ±1 mm eccentric sits mid-range (at 70.00 the belt used 70 % of it just to fit). D26 (2026-11-27):
@@ -92,8 +97,8 @@ ARM_MOTOR_SETS = {
     # 70 → 84.0 mm, 76T belt: the can has to clear the −Y 61808 boss) and 16 mm deeper (the integral 60T), Ø50 Oldham,
     # Ø84 flange. CAD deltas over the GIM6010 set: arm.masses() 0.995 → 1.138 kg (+0.14: housing + seat caps +40 g, 60T +37 g,
     # Ø50 Oldham + Ø102.6 can +68 g), shoulder.masses() 0.758 → 0.824 kg (+0.07, Ø50 Oldham + can). Motor +8 g via act().
-    "d20": dict(shoulder_pitch=("GIM8108-8", 3.0), elbow=("GIM8108-8", 3.0), elbow_teeth=60, elbow_belt_c=0.08432,
-                bone_mass_upper=1.00, pitch_module_mass=1.10),   # Astra #3 m7: integral pinion shafts, arm.masses +0.065, shoulder.masses +0.15 (the D20 steel 20T was counted as aluminium)   # D26: no D63 Oldham (CAD −90 g arm, −78 g pitch module)   # merged: + Neon F3 crush sleeves (+0.05) + metal pitch Oldham hub (+0.017)   # Neon #2: + core tube 51 g + metal D63 motor hub (+26 g) = 0.94 → 1.02    # merged: + C1/M8 (+0.05)    # D24 v2 / Fable M6: D63 Oldham (+48 g per stage over the D50) + the elbow encoder (+12 g): 0.88 → 0.94, 0.86 → 0.91; incl. the 5.5 mm +Y face (+35 g; no side layer beside the can); yaw KX74 socket dropped (−88 g)
+    "d20": dict(shoulder_pitch=("GIM8108-8", 3.15), elbow=("GIM8108-8", 3.1), elbow_teeth=62, elbow_belt_c=0.08367,
+                bone_mass_upper=1.007, pitch_module_mass=1.126),   # W35a FROM CAD (PIP_ARM_MOTORS=d20 vs gim6010, merged with W33c 985c523, with the 62T / 63T): arm.masses() 1.2677 → 1.3160 (+0.0483: 62T +31 g over the 44T, can nose/flange/cap +40 g, D26 stage +12 g, housing shell −32 g: no SIDE_T layer beside the can, CF neck −2 g), shoulder.masses() 1.1682 → 1.2238 (+0.0556: D26 stage + can +52 g, 63T +4 g) over the gim6010 set's 0.959 / 1.07 (was 1.00 / 1.10)   # Astra #3 m7: integral pinion shafts, arm.masses +0.065, shoulder.masses +0.15 (the D20 steel 20T was counted as aluminium)   # D26: no D63 Oldham (CAD −90 g arm, −78 g pitch module)   # merged: + Neon F3 crush sleeves (+0.05) + metal pitch Oldham hub (+0.017)   # Neon #2: + core tube 51 g + metal D63 motor hub (+26 g) = 0.94 → 1.02    # merged: + C1/M8 (+0.05)    # D24 v2 / Fable M6: D63 Oldham (+48 g per stage over the D50) + the elbow encoder (+12 g): 0.88 → 0.94, 0.86 → 0.91; incl. the 5.5 mm +Y face (+35 g; no side layer beside the can); yaw KX74 socket dropped (−88 g)
     # All-inline arm study (owner 2026-11-28: "would a more motor-based design help, and what would it cost?";
     # rnd/inline_study.py, docs/rnd/inline_study.md). Every big joint driven by a geared actuator on its own axis, no
     # belt / pulley / stub / idler. PARAMS-LEVEL ONLY: there is no inline CAD for pitch / yaw / elbow (rnd/parts/arm.py and
@@ -116,8 +121,8 @@ ARM_MOTOR_SETS = {
     # (GIM8108-8 + 3:1 belts at pitch and elbow, CAD masses as "d20") with a coaxial dual-encoder DM-J4340-2EC at upper-arm yaw
     # in place of the off-axis GIM6010-8 + 2:1 belt stage. Yaw deltas as I2a (rnd/inline_study.py YAW_LINES); the upper-bone
     # neck is 15 mm shorter (yaw drop + 15 mm: −0.010 kg, params ROLL_DRIVES neck g/mm). PARAMS-LEVEL ONLY (no inline-yaw CAD).
-    "d20_yaw": dict(shoulder_pitch=("GIM8108-8", 3.0), elbow=("GIM8108-8", 3.0), upper_yaw=("DM-J4340-2EC", 1.0), elbow_teeth=60,
-                    elbow_belt_c=0.08432, bone_mass_upper=0.99, pitch_module_mass=1.10, yaw_stage_dm=-0.34, yaw_drop_dm=0.015),
+    "d20_yaw": dict(shoulder_pitch=("GIM8108-8", 3.15), elbow=("GIM8108-8", 3.1), upper_yaw=("DM-J4340-2EC", 1.0), elbow_teeth=62,
+                    elbow_belt_c=0.08367, bone_mass_upper=0.997, pitch_module_mass=1.126, yaw_stage_dm=-0.34, yaw_drop_dm=0.015),
     # (Astra #3 m6/m7, 2026-11-28: as "d20" − 0.010 neck; the D26 integral pinion shafts and the tension-ring centre; yaw_stage_dm
     # − 0.05 because the roll drive's belt yaw stage it replaces is 0.05 heavier)
 }

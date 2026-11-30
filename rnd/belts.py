@@ -7,12 +7,17 @@ from __future__ import annotations
 
 import math
 
+from .arm_sizing import motor_peak
 from .params import BASELINE, COMP, Design, act
 
 B = COMP["timing_belt_htd5m"]
 PITCH = 5.0
 MIN_TEETH_IN_MESH = 6
 ECC_E = 1.0                         # eccentric-bushing adjuster: ±1.0 mm of centre distance (rnd/parts/belt_stage.py ECC_V2)
+# W37b: the D20 drive torque limit (motor side) = sw/config/can_map.yaml torque_caps_nm (14 N·m; was an 18 N·m "flash limit"
+# here), flashed into the drive at bring-up. Every "at the limit" row and the peak-pull / ear checks use it; the 22 N·m stall
+# stays only where a row is a drive-fault case (stub first-cycle yield) and in the belt preload sizing (D26 tension spec unchanged).
+D20_LIMIT = motor_peak("GIM8108-8")
 
 
 def pd(teeth):                      # pitch diameter, mm
@@ -147,7 +152,7 @@ def idler_geom(joint, z_small, z_big, centre, belt_teeth, peak_pull, spec=None):
     T1 = peak_pull + T0                                       # tight strand at the peak (conservative: slack side keeps T0)
     F_id = 2 * T1 * math.sin(math.radians(w[i_id]) / 2)      # idler load if its strand is the tight one
     r_out = (hw["r_roll"] if sp["kind"] == "back" else pd(hw["teeth"]) / 2 - 0.5715) + hw["flange"]
-    out = dict(sp, **hw, joint=joint, belt=L_belt, L2=L2, cad=centre, slack0=L_belt - L2, pre=pre, T0=T0, d_lo=d_lo, d_nom=d_nom, d_hi=d_hi,
+    out = dict(sp, **hw, joint=joint, z_big=z_big, belt=L_belt, L2=L2, cad=centre, slack0=L_belt - L2, pre=pre, T0=T0, d_lo=d_lo, d_nom=d_nom, d_hi=d_hi,
                d_short=d_short, centre=cen, normal=n, slot=(pos(d_lo), pos(d_hi)), travel=d_hi - d_lo, circles=circ,
                wrap_small=w[0], wrap_idler=w[i_id], tim=tims[1], tim_min=min(tims), F_idler=F_id, T1=T1, r_out=r_out,
                install_ok=L2 < L_belt - rel + 1e-6)
@@ -165,7 +170,19 @@ def centre_for(z_small, z_big, belt_teeth):
 
 
 # Stock belts (teeth = pitch length / 5) per stage. Gates/Optibelt-class HTD 5M stock lengths (ESTIMATE until ordered).
-STOCK_TEETH = {"shoulder_pitch": 71, "shoulder_roll": 95, "upper_yaw": 63, "elbow": 61, "elbow_d20": 76}   # W32a: elbow 20T:44T on 305-5M (was 40T, 295-5M)
+STOCK_TEETH = {"shoulder_pitch": 71, "shoulder_roll": 95, "upper_yaw": 63, "elbow": 61, "elbow_d20": 77, "shoulder_pitch_d20": 73}   # W32a: elbow 20T:44T on 305-5M (was 40T, 295-5M)
+# W35a (D20 default, 2026-11-30): elbow 20T:60T on 380-5M → 20T:62T on 385-5M (exact centre 83.19 mm); pitch 20T:60T on 355-5M
+# → 20T:63T on 365-5M at the same 70 mm centre (exact 70.24: 0.41 mm of idler take-up vs 0.26 before). A 62T pitch would need
+# a 360-5M with the motor 0.9 mm in (exact 69.27) or a 365-5M at 70 (3.7 mm of slack: the idler runs into a pulley).
+
+
+def stock_key(joint, z_big):
+    """STOCK_TEETH / IDLERS / D26 key for a stage: the D20 big pulleys (≥ 60T at the elbow, > 60T at the pitch) have their own belts."""
+    if joint == "elbow" and z_big >= 60:
+        return "elbow_d20"
+    if joint == "shoulder_pitch" and z_big > 60:
+        return "shoulder_pitch_d20"
+    return joint
 
 
 def cad_centres():
@@ -180,8 +197,7 @@ def adjuster(d: Design = BASELINE):
     out = []
     for joint, ratio, z, _, _ in STAGES:
         zb = round(z * ratio)
-        key = "elbow_d20" if joint == "elbow" and zb == 60 else joint
-        n = STOCK_TEETH[key]
+        n = STOCK_TEETH[stock_key(joint, zb)]
         c = centre_for(z, zb, n)
         out.append(dict(joint=joint, belt=n * PITCH, exact=c, cad=cad[joint], used=abs(c - cad[joint]) / ECC_E))
     return out
@@ -222,7 +238,7 @@ PRINT_CENTRE_TOL = 0.1               # mm, two bearing seats in one FDM print (E
 D26_TENSION = dict(f_err=0.04, mu_err=0.05, span_err=0.02, step=0.30 * math.sin(math.radians(5.0)), bond=0.02, runin=0.05,
                    alpha=68e-6 - 6e-6, dT=(-10.0, 20.0), mu_kg_m=0.06, window=(0.75, 1.35), EA_steel=150e3)
 # mu: HTD 5M 15 mm ≈ 60 g/m (ESTIMATE, weigh one belt); EA_steel: PU steel cord (shoulder.idler, ESTIMATE)
-D26_OFFSET = {"elbow": 0.55, "upper_yaw": 0.55, "elbow_d20": 0.44}   # CAD: mm over the stock belt's exact centre = the target stretch (W32a: elbow 305-5M off_target 0.548 → 0.55; was 0.51 on 295-5M)
+D26_OFFSET = {"elbow": 0.55, "upper_yaw": 0.55, "elbow_d20": 0.48}   # W35a: D20 62T on 385-5M off_target 0.484 → 0.48 (was 0.44 on 380-5M, off_target 0.473)   # CAD: mm over the stock belt's exact centre = the target stretch (W32a: elbow 305-5M off_target 0.548 → 0.55; was 0.51 on 295-5M)
 
 
 GIM6010_OUT_BRG_N = 800.0            # GIM6010-8 output: "max radial load 800 N, max axial 200 N" (OpenELAB reseller listing, found
@@ -301,7 +317,7 @@ def d26_stages(d: Design = BASELINE):
     out = []
     pk = lambda j: act(d.arm.joints[j][0])["peak"] * 1000 / (pd(20) / 2)
     out.append(("shoulder_pitch", "idler", shoulder.idler()))
-    ek = "elbow_d20" if arm.E_TEETH == 60 else "elbow"
+    ek = stock_key("elbow", arm.E_TEETH)
     ea = D26_TENSION["EA_steel"] if ek == "elbow_d20" else None     # D20: PU steel-cord belt (cartridge_m.parts_list)
     before = lambda j, zb, n, p: fixed_centre(j, 20, zb, centre_for(20, zb, n) + FIXED_CENTRE[j], n, p)
     g = fixed_centre(ek, 20, arm.E_TEETH, arm.BELT_C, STOCK_TEETH[ek], pk("elbow"))
@@ -319,7 +335,7 @@ def motor_bearing_rows(d: Design = BASELINE):
     from .parts import belt_stage as bs, cartridge_m as cm
     rows = []
     for m, T, lab in ((cm.MOTOR, 11.0, "GIM6010-8 at its 11 N·m peak"), (cm.MOTOR_8108, 22.0, "GIM8108-8 (D20) at its 22 N·m stall"),
-                      (cm.MOTOR_8108, 18.0, "GIM8108-8 (D20) at the 18 N·m flash limit")):
+                      (cm.MOTOR_8108, D20_LIMIT, f"GIM8108-8 (D20) at the {D20_LIMIT:.0f} N·m drive limit")):
         mb, b6, sh, _ = cm.direct_brg_load(m, T)
         rows.append(dict(label=lab, T=T, shaft=sh, motor=mb, rating=GIM8108_OUT_BRG_N if m is cm.MOTOR_8108 else GIM6010_OUT_BRG_N,
                          b6001=b6, C0=bs.BRG_B["C0"], split=bs.support_split(m)))
@@ -336,7 +352,7 @@ def d26_report(d: Design = BASELINE):
         if meth == "idler":
             L.append(f"| {j} | back-side slotted idler (f {g['f']:.2f} on the +Y strand), travel {g['travel']:.1f} mm "
                      f"(δ {g['d_lo']:.1f} … {g['d_hi']:.1f}, nominal {g['d_nom']:.1f}) | {g['belt']:.0f}-5M | {g['cad']:.2f} / "
-                     f"{centre_for(20, 60, round(g['belt'] / PITCH)):.2f} | {g['T0']:.0f} N set at the idler ✅ | {g['tim']:.2f} / {g['tim_min']:.2f} "
+                     f"{centre_for(20, round(g['z_big']), round(g['belt'] / PITCH)):.2f} | {g['T0']:.0f} N set at the idler ✅ | {g['tim']:.2f} / {g['tim_min']:.2f} "
                      f"{'✅' if g['tim_min'] >= MIN_TEETH_IN_MESH else '❌'} | {g['F_idler']:.0f} N on 2 × 625 (C0 1.36 kN) → {1360 / g['F_idler']:.1f}× |")
             ic = idler_roller_check()
         else:
@@ -403,7 +419,7 @@ FAT = dict(f_W=0.45, Rz=6.3, aR=0.22, n_target=1.5)
 # (joint torque / ratio / 0.95). Revolutions per year are ESTIMATE (motor revs = joint travel × ratio): basket 2 carries a
 # day × (pick + set down) × ≈ 0.75 rev; hug 5 a day × 0.75 rev; teleop 2 h a day at ≈ 0.1 rev/s of motor travel. Above
 # ≈ 1e6 revolutions (the steel knee) the life is infinite-life design, so the envelope check below is the criterion: every
-# revolution at the drive's torque limit (D20 flash limit 18 N·m; GIM6010 its 11 N·m peak, no lower limit set), with the
+# revolution at the drive's torque limit (D20 limit D20_LIMIT = 14 N·m, can_map.yaml; GIM6010 its 11 N·m peak, no lower limit set), with the
 # belt preload at the TOP of its tolerance band (1.3 × target, the band D26_TENSION must hold).
 STUB_DUTY = [("basket carry × 1.5 (D20 pitch 23.3 N·m / 3:1)", "GIM8108-8", 23.3 / 3 / 0.95 * 1.5, 1.1e3),
              ("R2c hug × 1.5 (D20 elbow ≈ 14 N·m at 0.25 m / 3:1)", "GIM8108-8", 14.0 / 3 / 0.95 * 1.5, 2.7e3),
@@ -494,7 +510,7 @@ def stub_check(motor=None, version="v5", T=11.0, T0=None, clamped=False, delta=0
                 n=min(r["n"] for r in out), n_y=min(r["n_y"] for r in out))
 
 
-STUB_CASES = [("GIM6010-8", "envelope: every rev at the 11 N·m peak", 11.0), ("GIM8108-8", "envelope: every rev at the 18 N·m flash limit", 18.0),
+STUB_CASES = [("GIM6010-8", "envelope: every rev at the 11 N·m peak", 11.0), ("GIM8108-8", f"envelope: every rev at the {D20_LIMIT:.0f} N·m drive limit", D20_LIMIT),
               ("GIM8108-8", "fault: 22 N·m stall", 22.0)]
 STUB_MISALIGN = dict(bond=0.05, swap=0.15)             # mm at the 6001 (belts.md D26 hyperstatic note, ESTIMATE)
 STUB_SUPPORT_RULE = ("single-row output bearing (tilts 2–10′): stub between it and the 6001 (this design); moment-rigid output "
@@ -508,7 +524,7 @@ def STUB_SPAN():
     return v["motor_brg"] - sum(v["jB"]) / 2
 
 
-def stub_overhung(T=18.0):
+def stub_overhung(T=D20_LIMIT):
     """The moment-rigid alternative: no 6001, pinion overhung on the D20 output bearing. Bearing moment and the neck it needs
     (n ≥ 1.5 on the same fatigue rule, solid C45+QT neck, K_f 1.8)."""
     from .parts import belt_stage as bs
@@ -558,29 +574,29 @@ def stub_report():
         mb = f"{c['Rb']:.0f} N / {c['Rm']:.0f} N" + (f" + {c['MA']:.1f} N·m" if sup.startswith("clamped") else "")
         L.append(f"| {name} | {lab} | {ver} {c['name']} | {sup} | {c['F']:.0f} N | {w['label']} | {w['M']:.1f} N·m | {w['sigma']:.0f} MPa | "
                  f"{w['kf']:.2f} | {c['n']:.2f}× | {c['n_y']:.2f}× | {mb} | {flag} |")
-    v5 = stub_check(cm.MOTOR_8108, "v5", 18.0)
+    v5 = stub_check(cm.MOTOR_8108, "v5", D20_LIMIT)
     L += ["", f"- Materials: " + "; ".join(f"{k} {v['src']}" for k, v in STUB_MATERIALS.items()) + ". v4 = 'C45 / 1045' with no condition on the "
           "drawing, taken as +N; v5 = C45+QT (42CrMo4+QT is the fallback if a supplier only hobs alloy steel).",
-          f"- Per section, D20 at the 18 N·m limit (v5, hinged): " + "; ".join(f"{r['label']} {r['M']:.1f} N·m, σ {r['sigma']:.0f} MPa, K_t {r['kt']:.2f} → n {r['n']:.2f}" for r in v5["rows"]) + ".",
+          f"- Per section, D20 at the {D20_LIMIT:.0f} N·m limit (v5, hinged): " + "; ".join(f"{r['label']} {r['M']:.1f} N·m, σ {r['sigma']:.0f} MPa, K_t {r['kt']:.2f} → n {r['n']:.2f}" for r in v5["rows"]) + ".",
           "- Duty cycle (motor side, ESTIMATE revolutions/year): " + "; ".join(f"{lab} {T:.1f} N·m, ≈ {n:.0e} rev/yr" for lab, _, T, n in STUB_DUTY)
           + ". Only teleop passes the ≈ 1e6-cycle knee in a year, at about a quarter of the envelope torque; the basket and hug cycles are "
           "a few thousand a year. The envelope (every revolution at the torque limit) therefore bounds the whole duty; with the v5 stub "
           "even that is infinite-life.",
           f"- Motor-bearing share (re-check): the supports did not move, so hinged it is still {bs.support_split()[0]:.0%} "
-          f"({stub_check(cm.MOTOR_8108, 'v5', 22.0)['Rm']:.0f} N at the D20 stall with the band-top preload, {stub_check(cm.MOTOR_8108, 'v5', 18.0)['Rm']:.0f} N "
-          f"at the 18 N·m limit; GIM6010 {stub_check(cm.MOTOR, 'v5', 11.0)['Rm']:.0f} N vs the 800 N listing → "
+          f"({stub_check(cm.MOTOR_8108, 'v5', 22.0)['Rm']:.0f} N at the D20 stall with the band-top preload, {stub_check(cm.MOTOR_8108, 'v5', D20_LIMIT)['Rm']:.0f} N "
+          f"at the {D20_LIMIT:.0f} N·m limit; GIM6010 {stub_check(cm.MOTOR, 'v5', 11.0)['Rm']:.0f} N vs the 800 N listing → "
           f"{GIM6010_OUT_BRG_N / stub_check(cm.MOTOR, 'v5', 11.0)['Rm']:.1f}×). The hinged model holds while the motor's output bearing is a single "
           f"deep-groove row: the bond offset tilts the stub {STUB_MISALIGN['bond'] / STUB_SPAN() * 1e3 * 3.438:.1f}′ and a swap offset "
           f"{STUB_MISALIGN['swap'] / STUB_SPAN() * 1e3 * 3.438:.1f}′, inside the 2–10′ a deep-groove ball bearing accepts (SKF, permissible "
           "misalignment) without building a moment. The 'clamped' rows are the other bound: a crossed-roller or preloaded-pair output "
-          f"(moment-rigid) would see the stub's full stiffness ({stub_check(cm.MOTOR_8108, 'v5', 18.0, clamped=True)['k'] / 1000:.1f} kN/mm at the 6001; "
-          f"Ø12 v4 {stub_check(cm.MOTOR_8108, 'v4', 18.0, clamped=True)['k'] / 1000:.1f}) through any offset, and fails at a swap. Rule (STUB_SUPPORT_RULE): "
+          f"(moment-rigid) would see the stub's full stiffness ({stub_check(cm.MOTOR_8108, 'v5', D20_LIMIT, clamped=True)['k'] / 1000:.1f} kN/mm at the 6001; "
+          f"Ø12 v4 {stub_check(cm.MOTOR_8108, 'v4', D20_LIMIT, clamped=True)['k'] / 1000:.1f}) through any offset, and fails at a swap. Rule (STUB_SUPPORT_RULE): "
           "a single-row output keeps the 6001 (this design); a moment-rigid output deletes the 6001 and its bushing and runs the pinion "
-          f"overhung, which needs M0 ≥ 1.5 × {stub_overhung()['M_brg']:.0f} N·m at the bearing (D20, 18 N·m) and a Ø{stub_overhung()['neck']:.0f} neck. "
+          f"overhung, which needs M0 ≥ 1.5 × {stub_overhung()['M_brg']:.0f} N·m at the bearing (D20, {D20_LIMIT:.0f} N·m) and a Ø{stub_overhung()['neck']:.0f} neck. "
           "Seller question (output-bearing type, C0, M0) stays open; until it is answered the bench rig measures the stub-end runout and "
           "the 6001 drag torque after the bond and after a swap (both ≤ 0.05 mm / no step in drag).",
-          f"- 6001 life (C {bs.BRG_B['C'] / 1000:.1f} kN): L10 = (C / P)³ = {(bs.BRG_B['C'] / stub_check(cm.MOTOR_8108, 'v5', 18.0)['Rb']) ** 3 * 1e6:.1e} rev at the "
-          f"D20 envelope load ({stub_check(cm.MOTOR_8108, 'v5', 18.0)['Rb']:.0f} N), {(bs.BRG_B['C'] / stub_check(cm.MOTOR, 'v5', 5.0)['Rb']) ** 3 * 1e6:.1e} rev at "
+          f"- 6001 life (C {bs.BRG_B['C'] / 1000:.1f} kN): L10 = (C / P)³ = {(bs.BRG_B['C'] / stub_check(cm.MOTOR_8108, 'v5', D20_LIMIT)['Rb']) ** 3 * 1e6:.1e} rev at the "
+          f"D20 envelope load ({stub_check(cm.MOTOR_8108, 'v5', D20_LIMIT)['Rb']:.0f} N), {(bs.BRG_B['C'] / stub_check(cm.MOTOR, 'v5', 5.0)['Rb']) ** 3 * 1e6:.1e} rev at "
           "the GIM6010 teleop load; static C0 vs the stall row " f"{bs.BRG_B['C0'] / stub_check(cm.MOTOR_8108, 'v5', 22.0)['Rb']:.2f}×.",
           "- BOM: 'D26 drive stub C45 + keyed 20T + 4 × 4 key + set screw' → 'D26 integral pinion shaft, C45+QT, 20T HTD 5M hobbed, "
           "Ø12 k5 6001 seat' (one part per stage; price ESTIMATE $35 each in 10s vs ≈ $25 for stub + pulley + key)."]
@@ -599,7 +615,7 @@ def stage(joint, ratio, z_small, centre_mm, width_mm, d: Design = BASELINE):
     a = act(name)
     z_big = round(z_small * ratio)
     r_s = pd(z_small) / 2
-    pull_peak = a["peak"] * 1000 / r_s             # N, tight-side pull at actuator peak
+    pull_peak = motor_peak(name) * 1000 / r_s      # N, tight-side pull at the actuator peak (W37b: or the drive limit, can_map.yaml)
     pull_rated = a["rated"] * 1000 / r_s
     allow = B["allowable_tension_n_per_10mm"] * width_mm / 10
     # wrap angle on the small pulley and teeth in mesh
@@ -619,7 +635,8 @@ def stage(joint, ratio, z_small, centre_mm, width_mm, d: Design = BASELINE):
 # centres = the CAD's (cad_centres(); the elbow from params.elbow_belt_c). Fable M5 (2026-11-27): the elbow is set to the
 # exact centre for its stock belt (70.70 for 295-5M, D20 83.89 for 380-5M); pitch 70 → 70.15 and yaw 80 → 80.93 belong to
 # shoulder.py / roll.py (adjuster() reports what each CAD centre leaves of the ±1 mm eccentric).
-STAGES = [("shoulder_pitch", 3.0, 20, 70, 15), ("shoulder_roll", 80 / 18, 18, 103.3, 15), ("upper_yaw", 2.0, 20, 81.48, 15),
+STAGES = [("shoulder_pitch", BASELINE.arm.joints["shoulder_pitch"][1], 20, 70, 15),   # W35a: 3:1 (60T) or D20 3.15:1 (63T)
+          ("shoulder_roll", 80 / 18, 18, 103.3, 15), ("upper_yaw", 2.0, 20, 81.48, 15),
           ("elbow", BASELINE.arm.elbow_teeth / 20, 20, round(BASELINE.arm.elbow_belt_c * 1000, 2), 15)]   # D20 switch: 20T:44T (W32a; was 20T:40T) or 20T:60T
 from .params import ROLL_DRIVE as _RD                     # D24 (owner, 2026-11-27): the inline GIM8108-36 roll has no belt
 if _RD == "inline":
@@ -630,7 +647,7 @@ def report(d: Design = BASELINE):
     L = ["# Belt reductions (auto-generated by `python -m rnd.run_all`)", "",
          "HTD 5M, 15 mm, printed pulleys, small pulley on its own bearing hub. **Loop 13 re-rating:** the 650 N/10 mm vendor figure used before "
          f"is not a working rating. The checks now are: **sustained pull** (95th-percentile workspace holding torque, 1 kg) vs the **working tension "
-         f"{B['working_tension_n_15mm']} N** (Mädler neoprene 5M-15, the conservative published figure), and **peak pull** (actuator peak, short transients; "
+         f"{B['working_tension_n_15mm']} N** (Mädler neoprene 5M-15, the conservative published figure), and **peak pull** (actuator peak, or the drive's torque limit where sw/config/can_map.yaml sets one: GIM8108-8 {D20_LIMIT:.0f} N·m; short transients; "
          f"the KX seat slips above it) vs **ultimate {B['ultimate_tension_n_per_10mm'] * 1.5:.0f} N / 3**. Precedent: Berkeley Blue's belt reductions.", "",
          "| Joint | Teeth | Pitch Ø small / big | Sustained pull vs working | Peak pull vs ultimate/3 | Teeth in mesh | Centre / belt length |",
          "|---|---|---|---|---|---|---|"]
@@ -647,7 +664,7 @@ def report(d: Design = BASELINE):
     for r in shaft_joints():
         f = "✅" if r[4] >= 1.25 else ("⚠️" if r[4] >= 1.0 else "❌")
         L.append(f"| {r[0]} | {r[1]} | {r[2]:.0f} N·m | {r[3]:.1f} N·m | {r[4]:.2f}× {f} |")
-    L += ["", "- D20 motor-side hub under its 18 N·m limit: 4 × M3 friction is short (⚠️/❌ above); its output pattern is still ESTIMATE. "
+    L += ["", f"- D20 motor-side hub under its {D20_LIMIT:.0f} N·m limit: 4 × M3 friction is short (⚠️/❌ above); its output pattern is still ESTIMATE. "
           "If the GIM8108-8 drawing has dowel holes, 2 × ISO 8734 Ø3 dowels go through the hub into them; otherwise the hub face is "
           "bonded to the output with Loctite 638 (ESTIMATE ≈ 10 MPa on ≈ 1.7e3 mm², far above the limit; heat to remove).",
           "- D26 rows (stub, 8 × M3): the Oldham rows above are kept for the record; D26 removed the Oldham from every arm stage."]
@@ -662,7 +679,7 @@ def report(d: Design = BASELINE):
           "(cartridge_m.direct_brg_load) × its height over the flange (31 mm); the centring lip takes the shear. Lift 'now' is still the Oldham stage.", "",
           "| Joint | Motor | Ears (largest gap) | Applied | Tipping at full / 30 % preload | Friction at 30 % vs peak | Max bolt load |",
           "|---|---|---|---|---|---|---|"]
-    for j, mot, b, a in flange_rows():
+    for j, mot, b, a in flange_rows_capped():
         for tag, r in (("C3", b), ("now", a)):
             ok = r[0]["rule"] and r[1]["sf_tip"] >= 2 and r[1]["sf_T"] >= 1
             L.append(f"| {j} ({tag}) | {mot} | {r[0]['n']} ({r[0]['gap']:.0f}°) {'✅' if r[0]['rule'] else '❌'} | {r[0]['M_app']:.1f} N·m | "
@@ -670,8 +687,10 @@ def report(d: Design = BASELINE):
                      f"{r[1]['T_fric']:.0f} vs {r[0]['T']:.0f} N·m → {r[1]['sf_T']:.2f}× | {r[0]['F_max']:.0f} N ({r[0]['sf_bolt']:.1f}× proof) {'✅' if ok else '❌'} |")
     L += ["", "- pitch and lift 'now' are the pitch4 / lift4 patterns (cartridge_m.EAR_SITES); they need shoulder.py / upper.py geometry "
           "(outer-wall holes, wall-A bosses + cover cut) before those modules switch EAR_SITE.",
-          "- D20 at 30 % preload: friction 15 N·m < 22 N·m stall, so the ears go into bearing (≈ 98 N per M4, ≈ 4 MPa on the 6 mm ear) "
-          "after a slip; at the 18 N·m flash limit 0.8×. Full preload: 50 N·m (2.3×)."]
+          f"- D20 rows at the {D20_LIMIT:.0f} N·m drive limit (W37b, sw/config/can_map.yaml torque_caps_nm, flashed into the drive at "
+          "bring-up; was the 22 N·m listed stall): the ears' friction at 30 % preload (15 N·m) now holds the limit, and the belt side "
+          "load scales with it. Uncapped (a drive whose limit was not written) the D20 'now' rows read tipping 1.8× / friction 0.69×, so "
+          "bring-up's limits step (written, read back, kept over a power cycle) is what these rows rely on. Full preload: 50 N·m."]
     L += ["", "- Belt lengths round to stock sizes. D26: no eccentric bushings any more; the pitch idler and the fixed elbow / yaw centres set the tension (table above).",
           "- If coupon tests show tooth jump or creep: switch to PU steel-cord HTD 5M (1268 N working, Mädler) at the same geometry, or to 25 mm belts.",
           "- **Rejected (loop 3):** remote elbow motor on a long belt."]
@@ -685,6 +704,30 @@ def report(d: Design = BASELINE):
 #  - clamp hub on a plain Ø12: μ 0.15 × 2 × F × r, F = 4 kN (M4) / 6.5 kN (M5) clamp-screw preload;
 #  - Oldham acetal disc: D40 ≈ 9.5 N·m (catalogue class, Fable M5); larger sizes scaled by R² (tongue bearing at equal stress).
 KEY = dict(t2=1.8, p_al=90.0, p_steel=150.0)
+
+
+def flange_capped(r, T):
+    """W37b: a cartridge_m.flange_joint row re-evaluated at motor torque T (the drive limit) instead of the listed peak it
+    was computed at. Both T terms are linear in T: the belt / Oldham side load F_r (so the moment it adds to M_app) and the
+    friction demand; the 3 g weight term and the ear geometry (M_open, the edge distances behind F_max) do not change."""
+    from .parts.cartridge_m import FLANGE_LOAD as FL
+    if T >= r["T"]:
+        return r
+    M_g = r["mass"] * 9.81 * FL["g"] * r["z_cg"] / 1000
+    M_app = M_g + (r["M_app"] - M_g) * T / r["T"]
+    F_max = r["preload"] + (r["F_max"] - r["preload"]) * M_app / r["M_app"]
+    return dict(r, T=T, F_r=r["F_r"] * T / r["T"], M_app=M_app, sf_tip=r["M_open"] / M_app, F_max=F_max,
+                sf_bolt=FL["screw_proof"] / F_max, p_nut=F_max / FL["nut_area"], sf_T=r["T_fric"] / T)
+
+
+def flange_rows_capped():
+    """cartridge_m.flange_rows() with each motor's rows at its drive limit (motor_peak: GIM8108-8 at D20_LIMIT)."""
+    from .parts.cartridge_m import flange_rows
+    out = []
+    for j, mot, b, a in flange_rows():
+        T = motor_peak("GIM8108-8" if mot.startswith("GIM8108-8") else "GIM6010-8")
+        out.append((j, mot, [flange_capped(r, T) for r in b], [flange_capped(r, T) for r in a]))
+    return out
 
 
 def _key_cap(L, p):
@@ -705,17 +748,17 @@ def shaft_joints():
             ("Oldham D63 clamp hub (M5) + 4 × 4 key L 16", "GIM8108-8 (D20)", 22.0, clamp(6500) + _key_cap(16, KEY["p_al"])),
             ("Oldham disc D50 acetal", "GIM8108-8 (D20)", 22.0, disc(50)),
             ("Oldham disc D63 acetal", "GIM8108-8 (D20)", 22.0, disc(63)),
-            ("Oldham disc D63 acetal at the 18 N·m flash torque limit", "GIM8108-8 (D20)", 18.0, disc(63)),
+            (f"Oldham disc D63 acetal at the {D20_LIMIT:.0f} N·m drive limit", "GIM8108-8 (D20)", D20_LIMIT, disc(63)),
             # Neon #2 finding 2 (2026-11-27): the motor-side half, 4 × M3 into the motor output (PCD 34 / 30, ESTIMATE), friction only
             # (the screws in Ø3.4 holes are the shear backup, but a slip is backlash). Printed ASA: the Ø5.5 head annulus takes ≈ 0.4 kN
             # (≈ 27 MPa), μ 0.3; 6061 (cartridge_m.MOTOR_HUB): 1.0 kN (8.8) / 1.3 kN (10.9), μ 0.2 metal on metal (ESTIMATE).
             ("Oldham motor-side tenon adapter, printed ASA, 4 × M3 at 0.4 kN (D24 v2)", "GIM6010-8", 11.0, 0.3 * 4 * 0.4 * 17.0),
             ("Oldham motor-side hub, 6061, 4 × M3 8.8 at 1.0 kN (Neon #2)", "GIM6010-8", 11.0, 0.2 * 4 * 1.0 * 17.0),
-            ("Oldham motor-side hub, 6061, 4 × M3 10.9 at 1.3 kN, at the 18 N·m flash limit", "GIM8108-8 (D20)", 18.0, 0.2 * 4 * 1.3 * 15.0),
+            (f"Oldham motor-side hub, 6061, 4 × M3 10.9 at 1.3 kN, at the {D20_LIMIT:.0f} N·m drive limit", "GIM8108-8 (D20)", D20_LIMIT, 0.2 * 4 * 1.3 * 15.0),
             # D26 (2026-11-27): the C45 drive stub on the motor output, all 8 holes, friction μ 0.2 steel on aluminium (ESTIMATE)
             ("D26 drive stub (C45) → motor output, 8 × M3 8.8 at 1.0 kN, PCD 34", "GIM6010-8", 11.0, 0.2 * 8 * 1.0 * 17.0),
             ("D26 drive stub (C45) → motor output, 8 × M3 10.9 at 1.3 kN, PCD 30", "GIM8108-8 (D20)", 22.0, 0.2 * 8 * 1.3 * 15.0),
-            ("D26 drive stub, as above, at the 18 N·m flash limit", "GIM8108-8 (D20)", 18.0, 0.2 * 8 * 1.3 * 15.0)]
+            (f"D26 drive stub, as above, at the {D20_LIMIT:.0f} N·m drive limit", "GIM8108-8 (D20)", D20_LIMIT, 0.2 * 8 * 1.3 * 15.0)]
     return [(j, m, t, c, c / t) for j, m, t, c in rows]
 
 

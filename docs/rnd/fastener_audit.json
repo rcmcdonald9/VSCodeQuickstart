@@ -1,6 +1,6 @@
 {
  "summary": {
-  "pairs": 343,
+  "pairs": 349,
   "gaps": 20,
   "track_gaps": 0,
   "owner_gaps": 20,
@@ -2237,6 +2237,17 @@
    "declared_in": "rnd/parts/shoulder.py"
   },
   {
+   "a": "sh_bracket_slot_strap",
+   "b": "sh_can",
+   "gap": 0.0,
+   "module_a": "shoulder pitch",
+   "module_b": "shoulder pitch",
+   "owner": "rnd/parts/shoulder.py",
+   "kind": "abut",
+   "how": "touching neighbours, each held by its own joints (no load between them)",
+   "declared_in": null
+  },
+  {
    "a": "sh_kx_hub_v2",
    "b": "sh_shaft_12",
    "gap": 0.0,
@@ -2755,6 +2766,28 @@
   },
   {
    "a": "arm_upper_bone",
+   "b": "arm_e_can",
+   "gap": 0.0,
+   "module_a": "arm",
+   "module_b": "arm",
+   "owner": "rnd/parts/arm.py",
+   "kind": "abut",
+   "how": "touching neighbours, each held by its own joints (no load between them)",
+   "declared_in": null
+  },
+  {
+   "a": "arm_upper_bone",
+   "b": "arm_e_motor",
+   "gap": 0.0,
+   "module_a": "arm",
+   "module_b": "arm",
+   "owner": "rnd/parts/arm.py",
+   "kind": "abut",
+   "how": "touching neighbours, each held by its own joints (no load between them)",
+   "declared_in": null
+  },
+  {
+   "a": "arm_upper_bone",
    "b": "arm_e_seat_cap_m",
    "gap": 0.0,
    "module_a": "arm",
@@ -2919,6 +2952,17 @@
    "declared_in": "rnd/parts/arm.py"
   },
   {
+   "a": "arm_e_can",
+   "b": "arm_cover_elbow_bay",
+   "gap": 0.0,
+   "module_a": "arm",
+   "module_b": "covers (arm)",
+   "owner": "rnd/parts/arm.py",
+   "kind": "abut",
+   "how": "touching neighbours, each held by its own joints (no load between them)",
+   "declared_in": null
+  },
+  {
    "a": "arm_e_can_cap",
    "b": "arm_e_motor",
    "gap": 0.0,
@@ -2930,6 +2974,17 @@
    "declared_in": "rnd/parts/arm.py"
   },
   {
+   "a": "arm_e_can_cap",
+   "b": "arm_cover_elbow_bay",
+   "gap": 0.0,
+   "module_a": "arm",
+   "module_b": "covers (arm)",
+   "owner": "rnd/parts/arm.py",
+   "kind": "abut",
+   "how": "touching neighbours, each held by its own joints (no load between them)",
+   "declared_in": null
+  },
+  {
    "a": "arm_e_motor",
    "b": "arm_e_kx_hub_v2",
    "gap": 0.0,
@@ -2939,6 +2994,17 @@
    "kind": "screw",
    "how": "8 \u00d7 M3 \u00d7 6 DIN 7984 + Loctite 243: drive stub \u2192 motor output (belt_stage.STUB)",
    "declared_in": "rnd/parts/arm.py"
+  },
+  {
+   "a": "arm_e_motor",
+   "b": "arm_cover_elbow_bay",
+   "gap": 0.0,
+   "module_a": "arm",
+   "module_b": "covers (arm)",
+   "owner": "rnd/parts/arm.py",
+   "kind": "abut",
+   "how": "touching neighbours, each held by its own joints (no load between them)",
+   "declared_in": null
   },
   {
    "a": "arm_e_kx_hub_v2",
@@ -3009,7 +3075,7 @@
   {
    "a": "arm_e_seat_cap_p",
    "b": "arm_e_spring_ring",
-   "gap": 0.03,
+   "gap": 0.0,
    "module_a": "arm",
    "module_b": "arm",
    "owner": "rnd/parts/arm.py",

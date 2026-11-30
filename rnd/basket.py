@@ -8,7 +8,7 @@ Full 3D statics on the twin (rnd/twin.py: lift + 6-joint right arm, CAD masses, 
 carry them, rnd/inline_study.study_xml, Astra #3 Part A; the left arm mirrors it): for each pose
 the bounded IK finds the collision-free solutions with the hand pointing down, and the planner keeps the one with the
 lowest worst joint load. Joint loads are gravity torques with 4.54 kg in the hand (the shoulder-pitch balancer
-included), against the D20 actuators (GIM8108-8 at shoulder pitch and elbow, 3:1). Rules: a basket carry is a duty
+included), against the D20 actuators (GIM8108-8 at shoulder pitch 3.15:1 and elbow 3.1:1, W35a; the default set since 2026-11-30). Rules: a basket carry is a duty
 of ≤ 2 minutes, not a continuous hold, so each joint needs peak ≥ 2× and a winding rise over 120 s ≤ 15 K (thermal.md
 model: ΔT_ss = 60 K·(τ/τ_rated)², τ_th 600 s); the floor pick (a few seconds) needs peak ≥ 1.5×; tip margin ≥ 30 mm
 with the load pointed at a wheel.
@@ -186,7 +186,7 @@ def rule_text(lims):
         "has risen 25 mm, then hold 0.5 s: the basket is just clear of the floor, so an abort drops it ≤ 25 mm. Before this lift, record each "
         "arm's gravity-model residual (τ_measured − τ_model(q) with an empty hand) as the zero.",
         "3. **Measure each hand's load** from that arm's joint torques: F_hand = (Jᵀ)⁺ (τ_measured − τ_model(q) − τ_zero), using pitch, roll, "
-        "elbow and wrist pitch (the 3:1 belt joints are the best-sensed); vertical components F_r, F_l, total W = F_r + F_l.",
+        "elbow and wrist pitch (the D20 belt joints, 3.15:1 and 3.1:1, are the best-sensed); vertical components F_r, F_l, total W = F_r + F_l.",
         f"4. **Refuse** (set back down along the pick path, open the hooks) when: the heavier share max(F_r, F_l) / W > **{allow * 100:.0f} %**; "
         f"either hand < 25 % (a hook not really carrying); W > 1.1 × {TOTAL:.2f} kg (overweight for R2d); or the two arms' estimates "
         "disagree with the lift motor's load change by more than 15 %.",

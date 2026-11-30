@@ -5,9 +5,9 @@
 | base | 10.19 | ≤ 12 | ✅ |
 | battery | 1.10 | ≤ 3 | ✅ |
 | ballast (2 removable blocks) | 4.90 | ≤ 10 | ✅ |
-| upper | 9.26 | ≤ 10 | ✅ |
-| arm (each, detachable) | 5.56 | ≤ 10 | ✅ |
-| **total robot** | **36.57** | | |
+| upper | 9.38 | ≤ 10 | ✅ |
+| arm (each, detachable) | 5.61 | ≤ 10 | ✅ |
+| **total robot** | **36.80** | | |
 
 **base detail**
 
@@ -34,12 +34,12 @@
 
 | Item | kg |
 |---|---|
-| 2× shoulder pitch module (CAD: stage, balancer, V-band) | 2.362 |
+| 2× shoulder pitch module (CAD: stage, balancer, V-band) | 2.474 |
 | lift motor | 1.480 |
 | spine extrusion | 1.325 |
 | head | 0.994 |
 | torso | 0.914 |
-| 2× arm shoulder_pitch | 0.776 |
+| 2× arm shoulder_pitch | 0.792 |
 | carriage | 0.580 |
 | compute | 0.450 |
 | cables | 0.250 |
@@ -50,19 +50,19 @@
 
 | Item | kg |
 |---|---|
-| arm bones+shells | 1.572 |
+| arm bones+shells | 1.615 |
 | arm shoulder_roll | 1.000 |
 | upper-arm yaw belt stage | 0.738 |
 | roll stage | 0.654 |
+| arm elbow | 0.396 |
 | arm upper_yaw | 0.388 |
-| arm elbow | 0.388 |
 | gripper mechanism | 0.363 |
 | arm wrist_pitch | 0.300 |
 | arm wrist_roll | 0.055 |
 | arm gripper | 0.055 |
 | wrist camera | 0.050 |
 
-**Actuators:** 21 joints, ≈ **$1,775** at mid list price.
+**Actuators:** 21 joints, ≈ **$1,797** at mid list price.
 
 ## Power (ESTIMATES until Phase-1 measurement)
 
