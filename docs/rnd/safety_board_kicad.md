@@ -10,7 +10,7 @@ wait for. **W22b (owner, 2026-11-28: "Fix the safety board first, then we'll rev
 board did not fit the base (the power-board envelope in rnd/parts/base.py is 90 × 56 mm) and had 32 connections open; it is now **two
 boards in the base's 315° sector**: a 4-layer power board on the belly and a 2-layer logic board stacked above it, joined by one keyed
 ribbon, both routed to **0 open / 0 DRC errors** (power: W36b closed run 14's last 4 connections by hand, *Routing status*) (*W31a* below).
-**Review revision: the W36b board commit (its hash is written here by the next commit)** (W36b; W27a's `abac6de` and W22b's `065df47` are superseded) (the reviewers are the owner and the owner's father, D30; nothing
+**Review revision: `edc3ff6`** (W36b; W27a's `abac6de` and W22b's `065df47` are superseded) (the reviewers are the owner and the owner's father, D30; nothing
 here is reviewed or signed). Not a certified safety function.
 
 | | Result |
@@ -439,7 +439,7 @@ table changes in a way the drawing assumed (a part, a net, a value with no const
 
 ## What the G-SB reviewers get (and what is still open)
 
-1. **The revision to review: the W36b board commit (its hash is written here by the next commit)** (W36b; both boards 0 open / 0 DRC errors; gate evidence item 2): electrical.md / electrical.py netlist v5 with the D32 board timer pair, safety_board_sim.md as re-run, the KiCad project in hardware/safety_board/ (one schematic, the power and logic boards) and their fab/ outputs. Their own `python -m rnd.safety_board_sim` re-run (evidence item 5) reproduces safety_board_tests.md except T11 / T12's last digits and T19's caster text (four solenoids, ≈ 1.6 A: the merged `PIP_CASTER_RELEASE=four`) until the tests owner refreshes it.
+1. **The revision to review: `edc3ff6`** (W36b; both boards 0 open / 0 DRC errors; gate evidence item 2): electrical.md / electrical.py netlist v5 with the D32 board timer pair, safety_board_sim.md as re-run, the KiCad project in hardware/safety_board/ (one schematic, the power and logic boards) and their fab/ outputs. Their own `python -m rnd.safety_board_sim` re-run (evidence item 5) reproduces safety_board_tests.md except T11 / T12's last digits and T19's caster text (four solenoids, ≈ 1.6 A: the merged `PIP_CASTER_RELEASE=four`) until the tests owner refreshes it.
 2. **The values in *For the reviewers*** above, each with its source; the TI / Microchip numbers there come from web-search extracts and are to be re-read from the PDFs.
 3. **The W31a items:** the split and its header (J30 / J31 pin map, the "unplugged = safe" list and R128–R130), the 4-layer power board (inner-plane clearances 0.3 / 0.5 mm, VBUS_B carried in the 1 oz In2 plane at the 20 A fuse rating, the SMD plane pads on one via each, small-signal parts on the bottom side), the caster drivers Q17–Q19 / D27–D29 (and the electrical.py ref collision), the envelope above (for the base engineer).
 4. **The layout items in *PCB*:** clamp-loop inductance (ESTIMATE, now through the plane pair), the Q6 / Q9 pin necks, gate traces, the star point (NT2) and the Kelvin taps (NT1, NT3), the creepage choices (0.2 mm class track clearance: accept, or ask for 0.5 mm and a re-route), and *Routing status*, including W36b's hand routes (*What changed*, item 7: Q4_DRV's 97.6 mm / 9-via run, R50's VIN sense lead through 2 vias).

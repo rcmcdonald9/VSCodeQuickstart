@@ -38,7 +38,7 @@ Base commit: c720b24 (W31a merged + logged; power board = run 14 seed 27 import,
   sequence identical in safety_board_sim.md and safety_board_tests.md (only T11 / T12 digits and T19's caster text move, as W31a
   said: reverted, tests owner); `python -m rnd.electrical` runs; its electrical.md drift (arm-joint rows from the merged tree) is
   not this branch's and was reverted.
-- safety_board_kicad.md: header, tables, *What changed since abac6de* item 7, *Routing status*, tooling, *What the G-SB reviewers
+- Board commit `edc3ff6` = the review revision; safety_board_kicad.md: header, tables, *What changed since abac6de* item 7, *Routing status*, tooling, *What the G-SB reviewers
   get* item 1 = the review revision.
 
 ## Next
