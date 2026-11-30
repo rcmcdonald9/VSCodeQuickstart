@@ -1845,3 +1845,12 @@ One long push instead of half-hour runs. In order:
   - **Fixes:** four $0 planner rules bring the Monte Carlo back: fetch 47, can 47, shelf 17 (W29b 20; the 3 missing are a D20 upper-arm geometry effect).
   - **Totals:** 197/350 on the 7 configurations that pass nominally (W45a 171/350); no run tipped.
   - **Tasks with no motor set named now run the real robot (D20).** This exposed **vacuum/pushpull failing nominally**: a wpitch_l tracking fault in the pull, 48° against 20°. It passes with gim6010, so the earlier pass came from a motor mix that doesn't exist. Nominal 8/21 → 7/21. → W47a.
+- **W47a (vacuum push-pull under D20): merged.**
+  - **Cause:** not a wrist rating limit. The push leaves a preload in the compliant arms (elbow_l ≈ 10°). Under D20 it sprang back in 0.16 s at the pull reversal (gim6010 ≈ 1.4 s) and popped the wand ≈ 70 mm out of the left jaws. The wrist then pushed on a longer lever at its 7 N·m peak until the fault.
+  - **Fix:** planner rule 19 adds a 5 cm, 2 s ease-off before each pull ($0).
+  - **Results:**
+    - nominal pass, 93 % coverage (D20 and gim6010);
+    - Monte Carlo 13/50 (W29b 13);
+    - task-sim totals 8/21 nominal and 210/400 Monte Carlo (W45a 183/400);
+    - one pushpull trial fails the new ZMP rule at −11 mm.
+  - **Wrist pitch with the grip intact:** 4.7 N·m peak against 3 N·m rated, 14 s over rated in a 102 s cycle, 41 °C winding. The same as gim6010; no hardware change needed.
