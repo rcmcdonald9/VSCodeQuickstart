@@ -1785,3 +1785,11 @@ One long push instead of half-hour runs. In order:
     - (b) yaw cartridge ≈ 16 mm aft (design study): hood rows with people near;
     - (c) keep the D31 skirt.
   - **D31's basis has slipped:** 1 people-near row is now unguarded (hood top × boss, 20.5–24.0 mm at roll 45–75°).
+- **W42a (S0.2 CAD meshes): merged.**
+  - `python -m sw.export_description` writes per-link CAD visual meshes plus copies of the D20 collision hulls into the gitignored `sw/description/meshes/`. Meshes are massless; masses and inertias stay those of rnd/params (the export checks this).
+  - joints.json matches can_map for D20 (3.15 / 3.1, 14.5 N·m cap).
+  - No start-pose contact (closest gap 2.2 mm, at the detach plane).
+  - `BenchEnv(xml_path=…)` loads the meshed model; new test_description; sw 31/31.
+  - **Lead notes:**
+    - (1) The bench's stand-in gripper differs from the CAD rack gripper: the expert succeeds on 6/10 seeds meshed vs 5/5 primitive. Aligning the bench gripper and grasp site to the CAD is queued as a sw task (it changes the demos).
+    - (2) The D20 elbow motor (0.396 kg) is booked at the elbow axis, while the CAD puts it ≈ 84 mm up the upper arm. This is conservative for the shoulder-pitch gates (≈ 0.33 N·m overstated at full reach), so it's left as is. It gets fixed with the next arm mass pass, after W42b, to avoid a params.py conflict.
