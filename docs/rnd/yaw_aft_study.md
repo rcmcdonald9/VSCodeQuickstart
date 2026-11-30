@@ -99,5 +99,7 @@ PIP_YAW_AFT=on python -m rnd.pinch --diag --out <dir>            # 21 min; the g
 PIP_YAW_AFT=on python -m rnd.stiffness                           # then git checkout docs/rnd/stiffness.*
 PIP_YAW_AFT=on python -m rnd.<swept|spacing|assembly_seq|integration|parts.harness_cad|stow|basket|payload_study|assembly_check>
 ```
-The switch-on runs write into docs/rnd, so restore the docs afterwards. The numbers above come from those runs, kept in the
+The switch-on runs write into docs/rnd, so restore the docs afterwards. Also delete rnd/out/web after any run with the switch
+on: harness_cad / fastener_audit read cached meshes there, and their staleness test looks at source mtimes, not at PIP_*
+switches, so a later switch-off run would read the switch-on geometry. That happened once here (4 false static fails). The numbers above come from those runs, kept in the
 W42b scratch directory.
