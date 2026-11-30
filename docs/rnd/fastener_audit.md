@@ -24,14 +24,14 @@ Report: docs/rnd/fastener_audit.md + .json. Exit 1 if a pair in a track-owned fi
 non-base) has no joint; base and hand gaps are listed for their owners (OWNER_GAPS_OK) and do not fail the check until
 their owners declare them.
 
-**354 touching / stacked part pairs** among 232 parts (left arm + everything else; the right arm is its mirror). **354 have a declared joint, 0 have none: 0 in this track's files, 0 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 0.
+**357 touching / stacked part pairs** among 233 parts (left arm + everything else; the right arm is its mirror). **357 have a declared joint, 0 have none: 0 in this track's files, 0 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 0.
 
 | Kind | Pairs |
 |---|---|
-| screw | 177 |
+| screw | 176 |
 | captured | 45 |
-| clear | 42 |
-| clip | 32 |
+| clear | 45 |
+| clip | 33 |
 | bond | 21 |
 | press | 16 |
 | fused | 8 |
@@ -309,6 +309,7 @@ none
 | arm_cover_forearm_r | arm_cover_elbow_cap | 0.0 | clear | fairing end beside the hub cap | rnd/parts/arm.py |
 | arm_cover_forearm_r | arm_cover_wrist_r | 0.0 | abut | touching neighbours, each held by its own joints (no load between them) | — |
 | arm_cover_wrist_f | arm_cover_wrist_r | 0.3 | captured | the two halves (screwed together, above) | rnd/parts/arm.py |
+| roll_cover_yaw | roll_cover_yaw_tpu_skirt | 0.0 | clip | 12 TPU push-in pins (SKIRT_PIN, D31) | rnd/parts/roll.py |
 | collar_bot | back_plate | 0.0 | captured | the back plate's foot over the bottom collar | rnd/parts/covers.py |
 | collar_top | spine_pod | 0.0 | captured | the pod's top edge under the top collar (it hooks under it) | rnd/parts/covers.py |
 | mast_cap_l | mast_cap_r | 0.3 | screw | 1 × M3 × 16 across the split (rear boss) + 1 snap hook under the top plate (W26a, D33: was 2 × M3; hook not drawn) | rnd/parts/covers.py |
@@ -352,7 +353,10 @@ none
 | arm_wrist_motor | arm_wrist_adapter | 0.0 | screw | 6 × M3 into the DM-J4310 output (PCD 24) | rnd/parts/hand.py (audit's reading) |
 | roll_ferrule_m | roll_vband_clamp | 0.07 | clip | the V-band closes over both ferrules' tapers (lever, T-bolt preset; W22a's stock 3" clamp) | rnd/parts/roll.py |
 | roll_ferrule_m | roll_roll_link | 0.0 | fused | W26a (D33): the male ferrule is printed with the link's boss (one PETG-CF print, detach face on the bed); was a separate print on 4 × M4 (masses: 'dowels + screws', not drawn) | rnd/parts/roll.py |
+| roll_ferrule_m | roll_cover_yaw_tpu_skirt | 0.0 | clear | TPU fins laid over the static parts (soft guard, wedge_skirt_rule) | rnd/parts/roll.py |
 | roll_roll_arm_rear | roll_yaw_block | 0.0 | screw | 2 × M5 × 12: the rear arm's foot → the top plate's inserts | rnd/parts/roll.py |
+| roll_roll_arm_rear | roll_cover_yaw | 0.0 | clear | cut 1.5 mm off the rear arm (both on the roll output) | rnd/parts/roll.py |
+| roll_roll_arm_rear | roll_cover_yaw_tpu_skirt | 0.01 | clear | TPU fins laid over the static parts (soft guard, wedge_skirt_rule) | rnd/parts/roll.py |
 | roll_roll_gim_housing | roll_roll_outflange | 0.3 | bearing | the GIM8108's own output bearing (rotor; 0.3 mm running gap) | rnd/parts/roll.py |
 | roll_roll_gim_housing | roll_cover_roll_front | 0.0 | screw | 2 × M3 × 10 radial through the collar into the stop blocks (FRONT_COLLAR) | rnd/parts/roll.py |
 | roll_roll_link | roll_roll_gim_housing | 0.0 | screw | 8 × M4 × 25 ISO 10642 10.9 from −X through the rear plate and the pressed sleeves into the motor (REAR_SCREW) | rnd/parts/roll.py |
@@ -368,7 +372,6 @@ none
 | roll_yaw_block | roll_yaw_can | 0.0 | screw | 4 × M4 × 12 + washers + nuts: D24 v2 flange ears (site yaw) | rnd/parts/roll.py |
 | roll_yaw_block | roll_yaw_tension_ring | 0.05 | captured | clamped by the flange ears | rnd/parts/roll.py |
 | roll_yaw_block | roll_yaw_enc_pcb | 0.0 | screw | 2 × M2 into the top plate's pilots (encoder.py) | rnd/parts/roll.py |
-| roll_yaw_block | roll_cover_yaw | 0.5 | screw | 2 × M3 × 8 through two foot tabs into inserts in the top plate (W26a, D33: the docstring's 4 → 2 + 2 locating hooks under the plate's edge; not drawn) | rnd/parts/roll.py |
 | roll_yaw_brg_B_6001 | roll_yaw_brg_B_bushing | 0.02 | bond | 6001 bonded in its bushing (Loctite 638) | rnd/parts/roll.py |
 | roll_yaw_can | roll_yaw_can_cap | 0.0 | screw | 2 × M3 × 10 into the sleeve lugs' heat-set inserts | rnd/parts/roll.py |
 | roll_yaw_can | roll_yaw_motor | 0.0 | captured | motor in the can, clamped by its rear cap | rnd/parts/roll.py |

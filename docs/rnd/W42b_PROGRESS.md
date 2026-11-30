@@ -31,6 +31,14 @@ belts.py STOCK_TEETH / D26_OFFSET / STAGES yaw centre. Off: every number bit-equ
       +17.9 mm); test_params 36/36. Stow: stow.py's own search misses (559 mm, 5 mm wrist pair) but main's pose re-evaluated in
       the switch-on twin is 563 mm, gaps 25.0, approach via 25.0 ✅.
 - [x] docs/rnd/yaw_aft_study.md written (recommendation: adopt, proposal 1 separately)
-- [ ] yaw_aft_study.md, rnd.check --since 132c414 (switch off)
+- [x] `python -m rnd.check --since 132c414`, switch off (50 min): 13/14 ✅; pinch ❌ 4 tier-1 / 0 exposed (people near 2) as
+      on main. harness_cad first ❌ (4 static fails at the yaw can): rnd/out/web held meshes my switch-on run had exported, and
+      ensure_web_meshes() dates the set by source mtimes only, not by PIP_* switches. Cleared rnd/out/web and re-ran the CAD
+      checks for rnd/parts: 7/7 ✅, harness_cad 0/0/0 (json identical to main). A lead WIP snapshot (72b0494) had committed
+      the stale docs; the corrected ones are committed after it.
 
 ## Log
+
+- W42b (base 132c414): PIP_YAW_AFT switch (default off, main unchanged); on = 350-5M, YAW_C 99.33, round-front hood, no
+  skirt: pinch 3 / 0 full range, 0 people near (main 4 / 2); R2b 5.931 ✅; stow (main's pose) 563 ✅; R2 / R2c / R2d same;
+  net mass −0.1 g / arm, BOM $0. Recommendation in yaw_aft_study.md: adopt, proposal 1 (+5° hard limit) separately.

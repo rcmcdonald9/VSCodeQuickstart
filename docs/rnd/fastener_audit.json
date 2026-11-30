@@ -1,6 +1,6 @@
 {
  "summary": {
-  "pairs": 354,
+  "pairs": 357,
   "gaps": 0,
   "track_gaps": 0,
   "owner_gaps": 0,
@@ -2494,6 +2494,17 @@
    "declared_in": "rnd/parts/roll.py"
   },
   {
+   "a": "roll_ferrule_m",
+   "b": "roll_cover_yaw_tpu_skirt",
+   "gap": 0.0,
+   "module_a": "roll + yaw",
+   "module_b": "covers (arm)",
+   "owner": "rnd/parts/roll.py",
+   "kind": "clear",
+   "how": "TPU fins laid over the static parts (soft guard, wedge_skirt_rule)",
+   "declared_in": "rnd/parts/roll.py"
+  },
+  {
    "a": "roll_roll_link",
    "b": "roll_roll_gim_housing",
    "gap": 0.0,
@@ -2568,6 +2579,28 @@
    "owner": "rnd/parts/roll.py",
    "kind": "screw",
    "how": "2 \u00d7 M5 \u00d7 12: the rear arm's foot \u2192 the top plate's inserts",
+   "declared_in": "rnd/parts/roll.py"
+  },
+  {
+   "a": "roll_roll_arm_rear",
+   "b": "roll_cover_yaw",
+   "gap": 0.0,
+   "module_a": "roll + yaw",
+   "module_b": "covers (arm)",
+   "owner": "rnd/parts/roll.py",
+   "kind": "clear",
+   "how": "cut 1.5 mm off the rear arm (both on the roll output)",
+   "declared_in": "rnd/parts/roll.py"
+  },
+  {
+   "a": "roll_roll_arm_rear",
+   "b": "roll_cover_yaw_tpu_skirt",
+   "gap": 0.01,
+   "module_a": "roll + yaw",
+   "module_b": "covers (arm)",
+   "owner": "rnd/parts/roll.py",
+   "kind": "clear",
+   "how": "TPU fins laid over the static parts (soft guard, wedge_skirt_rule)",
    "declared_in": "rnd/parts/roll.py"
   },
   {
@@ -2667,17 +2700,6 @@
    "owner": "rnd/parts/roll.py",
    "kind": "screw",
    "how": "2 \u00d7 M2 into the top plate's pilots (encoder.py)",
-   "declared_in": "rnd/parts/roll.py"
-  },
-  {
-   "a": "roll_yaw_block",
-   "b": "roll_cover_yaw",
-   "gap": 0.5,
-   "module_a": "roll + yaw",
-   "module_b": "covers (arm)",
-   "owner": "rnd/parts/roll.py",
-   "kind": "screw",
-   "how": "2 \u00d7 M3 \u00d7 8 through two foot tabs into inserts in the top plate (W26a, D33: the docstring's 4 \u2192 2 + 2 locating hooks under the plate's edge; not drawn)",
    "declared_in": "rnd/parts/roll.py"
   },
   {
@@ -3680,6 +3702,17 @@
    "kind": "captured",
    "how": "the pad closes the tactile board's pocket",
    "declared_in": "rnd/parts/hand.py (audit's reading)"
+  },
+  {
+   "a": "roll_cover_yaw",
+   "b": "roll_cover_yaw_tpu_skirt",
+   "gap": 0.0,
+   "module_a": "covers (arm)",
+   "module_b": "covers (arm)",
+   "owner": "rnd/parts/covers.py",
+   "kind": "clip",
+   "how": "12 TPU push-in pins (SKIRT_PIN, D31)",
+   "declared_in": "rnd/parts/roll.py"
   },
   {
    "a": "arm_cover_forearm_f",
