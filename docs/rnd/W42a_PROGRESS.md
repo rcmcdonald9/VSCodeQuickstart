@@ -14,6 +14,7 @@ sw/description/*, .gitignore (sw/description/meshes/), docs/SOFTWARE_PLAN.md (S0
 - [x] No start contact at zero / home pose (closest: pitch module ↔ ferrule 2.2 mm). Frame check: 95–100 % of each link's CAD
       visual vertices lie inside its hulls (sh 94.8 %: the whole pitch_hub vs its y ≥ −5 clip).
 - [x] `BenchEnv(xml_path=sw/description/pip_bench_arm.xml)` loads, resets and steps; sw/test_description.py.
+- [x] `python -m pytest -q sw`: 31 passed (9 min 43 s); the regenerated docs/sw soak / stop / sysid JSON+MD (timing, loadavg, worktree path only) reverted.
 
 ## Findings for others
 - Bench gripper ≠ CAD rack gripper: the gripbase hull spans the bench grasp zone. The meshed MJCF excludes hand ↔ cube; the
