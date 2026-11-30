@@ -1,5 +1,5 @@
 {
- "date": "2026-11-29",
+ "date": "2026-11-30",
  "watchdog_ms": 25.0,
  "board": {
   "wd_ms": 30.0,
@@ -121,9 +121,9 @@
    "false_collision_trips": 0,
    "compliant_at_end": true,
    "host_ms": {
-    "p50": 0.441,
-    "p999": 6.637,
-    "max": 11.326
+    "p50": 0.415,
+    "p999": 0.973,
+    "max": 1.587
    }
   },
   "usb": {
@@ -134,9 +134,9 @@
    "false_collision_trips": 0,
    "compliant_at_end": true,
    "host_ms": {
-    "p50": 0.555,
-    "p999": 2.511,
-    "max": 4.95
+    "p50": 0.557,
+    "p999": 1.573,
+    "max": 3.712
    }
   },
   "pil9": {
@@ -147,9 +147,9 @@
    "false_collision_trips": 0,
    "compliant_at_end": true,
    "host_ms": {
-    "p50": 0.357,
-    "p999": 5.288,
-    "max": 6.037
+    "p50": 0.442,
+    "p999": 1.931,
+    "max": 3.197
    }
   },
   "lossy": {
@@ -160,9 +160,9 @@
    "false_collision_trips": 0,
    "compliant_at_end": true,
    "host_ms": {
-    "p50": 0.496,
-    "p999": 1.211,
-    "max": 10.149
+    "p50": 0.388,
+    "p999": 0.869,
+    "max": 1.703
    }
   },
   "corrupt": {
@@ -173,9 +173,9 @@
    "false_collision_trips": 0,
    "compliant_at_end": true,
    "host_ms": {
-    "p50": 0.597,
-    "p999": 5.683,
-    "max": 5.767
+    "p50": 0.381,
+    "p999": 0.924,
+    "max": 1.167
    }
   }
  },

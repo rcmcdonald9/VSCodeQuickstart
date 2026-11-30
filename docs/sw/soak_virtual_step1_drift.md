@@ -7,13 +7,13 @@ Motion: 45.0 s, RMS torque {'yaw': 0.521, 'wpitch': 0.512} of rated, supervisor 
 | Joint | F_c start → end | B | K | backlash ° | latency mean / p95 ms | drift | verdict |
 |---|---|---|---|---|---|---|---|
 | yaw | 0.1628 → 0.3561 | 0.149 → 0.132 | 0.97517 → 0.97565 | 0.219 → 0.262 | 2.2/2.9 → 2.0/2.0 | {'coulomb_pct': 118.714, 'viscous_pct': -11.582, 'kt_pct': 0.049, 'backlash_deg': 0.044, 'latency_mean_ms': -0.167, 'latency_p95_ms': -0.9} | ❌ |
-| wpitch | 0.0541 → 0.0698 | 0.395 → 0.392 | 1.0187 → 1.01864 | 0.240 → 0.219 | 2.0/2.0 → 2.0/2.0 | {'coulomb_pct': 29.113, 'viscous_pct': -0.724, 'kt_pct': -0.006, 'backlash_deg': -0.022, 'latency_mean_ms': 0.0, 'latency_p95_ms': 0.0} | ❌ |
+| wpitch | 0.0541 → 0.0698 | 0.396 → 0.394 | 1.0187 → 1.01863 | 0.240 → 0.219 | 2.0/2.0 → 2.0/2.0 | {'coulomb_pct': 29.113, 'viscous_pct': -0.734, 'kt_pct': -0.007, 'backlash_deg': -0.022, 'latency_mean_ms': 0.0, 'latency_p95_ms': 0.0} | ❌ |
 
 - ℹ️ kernel real-time (PREEMPT_RT): 6.18.44-fc-v880 (PREEMPT_DYNAMIC (not RT)); policy SCHED_OTHER prio 0; isolated CPUs —; governor None — not the Pi: informational
 - ℹ️ CPU throttling / under-voltage (vcgencmd get_throttled): not available on this machine (skipped)
 - ℹ️ CPU temperature: no sensor readable (skipped)
-- ℹ️ loop period (SW1: p99 |period − 2 ms| < 1 ms): p50 0.52, p99.9 4.74, max 19.43 ms; jitter p99 1.66 ms; > 8 ms: 4 — virtual run: compute time per cycle, not a real-time measurement
-- ⚠️ CAN B1 controller health: state ERROR-ACTIVE, TEC/REC 0/0, during the run: bus-off +0, restarts +0, bus errors +3, RX dropped +0
+- ℹ️ loop period (SW1: p99 |period − 2 ms| < 1 ms): p50 0.53, p99.9 2.60, max 17.77 ms; jitter p99 1.65 ms; > 8 ms: 3 — virtual run: compute time per cycle, not a real-time measurement
 - ⚠️ CAN B2 controller health: state ERROR-ACTIVE, TEC/REC 0/0, during the run: bus-off +0, restarts +0, bus errors +3, RX dropped +2
+- ⚠️ CAN B1 controller health: state ERROR-ACTIVE, TEC/REC 0/0, during the run: bus-off +0, restarts +0, bus errors +3, RX dropped +0
 
 **Fails:** yaw coulomb_pct +118.71 (limit 20.0); wpitch coulomb_pct +29.11 (limit 20.0)
