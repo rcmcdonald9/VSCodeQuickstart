@@ -1,3 +1,59 @@
+## W46a findings (2026-11-30; full re-run W46b): ZMP fail rule, basket set-down gap, fetch/can/shelf regression since W29b
+
+**Result (the "W46a re-run" table above).** Nominal 7/21 (W45a 8/21), Monte Carlo on the nominal passes: basket (b) 33/50
+(W45a 29), vacuum 11 (10), fetch 47 (41), can 47 (39), floor 35 (30), kitchen 7 (8), shelf 17 (14). That is 197/350
+against W45a's 183/400 (171/350 on the same 7 configurations); the W45a total includes vacuum/pushpull's 12/50, which now fails nominally (below). **No run, nominal or
+MC, failed the new ZMP rule.** The worst passing margins (octagon / diamond, mm) are basket (b) 60 / 46, vacuum 100 / 63,
+fetch 124 / 86, can 127 / 87, floor 130 / 100, kitchen 133 / 97 and shelf 121 / 90. No passing trial has a negative margin.
+
+**1. ZMP fail rule (lead decision).** A run fails with "tipping (ZMP outside)" when its minimum ZMP margin is < 0 on the octagon
+or the diamond. The margin is as before: one sample every 10 steps, the first 5 samples skipped. The rule is checked after the
+supervisor and furniture rules. The object wrench in each ZMP sample is now the mean over every physics step since the last
+sample. That is the impulse over the same window the COM finite difference spans. Before, it was the instantaneous contact
+at the sample, so its reading of contact bursts was random (W45a findings). The window's peak-force step is kept as a
+diagnostic (`zmp_dia_peak_mm`, MC `zmp_peak`). Kitchen nominal now reads 133 / 98 (W45a 123 / 95). The only W45a passes
+with a negative margin were basket (b) trials (−86 mm, seed 1035). Rule 15 below fixes their cause, so the rule costs no
+passes.
+
+**2. Basket (b) set-down gap.** Seed 1035: on the way down the lift sank to 0.59 m, and the upper arms passed 10–17 mm over
+the basket's near top corners even nominally. The planner's held box is 20 mm short at each end and is dropped at the release.
+The basket then landed 15–20 mm nearer the robot than the hands (the hooks slide along the bars), so upper_r pressed on the
+corner: ≈ 160 N for 0.5 s, ZMP −86 mm. Planner rule 15 (`Basket.elbows_over_rim`): before lowering, the basket is modelled as
+its 4 walls, and the near and far walls are 20 mm wider. The lift's lower bound is raised to the lowest lift at which the 4 cm,
+set-down, hooks-down and hooks-in poses all clear (≈ 0.62 m). It costs $0 and changes no hardware. Full run: MC 33/50
+(W45a 29, W29b 32), worst passing diamond 46 mm (W45a −86). The 17 failures are all before the set-down: grasp 10, the
+supervisor's workspace rule 6, arm–load 1.
+
+**3. Fetch/can/shelf regression since W29b: the D20 arm's collision geometry.** A bisect (MC 50 on each tree) puts the
+whole drop at the D20 merge (5cfe0bb: fetch 46 → 41, can 47 → 40, shelf 20 → 13). Swapping motors and masses on the same tree
+changes nothing. The cause is the D20 hull set (W35a, covers included):
+- upper_housing 18 mm longer and 7 mm wider;
+- upper_elbow_cart 30 mm taller;
+- torso_pitchmod 25 mm further inboard and 18 mm taller.
+
+This is a real geometry effect. It fails runs in four ways:
+- upper_r × counter_top on the fetch place IK;
+- upper_r on the table top in the raise to carry (≈ 70 N, a pitch fault);
+- torso × upper_r self-collision on the shelf pull-out;
+- more upper_r × shelf_b3 and upper_l × shelf_b2 clearance failures.
+
+Planner rules 16–18 ($0) work around it:
+- (16) the fetch counter place is pre-checked and the base backs off 2–4 cm, and the raise to carry is planned 15 mm clear;
+- (17) the shelf pull-out falls back to the base on self-collision;
+- (18) poses whose every solution collides are retried with the lift held higher.
+
+Full run: fetch 47, can 47 (W29b 46, 47). Their remaining failures are W29b's own: 2 wpitch faults and 1 outcome in each.
+Shelf is 17 (W29b 20, W45a 14). It still fails upper_r × shelf_b3 / upper_l × shelf_b2 clearance (9) and reach (19). That is
+the larger D20 upper arm at the 1.40 m board; see the remaining-failures table.
+
+**4. Regression found in the full run: vacuum/pushpull fails nominally under the D20 default.** fe4776e made tasks with no
+motor set run BASELINE (D20 masses and motors on the D20 hulls) instead of the GIM6010/D20-hull hybrid. On the old planner W46a
+saw identical outcomes per seed for fetch, can and shelf, but that check never covered the vacuum. Now vacuum/pushpull fails
+nominally with a supervisor fault: wpitch_l tracking error 48° > 20° in "lane 4: pull", a latched stop, at 40 % coverage. The
+ZMP minimum is 19 / 10 mm, in lane 3. W46b isolated it on the W46a tree, nominal: with `motors="gim6010"` it passes (coverage
+92 %), with the default it fails. So the cause is the D20 motor and mass set, not rules 15–18. Vacuum/as is not affected (MC 11/50,
+W45a 10). Not fixed here; see the remaining-failures table.
+
 ## W45a findings (2026-11-30): the kitchen ZMP drop after W44a
 
 **What dropped, and where.** After W44a moved the elbow motor into the upper arm, kitchen/as's minimum ZMP margin fell
@@ -153,8 +209,10 @@ some phases continue with a person near.
 |---|---|---|---|---|---|
 | Laundry basket onto the bed | as designed, (a), (c), lift +0.10 m | the upper arm meets the basket's near face side-on at the raise to bed height (the lip's height makes no difference: R2b) | (b) as the task definition ($0, passes); else the lift +0.10 m with a posture change, not the lip | $0 / lift ≲ $15 | owner (task definition) / lift |
 | Basket, any carry | fixed (W29a) | W28b: 5 mm of lip under the 12 mm bar, no stop at its end | done: 13.5 mm seat + 2 mm up-stand, captured under a 20 % side load (gripper_rack.md) | $0 print | — |
-| Basket on the floor by the bed (b) | MC 32/50 | one hand stops ≈ 40 mm high, 6° tilted, short of its bar (10: reach on that side, the same seeds with W28b's lip), the hands 5–7 mm past the 0.45 box face lowering from the carry (6), the load clearance at the lift (2) | re-square the base on the wrist cameras' bar fix before the hooks go down; plan the carry 1 cm inside the box face | $0 | no |
-| Kitchen | MC 8/50 (W45a; W29b 14, W44a 11) | the plate lands on a tine: the slot is ±6.7 mm for the 15 mm plate; W45a's trials: ≈ 5° plate tilt in the pinch (±12 mm at the bottom edge) or a 7–10 mm y offset; the base next to the open door, reach from behind the door | a firmer plate hold against tilt (pinch torsion); W45a tried the wrist-camera y fix on the slot before the descent: +1/50 only (2 gained, 1 lost to reach at the slot), not kept; a side approach past the door | $0 | no |
-| Floor, shelf | MC 31, 20/50 | reach at the lift's bottom / the 1.45 m shelf | a tilted floor grasp; the lift +0.10 m for the shelf | $0 / lift | lift: yes |
-| Vacuum | MC 12/50 | coverage on the push-only lanes; time ×1.5 | the closed head loop is in; 'under' reach (a pole adapter, W25c) would allow pulls again | $0 | no |
+| Basket on the floor by the bed (b) | MC 33/50 (W46a; W45a 29) | one hand stops ≈ 40 mm high, 6° tilted, short of its bar (10: reach on that side, the same seeds with W28b's lip), the hands 5–7 mm past the 0.45 box face lowering from the carry (6), the load clearance at the lift (2) | re-square the base on the wrist cameras' bar fix before the hooks go down; plan the carry 1 cm inside the box face | $0 | no |
+| Kitchen | MC 7/50 (W46a; W45a 8, W29b 14, W44a 11) | the plate lands on a tine: the slot is ±6.7 mm for the 15 mm plate; W45a's trials: ≈ 5° plate tilt in the pinch (±12 mm at the bottom edge) or a 7–10 mm y offset; the base next to the open door, reach from behind the door | a firmer plate hold against tilt (pinch torsion); W45a tried the wrist-camera y fix on the slot before the descent: +1/50 only (2 gained, 1 lost to reach at the slot), not kept; a side approach past the door | $0 | no |
+| Floor, shelf | MC 35, 17/50 (W46a; W29b 31, 20) | reach at the lift's bottom / the 1.45 m shelf | a tilted floor grasp; the lift +0.10 m for the shelf | $0 / lift | lift: yes |
+| Shelf vs W29b (−3, D20 geometry) | MC 17/50 (W29b 20) | the D20 upper arm (18 mm longer, 7 mm wider housing; 30 mm taller elbow cart) at the 1.40 m board: upper_r × shelf_b3 clearance (1010, 1016, 1024, 1038, 1045, 1049), upper_l × shelf_b2 with the base offsets not reachable (1004) | the reach-in pre-grasp with the lift scan (rule 18), or a lower approach (W46a next step 1, not tried) | $0 | no |
+| Vacuum push-pull (W46a default → D20) | nominal ❌ (W45a MC 12/50 on the GIM6010/D20-hull hybrid) | wpitch_l tracking 48° > 20° in 'lane 4: pull' with the D20 motor/mass set; passes nominally with motors gim6010 on the same tree (W46b) | look at the pull's wrist-pitch load and trajectory under D20 (a slower pull or a lower wrist-pitch demand) before any motor change | $0 | no |
+| Vacuum | MC 11/50 (W46a) | coverage on the push-only lanes; time ×1.5 | the closed head loop is in; 'under' reach (a pole adapter, W25c) would allow pulls again | $0 | no |
 | Towel, T-shirt | as W25a | the upper arm on the table laying the far half; the hem 0.62 m out; open-loop cloth | 12(d): closed-loop cloth (drag toward the robot, re-grasp), then the lift | $0 + the lift | the lift: yes |
