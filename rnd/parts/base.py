@@ -273,6 +273,7 @@ HARNESS = dict(
                 ((147.5, 0.0), 10.0, "lidar lead grommet behind the lidar (B-LDR; W24c: Ø8 at x 145.9, the lead lying on the deck top grazed its edge)")),
     hanger_tab=dict(r=(56.0, 73.3), w=15.0, z=(145.0, 149.0), slots=((61.0, 4.5), (61.0, -4.5)), slot=(4.5, 2.0)),   # tie points for the base ring (r 60, z 140)
     plug_pocket=dict(x=(-30.0, -10.0), y=22.0),       # coupling front wall: the upper plug half + the umbilical's exit (z Z1 … Z1 + 40)
+    plug_flange=dict(y=30.0, t=2.0, rebate_y=31.0),   # W41a: the base plug's top flange, captured in a deck-top rebate under the socket's wall stubs
     ring_lead=dict(az=60.2, z=48.3, d=5.0),          # light-ring lead: Ø5 through the skirt, 2.5 mm into the ring's inner face
     lidar_exit=dict(x=(150.0, 162.0), w=8.0, h=6.0), # lidar lead notch at the base of its envelope, rear
     pod_lead=dict(r=143.0, d=10.0, groove=((141.0, -1.0), (124.0, 17.0)), gw=8.0, gd=4.0),   # w0: the lidar lead drops through the
@@ -510,6 +511,8 @@ def deck_quarter(q, plate=True, spec=None, pocket_grow=None) -> Part:
     for k in range(4):                                                               # wheel cut-outs (the wheels rise to z 152.5)
         cuts.append(Rot(0, 0, 90 * k) * Pos(R_W, 0, Z1 - DECK_T) * Box(WHEEL_W + 6, 2 * _wheel_chord() + 6, DECK_T, align=MIN))
     cuts.append(Pos(-60 + 40, 0, Z1 - 20) * Box(22, 42, 40, align=MIN))              # blind-mate plug pass-through
+    pf = HARNESS["plug_flange"]                                                      # W41a: + the plug flange's 2 mm rebate (|y| ≤ 31)
+    cuts.append(Pos(-60 + 40, 0, Z1 - pf["t"]) * Box(22, 2 * pf["rebate_y"], pf["t"] + 1, align=MIN))
     for side in (1, -1):                                                             # A10 v2: ballast hatches (they straddle the 135°/225° seams)
         cuts.append(_hatch(side))
     return p - cuts
@@ -1109,20 +1112,41 @@ def base_electronics():
     return Rot(0, 0, 45) * p
 
 
+CAM_LEVER = dict(axis=(-60.0, Z1 + 20.0), hub=18.0, shaft=10.0, bore=10.4, lip=11.6, relief=12.4, relief_y=33.0, tip_y=31.3)   # W41a (y: world)
+
+
 def coupling():
     """Mast socket on the deck at x = -60: printed block + cam lever (placeholder) + blind-mate plug housing (W24c: 3 × XT60 +
     a 14-pin pogo block, was 12: + LIDAR_TX / RX; the upper plug half sits in a pocket through the block's front wall, x −30 … −10,
     |y| ≤ 22, which is also the umbilical's exit). W24b: 6 × M5 × 60
     from its top through the deck: 4 into inserts in bosses under the deck, 2 (rear wall, y ±16) into the 180° torque
-    hanger's flange."""
+    hanger's flange.
+    W41a (fastener audit: the lever and the plug were held by nothing):
+    - plug: its housing gets a 2 mm top flange (|y| ≤ 30) that drops into a 2 mm rebate in the deck top round the pass-through;
+      the socket's front-wall stubs (|y| 22 … 50) sit on the flange's ends, so the 4 coupling screws trap it: the mating force
+      goes into the rebate floor, the pull-off into the stubs. No screws (D33).
+    - cam lever: a quarter-turn printed lever on the socket's +y wall (axis y, at the mast's centre, z Z1 + 20). Its hub (Ø18,
+      in the 3 mm gap) carries a Ø10 shaft through a Ø10.4 bore in the wall; the shaft's split tip snaps past the bore's step
+      into a Ø12.4 relief at the socket face (printed snap: it only keeps the lever on). A 1.5 mm face ramp between the hub and
+      the wall (not drawn) advances the shaft tip onto the mast's +y face as the lever turns down: the clamp force goes
+      through the ramp into the wall, not through the snap. Released, the tip sits 1.3 mm back from the mast."""
     c = Pos(-60, 0, Z1) * (Box(100, 100, 40, align=MIN) - Box(60.6, 60.6, 40, align=MIN))
     pk = HARNESS["plug_pocket"]                                                # W25d (W24c): upper plug half + umbilical exit
     c -= Pos(sum(pk["x"]) / 2, 0, Z1) * Box(pk["x"][1] - pk["x"][0] + 0.2, 2 * pk["y"], 40, align=MIN)
     holes = [Pos(x, y, Z1) * Cylinder(CLR[5] / 2, 40, align=MIN) for x, y in COUPLING_BOLTS]
     holes += [Pos(-HANGER["bolt_x"], y, Z1) * Cylinder(CLR[5] / 2, 40, align=MIN) for y in (HANGER["bolt_y"], -HANGER["bolt_y"])]
+    cl = CAM_LEVER
+    xa, za = cl["axis"]
+    holes += [Pos(xa, 30.3, za) * Rot(-90, 0, 0) * Cylinder(cl["bore"] / 2, 19.7, align=MIN),          # shaft bore through the +y wall
+              Pos(xa, 30.0, za) * Rot(-90, 0, 0) * Cylinder(cl["relief"] / 2, cl["relief_y"] - 30.0, align=MIN)]   # snap relief
     c = c - holes
     lever = Pos(-60, 58, Z1 + 20) * Box(70, 10, 12)
+    lever += Pos(xa, 50.0, za) * Rot(-90, 0, 0) * Cylinder(cl["hub"] / 2, 3.0, align=MIN)                 # hub in the 3 mm gap
+    lever += Pos(xa, cl["tip_y"], za) * Rot(-90, 0, 0) * Cylinder(cl["shaft"] / 2, 50.0 - cl["tip_y"], align=MIN)
+    lever += Pos(xa, cl["tip_y"], za) * Rot(-90, 0, 0) * Cylinder(cl["lip"] / 2, cl["relief_y"] - 0.5 - cl["tip_y"], align=MIN)  # snap lip
+    pf = HARNESS["plug_flange"]
     plug = Pos(-60 + 40, 0, Z1 - 20) * Box(20, 40, 20, align=MIN)
+    plug += Pos(-60 + 40, 0, Z1 - pf["t"]) * Box(20, 2 * pf["y"], pf["t"], align=MIN)                   # flange under the wall stubs
     return c, lever, plug
 
 

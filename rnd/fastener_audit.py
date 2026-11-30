@@ -368,6 +368,11 @@ BASE_JOINTS = [
     ("caster*_guide", "belly_*", "captured", "the guides stand on the belly (W24b), screwed to the deck"),
     ("caster*_unit", "caster*_guide", "slide", "on its 2 guide rods (8 × M4 into the top plate) + 16 × M4 foot screws + 8 × M3 solenoid (bench)"),
     ("coupling", "deck*", "screw", "4 × M5 + washers into inserts ('mast coupling → deck') + 2 hanger M5 through it"),
+    # W41a: the two base parts that were held by nothing (W39a's audit): base.coupling() docstring
+    ("plug", "deck*", "captured", "W41a: the plug housing's 2 mm top flange sits in a 2 mm rebate in the deck top round the pass-through (takes the mating force)"),
+    ("plug", "coupling", "captured", "W41a: the socket's front-wall stubs sit on the flange's ends (|y| 22 … 30): the 4 coupling screws trap it, no screws of its own"),
+    ("cam_lever", "coupling", "clip", "W41a: printed quarter-turn lever; its Ø10 shaft's split tip snaps past the step of the Ø10.4 bore in the socket's +y wall "
+     "(the clamp force goes through the hub's face ramp into the wall, not the snap)"),
     ("ballast_cradle_*", "deck*", "screw", "4 × M3 (2 per cradle; 'ballast cradle → deck')"),
     ("ballast_?", "ballast_cradle_?", "captured", "the steel bar drops into its cradle, the lid closes over it"),
     ("ballast_lid_?", "ballast_cradle_?", "clip", "lid snaps onto the cradle (W24b)"),
