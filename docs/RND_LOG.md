@@ -1793,3 +1793,12 @@ One long push instead of half-hour runs. In order:
   - **Lead notes:**
     - (1) The bench's stand-in gripper differs from the CAD rack gripper: the expert succeeds on 6/10 seeds meshed vs 5/5 primitive. Aligning the bench gripper and grasp site to the CAD is queued as a sw task (it changes the demos).
     - (2) The D20 elbow motor (0.396 kg) is booked at the elbow axis, while the CAD puts it ≈ 84 mm up the upper arm. This is conservative for the shoulder-pitch gates (≈ 0.33 N·m overstated at full reach), so it's left as is. It gets fixed with the next arm mass pass, after W42b, to avoid a params.py conflict.
+- **W43a (bench gripper = CAD rack1 jaw): merged.**
+  - The bench gripper in both models is the CAD rack1 parallel jaw: fixed + moving finger, 110 mm stroke, 30 N cap, ≈ 85 mm/s, TCP on the fixed pad. A test fails if these drift from `gripper_rack.py`.
+  - The meshed export uses per-piece CAD hand hulls plus a `jaw_moving` link; the hand × cube exclusion is gone.
+  - The expert chooses pick/place yaw by IK plus a 10 mm forearm clearance: **200/200 seeds meshed (was 32/50) and 200/200 primitive**; sw 34/34.
+  - **Lead accepted two teleop changes:**
+    - the wrist-roll step is limited to 0.07 rad (more conservative);
+    - the e-stop drift test now bounds each joint's physical coast, |v|·τ(1 − e^(−t/τ)), instead of a fixed 0.12 s × speed.
+    This is a test-oracle correction: the torque-off timing (SW2, test_s1) is unchanged.
+  - **Known limit:** a cube near x 0.41 needs wrist pitch past 120° for a 0.15 m lift (W14a's case).
