@@ -37,17 +37,17 @@ Ambient 30 °C, limit 100 °C, ΔT at rated (open, still air) 60 K, τ 600 s; h_
 
 | Actuator | RMS torque/force | Rated (derated ×0.75) | Winding, old model (open + 10 K) | **Winding, closed sleeve** | Winding, sleeve + Al cap | Sleeve wall (ASA ≤ 75 °C) |
 |---|---|---|---|---|---|---|
-| pitch (GIM8108-8) | 8.51 | 16.83 | 55 °C | **74 °C** ✅ | 50 °C ✅ | 44 °C ✅ |
-| roll (GIM8108-36) | 1.39 | 26.33 | 40 °C | **35 °C** ✅ | 35 °C ✅ | 35 °C ✅ |
-| yaw (GIM6010-8) | 0.23 | 7.12 | 40 °C | **35 °C** ✅ | 35 °C ✅ | 35 °C ✅ |
-| elbow (GIM8108-8) | 3.45 | 16.57 | 43 °C | **42 °C** ✅ | 37 °C ✅ | 37 °C ✅ |
-| wpitch (DM-J4310-2EC_V1.1) | 0.48 | 2.25 | 43 °C | **42 °C** ✅ | 38 °C ✅ | 36 °C ✅ |
-| wroll | 0.01 | 0.73 | 40 °C | **40 °C** ✅ | 40 °C ✅ | not in a sleeve (old model) |
-| lift | 189.08 | 235.85 | 79 °C | **79 °C** ✅ | 79 °C ✅ | not in a sleeve (old model) |
-| base_x | 9.74 | 98.43 | 41 °C | **41 °C** ✅ | 41 °C ✅ | not in a sleeve (old model) |
-| base_y | 0.21 | 98.43 | 40 °C | **40 °C** ✅ | 40 °C ✅ | not in a sleeve (old model) |
+| pitch (GIM8108-8) | 8.40 | 16.83 | 55 °C | **73 °C** ✅ | 49 °C ✅ | 44 °C ✅ |
+| roll (GIM8108-36) | 1.37 | 26.33 | 40 °C | **35 °C** ✅ | 35 °C ✅ | 35 °C ✅ |
+| yaw (GIM6010-8) | 0.24 | 7.12 | 40 °C | **35 °C** ✅ | 35 °C ✅ | 35 °C ✅ |
+| elbow (GIM8108-8) | 3.62 | 16.57 | 43 °C | **42 °C** ✅ | 38 °C ✅ | 37 °C ✅ |
+| wpitch (DM-J4310-2EC_V1.1) | 0.64 | 2.25 | 45 °C | **47 °C** ✅ | 40 °C ✅ | 38 °C ✅ |
+| wroll | 0.02 | 0.73 | 40 °C | **40 °C** ✅ | 40 °C ✅ | not in a sleeve (old model) |
+| lift | 186.07 | 235.85 | 77 °C | **77 °C** ✅ | 77 °C ✅ | not in a sleeve (old model) |
+| base_x | 10.28 | 98.43 | 41 °C | **41 °C** ✅ | 41 °C ✅ | not in a sleeve (old model) |
+| base_y | 0.53 | 98.43 | 40 °C | **40 °C** ✅ | 40 °C ✅ | not in a sleeve (old model) |
 
-**Hottest winding on a non-stop task day: 79 °C in the closed sleeve** (the old open + 10 K model said 79 °C; with an aluminium rear cap 79 °C; limit 100 °C). The sleeve wall runs cooler than the old model said (44 °C: the trapped air inside holds the heat back), so **the limit is the winding, not the ASA**. **Day-1 actions (Fable M7):** a 10 k NTC on every GIM sleeve plus the drive's own temperature in the bring-up log; an aluminium rear cap on the first cartridge (Step 1 of the M1 kit) to measure the difference; vents in the R17 covers over each cap.
+**Hottest winding on a non-stop task day: 77 °C in the closed sleeve** (the old open + 10 K model said 77 °C; with an aluminium rear cap 77 °C; limit 100 °C). The sleeve wall runs cooler than the old model said (44 °C: the trapped air inside holds the heat back), so **the limit is the winding, not the ASA**. **Day-1 actions (Fable M7):** a 10 k NTC on every GIM sleeve plus the drive's own temperature in the bring-up log; an aluminium rear cap on the first cartridge (Step 1 of the M1 kit) to measure the difference; vents in the R17 covers over each cap.
 
 ## 2. Worst static hold (worst workspace pose, 1 kg payload, nominal motors)
 
@@ -55,9 +55,9 @@ Ambient 30 °C, limit 100 °C, ΔT at rated (open, still air) 60 K, τ 600 s; h_
 |---|---|---|---|---|---|---|---|
 | shoulder_pitch | 13.6 | 22.4 | 91 °C | unlimited ✅ | 56 °C | unlimited ✅ | 14.6 |
 | shoulder_roll | 18.8 | 35.1 | 79 °C | unlimited ✅ | 52 °C | unlimited ✅ | 22.7 |
-| upper_yaw | 7.6 | 9.5 | 131 °C | 11 min | 70 °C | unlimited ✅ | 6.2 |
+| upper_yaw | 7.6 | 9.5 | 132 °C | 11 min | 71 °C | unlimited ✅ | 6.2 |
 | elbow | 7.6 | 22.1 | 53 °C | unlimited ✅ | 42 °C | unlimited ✅ | 14.4 |
-| wrist_pitch | 1.9 | 3.0 | 96 °C | unlimited ✅ | 60 °C | unlimited ✅ | 2.0 |
+| wrist_pitch | 1.9 | 3.0 | 97 °C | unlimited ✅ | 60 °C | unlimited ✅ | 2.0 |
 
 **Some joints can't hold their worst pose forever in the closed sleeve (shortest 11 min).** The planner must derate long holds at full reach (the driver's thermal model already does this). Normal reaching is far below the worst pose.
 
@@ -67,62 +67,62 @@ Belt joints: closed sleeve + aluminium finned rear cap (bom.py / m1_kit AL_CAP).
 
 | Design | Joint (actuator, mount) | Duty | τ / rated (N·m) | **Winding, nominal** | Band at 30 °C (lo–hi) | Band worst, 35 °C room | Time to 100 °C from cold: nominal / band worst | Continuous torque in this mount: nominal / band worst (N·m) | Bench must show: winding rise at rated torque in this mount | Cap contact resistance needed |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B0 | shoulder_pitch (GIM8108-8, sleeve + Al cap) | task day (non-stop fetch, worst corner) | 8.5 / 16.8 | **50 °C** ✅ | 44–63 °C ✅ | 68 °C ✅ | unlimited / unlimited | 18.0 / 14.3 (2.11× / 1.68× the duty) | not binding (> 250 K) | any (no cap needed) |
-| B0 | shoulder_pitch (GIM8108-8, sleeve + Al cap) | worst 1 kg workspace hold | 13.6 / 22.4 | **56 °C** ✅ | 49–73 °C ✅ | 78 °C ✅ | unlimited / unlimited | 24.0 / 19.1 (1.77× / 1.41× the duty) | ≤ 178 K (model 57 K, band ≤ 90 K) | any (no cap needed) |
-| B0 | shoulder_pitch (GIM8108-8, sleeve + Al cap) | R2c hug 0.25 m, held | 14.5 / 22.4 | **59 °C** ✅ | 51–78 °C ✅ | 83 °C ✅ | unlimited / unlimited | 24.0 / 19.1 (1.65× / 1.32× the duty) | ≤ 156 K (model 57 K, band ≤ 90 K) | any (no cap needed) |
-| B0 | shoulder_roll (GIM8108-36, cover) | task day (non-stop fetch, worst corner) | 1.4 / 26.3 | **35 °C** ✅ | 33–41 °C ✅ | 46 °C ✅ | unlimited / unlimited | 17.5 / 13.4 (12.65× / 9.70× the duty) | not binding (> 250 K) | — |
-| B0 | shoulder_roll (GIM8108-36, cover) | worst 1 kg workspace hold | 18.8 / 35.1 | **77 °C** ✅ | 61–111 °C ❌ | 116 °C ❌ | unlimited / 12 min | 23.4 / 17.9 (1.24× / 0.95× the duty) | ≤ 227 K (model 147 K, band ≤ 249 K) | — |
+| B0 | shoulder_pitch (GIM6010-8, sleeve + Al cap) | task day (non-stop fetch, worst corner) | 8.3 / 10.7 | **69 °C** ✅ | 59–92 °C ✅ | 97 °C ✅ | unlimited / unlimited | 11.5 / 9.3 (1.38× / 1.12× the duty) | ≤ 107 K (model 56 K, band ≤ 86 K) | ≤ 21.32 K/W |
+| B0 | shoulder_pitch (GIM6010-8, sleeve + Al cap) | worst 1 kg workspace hold | 13.6 / 14.2 | **86 °C** ✅ | 72–118 °C ❌ | 123 °C ❌ | unlimited / 10 min | 15.4 / 12.4 (1.13× / 0.92× the duty) | ≤ 72 K (model 56 K, band ≤ 86 K) | ≤ 4.14 K/W |
+| B0 | shoulder_pitch (GIM6010-8, sleeve + Al cap) | R2c hug 0.25 m, held | 14.5 / 14.2 | **93 °C** ✅ | 77–129 °C ❌ | 134 °C ❌ | unlimited / 8 min | 15.4 / 12.4 (1.06× / 0.86× the duty) | ≤ 63 K (model 56 K, band ≤ 86 K) | ≤ 1.93 K/W |
+| B0 | shoulder_roll (GIM8108-36, cover) | task day (non-stop fetch, worst corner) | 1.4 / 26.3 | **35 °C** ✅ | 33–41 °C ✅ | 46 °C ✅ | unlimited / unlimited | 17.5 / 13.4 (12.88× / 9.88× the duty) | not binding (> 250 K) | — |
+| B0 | shoulder_roll (GIM8108-36, cover) | worst 1 kg workspace hold | 18.7 / 35.1 | **77 °C** ✅ | 60–111 °C ❌ | 116 °C ❌ | unlimited / 13 min | 23.4 / 17.9 (1.25× / 0.96× the duty) | ≤ 229 K (model 147 K, band ≤ 249 K) | — |
 | B0 | upper_yaw (GIM6010-8, sleeve + Al cap) | task day (non-stop fetch, worst corner) | 0.2 / 7.1 | **35 °C** ✅ | 33–40 °C ✅ | 45 °C ✅ | unlimited / unlimited | 7.7 / 6.2 | not binding (> 250 K) | any (no cap needed) |
-| B0 | upper_yaw (GIM6010-8, sleeve + Al cap) | worst 1 kg workspace hold | 7.6 / 9.5 | **70 °C** ✅ | 60–94 °C ✅ | 99 °C ✅ | unlimited / unlimited | 10.2 / 8.3 (1.35× / 1.09× the duty) | ≤ 102 K (model 56 K, band ≤ 86 K) | ≤ 17.83 K/W |
-| B0 | elbow (GIM8108-8, sleeve + Al cap) | task day (non-stop fetch, worst corner) | 3.5 / 16.6 | **37 °C** ✅ | 35–44 °C ✅ | 49 °C ✅ | unlimited / unlimited | 17.7 / 14.1 (5.13× / 4.08× the duty) | not binding (> 250 K) | any (no cap needed) |
-| B0 | elbow (GIM8108-8, sleeve + Al cap) | worst 1 kg workspace hold | 7.6 / 22.1 | **42 °C** ✅ | 38–51 °C ✅ | 56 °C ✅ | unlimited / unlimited | 23.6 / 18.8 (3.12× / 2.48× the duty) | not binding (> 250 K) | any (no cap needed) |
-| B0 | elbow (GIM8108-8, sleeve + Al cap) | R2c hug 0.25 m, held | 14.5 / 22.1 | **60 °C** ✅ | 52–79 °C ✅ | 84 °C ✅ | unlimited / unlimited | 23.6 / 18.8 (1.63× / 1.29× the duty) | ≤ 151 K (model 57 K, band ≤ 90 K) | any (no cap needed) |
-| B1 (D20) | shoulder_pitch (GIM8108-8, sleeve + Al cap) | task day (non-stop fetch, worst corner) | 8.5 / 16.8 | **50 °C** ✅ | 44–63 °C ✅ | 68 °C ✅ | unlimited / unlimited | 18.0 / 14.3 (2.11× / 1.68× the duty) | not binding (> 250 K) | any (no cap needed) |
+| B0 | upper_yaw (GIM6010-8, sleeve + Al cap) | worst 1 kg workspace hold | 7.6 / 9.5 | **71 °C** ✅ | 60–94 °C ✅ | 99 °C ✅ | unlimited / unlimited | 10.2 / 8.3 (1.35× / 1.09× the duty) | ≤ 102 K (model 56 K, band ≤ 86 K) | ≤ 17.75 K/W |
+| B0 | elbow (GIM6010-8, sleeve + Al cap) | task day (non-stop fetch, worst corner) | 3.6 / 7.8 | **47 °C** ✅ | 42–58 °C ✅ | 63 °C ✅ | unlimited / unlimited | 8.5 / 6.8 (2.34× / 1.89× the duty) | not binding (> 250 K) | any (no cap needed) |
+| B0 | elbow (GIM6010-8, sleeve + Al cap) | worst 1 kg workspace hold | 7.6 / 10.4 | **64 °C** ✅ | 55–85 °C ✅ | 90 °C ✅ | unlimited / unlimited | 11.3 / 9.1 (1.49× / 1.20× the duty) | ≤ 124 K (model 56 K, band ≤ 86 K) | ≤ 45.24 K/W |
+| B0 | elbow (GIM6010-8, sleeve + Al cap) | R2c hug 0.25 m, held | 14.5 / 10.4 | **143 °C** ❌ | 115–205 °C ❌ | 210 °C ❌ | 9 min / 3 min | 11.3 / 9.1 (0.78× / 0.63× the duty) | ≤ 34 K (model 56 K, band ≤ 86 K) | no cap passes |
+| B1 (D20) | shoulder_pitch (GIM8108-8, sleeve + Al cap) | task day (non-stop fetch, worst corner) | 8.4 / 16.8 | **49 °C** ✅ | 44–62 °C ✅ | 67 °C ✅ | unlimited / unlimited | 18.0 / 14.3 (2.14× / 1.70× the duty) | not binding (> 250 K) | any (no cap needed) |
 | B1 (D20) | shoulder_pitch (GIM8108-8, sleeve + Al cap) | worst 1 kg workspace hold | 13.6 / 22.4 | **56 °C** ✅ | 49–73 °C ✅ | 78 °C ✅ | unlimited / unlimited | 24.0 / 19.1 (1.77× / 1.41× the duty) | ≤ 178 K (model 57 K, band ≤ 90 K) | any (no cap needed) |
 | B1 (D20) | shoulder_pitch (GIM8108-8, sleeve + Al cap) | R2c hug 0.25 m, held | 14.5 / 22.4 | **59 °C** ✅ | 51–78 °C ✅ | 83 °C ✅ | unlimited / unlimited | 24.0 / 19.1 (1.65× / 1.32× the duty) | ≤ 156 K (model 57 K, band ≤ 90 K) | any (no cap needed) |
-| B1 (D20) | shoulder_pitch (GIM8108-8, sleeve + Al cap) | R2d basket carry 2 min, from the task-day temperature | 20.2 / 22.4 | **55 °C** ✅ | 47–76 °C ✅ | 81 °C ✅ | — / — | — (2-min duty) | — | — |
-| B1 (D20) | shoulder_pitch (GIM8108-8, sleeve + Al cap) | R2d basket carry 2 min at a 70/30 share, heavier hand, from the task-day temperature | 27.1 / 22.4 | **62 °C** ✅ | 51–91 °C ✅ | 96 °C ✅ | — / — | — (2-min duty) | — | — |
-| B1 (D20) | shoulder_roll (GIM8108-36, cover) | task day (non-stop fetch, worst corner) | 1.4 / 26.3 | **35 °C** ✅ | 33–41 °C ✅ | 46 °C ✅ | unlimited / unlimited | 17.5 / 13.4 (12.65× / 9.70× the duty) | not binding (> 250 K) | — |
+| B1 (D20) | shoulder_pitch (GIM8108-8, sleeve + Al cap) | R2d basket carry 2 min, from the task-day temperature | 20.2 / 22.4 | **55 °C** ✅ | 47–75 °C ✅ | 80 °C ✅ | — / — | — (2-min duty) | — | — |
+| B1 (D20) | shoulder_pitch (GIM8108-8, sleeve + Al cap) | R2d basket carry 2 min at a 70/30 share, heavier hand, from the task-day temperature | 27.2 / 22.4 | **62 °C** ✅ | 50–91 °C ✅ | 96 °C ✅ | — / — | — (2-min duty) | — | — |
+| B1 (D20) | shoulder_roll (GIM8108-36, cover) | task day (non-stop fetch, worst corner) | 1.4 / 26.3 | **35 °C** ✅ | 33–41 °C ✅ | 46 °C ✅ | unlimited / unlimited | 17.5 / 13.4 (12.77× / 9.79× the duty) | not binding (> 250 K) | — |
 | B1 (D20) | shoulder_roll (GIM8108-36, cover) | worst 1 kg workspace hold | 18.8 / 35.1 | **77 °C** ✅ | 61–111 °C ❌ | 116 °C ❌ | unlimited / 12 min | 23.4 / 17.9 (1.24× / 0.95× the duty) | ≤ 227 K (model 147 K, band ≤ 249 K) | — |
 | B1 (D20) | shoulder_roll (GIM8108-36, cover) | R2d basket carry 2 min, from the task-day temperature | 1.7 / 35.1 | **35 °C** ✅ | 33–41 °C ✅ | 46 °C ✅ | — / — | — (2-min duty) | — | — |
 | B1 (D20) | shoulder_roll (GIM8108-36, cover) | R2d basket carry 2 min at a 70/30 share, heavier hand, from the task-day temperature | 2.2 / 35.1 | **35 °C** ✅ | 33–41 °C ✅ | 46 °C ✅ | — / — | — (2-min duty) | — | — |
 | B1 (D20) | upper_yaw (GIM6010-8, sleeve + Al cap) | task day (non-stop fetch, worst corner) | 0.2 / 7.1 | **35 °C** ✅ | 33–40 °C ✅ | 45 °C ✅ | unlimited / unlimited | 7.7 / 6.2 | not binding (> 250 K) | any (no cap needed) |
-| B1 (D20) | upper_yaw (GIM6010-8, sleeve + Al cap) | worst 1 kg workspace hold | 7.6 / 9.5 | **70 °C** ✅ | 60–94 °C ✅ | 99 °C ✅ | unlimited / unlimited | 10.2 / 8.3 (1.35× / 1.09× the duty) | ≤ 102 K (model 56 K, band ≤ 86 K) | ≤ 17.83 K/W |
+| B1 (D20) | upper_yaw (GIM6010-8, sleeve + Al cap) | worst 1 kg workspace hold | 7.6 / 9.5 | **71 °C** ✅ | 60–94 °C ✅ | 99 °C ✅ | unlimited / unlimited | 10.2 / 8.3 (1.35× / 1.09× the duty) | ≤ 102 K (model 56 K, band ≤ 86 K) | ≤ 17.75 K/W |
 | B1 (D20) | upper_yaw (GIM6010-8, sleeve + Al cap) | R2d basket carry 2 min, from the task-day temperature | 0.0 / 9.5 | **35 °C** ✅ | 33–40 °C ✅ | 45 °C ✅ | — / — | — (2-min duty) | — | — |
 | B1 (D20) | upper_yaw (GIM6010-8, sleeve + Al cap) | R2d basket carry 2 min at a 70/30 share, heavier hand, from the task-day temperature | 0.0 / 9.5 | **35 °C** ✅ | 33–40 °C ✅ | 45 °C ✅ | — / — | — (2-min duty) | — | — |
-| B1 (D20) | elbow (GIM8108-8, sleeve + Al cap) | task day (non-stop fetch, worst corner) | 3.5 / 16.6 | **37 °C** ✅ | 35–44 °C ✅ | 49 °C ✅ | unlimited / unlimited | 17.7 / 14.1 (5.13× / 4.08× the duty) | not binding (> 250 K) | any (no cap needed) |
+| B1 (D20) | elbow (GIM8108-8, sleeve + Al cap) | task day (non-stop fetch, worst corner) | 3.6 / 16.6 | **38 °C** ✅ | 35–44 °C ✅ | 49 °C ✅ | unlimited / unlimited | 17.7 / 14.1 (4.89× / 3.89× the duty) | not binding (> 250 K) | any (no cap needed) |
 | B1 (D20) | elbow (GIM8108-8, sleeve + Al cap) | worst 1 kg workspace hold | 7.6 / 22.1 | **42 °C** ✅ | 38–51 °C ✅ | 56 °C ✅ | unlimited / unlimited | 23.6 / 18.8 (3.12× / 2.48× the duty) | not binding (> 250 K) | any (no cap needed) |
 | B1 (D20) | elbow (GIM8108-8, sleeve + Al cap) | R2c hug 0.25 m, held | 14.5 / 22.1 | **60 °C** ✅ | 52–79 °C ✅ | 84 °C ✅ | unlimited / unlimited | 23.6 / 18.8 (1.63× / 1.29× the duty) | ≤ 151 K (model 57 K, band ≤ 90 K) | any (no cap needed) |
-| B1 (D20) | elbow (GIM8108-8, sleeve + Al cap) | R2d basket carry 2 min, from the task-day temperature | 13.2 / 22.1 | **41 °C** ✅ | 37–51 °C ✅ | 56 °C ✅ | — / — | — (2-min duty) | — | — |
+| B1 (D20) | elbow (GIM8108-8, sleeve + Al cap) | R2d basket carry 2 min, from the task-day temperature | 13.2 / 22.1 | **41 °C** ✅ | 37–52 °C ✅ | 57 °C ✅ | — / — | — (2-min duty) | — | — |
 | B1 (D20) | elbow (GIM8108-8, sleeve + Al cap) | R2d basket carry 2 min at a 70/30 share, heavier hand, from the task-day temperature | 17.5 / 22.1 | **44 °C** ✅ | 38–58 °C ✅ | 63 °C ✅ | — / — | — (2-min duty) | — | — |
-| B1y | shoulder_pitch (GIM8108-8, sleeve + Al cap) | task day (non-stop fetch, worst corner) | 12.3 / 16.8 | **65 °C** ✅ | 56–88 °C ✅ | 93 °C ✅ | unlimited / unlimited | 18.0 / 14.3 (1.47× / 1.17× the duty) | ≤ 123 K (model 57 K, band ≤ 90 K) | ≤ 28.75 K/W |
+| B1y | shoulder_pitch (GIM8108-8, sleeve + Al cap) | task day (non-stop fetch, worst corner) | 8.0 / 16.8 | **48 °C** ✅ | 43–61 °C ✅ | 66 °C ✅ | unlimited / unlimited | 18.0 / 14.3 (2.24× / 1.78× the duty) | not binding (> 250 K) | any (no cap needed) |
 | B1y | shoulder_pitch (GIM8108-8, sleeve + Al cap) | worst 1 kg workspace hold | 13.6 / 22.4 | **56 °C** ✅ | 49–73 °C ✅ | 78 °C ✅ | unlimited / unlimited | 24.0 / 19.1 (1.77× / 1.41× the duty) | ≤ 178 K (model 57 K, band ≤ 90 K) | any (no cap needed) |
 | B1y | shoulder_pitch (GIM8108-8, sleeve + Al cap) | R2c hug 0.25 m, held | 14.5 / 22.4 | **59 °C** ✅ | 51–78 °C ✅ | 83 °C ✅ | unlimited / unlimited | 24.0 / 19.1 (1.65× / 1.32× the duty) | ≤ 156 K (model 57 K, band ≤ 90 K) | any (no cap needed) |
-| B1y | shoulder_pitch (GIM8108-8, sleeve + Al cap) | R2d basket carry 2 min, from the task-day temperature | 20.4 / 22.4 | **68 °C** ✅ | 58–95 °C ✅ | 100 °C ✅ | — / — | — (2-min duty) | — | — |
-| B1y | shoulder_pitch (GIM8108-8, sleeve + Al cap) | R2d basket carry 2 min at a 70/30 share, heavier hand, from the task-day temperature | 27.4 / 22.4 | **75 °C** ✅ | 61–110 °C ❌ | 115 °C ❌ | — / — | — (2-min duty) | — | — |
-| B1y | shoulder_roll (GIM8108-36, cover) | task day (non-stop fetch, worst corner) | 1.3 / 26.3 | **35 °C** ✅ | 33–41 °C ✅ | 46 °C ✅ | unlimited / unlimited | 17.5 / 13.4 (13.03× / 9.99× the duty) | not binding (> 250 K) | — |
-| B1y | shoulder_roll (GIM8108-36, cover) | worst 1 kg workspace hold | 18.6 / 35.1 | **76 °C** ✅ | 60–110 °C ❌ | 115 °C ❌ | unlimited / 13 min | 23.4 / 17.9 (1.26× / 0.96× the duty) | ≤ 231 K (model 147 K, band ≤ 249 K) | — |
+| B1y | shoulder_pitch (GIM8108-8, sleeve + Al cap) | R2d basket carry 2 min, from the task-day temperature | 20.4 / 22.4 | **54 °C** ✅ | 46–75 °C ✅ | 80 °C ✅ | — / — | — (2-min duty) | — | — |
+| B1y | shoulder_pitch (GIM8108-8, sleeve + Al cap) | R2d basket carry 2 min at a 70/30 share, heavier hand, from the task-day temperature | 27.4 / 22.4 | **61 °C** ✅ | 50–90 °C ✅ | 95 °C ✅ | — / — | — (2-min duty) | — | — |
+| B1y | shoulder_roll (GIM8108-36, cover) | task day (non-stop fetch, worst corner) | 1.4 / 26.3 | **35 °C** ✅ | 33–41 °C ✅ | 46 °C ✅ | unlimited / unlimited | 17.5 / 13.4 (12.73× / 9.77× the duty) | not binding (> 250 K) | — |
+| B1y | shoulder_roll (GIM8108-36, cover) | worst 1 kg workspace hold | 18.6 / 35.1 | **76 °C** ✅ | 60–110 °C ❌ | 115 °C ❌ | unlimited / 13 min | 23.4 / 17.9 (1.25× / 0.96× the duty) | ≤ 231 K (model 147 K, band ≤ 249 K) | — |
 | B1y | shoulder_roll (GIM8108-36, cover) | R2d basket carry 2 min, from the task-day temperature | 1.7 / 35.1 | **35 °C** ✅ | 33–41 °C ✅ | 46 °C ✅ | — / — | — (2-min duty) | — | — |
 | B1y | shoulder_roll (GIM8108-36, cover) | R2d basket carry 2 min at a 70/30 share, heavier hand, from the task-day temperature | 2.2 / 35.1 | **35 °C** ✅ | 33–41 °C ✅ | 46 °C ✅ | — / — | — (2-min duty) | — | — |
-| B1y | upper_yaw (DM-J4340-2EC, cover) | task day (non-stop fetch, worst corner) | 2.1 / 6.8 | **49 °C** ✅ | 42–64 °C ✅ | 69 °C ✅ | unlimited / unlimited | 4.6 / 3.5 (2.14× / 1.64× the duty) | not binding (> 250 K) | — |
-| B1y | upper_yaw (DM-J4340-2EC, cover) | worst 1 kg workspace hold | 7.6 / 9.0 | **135 °C** ❌ | 99–211 °C ❌ | 216 °C ❌ | 10 min / 3 min | 6.1 / 4.7 (0.81× / 0.62× the duty) | ≤ 92 K (model 142 K, band ≤ 241 K) | — |
-| B1y | upper_yaw (DM-J4340-2EC, cover) | R2d basket carry 2 min, from the task-day temperature | 0.0 / 9.0 | **47 °C** ✅ | 40–61 °C ✅ | 66 °C ✅ | — / — | — (2-min duty) | — | — |
-| B1y | upper_yaw (DM-J4340-2EC, cover) | R2d basket carry 2 min at a 70/30 share, heavier hand, from the task-day temperature | 0.0 / 9.0 | **47 °C** ✅ | 40–61 °C ✅ | 66 °C ✅ | — / — | — (2-min duty) | — | — |
-| B1y | upper_yaw (DM-J4340-2EC, cover + Al cap (option)) | task day (non-stop fetch, worst corner) | 2.1 / 6.8 | **40 °C** ✅ | 37–48 °C ✅ | 53 °C ✅ | unlimited / unlimited | 7.5 / 6.1 (3.49× / 2.86× the duty) | not binding (> 250 K) | any (no cap needed) |
-| B1y | upper_yaw (DM-J4340-2EC, cover + Al cap (option)) | worst 1 kg workspace hold | 7.6 / 9.0 | **73 °C** ✅ | 62–96 °C ✅ | 101 °C ❌ | unlimited / unlimited | 9.9 / 8.1 (1.31× / 1.08× the duty) | ≤ 92 K (model 53 K, band ≤ 79 K) | ≤ 18.13 K/W |
-| B1y | upper_yaw (DM-J4340-2EC, cover + Al cap (option)) | R2d basket carry 2 min, from the task-day temperature | 0.0 / 9.0 | **39 °C** ✅ | 36–47 °C ✅ | 52 °C ✅ | — / — | — (2-min duty) | — | — |
-| B1y | upper_yaw (DM-J4340-2EC, cover + Al cap (option)) | R2d basket carry 2 min at a 70/30 share, heavier hand, from the task-day temperature | 0.0 / 9.0 | **39 °C** ✅ | 36–47 °C ✅ | 52 °C ✅ | — / — | — (2-min duty) | — | — |
-| B1y | elbow (GIM8108-8, sleeve + Al cap) | task day (non-stop fetch, worst corner) | 3.7 / 16.6 | **38 °C** ✅ | 35–44 °C ✅ | 49 °C ✅ | unlimited / unlimited | 17.7 / 14.1 (4.82× / 3.84× the duty) | not binding (> 250 K) | any (no cap needed) |
+| B1y | upper_yaw (DM-J4340-2EC, cover) | task day (non-stop fetch, worst corner) | 0.2 / 6.8 | **35 °C** ✅ | 33–40 °C ✅ | 45 °C ✅ | unlimited / unlimited | 4.6 / 3.5 | not binding (> 250 K) | — |
+| B1y | upper_yaw (DM-J4340-2EC, cover) | worst 1 kg workspace hold | 7.6 / 9.0 | **135 °C** ❌ | 99–211 °C ❌ | 216 °C ❌ | 10 min / 3 min | 6.1 / 4.7 (0.80× / 0.62× the duty) | ≤ 92 K (model 142 K, band ≤ 241 K) | — |
+| B1y | upper_yaw (DM-J4340-2EC, cover) | R2d basket carry 2 min, from the task-day temperature | 0.0 / 9.0 | **35 °C** ✅ | 33–40 °C ✅ | 45 °C ✅ | — / — | — (2-min duty) | — | — |
+| B1y | upper_yaw (DM-J4340-2EC, cover) | R2d basket carry 2 min at a 70/30 share, heavier hand, from the task-day temperature | 0.0 / 9.0 | **35 °C** ✅ | 33–40 °C ✅ | 45 °C ✅ | — / — | — (2-min duty) | — | — |
+| B1y | upper_yaw (DM-J4340-2EC, cover + Al cap (option)) | task day (non-stop fetch, worst corner) | 0.2 / 6.8 | **35 °C** ✅ | 33–40 °C ✅ | 45 °C ✅ | unlimited / unlimited | 7.5 / 6.1 | not binding (> 250 K) | any (no cap needed) |
+| B1y | upper_yaw (DM-J4340-2EC, cover + Al cap (option)) | worst 1 kg workspace hold | 7.6 / 9.0 | **73 °C** ✅ | 62–96 °C ✅ | 101 °C ❌ | unlimited / unlimited | 9.9 / 8.1 (1.31× / 1.08× the duty) | ≤ 92 K (model 53 K, band ≤ 79 K) | ≤ 18.05 K/W |
+| B1y | upper_yaw (DM-J4340-2EC, cover + Al cap (option)) | R2d basket carry 2 min, from the task-day temperature | 0.0 / 9.0 | **35 °C** ✅ | 33–40 °C ✅ | 45 °C ✅ | — / — | — (2-min duty) | — | — |
+| B1y | upper_yaw (DM-J4340-2EC, cover + Al cap (option)) | R2d basket carry 2 min at a 70/30 share, heavier hand, from the task-day temperature | 0.0 / 9.0 | **35 °C** ✅ | 33–40 °C ✅ | 45 °C ✅ | — / — | — (2-min duty) | — | — |
+| B1y | elbow (GIM8108-8, sleeve + Al cap) | task day (non-stop fetch, worst corner) | 4.0 / 16.6 | **38 °C** ✅ | 36–45 °C ✅ | 50 °C ✅ | unlimited / unlimited | 17.7 / 14.1 (4.42× / 3.51× the duty) | not binding (> 250 K) | any (no cap needed) |
 | B1y | elbow (GIM8108-8, sleeve + Al cap) | worst 1 kg workspace hold | 7.6 / 22.1 | **42 °C** ✅ | 38–51 °C ✅ | 56 °C ✅ | unlimited / unlimited | 23.6 / 18.8 (3.12× / 2.48× the duty) | not binding (> 250 K) | any (no cap needed) |
 | B1y | elbow (GIM8108-8, sleeve + Al cap) | R2c hug 0.25 m, held | 14.5 / 22.1 | **60 °C** ✅ | 52–79 °C ✅ | 84 °C ✅ | unlimited / unlimited | 23.6 / 18.8 (1.63× / 1.29× the duty) | ≤ 151 K (model 57 K, band ≤ 90 K) | any (no cap needed) |
-| B1y | elbow (GIM8108-8, sleeve + Al cap) | R2d basket carry 2 min, from the task-day temperature | 13.2 / 22.1 | **41 °C** ✅ | 37–52 °C ✅ | 57 °C ✅ | — / — | — (2-min duty) | — | — |
-| B1y | elbow (GIM8108-8, sleeve + Al cap) | R2d basket carry 2 min at a 70/30 share, heavier hand, from the task-day temperature | 17.6 / 22.1 | **44 °C** ✅ | 38–58 °C ✅ | 63 °C ✅ | — / — | — (2-min duty) | — | — |
+| B1y | elbow (GIM8108-8, sleeve + Al cap) | R2d basket carry 2 min, from the task-day temperature | 13.8 / 22.1 | **42 °C** ✅ | 37–53 °C ✅ | 58 °C ✅ | — / — | — (2-min duty) | — | — |
+| B1y | elbow (GIM8108-8, sleeve + Al cap) | R2d basket carry 2 min at a 70/30 share, heavier hand, from the task-day temperature | 18.4 / 22.1 | **45 °C** ✅ | 39–60 °C ✅ | 65 °C ✅ | — / — | — (2-min duty) | — | — |
 
-**Reading.** Band = every corner of h_o 8–16 W/m²K, h_i 3–8, cap contact 0.25–2 K/W, F_WC 20%–40%, local air +3…10 K, τ 400–900 s (2-min carries); room 30 °C, and the band's worst corner again in a 35 °C room. 5 of 50 duty rows leave the 100 °C limit somewhere in the band: B0 shoulder_roll worst 1 kg workspace hold (nominal 77 °C, band hi 111 °C); B1 (D20) shoulder_roll worst 1 kg workspace hold (nominal 77 °C, band hi 111 °C); B1y shoulder_pitch R2d basket carry 2 min at a 70/30 share (nominal 75 °C, band hi 110 °C); B1y shoulder_roll worst 1 kg workspace hold (nominal 76 °C, band hi 110 °C); B1y upper_yaw worst 1 kg workspace hold (nominal 135 °C, band hi 211 °C). A pass that holds only at the nominal constants is not a pass yet: it is a number the bench must confirm.
+**Reading.** Band = every corner of h_o 8–16 W/m²K, h_i 3–8, cap contact 0.25–2 K/W, F_WC 20%–40%, local air +3…10 K, τ 400–900 s (2-min carries); room 30 °C, and the band's worst corner again in a 35 °C room. 7 of 50 duty rows leave the 100 °C limit somewhere in the band: B0 shoulder_pitch worst 1 kg workspace hold (nominal 86 °C, band hi 118 °C); B0 shoulder_pitch R2c hug 0.25 m (nominal 93 °C, band hi 129 °C); B0 shoulder_roll worst 1 kg workspace hold (nominal 77 °C, band hi 111 °C); B0 elbow R2c hug 0.25 m (nominal 143 °C, band hi 205 °C); B1 (D20) shoulder_roll worst 1 kg workspace hold (nominal 77 °C, band hi 111 °C); B1y shoulder_roll worst 1 kg workspace hold (nominal 76 °C, band hi 110 °C); B1y upper_yaw worst 1 kg workspace hold (nominal 135 °C, band hi 211 °C). A pass that holds only at the nominal constants is not a pass yet: it is a number the bench must confirm.
 
 **B1 (D20):** hug at 0.25 m: elbow 60 °C nominal, 79 °C band worst (84 °C in a 35 °C room); continuous torque in the capped sleeve 23.6 N·m nominal / 18.8 N·m band worst against 14.5 N·m demanded (**1.63× / 1.29× continuous**; without the cap the sleeve gives 14.4 N·m, the ≈ 13.9 N·m the review quoted). Basket 2-min carry from hot: worst 91 °C band worst. Rows that leave the limit in the band: shoulder_roll worst 1 kg workspace hold (nominal 77, band 111 °C, 12 min to the limit at the worst corner).
 
-**B1y:** hug at 0.25 m: elbow 60 °C nominal, 79 °C band worst (84 °C in a 35 °C room); continuous torque in the capped sleeve 23.6 N·m nominal / 18.8 N·m band worst against 14.5 N·m demanded (**1.63× / 1.29× continuous**; without the cap the sleeve gives 14.4 N·m, the ≈ 13.9 N·m the review quoted). Basket 2-min carry from hot: worst 110 °C band worst. Rows that leave the limit in the band: shoulder_pitch R2d basket carry 2 min at a 70/30 share (nominal 75, band 110 °C, unlimited to the limit at the worst corner); shoulder_roll worst 1 kg workspace hold (nominal 76, band 110 °C, 13 min to the limit at the worst corner); upper_yaw worst 1 kg workspace hold (nominal 135, band 211 °C, 3 min to the limit at the worst corner).
+**B1y:** hug at 0.25 m: elbow 60 °C nominal, 79 °C band worst (84 °C in a 35 °C room); continuous torque in the capped sleeve 23.6 N·m nominal / 18.8 N·m band worst against 14.5 N·m demanded (**1.63× / 1.29× continuous**; without the cap the sleeve gives 14.4 N·m, the ≈ 13.9 N·m the review quoted). Basket 2-min carry from hot: worst 90 °C band worst. Rows that leave the limit in the band: shoulder_roll worst 1 kg workspace hold (nominal 76, band 110 °C, 13 min to the limit at the worst corner); upper_yaw worst 1 kg workspace hold (nominal 135, band 211 °C, 3 min to the limit at the worst corner).
 
 **B1y yaw (DM-J4340-2EC bare under the cover):** the worst 1 kg hold (7.6 of 9.0 N·m rated) settles at 135 °C nominal (99–211 °C band) and reaches 100 °C in 10 min nominal, 3 min at the band's worst corner; continuous 6.1 N·m nominal / 4.7 band worst. With an aluminium finned ring on the motor's rear face through the cover (the belt joints' cap, ≈ $19 a joint): 73 °C nominal, 96 °C band worst, continuous 9.9 / 8.1 N·m. The yaw's task day and basket duty are small; the long full-reach hold is what needs either the ring or a planner hold-time derate (the GIM6010 + 2:1 belt it replaces has 9.5 N·m rated at the joint and its cap).
 
@@ -137,45 +137,45 @@ Belt joints: closed sleeve + aluminium finned rear cap (bom.py / m1_kit AL_CAP).
 
 Machined cap: fin area 3 × the disc, contact 0.5 K/W (band 0.25–2). Stock Ø90 × 10 LED heatsink, faced and drilled: fin area 3.5 × the disc (band 2.5–4.5, ESTIMATE from the listing geometry), contact 1 K/W (band 0.5–3: an unmeasured extruded face). Every other constant and corner as section 3. **Pass** = no row within the limit with the machined cap (nominal or band worst at 30 °C) leaves it with the stock part, and the task day stays within the limit at the band's worst.
 
-- Section 1 task day (worst corner, nominal constants): hottest winding 79 °C machined → 79 °C stock.
-- Section 3: 36 capped rows compared; new nominal failures 0, new band failures 4; task day band worst ≤ 95 °C; largest rise +0.1 K nominal, +10.9 K at the band's worst (B1y shoulder_pitch R2d basket carry 2 min at a 70/30 share: 110 → 121 °C).
+- Section 1 task day (worst corner, nominal constants): hottest winding 77 °C machined → 77 °C stock.
+- Section 3: 36 capped rows compared; new nominal failures 0, new band failures 3; task day band worst ≤ 100 °C; largest rise +0.1 K nominal, +24.4 K at the band's worst (B0 elbow R2c hug 0.25 m: 205 → 229 °C).
 - **Thermal re-check: FAIL.**
 
 | Design | Joint | Duty | Machined: nominal / band hi | Stock: nominal / band hi | Contact needed (stock) |
 |---|---|---|---|---|---|
-| B0 | shoulder_pitch (GIM8108-8) | task day (non-stop fetch | 50 / 63 °C ✅ | 50 / 67 °C ✅ | any |
-| B0 | shoulder_pitch (GIM8108-8) | worst 1 kg workspace hold | 56 / 73 °C ✅ | 56 / 78 °C ✅ | any |
-| B0 | shoulder_pitch (GIM8108-8) | R2c hug 0.25 m | 59 / 78 °C ✅ | 59 / 83 °C ✅ | any |
+| B0 | shoulder_pitch (GIM6010-8) | task day (non-stop fetch | 69 / 92 °C ✅ | 68 / 100 °C ✅ | ≤ 22.00 K/W |
+| B0 | shoulder_pitch (GIM6010-8) | worst 1 kg workspace hold | 86 / 118 °C ❌ | 85 / 129 °C ❌ | ≤ 4.82 K/W |
+| B0 | shoulder_pitch (GIM6010-8) | R2c hug 0.25 m | 93 / 129 °C ❌ | 92 / 142 °C ❌ | ≤ 2.61 K/W |
 | B0 | upper_yaw (GIM6010-8) | task day (non-stop fetch | 35 / 40 °C ✅ | 35 / 40 °C ✅ | any |
-| B0 | upper_yaw (GIM6010-8) | worst 1 kg workspace hold | 70 / 94 °C ✅ | 70 / 102 °C ❌ | ≤ 18.50 K/W |
-| B0 | elbow (GIM8108-8) | task day (non-stop fetch | 37 / 44 °C ✅ | 37 / 45 °C ✅ | any |
-| B0 | elbow (GIM8108-8) | worst 1 kg workspace hold | 42 / 51 °C ✅ | 42 / 52 °C ✅ | any |
-| B0 | elbow (GIM8108-8) | R2c hug 0.25 m | 60 / 79 °C ✅ | 60 / 85 °C ✅ | any |
-| B1 (D20) | shoulder_pitch (GIM8108-8) | task day (non-stop fetch | 50 / 63 °C ✅ | 50 / 67 °C ✅ | any |
+| B0 | upper_yaw (GIM6010-8) | worst 1 kg workspace hold | 71 / 94 °C ✅ | 70 / 102 °C ❌ | ≤ 18.42 K/W |
+| B0 | elbow (GIM6010-8) | task day (non-stop fetch | 47 / 58 °C ✅ | 47 / 61 °C ✅ | any |
+| B0 | elbow (GIM6010-8) | worst 1 kg workspace hold | 64 / 85 °C ✅ | 64 / 92 °C ✅ | ≤ 45.91 K/W |
+| B0 | elbow (GIM6010-8) | R2c hug 0.25 m | 143 / 205 °C ❌ | 141 / 229 °C ❌ | no cap passes |
+| B1 (D20) | shoulder_pitch (GIM8108-8) | task day (non-stop fetch | 49 / 62 °C ✅ | 49 / 66 °C ✅ | any |
 | B1 (D20) | shoulder_pitch (GIM8108-8) | worst 1 kg workspace hold | 56 / 73 °C ✅ | 56 / 78 °C ✅ | any |
 | B1 (D20) | shoulder_pitch (GIM8108-8) | R2c hug 0.25 m | 59 / 78 °C ✅ | 59 / 83 °C ✅ | any |
-| B1 (D20) | shoulder_pitch (GIM8108-8) | R2d basket carry 2 min | 55 / 76 °C ✅ | 55 / 81 °C ✅ | — |
+| B1 (D20) | shoulder_pitch (GIM8108-8) | R2d basket carry 2 min | 55 / 75 °C ✅ | 55 / 81 °C ✅ | — |
 | B1 (D20) | shoulder_pitch (GIM8108-8) | R2d basket carry 2 min at a 70/30 share | 62 / 91 °C ✅ | 62 / 99 °C ✅ | — |
 | B1 (D20) | upper_yaw (GIM6010-8) | task day (non-stop fetch | 35 / 40 °C ✅ | 35 / 40 °C ✅ | any |
-| B1 (D20) | upper_yaw (GIM6010-8) | worst 1 kg workspace hold | 70 / 94 °C ✅ | 70 / 102 °C ❌ | ≤ 18.50 K/W |
+| B1 (D20) | upper_yaw (GIM6010-8) | worst 1 kg workspace hold | 71 / 94 °C ✅ | 70 / 102 °C ❌ | ≤ 18.42 K/W |
 | B1 (D20) | upper_yaw (GIM6010-8) | R2d basket carry 2 min | 35 / 40 °C ✅ | 35 / 40 °C ✅ | — |
 | B1 (D20) | upper_yaw (GIM6010-8) | R2d basket carry 2 min at a 70/30 share | 35 / 40 °C ✅ | 35 / 40 °C ✅ | — |
-| B1 (D20) | elbow (GIM8108-8) | task day (non-stop fetch | 37 / 44 °C ✅ | 37 / 45 °C ✅ | any |
+| B1 (D20) | elbow (GIM8108-8) | task day (non-stop fetch | 38 / 44 °C ✅ | 38 / 45 °C ✅ | any |
 | B1 (D20) | elbow (GIM8108-8) | worst 1 kg workspace hold | 42 / 51 °C ✅ | 42 / 52 °C ✅ | any |
 | B1 (D20) | elbow (GIM8108-8) | R2c hug 0.25 m | 60 / 79 °C ✅ | 60 / 85 °C ✅ | any |
-| B1 (D20) | elbow (GIM8108-8) | R2d basket carry 2 min | 41 / 51 °C ✅ | 41 / 53 °C ✅ | — |
-| B1 (D20) | elbow (GIM8108-8) | R2d basket carry 2 min at a 70/30 share | 44 / 58 °C ✅ | 44 / 60 °C ✅ | — |
-| B1y | shoulder_pitch (GIM8108-8) | task day (non-stop fetch | 65 / 88 °C ✅ | 65 / 95 °C ✅ | ≤ 29.23 K/W |
+| B1 (D20) | elbow (GIM8108-8) | R2d basket carry 2 min | 41 / 52 °C ✅ | 41 / 53 °C ✅ | — |
+| B1 (D20) | elbow (GIM8108-8) | R2d basket carry 2 min at a 70/30 share | 44 / 58 °C ✅ | 44 / 61 °C ✅ | — |
+| B1y | shoulder_pitch (GIM8108-8) | task day (non-stop fetch | 48 / 61 °C ✅ | 48 / 64 °C ✅ | any |
 | B1y | shoulder_pitch (GIM8108-8) | worst 1 kg workspace hold | 56 / 73 °C ✅ | 56 / 78 °C ✅ | any |
 | B1y | shoulder_pitch (GIM8108-8) | R2c hug 0.25 m | 59 / 78 °C ✅ | 59 / 83 °C ✅ | any |
-| B1y | shoulder_pitch (GIM8108-8) | R2d basket carry 2 min | 68 / 95 °C ✅ | 68 / 103 °C ❌ | — |
-| B1y | shoulder_pitch (GIM8108-8) | R2d basket carry 2 min at a 70/30 share | 75 / 110 °C ❌ | 75 / 121 °C ❌ | — |
-| B1y | upper_yaw (DM-J4340-2EC, option) | task day (non-stop fetch | 40 / 48 °C ✅ | 40 / 49 °C ✅ | any |
-| B1y | upper_yaw (DM-J4340-2EC, option) | worst 1 kg workspace hold | 73 / 96 °C ✅ | 72 / 104 °C ❌ | ≤ 18.98 K/W |
-| B1y | upper_yaw (DM-J4340-2EC, option) | R2d basket carry 2 min | 39 / 47 °C ✅ | 39 / 48 °C ✅ | — |
-| B1y | upper_yaw (DM-J4340-2EC, option) | R2d basket carry 2 min at a 70/30 share | 39 / 47 °C ✅ | 39 / 48 °C ✅ | — |
-| B1y | elbow (GIM8108-8) | task day (non-stop fetch | 38 / 44 °C ✅ | 38 / 45 °C ✅ | any |
+| B1y | shoulder_pitch (GIM8108-8) | R2d basket carry 2 min | 54 / 75 °C ✅ | 54 / 80 °C ✅ | — |
+| B1y | shoulder_pitch (GIM8108-8) | R2d basket carry 2 min at a 70/30 share | 61 / 90 °C ✅ | 61 / 98 °C ✅ | — |
+| B1y | upper_yaw (DM-J4340-2EC, option) | task day (non-stop fetch | 35 / 40 °C ✅ | 35 / 40 °C ✅ | any |
+| B1y | upper_yaw (DM-J4340-2EC, option) | worst 1 kg workspace hold | 73 / 96 °C ✅ | 72 / 104 °C ❌ | ≤ 18.90 K/W |
+| B1y | upper_yaw (DM-J4340-2EC, option) | R2d basket carry 2 min | 35 / 40 °C ✅ | 35 / 40 °C ✅ | — |
+| B1y | upper_yaw (DM-J4340-2EC, option) | R2d basket carry 2 min at a 70/30 share | 35 / 40 °C ✅ | 35 / 40 °C ✅ | — |
+| B1y | elbow (GIM8108-8) | task day (non-stop fetch | 38 / 45 °C ✅ | 38 / 46 °C ✅ | any |
 | B1y | elbow (GIM8108-8) | worst 1 kg workspace hold | 42 / 51 °C ✅ | 42 / 52 °C ✅ | any |
 | B1y | elbow (GIM8108-8) | R2c hug 0.25 m | 60 / 79 °C ✅ | 60 / 85 °C ✅ | any |
-| B1y | elbow (GIM8108-8) | R2d basket carry 2 min | 41 / 52 °C ✅ | 41 / 53 °C ✅ | — |
-| B1y | elbow (GIM8108-8) | R2d basket carry 2 min at a 70/30 share | 44 / 58 °C ✅ | 44 / 61 °C ✅ | — |
+| B1y | elbow (GIM8108-8) | R2d basket carry 2 min | 42 / 53 °C ✅ | 42 / 55 °C ✅ | — |
+| B1y | elbow (GIM8108-8) | R2d basket carry 2 min at a 70/30 share | 45 / 60 °C ✅ | 45 / 63 °C ✅ | — |
