@@ -1768,3 +1768,11 @@ One long push instead of half-hour runs. In order:
   - Fresh export_cad + web_assembly_check: **0 interferences**.
   - sw tests 29/29 on the merged tree.
   - The WIP note now reads "0 open contacts".
+
+## 2026-11-30 W41a base loose ends (unheld cam_lever / plug, R5 → J6)
+- **Fastener audit 0 parts not held** (was 2), 357 pairs, 0 gaps, 0 new fasteners (D33). The blind-mate plug's housing gets a 2 mm top flange in a 2 mm deck-top rebate round the pass-through; the coupling's front-wall stubs sit on its ends, so the 4 coupling screws trap it (captured). The cam lever becomes a printed quarter-turn lever on the socket's +y wall: Ø18 hub, Ø10 shaft through a Ø10.4 bore, split tip snapping into a Ø12.4 relief (clip); a 1.5 mm face ramp (not drawn) drives the tip onto the mast, so the clamp load goes through the wall, not the snap. The guide drops the plug in before the coupling; guide 0 interferences.
+- **R5 → J6 drawn (B-PCH, 18 AWG pair): 0.33 m routed, over the ≈ 0.3 m guidance.** It is 0.29 m straight from the rear-left cell, and no nearer belly volume is free without blocking a service path. Lead to decide: accept (pulse-only lead), or J6 moves to the strip's −x end in the next power-board revision (≈ 0.25 m). harness_cad 0/0/0.
+- Mass +0.7 g (struct_mass 4.479), $0. rnd.check --since fd62d15 all ✅, spacing 0 hard.
+- **Lead decision on R5 → J6 (W41a):**
+  - 0.33 m routed is accepted. The lead carries only the pre-charge pulse; 18 AWG adds ≈ 7 mΩ to 3.3 Ω, and 0.3 m was guidance, not a gate.
+  - Moving J6 to the board strip's −x end (≈ 0.25 m) is queued for the next power-board revision. That revision is not made now, because edc3ff6 is with the owner for G-SB review.

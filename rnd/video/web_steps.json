@@ -547,13 +547,14 @@
       "subs": [
         {
           "hx": 0,
-          "caption": "Fit the mast coupling on the deck and bolt it straight down from its top: {n:base_coupling} M5 × 50 screws into the chassis plate's tapped holes, and {n:base_hanger/w180} M5 × 60 that also hold the rear torque hanger. Its blind-mate plug carries power (3 XT60 connectors) and signals (a 14-pin pogo block) up to the torso.",
+          "caption": "Fit the mast coupling on the deck and bolt it straight down from its top: {n:base_coupling} M5 × 50 screws into the chassis plate's tapped holes, and {n:base_hanger/w180} M5 × 60 that also hold the rear torque hanger. Its blind-mate plug carries power (3 XT60 connectors) and signals (a 14-pin pogo block) up to the torso. Drop the plug's base half in first, leads down: its flange sits in the deck's rebate round the pass-through, and the coupling's front wall clamps it there, so it needs no screws of its own.",
           "fasteners": [
             "Coupling: {fx:base_coupling} + washers, into the chassis plate's tapped holes",
             "Rear hanger: {fx:base_hanger/w180} + washers, through the coupling into the hanger's inserts"
           ],
           "moves": [
-            {"parts": ["coupling", "plug"], "from": [0, 0, 1], "dist": 260, "t": [0, 0.65]},
+            {"parts": ["plug"], "from": [0, 0, 1], "dist": 260, "t": [0, 0.3]},
+            {"parts": ["coupling"], "from": [0, 0, 1], "dist": 260, "t": [0.3, 0.65]},
             {"parts": ["fx_base_coupling_[0-9]*", "fx_base_hanger_w180_*"], "from": "axis", "dist": 14, "t": [0.65, 0.95], "stagger": 0.03, "spin": 720}
           ],
           "dur": 2.8
@@ -596,7 +597,7 @@
           "dur": 2.4
         },
         {
-          "caption": "Lower the mast into the coupling and lock it with the cam lever. The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face, and the lift belt runs up beside it. Set the belt duct over the belt: its top is clamped later by the mast cap halves, its foot by the lift cover.",
+          "caption": "Lower the mast into the coupling and lock it with the cam lever: push the lever's shaft into the hole in the coupling's side until its tip clicks, then turn the lever down to clamp the mast (no screws). The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its back face, and the lift belt runs up beside it. Set the belt duct over the belt: its top is clamped later by the mast cap halves, its foot by the lift cover.",
           "moves": [
             {"parts": ["mast", "ratchet", "lift_belt"], "from": [0, 0, 1], "dist": 700, "t": [0, 0.5]},
             {"parts": ["cam_lever"], "from": [0, 1, 0], "dist": 90, "t": [0.45, 0.62]},

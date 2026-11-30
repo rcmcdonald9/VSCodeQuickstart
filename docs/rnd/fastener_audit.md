@@ -24,14 +24,14 @@ Report: docs/rnd/fastener_audit.md + .json. Exit 1 if a pair in a track-owned fi
 non-base) has no joint; base and hand gaps are listed for their owners (OWNER_GAPS_OK) and do not fail the check until
 their owners declare them.
 
-**354 touching / stacked part pairs** among 233 parts (left arm + everything else; the right arm is its mirror). **354 have a declared joint, 0 have none: 0 in this track's files, 0 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 2.
+**357 touching / stacked part pairs** among 233 parts (left arm + everything else; the right arm is its mirror). **357 have a declared joint, 0 have none: 0 in this track's files, 0 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 0.
 
 | Kind | Pairs |
 |---|---|
 | screw | 176 |
-| clear | 47 |
-| captured | 41 |
-| clip | 32 |
+| captured | 45 |
+| clear | 45 |
+| clip | 33 |
 | bond | 21 |
 | press | 16 |
 | fused | 8 |
@@ -85,7 +85,7 @@ From the JOINTS tables (screws, bolts, studs and set screws; inserts and nuts ar
 
 ## Parts not held (no declared joint path to the ground)
 
-cam_lever, plug
+none
 
 ## Every pair
 
@@ -149,6 +149,8 @@ cam_lever, plug
 | caster225_guide | belly_2 | 0.0 | captured | the guides stand on the belly (W24b), screwed to the deck | rnd/parts/base.py (audit's reading) |
 | caster315_guide | belly_3 | 0.0 | captured | the guides stand on the belly (W24b), screwed to the deck | rnd/parts/base.py (audit's reading) |
 | caster45_guide | belly_0 | 0.0 | captured | the guides stand on the belly (W24b), screwed to the deck | rnd/parts/base.py (audit's reading) |
+| coupling | cam_lever | 0.0 | clip | W41a: printed quarter-turn lever; its Ø10 shaft's split tip snaps past the step of the Ø10.4 bore in the socket's +y wall (the clamp force goes through the hub's face ramp into the wall, not the snap) | rnd/parts/base.py (audit's reading) |
+| coupling | plug | 0.0 | captured | W41a: the socket's front-wall stubs sit on the flange's ends (|y| 22 … 30): the 4 coupling screws trap it, no screws of its own | rnd/parts/base.py (audit's reading) |
 | coupling | mast | 0.3 | clip | cam-lever clamp in the coupling (R3: the upper core lifts off without tools; base.py) | rnd/parts/upper.py |
 | deck0 | skirt0 | 0.0 | screw | 8 × M3 countersunk ('skirt top tab → deck') | rnd/parts/base.py (audit's reading) |
 | deck0 | deck1 | 0.0 | screw | 6 × M4 × 20 + nuts across the quarter seams (bench) | rnd/parts/base.py (audit's reading) |
@@ -158,6 +160,7 @@ cam_lever, plug
 | deck0 | deck_plate | 0.0 | screw | 6 × M4 × 20 + nuts across the quarter seams (bench) | rnd/parts/base.py (audit's reading) |
 | deck0 | rim | 0.0 | screw | 16 × M3 countersunk ('rim arcs → deck') | rnd/parts/base.py (audit's reading) |
 | deck0 | coupling | 0.0 | screw | 4 × M5 + washers into inserts ('mast coupling → deck') + 2 hanger M5 through it | rnd/parts/base.py (audit's reading) |
+| deck0 | plug | 0.0 | captured | W41a: the plug housing's 2 mm top flange sits in a 2 mm rebate in the deck top round the pass-through (takes the mating force) | rnd/parts/base.py (audit's reading) |
 | deck0 | caster45_guide | 0.0 | screw | 16 × M4 + washers + nuts ('caster guide → deck') | rnd/parts/base.py (audit's reading) |
 | deck0 | caster135_guide | 0.0 | screw | 16 × M4 + washers + nuts ('caster guide → deck') | rnd/parts/base.py (audit's reading) |
 | deck0 | ballast_cradle_l | 0.0 | screw | 4 × M3 (2 per cradle; 'ballast cradle → deck') | rnd/parts/base.py (audit's reading) |
@@ -165,7 +168,6 @@ cam_lever, plug
 | deck0 | top_cover_deck_q0 | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
 | deck0 | top_cover_deck_q1 | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
 | deck0 | top_cover_deck_q3 | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
-| deck0 | mast | 0.0 | clear | the mast passes the deck's centre hole; it is held by the coupling (base) | rnd/parts/upper.py |
 | deck0 | liner_w90 | 0.0 | clear | the liner's top edge under the deck | rnd/parts/base.py (audit's reading) |
 | deck1 | skirt1 | 0.0 | screw | 8 × M3 countersunk ('skirt top tab → deck') | rnd/parts/base.py (audit's reading) |
 | deck1 | deck2 | 0.0 | screw | 6 × M4 × 20 + nuts across the quarter seams (bench) | rnd/parts/base.py (audit's reading) |
@@ -174,6 +176,7 @@ cam_lever, plug
 | deck1 | deck_plate | 0.0 | screw | 6 × M4 × 20 + nuts across the quarter seams (bench) | rnd/parts/base.py (audit's reading) |
 | deck1 | rim | 0.0 | screw | 16 × M3 countersunk ('rim arcs → deck') | rnd/parts/base.py (audit's reading) |
 | deck1 | coupling | 0.0 | screw | 4 × M5 + washers into inserts ('mast coupling → deck') + 2 hanger M5 through it | rnd/parts/base.py (audit's reading) |
+| deck1 | plug | 0.0 | captured | W41a: the plug housing's 2 mm top flange sits in a 2 mm rebate in the deck top round the pass-through (takes the mating force) | rnd/parts/base.py (audit's reading) |
 | deck1 | caster135_guide | 0.0 | screw | 16 × M4 + washers + nuts ('caster guide → deck') | rnd/parts/base.py (audit's reading) |
 | deck1 | caster225_guide | 0.0 | screw | 16 × M4 + washers + nuts ('caster guide → deck') | rnd/parts/base.py (audit's reading) |
 | deck1 | ballast_cradle_l | 0.0 | screw | 4 × M3 (2 per cradle; 'ballast cradle → deck') | rnd/parts/base.py (audit's reading) |
@@ -193,6 +196,7 @@ cam_lever, plug
 | deck2 | deck_plate | 0.0 | screw | 6 × M4 × 20 + nuts across the quarter seams (bench) | rnd/parts/base.py (audit's reading) |
 | deck2 | rim | 0.0 | screw | 16 × M3 countersunk ('rim arcs → deck') | rnd/parts/base.py (audit's reading) |
 | deck2 | coupling | 0.0 | screw | 4 × M5 + washers into inserts ('mast coupling → deck') + 2 hanger M5 through it | rnd/parts/base.py (audit's reading) |
+| deck2 | plug | 0.0 | captured | W41a: the plug housing's 2 mm top flange sits in a 2 mm rebate in the deck top round the pass-through (takes the mating force) | rnd/parts/base.py (audit's reading) |
 | deck2 | caster225_guide | 0.0 | screw | 16 × M4 + washers + nuts ('caster guide → deck') | rnd/parts/base.py (audit's reading) |
 | deck2 | caster315_guide | 0.0 | screw | 16 × M4 + washers + nuts ('caster guide → deck') | rnd/parts/base.py (audit's reading) |
 | deck2 | ballast_cradle_r | 0.0 | screw | 4 × M3 (2 per cradle; 'ballast cradle → deck') | rnd/parts/base.py (audit's reading) |
@@ -200,7 +204,6 @@ cam_lever, plug
 | deck2 | top_cover_deck_q1a | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
 | deck2 | top_cover_deck_q2 | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
 | deck2 | top_cover_deck_q3 | 0.0 | clip | W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35) | rnd/parts/base.py (audit's reading) |
-| deck2 | mast | 0.0 | clear | the mast passes the deck's centre hole; it is held by the coupling (base) | rnd/parts/upper.py |
 | deck2 | liner_w270 | 0.0 | clear | the liner's top edge under the deck | rnd/parts/base.py (audit's reading) |
 | deck3 | skirt3 | 0.0 | screw | 8 × M3 countersunk ('skirt top tab → deck') | rnd/parts/base.py (audit's reading) |
 | deck3 | deck_plate | 0.0 | screw | 6 × M4 × 20 + nuts across the quarter seams (bench) | rnd/parts/base.py (audit's reading) |

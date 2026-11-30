@@ -547,6 +547,23 @@ def base_routes():
                  (92.0, 112.0, 70.0)],   # W36c: over the end of clamp plate b
                  group="pigtail", via={"skirt": "skirt quarter: Ø5 hole for the light-ring lead", "bumper_light": "light ring: lead exit"},
                  skip=(4.0, 1.0)))   # v5: its first 4 mm are in the ring's own lead exit
+    # W41a: R5 (RH-50 pre-charge, standing on the power bracket in the rear-left cell) → J6 (2-way 5 mm terminal block under the logic
+    # board's place, wire entry on its +y face): from R5's top terminal over the bracket wall, down the corridor between the left
+    # ballast cradle (x ≤ −59) and the w90 can (x ≥ −43.3), diagonally over the battery top under B-ESB, down between the battery's
+    # −y face and the board's +y edge, over band A's bar and under the logic board to J6. Fitted with the chassis leads before
+    # the logic board (HOOKUP). The pair's second wire (R5's bottom terminal) runs up the resistor's −x face to join it (+≈ 60 mm).
+    # Routed 0.33 m, over the ≈ 0.3 m guidance: R5 → J6 is 0.29 m straight, and the lead must climb over the battery (top z 98) and
+    # drop past band A's bar under the logic board, so no route from the rear-left cell is ≤ 0.3 m; nearer belly cells are full
+    # (K1, ballast cradles, the board L, the w270 / w0 cans) or over the logic board (blocks its removal). W41a report: accept for
+    # this pulse-only lead, or move J6 to the strip's −x end in the next power-board revision (≈ 0.25 m).
+    r5, j6 = _b.R5, _b.PB_J6
+    zt = r5["z0"] + _b.NH50["body"][0] + (_b.NH50["L"] - _b.NH50["body"][0]) / 2     # top terminal tip
+    j6y = j6["c"][1] + j6["s"][1] / 2                                                  # its +y (wire entry) face
+    R.append(_mk("B-PCH", {"18s": 2}, [(r5["c"][0], r5["c"][1], zt - 3.0), (r5["c"][0], r5["c"][1], zt + 4.0), (-55.0, 118.0, 113.0),
+                 (-47.0, 54.0, 107.0), (62.0, -41.5, 103.0), (63.0, -43.5, 80.0), (68.0, -56.0, 71.0), (82.0, -90.0, 54.0),
+                 (j6["c"][0], j6y + 4.0, _b.PB_TOP + 9.0), (j6["c"][0], j6y - 2.0, _b.PB_TOP + 9.0)],
+                 group="chassis lead", skip=(6.0, 4.0),
+                 note="pre-charge pair R5 → J6 (K2_C, VBUS; 18 AWG: the 3.3 Ω pulse only); the base's ≈ 0.3 m chassis-lead guidance (safety_board_kicad.md)"))
     R.append(_mk("B-ESB", {"22e": 4, "26c": 1}, [(-205.0, 100.0, 158.0), (-205.0, 100.0, 136.0), (-175.0, 92.0, 138.0), (-165.0, 50.0, 138.0), (-120.0, 48.0, 138.0),
                  (-60.0, 32.0, 106.0), (24.0, -22.0, 104.0), (46.0, -32.0, 108.0), (70.0, -40.0, 118.0), (93.0, -54.0, 124.0), (93.0, -54.0, 104.5)], group="pigtail",   # W36c: to J15 (S2) on the logic board
                  via={"deck": "deck quarter: Ø10 hole under the base e-stop"}, skip=(3.0, 1.0),

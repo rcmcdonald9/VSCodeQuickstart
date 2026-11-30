@@ -330,9 +330,10 @@ s5 = st["Mast, lift drive and carriage"]
 s5["parts"] = s5["parts"] + ["fx_base_coupling_[0-9]*", "fx_base_hanger_w180_*"]
 s5["subs"][0] = {"hx": 0, "caption": "Fit the mast coupling on the deck and bolt it straight down from its top: {n:base_coupling} M5 × 50 screws into the chassis plate's "
                                      "tapped holes, and {n:base_hanger/w180} M5 × 60 that also hold the rear torque hanger. Its blind-mate plug carries power (3 XT60 connectors) "
-                                     "and signals (a 14-pin pogo block) up to the torso.",
+                                     "and signals (a 14-pin pogo block) up to the torso. Drop the plug's base half in first, leads down: its flange sits in the "
+                                     "deck's rebate round the pass-through, and the coupling's front wall clamps it there, so it needs no screws of its own.",
                  "fasteners": ["Coupling: {fx:base_coupling} + washers, into the chassis plate's tapped holes", "Rear hanger: {fx:base_hanger/w180} + washers, through the coupling into the hanger's inserts"],
-                 "moves": [mv(["coupling", "plug"], [0, 0, 1], 260, (0, 0.65)), fx(["fx_base_coupling_[0-9]*", "fx_base_hanger_w180_*"], (0.65, 0.95), 0.03)],
+                 "moves": [mv(["plug"], [0, 0, 1], 260, (0, 0.3)), mv(["coupling"], [0, 0, 1], 260, (0.3, 0.65)), fx(["fx_base_coupling_[0-9]*", "fx_base_hanger_w180_*"], (0.65, 0.95), 0.03)],
                  "dur": 2.8}
 s5["body"][0] = ("The mast coupling bolts through the deck into the aluminium chassis plate under it. The upper body plugs into it blind "
                  "(3 power plugs and a 14-pin pogo block) and a cam lever locks it.")
@@ -535,7 +536,8 @@ s5["parts"] = s5["parts"] + ["fx_head_bracket_*"]
 s5["src"] = s5["src"] + W26A_SRC
 s5["fasteners"] = s5["fasteners"] + ["Head bracket: {fx:head_bracket} into a rivet nut in the mast (from −Y)"]
 s5["body"][3] = "The top bracket sits on a 20 mm sleeve over the mast's end with one M5 into a rivet nut, and carries the belt idler and the carry handle."
-s5["subs"][4]["caption"] = ("Lower the mast into the coupling and lock it with the cam lever. The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its "
+s5["subs"][4]["caption"] = ("Lower the mast into the coupling and lock it with the cam lever: push the lever's shaft into the hole in the coupling's side "
+                            "until its tip clicks, then turn the lever down to clamp the mast (no screws). The mast is a 60 × 60 mm aluminium tube with a ratchet strip on its "
                             "back face, and the lift belt runs up beside it. Set the belt duct over the belt: its top is clamped later by the mast cap halves, "
                             "its foot by the lift cover.")
 s5["subs"][6]["caption"] = ("Fit the top bracket, with the belt idler and the carry handle, on its sleeve over the mast's end and fix it with "
