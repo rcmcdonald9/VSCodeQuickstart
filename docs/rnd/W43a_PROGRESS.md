@@ -16,8 +16,14 @@ sw/test_description.py, docs/SOFTWARE_PLAN.md (S0 rows).
       (plan_yaw / clearance) at pick and at place; GRIP_HOLD 14 steps for the slower jaw.
 - [x] export_description: rnd's hand hulls (gripbase / jaws) replaced by HAND_SPLIT (per-piece CAD hulls; the moving parts on
       the jaw_moving link, visual and collision); no hand × cube exclusion; jaw hull friction = pad μ.
-- [x] expert, after: primitive 200/200, meshed 199/200 (seeds 0–199; the miss, seed 126: the 0.15 m lift over a cube at
-      x 0.42 needs the wrist pitch past its 120° bound, the W14a case). Pick + place yaws planned together (plan_yaws): a
-      place yaw chosen only after the grasp left seed 40 with no clear pose (49/50 → 50/50).
+- [x] expert, after: primitive 200/200, meshed 200/200 (seeds 0–199). Pick + place yaws planned together (plan_yaws, with
+      the mid-twist carry pose); tilt to hand-down + twist about the hand axis (TWIST_STEP 0.07) instead of the geodesic (the
+      geodesic to a yaw up to 135° away wandered teleop's warm-started IK); approach stays high until the hand points down.
+- [x] teleop (test_teleop): DQ_STEP_WROLL 0.07 (the twin's wrist roll lagged past the 0.35 rad tracking stop on big twists);
+      e-stop drift bound = each joint's own coast |v|·τ(1−e^(−t/τ)), τ = M_ii / damping (a pitch-led stop coasts ≈ 0.16 s × v,
+      over the old fixed 0.12 s × v).
+- [x] pipeline smoke: gen_demos (4 eps, 100 %) → to_lerobot_v3 (v3.0, actions exact) → train_bc (1 epoch, 2 evals) ran; the
+      smoke's docs/sw lerobot_v3 / train_bc outputs reverted (the committed ones are the 200-episode runs). gen_demos'
+      expert_success no longer counts a batch's surplus episodes as failures.
 - [x] SOFTWARE_PLAN S0.1 / S0.2 / S0.3 rows.
 - [ ] pipeline smoke (gen_demos → to_lerobot_v3 → train_bc), SOFTWARE_PLAN S0 rows, full pytest
