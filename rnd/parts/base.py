@@ -868,9 +868,9 @@ NH50 = dict(body=(49.2, 46.8, 26.2), L=70.6, term=(6.0, 1.0), holes=(39.7, 36.5)
 # Vishay Dale NH-50 / RH-50 housing ≈ 49 (terminal axis) × 47 × 26, 70.6 over the solder terminals (Vishay doc 30201: the 2.781"
 # figure, letter unconfirmed), 4 Ø3.2 mounting holes, 2 of them used (diagonal, D33); ≈ 45 g each — ESTIMATE
 NH50_MASS = 0.045
-CLAMP = dict(t=4.0, az=45.0, u=(124.0, 218.0), v=(36.0, 40.0), z=(Z0 + BELLY_T, 108.0), foot=24.0, density=2.70e-3,
+CLAMP = dict(t=4.0, az=45.0, u=(124.0, 218.0), v=(36.3, 40.3), z=(Z0 + BELLY_T, 108.0), foot=24.0, density=2.70e-3,
              res=dict(R1=(145.4, -1), R2=(194.6, -1), R3=(145.4, 1), R7=(194.6, 1)), res_z=47.0,
-             screws=(134.0, 206.0), th1=(150.0, 78.0), notch=40.0)
+             screws=(134.0, 206.0), th1=(130.0, 78.0), notch=40.0)
 # The clamp's NH-50s on two vertical 6061 angle plates (4 mm web + 24 mm foot) either side of the electronics tray in the 45°
 # sector (local u radial 124–218, the web at |v| 36–40 just outside the tray's ±35, the resistors standing on its outer face
 # (terminal axis vertical) toward the w0 pod (plate A: R1, R2 + TH1 on its inner face) and the w90 pod (plate B: R3, R7)). The
@@ -1012,13 +1012,23 @@ def r5_precharge() -> Part:
 
 
 def power_parts():
-    """W36c: the board stack and the chassis power parts, as module() entries"""
-    out = [("power_board", power_board(), "dark")] + [(n, p, "grey") for n, p in power_board_bars()]
-    out += [(f"power_board_spacer_{k}", board_spacer(x, y), "grey") for k, (x, y) in enumerate(PB_STACKS)]
-    out += [("power_board_ribbon", ribbon(), "grey"), ("logic_board", logic_board(), "dark")]
-    out += [("power_k1", k1_contactor(), "dark"), ("power_bracket", power_bracket(), "white"), ("power_f1", f1_fuse(), "dark"),
-            ("power_r5", r5_precharge(), "dark")]
-    out += clamp_parts()
+    """W36c: the board stack and the chassis power parts, as module() entries. Bench sub-assemblies are one part each, as the guide
+    moves them: the power board with its 2 heatsink bars and its 4 spacers (pushed through its holes, screwed into the posts in
+    place), the power bracket with F1 and R5, each clamp plate with its NH-50s (+ TH1 on plate a)."""
+    pb = power_board()
+    for _, b in power_board_bars():
+        pb += b
+    for x, y in PB_STACKS:
+        pb += board_spacer(x, y)
+    out = [("power_board", pb, "dark"), ("logic_board", logic_board(), "dark"), ("power_board_ribbon", ribbon(), "grey")]
+    out += [("power_k1", k1_contactor(), "dark"), ("power_bracket", power_bracket() + f1_fuse() + r5_precharge(), "white")]
+    cp = dict((n, p) for n, p, _ in clamp_parts())
+    for side in ("a", "b"):
+        part = cp[f"power_clamp_{side}"]
+        for n, q in cp.items():
+            if n != f"power_clamp_{side}" and ((side == "a" and n[-2:] in ("r1", "r2", "h1")) or (side == "b" and n[-2:] in ("r3", "r7"))):
+                part += q
+        out.append((f"power_clamp_{side}", part, "grey"))
     return out
 
 
@@ -1421,7 +1431,7 @@ def fasteners():
         ins("power_board", "power board → printed belly posts (spacers / M3 × 8)", lab, 3, (x, y, PB_Z), up)
         if k == len(PB_STACKS):
             add("power_board", "power board → printed belly posts (spacers / M3 × 8)", f"power board M3 ({x:.1f}, {y:.1f})", "shcs", 3, 8,
-                (x, y, PB_TOP + HEAD[3][1]), up, "M3 × 8 ISO 4762", "M3 insert in the printed belly post", BASE_OPEN)
+                (x, y, PB_TOP + HEAD[3][1]), up, "M3 × 8 ISO 4762", "M3 insert in the printed belly post", BASE_OPEN, cb=16.0)   # the hex key past J23's stud (9.5 mm off)
     for x, y in PB_STACKS:
         add("logic_board", "logic board → M3 spacers", f"logic board M3 ({x:.1f}, {y:.1f})", "shcs", 3, 6, (x, y, LB_Z + PCB_T + HEAD[3][1]), up,
             "M3 × 6 ISO 4762", "the spacer's M3 female thread", BASE_OPEN)
@@ -1429,7 +1439,7 @@ def fasteners():
         x, y = K1["c"][0] + fx_, K1["c"][1] + fy_
         lab = f"K1 foot M4 ({x:.0f}, {y:.0f})"
         add("k1", "K1 contactor → printed belly bosses", lab, "shcs", 4, 12, (x, y, K1["z0"] + K1["flange"][2] + HEAD[4][1]), up,
-            "M4 × 12 ISO 4762", "M4 insert in a printed belly boss", BASE_OPEN)
+            "M4 × 12 ISO 4762", "M4 insert in a printed belly boss", BASE_OPEN, cb=K1["body"][2] + 2.0)   # a long-arm key beside the body (head 4 mm off it)
         ins("k1", "K1 contactor → printed belly bosses", lab, 4, (x, y, K1["z0"]), up)
     zf = Z0 + BELLY_T
     for x, y in BRACKET["screws"]:
@@ -1441,7 +1451,7 @@ def fasteners():
         x, y = F1["c"][0] + sx, F1["c"][1] + sy
         lab = f"F1 holder M3 ({x:.0f}, {y:.0f})"
         add("power_bracket", "F1 holder → power bracket (bench)", lab, "shcs", 3, 10, (x, y, zf + BRACKET["floor"] + 4.0 + HEAD[3][1]), up,
-            "M3 × 10 ISO 4762", "M3 insert in the bracket's floor", ("only:power_bracket",))
+            "M3 × 10 ISO 4762", "M3 insert in the bracket's floor", ("@construction",))
         ins("power_bracket", "F1 holder → power bracket (bench)", lab, 3, (x, y, zf + BRACKET["floor"]), up)
     for sg in (1, -1):
         hx, hz = NH50["holes"][0] / 2 * sg, NH50["holes"][1] / 2 * sg
@@ -1449,7 +1459,7 @@ def fasteners():
         lab = f"R5 M3 ({x:.0f}, {z:.0f})"
         yw = BRACKET["wall"][0]
         add("power_bracket", "R5 (RH-50) → power bracket wall (bench)", lab, "shcs", 3, 10, (x, yw - 3.0 - HEAD[3][1], z), (0.0, -1.0, 0.0),
-            "M3 × 10 ISO 4762", "M3 insert in the bracket's wall", ("only:power_bracket",))
+            "M3 × 10 ISO 4762", "M3 insert in the bracket's wall", ("@construction",))
         ins("power_bracket", "R5 (RH-50) → power bracket wall (bench)", lab, 3, (x, yw, z), (0.0, -1.0, 0.0))
     c = CLAMP
     a = math.radians(c["az"])
@@ -1467,12 +1477,12 @@ def fasteners():
                 uu, zz = u + NH50["holes"][0] / 2 * sg, c["res_z"] + NH50["body"][0] / 2 + NH50["holes"][1] / 2 * sg
                 x, y = rz(uu, side * (c["v"][1] + 3.0 + HEAD[3][1]))
                 add("clamp", "NH-50 → clamp plate web (bench)", f"{ref} M3 ({uu:.0f}, {zz:.0f})", "shcs", 3, 6, (x, y, zz), n,
-                    "M3 × 6 ISO 4762", "M3 tapped in the 4 mm 6061 web", (f"only:power_clamp_{pn}",))
+                    "M3 × 6 ISO 4762", "M3 tapped in the 4 mm 6061 web", ("@construction",))   # bench: the flange holes lie outside the housing (drawn as a solid envelope)
     for sg in (1, -1):
         uu = c["th1"][0] + TH1["screws"] * sg
         x, y = rz(uu, -(c["v"][0] - 1.0 - HEAD[3][1]))
-        add("clamp", "TH1 → clamp plate a (bench)", f"TH1 M3 ({uu:.0f})", "shcs", 3, 6, (x, y, c["th1"][1]), (math.sin(a), -math.cos(a), 0.0),
-            "M3 × 6 ISO 4762", "M3 tapped in the 4 mm 6061 web", ("only:power_clamp_a",))
+        add("clamp", "TH1 → clamp plate a (bench)", f"TH1 M3 ({uu:.0f})", "shcs", 3, 6, (x, y, c["th1"][1]), (-math.sin(a), math.cos(a), 0.0),
+            "M3 × 6 ISO 4762", "M3 tapped in the 4 mm 6061 web", ("@construction",))
     for k, e in enumerate(out):
         e["key"] = f"base_{e['group']}"
         e["name"] = f"fx_base_{e['group']}_{k:03d}"

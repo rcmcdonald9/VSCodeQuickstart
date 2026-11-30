@@ -61,3 +61,23 @@ swept, harness_cad, fastener audit, the guide checker (steps 1–4), tip / thres
   the L); B-PLUG from J11 / J12 under the logic board, between the boards to the strip, then as before; B-SOL to J24–J27's column;
   B-BAT to the XT90 saddle on the power bracket (the pack lead leaves the +y face now); B-DOCK over plate A to F1's input stud;
   B-ESB to J15 (S2) on the logic board; owner list: `power_`, `logic_board` → base.py.
+
+## Guide changes needed (web_steps_v4.py; the scratch runner w36c/guide_run.py stands them in, nothing in rnd/video edited)
+1. Step 1, sub 4 (electronics tray + power board): `power_board` move also takes `power_board_bar_*` (bench-fitted on the tabs);
+   caption: "… then the power board onto its 5 printed posts" (no countersunk screws now); fasteners line: "Power board: the
+   strip's M3 × 8 ({fx:base_power_board}); its 4 stack spacers next".
+2. Step 1, new sub 5: `power_board_spacer_*` (4 M3 × 49.4 M-F spacers screwed by hand through the board into the post inserts),
+   `power_k1` from +z + `fx_base_k1_*` (2 × M4 × 12), the bench-built power bracket (`power_bracket`, `power_f1`, `power_r5`, its
+   bench `fx_base_power_bracket_*`) from +z and its 2 countersunk screws from below, the two bench-built clamp plates
+   (`power_clamp_*` incl. `_r1/_r2/_r3/_r7/_th1`, bench `fx_base_clamp_*`) from +z and their 4 countersunk M4 from below.
+   Step 1 `parts` add: `power_board_bar_*`, `power_board_spacer_*`, `power_k1`, `power_bracket`, `power_f1`, `power_r5`,
+   `power_clamp_*`, `fx_base_k1_*`, `fx_base_power_bracket_*`, `fx_base_clamp_*`.
+3. Step 3 (Wheels, skirt, chassis plate and deck), new sub right after the base hook-up (before the chassis plate, i.e. new
+   index 3): `logic_board` from +z onto the spacers + `fx_base_logic_board_*` (4 × M3 × 6), then `power_board_ribbon` (J30 → J31,
+   folded over the leg's edge); step 3 `parts` add `logic_board`, `power_board_ribbon`, `fx_base_logic_board_*`.
+4. Hook-up (rnd/harness.py HOOKUP, its owner): split the base hook-up in two: **before the logic board** every stud lug under it
+   (J3, J5, J6, J7–J10, J11 / J12, J22) and J24–J27 (B-SOL; ≈ 25 mm over a mated plug), the strip's studs (J2, J4, J20 / J21, J23);
+   **after it** the logic headers J13–J18 (B-ESB → J15, K1 coil → J13, TH1 → J17) and J31. B-BAT's park text: "XT90 pair in the
+   power bracket's saddle (left strip)"; B-DOCK's mate: F1's input stud; B-RNG's power-board end: J20 / J21 lugs.
+5. kicad owner: rnd/kicad_fit.py SKIP should hold the stack's own parts (`power_board*`, `logic_board`) and allow the posts' top
+   cell (the board's seat), or `--check` reads them as obstacles.

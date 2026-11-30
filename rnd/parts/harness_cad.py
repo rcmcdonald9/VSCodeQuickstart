@@ -485,7 +485,7 @@ def base_routes():
     # power board's studs (from above; under the logic board they are fitted before it goes on, the leads running between the boards
     # at z ≈ 66–76 and leaving the stack over the strip), plugs into the logic board's top-edge headers (from above, z 104)
     R.append(_mk("B-RING", {"14s": 2, "26tp": 1, "22e": 2, "26c": 2}, [(-13.4, -69.0, 54.0), (-13.4, -69.0, 66.0), (10.0, -66.0, 72.0),
-                 (30.0, -64.0, 80.0), (36.0, -44.0, 118.0), (42.0, -42.0, 136.0)] + ring, group="base trunk",
+                 (30.0, -64.0, 80.0), (36.0, -50.0, 112.0), (52.0, -44.0, 136.0)] + ring, group="base trunk",
                  skip=(3.0, 2.0), note="VBUS_B pair (F 20 A, category-1 base channel: J20 / J21 lugs in the strip, under the w270 hanger) + CAN A, T-spliced drops"))
     R.append(_mk("B-PLUG", {"14s": 4, "18s": 4, "26c": 8, "26tp": 1}, [(102.5, -147.5, 54.0), (102.5, -147.5, 70.0), (84.0, -128.0, 74.0),
                  (62.0, -90.0, 74.0), (40.0, -68.0, 76.0), (32.0, -62.0, 84.0), (30.0, -52.0, 112.0),
@@ -514,7 +514,7 @@ def base_routes():
     R.append(_mk("B-BAT", {"10s": 2}, [(-20.0, 36.0, 88.0), (-14.0, 52.0, 92.0), (11.0, 70.0, 92.0), (50.0, 70.0, 92.0)],   # W36c: the XT90 pair in its saddle on the power bracket (left strip)
                  group="pigtail", skip=(6.0, 0.0),
                  note="pack lead leaves the battery's +y face to the XT90 pair in the power bracket's saddle (base.XT90, mating face x 50; chassis half → F1 and J3, 10 AWG, not drawn)"))
-    R.append(_mk("B-NODE", {"26tp": 1, "18s": 2}, [(85.0, 85.0, 66.0), (60.0, 62.0, 100.0), (44.0, 44.0, RING_Z - 5)], group="pigtail"))
+    R.append(_mk("B-NODE", {"26tp": 1, "18s": 2}, [(85.0, 85.0, 66.0), (84.0, 84.0, 100.0), (60.0, 62.0, 106.0), (44.0, 44.0, RING_Z - 5)], group="pigtail"))   # W36c: up first, over the power bracket's XT90 saddle
     for k, a in enumerate((25.0, -25.0, 155.0, 205.0)):
         p0 = (215 * math.cos(math.radians(a)), 215 * math.sin(math.radians(a)), 33.0)
         sx, sy = (1 if abs(a) < 90 else -1), (1 if math.sin(math.radians(a)) > 0 else -1)
@@ -526,14 +526,16 @@ def base_routes():
         R.append(_mk(f"B-CLF{k + 1}", {"sh4": 1, "26c": 1}, [p0, p1] + mid + [(site[0], site[1], 100.0), (site[0], site[1], 66.5)], group="pigtail",
                      via={"belly": "belly pan: 10 × 10 window under the cliff ToF"}))
     R.append(_mk("B-DOCK", {"18s": 2, "26c": 1}, [(176.0, 168.0, 70.0), (205.0, 118.0, 72.0), (200.0, 112.0, 116.0), (160.0, 92.0, 118.0),
-                 (100.0, 84.0, 116.0), (40.0, 84.0, 108.0), (15.0, 76.0, 95.0), (-30.0, 76.0, 88.0), (-41.0, 69.0, 76.0), (-41.0, 69.0, 68.5)],
+                 (100.0, 84.0, 116.0), (60.0, 48.0, 102.0), (20.0, 45.0, 92.0), (-30.0, 45.0, 88.0), (-41.0, 52.0, 82.0), (-41.0, 69.0, 76.0),
+                 (-41.0, 69.0, 68.5)],
                  group="pigtail", skip=(12.0, 1.0),   # W36c: over the clamp plate's R2 (z ≤ 107) to F1's input stud (the supply side)
                  note="dock pads (+, −, ID) → the supply input at F1 (power bracket; ID → base node): W36c ESTIMATE of the charge path's entry, electrical owner to confirm"))
     R.append(_mk("B-LDR", {"26c": 4}, [(160.0, 0.0, 158.0), (147.0, 0.0, 155.0), (140.0, 0.0, 138.0), (136.0, 0.0, 130.0), (116.0, -10.0, 130.0), (108.0, -30.0, 134.0), (70.0, -30.0, 136.0),
                  (40.0, -20.0, 130.0), (20.0, -2.0, 134.0), (-8.0, 0.0, 134.0)], group="pigtail",   # W31b: its SM4 4 mm lower (finger room under the w0 hanger's tie tab)
                  via={"deck": "deck quarter: Ø8 grommet hole behind the lidar", "lidar": "lidar: cable exit"}, skip=(4.0, 4.0),
                  note="RPLIDAR C1 UART (5 V, GND, TX, RX) to the plug; the USB-UART adapter moves to the torso"))
-    R.append(_mk("B-BLT", {"26c": 3}, [(126.0, 220.0, 48.0), (112.0, 196.0, 50.0), (100.0, 150.0, 68.0), (92.0, 112.0, 70.0)],
+    R.append(_mk("B-BLT", {"26c": 3}, [(126.0, 220.0, 48.0), (135.0, 205.0, 60.0), (128.0, 192.0, 112.0), (100.0, 140.0, 114.0), (92.0, 112.0, 80.0),
+                 (92.0, 112.0, 70.0)],   # W36c: over the end of clamp plate b
                  group="pigtail", via={"skirt": "skirt quarter: Ø5 hole for the light-ring lead", "bumper_light": "light ring: lead exit"},
                  skip=(4.0, 1.0)))   # v5: its first 4 mm are in the ring's own lead exit
     R.append(_mk("B-ESB", {"22e": 4, "26c": 1}, [(-205.0, 100.0, 158.0), (-205.0, 100.0, 136.0), (-175.0, 92.0, 138.0), (-165.0, 50.0, 138.0), (-120.0, 48.0, 138.0),
