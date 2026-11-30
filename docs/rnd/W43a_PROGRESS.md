@@ -16,5 +16,8 @@ sw/test_description.py, docs/SOFTWARE_PLAN.md (S0 rows).
       (plan_yaw / clearance) at pick and at place; GRIP_HOLD 14 steps for the slower jaw.
 - [x] export_description: rnd's hand hulls (gripbase / jaws) replaced by HAND_SPLIT (per-piece CAD hulls; the moving parts on
       the jaw_moving link, visual and collision); no hand × cube exclusion; jaw hull friction = pad μ.
-- [ ] meshed expert ≥ 95 % on ≥ 20 seeds
+- [x] expert, after: primitive 200/200, meshed 199/200 (seeds 0–199; the miss, seed 126: the 0.15 m lift over a cube at
+      x 0.42 needs the wrist pitch past its 120° bound, the W14a case). Pick + place yaws planned together (plan_yaws): a
+      place yaw chosen only after the grasp left seed 40 with no clear pose (49/50 → 50/50).
+- [x] SOFTWARE_PLAN S0.1 / S0.2 / S0.3 rows.
 - [ ] pipeline smoke (gen_demos → to_lerobot_v3 → train_bc), SOFTWARE_PLAN S0 rows, full pytest
