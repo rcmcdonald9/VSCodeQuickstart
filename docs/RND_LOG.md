@@ -1720,3 +1720,21 @@ One long push instead of half-hour runs. In order:
 ## 2026-11-30 W39a hand joints + kicad_fit seats merged
 - The hand's 20 fastener-audit gaps are declared (9 drawn screw joints, slide, mesh, pad presses, captures, 2 existing cassette bonds). The palm ToF board gets 4 crush ribs (press, 0 screws). Audit: 354 pairs, **0 gaps**; 2 base parts unheld (cam_lever, plug) → next base pass. R2 1.505×, step 12 at 0, harness 0/0/0.
 - kicad_fit --check leaves out each board's own seat cells (the 5 belly posts, to z 34 only); power L, strip and logic L read free.
+
+## 2026-11-30 09:40: W37a (D20 CAD clean-up) reported; integration branch d20-int; wave W40
+- W37a, on the D20 branch, not yet on main:
+  - module clashes 4 → 0, plus the elbow-bay dome bosses that ran through the can;
+  - elbow cartridge swap fixed;
+  - R2b 6.5 → 5.9 mm: 113 mm housing plus a 2 mm side layer, **+76 g per arm**;
+  - 15 harness routes re-routed (harness_cad 0/0/0);
+  - inline masses fixed;
+  - guide arm rows 0.
+- Gates: R2c 1.52×, R2 1.64×, tip 16/16, R5 1.54×, fastener audit ✅, R1 still 92 %.
+- Still open on D20:
+  - pinch: 5 tier-1 / 2 exposed (elbow-bay cover vs torso 17.4 mm at pitch 60; e_can 57/83 mm²);
+  - the hub tray and hub board vs the D20 pitch cans (|y| 46.6 vs 46): this blocks the pitch swap and causes 22 guide rows.
+- The lead merged main (W38a, W39a) into the D20 branch as **d20-int** (f731695); generated docs were taken from D20 and await regeneration.
+- Wave W40 (2 engineers, disjoint files):
+  - W40a: D20 pinch (covers elbow dome);
+  - W40b: hub tray and board re-layout to |y| ≤ 36, guide D20 lead sub-steps and park vectors, strap text 77 × 14 in bom and m1_kit, guide 0 rows.
+- D20 goes to main once both pass.
