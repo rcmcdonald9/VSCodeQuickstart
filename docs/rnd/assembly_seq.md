@@ -152,7 +152,7 @@ Flange screws out (rows above), then the cartridge moves along its axis in 2.5 m
 
 | Joint | Swap | How / blocked by |
 |---|---|---|
-| pitch | ❌ | stuck after 0.5 mm (needs 8.5 to disengage) (e_tray) |
+| pitch | ✅ | 8.5 mm along its axis, then 150 mm sideways through wall A's exit slot (270°) [the stub needs 33.5 mm along its axis to leave the belt loop and has 8.5: sequence with bracket_wall, pitch_hub, roll, arm + the belt off first] |
 | elbow | ✅ | straight out 123 mm along its axis [belt loop on, stub leaves it after 33.5 mm along its axis] |
 | yaw | ✅ | straight out 113 mm along its axis [belt loop on, stub leaves it after 33.5 mm along its axis] |
 | lift | ✅ | 8.5 mm along its axis, then 150 mm sideways through wall A's exit slot (0°) |
@@ -186,5 +186,7 @@ Every base screw (rnd/parts/base.py fasteners(); loads, sizes and BOM in [base_f
 | power_board | power board → printed belly posts (spacers / M3 × 8) | 1 | 1/1 ✅ | — |
 | logic_board | logic board → M3 spacers | 4 | 4/4 ✅ | — |
 | k1 | K1 contactor → printed belly bosses | 2 | 2/2 ✅ | — |
-| power_bracket | power bracket (F1, R5, XT90) → belly pan | 6 | 6/6 ✅ | — |
-| clamp | clamp plate foot → belly pan | 14 | 14/14 ✅ | — |
+| power_bracket | power bracket (F1, R5) → belly pan | 2 | 2/2 ✅ | — |
+| bracket_bench | F1 holder → power bracket (bench) | 4 | 4/4 ✅ | — |
+| clamp | clamp plate foot → belly pan | 4 | 4/4 ✅ | — |
+| clamp_bench | NH-50 → clamp plate web (bench) | 10 | 10/10 ✅ | — |

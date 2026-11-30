@@ -14,13 +14,10 @@ pair is classified, and the first matching rule wins:
 Swept checks over the joint ranges are separate (rnd/swept.py, rnd/pinch.py); the head is also checked here at both
 ends of its tilt range (upper.TILT_RANGE), since its pivot moves the shell round the yoke.
 
-**Pairs under target: 16; under the hard limit: 3.**
+**Pairs under target: 13; under the hard limit: 0.**
 
 | Module | Part A | Part B | Kind | Gap (mm) | Target / hard | |
 |---|---|---|---|---|---|---|
-| base | power_board | logic_board | static | 0.0 | 1.0 / 0.5 | ❌ hard |
-| base | power_board | power_board_ribbon | static | 0.0 | 1.0 / 0.5 | ❌ hard |
-| base | logic_board | power_board_ribbon | static | 0.0 | 1.0 / 0.5 | ❌ hard |
 | arm | hand_grip_rod_0 | hand_jaw_moving | running | 0.3 | 0.3 / 0.2 | ⚠️ target |
 | arm | hand_grip_rod_1 | hand_jaw_moving | running | 0.3 | 0.3 / 0.2 | ⚠️ target |
 | roll/yaw | roll_gim_housing | roll_outflange | running | 0.3 | 0.3 / 0.2 | ⚠️ target |

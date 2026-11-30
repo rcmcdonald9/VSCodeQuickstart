@@ -1,19 +1,19 @@
 {
- "total": 6859.78,
- "with_d20": 7126.58,
- "with_d20_inline": 7126.58,
+ "total": 7002.6,
+ "with_d20": 7269.400000000001,
+ "with_d20_inline": 7269.400000000001,
  "base_timer": {
   "selected": "board",
   "status": "D32 (owner 2026-11-28): board timers for now; G9SA kept as an option",
   "totals": {
    "board": {
-    "total": 6871.5199999999995,
-    "with_d20": 7138.32,
+    "total": 7002.69,
+    "with_d20": 7269.49,
     "unit": 8.0
    },
    "g9sa": {
-    "total": 7438.9,
-    "with_d20": 7705.7,
+    "total": 7570.07,
+    "with_d20": 7836.87,
     "unit": 501.38
    }
   }
@@ -41,7 +41,7 @@
    {
     "change": "W24c harness from the CAD routes (wire, connectors, ties, labels, sleeving) replaces the connector line less its pogo blocks, the drag-chain umbilical and the clock-spring ribbon stock",
     "before": 108.0,
-    "after": 188.67,
+    "after": 189.68,
     "need": "rule 7a(a): a CAD harness pre-wired per module; every row's route or need is in harness.md (the drag chain became two rolling loops)"
    },
    {
@@ -63,9 +63,9 @@
     "need": "the 12 cassette ribbons (harness.md); not covered by the harness table"
    },
    {
-    "change": "W24b base fasteners: 153 screws + 112 inserts / nuts / standoffs / strap (265 items, read from base_fasteners.json so W25d's D33 cut updates it)",
+    "change": "W24b base fasteners: 178 screws + 129 inserts / nuts / standoffs / strap (307 items, read from base_fasteners.json so W25d's D33 cut updates it)",
     "before": 0.0,
-    "after": 20.46,
+    "after": 23.62,
     "need": "\u00a74 10a / rule 7a: the base had no fastener design"
    },
    {
@@ -117,19 +117,19 @@
  },
  "ledger_since_d29": {
   "d29": 6366.16,
-  "now": 6859.78,
-  "delta": 493.62
+  "now": 7002.6,
+  "delta": 636.44
  },
  "options": {
   "**Roll latch** (PIP_ROLL_GUARD=latch, default off; power_off": 32.199999999999996
  },
  "subsystems": {
-  "Arms \u00d72: actuators": 1412.2,
+  "Arms \u00d72: actuators": 1538.7,
   "Arms \u00d72: drive, joints, bones": 1644.04,
-  "Base: wheels, tip, ballast": 622.85,
+  "Base: wheels, tip, ballast": 626.49,
   "Lift + mast": 296.4,
   "Head + face": 218.14,
-  "Power + safety electronics": 1176.33,
+  "Power + safety electronics": 1177.5,
   "Compute, sensing, comms": 992.45,
   "Printing + covers + misc. fasteners": 425.48,
   "Dock": 83.95
@@ -146,9 +146,9 @@
    },
    {
     "n": 2,
-    "item": "GIM6010-8 at the $70 listing (11 units)",
+    "item": "GIM6010-8 at the $70 listing (7 units)",
     "status": "**adopted** (sourcing only)",
-    "landed": 253.0
+    "landed": 161.0
    },
    {
     "n": 3,
@@ -207,8 +207,8 @@
    "gate_neutral": false
   },
   {
-   "item": "GIM6010-8 at the $70 listing (11 units)",
-   "landed": 253.0,
+   "item": "GIM6010-8 at the $70 listing (7 units)",
+   "landed": 161.0,
    "gate_neutral": true
   },
   {

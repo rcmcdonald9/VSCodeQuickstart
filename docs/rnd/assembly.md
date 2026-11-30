@@ -36,7 +36,7 @@
 | cover liner_w90 | 120 × 158 × 158 | 59 | ✅ |
 | cover liner_w0 | 120 × 158 × 158 | 59 | ✅ |
 | shoulder bracket outer wall | 127 × 149 × 150 | 143 | ✅ |
-| e_tray | 87 × 128 × 150 | 89 | ✅ |
+| e_tray | 87 × 128 × 150 | 84 | ✅ |
 | dock_tower | 50 × 59 × 150 | 435 | ✅ |
 | yoke | 114 × 132 × 150 | 195 | ✅ |
 | cover collar_top | 2 × 110 × 148 | 22 | ✅ |

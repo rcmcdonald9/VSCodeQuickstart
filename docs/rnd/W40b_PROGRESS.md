@@ -25,4 +25,17 @@ Not touched: covers.py, arm.py (W40a, D20 pinch).
   power_board_ribbon) cover them; resolve() runs without the "parts in no step" exit.
 
 ## Checks
-See the final report / RND_LOG entry (guide rows, harness_cad, rnd.check --since f731695).
+- Guide (web_export_cad → harness_cad → web_assembly_check, 1235 parts, 296 harness pieces, Ø20 finger probes, no allowance):
+  **0 interferences** (was 22 hub rows at 15.2 / 15.3; the first run after the re-lay had 4: T-SPK / T-CHL × the parked TRKT
+  XT60 at 7.2 / 7.11 / 15.3, fixed by the re-route). docs/video/assembly_check.md.
+- harness_cad: static 0 / bend 0 / sweep hard 0 (80 routes).
+- `python -m rnd.check --since f731695` (1425 s, 9 checks): all ✅: bom, harness, harness_cad, assembly_seq (swap pitch /
+  elbow / yaw / lift / wrist all ✅), spacing (13 under target, **0 hard**; the 3 base hard pairs W37a listed are gone with
+  W38a's base), integration, assembly_check, swept, fastener_audit.
+- Mass: e_tray 88.73 → 84.34 cm³ (−4.4 cm³, ≈ −5.6 g PETG); posts unchanged in length.
+- BOM total in the regenerated docs: $6,860 → $7,003. This comes from W38a's base fasteners and boards, now merged in.
+  The strap change is text only ($0).
+
+## Open
+- None in this track's files. Outside them: the strap's screw is M4 × 12 in bom.py / m1_kit.py but M4 × 10 + washer in
+  shoulder.SLOT_KEY (shoulder.py owner to reconcile). The pinch (W37a Open 0) is W40a's.
