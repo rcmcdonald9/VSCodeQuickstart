@@ -27,3 +27,14 @@ sw/test_description.py, docs/SOFTWARE_PLAN.md (S0 rows).
       expert_success no longer counts a batch's surplus episodes as failures.
 - [x] SOFTWARE_PLAN S0.1 / S0.2 / S0.3 rows.
 - [ ] pipeline smoke (gen_demos → to_lerobot_v3 → train_bc), SOFTWARE_PLAN S0 rows, full pytest
+- [x] `python -m pytest -q sw`: 34 passed (9 min 22 s). Regenerated docs/sw integrated_stop / soak_virtual_step1(_drift) /
+      sysid_rehearsal outputs reverted: loop-timing fields and the worktree path only (the step-1 soak runs on the rig model,
+      not the bench hand).
+
+## Findings for others
+- Nothing needed outside sw/ and docs: the CAD numbers come from rnd/parts/gripper_rack.py and rnd/tasks_sim/robot.R1_MOV
+  (read only; sw/test_description.py fails if they drift). If W42b's roll/yaw CAD changes the hulls, rerun
+  `python -m sw.export_description` (≈ 6 min; meshes are gitignored).
+- The 0.15 m lift / 0.18 m retreat over a cube near x 0.41 needs the wrist pitch past its 120° bound (as W14a found); the
+  expert/leader move on, but a top-down policy near the base inherits it.
+- Expert episodes are ≈ 96 frames (were ≈ 69): the jaw is now the STS3215's speed (≈ 85 mm/s), held 14 steps per close/open.
