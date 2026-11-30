@@ -1776,3 +1776,12 @@ One long push instead of half-hour runs. In order:
 - **Lead decision on R5 → J6 (W41a):**
   - 0.33 m routed is accepted. The lead carries only the pre-charge pulse; 18 AWG adds ≈ 7 mΩ to 3.3 Ω, and 0.3 m was guidance, not a gate.
   - Moving J6 to the board strip's −x end (≈ 0.25 m) is queued for the next power-board revision. That revision is not made now, because edc3ff6 is with the owner for G-SB review.
+- **W41b (R17 roll rows): merged.** It adds only the diagnostic `rnd.pinch --diag` and pinch_diag.md; no CAD changed.
+  - **Cause:** all 4 roll rows come from the detach stack (ferrule, V-band hinge, roll-link boss). The stack is round the pitch axis, so its gaps change with roll.
+  - **Block and band rows:** fail only at −15°.
+  - **Hood rows:** the yaw can itself is within 15 mm (−15°) and 22–25 mm (people-near window), so no hood can reach 25 mm.
+  - **Owner options:**
+    - (a) a hard roll lower limit of +5°: closes 2 rows; R16 71 → 49 %;
+    - (b) yaw cartridge ≈ 16 mm aft (design study): hood rows with people near;
+    - (c) keep the D31 skirt.
+  - **D31's basis has slipped:** 1 people-near row is now unguarded (hood top × boss, 20.5–24.0 mm at roll 45–75°).
