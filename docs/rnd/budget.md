@@ -2,21 +2,21 @@
 
 | Module | Mass (kg) | Target (R3) | Status |
 |---|---|---|---|
-| base | 10.19 | ≤ 12 | ✅ |
+| base | 11.04 | ≤ 12 | ✅ |
 | battery | 1.10 | ≤ 3 | ✅ |
 | ballast (2 removable blocks) | 4.90 | ≤ 10 | ✅ |
 | upper | 9.38 | ≤ 10 | ✅ |
-| arm (each, detachable) | 5.61 | ≤ 10 | ✅ |
-| **total robot** | **36.80** | | |
+| arm (each, detachable) | 5.69 | ≤ 10 | ✅ |
+| **total robot** | **37.79** | | |
 
 **base detail**
 
 | Item | kg |
 |---|---|
-| chassis | 4.414 |
+| chassis | 4.478 |
 | omni wheels | 1.800 |
 | wheel cartridges | 1.552 |
-| power board (A5 v2 contactor, pre-charge, clamp plate; A10 v2: in the base) | 0.750 |
+| power board (A5 v2 contactor, pre-charge, clamp plate; A10 v2: in the base) | 1.530 |
 | anti-tip casters D18b (4 × lockable skid feet) | 0.720 |
 | electronics | 0.350 |
 | shell | 0.330 |
@@ -34,7 +34,7 @@
 
 | Item | kg |
 |---|---|
-| 2× shoulder pitch module (CAD: stage, balancer, V-band) | 2.474 |
+| 2× shoulder pitch module (CAD: stage, balancer, V-band) | 2.466 |
 | lift motor | 1.480 |
 | spine extrusion | 1.325 |
 | head | 0.994 |
@@ -50,7 +50,7 @@
 
 | Item | kg |
 |---|---|
-| arm bones+shells | 1.615 |
+| arm bones+shells | 1.692 |
 | arm shoulder_roll | 1.000 |
 | upper-arm yaw belt stage | 0.738 |
 | roll stage | 0.654 |

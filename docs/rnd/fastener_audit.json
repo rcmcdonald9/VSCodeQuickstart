@@ -1,9 +1,9 @@
 {
  "summary": {
-  "pairs": 349,
-  "gaps": 20,
+  "pairs": 355,
+  "gaps": 31,
   "track_gaps": 0,
-  "owner_gaps": 20,
+  "owner_gaps": 31,
   "loose": [
    "arm_hand_finger_hook",
    "arm_hand_finray_fixed",
@@ -21,7 +21,13 @@
    "arm_hand_wr_cassette_hub",
    "arm_hand_wrist_cam",
    "cam_lever",
-   "plug"
+   "logic_board",
+   "plug",
+   "power_board_ribbon",
+   "power_bracket",
+   "power_clamp_a",
+   "power_clamp_b",
+   "power_k1"
   ]
  },
  "rows": [
@@ -156,6 +162,17 @@
    "kind": "screw",
    "how": "12 \u00d7 M3 \u00d7 8 DIN 7984 (3 per wheel; 'wheel motor \u2192 can')",
    "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "w90_can",
+   "b": "power_bracket",
+   "gap": 0.33,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
   },
   {
    "a": "w90_motor",
@@ -1600,6 +1617,39 @@
   },
   {
    "a": "power_board",
+   "b": "logic_board",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "power_board",
+   "b": "power_board_ribbon",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "power_board",
+   "b": "belly_2",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "4 \u00d7 M3 countersunk through the Al clamp plate",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "power_board",
    "b": "belly_3",
    "gap": 0.0,
    "module_a": "base",
@@ -1608,6 +1658,94 @@
    "kind": "screw",
    "how": "4 \u00d7 M3 countersunk through the Al clamp plate",
    "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "logic_board",
+   "b": "power_board_ribbon",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "power_k1",
+   "b": "belly_2",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "power_bracket",
+   "b": "belly_0",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "power_bracket",
+   "b": "belly_1",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "power_clamp_a",
+   "b": "liner_w0",
+   "gap": 0.46,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "power_clamp_a",
+   "b": "belly_0",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "power_clamp_b",
+   "b": "liner_w90",
+   "gap": 0.46,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
+  },
+  {
+   "a": "power_clamp_b",
+   "b": "belly_0",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": null,
+   "how": null,
+   "declared_in": null
   },
   {
    "a": "top_cover_deck_q0",
@@ -2237,17 +2375,6 @@
    "declared_in": "rnd/parts/shoulder.py"
   },
   {
-   "a": "sh_bracket_slot_strap",
-   "b": "sh_can",
-   "gap": 0.0,
-   "module_a": "shoulder pitch",
-   "module_b": "shoulder pitch",
-   "owner": "rnd/parts/shoulder.py",
-   "kind": "abut",
-   "how": "touching neighbours, each held by its own joints (no load between them)",
-   "declared_in": null
-  },
-  {
    "a": "sh_kx_hub_v2",
    "b": "sh_shaft_12",
    "gap": 0.0,
@@ -2766,28 +2893,6 @@
   },
   {
    "a": "arm_upper_bone",
-   "b": "arm_e_can",
-   "gap": 0.0,
-   "module_a": "arm",
-   "module_b": "arm",
-   "owner": "rnd/parts/arm.py",
-   "kind": "abut",
-   "how": "touching neighbours, each held by its own joints (no load between them)",
-   "declared_in": null
-  },
-  {
-   "a": "arm_upper_bone",
-   "b": "arm_e_motor",
-   "gap": 0.0,
-   "module_a": "arm",
-   "module_b": "arm",
-   "owner": "rnd/parts/arm.py",
-   "kind": "abut",
-   "how": "touching neighbours, each held by its own joints (no load between them)",
-   "declared_in": null
-  },
-  {
-   "a": "arm_upper_bone",
    "b": "arm_e_seat_cap_m",
    "gap": 0.0,
    "module_a": "arm",
@@ -2952,17 +3057,6 @@
    "declared_in": "rnd/parts/arm.py"
   },
   {
-   "a": "arm_e_can",
-   "b": "arm_cover_elbow_bay",
-   "gap": 0.0,
-   "module_a": "arm",
-   "module_b": "covers (arm)",
-   "owner": "rnd/parts/arm.py",
-   "kind": "abut",
-   "how": "touching neighbours, each held by its own joints (no load between them)",
-   "declared_in": null
-  },
-  {
    "a": "arm_e_can_cap",
    "b": "arm_e_motor",
    "gap": 0.0,
@@ -2974,17 +3068,6 @@
    "declared_in": "rnd/parts/arm.py"
   },
   {
-   "a": "arm_e_can_cap",
-   "b": "arm_cover_elbow_bay",
-   "gap": 0.0,
-   "module_a": "arm",
-   "module_b": "covers (arm)",
-   "owner": "rnd/parts/arm.py",
-   "kind": "abut",
-   "how": "touching neighbours, each held by its own joints (no load between them)",
-   "declared_in": null
-  },
-  {
    "a": "arm_e_motor",
    "b": "arm_e_kx_hub_v2",
    "gap": 0.0,
@@ -2994,17 +3077,6 @@
    "kind": "screw",
    "how": "8 \u00d7 M3 \u00d7 6 DIN 7984 + Loctite 243: drive stub \u2192 motor output (belt_stage.STUB)",
    "declared_in": "rnd/parts/arm.py"
-  },
-  {
-   "a": "arm_e_motor",
-   "b": "arm_cover_elbow_bay",
-   "gap": 0.0,
-   "module_a": "arm",
-   "module_b": "covers (arm)",
-   "owner": "rnd/parts/arm.py",
-   "kind": "abut",
-   "how": "touching neighbours, each held by its own joints (no load between them)",
-   "declared_in": null
   },
   {
    "a": "arm_e_kx_hub_v2",

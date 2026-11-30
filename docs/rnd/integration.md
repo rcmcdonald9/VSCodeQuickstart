@@ -37,11 +37,7 @@ into structure within 3.2 mm (an insert or clearance hole in a wall, or a wall n
 | bolted flange (D24) | r_arm_wrist_can | ✅ | 6/6 screws (M3 through the flange) land in structure |
 | torque pin | r_arm_hand_wr_sleeve | ✅ | r_arm_hand_palm |
 
-## Clashes inside modules: 4
+## Clashes inside modules: 0
 
 | Module | Part A | Part B | Overlap (mm³) |
 |---|---|---|---|
-| arm | upper_bone | e_can | 338 |
-| arm | upper_bone | e_motor | 374 |
-| shoulder | bracket | can | 85 |
-| shoulder | bracket_slot_strap | can | 65 |

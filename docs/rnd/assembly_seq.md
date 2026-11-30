@@ -38,7 +38,7 @@ Whole robot (rnd/parts/robot.py), left arm, service pose lift 0.75, pitch 0, elb
 | Joint | Fasteners | Pass | Failures (blocked by) |
 |---|---|---|---|
 | pitch | 18 | 14/18 (3 only by ball-end) ❌ | flange ear screw +40° (M4, site pitch4) (sh_can); flange ear screw -40° (M4, site pitch4) (sh_can); flange ear screw +160° (from the pulley side) (M4, site pitch4) (sh_bracket_wall); flange ear screw -120° (from the pulley side) (M4, site pitch4) (sh_bracket_wall) |
-| elbow | 12 | 8/12 ❌ | flange ear screw +40° (M4, site elbow) (arm_e_can); flange ear screw -40° (M4, site elbow) (arm_e_can); flange ear screw +140° (M4, site elbow) (arm_e_can, arm_upper_bone); flange ear screw -140° (M4, site elbow) (arm_e_can, arm_upper_bone) |
+| elbow | 12 | 8/12 ❌ | flange ear screw +40° (M4, site elbow) (arm_e_can); flange ear screw -40° (M4, site elbow) (arm_e_can); flange ear screw +140° (M4, site elbow) (arm_e_can); flange ear screw -140° (M4, site elbow) (arm_e_can) |
 | yaw | 10 | 6/10 (4 only by ball-end) ❌ | flange ear screw +50° (M4, site yaw) (rolyaw_can); flange ear screw -50° (M4, site yaw) (rolyaw_can); flange ear screw +145° (M4, site yaw) (rolyaw_can); flange ear screw -145° (M4, site yaw) (rolyaw_can) |
 | lift | 7 | 3/7 (4 only by ball-end) ❌ | flange ear screw +40° (M4, site lift4) (lift_can); flange ear screw -40° (M4, site lift4) (lift_can); flange ear screw +140° (M4, site lift4) (lift_can); flange ear screw -140° (M4, site lift4) (lift_can) |
 | wrist | 12 | 12/12 ✅ | — |
@@ -57,8 +57,8 @@ Bone-tie nuts (roll.BONE_TIE, W21a): under the C45 ring round the neck socket, t
 | pitch | flange ear screw -120° (from the pulley side) (M4, site pitch4) | swap | ❌ blocked | l_sh_bracket_wall |
 | elbow | flange ear screw +40° (M4, site elbow) | swap | ❌ blocked | l_arm_e_can |
 | elbow | flange ear screw -40° (M4, site elbow) | swap | ❌ blocked | l_arm_e_can |
-| elbow | flange ear screw +140° (M4, site elbow) | swap | ❌ blocked | l_arm_e_can, l_arm_upper_bone |
-| elbow | flange ear screw -140° (M4, site elbow) | swap | ❌ blocked | l_arm_e_can, l_arm_upper_bone |
+| elbow | flange ear screw +140° (M4, site elbow) | swap | ❌ blocked | l_arm_e_can |
+| elbow | flange ear screw -140° (M4, site elbow) | swap | ❌ blocked | l_arm_e_can |
 | yaw | flange ear screw +50° (M4, site yaw) | swap | ❌ ball-end 15° (az 0°) only (not R14 (c)) | l_roll_yaw_can |
 | yaw | flange ear screw -50° (M4, site yaw) | swap | ❌ ball-end 15° (az 135°) only (not R14 (c)) | l_roll_yaw_can |
 | yaw | flange ear screw +145° (M4, site yaw) | swap | ❌ ball-end 15° (az 0°) only (not R14 (c)) | l_roll_yaw_can |
@@ -67,7 +67,7 @@ Bone-tie nuts (roll.BONE_TIE, W21a): under the C45 ring round the neck socket, t
 | lift | flange ear screw -40° (M4, site lift4) | swap | ❌ ball-end 15° (az 135°) only (not R14 (c)) | lift_can |
 | lift | flange ear screw +140° (M4, site lift4) | swap | ❌ ball-end 15° (az 315°) only (not R14 (c)) | lift_can |
 | lift | flange ear screw -140° (M4, site lift4) | swap | ❌ ball-end 15° (az 225°) only (not R14 (c)) | lift_can |
-| pitch | exit-slot strap M4 x -26 | swap | ✅ straight Ø12 × 50 | — |
+| pitch | exit-slot strap M4 x -36 | swap | ✅ straight Ø12 × 50 | — |
 | pitch | exit-slot strap M4 x -8 | swap | ✅ straight Ø12 × 50 | — |
 | pitch | exit-slot strap M4 x +8 | swap | ✅ straight Ø12 × 50 | — |
 | pitch | exit-slot strap M4 x +26 | swap | ✅ straight Ø12 × 50 | — |
@@ -152,8 +152,8 @@ Flange screws out (rows above), then the cartridge moves along its axis in 2.5 m
 
 | Joint | Swap | How / blocked by |
 |---|---|---|
-| pitch | ❌ | stuck after 0.0 mm (needs 8.5 to disengage) (l_sh_bracket) |
-| elbow | ❌ | stuck after 0.0 mm (needs 42.5 to disengage) (l_arm_upper_bone) |
+| pitch | ❌ | stuck after 0.5 mm (needs 8.5 to disengage) (e_tray) |
+| elbow | ✅ | straight out 123 mm along its axis [belt loop on, stub leaves it after 33.5 mm along its axis] |
 | yaw | ✅ | straight out 113 mm along its axis [belt loop on, stub leaves it after 33.5 mm along its axis] |
 | lift | ✅ | 8.5 mm along its axis, then 150 mm sideways through wall A's exit slot (0°) |
 | wrist (hand off) | ✅ | straight out 69 mm along its axis |
@@ -183,4 +183,8 @@ Every base screw (rnd/parts/base.py fasteners(); loads, sizes and BOM in [base_f
 | seam | deck quarter seams (bench, deck upside down) | 4 | 4/4 ✅ | — |
 | battery | battery tray (belly_4) → belly pan | 2 | 2/2 ✅ | — |
 | electronics | electronics bay → belly posts | 2 | 2/2 ✅ | — |
-| power_board | power board (Al clamp plate) → belly pan | 2 | 2/2 ✅ | — |
+| power_board | power board → printed belly posts (spacers / M3 × 8) | 1 | 1/1 ✅ | — |
+| logic_board | logic board → M3 spacers | 4 | 4/4 ✅ | — |
+| k1 | K1 contactor → printed belly bosses | 2 | 2/2 ✅ | — |
+| power_bracket | power bracket (F1, R5, XT90) → belly pan | 6 | 6/6 ✅ | — |
+| clamp | clamp plate foot → belly pan | 14 | 14/14 ✅ | — |
