@@ -14,8 +14,8 @@
   "features": 0,
   "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 431,
-  "corners_under_10xOD_everywhere": 142
+  "corners": 432,
+  "corners_under_10xOD_everywhere": 140
  },
  "routes": {
   "B-RING": {
@@ -26,7 +26,7 @@
     "22e": 2,
     "26c": 2
    },
-   "length_mm": 415.6,
+   "length_mm": 409.4,
    "r_env": 3.15,
    "bend_static": 10.2,
    "bend_flex": 34.0,
@@ -48,7 +48,7 @@
     "26c": 8,
     "26tp": 1
    },
-   "length_mm": 250.3,
+   "length_mm": 248.3,
    "r_env": 4.88,
    "bend_static": 10.2,
    "bend_flex": 34.0,
@@ -128,7 +128,7 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 91.6,
+   "length_mm": 85.8,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
@@ -167,7 +167,7 @@
    "wires": {
     "18s": 2
    },
-   "length_mm": 235.2,
+   "length_mm": 231.0,
    "r_env": 1.63,
    "bend_static": 6.0,
    "bend_flex": 20.0,
@@ -206,19 +206,19 @@
    "wires": {
     "10s": 2
    },
-   "length_mm": 86.4,
+   "length_mm": 69.1,
    "r_env": 4.06,
    "bend_static": 15.0,
    "bend_flex": 50.0,
    "bend_fan": 15.0,
    "corners_min": [
-    22.5,
+    18.4,
     15.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "pack lead leaves the battery's +y face to the XT90 pair in the power bracket's saddle (base.XT90, mating face x 50; chassis half \u2192 F1 and J3, 10 AWG, not drawn)"
+   "note": "pack lead leaves the battery's +y face near its front, the XT90 pair lies flat over the battery tray's +y wall beside it (base.XT90: the pack half plugs toward \u2212x, mating face x \u221214; chassis half \u2192 F1's input stud and J3, 10 AWG, not drawn)"
   },
   "B-NODE": {
    "group": "pigtail",
@@ -326,7 +326,7 @@
     "18s": 2,
     "26c": 1
    },
-   "length_mm": 385.4,
+   "length_mm": 452.6,
    "r_env": 1.71,
    "bend_static": 6.0,
    "bend_flex": 20.0,
@@ -338,7 +338,7 @@
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "dock pads (+, \u2212, ID) \u2192 the supply input at F1 (power bracket; ID \u2192 base node): W36c ESTIMATE of the charge path's entry, electrical owner to confirm"
+   "note": "dock pads (+, \u2212, ID) \u2192 the supply input at F1 (power bracket, rear-left cell; ID \u2192 base node): W36c ESTIMATE of the charge path's entry, electrical owner to confirm"
   },
   "B-LDR": {
    "group": "pigtail",

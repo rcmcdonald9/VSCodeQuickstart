@@ -753,7 +753,7 @@ def ballast_lid(side=1):
 # - The two boards are drawn as their slabs plus their tall parts (C1, the 14 lug studs, J6, J24–J27, J30 / J31, F4, the
 #   logic headers) at the layout's positions, so the harness can be laid between them and every check sees them.
 # - Chassis power parts (base engineer, ≤ 0.3 m from the studs): K1 in the rear-right cell (225° side of w270), F1 + R5 (+ the
-#   pack's XT90 pair) on a printed bracket in the left strip (the strip's mirror, between the battery and the w90 can), the
+#   pack's XT90 pair) on a printed bracket (W38a: in the rear-left cell, the mirror of K1's; the XT90 pair on the battery tray's +y wall), the
 #   NH-50 clamp plate (R1–R3, R7 + TH1) on 3 printed posts above the electronics tray in the 45° sector.
 # Sizes of the bought parts are ESTIMATES (datasheet drawings not in hand): see each constant.
 PB_OUT = ((-54.0, -53.0), (46.0, -53.0), (46.0, -46.0), (174.0, -46.0), (174.0, -110.0), (108.0, -110.0), (108.0, -174.0),
@@ -839,22 +839,25 @@ def board_spacer(x, y) -> Part:
     return Pos(x, y, PB_TOP) * extrude(RegularPolygon(SPACER["af"] / math.sqrt(3), 6), amount=SPACER["L"])
 
 
-def ribbon() -> Part:
+def ribbon(piece="all") -> Part:
     """J30 → J31: 26-way 1.27 mm ribbon with an IDC socket on each header, up from J30, out over the leg's bottom edge
-    (y −174) and back in to J31 from above (≈ 90 mm; fitted after the logic board is on)."""
+    (y −174) and back in to J31 from above (≈ 90 mm). W38a: drawn as two pieces as it is fitted: "low" (the J30 socket, out under
+    the logic board's place and up past the leg's edge: plugged before the logic board goes on) and "top" (folded over the
+    edge onto J31 once the board is on); "all" = both."""
     r = RIBBON
     w, t = r["w"], r["t"]
     x0, x1 = J30_C[0] - w / 2, J30_C[0] + w / 2
     ys = J30_C[1]
     i0, i1 = PB_TOP + HDR26[2], LB_Z + PCB_T + HDR26[2]
-    p = Pos(J30_C[0], ys, i0) * Box(*r["idc"], align=MIN) + Pos(J30_C[0], ys, i1) * Box(*r["idc"], align=MIN)
     yo = r["y_out"]
-    p += _box((x0, x1), (ys - t / 2, ys + t / 2), (i0 + r["idc"][2], r["z_lo"] + t))                 # up out of the J30 socket
-    p += _box((x0, x1), (yo - t / 2, ys + t / 2), (r["z_lo"], r["z_lo"] + t))                         # out under the logic board
-    p += _box((x0, x1), (yo - t / 2, yo + t / 2), (r["z_lo"], r["z_hi"]))                             # up past the leg's edge
-    p += _box((x0, x1), (yo - t / 2, ys + t / 2), (r["z_hi"] - t, r["z_hi"]))                         # back in over the board
-    p += _box((x0, x1), (ys - t / 2, ys + t / 2), (i1 + r["idc"][2], r["z_hi"]))                     # down into the J31 socket
-    return p
+    lo = Pos(J30_C[0], ys, i0) * Box(*r["idc"], align=MIN)
+    lo += _box((x0, x1), (ys - t / 2, ys + t / 2), (i0 + r["idc"][2], r["z_lo"] + t))                # up out of the J30 socket
+    lo += _box((x0, x1), (yo - t / 2, ys + t / 2), (r["z_lo"], r["z_lo"] + t))                        # out under the logic board
+    lo += _box((x0, x1), (yo - t / 2, yo + t / 2), (r["z_lo"], r["z_hi"] - t))                        # up past the leg's edge
+    top = Pos(J30_C[0], ys, i1) * Box(*r["idc"], align=MIN)
+    top += _box((x0, x1), (yo - t / 2, ys + t / 2), (r["z_hi"] - t, r["z_hi"]))                       # back in over the board
+    top += _box((x0, x1), (ys - t / 2, ys + t / 2), (i1 + r["idc"][2], r["z_hi"]))                    # down into the J31 socket
+    return lo if piece == "low" else top if piece == "top" else lo + top
 
 
 # Chassis power parts (ESTIMATE sizes; leads 10 AWG to the studs above)
@@ -868,9 +871,11 @@ NH50 = dict(body=(49.2, 46.8, 26.2), L=70.6, term=(6.0, 1.0), holes=(39.7, 36.5)
 # Vishay Dale NH-50 / RH-50 housing ≈ 49 (terminal axis) × 47 × 26, 70.6 over the solder terminals (Vishay doc 30201: the 2.781"
 # figure, letter unconfirmed), 4 Ø3.2 mounting holes, 2 of them used (diagonal, D33); ≈ 45 g each — ESTIMATE
 NH50_MASS = 0.045
-CLAMP = dict(t=4.0, az=45.0, u=(124.0, 218.0), v=(36.3, 40.3), z=(Z0 + BELLY_T, 108.0), foot=24.0, density=2.70e-3,
-             res=dict(R1=(145.4, -1), R2=(194.6, -1), R3=(145.4, 1), R7=(194.6, 1)), res_z=47.0,
-             screws=(134.0, 206.0), th1=(130.0, 78.0), notch=40.0)
+CLAMP = dict(t=4.0, az=45.0, u=(128.0, 222.0), v=(36.3, 40.3), z=(Z0 + BELLY_T, 108.0), foot=24.0, density=2.70e-3,
+             res=dict(R1=(149.4, -1), R2=(198.6, -1), R3=(149.4, 1), R7=(198.6, 1)), res_z=47.0,
+             screws=(138.0, 210.0), th1=(134.0, 78.0), notch=40.0)
+# W38a: everything 4 mm outward (u 124 → 128): lowered from above, R1's / R3's outer bottom corner (u 122, |v| 66.5) and the foot's inner
+# corner passed under the w0 / w90 pod bridge (|y| ≤ 40 at r ≥ 128) by 0.76 mm; now 2.5 mm outside it
 # The clamp's NH-50s on two vertical 6061 angle plates (4 mm web + 24 mm foot) either side of the electronics tray in the 45°
 # sector (local u radial 124–218, the web at |v| 36–40 just outside the tray's ±35, the resistors standing on its outer face
 # (terminal axis vertical) toward the w0 pod (plate A: R1, R2 + TH1 on its inner face) and the w90 pod (plate B: R3, R7)). The
@@ -878,19 +883,24 @@ CLAMP = dict(t=4.0, az=45.0, u=(124.0, 218.0), v=(36.3, 40.3), z=(Z0 + BELLY_T, 
 # from below into tapped holes in the foot (no insert); the resistors (2 × M3 each) and TH1 (2 × M3) go into tapped holes in
 # the web on the bench. (A single horizontal plate over the tray was tried first: it covered the node's plug columns.)
 TH1 = dict(r=8.0, h=10.0, ear=(28.0, 8.0, 1.0), screws=12.0)
-BRACKET = dict(x=(-54.0, 72.0), y=(56.0, 82.0), floor=6.0, wall=(76.3, 82.0), wall_x=(10.0, 72.0), wall_h=Z0 + BELLY_T + 56.0,
-               screws=((-30.0, 69.0), (60.0, 66.0)), bridge=(10.0, 88.0))
-# Printed bracket in the left strip (x −54 … 72 (the electronics tray's corner), y 56–82, on the belly: the battery tray's frame ring y 49–55.5 is only 3 mm high,
-# the w90 can starts at y 82.3): F1's MIDI holder on its floor, R5 (RH-50) on its side bolted to a 5.7 mm wall at y 76.3–82
-# (bench: 2 × M3 × 10 from the resistor side into the wall's inserts), and a saddle on a bridge over R5 for the pack's XT90 pair
-# (the pack lead leaves the battery's +y face near its front; battery service unplugs it once the tray is lowered, as before).
-# 2 × M3 × 8 countersunk from below through the belly into inserts in the bracket (as the pods).
-F1 = dict(c=(-24.0, 69.0), base=(58.0, 25.0, 22.0), studs=((-17.0, 0.0), (17.0, 0.0)), stud=(5.0, 12.0), screws=((-27.0, 0.0), (27.0, 0.0)))
+BRACKET = dict(x=(-105.0, -46.0), y=(115.0, 176.0), floor=6.0, wall=(-52.0, -46.0), wall_y=(115.0, 168.0), wall_h=Z0 + BELLY_T + 74.0,
+               screws=((-70.0, 121.0), (-66.0, 172.0)))
+# W38a: the printed bracket moves to the REAR-LEFT CELL (x −105 … −46, y 115–176, the mirror of K1's cell: between the w90 pod / can
+# (|x| ≤ 43.3), the left ballast cradle (y ≤ 108), the 135° caster guide and the w90 liner). In W36c's left strip (y 56–82) it lay in
+# the w90 cartridge's slide-in path and crowded the XT90 / BMS / base-node finger room. F1's MIDI holder lies along y on the
+# bracket's floor (input stud at the front, y 128.5: the pack's XT90 chassis half and the dock lead; output stud at the back → J2),
+# R5 (RH-50) stands on the 6 mm wall along the cell's +x side (terminal axis vertical, its flange on the wall's −x face, 2 × M3 × 10
+# from the resistor side into the wall's inserts, bench). The bracket: 2 × M3 × 8 countersunk from below through the belly into
+# inserts in its floor (as the pods). R5's terminals → J6 ≈ 0.29 m straight (the 0.3 m rule); F1 → J2 ≈ 0.25 m.
+F1 = dict(c=(-92.5, 145.5), base=(25.0, 58.0, 22.0), studs=((0.0, -17.0), (0.0, 17.0)), stud=(5.0, 12.0), screws=((0.0, -26.0), (0.0, 26.0)))
 # 60 A MIDI bolt-down fuse in its holder (Littelfuse 498 class, electrical.py MAIN_FUSE): ≈ 58 × 25 × 22 + 2 × M5 studs, 2 × M3 — ESTIMATE
-R5 = dict(c=(41.3, 63.2), z0=35.0)               # RH-50 on its side: terminal axis along x, base flange against the wall (+y face)
-XT90 = dict(face=50.0, y=70.0, z=92.0, s=(39.0, 21.5, 10.8), z0=Z0 + BELLY_T + 58.6)
-# the mated XT90 pair lies along x in the saddle, mating face at x 50: the pack half (x 11–50) on the pack lead from −x, the chassis
-# half (x 50–89) toward +x; both halves are drawn by the harness (rnd/parts/harness_cad.py B-BAT, rnd/harness.py XT90 39 × 21.5 × 10.8)
+R5 = dict(c=(-65.1, 141.4), z0=50.0)             # RH-50 standing: body x −78.2 … −52 (26.2 off the wall), y c ± 23.4, z z0 … z0 + 49.2
+XT90 = dict(face=-14.0, y=52.0, z=60.0, s=(39.0, 21.5, 10.8))
+# W38a: the mated XT90 pair is no longer on the bracket: it lies flat along x over the battery tray's +y wall (belly_4, top z 48) beside
+# the pack's +y face (mating face x −14, axis y 52, z 60), outside the pack but at the bay's edge, so battery service (base on its
+# side, tray lowered) unplugs it right at the opening. The pack half (B-BAT, x −14 … 25) plugs in toward −x into the chassis half
+# (x −53 … −14), whose 10 AWG leads run back along x −52 to F1's input stud (+) and to J3 (−); both halves are drawn by the harness
+# (rnd/parts/harness_cad.py B-BAT, rnd/harness.py XT90 39 × 21.5 × 10.8).
 
 
 def _nh50(cx, cy, z0, axis="y", flip=False) -> Part:
@@ -970,23 +980,25 @@ def clamp_parts():
 
 
 def power_bracket() -> Part:
+    """W38a: printed bracket in the rear-left cell: a 6 mm floor (F1's holder, 2 inserts) and R5's wall along the cell's +x side."""
     b = BRACKET
     zf = Z0 + BELLY_T
     p = _box(b["x"], b["y"], (zf, zf + b["floor"]))
-    p += _box(b["wall_x"], b["wall"], (zf, b["wall_h"]))                     # R5's wall
-    xb0, xb1 = b["bridge"]                                                     # the XT90 saddle: a shelf cantilevered off the wall's top, over R5
-    z_s = XT90["z0"] - 3.0
-    p += _box((xb0, xb1), (b["y"][0], b["wall"][0]), (z_s, z_s + 3.0)) + _box((xb0, xb1), b["wall"], (b["wall_h"], z_s + 3.0))
-    p += _box((xb0, xb1), (b["y"][0], b["y"][0] + 2.0), (z_s, XT90["z0"] + 3.0))   # saddle lip (−y)
+    p += _box(b["wall"], b["wall_y"], (zf, b["wall_h"]))                   # R5's wall
     cx, cy = F1["c"]
     for sx, sy in F1["screws"]:
         p -= Pos(cx + sx, cy + sy, zf + b["floor"] - INS[3][1]) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN)
     for x, y in b["screws"]:
         p -= Pos(x, y, zf) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN)
-    for s in (1, -1):                                                          # R5's 2 inserts (diagonal of its 4 flange holes)
-        hx, hz = NH50["holes"][0] / 2 * s, NH50["holes"][1] / 2 * s
-        p -= Pos(R5["c"][0] + hx, b["wall"][0], R5["z0"] + NH50["body"][1] / 2 + hz) * Rot(-90, 0, 0) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN)
+    for y, z in _r5_holes():                                                   # R5's 2 inserts (diagonal of its 4 flange holes), from the wall's −x face
+        p -= Pos(b["wall"][0], y, z) * Rot(0, 90, 0) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN)
     return p
+
+
+def _r5_holes():
+    """(y, z) of R5's 2 used flange holes: 39.7 along the terminal axis (z) × 36.5 across (y), diagonal"""
+    bx, by, _ = NH50["body"]
+    return [(R5["c"][1] + s * NH50["holes"][1] / 2, R5["z0"] + bx / 2 + s * NH50["holes"][0] / 2) for s in (1, -1)]
 
 
 def f1_fuse() -> Part:
@@ -1000,14 +1012,15 @@ def f1_fuse() -> Part:
 
 
 def r5_precharge() -> Part:
-    """RH-50 on its side: terminal axis along x, its base (flange) on the bracket wall's −y face"""
+    """RH-50 standing: terminal axis vertical, its base (flange) on the bracket wall's −x face"""
     bx, by, bh = NH50["body"]
     cx, cy = R5["c"]
     L = NH50["L"]
     tw, tt = NH50["term"]
-    p = Pos(cx, cy - bh / 2 + bh / 2, R5["z0"]) * Box(bx, bh, by, align=MIN)
-    for s in (1, -1):
-        p += Pos(cx + s * (bx / 2 + (L - bx) / 4), cy, R5["z0"] + by / 2) * Box((L - bx) / 2, tt, tw)
+    xw = BRACKET["wall"][0]
+    p = Pos(xw - bh / 2, cy, R5["z0"]) * Box(bh, by, bx, align=MIN)
+    for z in (R5["z0"] - (L - bx) / 2, R5["z0"] + bx):
+        p += Pos(xw - bh / 2, cy, z) * Box(tt, tw, (L - bx) / 2, align=MIN)
     return p
 
 
@@ -1020,7 +1033,8 @@ def power_parts():
         pb += b
     for x, y in PB_STACKS:
         pb += board_spacer(x, y)
-    out = [("power_board", pb, "dark"), ("logic_board", logic_board(), "dark"), ("power_board_ribbon", ribbon(), "grey")]
+    out = [("power_board", pb, "dark"), ("logic_board", logic_board(), "dark"), ("power_board_ribbon", ribbon("low"), "grey"),
+           ("power_board_ribbon_top", ribbon("top"), "grey")]   # W38a: the J30 piece before the logic board, the J31 fold after it
     out += [("power_k1", k1_contactor(), "dark"), ("power_bracket", power_bracket() + f1_fuse() + r5_precharge(), "white")]
     cp = dict((n, p) for n, p, _ in clamp_parts())
     for side in ("a", "b"):
@@ -1062,8 +1076,8 @@ def power_centroid():
     elec, _ = power_masses()
     sites = {"power board (4 layers + parts)": (60.0, -95.0, 45.0), "logic board (2 layers + parts)": (95.0, -95.0, 90.0),
              "heatsink bars (Al)": (100.0, -50.0, 49.0), "spacers + ribbon": (90.0, -130.0, 60.0), "K1 (ALEV100)": (K1["c"][0], K1["c"][1], 65.0),
-             "F1 (MIDI + holder)": (F1["c"][0], F1["c"][1], 45.0), "R1–R3, R7 (NH-50) + R5 (RH-50)": (108.0, 108.0, 70.0),
-             "TH1": (131.0, 131.0, 78.0), "clamp plate (Al)": (119.0, 119.0, 60.0), "XT90 pair": (52.0, 76.0, 95.0),
+             "F1 (MIDI + holder)": (F1["c"][0], F1["c"][1], 45.0), "R1–R3, R7 (NH-50) + R5 (RH-50)": (74.0, 114.0, 72.0),
+             "TH1": (134.0, 134.0, 78.0), "clamp plate (Al)": (122.0, 122.0, 60.0), "XT90 pair": (XT90["face"], XT90["y"], XT90["z"]),
              "10 AWG chassis leads": (40.0, -20.0, 80.0)}
     M = sum(elec.values())
     return M, tuple(round(sum(elec[k] * sites[k][i] for k in elec) / M / 1000, 4) for i in range(3))
@@ -1444,23 +1458,21 @@ def fasteners():
     zf = Z0 + BELLY_T
     for x, y in BRACKET["screws"]:
         lab = f"power bracket M3 ({x:.0f}, {y:.0f})"
-        add("power_bracket", "power bracket (F1, R5, XT90) → belly pan", lab, "csk", 3, 8, (x, y, Z0), down, "M3 × 8 ISO 10642",
+        add("power_bracket", "power bracket (F1, R5) → belly pan", lab, "csk", 3, 8, (x, y, Z0), down, "M3 × 8 ISO 10642",
             "M3 insert set in the bracket's floor")
-        ins("power_bracket", "power bracket (F1, R5, XT90) → belly pan", lab, 3, (x, y, zf + INS[3][1]), down)
+        ins("power_bracket", "power bracket (F1, R5) → belly pan", lab, 3, (x, y, zf + INS[3][1]), down)
     for sx, sy in F1["screws"]:
         x, y = F1["c"][0] + sx, F1["c"][1] + sy
         lab = f"F1 holder M3 ({x:.0f}, {y:.0f})"
-        add("power_bracket", "F1 holder → power bracket (bench)", lab, "shcs", 3, 10, (x, y, zf + BRACKET["floor"] + 4.0 + HEAD[3][1]), up,
+        add("bracket_bench", "F1 holder → power bracket (bench)", lab, "shcs", 3, 10, (x, y, zf + BRACKET["floor"] + 4.0 + HEAD[3][1]), up,
             "M3 × 10 ISO 4762", "M3 insert in the bracket's floor", ("@construction",))
-        ins("power_bracket", "F1 holder → power bracket (bench)", lab, 3, (x, y, zf + BRACKET["floor"]), up)
-    for sg in (1, -1):
-        hx, hz = NH50["holes"][0] / 2 * sg, NH50["holes"][1] / 2 * sg
-        x, z = R5["c"][0] + hx, R5["z0"] + NH50["body"][1] / 2 + hz
-        lab = f"R5 M3 ({x:.0f}, {z:.0f})"
-        yw = BRACKET["wall"][0]
-        add("power_bracket", "R5 (RH-50) → power bracket wall (bench)", lab, "shcs", 3, 10, (x, yw - 3.0 - HEAD[3][1], z), (0.0, -1.0, 0.0),
+        ins("bracket_bench", "F1 holder → power bracket (bench)", lab, 3, (x, y, zf + BRACKET["floor"]), up)
+    for y, z in _r5_holes():
+        lab = f"R5 M3 ({y:.0f}, {z:.0f})"
+        xw = BRACKET["wall"][0]
+        add("bracket_bench", "R5 (RH-50) → power bracket wall (bench)", lab, "shcs", 3, 10, (xw - 3.0 - HEAD[3][1], y, z), (-1.0, 0.0, 0.0),
             "M3 × 10 ISO 4762", "M3 insert in the bracket's wall", ("@construction",))
-        ins("power_bracket", "R5 (RH-50) → power bracket wall (bench)", lab, 3, (x, yw, z), (0.0, -1.0, 0.0))
+        ins("bracket_bench", "R5 (RH-50) → power bracket wall (bench)", lab, 3, (xw, y, z), (-1.0, 0.0, 0.0))
     c = CLAMP
     a = math.radians(c["az"])
     rz = lambda u, v: (u * math.cos(a) - v * math.sin(a), u * math.sin(a) + v * math.cos(a))
@@ -1476,12 +1488,12 @@ def fasteners():
             for sg in (1, -1):
                 uu, zz = u + NH50["holes"][0] / 2 * sg, c["res_z"] + NH50["body"][0] / 2 + NH50["holes"][1] / 2 * sg
                 x, y = rz(uu, side * (c["v"][1] + 3.0 + HEAD[3][1]))
-                add("clamp", "NH-50 → clamp plate web (bench)", f"{ref} M3 ({uu:.0f}, {zz:.0f})", "shcs", 3, 6, (x, y, zz), n,
+                add("clamp_bench", "NH-50 → clamp plate web (bench)", f"{ref} M3 ({uu:.0f}, {zz:.0f})", "shcs", 3, 6, (x, y, zz), n,
                     "M3 × 6 ISO 4762", "M3 tapped in the 4 mm 6061 web", ("@construction",))   # bench: the flange holes lie outside the housing (drawn as a solid envelope)
     for sg in (1, -1):
         uu = c["th1"][0] + TH1["screws"] * sg
         x, y = rz(uu, -(c["v"][0] - 1.0 - HEAD[3][1]))
-        add("clamp", "TH1 → clamp plate a (bench)", f"TH1 M3 ({uu:.0f})", "shcs", 3, 6, (x, y, c["th1"][1]), (-math.sin(a), math.cos(a), 0.0),
+        add("clamp_bench", "TH1 → clamp plate a (bench)", f"TH1 M3 ({uu:.0f})", "shcs", 3, 6, (x, y, c["th1"][1]), (-math.sin(a), math.cos(a), 0.0),
             "M3 × 6 ISO 4762", "M3 tapped in the 4 mm 6061 web", ("@construction",))
     for k, e in enumerate(out):
         e["key"] = f"base_{e['group']}"
@@ -1655,7 +1667,7 @@ def fastener_loads():
     row("logic_board", 4, "M3 × 6 into the spacers' female ends", "logic board 0.07 kg × 3 g + 30 N plug pull, 4 screws", (0.07 * G * 3 + 30.0) / 4,
         C["proof"][3] * 0.3, "M3 thread in a brass spacer (≈ 30 % of the screw's proof load, ESTIMATE)")
     row("k1", 2, "M4 × 12 into M4 inserts in 2 printed belly bosses", f"K1 {K1_MASS:.2f} kg × 3 g, 2 screws", K1_MASS * G * 3 / 2, C["ins"][4], "insert pull-out")
-    row("power_bracket", 2, "M3 × 8 countersunk from below into M3 inserts in the bracket floor", "bracket + F1 + R5 + XT90 0.2 kg × 3 g + 50 N lead pull, 2 screws",
+    row("power_bracket", 2, "M3 × 8 countersunk from below into M3 inserts in the bracket floor", "bracket + F1 + R5 0.2 kg × 3 g + 50 N lead pull, 2 screws",
         (0.2 * G * 3 + 50.0) / 2, C["ins"][3], "insert pull-out")
     row("clamp", 4, "M4 × 8 countersunk from below into the tapped 6061 foot (2 per plate)", f"plate + 2 NH-50 {0.10 + 2 * NH50_MASS:.2f} kg × 3 g + 50 N lead pull, 2 screws",
         ((0.10 + 2 * NH50_MASS) * G * 3 + 50.0) / 2, 3.0 * BELLY_T * C["bear"] * 4 / 3, "csk bearing in the 3 mm belly (M4)")
