@@ -287,7 +287,7 @@ class Base:
     wheel_motor: str = "GIM6010-8"
     clearance: float = 0.025
     height: float = 0.13
-    struct_mass: float = 4.414     # W31b (2026-11-29): full A11 plate with the w0 arm (+47 g), trims −75 g, pod ribs +5 g, snap-on deck cover 221 g (PIP_DECK_PLATE=full, PIP_DECK_COVER=shell defaults in base.py) → base ≈ 10.19 kg (≤ 12, D35). W30a (2026-11-29): + A11 deck_plate 0.185 kg, deck −0.025, fasteners −0.011 → base ≈ 9.996 kg. W25d (2026-11-29) sliced audit: all printed base parts 3.76 kg (≈ 1.27 kg had been missing: belly + liners, caster guides, rim, hangers, cradles + lids) + fasteners 0.55 kg (D33 cut 237 → 153 screws) + metal; honest base ≈ 9.8 kg ≤ 10 (D33). Was 3.09 (W24b), 2.0 before
+    struct_mass: float = 4.478     # W36c (2026-11-30): + belly posts, spacers, K1/bracket/clamp mounts → base ≈ 11.04 kg with the board pair (≤ 12, D35). W31b (2026-11-29): full A11 plate with the w0 arm (+47 g), trims −75 g, pod ribs +5 g, snap-on deck cover 221 g (PIP_DECK_PLATE=full, PIP_DECK_COVER=shell defaults in base.py) → base ≈ 10.19 kg (≤ 12, D35). W30a (2026-11-29): + A11 deck_plate 0.185 kg, deck −0.025, fasteners −0.011 → base ≈ 9.996 kg. W25d (2026-11-29) sliced audit: all printed base parts 3.76 kg (≈ 1.27 kg had been missing: belly + liners, caster guides, rim, hangers, cradles + lids) + fasteners 0.55 kg (D33 cut 237 → 153 screws) + metal; honest base ≈ 9.8 kg ≤ 10 (D33). Was 3.09 (W24b), 2.0 before
     shell_mass: float = 0.33       # FROM CAD: four skirt quarters
     electronics_mass: float = 0.35 # DC-DC, CAN, flow sensor, wiring, e-stop
     lidar_mass: float = 0.15
@@ -295,7 +295,7 @@ class Base:
     battery_mass: float = 1.10     # loop 13: Lumenier NAV-class 6S 10 Ah 21700 pack 975 g + 30 A BMS + printed sleeve (was 1.5 ESTIMATE)
     battery_wh: float = 222.0
     # A10 v2 (2026-11-27, review finding 4: tip-over; rnd/tip.py). Mass moved / added low in the base:
-    power_board_mass: float = 0.75 # ESTIMATE: the A5 v2 power stage (K1 contactor ≈ 0.32, Al clamp plate 150×100×5 = 0.20 FROM volume, 3 RH-50 + 3 IRFB7530 + driver ≈ 0.10, bulk cap ≈ 0.05, K2 / fuses / 10 AWG ≈ 0.08) was in no mass budget; it now sits on the belly next to the battery (rnd/parts/base.py power_board)
+    power_board_mass: float = 1.53 # W36c (2026-11-30): the W31a two-board stack (4-layer power board + logic board, C1, studs, heatsink bars, spacers) + K1, F1 + R5 bracket, two Al clamp angles with R1–R3/R7/TH1, FROM CAD (sizes ESTIMATE); was 0.75 ESTIMATE
     caster_r: float = 0.205        # D18b ball contact radius at the 4 diagonals (FROM CAD: the housing clears the skirt and the 45° dock-pad carrier)
     caster_float: float = 0.022    # D18b free stroke when released: clears a 15 mm threshold + 7 mm of pile (R4)
     caster_take_up: float = 0.001  # ESTIMATE: travel before a locked caster carries load (rod-lock bite ≈ 0.5 mm + printed guide ≈ 0.5 mm); bench-test
@@ -306,7 +306,7 @@ class Base:
     ballast_mass: float = 4.9      # FROM CAD (rnd/parts/base.py ballast(): 2 × 92 × 44.45 × 76.2 mm steel (D26: saw-cut 1-3/4 × 3" flat bar), 7.85 g/cm³ = 2 × 2.45 kg): removable, lifts out through two deck hatches; carried as its own pieces (R3)
     ballast_on: bool = True        # False = the robot without its ballast blocks (tip.py compares both)
     ballast_xyz: tuple = (-0.105, 0.0857, 0.0691)  # FROM CAD (base.BAL_X/Y/Z): centroid of the left block (the right one mirrors y), m from the base centre / floor
-    power_board_xyz: tuple = (0.095, -0.076, 0.0525)  # FROM CAD (base.PB_X/Y/Z): power_board envelope centroid (front-right sector, 315°)
+    power_board_xyz: tuple = (0.0434, -0.0227, 0.0642)  # W36c FROM CAD: board stack + chassis power parts centroid
 
 
 @dataclass
