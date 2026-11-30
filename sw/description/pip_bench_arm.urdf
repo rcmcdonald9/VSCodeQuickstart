@@ -66,9 +66,9 @@
   </joint>
   <link name="upper">
     <inertial>
-      <origin xyz="0 0 -0.10035" rpy="0 0 0"/>
-      <mass value="2.374"/>
-      <inertia ixx="0.0124371" iyy="0.0124371" izz="0.00117287" ixy="0" ixz="0" iyz="0"/>
+      <origin xyz="0 0.00663336 -0.102735" rpy="0.0244639 0 0"/>
+      <mass value="2.77"/>
+      <inertia ixx="0.0135277" iyy="0.012904" izz="0.00216268" ixy="0" ixz="0" iyz="0"/>
     </inertial>
     <visual><geometry><mesh filename="meshes/visual/upper_dark.stl"/></geometry><material name="dark"/></visual>
     <visual><geometry><mesh filename="meshes/visual/upper_green.stl"/></geometry><material name="green"/></visual>
@@ -88,8 +88,8 @@
   <link name="fore">
     <inertial>
       <origin xyz="0 0 -0.11" rpy="0 0 0"/>
-      <mass value="0.8433"/>
-      <inertia ixx="0.00472771" iyy="0.00472771" izz="0.000277275" ixy="0" ixz="0" iyz="0"/>
+      <mass value="0.4473"/>
+      <inertia ixx="0.00250766" iyy="0.00250766" izz="0.000147071" ixy="0" ixz="0" iyz="0"/>
     </inertial>
     <visual><geometry><mesh filename="meshes/visual/fore_dark.stl"/></geometry><material name="dark"/></visual>
     <visual><geometry><mesh filename="meshes/visual/fore_steel.stl"/></geometry><material name="steel"/></visual>

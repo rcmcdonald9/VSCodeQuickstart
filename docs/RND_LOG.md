@@ -1813,3 +1813,14 @@ One long push instead of half-hour runs. In order:
   - **Follow-ups if adopted:** stow seed, belt and kit text, guide hood steps, committing the hull set.
   - **Lead fix for the trap W42b hit:** `rnd/out/web` now records the PIP_* design switches it was exported under (`switches.txt`). `harness_cad.ensure_web_meshes` re-exports when they differ, because the stale-mesh check only compared file times. The first check after this change re-exports once (≈ 5–10 min).
   - **Owner decision:** adopt yaw-aft (flip the default), and separately the +5° hard roll limit (R16 71 → 49 %).
+- **W44a (elbow motor booked at its CAD centroid): merged.**
+  - Where the motor sits: D20 83.67 mm up the upper arm and 46.4 mm inboard; gim6010 70.42 mm.
+  - `elbow_hub_mass` 0.12 → 0 (it was counted twice).
+  - Totals unchanged.
+  - Effect: R2 spec 2.56 → 2.63×, R2b 5.92 → 5.89 mm, A10 worst 47.4 mm, R2d 1.039, task sim nominal 7 → 8/21.
+  - The full run also corrected two scorecard rows that were out of date: R1 95 %, R12 95 mm.
+  - Watch item: kitchen/as still passes, but its minimum ZMP margin fell from 92/57 to 66/21 mm. This looks like the transient, not the mass model; task_sim.json awaits the next full Monte Carlo.
+  - **Lead:**
+    - sw/bench_env books the motor in the upper arm the same way;
+    - the description was re-exported (checks OK); test_description + test_s2 17/17;
+    - fixed the inline_study sentence that contradicted itself (I1/I2a now pass A10).

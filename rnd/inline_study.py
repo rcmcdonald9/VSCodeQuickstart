@@ -1034,7 +1034,8 @@ def recommendation(res, keys):
           f"I1 {i1['hug']['worst']:.2f}×, I2a {i2a['hug']['worst']:.2f}×, **I2b {i2b['hug']['worst']:.2f}×** (its 20 N·m J8009 elbow: "
           f"{'below' if i2b['hug']['worst'] < 1.5 else 'above'} the 1.5× rule; the first version's 1.72× was at 0.20 m). B1 and B1y share the hug "
           "(the forearm is the same) and pass it only just, with equal shares and before thermal derating.",
-          f"- **All-inline is not recommended** (Astra #3 Part A, and this rerun): I1 / I2a miss A10 ({i1['tip']['n_ok']}/16, {i2a['tip']['n_ok']}/16), "
+          f"- **All-inline is not recommended** (Astra #3 Part A, and this rerun): I1 / I2a A10 {i1['tip']['n_ok']}/16 and {i2a['tip']['n_ok']}/16"
+          f"{' (they pass it now, since the W44a mass bookkeeping)' if min(i1['tip']['n_ok'], i2a['tip']['n_ok']) == 16 else ' (a miss)'}, "
           f"I2b fails the hug at 0.25 m, and every all-inline variant costs {_sd(d(i1, b1))}–{_sd(d(i2b, b1))} landed over B1 for more reflected "
           f"rotor inertia at the hand (reach pose, empty, wrist held: B1 {_me(b1)['worst_free']:.2f} kg → I1 {_me(i1)['worst_free']:.2f}, I2b "
           f"{_me(i2b)['worst_free']:.2f} kg). Keep the inline roll; D20 belts at pitch and elbow.",

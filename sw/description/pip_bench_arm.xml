@@ -21,9 +21,10 @@
    <body name="upper" gravcomp="1" pos="0 0 -0.0993">
     <joint name="yaw" axis="0 0 1" range="-150 150" damping="1.0" armature="0.03" />
     <geom type="capsule" fromto="0 0 0 0 0 -0.2007" size="0.032" mass="2.374" rgba=".9 .9 .9 1" contype="0" conaffinity="0" group="4" />
+<geom type="cylinder" size="0.043 0.025" pos="0 0.04640 -0.11703" euler="90 0 0" mass="0.396" rgba=".1 .1 .1 1" contype="0" conaffinity="0" group="4" />
     <body name="fore" gravcomp="1" pos="0 0 -0.2007">
      <joint name="elbow" axis="0 1 0" range="-150 0" damping="1.0" armature="0.03" />
-     <geom type="capsule" fromto="0 0 0 0 0 -0.22000000000000003" size="0.026" mass="0.8433" rgba=".9 .9 .9 1" contype="0" conaffinity="0" group="4" />
+     <geom type="capsule" fromto="0 0 0 0 0 -0.22000000000000003" size="0.026" mass="0.44730000000000003" rgba=".9 .9 .9 1" contype="0" conaffinity="0" group="4" />
      <body name="wrist" gravcomp="1" pos="0 0 -0.28">
       <joint name="wpitch" axis="0 1 0" range="-120.0 120.0" damping="0.5" armature="0.01" />
       <geom type="sphere" size="0.028" mass="0.3" rgba=".1 .1 .1 1" contype="0" conaffinity="0" group="4" />
