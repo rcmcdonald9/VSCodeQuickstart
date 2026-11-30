@@ -35,7 +35,7 @@ the loop for grasping in any case. Target R2b: uncompensated ≤ 6 mm, after the
 |---|---|---|---|---|---|---|---|
 | Upper bone / elbow housing | 48,433 | 0.95 → 3.79 | 3.98 | 0.18 | 436 | 1.83 | 2.3 / 1.2 (0.4) MPa |
 | Shoulder pitch bracket | 46,370 | 0.90 → 1.97 | 2.20 | 0.14 | 736 | 1.59 | 32.6 / 2.9 (1.6) MPa |
-| Roll link | 23,297 | 0.58 → 0.87 | 1.50 | 0.03 | 736 | 0.67 | 5.2 / 1.2 (0.7) MPa |
+| Roll link | 23,297 | 0.58 → 0.88 | 1.50 | 0.03 | 736 | 0.67 | 5.2 / 1.2 (0.7) MPa |
 | Clevis + yaw block | 43,647 | 0.31 → 0.47 | 1.54 | 0.04 | 736 | 0.38 | 16.6 / 1.1 (0.6) MPa |
 
 ## 2. Bearing play (shimmed pairs, 30 % of 10 µm C0 clearance)
@@ -49,6 +49,6 @@ the loop for grasping in any case. Target R2b: uncompensated ≤ 6 mm, after the
 
 ## 3. Carbon tubes (rnd/bones.py, CF segments only): 1.06 mm (bones.py's whole beam, incl. the printed boxes the FEA already solves: 2.03 mm)
 
-Static arm moments, 1 kg straight out (point masses): 18.0 N·m at the roll link, 14.4 N·m at the yaw seats. Cases solved: Upper bone / elbow housing; Shoulder pitch bracket; Roll link (D24 inline); Clevis + yaw block (D24 inline, + rear arm).
+Static arm moments, 1 kg straight out (point masses): 18.0 N·m at the roll link, 14.5 N·m at the yaw seats. Cases solved: Upper bone / elbow housing; Shoulder pitch bracket; Roll link (D24 inline); Clevis + yaw block (D24 inline, + rear arm).
 
 **Reading:** P2 elements roughly double the P1 bending rotations here, as the review said; P1 FEA alone under-states the deflection. The stress margins in fea.md (P1, 99.5th percentile) are re-checked by the P2 column: compare with the 12 MPa across-layer allowable.

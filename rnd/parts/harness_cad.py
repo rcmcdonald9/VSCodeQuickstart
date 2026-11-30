@@ -719,7 +719,8 @@ ARM_VIA = {"roll_link": "roll link: internal ribbon channel 12 × 4 mm (ferrule 
 
 # W33c: the shoulder node's plug sites (roll-module frame = rollout at roll 0): each plug's front face on the node board (it lies
 # on the band's shelf, roll.NODE_SHELF, top z −52.4; board 1.6 mm), axis −z (pushed down into the board's socket from above)
-ELBOW_PLUGS = {"ELB": (-3.0, -60.5, -62.0), "EEN": (1.0, -60.5, -62.0)}   # W33c: plug front faces on the elbow node board (arm frame); ELB axis +X, EEN −X
+# W36a: y −60.5 → −55.5, so the XT30's socket (14.5 wide in y) clears the bay cover pod's chamfered top −Y edge by 1.5 mm
+ELBOW_PLUGS = {"ELB": (-3.0, -55.5, -62.0), "EEN": (1.0, -55.5, -62.0)}   # W33c: plug front faces on the elbow node board (arm frame); ELB axis +X, EEN −X
 from .arm import WRP_PLUG          # W33c: the DM-J4310 plug's front face (forearm frame), axis −z, beside the wrist can's +X side
 NODE_PLUGS = {"YAW": (-145.0, 52.0, -50.4), "SND": (-145.0, 78.0, -50.4), "YEN": (-145.0, 104.0, -50.4)}
 

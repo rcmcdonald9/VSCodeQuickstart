@@ -4,12 +4,12 @@
 
 | Metric | Now | Target | |
 |---|---|---|---|
-| R17 pinch (HARD GATE; rnd/pinch.py): joint-nip fails / exposed drive parts (12 mm probe; every moving gap ≤ 8 mm or ≥ 25 mm over its range) | 5 / 5 | 0 / 0 | ❌ |
+| R17 pinch (HARD GATE; rnd/pinch.py): joint-nip fails / exposed drive parts (12 mm probe; every moving gap ≤ 8 mm or ≥ 25 mm over its range) | 4 / 0 | 0 / 0 | ❌ |
 | A10 tip-over (HARD GATE; rnd/tip.py): 16 cases (1 / 2.5 kg, load at a wheel / between, braking, 30 N push at 1 m), ZMP reserve over every heading, with the rules sw/safety.py enforces | 16/16 (worst 42 mm); 16/16 (worst 42 mm) once SW-T1 person within reach, SW-T2 caster lock (D18b), SW-T4 threshold speed (D2b), SW-T6 person approaching (A10 real states), SW-T7 basket carry are in the supervisor | 16/16 ≥ 30 mm | ✅ |
 | R1 reach coverage, collision-free (6 target sets; counter = top-down or 45°) | 99% | ≥ 95 % | ✅ |
 | R2 two-handed tasks feasible | 4/4 | all | ✅ |
 | R12 min tip-over margin, 1 kg at reach | 101 mm | ≥ 50 mm | ✅ |
-| R2 min joint margin at spec load (rated, planar check) | 1.91× | ≥ 1.5× | ✅ |
+| R2 min joint margin at spec load (rated, planar check) | 1.90× | ≥ 1.5× | ✅ |
 | R2c 20 lb two-handed hug, held close (4.54 kg per forearm at ≤ 0.25 m from the elbow): min rated margin, shoulder pitch / elbow (rnd/payload_study.py) | gim6010: 0.72× (0.20 m: 0.85×) ❌; D20 (on hold): 1.47× → fails with D20 too | ≥ 1.5× rated (a hold), default config | ❌ |
 | R2d 20 lb laundry basket, floor → carry → bed (rnd/basket.py: peak ≥ 1.5× pick / ≥ 2× and ≤ 15 K over a 2-min carry, tip ≥ 30 mm) | gim6010: FAIL (worst 0.64 of the rule); D20 (on hold, basket.json): pass → pass with D20 only | pass, default config | ❌ |
 | R3 upper core (arms detached) | 9.3 kg | ≤ 10 kg | ✅ |
@@ -29,7 +29,7 @@
 | R12 socket bearing static safety (min) | 3.5 | ≥ 2 | ✅ |
 | R2 hand positioning error, joint chain RSS at 0.6 m (with joint-side encoders; without) | 0.9 mm (4.3) | ≤ 2 mm | ✅ |
 | R2 torso sway from mast bending (worst static) | 1.7 mm | ≤ 2 mm | ✅ |
-| R5 lift: torque margin / full-travel time | 1.58× / 3.5 s | ≥ 1.5× / ≤ 6 s | ✅ |
+| R5 lift: torque margin / full-travel time | 1.57× / 3.5 s | ≥ 1.5× / ≤ 6 s | ✅ |
 | R6 base speed at rated motor rpm | 0.96 m/s | ≥ 0.8 m/s | ✅ |
 | R4 15 mm threshold: peak torque margin (transient < 1 s) | 1.5× (7.6 of 11 N·m peak) | ≥ 1.5× | ❌ |
 | R10 first-build hands-on time (estimate, BUILD_v4.md): tracked, no hard target (owner 2026-11-26); lower is a priority | 25 h | minimise | — |

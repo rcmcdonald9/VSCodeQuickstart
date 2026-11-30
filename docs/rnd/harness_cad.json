@@ -956,14 +956,14 @@
     "18e": 2,
     "26tp": 1
    },
-   "length_mm": 114.9,
+   "length_mm": 117.4,
    "r_env": 1.4,
    "bend_static": 5.4,
    "bend_flex": 18.0,
    "bend_fan": 5.4,
    "corners_min": [
-    6.3,
-    5.4
+    21.4,
+    18.0
    ],
    "bend_fail": [],
    "fails": [],
@@ -975,13 +975,13 @@
    "wires": {
     "sh4": 1
    },
-   "length_mm": 169.6,
+   "length_mm": 172.2,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    6.3,
+    7.0,
     4.0
    ],
    "bend_fail": [],
@@ -1471,14 +1471,14 @@
     "18e": 2,
     "26tp": 1
    },
-   "length_mm": 114.9,
+   "length_mm": 117.4,
    "r_env": 1.4,
    "bend_static": 5.4,
    "bend_flex": 18.0,
    "bend_fan": 5.4,
    "corners_min": [
-    6.3,
-    5.4
+    21.4,
+    18.0
    ],
    "bend_fail": [],
    "fails": [],
@@ -1490,13 +1490,13 @@
    "wires": {
     "sh4": 1
    },
-   "length_mm": 169.6,
+   "length_mm": 172.2,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    6.3,
+    7.0,
     4.0
    ],
    "bend_fail": [],

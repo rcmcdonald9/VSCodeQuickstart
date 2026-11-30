@@ -42,7 +42,7 @@
 | elbow cassette plate A | 6 × 84 × 146 | 29 | ✅ |
 | elbow pulley hub | 73 × 145 × 145 | 134 | ✅ |
 | cover yaw hood (inline roll) | 76 × 97 × 132 | 83 | ✅ |
-| cover elbow_bay | 32 × 108 × 131 | 46 | ✅ |
+| cover elbow_bay | 32 × 108 × 131 | 50 | ✅ |
 | elbow cassette plate | 5 × 81 × 128 | 19 | ✅ |
 | lift cover | 89 × 119 × 125 | 98 | ✅ |
 | palm | 64 × 75 × 122 | 194 | ✅ |
@@ -118,4 +118,4 @@
 | upper core | 9.26 |
 | arm (each) | 5.56 |
 | battery | 1.10 |
-| total robot | 31.66 |
+| total robot | 31.67 |

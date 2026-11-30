@@ -6,10 +6,10 @@
 
 | K (N·m) | 4.5 | 5.0 | 5.4 | 5.6 |
 |---|---|---|---|---|
-| p95, 0 kg | 5.47 | 5.30 | 5.27 | 5.27 |
-| p95, 0.5 kg | 7.73 | 7.43 | 7.29 | 7.20 |
-| p95, 1 kg | 10.04 | 9.74 | 9.51 | 9.45 |
-| rated / p95 at 1 kg | 1.420 | 1.463 | 1.498 | 1.507 |
+| p95, 0 kg | 5.47 | 5.31 | 5.28 | 5.27 |
+| p95, 0.5 kg | 7.74 | 7.44 | 7.29 | 7.21 |
+| p95, 1 kg | 10.04 | 9.74 | 9.52 | 9.46 |
+| rated / p95 at 1 kg | 1.419 | 1.463 | 1.497 | 1.506 |
 
 | Motor torque needed at the pitch joint | 95th percentile | Worst pose |
 |---|---|---|
@@ -28,7 +28,7 @@ The planar check in [arm sizing](arm_sizing.md) only looks at a straight horizon
 | Joint | Actuator × ratio | Need: 95th pct / worst (N·m) | Rated / peak | Margin rated/p95 | Margin peak/worst |
 |---|---|---|---|---|---|
 | shoulder_pitch | GIM6010-8 × 3 | 9.3 / 13.6 | 14.2 / 31.3 | 1.53 | 2.31 ✅ |
-| shoulder_roll | GIM8108-36 × 1 | 14.6 / 18.7 | 35.1 / 102.9 | 2.41 | 5.51 ✅ |
+| shoulder_roll | GIM8108-36 × 1 | 14.6 / 18.7 | 35.1 / 102.9 | 2.41 | 5.50 ✅ |
 | upper_yaw | GIM6010-8 × 2 | 5.7 / 7.6 | 9.5 / 20.9 | 1.66 | 2.76 ✅ |
 | elbow | GIM6010-8 × 2.2 | 6.7 / 7.6 | 10.4 / 23.0 | 1.57 | 3.04 ✅ |
 | wrist_pitch | DM-J4310-2EC_V1.1 × 1 | 1.8 / 1.9 | 3.0 / 7.0 | 1.64 | 3.64 ✅ |

@@ -711,7 +711,15 @@ ELBOW_DOME = dict(clear=1.8, end_gap=4.0, skirt=14.0, boss_r=47.6, boss_d=7.6, b
 # because the cover slides on from −Y over the plugged node). The cartridge lead (L-ELB) and the encoder lead (L-EEN) come up the
 # bay and plug into the node's two faces along ±X, with the bay open (guide 11.7); the pod closes over them with the cover
 # (16.2). It stays inside the dome's own y span (the torso side), so it comes no nearer the torso than the dome did.
-ELBOW_POD = dict(x=(-52.0, 52.0), y=(-71.6, -44.3), z=(-78.0, -46.0), wall=2.2)   # open on +Y: it closes on the bone's fence (arm.NODE_FENCE)
+# W36a (rnd.pinch, R17): the pod's inner cut opens the dome's top down to z −96 for the leads, but its ±X walls stopped at z −78,
+# so a Ø12 probe went in sideways between their bottom edge and the dome (|x| ≥ 49.8, z −96…−78; the can's top and the motor,
+# 663/691 mm²). The ±X and −Y walls now run down to `wall_z0` (z −117, where the dome's outside reaches |x| 52) and close on
+# the dome; the pocket between them and the dome's shoulders stays hollow. And the pod's top −Y edge came 17.9 mm from the
+# torso shell at pitch 60 (a tier-1 nip): it is chamfered on the plane `chamfer` (y, z: from z −62.5 on the −Y face to y −59.5
+# on the top), ≥ 27 mm from the torso at pitch 60 (the gap grows ≈ 0.85 mm per mm in +y and 0.6 per mm down); the node's
+# plugs (y −60.5, z −62) and its leads stay inside.
+ELBOW_POD = dict(x=(-52.0, 52.0), y=(-71.6, -44.3), z=(-78.0, -46.0), wall=2.2,   # open on +Y: it closes on the bone's fence (arm.NODE_FENCE)
+                 cut_z0=-96.0, wall_z0=-117.0, chamfer=((-71.6, -62.5), (-59.5, -46.0)))
 
 
 def _elbow_dome():
@@ -736,9 +744,15 @@ def _elbow_dome():
         d += Pos(x, ye - 0.01, z) * Rot(-90, 0, 0) * Cylinder(c["boss_d"] / 2, -arm.HOUSING["y"] / 2 - 0.3 - ye, align=MIN)
         d -= Pos(x, ye - WALL - 1, z) * Rot(-90, 0, 0) * Cylinder(M3_CLEAR / 2, 40, align=MIN)
     k = ELBOW_POD                                                                    # W33c: the elbow-node pod
-    (px0, px1), (py0, py1), (pz0, pz1), pw = k["x"], k["y"], k["z"], k["wall"]
-    pod = Pos((px0 + px1) / 2, (py0 + py1) / 2, (pz0 + pz1) / 2) * Box(px1 - px0, py1 - py0, pz1 - pz0)
-    d = (d + pod) - Pos((px0 + px1) / 2, (py0 + pw + py1 + 5) / 2, (pz0 - 18 + pz1 - pw) / 2) * Box(px1 - px0 - 2 * pw, py1 + 5 - py0 - pw, pz1 - pw - pz0 + 18)
+    (px0, px1), (py0, py1), (_, pz1), pw = k["x"], k["y"], k["z"], k["wall"]
+    (ya, za), (yb, zb) = k["chamfer"]
+    ang = math.degrees(math.atan2(yb - ya, zb - za))                                 # the chamfer's outward normal (0, −cos, sin) of its slope
+    nrm = (0.0, -math.cos(math.radians(ang)), math.sin(math.radians(ang)))
+    half = lambda off: Pos(0, ya + nrm[1] * (200 - off), za + nrm[2] * (200 - off)) * Rot(90 - ang, 0, 0) * Box(400, 400, 400)   # torso side of the plane
+    box = lambda x0, x1, y0, y1, z0, z1: Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
+    inner = lambda z0: box(px0 + pw, px1 - pw, py0 + pw, py1 + 5, z0, pz1 - pw) - half(pw)
+    pod = box(px0, px1, py0, py1, k["wall_z0"], pz1) - half(0.0) - inner(k["wall_z0"] - 1) - ax(ye, ri, y_top - ye + 1)   # walls only
+    d = (d + pod) - inner(k["cut_z0"])                                               # the dome's top open for the leads above z −96
     d -= arm._housing_solid(-0.3)
     d -= arm.upper_bone()
     for n, p in [(n, p) for n, p, _ in elbow_parts()[0]] + [(n, p) for n, p, _ in elbow_parts()[1]]:

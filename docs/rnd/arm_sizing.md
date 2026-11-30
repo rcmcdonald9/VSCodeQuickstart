@@ -6,8 +6,8 @@ Arm 0.30 + 0.28 + 0.16 m, payload 1.0 kg, shoulder balancer K = 6.0 N·m (τ = K
 
 | Joint | Cartridge × ratio | Need static / dynamic (N·m) | Rated / peak available | Margin rated (static) | Margin peak (dynamic) | Joint speed (rad/s) |
 |---|---|---|---|---|---|---|
-| shoulder_pitch | GIM6010-8 × 3 | 12.49 / 18.70 | 14.2 / 31.3 | 1.14 | 1.68 ⚠️ | 4.2 |
-| shoulder_roll | GIM8108-36 × 1 | 18.49 / 24.70 | 35.1 / 102.9 | 1.90 | 4.17 ✅ | 5.0 |
+| shoulder_pitch | GIM6010-8 × 3 | 12.50 / 18.72 | 14.2 / 31.3 | 1.14 | 1.67 ⚠️ | 4.2 |
+| shoulder_roll | GIM8108-36 × 1 | 18.50 / 24.72 | 35.1 / 102.9 | 1.90 | 4.16 ✅ | 5.0 |
 | elbow | GIM6010-8 × 2.2 | 7.65 / 9.41 | 10.4 / 23.0 | 1.37 | 2.44 ⚠️ | 5.7 |
 | wrist_pitch | DM-J4310-2EC_V1.1 × 1 | 1.92 / 2.09 | 3.0 / 7.0 | 1.56 | 3.36 ✅ | 12.6 |
 
@@ -15,8 +15,8 @@ Arm 0.30 + 0.28 + 0.16 m, payload 1.0 kg, shoulder balancer K = 6.0 N·m (τ = K
 
 | Joint | Cartridge × ratio | Need static / dynamic (N·m) | Rated / peak available | Margin rated (static) | Margin peak (dynamic) | Joint speed (rad/s) |
 |---|---|---|---|---|---|---|
-| shoulder_pitch | GIM6010-8 × 3 | 7.48 / 10.29 | 14.2 / 31.3 | 1.91 | 3.05 ✅ | 4.2 |
-| shoulder_roll | GIM8108-36 × 1 | 13.48 / 16.29 | 35.1 / 102.9 | 2.60 | 6.31 ✅ | 5.0 |
+| shoulder_pitch | GIM6010-8 × 3 | 7.49 / 10.31 | 14.2 / 31.3 | 1.90 | 3.04 ✅ | 4.2 |
+| shoulder_roll | GIM8108-36 × 1 | 13.49 / 16.31 | 35.1 / 102.9 | 2.60 | 6.31 ✅ | 5.0 |
 | elbow | GIM6010-8 × 2.2 | 2.63 / 2.84 | 10.4 / 23.0 | 3.97 | 8.10 ✅ | 5.7 |
 | wrist_pitch | DM-J4310-2EC_V1.1 × 1 | 0.66 / 0.68 | 3.0 / 7.0 | 4.54 | 10.29 ✅ | 12.6 |
 
