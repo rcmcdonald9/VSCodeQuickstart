@@ -19,7 +19,7 @@ and the docs they generate. Not touched: CAD geometry, PIP_YAW_AFT, sw/*.
    rnd.tasks_sim --trials 0.
 2. [x] params: per-set CAD motor offset; Arm.elbow_motor_at derived (l_upper − dz); elbow_hub_mass 0; with_arm_motors carries it.
 3. [x] twin motor geom (non-colliding, CAD y), arm_sizing / budget / inline_study consistent.
-4. [ ] after runs, regenerate docs, rnd.check --since dce3ee7, sw/test_description.py.
+4. [x] after runs, regenerate docs, rnd.check --since dce3ee7, sw/test_description.py.
 
 ## Results (before dce3ee7 → after, default d20)
 
@@ -31,3 +31,5 @@ and the docs they generate. Not touched: CAD geometry, PIP_YAW_AFT, sw/*.
 - R1 95.3 % → 95.3 %; R12 94.6 → 95.4 mm. A10 tip 16/16, worst 45.7 → 47.4 mm; R4 threshold 1.542× → 1.541×.
 - Task sim nominal 7 → 8 pass (vacuum/pushpull tracking 26.8° → 10.5°, now passes); kitchen zmp oct/dia 92/57 → 66/21 mm (still pass).
 - test_params 36/36.
+- rnd.check --since dce3ee7: rnd.basket ✅, rnd.test_params ✅, rnd.run_all --quick ✅ (its quick SCORECARD / twin.md reverted to the
+  full run's). sw/test_description.py: 3 passed, 2 skipped. Done; report handed back.
