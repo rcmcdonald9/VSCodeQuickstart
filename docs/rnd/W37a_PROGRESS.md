@@ -27,10 +27,10 @@ Files: rnd/parts/arm.py, shoulder.py, covers.py (arm functions), harness_cad.py 
   pre-existing checker row, not D20). **Pitch swap ❌ stuck after 0.5 mm by the torso's hub tray (upper.HUB_TRAY, |y| ≤ 46):**
   the D20 can's rear face is at |y| 46.6 (GIM6010 56.6) and the swap needs 8.5 mm along −y. Not in this track's files (see Open).
 - **Stiffness R2b:** arm.HOUSING D20 x 109 → 113 and SIDE_T 0 → 2.0 (inner face where the 109 skin's was: every inside
-  clearance unchanged; the layer is added after the can cut). FEA elbow-housing case (P2, h 4.5, 53 k el.): rot 4.59 → 3.65
-  mrad, hand 2.39 → 1.77 mm (total 6.5 → ≈ 5.9 mm). Mass +76.3 g, not ≈ +10 g: the 2 mm layer over both 196 × 87 mm side
+  clearance unchanged; the layer is added after the can cut). FEA elbow-housing case (P2, h 4.5, 54 k el.): rot 4.59 → 3.78
+  mrad, hand 2.39 → 1.83 mm (with the channels and the belt-band trim below; total 6.5 → ≈ 5.94 mm). Mass +76.3 g, not ≈ +10 g: the 2 mm layer over both 196 × 87 mm side
   faces is 57 cm³ (W35a's estimate counted only the widening).
-- **params d20 / d20_yaw (FROM CAD):** bone_mass_upper 1.007 → 1.082 (+76.3 g housing layers, −3.6 g harness channels and
+- **params d20 / d20_yaw (FROM CAD):** bone_mass_upper 1.007 → 1.079 (+76.0 g housing layers, −5.9 g harness channels, the split and
   1.2 mm cuts, +2.2 g dome bosses), pitch_module_mass 1.126 → 1.122 (tie relief, strap). BASELINE arm: bone_mass_upper
   1.2475, pitch_module_mass 1.233 kg.
 - **Spacing R15:** the 2 hard arm pairs (upper_bone × e_can / e_motor 0.0) are gone. The D20 bone cuts round the can's
@@ -47,10 +47,12 @@ Files: rnd/parts/arm.py, shoulder.py, covers.py (arm functions), harness_cad.py 
   over the umbilical). harness_cad: static 0 / bend 0 / sweep hard 0.
 - **Guide checker (arm steps 6, 8–12, 15, 16; `--jobs 2`, on rnd/out/web less the 40 W36c base parts that no guide step
   lists yet: with them web_assembly.resolve exits "parts in no step" before checking anything).** First run 37 rows; fixed
-  here: 9.8 L/R-TRK-A × bone (the D20 channels now follow the routes' filleted centrelines, as the GIM6010 ones do), 11.7
-  node plugs (ELBOW_PLUGS +8 mm on D20: the Ø20 finger columns ran 2.1–2.8 mm into the housing top / can, which sit 9–12 mm
-  higher than on the GIM6010), 11.7 EEN mate × TRK-E ties (the node lead leaves the board 3 mm lower), 16.2 dome × L-ELB tie
-  (ELB loose behind the can: no Ø5.9 tie ring in the 4 mm gap).
+  here: 9.8 L/R-TRK-A × bone (the D20 channels now follow the routes' filleted centrelines, as the GIM6010 ones do); 11.7
+  node plugs (D20 ELBOW_PLUGS: EEN + 5.5 mm, ELB + 4 mm and 1 mm toward +y: the Ø20 finger columns ran 2.1–2.8 mm into the
+  housing top / can, 9–12 mm higher than on the GIM6010, and at + 8 the ELB body met the pod's W36a chamfer); 11.7 EEN mate
+  × TRK-E ties (the node lead's first tie past the socket); 16.2 dome × L-ELB tie (ELB loose behind the can: no Ø5.9 tie
+  ring in the 4 mm gap); 10.3 belt × bone 0.3 mm (the cassette's belt going in from below met the side layer's bottom-edge
+  fillet: the layer stops at z −236.7 over the belt's band, BELT_Y ± 10.5). FEA housing term with all of it: 1.83 mm.
 
 ## Open (not in this track's files)
 1. **Torso hub tray / hub board vs the D20 pitch cans (upper.py HUB_TRAY, harness_cad HUB_SITE: torso / W33b).** The cans'

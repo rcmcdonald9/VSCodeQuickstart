@@ -66,7 +66,11 @@ BELT_Y = _y(_V2["belt_c"])                                         # 20.2
 CAS_A = (_y(_V2["jA"][1]) - 1.0, _y(_V2["jA"][0]))                  # 6 mm plate, bearing A flush on the pulley side (3.7 … 9.7; 0.5 mm to the pulley)
 CAS_B = (_y(_V2["jB"][1]), _y(_V2["jB"][0]) + 0.2)                  # bearing B flush on the pulley side; loop 40: 6 → 5.2 mm (the D15 hub moved it 0.8 mm toward the +Y corner skin)
 CAS_POST_X, CAS_POST_Z = 35.0, -ELBOW_Z + BELT_C - 10.0     # loop 38: 32 → 35, boss r 7 (R15: belt ≥ 3 mm); D24: plate B's bosses r 5.3 to clear the 98 mm housing's +Y corners
-CAP_Z = HOUSING["z0"] + 11.5          # housing / bottom-cap split (W24a: + 1.5, see CAS_NOTCH)
+# W37a (guide 10.3, D20): the elbow shaft's integral 62T (r 50.8) goes in from below past the split, where the skin's
+# bottom-edge fillet leaves an opening of only ±50.6 at z0 + 11.5 (0.3 mm interference, the 62T's whole flange). D20 splits
+# 1.5 mm higher (±51.6 there, 0.8 mm clear); the seat-cap screw heads stay where they were (CAP_DZ off their head_z).
+CAP_DZ = 1.5 if D20 else 0.0
+CAP_Z = HOUSING["z0"] + 11.5 + CAP_DZ  # housing / bottom-cap split (W24a: + 1.5, see CAS_NOTCH)
 # W24a (build guide finding: the elbow cassette caught the upper bone's bottom opening, ≈ 1.4–2 mm, 85–95 mm below its
 # seat). The opening is the cap split, CAP_Z, which sat inside the housing's r 26 bottom-edge fillet: there the skin's
 # inner face was at x ±41.96 while the cassette's Ø14 M5 spacers and plate A's r 7 post bosses reach x ±42.0 (no
@@ -287,8 +291,8 @@ SEAT_Y = {"-": (-HOUSING["y"] / 2 - 4.0, 8.0), "+": (HOUSING["y"] / 2 - 7.0, 7.0
 SEAT_LUG_R, SEAT_LUG_H = 35.0, 20.0
 # cap screws: −Y 2 × M4 (the boss stands 4 mm proud of the −Y face); +Y 2 × M3 placed inside the housing's rounded +Y
 # corners (the forearm socket sweeps 3 mm outside them)
-SEAT_SCREW = {"-": dict(x=30.5, y=-HOUSING["y"] / 2, insert_d=5.6, clr_d=4.5, head_d=7.5, depth=8.0, head_z=0.0),
-              "+": dict(x=29.5, y=HOUSING["y"] / 2 - 4.5, insert_d=4.0, clr_d=3.4, head_d=6.0, depth=6.0, head_z=4.5)}   # W24a: 6 → 4.5 with CAP_Z + 1.5 (the head stays where it was, 1.5 mm under the lug)
+SEAT_SCREW = {"-": dict(x=30.5, y=-HOUSING["y"] / 2, insert_d=5.6, clr_d=4.5, head_d=7.5, depth=8.0, head_z=0.0 - CAP_DZ),
+              "+": dict(x=29.5, y=HOUSING["y"] / 2 - 4.5, insert_d=4.0, clr_d=3.4, head_d=6.0, depth=6.0, head_z=4.5 - CAP_DZ)}   # W24a: 6 → 4.5 with CAP_Z + 1.5 (the head stays where it was, 1.5 mm under the lug)
 
 
 # R17 (ELBOW_GAP): a static round sleeve over the elbow shaft across the 25.5 mm gap to the forearm hub, from the +Y face
