@@ -16,41 +16,41 @@ Scenarios (20 lb = 9.07 kg):
 - C: two arms, 4.54 kg each at the grasp points, arm at 45° (lifting a bag off a counter)
 Rule: rated / static ≥ 1.5 for holds; peak / static ≥ 1.5 for brief lifts (< 10 s).
 
-Capacity now (rated / peak at the joint): shoulder_pitch GIM6010-8 ×3.00: 14.2 / 31.3 N·m; elbow GIM6010-8 ×2.00: 9.5 / 20.9 N·m; wrist_pitch DM-J4310-2EC_V1.1 ×1.00: 3.0 / 7.0 N·m
+Capacity now (rated / peak at the joint): shoulder_pitch GIM8108-8 ×3.15: 22.4 / 65.8 N·m; elbow GIM8108-8 ×3.10: 22.1 / 64.8 N·m; wrist_pitch DM-J4310-2EC_V1.1 ×1.00: 3.0 / 7.0 N·m
 
 | Case | Shoulder pitch N·m (rated× / peak×) | Elbow N·m (rated× / peak×) | Wrist pitch N·m (rated× / peak×) |
 |---|---|---|---|
-| Today's spec: 1 kg, one hand, arm straight out | 12.2 (1.17× / 2.58×) ⚠️ brief only | 7.0 (1.35× / 2.98×) ⚠️ brief only | 1.9 (1.62× / 3.78×) ✅ |
-| A: 20 lb in one hand, arm straight out | 70.4 (0.20× / 0.45×) ❌ | 41.5 (0.23× / 0.50×) ❌ | 14.2 (0.21× / 0.49×) ❌ |
-| A': 20 lb in one hand, elbow at 90° (hand 0.43 m out) | 41.5 (0.34× / 0.75×) ❌ | 41.5 (0.23× / 0.50×) ❌ | 14.2 (0.21× / 0.49×) ❌ |
-| B: 20 lb two-handed hug, 10 lb per arm, load 0.20 m out on the forearms | 11.6 (1.22× / 2.69×) ⚠️ brief only | 11.6 (0.82× / 1.80×) ⚠️ brief only | 0.3 (9.27× / 21.62×) ✅ |
-| B (R2c spec): same, load 0.25 m out | 13.9 (1.03× / 2.26×) ⚠️ brief only | 13.9 (0.69× / 1.51×) ⚠️ brief only | 0.3 (9.27× / 21.62×) ✅ |
-| B: same, load 0.30 m out | 16.1 (0.89× / 1.95×) ⚠️ brief only | 16.1 (0.59× / 1.30×) ❌ | 0.3 (9.27× / 21.62×) ✅ |
-| C: 20 lb two-handed bag, 10 lb per hand, arm at 45°, elbow straight | 26.6 (0.53× / 1.18×) ❌ | 15.7 (0.61× / 1.33×) ❌ | 5.1 (0.58× / 1.36×) ❌ |
+| Today's spec: 1 kg, one hand, arm straight out | 12.6 (1.78× / 5.23×) ✅ | 7.6 (2.89× / 8.47×) ✅ | 1.9 (1.56× / 3.64×) ✅ |
+| A: 20 lb in one hand, arm straight out | 70.9 (0.32× / 0.93×) ❌ | 42.2 (0.52× / 1.54×) ⚠️ brief only | 14.3 (0.21× / 0.49×) ❌ |
+| A': 20 lb in one hand, elbow at 90° (hand 0.43 m out) | 42.2 (0.53× / 1.56×) ⚠️ brief only | 42.2 (0.52× / 1.54×) ⚠️ brief only | 14.3 (0.21× / 0.49×) ❌ |
+| B: 20 lb two-handed hug, 10 lb per arm, load 0.20 m out on the forearms | 12.3 (1.83× / 5.37×) ✅ | 12.3 (1.80× / 5.28×) ✅ | 0.4 (7.67× / 17.90×) ✅ |
+| B (R2c spec): same, load 0.25 m out | 14.5 (1.55× / 4.54×) ✅ | 14.5 (1.52× / 4.47×) ✅ | 0.4 (7.67× / 17.90×) ✅ |
+| B: same, load 0.30 m out | 16.7 (1.34× / 3.94×) ⚠️ brief only | 16.7 (1.32× / 3.88×) ⚠️ brief only | 0.4 (7.67× / 17.90×) ✅ |
+| C: 20 lb two-handed bag, 10 lb per hand, arm at 45°, elbow straight | 27.0 (0.83× / 2.44×) ⚠️ brief only | 16.1 (1.37× / 4.02×) ⚠️ brief only | 5.2 (0.58× / 1.35×) ❌ |
 
-## D20 candidate: GIM8108-8 at shoulder pitch and elbow, both 3:1
+## Old set (PIP_ARM_MOTORS=gim6010): GIM6010-8, pitch 3:1, elbow 2.2:1
 
-Capacity: shoulder_pitch 21.4 / 62.7 N·m; elbow 21.4 / 62.7 N·m; wrist_pitch 3.0 / 7.0 N·m
+Capacity: shoulder_pitch 14.2 / 31.3 N·m; elbow 10.4 / 23.0 N·m; wrist_pitch 3.0 / 7.0 N·m
 
 | Case | Shoulder pitch (rated× / peak×) | Elbow (rated× / peak×) |
 |---|---|---|
-| Today's spec: 1 kg, one hand, arm straight out | 1.75× / 5.12× | 3.05× / 8.93× |
-| A: 20 lb in one hand, arm straight out | 0.30× / 0.89× | 0.51× / 1.51× |
-| A': 20 lb in one hand, elbow at 90° (hand 0.43 m out) | 0.51× / 1.51× | 0.51× / 1.51× |
-| B: 20 lb two-handed hug, 10 lb per arm, load 0.20 m out on the forearms | 1.84× / 5.39× | 1.84× / 5.39× |
-| B (R2c spec): same, load 0.25 m out | 1.54× / 4.52× | 1.54× / 4.52× |
-| B: same, load 0.30 m out | 1.33× / 3.90× | 1.33× / 3.90× |
-| C: 20 lb two-handed bag, 10 lb per hand, arm at 45°, elbow straight | 0.80× / 2.35× | 1.37× / 4.00× |
+| Today's spec: 1 kg, one hand, arm straight out | 1.14× / 2.51× | 1.37× / 3.01× |
+| A: 20 lb in one hand, arm straight out | 0.20× / 0.44× | 0.25× / 0.55× |
+| A': 20 lb in one hand, elbow at 90° (hand 0.43 m out) | 0.34× / 0.74× | 0.25× / 0.55× |
+| B: 20 lb two-handed hug, 10 lb per arm, load 0.20 m out on the forearms | 1.16× / 2.56× | 0.85× / 1.87× |
+| B (R2c spec): same, load 0.25 m out | 0.98× / 2.16× | 0.72× / 1.59× |
+| B: same, load 0.30 m out | 0.85× / 1.88× | 0.63× / 1.38× |
+| C: 20 lb two-handed bag, 10 lb per hand, arm at 45°, elbow straight | 0.53× / 1.17× | 0.65× / 1.43× |
 
-**R2c (owner, 2026-11-27): 20 lb carried two-handed, held close (load on the forearms ≤ 0.25 m from the elbows).** At the spec 0.25 m the D20 motors give **1.54× rated** (4.5× peak): just over the 1.5× rule, with equal sharing between the hands and before thermal derating (0.20 m: 1.84×, 0.30 m: 1.33×). The GIM6010s give 0.69× rated at 0.25 m: a brief lift only (1.51× peak). Unequal sharing between the hands: rnd/basket.py share study (docs/rnd/basket.md).
+**R2c (owner, 2026-11-27): 20 lb carried two-handed, held close (load on the forearms ≤ 0.25 m from the elbows).** At the spec 0.25 m the default D20 set gives **1.52× rated** (4.5× peak) with equal sharing between the hands, before thermal derating (0.20 m: 1.80×, 0.30 m: 1.32×). With the upper arm hanging, pitch and elbow carry the same forearm + load moment and the balancer adds nothing (K·sin 0), so both ratios set R2c: at 3:1 / 3:1 both read 1.475× (W35a). The smallest stock-belt ratios that pass are pitch 3.15:1 (20T:63T, 365-5M at the unchanged 70 mm centre) and elbow 3.10:1 (20T:62T, 385-5M). The GIM6010s give 0.72× rated at 0.25 m: a brief lift only (1.59× peak). Unequal sharing between the hands: rnd/basket.py share study (docs/rnd/basket.md).
 
 ## The rest of the robot with 20 lb aboard (R2c ripple check, loop 45)
 
 | Check | Today (2 kg) | With 20 lb | Rule | |
 |---|---|---|---|---|
-| Lift GIM6010: rated / peak margin (20 lb moves at 0.3 m/s²; the pawl holds it at 0 W) | 1.78× / 3.9× | 1.33× / 2.9× | peak ≥ 1.5× for moves < 5 s | ✅ |
-| Base: 15 mm threshold, wheel peak margin | 1.65× | 1.37× | ≥ 1.5× | ❌ |
-| Static tip, hug load between wheels (45°): COM shift 69 mm vs 148 mm edge | — | 80 mm | ≥ 50 mm | ✅ |
-| Same + braking 0.3 m/s² | — | 57 mm | ≥ 30 mm | ✅ |
+| Lift GIM6010: rated / peak margin (20 lb moves at 0.3 m/s²; the pawl holds it at 0 W) | 1.56× / 3.4× | 1.21× / 2.7× | peak ≥ 1.5× for moves < 5 s | ✅ |
+| Base: 15 mm threshold, wheel peak margin | 1.45× | 1.22× | ≥ 1.5× | ❌ |
+| Static tip, hug load between wheels (45°): COM shift 61 mm vs 148 mm edge | — | 87 mm | ≥ 50 mm | ✅ |
+| Same + braking 0.3 m/s² | — | 64 mm | ≥ 30 mm | ✅ |
 
 Planner rules with a load over 1 kg (A10) still apply: carry it pointing at a wheel, brake ≤ 0.3 m/s², crawl near people.

@@ -109,7 +109,8 @@ def mass_lines(key):
 
 
 def variants():
-    from .params import BASELINE as B, with_arm_motors
+    from .params import BASELINE as B0, with_arm_motors
+    B = B0 if B0.arm.arm_motors == "gim6010" else with_arm_motors(B0, "gim6010")   # W35a: B0 = the GIM6010 set (D20 is the default since 2026-11-30)
     out = {}
     for k in KEYS:
         out[k] = B if SET[k] is None else with_arm_motors(B, SET[k])
@@ -124,7 +125,7 @@ def variants():
         have = getattr(out["B1y"].arm, p)
         assert abs(want - have) <= 0.0055, f"params ARM_MOTOR_SETS['d20_yaw'] {p} = {have:.3f}, MASS_LINES give {want:.3f}"
     # Astra #3 major 15: the programmatic default set must equal the default design (env-selected) arm
-    assert dataclasses.replace(with_arm_motors(B, "gim6010").arm) == B.arm, "with_arm_motors(BASELINE, 'gim6010') != BASELINE.arm"
+    assert dataclasses.replace(with_arm_motors(B0, B0.arm.arm_motors).arm) == B0.arm, "with_arm_motors(BASELINE, <default>) != BASELINE.arm"
     return out
 
 

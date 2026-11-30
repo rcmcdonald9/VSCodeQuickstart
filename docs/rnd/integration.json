@@ -1,1 +1,1 @@
-{"torque_ok": 17, "torque_n": 17, "module_clashes": 0, "module_clash_list": []}
+{"torque_ok": 17, "torque_n": 17, "module_clashes": 4, "module_clash_list": [["arm", "upper_bone", "e_can", 338], ["arm", "upper_bone", "e_motor", 374], ["shoulder", "bracket", "can", 85], ["shoulder", "bracket_slot_strap", "can", 65]]}

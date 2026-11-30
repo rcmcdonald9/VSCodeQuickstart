@@ -147,7 +147,7 @@ def idler_geom(joint, z_small, z_big, centre, belt_teeth, peak_pull, spec=None):
     T1 = peak_pull + T0                                       # tight strand at the peak (conservative: slack side keeps T0)
     F_id = 2 * T1 * math.sin(math.radians(w[i_id]) / 2)      # idler load if its strand is the tight one
     r_out = (hw["r_roll"] if sp["kind"] == "back" else pd(hw["teeth"]) / 2 - 0.5715) + hw["flange"]
-    out = dict(sp, **hw, joint=joint, belt=L_belt, L2=L2, cad=centre, slack0=L_belt - L2, pre=pre, T0=T0, d_lo=d_lo, d_nom=d_nom, d_hi=d_hi,
+    out = dict(sp, **hw, joint=joint, z_big=z_big, belt=L_belt, L2=L2, cad=centre, slack0=L_belt - L2, pre=pre, T0=T0, d_lo=d_lo, d_nom=d_nom, d_hi=d_hi,
                d_short=d_short, centre=cen, normal=n, slot=(pos(d_lo), pos(d_hi)), travel=d_hi - d_lo, circles=circ,
                wrap_small=w[0], wrap_idler=w[i_id], tim=tims[1], tim_min=min(tims), F_idler=F_id, T1=T1, r_out=r_out,
                install_ok=L2 < L_belt - rel + 1e-6)
@@ -165,7 +165,19 @@ def centre_for(z_small, z_big, belt_teeth):
 
 
 # Stock belts (teeth = pitch length / 5) per stage. Gates/Optibelt-class HTD 5M stock lengths (ESTIMATE until ordered).
-STOCK_TEETH = {"shoulder_pitch": 71, "shoulder_roll": 95, "upper_yaw": 63, "elbow": 61, "elbow_d20": 76}   # W32a: elbow 20T:44T on 305-5M (was 40T, 295-5M)
+STOCK_TEETH = {"shoulder_pitch": 71, "shoulder_roll": 95, "upper_yaw": 63, "elbow": 61, "elbow_d20": 77, "shoulder_pitch_d20": 73}   # W32a: elbow 20T:44T on 305-5M (was 40T, 295-5M)
+# W35a (D20 default, 2026-11-30): elbow 20T:60T on 380-5M → 20T:62T on 385-5M (exact centre 83.19 mm); pitch 20T:60T on 355-5M
+# → 20T:63T on 365-5M at the same 70 mm centre (exact 70.24: 0.41 mm of idler take-up vs 0.26 before). A 62T pitch would need
+# a 360-5M with the motor 0.9 mm in (exact 69.27) or a 365-5M at 70 (3.7 mm of slack: the idler runs into a pulley).
+
+
+def stock_key(joint, z_big):
+    """STOCK_TEETH / IDLERS / D26 key for a stage: the D20 big pulleys (≥ 60T at the elbow, > 60T at the pitch) have their own belts."""
+    if joint == "elbow" and z_big >= 60:
+        return "elbow_d20"
+    if joint == "shoulder_pitch" and z_big > 60:
+        return "shoulder_pitch_d20"
+    return joint
 
 
 def cad_centres():
@@ -180,8 +192,7 @@ def adjuster(d: Design = BASELINE):
     out = []
     for joint, ratio, z, _, _ in STAGES:
         zb = round(z * ratio)
-        key = "elbow_d20" if joint == "elbow" and zb == 60 else joint
-        n = STOCK_TEETH[key]
+        n = STOCK_TEETH[stock_key(joint, zb)]
         c = centre_for(z, zb, n)
         out.append(dict(joint=joint, belt=n * PITCH, exact=c, cad=cad[joint], used=abs(c - cad[joint]) / ECC_E))
     return out
@@ -222,7 +233,7 @@ PRINT_CENTRE_TOL = 0.1               # mm, two bearing seats in one FDM print (E
 D26_TENSION = dict(f_err=0.04, mu_err=0.05, span_err=0.02, step=0.30 * math.sin(math.radians(5.0)), bond=0.02, runin=0.05,
                    alpha=68e-6 - 6e-6, dT=(-10.0, 20.0), mu_kg_m=0.06, window=(0.75, 1.35), EA_steel=150e3)
 # mu: HTD 5M 15 mm ≈ 60 g/m (ESTIMATE, weigh one belt); EA_steel: PU steel cord (shoulder.idler, ESTIMATE)
-D26_OFFSET = {"elbow": 0.55, "upper_yaw": 0.55, "elbow_d20": 0.44}   # CAD: mm over the stock belt's exact centre = the target stretch (W32a: elbow 305-5M off_target 0.548 → 0.55; was 0.51 on 295-5M)
+D26_OFFSET = {"elbow": 0.55, "upper_yaw": 0.55, "elbow_d20": 0.48}   # W35a: D20 62T on 385-5M off_target 0.484 → 0.48 (was 0.44 on 380-5M, off_target 0.473)   # CAD: mm over the stock belt's exact centre = the target stretch (W32a: elbow 305-5M off_target 0.548 → 0.55; was 0.51 on 295-5M)
 
 
 GIM6010_OUT_BRG_N = 800.0            # GIM6010-8 output: "max radial load 800 N, max axial 200 N" (OpenELAB reseller listing, found
@@ -301,7 +312,7 @@ def d26_stages(d: Design = BASELINE):
     out = []
     pk = lambda j: act(d.arm.joints[j][0])["peak"] * 1000 / (pd(20) / 2)
     out.append(("shoulder_pitch", "idler", shoulder.idler()))
-    ek = "elbow_d20" if arm.E_TEETH == 60 else "elbow"
+    ek = stock_key("elbow", arm.E_TEETH)
     ea = D26_TENSION["EA_steel"] if ek == "elbow_d20" else None     # D20: PU steel-cord belt (cartridge_m.parts_list)
     before = lambda j, zb, n, p: fixed_centre(j, 20, zb, centre_for(20, zb, n) + FIXED_CENTRE[j], n, p)
     g = fixed_centre(ek, 20, arm.E_TEETH, arm.BELT_C, STOCK_TEETH[ek], pk("elbow"))
@@ -336,7 +347,7 @@ def d26_report(d: Design = BASELINE):
         if meth == "idler":
             L.append(f"| {j} | back-side slotted idler (f {g['f']:.2f} on the +Y strand), travel {g['travel']:.1f} mm "
                      f"(δ {g['d_lo']:.1f} … {g['d_hi']:.1f}, nominal {g['d_nom']:.1f}) | {g['belt']:.0f}-5M | {g['cad']:.2f} / "
-                     f"{centre_for(20, 60, round(g['belt'] / PITCH)):.2f} | {g['T0']:.0f} N set at the idler ✅ | {g['tim']:.2f} / {g['tim_min']:.2f} "
+                     f"{centre_for(20, round(g['z_big']), round(g['belt'] / PITCH)):.2f} | {g['T0']:.0f} N set at the idler ✅ | {g['tim']:.2f} / {g['tim_min']:.2f} "
                      f"{'✅' if g['tim_min'] >= MIN_TEETH_IN_MESH else '❌'} | {g['F_idler']:.0f} N on 2 × 625 (C0 1.36 kN) → {1360 / g['F_idler']:.1f}× |")
             ic = idler_roller_check()
         else:
@@ -619,7 +630,8 @@ def stage(joint, ratio, z_small, centre_mm, width_mm, d: Design = BASELINE):
 # centres = the CAD's (cad_centres(); the elbow from params.elbow_belt_c). Fable M5 (2026-11-27): the elbow is set to the
 # exact centre for its stock belt (70.70 for 295-5M, D20 83.89 for 380-5M); pitch 70 → 70.15 and yaw 80 → 80.93 belong to
 # shoulder.py / roll.py (adjuster() reports what each CAD centre leaves of the ±1 mm eccentric).
-STAGES = [("shoulder_pitch", 3.0, 20, 70, 15), ("shoulder_roll", 80 / 18, 18, 103.3, 15), ("upper_yaw", 2.0, 20, 81.48, 15),
+STAGES = [("shoulder_pitch", BASELINE.arm.joints["shoulder_pitch"][1], 20, 70, 15),   # W35a: 3:1 (60T) or D20 3.15:1 (63T)
+          ("shoulder_roll", 80 / 18, 18, 103.3, 15), ("upper_yaw", 2.0, 20, 81.48, 15),
           ("elbow", BASELINE.arm.elbow_teeth / 20, 20, round(BASELINE.arm.elbow_belt_c * 1000, 2), 15)]   # D20 switch: 20T:44T (W32a; was 20T:40T) or 20T:60T
 from .params import ROLL_DRIVE as _RD                     # D24 (owner, 2026-11-27): the inline GIM8108-36 roll has no belt
 if _RD == "inline":

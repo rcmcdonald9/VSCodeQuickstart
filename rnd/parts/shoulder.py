@@ -2,7 +2,7 @@
 
 - Pitch cartridge M (GIM6010-8) behind the axis (x = -BELT_C), its output facing outboard, bolted to the inner wall
   (D24 v2: 3 × M4 flange ears from the cartridge side into nuts on the wall, side-exit slot; Oldham drive into the D13 small stage).
-- HTD 5M 20T → 60T belt (3:1, loop 10) in the belt plane; the 60T is integral with the pitch shaft (D19; Ø40, 2 × 61808
+- HTD 5M 20T → 60T belt (3:1, loop 10; D20 default since W35a: 20T → 63T, 3.15:1, 365-5M) in the belt plane; the big pulley is integral with the pitch shaft (D19; Ø40, 2 × 61808
   in the bracket walls, the outer wall a separate bolted print).
 - Balancer plane **inboard of the shaft's inboard end** (2026-11-27): an aluminium crank disc bolted to the tube's inboard
   end face carries anchor pin B (b = 24 mm since W33c, along the hanging arm); pulley A rides in a vertical slot 43–60 mm above the
@@ -36,6 +36,7 @@ DRIVE = "direct"            # D26 (2026-11-27): direct stage v4 (belt_stage.smal
 MOT = cm.MOTORS[_D.arm.joints["shoulder_pitch"][0]]   # D20 switch (params.ARM_MOTORS): GIM6010-8, or the GIM8108-8 (Ø96 ESTIMATE, Ø50 Oldham, Ø84 flange)
 WALL = 1.6
 BELT_C = 70.0
+P_TEETH = round(20 * _D.arm.joints["shoulder_pitch"][1])   # W35a: big pitch pulley, 60T (3:1) or D20 63T (3.15:1, 365-5M at the same 70 mm centre)
 # D24 (2026-11-27): the pitch cartridge is bolted (cartridge_m.can_bolted, belt_stage.small_stage_v3). Y_F is now the
 # cartridge flange plane = the inboard face of the inner wall. The walls, belt plane and everything outboard stay where
 # loop 39 put them; the can rear moves 11 mm outboard (−134.7 → −123.4), away from the lift carriage.
@@ -193,8 +194,8 @@ def pitch_shaft() -> Part:
     L = y1 - y0
     ri = HUB_TIE["tube_r_in"]
     t = Cylinder(20, L, align=MIN) - Cylinder(ri, L, align=MIN)
-    p60 = pulley(60, 16, flange=False)
-    r_rim = 60 * PITCH / math.pi / 2 - PLD - DEPTH - 5.0                   # 5 mm web between a Ø56 hub and a 5 mm rim
+    p60 = pulley(P_TEETH, 16, flange=False)                                # W35a: P_TEETH (D20 63T, Ø100.3 pitch; was 60T)
+    r_rim = P_TEETH * PITCH / math.pi / 2 - PLD - DEPTH - 5.0              # 5 mm web between a Ø56 hub and a 5 mm rim
     for z in (0.0, 10.5):
         p60 -= Pos(0, 0, z) * (Cylinder(r_rim, 5.5, align=MIN) - Cylinder(28, 5.5, align=MIN))
     t += Pos(0, 0, Y_BELT - 8 - y0) * (p60 - Cylinder(ri, 16, align=MIN))
@@ -283,7 +284,7 @@ def idler():
     sp = dict(_b.IDLERS["shoulder_pitch"])
     if MOT is cm.MOTOR_8108:                               # D20: PU steel-cord belt (cartridge_m.parts_list), EA ≈ 150 kN (ESTIMATE)
         sp["EA"] = 150e3
-    g = _b.idler_geom("shoulder_pitch", 20, 60, BELT_C, _b.STOCK_TEETH["shoulder_pitch"], MOT_PEAK * 1000 / (20 * _P / math.pi / 2), sp)
+    g = _b.idler_geom("shoulder_pitch", 20, P_TEETH, BELT_C, _b.STOCK_TEETH[_b.stock_key("shoulder_pitch", P_TEETH)], MOT_PEAK * 1000 / (20 * _P / math.pi / 2), sp)
     g["wall_b_out"], g["axle_top"] = -40.0, -2.0          # M5 × 40 cut to 38: tip 0.3 mm short of wall A's blind-slot bottom (z −1.7)
     return g
 
@@ -558,7 +559,7 @@ def masses(density=1.27):
               + 2 * 4.0)   # g (625-2RS ≈ 4 g each)
     can_extra = (cm.can_bolted(MOT, EAR_SITE).volume + cm.can_cap_bolted(MOT).volume - cm.can().volume) * density * 0.8e-3
     m = {"bracket body + bolted outer wall (walls, web, cage)": bracket().volume / 1e6 * density * 0.6,
-         "pitch shaft + integral 60T + pitch hub (ferrule) + clock-spring ring": (pitch_shaft().volume + pitch_hub().volume + spring_ring().volume) / 1e6 * density * 0.7,
+         f"pitch shaft + integral {P_TEETH}T + pitch hub (ferrule) + clock-spring ring": (pitch_shaft().volume + pitch_hub().volume + spring_ring().volume) / 1e6 * density * 0.7,
          "balancer crank (HUB_TIE crank_mat) + Ø6 pin B": crank().volume * HUB_TIE["crank_density"],
          "C1 hub tie: 4 × M4 10.9 studs + nuts + 8 crush sleeves (steel) + C45+QT clamp ring (Astra #3 m9)": (4 * 8.78 * hub_tie_length() + 4 * 100.0) * 7.85e-6
          + hub_clamp_ring().volume * 7.85e-6 + HUB_TIE["n"] * math.pi / 4 * (HUB_TIE["sleeve"][0] ** 2 - HUB_TIE["sleeve"][1] ** 2) * (Y_TUBE_END - Y_TUBE_IN + hub_print_under_ring()) * 7.85e-6,
