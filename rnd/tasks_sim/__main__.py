@@ -72,7 +72,10 @@ def run_one(task_key, cfg, seed=0, noisy=False, video=False):
             setattr(task, k, v)
         RB.HOOK_FITTED = cfg.get("hook", True)
         RB.set_gripper(cfg.get("gripper", "rack1"))
-        d = RB.design(cfg.get("motors", "gim6010"), cfg.get("lift_plus", 0.0))
+        # W46a: no motor set named = the robot as designed (params BASELINE, D20 since W35a). Until W45a the default here was
+        # "gim6010", which since W35a ran GIM6010 masses and motors on the D20 collision hulls (twin.COLL follows BASELINE):
+        # a hybrid; per Monte Carlo seed it gives the same outcomes as D20 (W46a check), but it is not the design
+        d = RB.design(cfg.get("motors", RB.BASELINE.arm.arm_motors), cfg.get("lift_plus", 0.0))
         rng = np.random.default_rng(seed)
         sc = task.scene(rng, noisy)
         sc["noisy"] = noisy

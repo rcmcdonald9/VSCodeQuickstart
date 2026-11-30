@@ -31,8 +31,10 @@ capped at each joint's **peak** (motor × belt × η, `rnd/arm_sizing.capacity`)
 inside the supervisor's gain caps (kp ≤ 60 N·m/rad, kd ≤ 3, `sw/safety.py` KP_MAX / KD_MAX) with the model's gravity /
 inertia feed-forward and the planner's payload estimate. Rotor inertia (armature) and Coulomb friction from
 `twin.ACTUATOR_DATASHEET`. Lift: GIM6010-8 on the 20T pulley, PD + gravity feed-forward, force-capped at its peak.
-Base: holonomic x / y / yaw servos force-limited to the four wheels. Both motor sets are run: the default
-(GIM6010-8 at shoulder pitch and elbow) and D20 (GIM8108-8, 3:1).
+Base: holonomic x / y / yaw servos force-limited to the four wheels. Both motor sets are run on the basket: GIM6010-8 at
+shoulder pitch and elbow, and D20 (GIM8108-8, 3:1, the design default since W35a). **W46a: every other task runs the robot
+as designed (params BASELINE, D20).** Until W45a they ran the GIM6010 set, which since W35a meant GIM6010 masses and motors
+on the D20 collision hulls (the hull set follows the design); per Monte Carlo seed it gave the same outcomes as D20.
 
 **Gripper (W28b): rack1 as drawn** (`rnd/tasks_sim/robot.py` `_hand_xml_rack1`; dimensions = `rnd/parts/gripper_rack.r1_geom()`,
 checked by `robot.check_r1()`). In the hand frame (origin on the wrist-pitch axis, fingers along −z, the jaw closing along
@@ -101,6 +103,15 @@ at the vacuum), the floor head on a **closed loop** (each lane aimed on the head
 push steered at each quarter by its lateral error; the stroke continued to the patch's far end; the head lifted 3 cm for
 the shifts) and 5 lanes × 0.15 m (push-only with W25a's 4 × 0.20 m leaves strips between lanes: coverage 84 %).
 
+**W46a planner rules ($0).** (15) Basket set-down by the bed: the basket is modelled as its four walls at the set-down
+place (`Kin.placed`; the near and far walls 20 mm wider for the hooks' play along the bars), and the lift is held at or
+above the lowest height at which every set-down and release pose clears them by 10 mm (`Kin.lift_min`, ≈ 0.62 m nominal; the
+lift had sunk to 0.59 m, leaving the upper arms 10–17 mm over the near corners). (16) Fetch: the counter place pose is checked
+before the approach, and the base backs off 2–4 cm when it does not plan. The raise to the carry pose is planned 15 mm
+clear of the furniture, not 4 mm. (17) Shelf: the pull-out falls back to the base when the arm's own pull ends in
+self-collision. (18) IK: a pose that is reachable but whose every solution collides is retried with the lift held higher
+in 2 cm steps. Rules 16–18 answer the D20 arm's larger collision hulls (W46a findings).
+
 **Planner (scripted, no learned policy).** Grasp-first IK (the grasp pose is solved, the approach line is walked back from
 it on the same IK branch), straight Cartesian lines, joint-space moves with a via search (lift-first, compact parks,
 randomized vias) checked against self-collision (CAD hulls), the furniture (4 mm clearance) and the carried object
@@ -115,10 +126,18 @@ nodes when the closed fingertips are at the cloth (a simplified grasp model: no 
 to bend ≈ 10 mm onto the cloth). The fold motions are open loop (no cloth-state feedback). The hand-level grasp physics
 (pads, the V-groove, the 2 mm tips) is rnd/hand_sim's; here the drawn hand is mounted on the whole arm with the furniture
 (W28b). The pads use μ 0.7; MuJoCo takes the larger of the pad's and the object's friction.
-Tipping is measured (cart-table ZMP from the robot COM acceleration plus the forces objects put on the hands, against the
+Tipping is measured (cart-table ZMP from the robot COM acceleration plus the forces objects put on the robot, against the
 wheel diamond and the locked-caster octagon), not simulated as a free body. It is sampled every 20 ms (10 steps): the COM
 acceleration is a finite difference over the true sample spacing (W45a; before, a fixed 20 ms was assumed, and the 1–10-step
 gap at each segment boundary read as a false acceleration spike whenever the base was still creeping, which set many
-tasks' minimum), while the object forces are the instantaneous contact forces at the sample. A chattering contact (a
-held object scraping furniture, an arm pressing on a load) therefore shows up at a random fraction of its peak: a sudden
-change in a task's minimum margin points to a contact event, and the JSON names where the minimum fell (`zmp_at`).
+tasks' minimum). **W46a: the object forces are summed over every physics step between two samples** and averaged (the
+impulse over the same window the COM difference spans). Up to W45a they were the contact forces at the sample instant, so
+a 3–4-step burst (a held object scraping furniture, an arm pressing on a load) read anywhere between 0 and its peak
+depending on where the sample fell (kitchen: 72 or 21 mm from the same scrape). Now every burst counts in full, by its
+impulse. The window's peak-force step is logged as a diagnostic (`zmp_dia_peak_mm`; per MC trial `zmp_peak`), and the JSON
+names where the minimum fell (`zmp_at`).
+
+**W46a fail rule (lead decision, a tightening): a run fails if its ZMP leaves the support polygon at any sample**, i.e. a
+margin < 0 on the locked-caster octagon or the wheels-only diamond (kind "tipping (ZMP outside)"; the margin as defined
+above, the first 5 samples of a run skipped while the finite difference starts). Until W45a a run with the ZMP outside
+could pass (basket (b) seed 1035 passed at −86 mm). No other pass rule changed.
