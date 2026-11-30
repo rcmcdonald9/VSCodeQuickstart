@@ -183,14 +183,19 @@ def reach(adj, start, targets, depth=6):
     return None
 
 
+# W31a: electrical.py's PIP_CASTER_RELEASE=four row names "Q11–Q14", but Q12–Q16 are the D32 timer pair's (electrical.py
+# board-timer rows); the drawing numbers the three extra solenoid drivers Q17–Q19 (rnd/kicad_board.py; for the electrical owner)
+ROW_REFS = {"Q11–Q14, D8": {"Q11", "Q17", "Q18", "Q19", "D8"}}
+
+
 def model_vs_electrical(model, rows):
     parts = model["parts"]
     nets_all = {n for p in parts for n in p["pins"].values() if n}
     adj = graph(model)
     L, bad, n_claims, n_ok = [], 0, 0, 0
     for cell, (part, nets_txt, func) in rows.items():
-        refs = expand_refs(cell)
-        mine = [p for p in parts if p["nl"] == cell or p["ref"] in refs or p["nl"] in refs]
+        refs = ROW_REFS.get(cell) or expand_refs(cell)
+        mine = [p for p in parts if p["nl"] == cell or p["ref"] in refs or (p["nl"] in refs and cell not in ROW_REFS)]
         if not mine:
             L.append(f"  row {cell}: NOT DRAWN")
             bad += 1
@@ -220,7 +225,8 @@ def model_vs_electrical(model, rows):
                 bad += 1
                 res.append(f"{t}=NOT CONNECTED")
         drawn = ", ".join(sorted({p['ref'] for p in mine}, key=lambda r: (re.sub(r'\d', '', r), int(re.sub(r'\D', '', r) or 0))))
-        L.append(f"  {cell:<28} drawn as {drawn}")
+        L.append(f"  {cell:<28} drawn as {drawn}" + ("  (electrical.py's Q12–Q14 are drawn as Q17–Q19: Q12–Q16 are the D32 timer pair's)"
+                                                       if cell in ROW_REFS else ""))
         if res:
             L.append(f"  {'':<28} nets: " + "; ".join(dict.fromkeys(res)))
     head = f"2. Model vs electrical.py ref table: {len(rows)} rows, {n_claims} net claims, {n_ok} satisfied, {bad} failures"

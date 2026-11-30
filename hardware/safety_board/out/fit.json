@@ -1,0 +1,1356 @@
+{
+ "pitch_mm": 2.0,
+ "note": "free rectangles for a horizontal board (2 mm skin); base CAD as of this commit",
+ "rects": [
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    34.0,
+    79.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    64,
+    130
+   ],
+   "area_mm2": 8320,
+   "centre": [
+    78.0,
+    -111.0
+   ],
+   "u": [
+    46.0,
+    110.0
+   ],
+   "v": [
+    -176.0,
+    -46.0
+   ]
+  },
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    34.0,
+    79.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    152,
+    46
+   ],
+   "area_mm2": 6992,
+   "centre": [
+    102.5,
+    -102.5
+   ],
+   "u": [
+    -76.0,
+    76.0
+   ],
+   "v": [
+    -168.0,
+    -122.0
+   ]
+  },
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    34.0,
+    99.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    64,
+    130
+   ],
+   "area_mm2": 8320,
+   "centre": [
+    78.0,
+    -111.0
+   ],
+   "u": [
+    46.0,
+    110.0
+   ],
+   "v": [
+    -176.0,
+    -46.0
+   ]
+  },
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    34.0,
+    99.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    152,
+    46
+   ],
+   "area_mm2": 6992,
+   "centre": [
+    102.5,
+    -102.5
+   ],
+   "u": [
+    -76.0,
+    76.0
+   ],
+   "v": [
+    -168.0,
+    -122.0
+   ]
+  },
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    34.0,
+    119.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    64,
+    130
+   ],
+   "area_mm2": 8320,
+   "centre": [
+    78.0,
+    -111.0
+   ],
+   "u": [
+    46.0,
+    110.0
+   ],
+   "v": [
+    -176.0,
+    -46.0
+   ]
+  },
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    34.0,
+    119.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    152,
+    46
+   ],
+   "area_mm2": 6992,
+   "centre": [
+    102.5,
+    -102.5
+   ],
+   "u": [
+    -76.0,
+    76.0
+   ],
+   "v": [
+    -168.0,
+    -122.0
+   ]
+  },
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    34.0,
+    149.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    2,
+    2
+   ],
+   "area_mm2": 4,
+   "centre": [
+    -249.0,
+    -249.0
+   ],
+   "u": [
+    -250.0,
+    -248.0
+   ],
+   "v": [
+    -250.0,
+    -248.0
+   ]
+  },
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    34.0,
+    149.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    2,
+    2
+   ],
+   "area_mm2": 4,
+   "centre": [
+    -0.0,
+    -352.1
+   ],
+   "u": [
+    -250.0,
+    -248.0
+   ],
+   "v": [
+    -250.0,
+    -248.0
+   ]
+  },
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    40.0,
+    85.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    64,
+    130
+   ],
+   "area_mm2": 8320,
+   "centre": [
+    78.0,
+    -111.0
+   ],
+   "u": [
+    46.0,
+    110.0
+   ],
+   "v": [
+    -176.0,
+    -46.0
+   ]
+  },
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    40.0,
+    85.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    152,
+    46
+   ],
+   "area_mm2": 6992,
+   "centre": [
+    102.5,
+    -102.5
+   ],
+   "u": [
+    -76.0,
+    76.0
+   ],
+   "v": [
+    -168.0,
+    -122.0
+   ]
+  },
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    99.0,
+    135.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    46,
+    88
+   ],
+   "area_mm2": 4048,
+   "centre": [
+    65.0,
+    -132.0
+   ],
+   "u": [
+    42.0,
+    88.0
+   ],
+   "v": [
+    -176.0,
+    -88.0
+   ]
+  },
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    99.0,
+    135.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    30,
+    120
+   ],
+   "area_mm2": 3600,
+   "centre": [
+    88.4,
+    -160.5
+   ],
+   "u": [
+    -66.0,
+    -36.0
+   ],
+   "v": [
+    -236.0,
+    -116.0
+   ]
+  },
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    99.0,
+    129.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    46,
+    88
+   ],
+   "area_mm2": 4048,
+   "centre": [
+    65.0,
+    -132.0
+   ],
+   "u": [
+    42.0,
+    88.0
+   ],
+   "v": [
+    -176.0,
+    -88.0
+   ]
+  },
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    99.0,
+    129.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    30,
+    120
+   ],
+   "area_mm2": 3600,
+   "centre": [
+    88.4,
+    -160.5
+   ],
+   "u": [
+    -66.0,
+    -36.0
+   ],
+   "v": [
+    -236.0,
+    -116.0
+   ]
+  },
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    104.0,
+    137.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    46,
+    88
+   ],
+   "area_mm2": 4048,
+   "centre": [
+    65.0,
+    -132.0
+   ],
+   "u": [
+    42.0,
+    88.0
+   ],
+   "v": [
+    -176.0,
+    -88.0
+   ]
+  },
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    104.0,
+    137.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    66,
+    52
+   ],
+   "area_mm2": 3432,
+   "centre": [
+    41.7,
+    -40.3
+   ],
+   "u": [
+    -32.0,
+    34.0
+   ],
+   "v": [
+    -84.0,
+    -32.0
+   ]
+  },
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    121.0,
+    149.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    2,
+    2
+   ],
+   "area_mm2": 4,
+   "centre": [
+    145.0,
+    -1.0
+   ],
+   "u": [
+    144.0,
+    146.0
+   ],
+   "v": [
+    -2.0,
+    0.0
+   ]
+  },
+  {
+   "sector": "315 (front right, today's power board)",
+   "z": [
+    121.0,
+    149.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    4,
+    2
+   ],
+   "area_mm2": 8,
+   "centre": [
+    145.0,
+    -0.7
+   ],
+   "u": [
+    100.0,
+    104.0
+   ],
+   "v": [
+    -104.0,
+    -102.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    34.0,
+    79.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    68,
+    36
+   ],
+   "area_mm2": 2448,
+   "centre": [
+    76.0,
+    158.0
+   ],
+   "u": [
+    42.0,
+    110.0
+   ],
+   "v": [
+    140.0,
+    176.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    34.0,
+    79.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    114,
+    30
+   ],
+   "area_mm2": 3420,
+   "centre": [
+    162.6,
+    90.5
+   ],
+   "u": [
+    122.0,
+    236.0
+   ],
+   "v": [
+    -66.0,
+    -36.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    34.0,
+    99.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    68,
+    36
+   ],
+   "area_mm2": 2448,
+   "centre": [
+    76.0,
+    158.0
+   ],
+   "u": [
+    42.0,
+    110.0
+   ],
+   "v": [
+    140.0,
+    176.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    34.0,
+    99.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    114,
+    30
+   ],
+   "area_mm2": 3420,
+   "centre": [
+    162.6,
+    90.5
+   ],
+   "u": [
+    122.0,
+    236.0
+   ],
+   "v": [
+    -66.0,
+    -36.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    34.0,
+    119.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    68,
+    36
+   ],
+   "area_mm2": 2448,
+   "centre": [
+    76.0,
+    158.0
+   ],
+   "u": [
+    42.0,
+    110.0
+   ],
+   "v": [
+    140.0,
+    176.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    34.0,
+    119.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    114,
+    30
+   ],
+   "area_mm2": 3420,
+   "centre": [
+    162.6,
+    90.5
+   ],
+   "u": [
+    122.0,
+    236.0
+   ],
+   "v": [
+    -66.0,
+    -36.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    34.0,
+    149.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    2,
+    2
+   ],
+   "area_mm2": 4,
+   "centre": [
+    -249.0,
+    -249.0
+   ],
+   "u": [
+    -250.0,
+    -248.0
+   ],
+   "v": [
+    -250.0,
+    -248.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    34.0,
+    149.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    2,
+    2
+   ],
+   "area_mm2": 4,
+   "centre": [
+    -0.0,
+    -352.1
+   ],
+   "u": [
+    -250.0,
+    -248.0
+   ],
+   "v": [
+    -250.0,
+    -248.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    40.0,
+    85.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    176,
+    22
+   ],
+   "area_mm2": 3872,
+   "centre": [
+    88.0,
+    57.0
+   ],
+   "u": [
+    0.0,
+    176.0
+   ],
+   "v": [
+    46.0,
+    68.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    40.0,
+    85.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    114,
+    30
+   ],
+   "area_mm2": 3420,
+   "centre": [
+    162.6,
+    90.5
+   ],
+   "u": [
+    122.0,
+    236.0
+   ],
+   "v": [
+    -66.0,
+    -36.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    99.0,
+    135.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    46,
+    88
+   ],
+   "area_mm2": 4048,
+   "centre": [
+    65.0,
+    132.0
+   ],
+   "u": [
+    42.0,
+    88.0
+   ],
+   "v": [
+    88.0,
+    176.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    99.0,
+    135.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    120,
+    30
+   ],
+   "area_mm2": 3600,
+   "centre": [
+    160.5,
+    88.4
+   ],
+   "u": [
+    116.0,
+    236.0
+   ],
+   "v": [
+    -66.0,
+    -36.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    99.0,
+    129.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    46,
+    88
+   ],
+   "area_mm2": 4048,
+   "centre": [
+    65.0,
+    132.0
+   ],
+   "u": [
+    42.0,
+    88.0
+   ],
+   "v": [
+    88.0,
+    176.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    99.0,
+    129.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    120,
+    30
+   ],
+   "area_mm2": 3600,
+   "centre": [
+    160.5,
+    88.4
+   ],
+   "u": [
+    116.0,
+    236.0
+   ],
+   "v": [
+    -66.0,
+    -36.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    104.0,
+    137.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    46,
+    88
+   ],
+   "area_mm2": 4048,
+   "centre": [
+    65.0,
+    132.0
+   ],
+   "u": [
+    42.0,
+    88.0
+   ],
+   "v": [
+    88.0,
+    176.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    104.0,
+    137.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    50,
+    68
+   ],
+   "area_mm2": 3400,
+   "centre": [
+    41.7,
+    41.7
+   ],
+   "u": [
+    34.0,
+    84.0
+   ],
+   "v": [
+    -34.0,
+    34.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    121.0,
+    149.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    2,
+    2
+   ],
+   "area_mm2": 4,
+   "centre": [
+    145.0,
+    1.0
+   ],
+   "u": [
+    144.0,
+    146.0
+   ],
+   "v": [
+    0.0,
+    2.0
+   ]
+  },
+  {
+   "sector": "45 (front left, electronics tray)",
+   "z": [
+    121.0,
+    149.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    2,
+    2
+   ],
+   "area_mm2": 4,
+   "centre": [
+    144.2,
+    1.4
+   ],
+   "u": [
+    102.0,
+    104.0
+   ],
+   "v": [
+    -102.0,
+    -100.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    34.0,
+    79.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    166,
+    28
+   ],
+   "area_mm2": 4648,
+   "centre": [
+    27.0,
+    -66.0
+   ],
+   "u": [
+    -56.0,
+    110.0
+   ],
+   "v": [
+    -80.0,
+    -52.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    34.0,
+    79.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    48,
+    50
+   ],
+   "area_mm2": 2400,
+   "centre": [
+    72.8,
+    -75.7
+   ],
+   "u": [
+    -26.0,
+    22.0
+   ],
+   "v": [
+    -130.0,
+    -80.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    34.0,
+    99.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    166,
+    28
+   ],
+   "area_mm2": 4648,
+   "centre": [
+    27.0,
+    -66.0
+   ],
+   "u": [
+    -56.0,
+    110.0
+   ],
+   "v": [
+    -80.0,
+    -52.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    34.0,
+    99.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    48,
+    50
+   ],
+   "area_mm2": 2400,
+   "centre": [
+    72.8,
+    -75.7
+   ],
+   "u": [
+    -26.0,
+    22.0
+   ],
+   "v": [
+    -130.0,
+    -80.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    34.0,
+    119.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    64,
+    64
+   ],
+   "area_mm2": 4096,
+   "centre": [
+    78.0,
+    -78.0
+   ],
+   "u": [
+    46.0,
+    110.0
+   ],
+   "v": [
+    -110.0,
+    -46.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    34.0,
+    119.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    48,
+    50
+   ],
+   "area_mm2": 2400,
+   "centre": [
+    72.8,
+    -75.7
+   ],
+   "u": [
+    -26.0,
+    22.0
+   ],
+   "v": [
+    -130.0,
+    -80.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    34.0,
+    149.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    2,
+    2
+   ],
+   "area_mm2": 4,
+   "centre": [
+    -249.0,
+    -249.0
+   ],
+   "u": [
+    -250.0,
+    -248.0
+   ],
+   "v": [
+    -250.0,
+    -248.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    34.0,
+    149.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    2,
+    2
+   ],
+   "area_mm2": 4,
+   "centre": [
+    -0.0,
+    -352.1
+   ],
+   "u": [
+    -250.0,
+    -248.0
+   ],
+   "v": [
+    -250.0,
+    -248.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    40.0,
+    85.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    166,
+    34
+   ],
+   "area_mm2": 5644,
+   "centre": [
+    27.0,
+    -63.0
+   ],
+   "u": [
+    -56.0,
+    110.0
+   ],
+   "v": [
+    -80.0,
+    -46.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    40.0,
+    85.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    48,
+    50
+   ],
+   "area_mm2": 2400,
+   "centre": [
+    72.8,
+    -75.7
+   ],
+   "u": [
+    -26.0,
+    22.0
+   ],
+   "v": [
+    -130.0,
+    -80.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    99.0,
+    135.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    62,
+    144
+   ],
+   "area_mm2": 8928,
+   "centre": [
+    23.0,
+    0.0
+   ],
+   "u": [
+    -8.0,
+    54.0
+   ],
+   "v": [
+    -72.0,
+    72.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    99.0,
+    135.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    68,
+    72
+   ],
+   "area_mm2": 4896,
+   "centre": [
+    31.1,
+    -31.1
+   ],
+   "u": [
+    -34.0,
+    34.0
+   ],
+   "v": [
+    -80.0,
+    -8.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    99.0,
+    129.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    110,
+    144
+   ],
+   "area_mm2": 15840,
+   "centre": [
+    -1.0,
+    0.0
+   ],
+   "u": [
+    -56.0,
+    54.0
+   ],
+   "v": [
+    -72.0,
+    72.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    99.0,
+    129.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    68,
+    160
+   ],
+   "area_mm2": 10880,
+   "centre": [
+    0.0,
+    0.0
+   ],
+   "u": [
+    -34.0,
+    34.0
+   ],
+   "v": [
+    -80.0,
+    80.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    104.0,
+    137.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    62,
+    144
+   ],
+   "area_mm2": 8928,
+   "centre": [
+    23.0,
+    0.0
+   ],
+   "u": [
+    -8.0,
+    54.0
+   ],
+   "v": [
+    -72.0,
+    72.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    104.0,
+    137.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    66,
+    76
+   ],
+   "area_mm2": 5016,
+   "centre": [
+    33.2,
+    -31.8
+   ],
+   "u": [
+    -32.0,
+    34.0
+   ],
+   "v": [
+    -84.0,
+    -8.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    121.0,
+    149.0
+   ],
+   "rot_deg": 0.0,
+   "size_mm": [
+    50,
+    40
+   ],
+   "area_mm2": 2000,
+   "centre": [
+    -85.0,
+    -86.0
+   ],
+   "u": [
+    -110.0,
+    -60.0
+   ],
+   "v": [
+    -106.0,
+    -66.0
+   ]
+  },
+  {
+   "sector": "centre (over the battery, under the deck)",
+   "z": [
+    121.0,
+    149.0
+   ],
+   "rot_deg": 45.0,
+   "size_mm": [
+    28,
+    30
+   ],
+   "area_mm2": 840,
+   "centre": [
+    -89.8,
+    -85.6
+   ],
+   "u": [
+    -138.0,
+    -110.0
+   ],
+   "v": [
+    -12.0,
+    18.0
+   ]
+  }
+ ]
+}

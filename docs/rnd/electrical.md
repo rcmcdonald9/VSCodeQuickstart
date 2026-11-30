@@ -7,7 +7,7 @@
                                                          ├─ BASE CHANNEL (W15, NOT on the contactor): Q9 base switch (LM5069-1 + IRFB7530, soft-start = base pre-charge) enabled through U20's two board OFF-delay timers (D32, 1.85–2.25 s)
                                                          │    └─ VBUS_B ─┬─ base clamp leg Q10 (1 × NH-50, 26.0 / 25.7 V) + FORCE_B on the switch's opening edge
                                                          │               ├─ F 20 A → base: 4 wheel cartridges (CAN bus A; stop category 1: ramp, then U20 removes power)
-                                                         │               └─ one 55 N JF-1264B pull solenoid pulling the 4 lock plates through Ø1 cables (D29 #9) (released only while powered: U20 opening locks them)
+                                                         │               └─ 4 × 25 N JF-1039 pull solenoids, one per caster (released only while powered: U20 opening locks them)
                                                          └─ E-STOP CONTACTOR (ALEV100, DC-rated; coil: mushroom NC ×2 in series → watchdog MOSFET; aux contact → feedback + discharge)
                                                             └─ PRE-CHARGE branch around it: relay K_PRE (opens on every stop) + 3.3 Ω RH-50 (A5 v2: switched, never permanent)
                                                               ├─ REGEN CLAMP / BUS DISCHARGE on the motor bus: TLV3202 comparator on 26.0 / off 25.7 V ± 1 %, 2 µs filter, 50 µs min on-time → 3 × IRFB7530 → 3 × 0.56 Ω NH-50, each with a freewheel Schottky (Neon #2 F1); forced on by a 100 ms one-shot on the contactor's opening edge (never while K_PRE is closed)
@@ -181,7 +181,7 @@ Block diagram and netlist of the mandatory bench board. It is a design to be bui
 
 | LM5069-1 base switch (v5; TI SNVS452G, ESTIMATE until re-read from the PDF) | Value | Limit | |
 |---|---|---|---|
-| current limit, low corner ≥ base peak (threshold climb) + caster solenoid (A) | 32.33 | 29.92 | ✅ |
+| current limit, low corner ≥ base peak (threshold climb) + caster solenoid (A) | 32.33 | 30.42 | ✅ |
 | current limit, typical ≈ the 35 A intent (BASE_SWITCH i_limit) ± 10 % (A) | 36.67 | 35.00 | ✅ |
 | soft-start FET power (V_FULL × inrush + idle + bleeder) ≤ power limit, low corner: the timer never runs at start (W) | 28.77 | 75.80 | ✅ |
 | ramp 0 → 25.2 V ≈ BASE_SWITCH t_soft ± 20 % (ms) | 51.97 | 50.00 | ✅ |
@@ -217,7 +217,7 @@ Discrepancy (v4):           U17 XOR(U8_OUT = the Q4 gate command, AUX_DB) > 40 m
 Feedback to the Pi:         AUX_RAW → GPIO27 (AUX_OK, undebounced: the supervisor filters it);  S1b/S2b ch2 ─ U13 PC817 ─ GPIO22 (ESTOP_SENSE)
 
 Base channel (robot board, W15; not populated on the M1 bench):
-VIN ─ R79 1.5mΩ ─ Q9 IRFB7530 (U21 LM5069-1: soft-start, 35 A breaker) ─ VBUS_B ─┬─ F4 20A ─► 4 wheel cartridges;  caster-release solenoid (one, 4 cables) (Q11 + D8, gate GPIO26 CASTER_REL, pull-down)
+VIN ─ R79 1.5mΩ ─ Q9 IRFB7530 (U21 LM5069-1: soft-start, 35 A breaker) ─ VBUS_B ─┬─ F4 20A ─► 4 wheel cartridges;  4 caster-lock solenoids (Q11–Q14 + D8, gate GPIO26 CASTER_REL, pull-down)
                                                                     ├─ R7 0.56Ω NH-50 ∥ D7 VS-40CPQ060 ── Q10 IRFB7530 ── GND; C4 10µF film   (U23 TLV3202 on 26.0 / off 25.7 V + 2µs RC ∨ U24 50µs ∨ FORCE_B → U56 OR3 → U31 UCC27517)
                                                                     └─ R8 1kΩ bleeder; divider → U26 DISC_B (VBUS_B up ∧ ¬EN for > 50 ms → GPIO24 + BMS discharge-off request)
 U21 EN ← +24V_L ─ Q13 BSS84 (timer A switch) ─ BT_MID ─ Q15 BSS84 (timer B switch)   (U20 = D32 board timer pair, own 3.3 V U35 L78L33 from +24V_L)
@@ -282,7 +282,7 @@ FORCE_B:                    U25 SN74LVC1G123 100 ms one-shot on U21 EN falling �
 | U26, U54, U55 | U26 TLV3202 + R101·C63 RC (50 ms) + D24; glue (v5, N11): U54 SN74LVC1G04, U55 SN74LVC1G08 | VBUS_B divider ∧ ¬EN → DISC_B (GPIO24) | shorted Q9: the Pi sends the BMS discharge-off request (the robot's second break, as for a welded K1) |
 | R8 | 1 kΩ 3 W | VBUS_B → GND | base bus bleeder |
 | F4 | 20 A ATO (v5, N6: was 'F 20A' with no ref) | VBUS_B → BASE_OUT (the 4 wheel cartridges) | base branch fuse |
-| Q11, D8 | 1 × logic-level MOSFET (IRLML2060, 60 V) + D8 1N4007 flyback diode (BOM line 'D18b solenoid driver') | VBUS_B → one 55 N JF-1264B pull solenoid pulling the 4 lock plates through Ø1 cables (D29 #9) (≈ 1.1 A while released, ESTIMATE); gate from the Pi: GPIO26 (CASTER_REL, v5, N8) via R105 100 Ω, R106 100 kΩ pull-down | caster release only while VBUS_B is up: U20 opening (≤ 2.25 s) or any power loss locks the casters |
+| Q11–Q14, D8 | 4 × logic-level MOSFET (IRLML2060, 60 V) + D8 1N4007 flyback diode (BOM line 'D18b solenoid driver') | VBUS_B → 4 × 25 N JF-1039 pull solenoids, one per caster (≈ 1.6 A while released, ESTIMATE); gate from the Pi: GPIO26 (CASTER_REL, v5, N8) via R105 100 Ω, R106 100 kΩ pull-down | caster release only while VBUS_B is up: U20 opening (≤ 2.25 s) or any power loss locks the casters |
 
 | State | Condition | Effect |
 |---|---|---|
@@ -307,7 +307,7 @@ The base used to hang after K1, so every e-stop cut it at once (and a drive that
 | 5. regen on the base branch | the ramp returns ≈ 10 J at ≤ 13 W into VIN (the pack); with the BMS charge FET off a base clamp leg Q10 (same parts and window as the arm clamp) holds VBUS_B ≤ 26.3 V; never a diode into the arm clamp (FORCE would empty the base bus) | ✅ |
 | 6. odometry into the supervisor | software (sw/); the board only needs the base heartbeat | – |
 
-**Cost (BOM owner):** D32 (2026-11-28) chose the board timer pair (≈ $8, ± 20 %, not rated; drawn in W27a, `PIP_BASE_TIMER=board`) over the Omron G9SA ($501, 13-week lead), which stays the `omron` option (kits, formal certification). The caster release (one 55 N JF-1264B pull solenoid pulling the 4 lock plates through Ø1 cables (D29 #9), ≈ 1.1 A while released, ESTIMATE) sits on VBUS_B; the base branch's fuse stays 20 A. Its duty rating at 24 V is not in the listing: if the JF-1264B is intermittent-rated, the Pi holds it with PWM after pull-in (check on arrival).
+**Cost (BOM owner):** D32 (2026-11-28) chose the board timer pair (≈ $8, ± 20 %, not rated; drawn in W27a, `PIP_BASE_TIMER=board`) over the Omron G9SA ($501, 13-week lead), which stays the `omron` option (kits, formal certification). The caster release (4 × 25 N JF-1039 pull solenoids, one per caster, ≈ 1.6 A while released, ESTIMATE) sits on VBUS_B; the base branch's fuse stays 20 A. Its duty rating at 24 V is not in the listing: if the JF-1264B is intermittent-rated, the Pi holds it with PWM after pull-in (check on arrival).
 
 | E-stop sequence (safety_board_sim.md §6) | Arm torque off | Base stopped | Base power off | Speed left |
 |---|---|---|---|---|
@@ -320,7 +320,7 @@ The base used to hang after K1, so every e-stop cut it at once (and a drive that
 | Pi hung, default quick-stop, U20 low corner (1.85 s) | 42 ms | 3.55 s | 1.87 s | 0.25 m/s |
 | mushroom, R2d basket carry 9.07 kg at 0.15 m/s (caster_locked_v_for(9.07)) | 14 ms | 0.50 s | 2.23 s | 0.00 m/s |
 
-**Caster lock (W14a open point):** engaging the D18b lock is harmless at any speed, but travelling locked at 0.8 m/s turns any floor step into a floor-level snag: 114% of the tip energy with the lift up (it tips), ≈ 3.8 kN on a foot (rods ≈ 880 N). SW-T2 (implemented in W16a, sw/safety.py): a forced lock is deferred until the base is ≤ 0.25 m/s (model limit 0.27 m/s) and locked travel is capped by payload (SW-T8 `caster_locked_v_for`: 0.20 m/s unloaded, the basket 0.15 m/s); the hardware locks at U20's opening and at power loss anyway (safety_board_sim.md §6).
+**Caster lock (W14a open point):** engaging the D18b lock is harmless at any speed, but travelling locked at 0.8 m/s turns any floor step into a floor-level snag: 108% of the tip energy with the lift up (it tips), ≈ 4.0 kN on a foot (rods ≈ 880 N). SW-T2 (implemented in W16a, sw/safety.py): a forced lock is deferred until the base is ≤ 0.25 m/s (model limit 0.26 m/s) and locked travel is capped by payload (SW-T8 `caster_locked_v_for`: 0.20 m/s unloaded, the basket 0.15 m/s); the hardware locks at U20's opening and at power loss anyway (safety_board_sim.md §6).
 
 ### Safety board simulation (Astra review #3, critical 3)
 `python -m rnd.safety_board_sim` (ngspice; [safety_board_sim.md](safety_board_sim.md)): the clamp with the harness to every drive, pre-charge, the coil drop and the forced discharge as circuits; the logic as an event model of this netlist; fuses against the wires' heating. A model of an unbuilt board: it changed the netlist above and sets the bench numbers, it does not show that the built board works.

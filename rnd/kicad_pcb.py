@@ -47,12 +47,21 @@ FAB = OUT / "fab"
 PCB = OUT / "safety_board.kicad_pcb"
 KFP = Path("/usr/share/kicad/footprints")
 OX, OY = 28.0, 10.0             # board origin in KiCad coordinates (mm)
-BW, BH = 240.0, float(os.environ.get("PIP_PCB_H", "160"))   # board outline (mm); W27a: 135 → 160 mm for the D32 timers + routing room
-CU = 0.070                      # copper thickness, both layers: 2 oz (70 µm)
-KEEP_IN = 0.8                   # router keepout = zone shrunk by this much; anchors sit in that band
 FR_VER = "1.9.0"
 FR_URL = f"https://github.com/freerouting/freerouting/releases/download/v{FR_VER}/freerouting-{FR_VER}.jar"
-WORK = OUT / "out" / "route"
+KEEP_IN = 0.8                   # router keepout = zone shrunk by this much; anchors sit in that band
+
+# W31a: two boards (rnd/kicad_layouts.py). select() sets the module state below for one of them; every function here works
+# on the selected board.
+LAY = {}
+FANNED = set()                  # SMD pins joined to an inner plane by a generator via (route() leaves them out)
+BW = BH = 0.0                   # bounding box of the outline (mm)
+CU = 0.070                      # outer copper (mm): 2 oz power board, 1 oz logic board
+WORK = PRO_B = None
+ROW = None                      # heatsink row pin line (power board) or None
+KEEP_PINS, DROP_PINS = set(), set()
+ANCHORS, STITCH = [], []
+NT_REFS = ()
 
 MM = pcbnew.FromMM
 
@@ -61,99 +70,38 @@ def V(x, y):
     return pcbnew.VECTOR2I(MM(OX + x), MM(OY + y))
 
 
-# ------------------------------------------------------------------ placement (board mm, footprint origin = pad 1)
-ROW = 9.0
-FIXED = {
-    # heatsink row: Q6 ideal diode, Q9 base switch, D7 + Q10 base clamp leg, three arm clamp legs
-    "Q6": (4, ROW, 0), "Q9": (18, ROW, 0), "D7": (34, ROW, 0), "Q10": (51, ROW, 0),
-    "Q1": (90, ROW, 0), "D4": (102, ROW, 0), "Q2": (128, ROW, 0), "D5": (140, ROW, 0), "Q3": (166, ROW, 0), "D6": (178, ROW, 0),
-    # top strip: the ideal-diode controller next to Q6
-    "U1": (13.5, 3.4, 0), "C10": (17.6, 3.4, 0),
-    # base switch: sense resistor under Q9's drain, LM5069 in the Kelvin pocket beside it
-    "R79": (20.54, 18.0, 90), "U21": (27.0, 18.5, 0), "NT3": (21.3, 19.9, 0),
-    # studs (10 AWG lugs) under their devices
-    "J2": (8, 30, 0), "J4": (10, 52, 0), "J22": (44, 22, 0), "J23": (44, 54, 0),
-    "J7": (96, 28, 0), "J8": (134, 28, 0), "J9": (172, 28, 0), "J10": (156, 48, 0), "J5": (196, 20, 0), "J3": (231, 20, 0),
-    "J20": (33, 68, 0), "J21": (60, 68, 0), "J11": (210, 84, 0), "J12": (229, 84, 0),
-    # capacitors closing the clamp loops, bleeders, bulk, TVS, fuses
-    "C2": (112, 48, 0), "C4": (30, 42, 0), "C1": (206, 44, 0), "R6": (166, 56, 0), "R8": (34, 32, 0),
-    "D3": (218.4, 22, 0), "F4": (24, 56, 0), "F3": (196, 66, 270), "U19": (205, 64, 270),
-    # net ties: VBUS sense at the VBUS copper edge, PGND/GND star point at C1-
-    "NT1": (186, 63.6, 270), "NT2": (213, 64.5, 0),
-    # test points on the power copper
-    "TP1": (190, 36, 0), "TP3": (99, 34, 0), "TP27": (95, 19, 0), "TP16": (25.5, 27.5, 0),
-    "H1": (4, BH - 4, 0), "H2": (236, BH - 4, 0), "H3": (236, 4, 0), "H4": (3.5, 40.5, 0),
-}
-# shelf-packing regions: (x0, y0, x1, y1) board mm, filled in this order
-CHANNEL = (60.0, 12.5, 87.0, 49.5)
-POCKET = (22.9, 12.4, 37.2, 24.6)      # W27a: 31.5 → 37.2 mm wide, so every LM5069 passive sits with U21 (only EN, GND, Q9_G leave it)
-LOGIC = [(1.0, 63.0, 27.0, BH - 1), (39.5, 76.5, 239.0, BH - 1), (67.0, 63.0, 187.5, 76.5)]
-CHANNEL_REFS = ["U9", "C18", "R11", "R12", "R13", "R40", "R41", "R42", "TP4", "U31", "R14", "R90", "TP18", "R80", "R81", "C55", "C56", "R82",
-                "R83", "R84", "R85", "R86", "R88", "R89", "TP17", "TP22", "TP23"]
-POCKET_REFS = ["R80", "C55", "R81", "C56", "R82", "R83", "R84", "R85", "R86"]
-# W27a: the clamp / stop-path gates right below the channel's exit, so CLAMP_CMD (U7 → U9), U8_OUT (U8 → U9 INB) and
-# BCLAMP_CMD (U56 → U31) are short direct runs; then the rest of the logic
-NEAR_CH = (61.0, 63.0, 100.0, 76.5)
-NEAR_CH_REFS = ["U7", "U8", "U56", "U57"]
-KEEP_PINS = {"Q6-2", "Q6-3", "R79-2"}   # zone-joined pins the router must still reach: U1's and U21's SENSE (Kelvin) taps
-DROP_PINS = {"NT3-1"}                  # W27a: NT3's VIN pad sits on R79's pad 1 (joined by copper); U21 VIN sense = VIN_SNS from NT3 pad 2
+def select(name):
+    """make `name` (power / logic) the board the functions below work on"""
+    global LAY, BW, BH, CU, PCB, WORK, PRO_B, ROW, KEEP_PINS, DROP_PINS, ANCHORS, STITCH, NT_REFS
+    from rnd.kicad_layouts import LAYOUTS
+    LAY = LAYOUTS[name]()
+    xs, ys = [p[0] for p in LAY["outline"]], [p[1] for p in LAY["outline"]]
+    BW, BH = max(xs), max(ys)
+    CU = 0.035 * LAY["cu_oz"]
+    PCB = OUT / f"{LAY['file']}.kicad_pcb"
+    PRO_B = OUT / f"{LAY['file']}.kicad_pro"
+    WORK = OUT / "out" / "route" / name
+    ROW = LAY["row"]
+    KEEP_PINS, DROP_PINS = set(LAY["keep_pins"]), set(LAY["drop_pins"])
+    ANCHORS, STITCH, NT_REFS = list(LAY["anchors"]), list(LAY["stitch"]), tuple(LAY["ties"])
+    return LAY
+
+
+def outline_poly(inset=0.0):
+    """the board outline as a shapely polygon (board mm), optionally inset"""
+    from shapely.geometry import Polygon
+    g = Polygon(LAY["outline"])
+    return g.buffer(-inset, join_style=2) if inset else g
 
 
 def zone_specs():
-    """[(net, layer, polygon [(x, y) board mm], priority, clearance mm)]: the power copper."""
+    """[(net, layer, polygon [(x, y) board mm], priority, clearance mm)]: the selected board's power copper"""
     Z = []
-
-    def add(net, layer, pts, prio, clr=None):
-        if clr is None:
-            clr = 0.5 if net in ("PGND", "GND") or net.startswith("DRN") or net == "Q9_D" else 1.0
+    for z in LAY["zones"]():
+        net, layer, pts, prio = z[:4]
+        clr = z[4] if len(z) > 4 else (0.5 if net in ("PGND", "GND") or net.startswith("DRN") or net == "Q9_D" else 1.0)
         Z.append((net, layer, pts, prio + 1, clr))      # priority 0 is the logic GND pour
-
-    def rect(x0, y0, x1, y1):
-        return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-    # ---- supply: F1_OUT on B.Cu (J2 + Q6 S), VIN on F.Cu (Q6 D finger, J4, R79 pad 1) and on B.Cu at J4
-    add("F1_OUT", "B.Cu", rect(1, 7.5, 17, 44), 5)
-    add("VIN", "F.Cu", [(5.6, 7.5), (7.5, 7.5), (7.5, 12), (17, 12), (17, 20.9), (22.6, 20.9), (22.6, 26.0), (21, 26.0), (21, 60), (1, 60), (1, 12), (5.6, 12)], 5)
-    add("VIN", "B.Cu", rect(1, 45.5, 21, 60), 5)
-    # pin fingers between two power pins of another net: 0.5 mm (power-to-power) instead of the 1.0 mm logic creepage
-    add("VIN", "F.Cu", rect(5.6, 7.5, 7.5, 12.5), 6, 0.5)                  # Q6 drain (middle pin) into the VIN copper
-    # ---- base switch: Q9_D finger from Q9's drain to R79 pad 2; VBUS_B from Q9 S (B.Cu) and over the base leg (F.Cu)
-    add("Q9_D", "F.Cu", [(19.6, 7.5), (21.5, 7.5), (21.5, 14.2), (22.4, 14.2), (22.4, 15.4), (18.7, 15.4), (18.7, 14.2), (19.6, 14.2)], 6)
-    add("VBUS_B", "B.Cu", rect(22.3, 7.5, 30.8, 60), 4)
-    add("VBUS_B", "F.Cu", [(22.6, 25.5), (37.5, 25.5), (37.5, 12), (38.4, 12), (38.4, 7.5), (40.5, 7.5), (40.5, 12), (61, 12), (61, 50), (39, 50),
-                           (39, 60), (22.6, 60)], 4)          # W27a: x 32 → 37.5 above y 25.5 (the enlarged LM5069 pocket)
-    add("BASE_OUT", "F.Cu", rect(29.5, 50.5, 38.0, 73.5), 5)
-    add("DRN_B", "B.Cu", rect(32.0, 7.5, 54.7, 36), 6)
-    # ---- base leg PGND region (Q10 S, C4-, R8, J21) joined to the main PGND plane under the channel's bottom
-    pg_ch = [(59.5, 50.5), (87.6, 50.5), (87.6, 54.0), (59.5, 54.0)]   # W27a: 9.5 → 3.5 mm high (2.2 mm carries the base leg's 9.4 A rms): a B.Cu corridor y 55–60 for the channel ↔ logic runs
-    add("PGND", "B.Cu", [(55.5, 1), (59.5, 1), (59.5, 60), (66, 60), (66, 75), (54.6, 75), (54.6, 37), (55.5, 37)], 0)
-    add("PGND", "B.Cu", pg_ch, 0)
-    add("PGND", "B.Cu", rect(87.6, 1, 239, 60), 0)
-    # ---- arm clamp legs: F.Cu DRN island (Q drain, diode anode 1, stud), B.Cu bridge to anode 2 under the cathode
-    for i, (xq, xd) in enumerate(((90, 102), (128, 140), (166, 178)), 1):
-        add(f"DRN{i}", "F.Cu", rect(xq + 1.6, 7.5, xd + 2.5, 38), 6)
-        add(f"DRN{i}", "B.Cu", [(xd - 1.3, 7.5), (xd + 1.3, 7.5), (xd + 1.3, 12.3), (xd + 9.6, 12.3), (xd + 9.6, 7.5), (xd + 12.2, 7.5), (xd + 12.2, 17.0),
-                                (xd - 1.3, 17.0)], 6)
-    # ---- VBUS on F.Cu: the arm clamp, J5, J10, C1+, R6, D3 cathode, the U19 IP+ finger; NT1 pad 1
-    add("VBUS", "F.Cu", rect(205.3, 59.0, 208.5, 62.6), 4, 0.5)             # U19 IP+ (pins 1, 2) next to IP- (ARM_F)
-    add("VBUS", "F.Cu", [(88.4, 7.5), (217.6, 7.5), (217.6, 60), (208.5, 60), (208.5, 62.6), (205.3, 62.6), (205.3, 60), (88.4, 60)], 3)
-    # ---- PGND on F.Cu at the right: J3, D3 anode, NT2 pad 1, J12, C1- side
-    add("PGND", "F.Cu", [(219.4, 7.5), (239, 7.5), (239, 95), (220.5, 95), (220.5, 60.8), (219.4, 60.8)], 2)
-    add("PGND", "B.Cu", rect(218.5, 60, 239, 95), 0)
-    # ---- arm branch: U19 IP- → F3 (ARM_F), F3 → J11 (ARM_LEAD), F.Cu
-    add("ARM_F", "F.Cu", [(191, 60.9), (204.85, 60.9), (204.85, 63.3), (199.6, 63.3), (199.6, 69.6), (191, 69.6)], 5)
-    add("ARM_LEAD", "F.Cu", rect(188.5, 71.8, 218.0, 93.0), 5)
     return Z
-
-
-ANCHORS = [  # (net, x, y): vias inside a zone's edge band, reachable by the router from the logic side
-    ("PGND", 56.0, 74.2), ("PGND", 62.0, 53.4), ("PGND", 75.0, 53.4), ("PGND", 87.0, 53.4), ("PGND", 219.4, 94.2), ("PGND", 211.0, 59.4),
-    ("VIN", 19.5, 59.3), ("VIN", 2.0, 59.3), ("VBUS", 100.0, 59.3), ("VBUS", 150.0, 59.3), ("VBUS", 186.0, 59.3),
-    ("VBUS_B", 23.4, 59.3), ("VBUS_B", 60.3, 49.3), ("VBUS_B", 28.0, 26.0), ("BASE_OUT", 37.3, 72.8), ("ARM_LEAD", 189.3, 92.3), ("ARM_F", 191.7, 68.9),
-]
-STITCH = [  # (net, x0, y0, x1, y1, pitch): via arrays joining a net's zones on both layers
-    ("VBUS_B", 24.0, 27.5, 29.5, 58.5, 2.5),
-    ("VIN", 2.5, 47.0, 20.0, 58.5, 2.5),
-]
 
 
 # ------------------------------------------------------------------ netlist
@@ -183,8 +131,19 @@ def load_fp(fpid):
 
 
 def bbox_mm(fp):
-    b = fp.GetCourtyard(pcbnew.F_CrtYd).BBox() if fp.GetCourtyard(pcbnew.F_CrtYd).OutlineCount() else fp.GetBoundingBox(False, False)
+    cy = fp.GetCourtyard(pcbnew.B_CrtYd if fp.IsFlipped() else pcbnew.F_CrtYd)
+    b = cy.BBox() if cy.OutlineCount() else fp.GetBoundingBox(False, False)
     return (pcbnew.ToMM(b.GetX()), pcbnew.ToMM(b.GetY()), pcbnew.ToMM(b.GetRight()), pcbnew.ToMM(b.GetBottom()))
+
+
+def tht_pads_mm(fp, m=0.8):
+    """bounding boxes (+ m mm) of a footprint's drilled pads: what a through-hole part occupies on the far side"""
+    out = []
+    for pd in fp.Pads():
+        if pd.GetDrillSize().x > 0:
+            b = pd.GetBoundingBox()
+            out.append((pcbnew.ToMM(b.GetX()) - m, pcbnew.ToMM(b.GetY()) - m, pcbnew.ToMM(b.GetRight()) + m, pcbnew.ToMM(b.GetBottom()) + m))
+    return out
 
 
 def seg(board, layer, a, b, w=0.1):
@@ -217,9 +176,13 @@ def shrink(pts, d):
     return sp
 
 
+def lid(layer):
+    return {"F.Cu": pcbnew.F_Cu, "B.Cu": pcbnew.B_Cu, "In1.Cu": pcbnew.In1_Cu, "In2.Cu": pcbnew.In2_Cu}[layer]
+
+
 def add_zone(board, nets, net, layer, pts, prio, clr):
     z = pcbnew.ZONE(board)
-    z.SetLayer(pcbnew.F_Cu if layer == "F.Cu" else pcbnew.B_Cu)
+    z.SetLayer(lid(layer))
     z.SetNet(nets[net])
     z.SetAssignedPriority(prio)
     z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
@@ -234,18 +197,33 @@ def add_zone(board, nets, net, layer, pts, prio, clr):
     return z
 
 
-def add_keepout(board, layer, poly):
+def add_keepout(board, layer, poly, vias=False):
     z = pcbnew.ZONE(board)
     z.SetIsRuleArea(True)
     z.SetDoNotAllowTracks(True)
-    z.SetDoNotAllowVias(True)
+    z.SetDoNotAllowVias(not vias)
     z.SetDoNotAllowCopperPour(False)
     z.SetDoNotAllowPads(False)
     z.SetDoNotAllowFootprints(False)
-    z.SetLayer(pcbnew.F_Cu if layer == "F.Cu" else pcbnew.B_Cu)
+    z.SetLayer(lid(layer))
     z.Outline().Append(poly)
     board.Add(z)
     return z
+
+
+def add_track(board, nets, net, pts, w=0.25, layer=None):
+    """a fixed polyline (board mm) of one net; returns the segments"""
+    out = []
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        tr = pcbnew.PCB_TRACK(board)
+        tr.SetStart(V(x0, y0))
+        tr.SetEnd(V(x1, y1))
+        tr.SetWidth(MM(w))
+        tr.SetLayer(pcbnew.F_Cu if layer is None else layer)
+        tr.SetNet(nets[net])
+        board.Add(tr)
+        out.append(tr)
+    return out
 
 
 def add_via(board, nets, net, x, y, d=1.0, drill=0.5):
@@ -260,25 +238,30 @@ def add_via(board, nets, net, x, y, d=1.0, drill=0.5):
 
 # ------------------------------------------------------------------ build: footprints, placement
 def place(model, comps, pads):
+    """footprints of the selected board: the fixed ones (power stage, connectors, holes), then shelf-packed passes, then the
+    rest, then the swap optimiser (W27a) on the packed small parts"""
     mparts = {p["ref"]: p for p in model["parts"]}
+    mine = {r for r in comps if mparts.get(r, {}).get("pcb") == LAY["name"]}
     board = pcbnew.BOARD()
-    board.SetCopperLayerCount(2)
+    board.SetCopperLayerCount(LAY["layers"])
     ds = board.GetDesignSettings()
     ds.SetBoardThickness(MM(1.6))
     nets = {}
-    for name in sorted(set(pads.values())):
+    for name in sorted({n for k, n in pads.items() if k[0] in mine}):
         ni = pcbnew.NETINFO_ITEM(board, name)
         board.Add(ni)
         nets[name] = ni
-    for (a, b), (c, d) in (((0, 0), (BW, 0)), ((BW, 0), (BW, BH)), ((BW, BH), (0, BH)), ((0, BH), (0, 0))):
-        seg(board, pcbnew.Edge_Cuts, (a, b), (c, d))
+    pts = LAY["outline"]
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        seg(board, pcbnew.Edge_Cuts, a, b)
     deco = {}       # decoupling cap → its IC (placed right after it)
     for p in model["parts"]:
         m = re.match(r"added: decoupling for (\S+)", p["origin"])
-        if m:
+        if m and p["ref"] in mine:
             deco[p["ref"]] = m.group(1)
+    FIXED = LAY["fixed"]
     sheet_order = ["power", "clamp", "logic", "base", "conn"]
-    rest = sorted((r for r in comps if r not in FIXED), key=lambda r: (sheet_order.index(mparts[r]["sheet"]), mparts[r]["group"], r))
+    rest = sorted((r for r in mine if r not in FIXED), key=lambda r: (sheet_order.index(mparts[r]["sheet"]), mparts[r]["group"], r))
     order, done = [], set()
     for r in rest:                     # each IC followed by its decoupling capacitor(s)
         if r in done or r in deco:
@@ -291,8 +274,8 @@ def place(model, comps, pads):
                 done.add(c)
     order += [r for r in rest if r not in done]
     fps = {}
-    for ref in list(FIXED) + order:
-        if ref not in comps or ref in fps:
+    for ref in [r for r in FIXED if r in mine] + order:
+        if ref in fps:
             continue
         c = comps[ref]
         fp = load_fp(c["fp"])
@@ -306,26 +289,42 @@ def place(model, comps, pads):
                 pad.SetNet(nets[n])
         board.Add(fp)
         fps[ref] = fp
-    occupied = []
-    for ref, (x, y, rot) in FIXED.items():
-        if ref in fps:
-            fps[ref].SetOrientationDegrees(rot)
-            fps[ref].SetPosition(V(x, y))
-            occupied.append(bbox_mm(fps[ref]))
-    # copper the packer must leave alone (board mm): power zones' footprints of space
-    blocked = [(0, 0, 58.5, 62), (88, 0, 240, 61.5), (58.5, 0, 88, 12), (58.5, 50.0, 88, 62), (187.5, 60, 240, 95.5), (28.5, 50, 39, 75),
-               (53.6, 60, 67, 76), (0, 60, 22, 62)]
+    missing = [r for r in FIXED if r not in mine]
+    if missing:
+        raise SystemExit(f"{LAY['name']} board: fixed parts not on this board: {missing}")
+    occupied, occ_b, occ_bs = [], [], []   # W31a: top side (and through-hole); bottom side (all); bottom-side SMD parts only
+    for ref, spec in FIXED.items():
+        x, y, rot = spec[:3]
+        fp = fps[ref]
+        fp.SetOrientationDegrees(rot)
+        if len(spec) > 3 and spec[3] == "tl":       # courtyard top-left at (x, y)
+            fp.SetPosition(V(0, 0))
+            b0 = bbox_mm(fp)
+            fp.SetPosition(V(x - (b0[0] - OX), y - (b0[1] - OY)))
+        else:
+            fp.SetPosition(V(x, y))
+        occupied.append(bbox_mm(fp))
+        occ_b.extend(tht_pads_mm(fp))                  # through-hole pads (and holes) take room on the bottom side too
     n_fixed = len(occupied)
-    for x0, y0, x1, y1 in blocked:
+    for x0, y0, x1, y1 in LAY["blocked"]:          # copper / keep-outs the packer must leave alone (board mm)
         occupied.append((OX + x0, OY + y0, OX + x1, OY + y1))
+    for x0, y0, x1, y1 in LAY.get("blocked_b", []):
+        occ_b.append((OX + x0, OY + y0, OX + x1, OY + y1))
     blocked_abs = occupied[n_fixed:]
+    edge = outline_poly(0.6)
+    from shapely.geometry import box as _box
 
-    def pack(refs, regions, gap, use_blocked=True):
+    def pack(refs, regions, gap, use_blocked=True, side="F"):
         left = []
         for ref in refs:
             if ref not in fps:
                 continue
             fp = fps[ref]
+            tht = any(pd.GetDrillSize().x > 0 for pd in fp.Pads())
+            bottom = side == "B" and not tht
+            if bottom != fp.IsFlipped():               # W31a: also back to the top for a part a bottom-side pass left over
+                fp.Flip(fp.GetPosition(), False)
+            occ = occ_b if bottom else occupied
             fp.SetPosition(V(0, 0))
             b0 = bbox_mm(fp)
             w, h = b0[2] - b0[0], b0[3] - b0[1]
@@ -337,9 +336,16 @@ def place(model, comps, pads):
                     while x + w <= rx1:
                         fp.SetPosition(V(x - (b0[0] - OX), y - (b0[1] - OY)))
                         b = bbox_mm(fp)
-                        if all(b[2] + gap <= o[0] or b[0] >= o[2] + gap or b[3] + gap <= o[1] or b[1] >= o[3] + gap for o in occupied
-                               if use_blocked or not any(o is q for q in blocked_abs)):
-                            occupied.append(b)
+                        if (edge.contains(_box(b[0] - OX, b[1] - OY, b[2] - OX, b[3] - OY))
+                                and all(b[2] + gap <= o[0] or b[0] >= o[2] + gap or b[3] + gap <= o[1] or b[1] >= o[3] + gap for o in occ
+                                        if use_blocked or not any(o is q for q in blocked_abs))
+                                and (not tht or all(b[2] + gap <= o[0] or b[0] >= o[2] + gap or b[3] + gap <= o[1] or b[1] >= o[3] + gap
+                                                    for o in (occ_bs if LAY.get("bottom_side") else occ_b)))):
+                            occ.append(b)
+                            if bottom:
+                                occ_bs.append(b)
+                            if tht:
+                                occ_b.extend(tht_pads_mm(fp))
                             ok = True
                             break
                         x += 0.5
@@ -349,22 +355,23 @@ def place(model, comps, pads):
             if not ok:
                 left.append(ref)
         return left
-    # the pocket first (Kelvin neighbours of U21), then the channel (drivers, gate resistors, LM5069 passives), then the logic
-    pocket = [r for r in POCKET_REFS if r in fps]
-    pocket += [c for c, ic in deco.items() if ic == "U21"]
-    rem = pack(pocket, [POCKET], 0.5, use_blocked=False)
-    chan = rem + [r for r in CHANNEL_REFS if r not in POCKET_REFS] + [c for c, ic in deco.items() if ic in ("U9", "U31")]
-    rem = pack(chan, [CHANNEL], 1.0)
-    near = [r for r in NEAR_CH_REFS if r in fps] + [c for c, ic in deco.items() if ic in NEAR_CH_REFS]
-    rem += pack(near, [NEAR_CH], 1.6)
-    logic = rem + [r for r in order if r not in FIXED and r not in chan and r not in pocket and r not in near]
-    harness = [r for r in logic if mparts[r]["sheet"] == "conn" and r.startswith("J")]   # the harness connectors along the bottom edge
-    rem = pack(harness, [(2.0, BH - 17, 238.0, BH - 1)], 3.0)
-    logic = rem + [r for r in logic if r not in harness]
-    rem = pack(logic, LOGIC, float(os.environ.get("PIP_PCB_GAP", "2.6")))
+    placed = set(FIXED)
+    rem = []
+    for ps in LAY["passes"]:
+        refs, regions, gap, use_blocked = ps[:4]
+        side = ps[4] if len(ps) > 4 else "F"
+        if refs == "*":                                 # everything not placed yet
+            refs = [r for r in order if r not in placed]
+        sel = [r for r in rem + list(refs) if r in fps and r not in placed]
+        sel += [c for c, ic in deco.items() if ic in refs and c not in sel and c not in placed]
+        rem = pack(sel, regions, gap, use_blocked, side)
+        placed |= set(sel) - set(rem)
+    logic = rem + [r for r in order if r not in placed and r not in rem]
+    rem = pack(logic, LAY["rest_regions"], LAY["rest_gap"], True, LAY.get("rest_side", "F"))
     if rem:
-        raise SystemExit(f"no room on the board for {rem}")
-    swap_optimize(fps, [r for r in logic if r not in harness], deco)
+        raise SystemExit(f"{LAY['name']} board: no room for {rem}")
+    swap_optimize(fps, [r for r in fps if r not in FIXED and r not in LAY.get("no_swap", ())], deco,
+                  seed=int(os.environ.get("PIP_PCB_SWAPSEED", LAY.get("swap_seed", 27))))   # W31a: a layout may pick its seed
     return board, nets, fps
 
 
@@ -392,7 +399,7 @@ def swap_optimize(fps, movable, deco, iters=None, seed=27):
                      for pd in fp.Pads() if pd.GetNetname()]
     for ref in movable:
         b = bbox_mm(fps[ref])
-        cls.setdefault((round(b[2] - b[0], 1), round(b[3] - b[1], 1), len(pads[ref])), []).append(ref)
+        cls.setdefault((round(b[2] - b[0], 1), round(b[3] - b[1], 1), len(pads[ref]), fps[ref].IsFlipped()), []).append(ref)
     nets, w = {}, {}
     for ref, pl in pads.items():
         for n, dx, dy in pl:
@@ -459,20 +466,45 @@ def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
     if os.environ.get("PIP_FR_UNLOCK") == "1":   # W27a: a continuation DSN with "fix" wiring made Freerouting 1.9 hang at load
         for tr in b.GetTracks():
             tr.SetLocked(False)
+    clear_r = float(os.environ.get("PIP_FR_CLEAR", "0"))
+    if clear_r > 0:                      # W31a (--continue): unlocked wiring within clear_r mm of each open connection's ends (the
+        rpt = OUT / f"{LAY['file']}_drc.rpt"     # saved board's DRC report) is removed, so the next run has room to re-route the area
+        from shapely.geometry import LineString as _l2, Point as _p2
+        pts_o = []
+        for blk in rpt.read_text().split("[unconnected_items]")[1:]:
+            pts_o += [(float(x), float(y)) for x, y in re.findall(r"@\(([-\d.]+) mm, ([-\d.]+) mm\)", blk.split("\n[")[0])]
+        n_cl = 0
+        for tr in list(b.GetTracks()):
+            if tr.IsLocked():
+                continue
+            if tr.GetClass() == "PCB_VIA":
+                g = _p2(pcbnew.ToMM(tr.GetPosition().x), pcbnew.ToMM(tr.GetPosition().y))
+            else:
+                a = (pcbnew.ToMM(tr.GetStart().x), pcbnew.ToMM(tr.GetStart().y))
+                e = (pcbnew.ToMM(tr.GetEnd().x), pcbnew.ToMM(tr.GetEnd().y))
+                g = _l2([a, e]) if a != e else _p2(a)
+            if any(g.distance(_p2(p)) < clear_r for p in pts_o):
+                b.Delete(tr)
+                n_cl += 1
+        print(f"{LAY['name']}: unlocked wiring removed round {len(pts_o)} open-connection ends (r {clear_r} mm): {n_cl} items")
     for tr in list(b.GetTracks()):       # zero-length tracks (left by Freerouting's own SES) make Freerouting 1.9 hang on a reload
         if tr.GetClass() == "PCB_TRACK" and tr.GetStart() == tr.GetEnd():
             b.Delete(tr)
     for z in list(b.Zones()):            # a routed board (--continue): the router sees keepouts, not the filled copper
         b.Delete(z)
-    edge = 0.9                           # board-edge band the router must keep out of (DRC edge clearance 0.5 mm)
-    for tr in list(b.GetTracks()):       # earlier routes inside it are dropped and routed again
-        bb = tr.GetBoundingBox()
-        x0, y0 = pcbnew.ToMM(bb.GetX()) - OX, pcbnew.ToMM(bb.GetY()) - OY
-        x1, y1 = pcbnew.ToMM(bb.GetRight()) - OX, pcbnew.ToMM(bb.GetBottom()) - OY
-        if x0 < edge or y0 < edge or x1 > BW - edge or y1 > BH - edge:
+    edge = LAY.get("edge_band", 0.9)     # board-edge band the router must keep out of (DRC edge clearance 0.5 mm)
+    inner = outline_poly(edge)
+    from shapely.geometry import LineString as _ls, Point as _pt
+    for tr in list(b.GetTracks()):       # earlier routes inside it are dropped and routed again (by the track's own shape)
+        a = (pcbnew.ToMM(tr.GetStart().x) - OX, pcbnew.ToMM(tr.GetStart().y) - OY)
+        e = (pcbnew.ToMM(tr.GetEnd().x) - OX, pcbnew.ToMM(tr.GetEnd().y) - OY)
+        g = (_ls([a, e]) if a != e else _pt(a)).buffer(pcbnew.ToMM(tr.GetWidth()) / 2)
+        if not inner.contains(g):
             b.Delete(tr)
-    for layer in ("F.Cu", "B.Cu"):
-        for (a, c, d, e) in ((0, 0, BW, edge), (0, BH - edge, BW, BH), (0, 0, edge, BH), (BW - edge, 0, BW, BH)):
+    pts = LAY["outline"]
+    for layer in ("F.Cu", "B.Cu"):       # W31a: a strip along every outline edge (the outlines are L / T shaped)
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+            a, c, d, e = min(x0, x1) - edge, min(y0, y1) - edge, max(x0, x1) + edge, max(y0, y1) + edge
             sp = pcbnew.SHAPE_POLY_SET()
             sp.NewOutline()
             for x, y in ((a, c), (d, c), (d, e), (a, e)):
@@ -496,22 +528,28 @@ def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
             if not net:
                 continue
             pos = pad.GetPosition()
-            layers = [ly for ly, lid in (("F.Cu", pcbnew.F_Cu), ("B.Cu", pcbnew.B_Cu)) if pad.IsOnLayer(lid)]
+            layers = [ly for ly in ("F.Cu", "B.Cu", "In1.Cu", "In2.Cu") if (LAY["layers"] == 4 or ly[0] != "I") and pad.IsOnLayer(lid(ly))]
             pin = f"{fp.GetReference()}-{pad.GetNumber()}"
-            if (any(k[0] == net and k[1] in layers and k[2].Contains(pos) for k in full) and pin not in KEEP_PINS) or pin in DROP_PINS:
+            if ((any(k[0] == net and k[1] in layers and k[2].Contains(pos) for k in full) and pin not in KEEP_PINS) or pin in DROP_PINS
+                    or pin in FANNED):
                 drop.add(pin)            # the zone joins it: the router leaves it alone
-            elif abs(pcbnew.ToMM(pos.y) - OY - ROW) < 0.5:
+            elif ROW is not None and any(abs(pcbnew.ToMM(pos.y) - OY - r) < 0.5 for r in ROW):
                 x = pcbnew.ToMM(pos.x) - OX
                 esc.NewOutline()
-                for (a, c) in ((x - 1.6, 0.0), (x + 1.6, 0.0), (x + 1.6, ROW + 1.8), (x - 1.6, ROW + 1.8)):
+                r = next(r for r in ROW if abs(pcbnew.ToMM(pos.y) - OY - r) < 0.5)
+                for (a, c) in ((x - 1.6, r - 9.0), (x + 1.6, r - 9.0), (x + 1.6, r + 1.8), (x - 1.6, r + 1.8)):
                     esc.Append(MM(OX + a), MM(OY + c))
+    if LAY["layers"] == 4:              # W31a: the inner layers are planes: the router gets a 2-layer board (with keep-outs on
+        b.SetCopperLayerCount(2)        # In1 / In2, Freerouting 1.9 placed no via at all); its through vias come back through
     for net, layer, pts, prio, clr in specs:
+        if layer.startswith("In"):
+            continue
         sp = shrink(pts, KEEP_IN)
         if esc.OutlineCount():
             sp.BooleanSubtract(esc, pcbnew.SHAPE_POLY_SET.PM_FAST)
         if sp.OutlineCount():
             add_keepout(b, layer, sp)
-    for ref in ("NT1", "NT2", "NT3"):     # no foreign track across the net-tie copper between the two pads
+    for ref in NT_REFS:                  # no foreign track across the net-tie copper between the two pads
         fp = b.FindFootprintByReference(ref)
         pa = [pd.GetPosition() for pd in fp.Pads()]
         cx, cy = (pa[0].x + pa[1].x) // 2, (pa[0].y + pa[1].y) // 2
@@ -525,7 +563,9 @@ def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
         for x, y in ((cx - hx, cy - hy), (cx + hx, cy - hy), (cx + hx, cy + hy), (cx - hx, cy + hy)):
             sp.Append(int(x), int(y))
         add_keepout(b, "F.Cu", sp)
-    dsn, ses = WORK / "safety_board.dsn", WORK / "safety_board.ses"
+    dsn, ses = WORK / f"{LAY['file']}.dsn", WORK / f"{LAY['file']}.ses"
+    if ses_in:                       # W31a: importing a session: keep the DSN it was routed from (with its locked wiring)
+        return Path(ses_in), len(drop)
     if not pcbnew.ExportSpecctraDSN(b, str(dsn)):
         raise SystemExit("DSN export failed")
     t = dsn.read_text()
@@ -582,25 +622,44 @@ def netclasses(board, margin=0.0):
 
 def restore_pro():
     """pcbnew's Save rewrites the .kicad_pro without the net classes: put them back after every save"""
-    if "v" in _NETSET:
-        pro2 = json.loads(PRO.read_text())
+    if "v" in _NETSET and PRO_B is not None and PRO_B.exists():
+        pro2 = json.loads(PRO_B.read_text())
         pro2["net_settings"] = _NETSET["v"]
-        PRO.write_text(json.dumps(pro2, indent=2) + "\n")
+        PRO_B.write_text(json.dumps(pro2, indent=2) + "\n")
 
 
 # ------------------------------------------------------------------ main
 def main(argv=None):
+    """W31a: `--board power|logic` (default: both, one after the other); the other switches act on the selected board"""
     argv = sys.argv[1:] if argv is None else argv
     pro = json.loads(PRO.read_text())
-    if "--continue" in argv:             # DSN of the current routed board (its tracks as wiring): a second router run finishes it
-        _NETSET["v"] = pro["net_settings"]
-        comps, pads = board_nets()
-        route(PCB, sorted(set(pads.values())), passes=int(os.environ.get("PIP_FR_PASSES", "30")), dsn_only=True)
-        return
     if len(pro.get("net_settings", {}).get("classes", [])) > 1:
         _NETSET["v"] = pro["net_settings"]
     else:
         raise SystemExit("safety_board.kicad_pro has no net classes: run python -m rnd.kicad_board first")
+    if "--fab-index" in argv and "--board" not in argv:      # only fab/'s top level (schematic PDF, BOM CSV)
+        fab_index()
+        return
+    names = argv[argv.index("--board") + 1].split(",") if "--board" in argv else ["power", "logic"]
+    if "--patch" in argv:                # W31a: the leftover router (with rip-up) on the saved, routed board, then fill, DRC, fab
+        for name in names:
+            select(name)
+            patch_only()
+        return
+    if "--ses" in argv and len(names) != 1:
+        raise SystemExit("--ses needs --board power|logic")
+    for name in names:
+        select(name)
+        if "--continue" in argv:         # DSN of the current routed board (its tracks as wiring): a second router run finishes it
+            comps, pads = board_nets()
+            route(PCB, sorted(set(pads.values())), passes=int(os.environ.get("PIP_FR_PASSES", "30")), dsn_only=True)
+            continue
+        build(argv)
+    if len(names) == 2 or "--fab-index" in argv:
+        fab_index()
+
+
+def build(argv):
     model = json.loads((OUT / "out" / "model.json").read_text())
     comps, pads = board_nets()
     board, nets, fps = place(model, comps, pads)
@@ -620,56 +679,88 @@ def main(argv=None):
                     add_via(board, nets, net, x, y)
                 y += p
             x += p
+    if LAY.get("planes") and "--ses" not in argv:     # with --ses the routed DSN's locked wiring is added back (import_dsn_fixed)
+        netclasses(board)
+        for ft in LAY.get("fixed_tracks", []):          # W31a: hand-placed tracks (power: the U21 Kelvin pair at R79, U1's F1_OUT pins)
+            add_track(board, nets, ft[0], ft[1], layer=pcbnew.B_Cu if len(ft) > 2 and ft[2] == "B" else None)
+        for net, x, y in LAY.get("fixed_vias", []):
+            add_via(board, nets, net, x, y, d=0.8, drill=0.4)
+        n_rl = row_links(board, nets)
+        print(f"{LAY['name']}: same-net pins split by another pin joined under the part's body: {n_rl}")
+        n_f, failed = fanout(board)
+        for tr in board.GetTracks():
+            tr.SetLocked(True)
+        print(f"{LAY['name']}: SMD pads joined to their inner plane by a via: {n_f}; not fanned (left to the router): {failed}")
     board.Save(str(PCB))
     restore_pro()
-    t = PCB.read_text()     # stackup: 2 oz outer copper (text edit of the saved setup block; KiCad reads it back)
+    t = PCB.read_text()     # stackup: outer copper weight (text edit of the saved setup block; KiCad reads it back)
     stack = ('(stackup\n      (layer "F.SilkS" (type "Top Silk Screen"))\n      (layer "F.Paste" (type "Top Solder Paste"))\n'
              '      (layer "F.Mask" (type "Top Solder Mask") (thickness 0.01))\n'
              f'      (layer "F.Cu" (type "copper") (thickness {CU}))\n'
-             '      (layer "dielectric 1" (type "core") (thickness 1.46) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))\n'
+             f'      (layer "dielectric 1" (type "core") (thickness {1.6 - 2 * CU - 0.02:.2f}) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))\n'
              f'      (layer "B.Cu" (type "copper") (thickness {CU}))\n'
              '      (layer "B.Mask" (type "Bottom Solder Mask") (thickness 0.01))\n      (layer "B.Paste" (type "Bottom Solder Paste"))\n'
              '      (layer "B.SilkS" (type "Bottom Silk Screen"))\n      (copper_finish "ENIG")\n      (dielectric_constraints no)\n    )\n    ')
+    if LAY["layers"] == 4:              # W31a: 4-layer 1.6 mm (JLC-class 7628 stack-up), 2 oz outer, 1 oz inner
+        stack = ('(stackup\n      (layer "F.SilkS" (type "Top Silk Screen"))\n      (layer "F.Paste" (type "Top Solder Paste"))\n'
+                 '      (layer "F.Mask" (type "Top Solder Mask") (thickness 0.01))\n'
+                 f'      (layer "F.Cu" (type "copper") (thickness {CU}))\n'
+                 '      (layer "dielectric 1" (type "prepreg") (thickness 0.21) (material "FR4") (epsilon_r 4.4) (loss_tangent 0.02))\n'
+                 '      (layer "In1.Cu" (type "copper") (thickness 0.035))\n'
+                 '      (layer "dielectric 2" (type "core") (thickness 1.0) (material "FR4") (epsilon_r 4.6) (loss_tangent 0.02))\n'
+                 '      (layer "In2.Cu" (type "copper") (thickness 0.035))\n'
+                 '      (layer "dielectric 3" (type "prepreg") (thickness 0.21) (material "FR4") (epsilon_r 4.4) (loss_tangent 0.02))\n'
+                 f'      (layer "B.Cu" (type "copper") (thickness {CU}))\n'
+                 '      (layer "B.Mask" (type "Bottom Solder Mask") (thickness 0.01))\n      (layer "B.Paste" (type "Bottom Solder Paste"))\n'
+                 '      (layer "B.SilkS" (type "Bottom Silk Screen"))\n      (copper_finish "ENIG")\n      (dielectric_constraints no)\n    )\n    ')
     if "(stackup" not in t:
         t = t.replace("(setup\n    ", "(setup\n    " + stack, 1)
     PCB.write_text(t)
     routed = dropped = None
     if "--no-route" not in argv:
         ses_in = argv[argv.index("--ses") + 1] if "--ses" in argv else None
-        if not ses_in and os.environ.get("PIP_PCB_PREROUTE", "1") != "0":
-            # W27a: the clamp / stop-path nets first, short and direct, locked (Freerouting keeps protected wiring);
-            # with --ses the session already carries them
+        pre = [n for n in PREROUTE + LAY.get("preroute", []) if n in nets]     # + a layout's own (power: the VIN_SNS Kelvin tap)
+        if not ses_in and pre and os.environ.get("PIP_PCB_PREROUTE", "1") != "0":
+            # W27a: the clamp / stop-path nets first, short and direct, locked (Freerouting routes round them). W31a: Freerouting's
+            # session carries only part of this locked ("fix") wiring, so an --ses import adds it back from the DSN that was
+            # routed (import_dsn_fixed; W27a's import had lost some: its open list held LATCH, U8_OUT and G_B)
             board = pcbnew.LoadBoard(str(PCB))
             netclasses(board)
-            n_pre, n_left = patch_open(board, only=PREROUTE)
+            n_pre, n_left = patch_open(board, only=pre)
             for tr in board.GetTracks():
                 tr.SetLocked(True)
             board.Save(str(PCB))
             restore_pro()
-            print(f"pre-routed (locked) clamp / stop-path connections: {n_pre} ({n_left} left to Freerouting) on {', '.join(PREROUTE)}")
+            print(f"{LAY['name']}: pre-routed (locked) clamp / stop-path connections: {n_pre} ({n_left} left to Freerouting) on {', '.join(pre)}")
         ses, dropped = route(PCB, list(nets), passes=int(os.environ.get("PIP_FR_PASSES", "30")), ses_in=ses_in, dsn_only="--dsn-only" in argv)
         board = pcbnew.LoadBoard(str(PCB))
-        import_ses(board, ses)
+        if ses is not None:
+            import_ses(board, ses)
+            if ses_in:
+                dsn_r = Path(ses_in).with_suffix(".dsn")       # the DSN that session was routed from (saved next to it)
+                n_fx = import_dsn_fixed(board, dsn_r if dsn_r.exists() else WORK / f"{LAY['file']}.dsn")
+                print(f"{LAY['name']}: locked wiring added back from the routed DSN (pre-route, fanout, stitching): {n_fx} items")
         prune_anchors(board)
-        drop_edge(board)
+        n_e = drop_edge(board)
         merge_close_vias(board)
         kelvin_link(board)
-        tie_ends(board)
+        n_t = tie_ends(board)
+        print(f"{LAY['name']}: routed copper removed at the board edge: {n_e}; net-tie ends changed / removed: {n_t}")
         if os.environ.get("PIP_PCB_PATCH", "1") != "0":
             netclasses(board)
             n_fix, n_left = patch_open(board, rip_budget=int(os.environ.get("PIP_PCB_RIP", "30")))
             tie_ends(board)
-            print(f"open connections finished by the generator's own router: {n_fix} (left: {n_left})")
+            print(f"{LAY['name']}: open connections finished by the generator's own router: {n_fix} (left: {n_left})")
         board.Save(str(PCB))
         restore_pro()
         routed = True
     # power zones + logic ground pours, then fill
     board = pcbnew.LoadBoard(str(PCB))
-    nets = {n: board.FindNet(n) for n in set(pads.values())}
+    nets = {n: board.FindNet(n) for n in set(pads.values()) if board.FindNet(n)}
     zones(board, nets)
-    for layer in ("B.Cu", "F.Cu"):
-        add_zone(board, nets, "GND", layer, [(1, 61.5 if layer == "B.Cu" else 62.5), (239, 61.5 if layer == "B.Cu" else 62.5), (239, BH - 1), (1, BH - 1)], 0, 0.5)
-    for ref in ("NT1", "NT2", "NT3"):   # net-tie copper: no pour of any other net over it
+    for layer, pts, prio, clr in LAY["gnd_pours"]:
+        add_zone(board, nets, "GND", layer, [(min(max(x, 0.5), BW - 0.5), min(max(y, 0.5), BH - 0.5)) for x, y in pts], prio, clr)
+    for ref in NT_REFS:                 # net-tie copper: no pour of any other net over it
         fp = board.FindFootprintByReference(ref)
         if fp:
             bb = fp.GetBoundingBox(False, False)
@@ -690,18 +781,105 @@ def main(argv=None):
     if routed and os.environ.get("PIP_PCB_PATCH", "1") != "0":     # W27a: GND pads the pour could not reach, joined to it
         zn = sorted({z[0] for z in zone_specs()} | {"GND"})
         n_g, l_g = patch_open(board, only=zn, use_fill=True)
-        print(f"zone-net pads / islands joined after the fill (GND and the power copper): {n_g} (left: {l_g})")
-        tie_ends(board)
+        print(f"{LAY['name']}: zone-net pads / islands joined after the fill (GND and the power copper): {n_g} (left: {l_g})")
+        if tie_ends(board):
+            pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+            patch_open(board, use_fill=True)
+            tie_ends(board)
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+        if LAY.get("stitch_pours"):
+            n_s = stitch_pours(board)
+            pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+            print(f"{LAY['name']}: GND pour pieces stitched F.Cu ↔ B.Cu: {n_s} vias")
     board.Save(str(PCB))
     restore_pro()
     summary = drc(board)
     restore_pro()
     summary.update(routed=bool(routed), dropped_pins=dropped)
-    (OUT / "out" / "pcb_summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    (OUT / "out" / f"pcb_summary_{LAY['name']}.json").write_text(json.dumps(summary, indent=1) + "\n")
     fab()
-    print(f"PCB: {BW:.0f} x {BH:.0f} mm, 2 layers, {CU * 1000:.0f} µm copper, {len(fps)} footprints; "
-          f"tracks {summary['tracks']} ({summary['track_m']:.2f} m), vias {summary['vias']}; DRC: {summary['drc']}; {summary['kinds']}")
+    print(f"PCB {LAY['name']}: {BW:.0f} x {BH:.0f} mm bounding box ({summary['area_mm2']} mm²), {LAY['layers']} layers, {CU * 1000:.0f} µm copper, "
+          f"{len(fps)} footprints; tracks {summary['tracks']} ({summary['track_m']:.2f} m), vias {summary['vias']}; DRC: {summary['drc']}; {summary['kinds']}")
+
+
+def patch_only():
+    board = pcbnew.LoadBoard(str(PCB))
+    netclasses(board)
+    n_fix, n_left = patch_open(board, rip_budget=int(os.environ.get("PIP_PCB_RIP", "60")))
+    tie_ends(board)
+    print(f"{LAY['name']}: open connections finished by the generator's own router: {n_fix} (left: {n_left})")
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    zn = sorted({z[0] for z in zone_specs()} | {"GND"})
+    patch_open(board, only=zn, use_fill=True)
+    tie_ends(board)
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    if LAY.get("stitch_pours"):
+        stitch_pours(board)
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    board.Save(str(PCB))
+    restore_pro()
+    summary = drc(board)
+    restore_pro()
+    summary.update(routed=True, patched=True)
+    (OUT / "out" / f"pcb_summary_{LAY['name']}.json").write_text(json.dumps(summary, indent=1) + "\n")
+    fab()
+    print(f"PCB {LAY['name']}: tracks {summary['tracks']} ({summary['track_m']:.2f} m), vias {summary['vias']}; DRC: {summary['drc']}; {summary['kinds']}")
+
+
+def import_dsn_fixed(board, dsn):
+    """W31a: the DSN's locked ("fix") wires and vias (the generator's stop-path pre-route, plane fanout and stitching) onto the
+    board, unless the same copper is already there: Freerouting's session file carries only part of them. DSN units: µm, y up."""
+    txt = Path(dsn).read_text()
+    if "(wiring" not in txt:
+        return 0
+    txt = txt[txt.index("(wiring"):]           # (the DSN header's (string_quote ") defeats the s-expression reader: regexes)
+    have_t = {(t.GetNetname(), t.GetLayer(), tuple(sorted(((t.GetStart().x // 1000, t.GetStart().y // 1000), (t.GetEnd().x // 1000, t.GetEnd().y // 1000)))))
+              for t in board.GetTracks() if t.GetClass() == "PCB_TRACK"}
+    have_v = {(t.GetPosition().x // 1000, t.GetPosition().y // 1000) for t in board.GetTracks() if t.GetClass() == "PCB_VIA"}
+    n = 0
+    for m in re.finditer(r'\(wire \(path (\S+) ([\d.]+)\s+([-\d.\s]+)\)\(net "?([^")]+)"?\)\(type (\w+)\)\)', txt):
+        lname, w, coords, net, typ = m.groups()
+        ni = board.FindNet(net)
+        if typ not in ("fix", "protect") or ni is None:
+            continue
+        layer = pcbnew.F_Cu if lname == "F.Cu" else pcbnew.B_Cu
+        xy = [float(v) / 1000 for v in coords.split()]
+        pts = [(xy[i], -xy[i + 1]) for i in range(0, len(xy) - 1, 2)]
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            a, b = pcbnew.VECTOR2I(MM(x0), MM(y0)), pcbnew.VECTOR2I(MM(x1), MM(y1))
+            key = (ni.GetNetname(), layer, tuple(sorted(((a.x // 1000, a.y // 1000), (b.x // 1000, b.y // 1000)))))
+            if key in have_t or a == b:
+                continue
+            tr = pcbnew.PCB_TRACK(board)
+            tr.SetStart(a)
+            tr.SetEnd(b)
+            tr.SetWidth(MM(float(w) / 1000))
+            tr.SetLayer(layer)
+            tr.SetNet(ni)
+            tr.SetLocked(True)
+            board.Add(tr)
+            have_t.add(key)
+            n += 1
+    for m in re.finditer(r'\(via "([^"]+)"\s+([-\d.]+) ([-\d.]+) \(net "?([^")]+)"?\)\(type (\w+)\)\)', txt):
+        stack, x, y, net, typ = m.groups()
+        ni = board.FindNet(net)
+        if typ not in ("fix", "protect") or ni is None:
+            continue
+        mm_ = re.search(r"_(\d+):(\d+)_um", stack)
+        d, drill = (int(mm_.group(1)) / 1000, int(mm_.group(2)) / 1000) if mm_ else (0.8, 0.4)
+        p = pcbnew.VECTOR2I(MM(float(x) / 1000), MM(-float(y) / 1000))
+        if (p.x // 1000, p.y // 1000) in have_v:
+            continue
+        v = pcbnew.PCB_VIA(board)
+        v.SetPosition(p)
+        v.SetWidth(MM(d))
+        v.SetDrill(MM(drill))
+        v.SetNet(ni)
+        v.SetLocked(True)
+        board.Add(v)
+        have_v.add((p.x // 1000, p.y // 1000))
+        n += 1
+    return n
 
 
 def import_ses(board, ses):
@@ -818,10 +996,10 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
     for net, L, g, clr in zones:
         items.append((net, L, g, [], None))
     blocked = {"F": [], "B": []}                                         # board edge band, net-tie areas
-    edge = box(-5, -5, BW + 5, BH + 5).difference(box(0.6, 0.6, BW - 0.6, BH - 0.6))
+    edge = box(-5, -5, BW + 5, BH + 5).difference(outline_poly(0.6))
     for L in "FB":
         blocked[L].append(edge)
-    for ref in ("NT1", "NT2", "NT3"):                                   # the tie's bar between its pads (the pads stay reachable)
+    for ref in NT_REFS:                                                 # the tie's bar between its pads (the pads stay reachable)
         fp = board.FindFootprintByReference(ref)
         if fp:
             pp = [mm(pd.GetPosition()) for pd in fp.Pads()]
@@ -873,6 +1051,8 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
         return list(out.values())
 
     zone_ids = {id(z[2]): z[3] for z in zones}
+    protect = set()          # ids of objects a nested rip-up may not take (the path that ripped them)
+    journal = []             # committed rip-ups: (victims removed from the board, their router items), undone with their transaction
     holes = [(mm(t.GetPosition()), pcbnew.ToMM(t.GetDrillValue())) for t in board.GetTracks() if t.GetClass() == "PCB_VIA"]
     holes += [(mm(pd.GetPosition()), pcbnew.ToMM(pd.GetDrillSize().x)) for fp in board.GetFootprints() for pd in fp.Pads() if pd.GetDrillSize().x > 0]
     tree = {}
@@ -894,7 +1074,7 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
                 continue
             c = max(own, cls(it[0])[0], zone_ids.get(id(it[2]), 0.0)) + 0.05
             if geom.distance(it[2]) < c + w_half:
-                if rip is not None and it[4] is not None and it[0] not in PREROUTE:
+                if rip is not None and it[4] is not None and id(it[4]) not in protect and it[0] not in PREROUTE + LAY.get("preroute", []):
                     rip.add(it[4])
                     continue
                 return False
@@ -949,7 +1129,7 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
         moves = [(1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0), (1, 1, 1.414), (1, -1, 1.414), (-1, 1, 1.414), (-1, -1, 1.414)]
         n = 0
         found = None
-        while openq and n < 400000:
+        while openq and n < (2500000 if pad > 40 else 400000):
             f, g, cur = heapq.heappop(openq)
             n += 1
             if cur == goal:
@@ -960,7 +1140,9 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
             for di, dj, c in moves:
                 ii, jj = i + di, j + dj
                 if 0 <= ii < nx and 0 <= jj < ny:
-                    x_ = 0.0 if (ii, jj) in ((si, sj), (ti, tj)) else ok(ii, jj, L, rt)
+                    near = min(math.hypot(ii - si, jj - sj), math.hypot(ii - ti, jj - tj)) * step < 1.5
+                    x_ = 0.0 if (ii, jj) in ((si, sj), (ti, tj)) else ok(ii, jj, L, w / 2 + 0.02 if near else rt)   # W31a: no grid
+                    # margin within 1.5 mm of the ends (fine-pitch pads); the exact check below still holds every segment
                     if x_ is not None:
                         nbrs.append(((ii, jj, L), c + x_))
             OL = "B" if L == "F" else "F"
@@ -1059,6 +1241,15 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
         for o in objs:
             board.Delete(o)
 
+    def undo(mark):
+        """put back the victims of the rip-ups committed since journal[mark] (their re-routes are dropped by the caller)"""
+        while len(journal) > mark:
+            objs, saved_items = journal.pop()
+            for o in objs:
+                board.Add(o)
+            items.extend(saved_items)
+        tree.clear()
+
     def join(net, allow_rip):
         """join the clusters of one net; returns (objects added, connections made, clusters left apart)"""
         added, n_made = [], 0
@@ -1076,11 +1267,15 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
             pairs.sort()
             tries = ([(x, 12.0, 0.4, 0.2, False) for x in pairs[:6]] + [(x, 6.0, 0.2, 0.05, False) for x in pairs[:4]]   # then a fine grid,
                      + [(x, 30.0, 0.4, 0.2, False) for x in pairs[:2]])                                        # then a wider box
+            tries += [(x, 60.0, 0.5, 0.15, False) for x in pairs[:3]]      # W31a: a wide search (long runs)
             if allow_rip:
                 tries += [(x, 12.0, 0.4, 0.2, True) for x in pairs[:3]] + [(x, 25.0, 0.4, 0.15, True) for x in pairs[:3]]   # then rip-up
+                tries += [(x, 60.0, 0.5, 0.15, True) for x in pairs[:2]]                                                    # long runs
             done = False
             for (d, pa, la, pb, lb), box_pad, stp, mg, rp_ in tries:
                 r = try_path(net, pa, la, pb, lb, pad=box_pad, step=stp, margin=mg, rip=rp_)
+                if os.environ.get("PIP_PCB_DEBUG"):
+                    print(f"  join {net}: {len(gl)} clusters, try {pa} {la} → {pb} {lb} (d {d:.1f}, box {box_pad}, rip {rp_}): {'ok' if r else 'no path'}")
                 if not r:
                     continue
                 segs, vias, w, vd, vdr, victims = r
@@ -1089,25 +1284,38 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
                     n_made += 1
                     done = True
                     break
-                # rip-up as a transaction: the victims' nets must all re-join without ripping, else everything is undone
+                # rip-up as a transaction: the victims' nets must all re-join without ripping, else everything is undone.
+                # W31a: depth 2 — if they cannot, they may in turn rip others (whose nets must re-join without ripping);
+                # victims are only removed from the board (journal), so an outer failure puts every one of them back
                 saved = hide(victims)
                 new = add_path(net, segs, vias, w, vd, vdr)
-                re_objs, ok_all = [], True
-                for vn in sorted({o.GetNetname() for o in victims}):
-                    a2, m2, l2 = join(vn, False)
-                    re_objs += a2
-                    if l2:
-                        ok_all = False
+                mark = len(journal)
+                ok_all = False
+                for depth in ((0, 1) if int(allow_rip) >= 2 else (0,)):
+                    re_objs, ok_all = [], True
+                    protect.update(id(o) for o in new)
+                    for vn in sorted({o.GetNetname() for o in victims}):
+                        a2, m2, l2 = join(vn, depth)
+                        re_objs += a2
+                        protect.update(id(o) for o in a2)      # this transaction's own copper is never a nested victim
+                        if l2:
+                            ok_all = False
+                            break
+                    protect.difference_update(id(o) for o in new + re_objs)
+                    if ok_all:
                         break
+                    drop(re_objs)
+                    undo(mark)
                 if ok_all:
                     for o in victims:
-                        board.Delete(o)
+                        board.Remove(o)
+                    journal.append((list(victims), saved))
                     rip_count[0] += len(victims)
                     added += new + re_objs
                     n_made += 1
                     done = True
                     break
-                drop(new + re_objs)
+                drop(new)
                 items.extend(saved)
                 tree.clear()
             if not done:
@@ -1116,12 +1324,235 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
 
     rip_count = [0]
     made, left = 0, 0
-    nets = sorted({it[0] for it in items if it[0] and (it[0] != "GND" or use_fill) and not it[0].startswith("unconnected") and (only is None or it[0] in only)})
+    planes = set(LAY.get("planes") or ())         # W31a: nets with an inner plane are joined by it (and by fanout()), not here
+    nets = sorted({it[0] for it in items if it[0] and (it[0] != "GND" or use_fill) and not it[0].startswith("unconnected") and (only is None or it[0] in only)
+                   and it[0] not in planes})
     for net in sorted(nets, key=lambda n: (n not in PREROUTE, n)):        # the clamp / stop-path nets first
-        _, m, l_ = join(net, rip_count[0] < rip_budget and net in PREROUTE)
+        _, m, l_ = join(net, int(os.environ.get("PIP_PCB_RIPDEPTH", "2")) if rip_count[0] < rip_budget else 0)
         made += m
         left += l_
     return made, left
+
+
+def row_links(board, nets, margin=0.6):
+    """W31a: two SMD pins of one net in one pin row with only other nets' pins between them (UCC27524 +12V 6 / 8 round OUTA,
+    a TLV3202's +3V3 6 / 8 round an unused pin; not GND, which the pours join) are joined under the part's body: from each pin inward past the row's inner pad edge
+    (+ margin) and along the row. Routed any other way the link walls the middle pin in, or the middle pin's track walls the
+    link out (runs 9 / 13: U9 +12V and CLAMP_DRV open). Returns the links drawn (their tracks are locked with the rest)."""
+    n = 0
+    for fp in board.GetFootprints():
+        ps = [pd for pd in fp.Pads() if pd.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and pd.GetNetname()]
+        if len(ps) < 4:
+            continue
+        rows = {}
+        for pd in ps:
+            rows.setdefault(round(pcbnew.ToMM(pd.GetPos0().x), 2), []).append(pd)
+        cx, cy = pcbnew.ToMM(fp.GetPosition().x), pcbnew.ToMM(fp.GetPosition().y)
+        for row in rows.values():
+            row.sort(key=lambda pd: pcbnew.ToMM(pd.GetPos0().y))
+            for i in range(len(row)):
+                for j in range(i + 2, len(row)):
+                    a, b = row[i], row[j]
+                    if a.GetNetname() != b.GetNetname() or any(row[k].GetNetname() == a.GetNetname() for k in range(i + 1, j)) \
+                            or a.GetNetname() == "GND":   # the GND pour reaches each pin; a link would wall the middle pins in (run 14)
+                        continue
+                    ax, ay = pcbnew.ToMM(a.GetPosition().x), pcbnew.ToMM(a.GetPosition().y)
+                    bx, by = pcbnew.ToMM(b.GetPosition().x), pcbnew.ToMM(b.GetPosition().y)
+                    dx, dy = bx - ax, by - ay
+                    L = math.hypot(dx, dy)
+                    ux, uy = dx / L, dy / L
+                    nx_, ny_ = -uy, ux                                      # row normal, pointed toward the body centre
+                    if (cx - ax) * nx_ + (cy - ay) * ny_ < 0:
+                        nx_, ny_ = -nx_, -ny_
+                    bb = a.GetBoundingBox()
+                    ext = pcbnew.ToMM(bb.GetWidth() if abs(nx_) > abs(ny_) else bb.GetHeight()) / 2
+                    reach = (cx - ax) * nx_ + (cy - ay) * ny_               # pin centre → body centre line
+                    d = ext + margin
+                    if d > reach - 0.3:                                     # no room before the body's centre line
+                        continue
+                    pa = (ax + nx_ * d, ay + ny_ * d)
+                    pb = (bx + nx_ * d, by + ny_ * d)
+                    lid = pcbnew.B_Cu if fp.IsFlipped() else pcbnew.F_Cu
+                    add_track(board, nets, a.GetNetname(), [(x - OX, y - OY) for x, y in ((ax, ay), pa, pb, (bx, by))], layer=lid)
+                    n += 1
+    return n
+
+
+def fanout(board):
+    """W31a (4-layer power board): every SMD pad of a net that has an inner plane (LAY["planes"]) and no outer copper of its
+    own net under it gets a short track and a via into its plane, at the first spot (1.2–3.4 mm away, 16 directions) that
+    keeps every other net's copper at its class clearance + 0.05 mm on both outer layers and the via 0.3 mm (hole to hole)
+    from every other hole. Those pins are then left out of the router's netlist (FANNED). Returns (fanned, failed pins)."""
+    from shapely.geometry import LineString, Point, Polygon, box
+    from shapely.strtree import STRtree
+    FANNED.clear()
+    planes = set(LAY.get("planes") or ())
+    if not planes:
+        return 0, []
+    nc = {c["name"]: (c["clearance"], c["track_width"], c["via_diameter"], c["via_drill"]) for c in (_NETSET.get("v") or {}).get("classes", [])}
+    pat = {a["pattern"]: a["netclass"] for a in ((_NETSET.get("v") or {}).get("netclass_patterns") or [])}
+    cls = lambda n: nc.get(pat.get(n, "Default"), (0.2, 0.25, 0.8, 0.4))   # noqa: E731
+    regions, outer = {}, {"F": [], "B": []}
+    for net, layer, pts, prio, clr in zone_specs():
+        g = Polygon(pts)
+        if layer.startswith("In"):
+            if net in planes:
+                regions[net] = regions[net].union(g.buffer(-0.8)) if net in regions else g.buffer(-0.8)
+        else:
+            outer[layer[0]].append((net, g, clr))
+
+    def mm(v):
+        return pcbnew.ToMM(v.x) - OX, pcbnew.ToMM(v.y) - OY
+    items = {"F": [], "B": []}
+    holes = []
+    for fp in board.GetFootprints():
+        for pd in fp.Pads():
+            bb = pd.GetBoundingBox()
+            g = box(pcbnew.ToMM(bb.GetX()) - OX, pcbnew.ToMM(bb.GetY()) - OY, pcbnew.ToMM(bb.GetRight()) - OX, pcbnew.ToMM(bb.GetBottom()) - OY)
+            for L, layer in (("F", pcbnew.F_Cu), ("B", pcbnew.B_Cu)):
+                if pd.IsOnLayer(layer):
+                    items[L].append((pd.GetNetname(), g, 0.0))
+            if pd.GetDrillSize().x > 0:
+                holes.append((mm(pd.GetPosition()), pcbnew.ToMM(pd.GetDrillSize().x)))
+    for tr in board.GetTracks():
+        if tr.GetClass() == "PCB_VIA":
+            g = Point(mm(tr.GetPosition())).buffer(pcbnew.ToMM(tr.GetWidth()) / 2)
+            items["F"].append((tr.GetNetname(), g, 0.0))
+            items["B"].append((tr.GetNetname(), g, 0.0))
+            holes.append((mm(tr.GetPosition()), pcbnew.ToMM(tr.GetDrillValue())))
+        else:
+            L = "F" if tr.GetLayer() == pcbnew.F_Cu else "B"
+            a, b = mm(tr.GetStart()), mm(tr.GetEnd())
+            items[L].append((tr.GetNetname(), (LineString([a, b]) if a != b else Point(a)).buffer(pcbnew.ToMM(tr.GetWidth()) / 2), 0.0))
+    for L in "FB":
+        items[L] += outer[L]
+    blocked = [outline_poly(0.6).exterior.buffer(0.6)]
+    for ref in NT_REFS:                              # the tie's bar between its pads (its pads stay reachable)
+        fp = board.FindFootprintByReference(ref)
+        if fp:
+            pp = [mm(pd.GetPosition()) for pd in fp.Pads()]
+            r_pad = pcbnew.ToMM(fp.Pads()[0].GetSize().x) / 2
+            sg = LineString(pp)
+            if sg.length > 2 * r_pad:
+                blocked.append(LineString([sg.interpolate(r_pad).coords[0], sg.interpolate(sg.length - r_pad).coords[0]]).buffer(r_pad + 0.3, cap_style=2))
+    trees = {L: STRtree([it[1] for it in items[L]]) for L in "FB"}
+
+    def clear(net, L, geom, half):
+        own = cls(net)[0]
+        for k in trees[L].query(geom.buffer(half + 1.2)):
+            n2, g2, zc = items[L][int(k)]
+            if n2 == net:
+                continue
+            if geom.distance(g2) < max(own, cls(n2)[0], zc) + 0.05 + half:
+                return False
+        return not any(geom.distance(b) < half + 0.05 for b in blocked)
+    n_ok, failed, added = 0, [], []
+    for fp in board.GetFootprints():
+        for pd in fp.Pads():
+            net = pd.GetNetname()
+            if net not in regions or pd.GetDrillSize().x > 0:
+                continue
+            L = "F" if pd.IsOnLayer(pcbnew.F_Cu) else "B"
+            c = mm(pd.GetPosition())
+            if any(n == net and g.contains(Point(c)) for n, g, _ in outer[L]):
+                continue                                  # an outer zone of its own net joins it
+            clr, w, vd, vdr = cls(net)
+            w = min(w, 0.4)
+            done = False
+            for d in (1.2, 1.5, 1.9, 2.4, 2.9, 3.4, 4.0, 4.7, 5.5):
+                for k in range(16):
+                    a = math.radians(22.5 * k)
+                    vp = (c[0] + d * math.cos(a), c[1] + d * math.sin(a))
+                    pv = Point(vp)
+                    if not regions[net].contains(pv):
+                        continue
+                    if any(math.dist(vp, hp) < (vdr + hd) / 2 + 0.3 for hp, hd in holes):
+                        continue
+                    vg = pv.buffer(vd / 2)
+                    seg = LineString([c, vp]).buffer(w / 2)
+                    if not (clear(net, "F", vg, 0.0) and clear(net, "B", vg, 0.0) and clear(net, L, seg, 0.0)):
+                        continue
+                    tr = pcbnew.PCB_TRACK(board)
+                    tr.SetStart(pd.GetPosition())
+                    tr.SetEnd(V(*vp))
+                    tr.SetWidth(MM(w))
+                    tr.SetLayer(pcbnew.F_Cu if L == "F" else pcbnew.B_Cu)
+                    tr.SetNet(pd.GetNet())
+                    board.Add(tr)
+                    v = pcbnew.PCB_VIA(board)
+                    v.SetPosition(V(*vp))
+                    v.SetWidth(MM(vd))
+                    v.SetDrill(MM(vdr))
+                    v.SetNet(pd.GetNet())
+                    board.Add(v)
+                    for LL in "FB":                   # later fanouts keep clear of this one
+                        items[LL].append((net, vg, 0.0))
+                    items[L].append((net, seg, 0.0))
+                    trees.update({LL: STRtree([it[1] for it in items[LL]]) for LL in "FB"})
+                    holes.append((vp, vdr))
+                    FANNED.add(f"{fp.GetReference()}-{pd.GetNumber()}")
+                    n_ok += 1
+                    done = True
+                    break
+                if done:
+                    break
+            if not done:
+                failed.append(f"{fp.GetReference()}-{pd.GetNumber()} ({net})")
+    return n_ok, failed
+
+
+def stitch_pours(board, net="GND", d=0.8, drill=0.4):
+    """W31a: a via in every overlap of a filled <net> pour piece on F.Cu with one on B.Cu (at a point of the overlap shrunk by the
+    via radius + 0.05 mm, so the via stays inside both fills, which already keep their clearance to foreign copper; 0.3 mm hole
+    to hole from every other hole). Joins pour islands that tracks or power copper cut off on one layer. Returns the vias added."""
+    from shapely.geometry import Point, Polygon
+    ni = board.FindNet(net)
+    if ni is None:
+        return 0
+
+    def mm(v):
+        return pcbnew.ToMM(v.x), pcbnew.ToMM(v.y)
+    pieces = {"F": [], "B": []}
+    for z in board.Zones():
+        if z.GetIsRuleArea() or z.GetNetname() != net:
+            continue
+        for L, lid_ in (("F", pcbnew.F_Cu), ("B", pcbnew.B_Cu)):
+            if not z.IsOnLayer(lid_):
+                continue
+            ps = z.GetFilledPolysList(lid_)
+            for i in range(ps.OutlineCount()):
+                ol = ps.Outline(i)
+                shell = [mm(ol.CPoint(k)) for k in range(ol.PointCount())]
+                holes = [[mm(ps.Hole(i, h).CPoint(k)) for k in range(ps.Hole(i, h).PointCount())] for h in range(ps.HoleCount(i))]
+                if len(shell) >= 3:
+                    pieces[L].append(Polygon(shell, [hh for hh in holes if len(hh) >= 3]).buffer(0))
+    holes = [(mm(t.GetPosition()), pcbnew.ToMM(t.GetDrillValue())) for t in board.GetTracks() if t.GetClass() == "PCB_VIA"]
+    holes += [(mm(pd.GetPosition()), pcbnew.ToMM(pd.GetDrillSize().x)) for fp in board.GetFootprints() for pd in fp.Pads() if pd.GetDrillSize().x > 0]
+    n = 0
+    for a in pieces["F"]:
+        for b in pieces["B"]:
+            if not a.intersects(b):
+                continue
+            core = a.intersection(b).buffer(-(d / 2 + 0.05))
+            if core.is_empty:
+                continue
+            parts = list(core.geoms) if hasattr(core, "geoms") else [core]
+            for g in parts:
+                if g.is_empty or g.area < 0.01:
+                    continue
+                p = g.representative_point()
+                if any(math.dist((p.x, p.y), hp) < (drill + hd) / 2 + 0.3 for hp, hd in holes):
+                    continue
+                v = pcbnew.PCB_VIA(board)
+                v.SetPosition(pcbnew.VECTOR2I(MM(p.x), MM(p.y)))
+                v.SetWidth(MM(d))
+                v.SetDrill(MM(drill))
+                v.SetNet(ni)
+                board.Add(v)
+                holes.append(((p.x, p.y), drill))
+                n += 1
+                break
+    return n
 
 
 def kelvin_link(board):
@@ -1140,30 +1571,59 @@ def kelvin_link(board):
     tr.SetLayer(pcbnew.F_Cu)
     tr.SetNet(p1.GetNet())
     board.Add(tr)
-    # the sense side: NT3 pad 2 straight up to U21 pin 2's row, then along it into the pin (VIN_SNS)
-    p2 = next(pd for pd in nt.Pads() if pd.GetNumber() == "2")
-    u = board.FindFootprintByReference("U21")
-    u2 = next(pd for pd in u.Pads() if pd.GetNumber() == "2") if u else None
-    if u2 is not None and u2.GetNetCode() == p2.GetNetCode():
-        a2, b2 = p2.GetPosition(), u2.GetPosition()
-        mid = pcbnew.VECTOR2I(a2.x, b2.y)
-        for s, e in ((a2, mid), (mid, b2)):
-            t2 = pcbnew.PCB_TRACK(board)
-            t2.SetStart(s)
-            t2.SetEnd(e)
-            t2.SetWidth(MM(0.25))
-            t2.SetLayer(pcbnew.F_Cu)
-            t2.SetNet(p2.GetNet())
-            board.Add(t2)
+    # W31a: the sense side (NT3 pad 2 → U21 pin 2, VIN_SNS) is routed like any net (a fixed L stub assumed W27a's U21 position)
     return 1
 
 
-def tie_ends(board, ties=("NT1", "NT2", "NT3")):
+def tie_ends(board, ties=None):
     """a track that ends on a net-tie pad from the tie's inner side touches the tie's copper bar (a net-less footprint polygon:
-    KiCad 7's DRC flags it): its end moves to the pad's outer edge, away from the bar (W27a). Returns the ends moved."""
-    from shapely.geometry import LineString
+    KiCad 7's DRC flags it): its end moves to the pad's outer edge, away from the bar, with an elbow if the straight run would
+    still cross it (W27a). W31a: also for ends anywhere on the pad (not only its centre), and a moved track that would then
+    come within its clearance of another net's copper is removed instead (the leftover router, which keeps off the bar, joins
+    the pad again). Returns the tracks changed or removed."""
+    from shapely.geometry import LineString, Point, box
+
+    def mm(v):
+        return pcbnew.ToMM(v.x), pcbnew.ToMM(v.y)
+
+    def shape(t):
+        a, e = mm(t.GetStart()), mm(t.GetEnd())
+        return (LineString([a, e]) if a != e else Point(a)).buffer(pcbnew.ToMM(t.GetWidth()) / 2)
+
+    def foreign_too_close(objs, net):
+        g = None
+        for o in objs:
+            g = shape(o) if g is None else g.union(shape(o))
+        if g is None:
+            return False
+        lay = objs[0].GetLayer()
+        x0, y0, x1, y1 = g.bounds
+        for fp in board.GetFootprints():
+            for pd in fp.Pads():
+                if pd.GetNetCode() == net or not pd.IsOnLayer(lay):
+                    continue
+                bb = pd.GetBoundingBox()
+                pb = box(pcbnew.ToMM(bb.GetX()), pcbnew.ToMM(bb.GetY()), pcbnew.ToMM(bb.GetRight()), pcbnew.ToMM(bb.GetBottom()))
+                if pb.bounds[0] > x1 + 1 or pb.bounds[2] < x0 - 1 or pb.bounds[1] > y1 + 1 or pb.bounds[3] < y0 - 1:
+                    continue
+                if g.distance(pb) < 0.2:
+                    return True
+        for o in board.GetTracks():
+            if o.GetNetCode() == net:
+                continue
+            if o.GetClass() == "PCB_VIA":
+                og = Point(mm(o.GetPosition())).buffer(pcbnew.ToMM(o.GetWidth()) / 2)
+            elif o.GetLayer() == lay:
+                og = shape(o)
+            else:
+                continue
+            if og.bounds[0] > x1 + 1 or og.bounds[2] < x0 - 1 or og.bounds[1] > y1 + 1 or og.bounds[3] < y0 - 1:
+                continue
+            if g.distance(og) < 0.2:
+                return True
+        return False
     n = 0
-    for ref in ties:
+    for ref in (NT_REFS if ties is None else ties):
         fp = board.FindFootprintByReference(ref)
         if not fp:
             continue
@@ -1178,31 +1638,38 @@ def tie_ends(board, ties=("NT1", "NT2", "NT3")):
             L = math.hypot(dx, dy) or 1.0
             r = pcbnew.ToMM(pd.GetSize().x) / 2
             ox, oy = px + dx / L * 0.75 * r, py + dy / L * 0.75 * r
+            hx, hy = pcbnew.ToMM(pd.GetSize().x) / 2, pcbnew.ToMM(pd.GetSize().y) / 2
             for t in list(board.GetTracks()):
                 if t.GetClass() != "PCB_TRACK" or t.GetLayer() != pcbnew.F_Cu or t.GetNetCode() != pd.GetNetCode():
                     continue
                 for end in ("Start", "End"):
                     p = getattr(t, "Get" + end)()
-                    if abs(pcbnew.ToMM(p.x) - px) < 0.05 and abs(pcbnew.ToMM(p.y) - py) < 0.05:
-                        s, e = t.GetStart(), t.GetEnd()
-                        seg = LineString([(pcbnew.ToMM(s.x), pcbnew.ToMM(s.y)), (pcbnew.ToMM(e.x), pcbnew.ToMM(e.y))]).buffer(pcbnew.ToMM(t.GetWidth()) / 2)
-                        if seg.distance(bar) < 0.21:
-                            getattr(t, "Set" + end)(pcbnew.VECTOR2I(pcbnew.FromMM(ox), pcbnew.FromMM(oy)))
-                            n += 1
-                            far = t.GetEnd() if end == "Start" else t.GetStart()
-                            fx, fy = pcbnew.ToMM(far.x), pcbnew.ToMM(far.y)
-                            w2 = pcbnew.ToMM(t.GetWidth()) / 2
-                            if LineString([(fx, fy), (ox, oy)]).buffer(w2).distance(bar) < 0.21:
-                                # still across the bar: an elbow, first along the far end's line, then onto the pad's outer edge
-                                ex, ey = (ox, fy) if abs(dx) >= abs(dy) else (fx, oy)
-                                getattr(t, "Set" + end)(pcbnew.VECTOR2I(pcbnew.FromMM(ex), pcbnew.FromMM(ey)))
-                                t2 = pcbnew.PCB_TRACK(board)
-                                t2.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(ex), pcbnew.FromMM(ey)))
-                                t2.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(ox), pcbnew.FromMM(oy)))
-                                t2.SetWidth(t.GetWidth())
-                                t2.SetLayer(t.GetLayer())
-                                t2.SetNet(t.GetNet())
-                                board.Add(t2)
+                    if abs(pcbnew.ToMM(p.x) - px) <= hx and abs(pcbnew.ToMM(p.y) - py) <= hy:
+                        if shape(t).distance(bar) >= 0.21:
+                            continue
+                        old = (t.GetStart(), t.GetEnd())
+                        getattr(t, "Set" + end)(pcbnew.VECTOR2I(pcbnew.FromMM(ox), pcbnew.FromMM(oy)))
+                        n += 1
+                        far = t.GetEnd() if end == "Start" else t.GetStart()
+                        fx, fy = pcbnew.ToMM(far.x), pcbnew.ToMM(far.y)
+                        w2 = pcbnew.ToMM(t.GetWidth()) / 2
+                        new = [t]
+                        if LineString([(fx, fy), (ox, oy)]).buffer(w2).distance(bar) < 0.21:
+                            # still across the bar: an elbow, first along the far end's line, then onto the pad's outer edge
+                            ex, ey = (ox, fy) if abs(dx) >= abs(dy) else (fx, oy)
+                            getattr(t, "Set" + end)(pcbnew.VECTOR2I(pcbnew.FromMM(ex), pcbnew.FromMM(ey)))
+                            t2 = pcbnew.PCB_TRACK(board)
+                            t2.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(ex), pcbnew.FromMM(ey)))
+                            t2.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(ox), pcbnew.FromMM(oy)))
+                            t2.SetWidth(t.GetWidth())
+                            t2.SetLayer(t.GetLayer())
+                            t2.SetNet(t.GetNet())
+                            board.Add(t2)
+                            new.append(t2)
+                        if foreign_too_close(new, t.GetNetCode()):
+                            for o in new:
+                                board.Delete(o)
+                        break
     return n
 
 
@@ -1257,11 +1724,14 @@ def merge_close_vias(board, gap=0.25):
 def drop_edge(board, keep=0.5):
     """routed copper closer than `keep` mm to the board outline (KiCad's copper-to-edge rule; Freerouting only knows the
     outline) is removed: its connection is left open and listed with the others"""
+    from shapely.geometry import LineString, Point
     n = 0
+    inner = outline_poly(keep)
     for tr in list(board.GetTracks()):
-        bb = tr.GetBoundingBox()
-        if (pcbnew.ToMM(bb.GetX()) - OX < keep or pcbnew.ToMM(bb.GetY()) - OY < keep or
-                pcbnew.ToMM(bb.GetRight()) - OX > BW - keep or pcbnew.ToMM(bb.GetBottom()) - OY > BH - keep):
+        a = (pcbnew.ToMM(tr.GetStart().x) - OX, pcbnew.ToMM(tr.GetStart().y) - OY)
+        e = (pcbnew.ToMM(tr.GetEnd().x) - OX, pcbnew.ToMM(tr.GetEnd().y) - OY)
+        g = (LineString([a, e]) if a != e else Point(a)).buffer(pcbnew.ToMM(tr.GetWidth()) / 2)
+        if not inner.contains(g):
             board.Delete(tr)
             n += 1
     return n
@@ -1283,7 +1753,7 @@ def prune_anchors(board):
 
 
 def drc(board):
-    rpt = OUT / "safety_board_drc.rpt"
+    rpt = OUT / f"{LAY['file']}_drc.rpt"
     netclasses(board)              # W27a: Save drops the class assignment; without this the DRC ran every net as Default
     pcbnew.WriteDRCReport(board, str(rpt), pcbnew.EDA_UNITS_MILLIMETRES, True)
     t = rpt.read_text()
@@ -1298,29 +1768,41 @@ def drc(board):
     vias = [x for x in board.GetTracks() if x.GetClass() == "PCB_VIA"]
     widths = {n: ipc2221_width(i) for n, i in (("arm branch 20 A", 20.0), ("clamp leg 9.4 A rms", 9.4), ("supply 52 A (trip)", 52.0),
                                                ("supply 37.3 A (robot sustained)", 37.3), ("base 2.2 A sustained / 20 A fuse", 20.0))}
-    return dict(board_mm=[BW, BH], copper_um=CU * 1000, footprints=len(board.GetFootprints()), drc=summ, kinds=kinds,
+    return dict(board=LAY["name"], board_mm=[BW, BH], outline=LAY["outline"], area_mm2=round(outline_poly().area),
+                layers=LAY["layers"], copper_um=CU * 1000, footprints=len(board.GetFootprints()), drc=summ, kinds=kinds,
                 tracks=len(tracks), track_m=sum(pcbnew.ToMM(x.GetLength()) for x in tracks) / 1000, vias=len(vias),
                 ipc2221_width_mm_20K_one_layer=widths)
 
 
 def fab():
-    """Gerbers, drill, PDFs into hardware/safety_board/fab/ (kicad-cli 7)."""
+    """Gerbers, drill, PDFs of the selected board into hardware/safety_board/fab/<board>/ (kicad-cli 7)."""
+    d = FAB / LAY["name"]
+    d.mkdir(parents=True, exist_ok=True)
+    for f in d.glob("*"):
+        if f.is_file():
+            f.unlink()
+    pcb = str(PCB)
+    cu = "F.Cu,B.Cu" if LAY["layers"] == 2 else "F.Cu,In1.Cu,In2.Cu,B.Cu"
+    layers = cu + ",F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
+    run = lambda *a: subprocess.run(["kicad-cli", *a], capture_output=True, text=True)   # noqa: E731
+    run("pcb", "export", "gerbers", "--layers", layers, "--subtract-soldermask", "--use-drill-file-origin", "-o", str(d) + "/", pcb)
+    run("pcb", "export", "drill", "--format", "excellon", "--excellon-separate-th", "--generate-map", "--map-format", "pdf", "-o", str(d) + "/", pcb)
+    for name, ly in (("front", "F.Cu,F.SilkS,F.Mask,Edge.Cuts"), ("back", "B.Cu,B.SilkS,B.Mask,Edge.Cuts")):
+        pdf = OUT / f"{LAY['file']}_pcb_{name}.pdf"
+        run("pcb", "export", "pdf", "--layers", ly, "-o", str(pdf), pcb)
+        shutil.copy(pdf, d / pdf.name)
+    run("pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "both", "-o", str(d / f"{LAY['file']}_pos.csv"), pcb)
+
+
+def fab_index():
+    """fab/: the two boards' folders, the schematic PDF and the BOM CSV (rnd/bom.py reads fab/safety_board_bom.csv)"""
     FAB.mkdir(parents=True, exist_ok=True)
     for f in FAB.glob("*"):
         if f.is_file():
             f.unlink()
-    pcb = str(PCB)
-    layers = "F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
-    run = lambda *a: subprocess.run(["kicad-cli", *a], capture_output=True, text=True)
-    run("pcb", "export", "gerbers", "--layers", layers, "--subtract-soldermask", "--use-drill-file-origin", "-o", str(FAB) + "/", pcb)
-    run("pcb", "export", "drill", "--format", "excellon", "--excellon-separate-th", "--generate-map", "--map-format", "pdf", "-o", str(FAB) + "/", pcb)
-    for name, ly in (("front", "F.Cu,F.SilkS,F.Mask,Edge.Cuts"), ("back", "B.Cu,B.SilkS,B.Mask,Edge.Cuts")):
-        run("pcb", "export", "pdf", "--layers", ly, "-o", str(OUT / f"safety_board_pcb_{name}.pdf"), pcb)
-        shutil.copy(OUT / f"safety_board_pcb_{name}.pdf", FAB / f"safety_board_pcb_{name}.pdf")
     for f in ("safety_board_schematic.pdf", "safety_board_bom.csv"):
         if (OUT / f).exists():
             shutil.copy(OUT / f, FAB / f)
-    run("pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "both", "-o", str(FAB / "safety_board_pos.csv"), pcb)
 
 
 if __name__ == "__main__":

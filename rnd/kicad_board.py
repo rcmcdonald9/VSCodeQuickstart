@@ -172,6 +172,7 @@ class Part:
     basis: str = ""              # where the value comes from
     group: str = ""              # schematic block title
     units: list = field(default_factory=lambda: [1])
+    pcb: str = ""                # W31a: power / logic (on-board parts), "" for chassis parts
 
 
 PARTS: list[Part] = []
@@ -289,7 +290,63 @@ def MOS(ref, val, g, d, s, fp=TO220, lib="Device:Q_NMOS_GDS", **kw):
 
 TESTS_TP = {f"TP{i}" for i in range(1, 14)}
 
-GLUE = "netlist v5 (glue gate, N11)"   # electrical.py v5 allocates every boolean term to a named gate
+# ------------------------------------------------------------------ W31a: two boards (docs/rnd/safety_board_kicad.md *W31a*)
+# The 240 × 160 mm single board did not fit the base (rnd/kicad_fit.py: the 315° sector is an L of ≈ 12 000 mm² per level,
+# 85 mm tall). The board is split, with no change to the circuit: a POWER board (supply, ideal diode, K1 coil driver, K2
+# pre-charge, bulk C1, arm branch, logic supply, the clamp legs AND their comparators / one-shots / drivers, the LM5069 base
+# switch, the base clamp leg, the caster driver and the DISC_B detector, which needs VBUS_B and the TL431 VREF) and a LOGIC
+# board (watchdogs, e-stop chain, LATCH / RUN / ARM / CLR̄ glue, K2_DRIVE / FORCE / U8 / DISC, supervision, the D32 timer pair
+# and its switches, the harness connectors) stacked above it, joined by one keyed 2 × 13 IDC header pair J30 / J31 and a
+# 26-way ribbon. The clamp keeps working with the logic board unplugged (its supply, comparators and drivers are all on the
+# power board); every input the unplugged header leaves open is pulled to its safe state (R128–R130 below, or the part
+# that was already there: R17/R18 Q5 base, R83/R84 U21 UVLO, R105/R106 Q11 gate).
+PCB_POWER_GROUPS = ("Supply input", "K1 main", "K2 pre-charge", "Bulk capacitor", "Logic supply", "Clamp legs", "Gate drive",
+                    "Clamp comparator", "Base switch", "Base clamp leg", "Caster-release")
+PCB_POWER_REFS = {"U26", "R99", "R100", "R101", "R102", "R103", "D24", "C63", "U54", "U55", "TP20"}    # DISC_B detector (VBUS_B, VREF)
+# J30 (power) / J31 (logic) pin → net; adjacent ribbon conductors are 1-2, 2-3, ...: the stop-path signals sit between grounds
+HEADER = {1: "+24V_L", 2: "+24V_L", 3: "COIL+", 4: "COIL+", 5: "COIL-", 6: "COIL-", 7: "GND", 8: "+12V", 9: "GND", 10: "+3V3", 11: "+3V3",
+          12: "GND", 13: "U8_OUT", 14: "GND", 15: "FORCE", 16: "GND", 17: "K2_DRIVE", 18: "U21_EN", 19: "GND", 20: "PRE_OK", 21: "OC_V",
+          22: "GND", 23: "DISC_B", 24: "CASTER_REL", 25: "GND", 26: "GND"}
+IDC26 = "Connector_IDC:IDC-Header_2x13_P2.54mm_Vertical"
+
+
+def split_boards(board_timers):
+    """assign every on-board part to the power or the logic board, draw the J30 / J31 header pair on the nets that cross,
+    and the pull-downs the unplugged header needs; returns the crossing nets"""
+    for p in PARTS:
+        if p.loc != "board":
+            continue
+        p.pcb = "power" if (p.group.startswith(PCB_POWER_GROUPS) or p.ref in PCB_POWER_REFS) else "logic"
+    m = {p.ref: p for p in PARTS}
+    for p in PARTS:                                    # decoupling capacitors and the H holes follow their IC / their board
+        g = re.match(r"added: decoupling for (\S+)", p.origin)
+        if g and g.group(1) in m:
+            p.pcb = m[g.group(1)].pcb
+        if re.fullmatch(r"H\d", p.ref):
+            p.pcb = "power" if int(p.ref[1:]) <= 5 else "logic"
+    sides = {}
+    for p in PARTS:
+        if p.loc == "board" and p.pcb:
+            for n in p.pins.values():
+                if n:
+                    sides.setdefault(n, set()).add(p.pcb)
+    cut = sorted(n for n, s in sides.items() if len(s) == 2)
+    missing = [n for n in cut if n not in HEADER.values()]
+    if missing:
+        raise SystemExit(f"W31a split: nets cross the power / logic boundary but have no J30 / J31 pin: {missing}")
+    group("Power ↔ logic board header (W31a: the board is two boards in the base, J30 on the power board, J31 on the logic board)")
+    pins = {k: (v if v in sides else None) for k, v in HEADER.items()}
+    for ref, side in (("J30", "power"), ("J31", "logic")):
+        P(ref, "Connector_Generic:Conn_02x13_Odd_Even", f"{side} board ↔ {'logic' if side == 'power' else 'power'} board", IDC26, dict(pins),
+          origin="added: board-to-board header (W31a split; keyed 2 × 13 IDC, 26-way ribbon)", nl="(board split)", pcb=side,
+          basis="pin map: rnd/kicad_board.py HEADER; ≥ 1 A per contact, COIL± / +24V_L / +3V3 on two pins each")
+    R("R128", "100k", "FORCE", "GND", origin="added: pull-down at U7 (header unplugged = no FORCE; the clamp keeps OV and U16)", nl="U7", pcb="power")
+    R("R129", "100k", "U8_OUT", "GND", origin="added: pull-down at U9 INB (header unplugged = K1 coil drive off)", nl="U8", pcb="power")
+    R("R130", "100k", "PRE_OK", "GND", origin="added: pull-down at U57 (header unplugged = PRE_OK false: K1 cannot close)", nl="U8", pcb="logic")
+    return cut
+
+
+GLUE ="netlist v5 (glue gate, N11)"   # electrical.py v5 allocates every boolean term to a named gate
 
 
 def design():
@@ -404,7 +461,8 @@ def design():
     need("U26, U54, U55", "50 ms", "U54 SN74LVC1G04", "U55 SN74LVC1G08", "DISC_B (GPIO24)")
     need("U22", "R96, C62")
     need("R8", "1 kΩ 3 W", "VBUS_B → GND")
-    need("Q11, D8", "IRLML2060", "D8 1N4007 flyback", el.CASTER_GPIO + " (CASTER_REL", "R105 100 Ω, R106 100 kΩ pull-down")
+    sol = el.CASTER_SOL
+    need(f"{sol['refs']}, D8", "IRLML2060", "D8 1N4007 flyback", el.CASTER_GPIO + " (CASTER_REL", "R105 100 Ω, R106 100 kΩ pull-down")
     need_art(*(("U21 EN ← +24V_L ─ Q13 BSS84 (timer A switch) ─ BT_MID ─ Q15 BSS84 (timer B switch)",
                 "+3V3_T ─ R109 ─ S1c ─ S2c → BT_IN1;  +3V3_T ─ R110 ─ S1d ─ S2d → BT_IN2") if BOARD_T else
                ("U21 EN ← +24V_L ─ U20 delayed contact 1 ─ U20 delayed contact 2", "ch1 = S1c ─ S2c ─ U27 photoMOS (LATCH), ch2 = S1d ─ S2d; reset = SB1b")))
@@ -793,14 +851,25 @@ def design():
     R("R104", "100", "DISC_B", "GPIO24", origin="added: series resistor to the Pi", nl="U26, U54, U55", **rv)
     TP("TP20", "DISC_B", "TP20 DISC_B (T19)", **rv)
 
-    group("Caster-release solenoid driver Q11 on VBUS_B (gate from the Pi, 100k pull-down)")
-    MOS("Q11", "IRLML2060 60V", "Q11_G", "SOL_N", "PGND", fp=SOT23, lib="Transistor_FET:IRLML2060", nl="Q11, D8",
-        basis="60 V for the 26.3 V clamp + flyback; reviewer: R_DS(on) at the Pi's 3.3 V gate drive", **rv)
-    R("R105", "100", "CASTER_REL", "Q11_G", nl="Q11, D8", basis="gate series resistor", **rv)
-    R("R106", "100k", "Q11_G", "PGND", nl="Q11, D8", basis="netlist '100 kΩ pull-down'", **rv)
-    P("D8", "Device:D", "1N4007", "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal", {1: "VBUS_B", 2: "SOL_N"}, nl="Q11, D8", **rv)
-    P("J24", "Connector_Generic:Conn_01x02", "Caster solenoid", "Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical", {1: "VBUS_B", 2: "SOL_N"},
-      origin="added: solenoid connector", **rv)
+    # PIP_CASTER_RELEASE (params; D29 #9 not adopted, b23a71c: default "four"): one driver per solenoid, the gates in parallel
+    # on Q11_G (one GPIO, R105 / R106). electrical.py's "Q11–Q14" collides with the D32 timer's Q12–Q16, so the drawing numbers
+    # the other three Q17–Q19 (kicad_check ROW_REFS; for the electrical owner). Each solenoid has its own flyback diode (the
+    # row's D8 is solenoid 1's; D27–D29 added): one diode cannot clamp four separate drain nodes.
+    n_sol = sol["n"]
+    qs, js, ds = ["Q11", "Q17", "Q18", "Q19"][:n_sol], ["J24", "J25", "J26", "J27"][:n_sol], ["D8", "D27", "D28", "D29"][:n_sol]
+    nl_sol = f"{sol['refs']}, D8"
+    group(f"Caster-release solenoid driver{'s' if n_sol > 1 else ''} {'Q11' if n_sol == 1 else 'Q11, Q17–Q19'} on VBUS_B "
+          f"(gate{'s' if n_sol > 1 else ''} from the Pi, 100k pull-down)")
+    R("R105", "100", "CASTER_REL", "Q11_G", nl=nl_sol, basis="gate series resistor", **rv)
+    R("R106", "100k", "Q11_G", "PGND", nl=nl_sol, basis="netlist '100 kΩ pull-down'", **rv)
+    for k, (q, j, d) in enumerate(zip(qs, js, ds), 1):
+        sn = "SOL_N" if k == 1 else f"SOL{k}_N"
+        MOS(q, "IRLML2060 60V", "Q11_G", sn, "PGND", fp=SOT23, lib="Transistor_FET:IRLML2060", nl=nl_sol,
+            basis="60 V for the 26.3 V clamp + flyback; reviewer: R_DS(on) at the Pi's 3.3 V gate drive", **rv)
+        P(d, "Device:D", "1N4007", "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal", {1: "VBUS_B", 2: sn}, nl=nl_sol,
+          **(dict(origin="added: flyback of solenoid %d (one diode per drain node)" % k) if k > 1 else {}), **rv)
+        P(j, "Connector_Generic:Conn_01x02", "Caster solenoid" + (f" {k}" if n_sol > 1 else ""), "Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical",
+          {1: "VBUS_B", 2: sn}, origin="added: solenoid connector", **rv)
     if BOARD_T:
         board_timers(bt, rv)
     NOTES["base"] = ["Robot board only: not populated on the M1 bench (Variant = robot); JP1 ties WD_B high on M1.",
@@ -855,8 +924,10 @@ def design():
         P("J18", "Connector_Generic:Conn_01x08", "Pi interface", "Connector_JST:JST_PH_B8B-PH-K_1x08_P2.00mm_Vertical",
           {1: "GPIO17", 2: "GPIO27", 3: "GPIO22", 4: "GPIO23", 5: "GPIO24", 6: "CASTER_REL", 7: "GND", 8: "GND"},
           origin=f"added: Pi harness (pin 6 CASTER_REL = {el.CASTER_GPIO}, netlist v5 N8)")
-    for i in range(1, 5):
-        P(f"H{i}", "Mechanical:MountingHole", "M3", "MountingHole:MountingHole_3.2mm_M3", {}, origin="added: board mounting hole")
+    for i in range(1, 10):                    # W31a: H1–H5 power board (L outline), H6–H9 logic board
+        P(f"H{i}", "Mechanical:MountingHole", "M3", "MountingHole:MountingHole_3.2mm_M3", {},
+          origin="added: board mounting hole" + (" (power board)" if i <= 5 else " (logic board, on the stand-offs above the power board)"))
+    split_boards(BOARD_T)
     NOTES["conn"] = ["Mushroom blocks: a = coil chain (+24V_L -> S1a -> S2a -> COIL+), b = logic (3V3 -> S1b -> S2b -> ESTOP_CH2),",
                      ("c = timer input 1 (+3V3_T -> R109 -> S1c -> S2c -> BT_IN1), d = timer input 2 (R110 -> S1d -> S2d -> BT_IN2)." if BOARD_T else
                       "c = U20 ch1 (T11 -> S1c -> S2c -> U27 -> T12), d = U20 ch2 (T21 -> S1d -> S2d -> T22)."),
@@ -1116,7 +1187,8 @@ def write_schematic(parts, libs):
             props = [("Reference", p.ref, rpos[0], rpos[1], False), ("Value", p.value, vpos[0], vpos[1], False),
                      ("Footprint", p.fp, ox, oy, True), ("Datasheet", "~", ox, oy, True),
                      ("Origin", p.origin, ox, oy, True), ("NetlistRef", p.nl or p.ref, ox, oy, True),
-                     ("Location", p.loc, ox, oy, True), ("Variant", p.variant, ox, oy, True), ("Basis", p.basis, ox, oy, True)]
+                     ("Location", p.loc, ox, oy, True), ("Board", p.pcb, ox, oy, True), ("Variant", p.variant, ox, oy, True),
+                     ("Basis", p.basis, ox, oy, True)]
             on_board = "no" if (p.loc == "chassis" or not p.fp) and not p.ref.startswith("#") else "yes"
             if p.ref.startswith("#"):
                 on_board = "yes"
@@ -1262,7 +1334,7 @@ POWER_NETS = ["PSU+", "F1_OUT", "VIN", "VBUS", "PGND", "DRN1", "DRN2", "DRN3", "
 
 def model_json(parts):
     return {"parts": [dict(ref=p.ref, lib=p.lib, value=p.value, fp=p.fp, sheet=p.sheet, pins=p.pins, origin=p.origin, nl=p.nl or p.ref,
-                           loc=p.loc, variant=p.variant, basis=p.basis, group=p.group) for p in parts if not p.ref.startswith("#")],
+                           loc=p.loc, pcb=p.pcb, variant=p.variant, basis=p.basis, group=p.group) for p in parts if not p.ref.startswith("#")],
             "power_nets": POWER_NETS,
             "flags": sorted(n for p in parts if p.lib == "power:PWR_FLAG" for n in p.pins.values())}
 
@@ -1301,8 +1373,8 @@ def bom_csv(xml_path, csv_path):
         f = {x.get("name"): (x.text or "") for x in c.iter("field")}
         val = (c.findtext("value") or "")
         fp = (c.findtext("footprint") or "")
-        key = (val, fp, f.get("Location", ""), f.get("Variant", ""))
-        r = rows.setdefault(key, dict(refs=[], value=val, footprint=fp, location=f.get("Location", ""), variant=f.get("Variant", ""),
+        key = (val, fp, f.get("Location", ""), f.get("Board", ""), f.get("Variant", ""))
+        r = rows.setdefault(key, dict(refs=[], value=val, footprint=fp, location=f.get("Location", ""), board=f.get("Board", ""), variant=f.get("Variant", ""),
                                       origin=set(), netlist=set()))
         r["refs"].append(ref)
         r["origin"].add(f.get("Origin", "").split(":")[0])
@@ -1312,10 +1384,10 @@ def bom_csv(xml_path, csv_path):
         return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", s)]
     with open(csv_path, "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["Qty", "References", "Value", "Footprint", "Location", "Variant", "Origin", "Netlist ref(s)"])
+        w.writerow(["Qty", "References", "Value", "Footprint", "Location", "Board", "Variant", "Origin", "Netlist ref(s)"])
         for r in sorted(rows.values(), key=lambda r: natural(sorted(r["refs"], key=natural)[0])):
             refs = sorted(r["refs"], key=natural)
-            w.writerow([len(refs), " ".join(refs), r["value"], r["footprint"], r["location"], r["variant"], "/".join(sorted(r["origin"])),
+            w.writerow([len(refs), " ".join(refs), r["value"], r["footprint"], r["location"], r["board"], r["variant"], "/".join(sorted(r["origin"])),
                         "; ".join(sorted(r["netlist"]))])
 
 

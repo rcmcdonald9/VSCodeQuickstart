@@ -1,0 +1,5 @@
+placement swaps: weighted half-perimeter length 6840 → 5365 mm (9 size classes, 120000 tries)
+power: same-net pins split by another pin joined under the part's body: 2
+power: SMD pads joined to their inner plane by a via: 21; not fanned (left to the router): ['U21-9 (VBUS_B)']
+power: pre-routed (locked) clamp / stop-path connections: 11 (0 left to Freerouting) on CLAMP_CMD, BCLAMP_CMD, G_B, U8_OUT, FORCE, VIN_SNS
+DSN written; route it with: xvfb-run -a java -jar /root/.cache/pip_freerouting/freerouting-1.9.0.jar -de /home/user/VSCodeQuickstart/.claude/worktrees/agent-a3e3a541d67949988/hardware/safety_board/out/route/power/safety_power.dsn -do /home/user/VSCodeQuickstart/.claude/worktrees/agent-a3e3a541d67949988/hardware/safety_board/out/route/power/safety_power.ses -mp 30 -mt 1 -oit 100 (cwd /home/user/VSCodeQuickstart/.claude/worktrees/agent-a3e3a541d67949988/hardware/safety_board/out/route/power), then /usr/bin/python3 -m rnd.kicad_pcb --ses /home/user/VSCodeQuickstart/.claude/worktrees/agent-a3e3a541d67949988/hardware/safety_board/out/route/power/safety_power.ses

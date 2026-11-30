@@ -1,0 +1,783 @@
+** Drc report for safety_logic.kicad_pcb **
+** Created by rnd/kicad_pcb.py (pcbnew.WriteDRCReport, KiCad 7.0.11) **
+
+** Found 243 DRC violations **
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(66.0750 mm, 101.5000 mm): Reference 'U64'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(73.0750 mm, 103.5000 mm): Reference 'U65'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(60.9450 mm, 72.5000 mm): Reference 'Q15'
+    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(54.4450 mm, 72.5000 mm): Reference 'Q12'
+    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(76.0750 mm, 88.0000 mm): Reference 'U71'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(83.9450 mm, 74.5000 mm): Reference 'Q16'
+    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(80.0750 mm, 105.5000 mm): Reference 'U67'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(47.9450 mm, 72.5000 mm): Reference 'Q13'
+    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+    @(56.0750 mm, 62.5000 mm): Reference 'U74'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(41.4450 mm, 72.5000 mm): Reference 'Q14'
+    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(56.0750 mm, 56.0000 mm): Reference 'U44'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(41.5750 mm, 64.5000 mm): Reference 'U73'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(43.0750 mm, 53.5000 mm): Reference 'U61'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(51.0750 mm, 40.5000 mm): Reference 'U47'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(50.0750 mm, 47.0000 mm): Reference 'U46'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(57.0750 mm, 49.5000 mm): Reference 'U18'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+    @(58.0750 mm, 43.0000 mm): Reference 'U60'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+    @(43.0750 mm, 47.0000 mm): Reference 'U29'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(37.0750 mm, 106.0000 mm): Reference 'U68'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(31.0750 mm, 92.0000 mm): Reference 'U72'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(95.5750 mm, 36.5000 mm): Reference 'U62'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+    @(76.0750 mm, 65.0000 mm): Reference 'U77'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(69.0750 mm, 66.5000 mm): Reference 'U81'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(67.0750 mm, 42.5000 mm): Reference 'U52'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(68.0750 mm, 27.0000 mm): Reference 'U57'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+    @(71.0750 mm, 53.0000 mm): Reference 'U43'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(150.0750 mm, 65.0000 mm): Reference 'U80'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(130.5750 mm, 64.5000 mm): Reference 'U78'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(123.5750 mm, 65.5000 mm): Reference 'U79'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(139.0750 mm, 50.5000 mm): Reference 'U15'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(94.0750 mm, 48.5000 mm): Reference 'U40'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(87.4450 mm, 48.0000 mm): Reference 'U34'
+    @(-1.1625 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(81.0750 mm, 37.0000 mm): Reference 'U17'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(78.0750 mm, 53.0000 mm): Reference 'U63'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(101.0750 mm, 51.0000 mm): Reference 'U41'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(129.5750 mm, 25.0000 mm): Reference 'U30'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(129.5750 mm, 31.5000 mm): Reference 'U58'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(116.0750 mm, 30.5000 mm): Reference 'U59'
+    @(-1.3000 mm, -1.5100 mm): Polygon on F.Silkscreen
+[lib_footprint_issues]: Footprint 'MountingHole_3.2mm_M3' not found in library 'MountingHole'.
+    Local override; Severity: warning
+    @(86.5000 mm, 134.5000 mm): Footprint H8
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(103.5050 mm, 67.7550 mm): Footprint R104
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(48.5050 mm, 28.2550 mm): Footprint C130
+[lib_footprint_issues]: Footprint 'SOT-323_SC-70' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(150.7250 mm, 61.5300 mm): Footprint D26
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(67.5050 mm, 84.7550 mm): Footprint R124
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(54.5050 mm, 32.7550 mm): Footprint C20
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(81.0050 mm, 49.2550 mm): Footprint C116
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(126.5050 mm, 44.7550 mm): Footprint C107
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(109.0050 mm, 35.2550 mm): Footprint R97
+[lib_footprint_issues]: Footprint 'VSSOP-8_2.3x2mm_P0.5mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(76.4100 mm, 61.2750 mm): Footprint U6
+[lib_footprint_issues]: Footprint 'SOT-23' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(60.9450 mm, 74.9000 mm): Footprint Q15
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(62.5050 mm, 63.7550 mm): Footprint C153
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(137.0050 mm, 67.2550 mm): Footprint C157
+[lib_footprint_issues]: Footprint 'SOT-89-3' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(58.8750 mm, 104.6000 mm): Footprint U35
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(68.0750 mm, 29.4000 mm): Footprint U57
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 48.7550 mm): Footprint R72
+[lib_footprint_issues]: Footprint 'Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal' not found in library 'Connector_Molex'.
+    Local override; Severity: warning
+    @(89.0200 mm, 20.2200 mm): Footprint J16
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(61.5050 mm, 84.7550 mm): Footprint R123
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 26.2550 mm): Footprint C47
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 39.7550 mm): Footprint R69
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(37.0750 mm, 108.4000 mm): Footprint U68
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(74.0250 mm, 38.5250 mm): Footprint TP21
+[lib_footprint_issues]: Footprint 'VSSOP-8_2.3x2mm_P0.5mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(102.9100 mm, 26.7750 mm): Footprint U10
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(98.0050 mm, 58.7550 mm): Footprint R9
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(87.5050 mm, 39.7550 mm): Footprint C128
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(61.0250 mm, 29.5250 mm): Footprint TP10
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(116.0750 mm, 32.9000 mm): Footprint U59
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(83.0050 mm, 60.7550 mm): Footprint C126
+[lib_footprint_issues]: Footprint 'DIP-4_W7.62mm' not found in library 'Package_DIP'.
+    Local override; Severity: warning
+    @(113.6250 mm, 44.5750 mm): Footprint U13
+[lib_footprint_issues]: Footprint 'SOT-23' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(54.4450 mm, 74.9000 mm): Footprint Q12
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 99.7550 mm): Footprint C149
+[lib_footprint_issues]: Footprint 'MountingHole_3.2mm_M3' not found in library 'MountingHole'.
+    Local override; Severity: warning
+    @(32.5000 mm, 70.7000 mm): Footprint H6
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(77.5050 mm, 75.7550 mm): Footprint R121
+[lib_footprint_issues]: Footprint 'SOT-323_SC-70' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(144.2250 mm, 61.5300 mm): Footprint D25
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(69.5050 mm, 98.2550 mm): Footprint R74
+[lib_footprint_issues]: Footprint 'VSSOP-8_2.3x2mm_P0.5mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(83.9100 mm, 66.2750 mm): Footprint U76
+[lib_footprint_issues]: Footprint 'SOT-23' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(47.9450 mm, 74.9000 mm): Footprint Q13
+[lib_footprint_issues]: Footprint 'IDC-Header_2x13_P2.54mm_Vertical' not found in library 'Connector_IDC'.
+    Local override; Severity: warning
+    @(43.6000 mm, 132.7200 mm): Footprint J31
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(129.5750 mm, 27.4000 mm): Footprint U30
+[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(85.3250 mm, 56.1750 mm): Footprint C69
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(95.5750 mm, 38.9000 mm): Footprint U62
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 78.2550 mm): Footprint R112
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(74.5050 mm, 32.7550 mm): Footprint C48
+[lib_footprint_issues]: Footprint 'SOIC-8_3.9x4.9mm_P1.27mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(46.2250 mm, 34.8550 mm): Footprint U51
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(67.0750 mm, 44.9000 mm): Footprint U52
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(109.5050 mm, 26.2550 mm): Footprint C119
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(49.5050 mm, 59.2550 mm): Footprint R73
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(86.5050 mm, 106.7550 mm): Footprint C145
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(41.5750 mm, 66.9000 mm): Footprint U73
+[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(88.3250 mm, 44.6750 mm): Footprint C9
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 30.7550 mm): Footprint R53
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 62.2550 mm): Footprint R122
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(85.0050 mm, 82.2550 mm): Footprint R75
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(78.0750 mm, 55.4000 mm): Footprint U63
+[lib_footprint_issues]: Footprint 'VSSOP-8_2.3x2mm_P0.5mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(110.4100 mm, 66.2750 mm): Footprint U75
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(42.5050 mm, 26.2550 mm): Footprint R109
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(69.5050 mm, 93.7550 mm): Footprint C65
+[lib_footprint_issues]: Footprint 'SOT-323_SC-70' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(136.2250 mm, 31.5300 mm): Footprint D23
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(108.0050 mm, 39.7550 mm): Footprint C139
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(123.0050 mm, 30.7550 mm): Footprint C3
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(101.0750 mm, 53.4000 mm): Footprint U41
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(43.5050 mm, 109.7550 mm): Footprint C64
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(148.0050 mm, 26.2550 mm): Footprint R56
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(95.5250 mm, 27.5250 mm): Footprint TP5
+[lib_footprint_issues]: Footprint 'VSSOP-8_2.3x2mm_P0.5mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(81.4100 mm, 28.7750 mm): Footprint U28
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(49.5050 mm, 109.7550 mm): Footprint R107
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(95.0050 mm, 33.2550 mm): Footprint C115
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(92.0050 mm, 56.2550 mm): Footprint C110
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(137.0050 mm, 71.7550 mm): Footprint R125
+[lib_footprint_issues]: Footprint 'SOIC-8_3.9x4.9mm_P1.27mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(148.7250 mm, 49.8550 mm): Footprint U11
+[lib_footprint_issues]: Footprint 'SOT-23' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(41.4450 mm, 74.9000 mm): Footprint Q14
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 104.2550 mm): Footprint R113
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(102.5250 mm, 33.0250 mm): Footprint TP8
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(126.5050 mm, 49.2550 mm): Footprint R20
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(48.5050 mm, 105.2550 mm): Footprint C67
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 35.2550 mm): Footprint R70
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(36.5050 mm, 80.2550 mm): Footprint C73
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(94.0750 mm, 50.9000 mm): Footprint U40
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(63.5050 mm, 54.7550 mm): Footprint C113
+[lib_footprint_issues]: Footprint 'MountingHole_3.2mm_M3' not found in library 'MountingHole'.
+    Local override; Severity: warning
+    @(31.5000 mm, 134.5000 mm): Footprint H9
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(132.0050 mm, 56.2550 mm): Footprint R96
+[lib_footprint_issues]: Footprint 'JST_VH_B4P-VH_1x04_P3.96mm_Vertical' not found in library 'Connector_JST'.
+    Local override; Severity: warning
+    @(31.4500 mm, 15.2000 mm): Footprint J13
+[lib_footprint_issues]: Footprint 'SOIC-16_3.9x9.9mm_P1.27mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(43.2250 mm, 93.8950 mm): Footprint U69
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(51.5050 mm, 100.7550 mm): Footprint R115
+[lib_footprint_issues]: Footprint 'SOT-323_SC-70' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(95.2250 mm, 45.0300 mm): Footprint D21
+[lib_footprint_issues]: Footprint 'SOT-323_SC-70' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(128.7250 mm, 40.0300 mm): Footprint D20
+[lib_footprint_issues]: Footprint 'VSSOP-8_2.3x2mm_P0.5mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(116.4100 mm, 26.7750 mm): Footprint U5
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(137.5050 mm, 62.7550 mm): Footprint R65
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(113.5050 mm, 56.7550 mm): Footprint R98
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(36.5050 mm, 26.2550 mm): Footprint R59
+[lib_footprint_issues]: Footprint 'SOIC-8_3.9x4.9mm_P1.27mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(121.7250 mm, 60.3550 mm): Footprint U53
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(66.5050 mm, 39.2550 mm): Footprint C125
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(42.5050 mm, 61.2550 mm): Footprint C152
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(51.5050 mm, 96.2550 mm): Footprint R116
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(108.0050 mm, 44.2550 mm): Footprint R58
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(76.0750 mm, 67.4000 mm): Footprint U77
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(67.5050 mm, 34.7550 mm): Footprint C127
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(140.0250 mm, 46.0250 mm): Footprint TP24
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(138.0050 mm, 58.2550 mm): Footprint C124
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(102.0050 mm, 43.2550 mm): Footprint R62
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(117.0050 mm, 66.7550 mm): Footprint C132
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(50.0750 mm, 49.4000 mm): Footprint U46
+[lib_footprint_issues]: Footprint 'SOT-23' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(87.4450 mm, 50.4000 mm): Footprint U34
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(109.5050 mm, 30.7550 mm): Footprint R61
+[lib_footprint_issues]: Footprint 'Molex_Micro-Fit_3.0_43045-0800_2x04_P3.00mm_Horizontal' not found in library 'Connector_Molex'.
+    Local override; Severity: warning
+    @(52.0800 mm, 20.2200 mm): Footprint J14
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(57.0750 mm, 51.9000 mm): Footprint U18
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(109.5050 mm, 71.2550 mm): Footprint C154
+[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(89.8250 mm, 61.1750 mm): Footprint C54
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(36.5050 mm, 102.7550 mm): Footprint R114
+[lib_footprint_issues]: Footprint 'SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm' not found in library 'Jumper'.
+    Local override; Severity: warning
+    @(120.1750 mm, 52.7750 mm): Footprint JP1
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(37.0250 mm, 42.0250 mm): Footprint TP25
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(123.0050 mm, 26.2550 mm): Footprint C106
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(143.0050 mm, 70.7550 mm): Footprint R118
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 44.2550 mm): Footprint C72
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(48.5050 mm, 80.2550 mm): Footprint R111
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(136.0050 mm, 26.2550 mm): Footprint C105
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(62.5050 mm, 59.2550 mm): Footprint C114
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(139.0750 mm, 52.9000 mm): Footprint U15
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(42.5050 mm, 102.7550 mm): Footprint C148
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(69.5050 mm, 89.2550 mm): Footprint R108
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(130.5750 mm, 66.9000 mm): Footprint U78
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(69.0750 mm, 68.9000 mm): Footprint U81
+[lib_footprint_issues]: Footprint 'JST_VH_B2P-VH_1x02_P3.96mm_Vertical' not found in library 'Connector_JST'.
+    Local override; Severity: warning
+    @(99.8500 mm, 15.2000 mm): Footprint J17
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(96.5050 mm, 70.2550 mm): Footprint R126
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(74.5050 mm, 28.2550 mm): Footprint C120
+[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(37.3250 mm, 31.1750 mm): Footprint C52
+[lib_footprint_issues]: Footprint 'Molex_Micro-Fit_3.0_43045-0800_2x04_P3.00mm_Horizontal' not found in library 'Connector_Molex'.
+    Local override; Severity: warning
+    @(70.6800 mm, 20.2200 mm): Footprint J15
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(143.5050 mm, 66.2550 mm): Footprint C159
+[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(74.3250 mm, 49.6750 mm): Footprint C70
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(126.0050 mm, 53.7550 mm): Footprint R127
+[lib_footprint_issues]: Footprint 'C_1206_3216Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(37.3250 mm, 36.1750 mm): Footprint C51
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(51.0750 mm, 42.9000 mm): Footprint U47
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(47.0050 mm, 84.7550 mm): Footprint R119
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(151.5050 mm, 56.2550 mm): Footprint C123
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(142.5050 mm, 30.7550 mm): Footprint R60
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(103.5050 mm, 63.2550 mm): Footprint R76
+[lib_footprint_issues]: Footprint 'VSSOP-8_2.3x2mm_P0.5mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(115.9100 mm, 38.7750 mm): Footprint U22
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(122.5050 mm, 35.2550 mm): Footprint C118
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(58.0750 mm, 45.4000 mm): Footprint U60
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(62.5050 mm, 68.2550 mm): Footprint C160
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(56.0750 mm, 58.4000 mm): Footprint U44
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(51.5050 mm, 91.7550 mm): Footprint C150
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(31.0750 mm, 94.4000 mm): Footprint U72
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(41.0050 mm, 84.7550 mm): Footprint C147
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 108.7550 mm): Footprint C146
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(81.0750 mm, 39.4000 mm): Footprint U17
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(42.5050 mm, 80.2550 mm): Footprint R120
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(132.5050 mm, 51.7550 mm): Footprint R21
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(56.0750 mm, 64.9000 mm): Footprint U74
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(43.0750 mm, 55.9000 mm): Footprint U61
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(97.0250 mm, 64.5250 mm): Footprint TP32
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(115.5050 mm, 71.2550 mm): Footprint C158
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(43.0750 mm, 49.4000 mm): Footprint U29
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(71.0750 mm, 55.4000 mm): Footprint U43
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(69.0250 mm, 62.0250 mm): Footprint TP9
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(123.5750 mm, 67.9000 mm): Footprint U79
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(82.5050 mm, 71.2550 mm): Footprint C156
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(60.5050 mm, 35.2550 mm): Footprint R130
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(73.5050 mm, 44.2550 mm): Footprint R57
+[lib_footprint_issues]: Footprint 'SOIC-8_3.9x4.9mm_P1.27mm' not found in library 'Package_SO'.
+    Local override; Severity: warning
+    @(32.7250 mm, 86.8550 mm): Footprint U66
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(145.5050 mm, 56.2550 mm): Footprint R66
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(75.5050 mm, 95.7550 mm): Footprint C151
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(110.0050 mm, 61.2550 mm): Footprint R77
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(78.5250 mm, 83.5250 mm): Footprint TP31
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(55.0250 mm, 81.5250 mm): Footprint TP33
+[lib_footprint_issues]: Footprint 'Crystal_C26-LF_D2.1mm_L6.5mm_Horizontal' not found in library 'Crystal'.
+    Local override; Severity: warning
+    @(81.9250 mm, 93.8250 mm): Footprint Y1
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(148.5050 mm, 30.7550 mm): Footprint R4
+[lib_footprint_issues]: Footprint 'SOT-23' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(83.9450 mm, 76.9000 mm): Footprint Q16
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 53.2550 mm): Footprint R71
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(88.5250 mm, 27.5250 mm): Footprint TP13
+[lib_footprint_issues]: Footprint 'MountingHole_3.2mm_M3' not found in library 'MountingHole'.
+    Local override; Severity: warning
+    @(152.5000 mm, 40.0000 mm): Footprint H7
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(36.5050 mm, 56.7550 mm): Footprint C112
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(30.5050 mm, 57.7550 mm): Footprint C71
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(75.5050 mm, 100.2550 mm): Footprint C144
+[lib_footprint_issues]: Footprint 'SOT-323_SC-70' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(107.7250 mm, 49.5300 mm): Footprint D22
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(36.5050 mm, 47.7550 mm): Footprint C108
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(53.0050 mm, 87.2550 mm): Footprint C68
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(44.0250 mm, 42.5250 mm): Footprint TP12
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(36.5050 mm, 52.2550 mm): Footprint R67
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(76.0750 mm, 90.4000 mm): Footprint U71
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(133.0250 mm, 46.0250 mm): Footprint TP11
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(65.5050 mm, 109.2550 mm): Footprint C143
+[lib_footprint_issues]: Footprint 'DIP-4_W7.62mm' not found in library 'Package_DIP'.
+    Local override; Severity: warning
+    @(135.6250 mm, 37.0750 mm): Footprint U12
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(101.5050 mm, 47.7550 mm): Footprint R63
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(66.0750 mm, 103.9000 mm): Footprint U64
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(49.5050 mm, 54.7550 mm): Footprint C122
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(104.0050 mm, 58.7550 mm): Footprint C111
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(80.5050 mm, 33.7550 mm): Footprint R68
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(90.5050 mm, 65.7550 mm): Footprint C117
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(102.0050 mm, 38.7550 mm): Footprint C49
+[lib_footprint_issues]: Footprint 'TestPoint_Keystone_5005-5009_Compact' not found in library 'TestPoint'.
+    Local override; Severity: warning
+    @(49.0250 mm, 65.0250 mm): Footprint TP30
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(107.5050 mm, 54.2550 mm): Footprint R64
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(88.5750 mm, 34.4000 mm): Footprint U8
+[lib_footprint_issues]: Footprint 'C_Rect_L7.2mm_W7.2mm_P5.00mm_FKS2_FKP2_MKS2_MKP2' not found in library 'Capacitor_THT'.
+    Local override; Severity: warning
+    @(66.8750 mm, 77.3750 mm): Footprint C66
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(64.5050 mm, 50.2550 mm): Footprint C131
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(60.5050 mm, 39.7550 mm): Footprint C109
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(54.5050 mm, 28.2550 mm): Footprint R110
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(90.5050 mm, 70.2550 mm): Footprint C155
+[lib_footprint_issues]: Footprint 'SOT-23-6' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(80.0750 mm, 107.9000 mm): Footprint U67
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(28.0000 mm, 10.0000 mm): Line on Edge.Cuts
+    @(90.5200 mm, 10.1000 mm): Reference 'J16'
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(28.0000 mm, 10.0000 mm): Line on Edge.Cuts
+    @(37.3900 mm, 10.3000 mm): Reference 'J13'
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(28.0000 mm, 10.0000 mm): Line on Edge.Cuts
+    @(56.5800 mm, 10.1000 mm): Reference 'J14'
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(28.0000 mm, 10.0000 mm): Line on Edge.Cuts
+    @(101.8300 mm, 10.3000 mm): Reference 'J17'
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(28.0000 mm, 10.0000 mm): Line on Edge.Cuts
+    @(75.1800 mm, 10.1000 mm): Reference 'J15'
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(28.0000 mm, 10.0000 mm): Line on Edge.Cuts
+    @(118.8500 mm, 10.3000 mm): Reference 'J18'
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **
