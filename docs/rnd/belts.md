@@ -4,9 +4,9 @@ HTD 5M, 15 mm, printed pulleys, small pulley on its own bearing hub. **Loop 13 r
 
 | Joint | Teeth | Pitch Ø small / big | Sustained pull vs working | Peak pull vs ultimate/3 | Teeth in mesh | Centre / belt length |
 |---|---|---|---|---|---|---|
-| shoulder_pitch | 20:63 (3.15:1) | 31.8 / 100.3 | 197 / 312 N → 1.6× ✅ | 880 N → 4.4× ultimate ✅ | 6.7 ✅ | 70 / 365 mm |
+| shoulder_pitch | 20:63 (3.15:1) | 31.8 / 100.3 | 197 / 312 N → 1.6× ✅ | 911 N → 4.3× ultimate ✅ | 6.7 ✅ | 70 / 365 mm |
 | upper_yaw | 20:40 (2.00:1) | 31.8 / 63.7 | 189 / 312 N → 1.7× ✅ | 691 N → 5.6× ultimate ✅ | 8.7 ✅ | 81.48 / 316 mm |
-| elbow | 20:62 (3.10:1) | 31.8 / 98.7 | 142 / 312 N → 2.2× ✅ | 880 N → 4.4× ultimate ✅ | 7.4 ✅ | 83.67 / 386 mm |
+| elbow | 20:62 (3.10:1) | 31.8 / 98.7 | 142 / 312 N → 2.2× ✅ | 911 N → 4.3× ultimate ✅ | 7.4 ✅ | 83.67 / 386 mm |
 
 ## D26 direct stages: tension, teeth in mesh, motor bearing (no Oldham)
 
@@ -25,7 +25,7 @@ Each GIM stage drives its belt from a one-piece C45+QT integral pinion shaft (st
 |---|---|---|---|---|---|
 | GIM6010-8 at its 11 N·m peak | 1037 N | 323 N (31%) | 800 N (reseller listing, ESTIMATE) → 2.5× | 714 N (69%) | 2.36 kN → 3.3× |
 | GIM8108-8 (D20) at its 22 N·m stall | 2073 N | 645 N (31%) | not published (seller question) ⚠️ | 1428 N (69%) | 2.36 kN → 1.7× |
-| GIM8108-8 (D20) at the 14 N·m drive limit | 1319 N | 411 N (31%) | not published (seller question) ⚠️ | 909 N (69%) | 2.36 kN → 2.6× |
+| GIM8108-8 (D20) at the 14 N·m drive limit | 1367 N | 425 N (31%) | not published (seller question) ⚠️ | 941 N (69%) | 2.36 kN → 2.5× |
 
 - Span: motor bearing 47.6 mm above the belt plane (its centre 6 mm behind the output face, ESTIMATE), 6001 21.5 mm below. An overhung pulley on the bare output (no wall-B bearing) would put the whole 1037 N plus ≈ 49 N·m of tilting on the GIM6010's bearing: over the 800 N listing before the moment, rejected.
 - Hyperstatic check: the stub is simply supported only if the motor's bearing tilts a few arcmin (a single deep-groove row, ESTIMATE). If it is moment-rigid, see the stub table below (Astra #3 m7: the v5 stub is 15.6 kN/mm, the old ≈ 2 kN/mm figure was the Ø12 shaft alone; STUB_SUPPORT_RULE).
@@ -40,20 +40,20 @@ The belt load is fixed in space and the stub turns, so every motor revolution is
 | GIM6010-8 | envelope: every rev at the 11 N·m peak | v5 C45+QT | hinged | 1158 N | neck Ø16/10 → pinion flange, r 1.5 | 13.5 N·m | 40 MPa | 1.74 | 3.13× | 5.42× | 797 N / 360 N | ✅ |
 | GIM6010-8 | envelope: every rev at the 11 N·m peak | v5 C45+QT | clamped, bond δ 0.05 | 1158 N | flange Ø42 → neck Ø16/10, r 1.5 | 35.1 N·m | 103 MPa | 1.74 | 1.36× | 2.34× | 1082 N / 1016 N + 45.3 N·m | bound ⚠️ (moment-rigid output only) |
 | GIM6010-8 | envelope: every rev at the 11 N·m peak | v5 C45+QT | clamped, swap δ 0.15 | 1158 N | flange Ø42 → neck Ø16/10, r 1.5 | 90.7 N·m | 266 MPa | 1.74 | 0.56× | 0.92× | 2022 N / 1956 N + 110.3 N·m | bound ⚠️ (moment-rigid output only) |
-| GIM8108-8 | envelope: every rev at the 14 N·m drive limit | v4 C45+N | hinged | 1813 N | keyway under the 20T at the belt plane | 26.8 N·m | 158 MPa | 1.56 | 0.79× | 1.07× | 1249 N / 564 N | ❌ |
-| GIM8108-8 | envelope: every rev at the 14 N·m drive limit | v5 C45+QT | hinged | 1813 N | neck Ø18/10 → pinion flange, r 1.5 | 21.2 N·m | 41 MPa | 1.79 | 3.06× | 5.33× | 1249 N / 564 N | ✅ |
-| GIM8108-8 | envelope: every rev at the 14 N·m drive limit | v5 C45+QT | clamped, bond δ 0.05 | 1813 N | flange Ø42 → neck Ø18/10, r 1.5 | 58.5 N·m | 113 MPa | 1.80 | 1.23× | 2.09× | 1727 N / 1649 N + 75.0 N·m | bound ⚠️ (moment-rigid output only) |
-| GIM8108-8 | envelope: every rev at the 14 N·m drive limit | v5 C45+QT | clamped, swap δ 0.15 | 1813 N | flange Ø42 → neck Ø18/10, r 1.5 | 150.9 N·m | 291 MPa | 1.80 | 0.50× | 0.82× | 3290 N / 3213 N + 183.0 N·m | bound ⚠️ (moment-rigid output only) |
+| GIM8108-8 | envelope: every rev at the 14 N·m drive limit | v4 C45+N | hinged | 1844 N | keyway under the 20T at the belt plane | 27.3 N·m | 161 MPa | 1.56 | 0.77× | 1.05× | 1270 N / 574 N | ❌ |
+| GIM8108-8 | envelope: every rev at the 14 N·m drive limit | v5 C45+QT | hinged | 1844 N | neck Ø18/10 → pinion flange, r 1.5 | 21.6 N·m | 42 MPa | 1.79 | 2.99× | 5.22× | 1270 N / 574 N | ✅ |
+| GIM8108-8 | envelope: every rev at the 14 N·m drive limit | v5 C45+QT | clamped, bond δ 0.05 | 1844 N | flange Ø42 → neck Ø18/10, r 1.5 | 58.7 N·m | 113 MPa | 1.80 | 1.22× | 2.08× | 1743 N / 1664 N + 75.4 N·m | bound ⚠️ (moment-rigid output only) |
+| GIM8108-8 | envelope: every rev at the 14 N·m drive limit | v5 C45+QT | clamped, swap δ 0.15 | 1844 N | flange Ø42 → neck Ø18/10, r 1.5 | 151.1 N·m | 292 MPa | 1.80 | 0.49× | 0.82× | 3306 N / 3228 N + 183.4 N·m | bound ⚠️ (moment-rigid output only) |
 | GIM8108-8 | fault: 22 N·m stall | v4 C45+N | hinged | 2315 N | keyway under the 20T at the belt plane | 34.3 N·m | 202 MPa | 1.56 | 0.59× | 0.79× | 1595 N / 720 N | ❌ |
 | GIM8108-8 | fault: 22 N·m stall | v5 C45+QT | hinged | 2315 N | neck Ø18/10 → pinion flange, r 1.5 | 27.1 N·m | 52 MPa | 1.79 | 2.31× | 4.00× | 1595 N / 720 N | ✅ |
 | GIM8108-8 | fault: 22 N·m stall | v5 C45+QT | clamped, bond δ 0.05 | 2315 N | flange Ø42 → neck Ø18/10, r 1.5 | 61.9 N·m | 120 MPa | 1.80 | 1.12× | 1.94× | 1989 N / 1890 N + 80.8 N·m | bound ✅ |
 | GIM8108-8 | fault: 22 N·m stall | v5 C45+QT | clamped, swap δ 0.15 | 2315 N | flange Ø42 → neck Ø18/10, r 1.5 | 154.3 N·m | 298 MPa | 1.80 | 0.48× | 0.80× | 3552 N / 3453 N + 188.8 N·m | bound ⚠️ (moment-rigid output only) |
 
 - Materials: C45+N EN 10083-2 +N, 16 < d ≤ 100 mm: R_m ≥ 580, R_eH ≥ 305 MPa; C45+QT EN 10083-2 +QT, 16 < d ≤ 40 mm: R_m 650–800, R_e ≥ 430 MPa; 42CrMo4+QT EN 10083-3 +QT, 16 < d ≤ 40 mm: R_m 1000–1200, R_e ≥ 750 MPa. v4 = 'C45 / 1045' with no condition on the drawing, taken as +N; v5 = C45+QT (42CrMo4+QT is the fallback if a supplier only hobs alloy steel).
-- Per section, D20 at the 14 N·m limit (v5, hinged): 6001 seat Ø12 k5: DIN 509 relief at the inner-ring face 5.0 N·m, σ 29 MPa, K_t 2.50 → n 4.54; teeth → Ø15 collar, r 1.0 14.4 N·m, σ 43 MPa, K_t 2.02 → n 3.33; tooth root Ø26.6 at the belt plane (hobbed, no key) 26.8 N·m, σ 15 MPa, K_t 1.50 → n 10.79; neck Ø18/10 → pinion flange, r 1.5 21.2 N·m, σ 41 MPa, K_t 1.90 → n 3.06; flange Ø42 → neck Ø18/10, r 1.5 5.6 N·m, σ 11 MPa, K_t 1.91 → n 6.83.
+- Per section, D20 at the 14 N·m limit (v5, hinged): 6001 seat Ø12 k5: DIN 509 relief at the inner-ring face 5.1 N·m, σ 30 MPa, K_t 2.50 → n 4.46; teeth → Ø15 collar, r 1.0 14.6 N·m, σ 44 MPa, K_t 2.02 → n 3.27; tooth root Ø26.6 at the belt plane (hobbed, no key) 27.3 N·m, σ 15 MPa, K_t 1.50 → n 10.58; neck Ø18/10 → pinion flange, r 1.5 21.6 N·m, σ 42 MPa, K_t 1.90 → n 2.99; flange Ø42 → neck Ø18/10, r 1.5 5.7 N·m, σ 11 MPa, K_t 1.91 → n 6.63.
 - Duty cycle (motor side, ESTIMATE revolutions/year): basket carry × 1.5 (D20 pitch 23.3 N·m / 3:1) 12.3 N·m, ≈ 1e+03 rev/yr; R2c hug × 1.5 (D20 elbow ≈ 14 N·m at 0.25 m / 3:1) 7.4 N·m, ≈ 3e+03 rev/yr; teleop 1 kg p95 (GIM6010 elbow / yaw, motor side) 5.0 N·m, ≈ 3e+06 rev/yr. Only teleop passes the ≈ 1e6-cycle knee in a year, at about a quarter of the envelope torque; the basket and hug cycles are a few thousand a year. The envelope (every revolution at the torque limit) therefore bounds the whole duty; with the v5 stub even that is infinite-life.
-- Motor-bearing share (re-check): the supports did not move, so hinged it is still 31% (720 N at the D20 stall with the band-top preload, 564 N at the 14 N·m limit; GIM6010 360 N vs the 800 N listing → 2.2×). The hinged model holds while the motor's output bearing is a single deep-groove row: the bond offset tilts the stub 2.5′ and a swap offset 7.5′, inside the 2–10′ a deep-groove ball bearing accepts (SKF, permissible misalignment) without building a moment. The 'clamped' rows are the other bound: a crossed-roller or preloaded-pair output (moment-rigid) would see the stub's full stiffness (15.6 kN/mm at the 6001; Ø12 v4 3.1) through any offset, and fails at a swap. Rule (STUB_SUPPORT_RULE): a single-row output keeps the 6001 (this design); a moment-rigid output deletes the 6001 and its bushing and runs the pinion overhung, which needs M0 ≥ 1.5 × 86 N·m at the bearing (D20, 14 N·m) and a Ø21 neck. Seller question (output-bearing type, C0, M0) stays open; until it is answered the bench rig measures the stub-end runout and the 6001 drag torque after the bond and after a swap (both ≤ 0.05 mm / no step in drag).
-- 6001 life (C 5.4 kN): L10 = (C / P)³ = 8.1e+07 rev at the D20 envelope load (1249 N), 1.0e+09 rev at the GIM6010 teleop load; static C0 vs the stall row 1.48×.
+- Motor-bearing share (re-check): the supports did not move, so hinged it is still 31% (720 N at the D20 stall with the band-top preload, 574 N at the 14 N·m limit; GIM6010 360 N vs the 800 N listing → 2.2×). The hinged model holds while the motor's output bearing is a single deep-groove row: the bond offset tilts the stub 2.5′ and a swap offset 7.5′, inside the 2–10′ a deep-groove ball bearing accepts (SKF, permissible misalignment) without building a moment. The 'clamped' rows are the other bound: a crossed-roller or preloaded-pair output (moment-rigid) would see the stub's full stiffness (15.6 kN/mm at the 6001; Ø12 v4 3.1) through any offset, and fails at a swap. Rule (STUB_SUPPORT_RULE): a single-row output keeps the 6001 (this design); a moment-rigid output deletes the 6001 and its bushing and runs the pinion overhung, which needs M0 ≥ 1.5 × 88 N·m at the bearing (D20, 14 N·m) and a Ø21 neck. Seller question (output-bearing type, C0, M0) stays open; until it is answered the bench rig measures the stub-end runout and the 6001 drag torque after the bond and after a swap (both ≤ 0.05 mm / no step in drag).
+- 6001 life (C 5.4 kN): L10 = (C / P)³ = 7.7e+07 rev at the D20 envelope load (1270 N), 1.0e+09 rev at the GIM6010 teleop load; static C0 vs the stall row 1.48×.
 - BOM: 'D26 drive stub C45 + keyed 20T + 4 × 4 key + set screw' → 'D26 integral pinion shaft, C45+QT, 20T HTD 5M hobbed, Ø12 k5 6001 seat' (one part per stage; price ESTIMATE $35 each in 10s vs ≈ $25 for stub + pulley + key).
 
 ## Shaft joints at the motor peak (Fable M5/M6)
@@ -70,13 +70,13 @@ The belt load is fixed in space and the stub turns, so every motor revolution is
 | Oldham D63 clamp hub (M5) + 4 × 4 key L 16 | GIM8108-8 (D20) | 22 N·m | 27.3 N·m | 1.24× ⚠️ |
 | Oldham disc D50 acetal | GIM8108-8 (D20) | 22 N·m | 14.8 N·m | 0.67× ❌ |
 | Oldham disc D63 acetal | GIM8108-8 (D20) | 22 N·m | 23.6 N·m | 1.07× ⚠️ |
-| Oldham disc D63 acetal at the 14 N·m drive limit | GIM8108-8 (D20) | 14 N·m | 23.6 N·m | 1.68× ✅ |
+| Oldham disc D63 acetal at the 14 N·m drive limit | GIM8108-8 (D20) | 14 N·m | 23.6 N·m | 1.63× ✅ |
 | Oldham motor-side tenon adapter, printed ASA, 4 × M3 at 0.4 kN (D24 v2) | GIM6010-8 | 11 N·m | 8.2 N·m | 0.74× ❌ |
 | Oldham motor-side hub, 6061, 4 × M3 8.8 at 1.0 kN (Neon #2) | GIM6010-8 | 11 N·m | 13.6 N·m | 1.24× ⚠️ |
-| Oldham motor-side hub, 6061, 4 × M3 10.9 at 1.3 kN, at the 14 N·m drive limit | GIM8108-8 (D20) | 14 N·m | 15.6 N·m | 1.11× ⚠️ |
+| Oldham motor-side hub, 6061, 4 × M3 10.9 at 1.3 kN, at the 14 N·m drive limit | GIM8108-8 (D20) | 14 N·m | 15.6 N·m | 1.08× ⚠️ |
 | D26 drive stub (C45) → motor output, 8 × M3 8.8 at 1.0 kN, PCD 34 | GIM6010-8 | 11 N·m | 27.2 N·m | 2.47× ✅ |
 | D26 drive stub (C45) → motor output, 8 × M3 10.9 at 1.3 kN, PCD 30 | GIM8108-8 (D20) | 22 N·m | 31.2 N·m | 1.42× ✅ |
-| D26 drive stub, as above, at the 14 N·m drive limit | GIM8108-8 (D20) | 14 N·m | 31.2 N·m | 2.23× ✅ |
+| D26 drive stub, as above, at the 14 N·m drive limit | GIM8108-8 (D20) | 14 N·m | 31.2 N·m | 2.15× ✅ |
 
 - D20 motor-side hub under its 14 N·m limit: 4 × M3 friction is short (⚠️/❌ above); its output pattern is still ESTIMATE. If the GIM8108-8 drawing has dowel holes, 2 × ISO 8734 Ø3 dowels go through the hub into them; otherwise the hub face is bonded to the output with Loctite 638 (ESTIMATE ≈ 10 MPa on ≈ 1.7e3 mm², far above the limit; heat to remove).
 - D26 rows (stub, 8 × M3): the Oldham rows above are kept for the record; D26 removed the Oldham from every arm stage.
@@ -95,10 +95,10 @@ Applied moment at the actuator peak = cartridge mass × 3 g × motor mid-length 
 | yaw (now) | GIM6010-8 | 4 (100°) ✅ | 10.7 N·m | 112.9 / 33.9 N·m → 10.5× / 3.2× | 13 vs 11 N·m → 1.18× | 836 N (6.1× proof) ✅ |
 | lift (C3) | GIM6010-8 | 2 (280°) ❌ | 3.2 N·m | 8.3 / 2.5 N·m → 2.6× / 0.8× | 6 vs 11 N·m → 0.59× | 1039 N (4.9× proof) ❌ |
 | lift (now) | GIM6010-8 | 4 (100°) ✅ | 10.7 N·m | 109.1 / 32.7 N·m → 10.2× / 3.0× | 13 vs 11 N·m → 1.18× | 829 N (6.1× proof) ✅ |
-| pitch (C3) | GIM8108-8 (D20) | 3 (250°) ❌ | 3.3 N·m | 35.9 / 10.8 N·m → 10.7× / 3.2× | 11 vs 14 N·m → 0.81× | 837 N (6.1× proof) ❌ |
-| pitch (now) | GIM8108-8 (D20) | 4 (120°) ✅ | 13.6 N·m | 124.7 / 37.4 N·m → 9.2× / 2.7× | 15 vs 14 N·m → 1.08× | 839 N (6.1× proof) ✅ |
-| elbow (C3) | GIM8108-8 (D20) | 4 (100°) ✅ | 3.3 N·m | 126.0 / 37.8 N·m → 37.7× / 11.3× | 15 vs 14 N·m → 1.08× | 771 N (6.6× proof) ✅ |
-| elbow (now) | GIM8108-8 (D20) | 4 (100°) ✅ | 13.6 N·m | 126.0 / 37.8 N·m → 9.3× / 2.8× | 15 vs 14 N·m → 1.08× | 837 N (6.1× proof) ✅ |
+| pitch (C3) | GIM8108-8 (D20) | 3 (250°) ❌ | 3.4 N·m | 35.9 / 10.8 N·m → 10.5× / 3.1× | 11 vs 14 N·m → 0.78× | 839 N (6.1× proof) ❌ |
+| pitch (now) | GIM8108-8 (D20) | 4 (120°) ✅ | 14.1 N·m | 124.7 / 37.4 N·m → 8.9× / 2.7× | 15 vs 14 N·m → 1.04× | 842 N (6.0× proof) ✅ |
+| elbow (C3) | GIM8108-8 (D20) | 4 (100°) ✅ | 3.4 N·m | 126.0 / 37.8 N·m → 36.7× / 11.0× | 15 vs 14 N·m → 1.04× | 772 N (6.6× proof) ✅ |
+| elbow (now) | GIM8108-8 (D20) | 4 (100°) ✅ | 14.1 N·m | 126.0 / 37.8 N·m → 9.0× / 2.7× | 15 vs 14 N·m → 1.04× | 840 N (6.1× proof) ✅ |
 
 - pitch and lift 'now' are the pitch4 / lift4 patterns (cartridge_m.EAR_SITES); they need shoulder.py / upper.py geometry (outer-wall holes, wall-A bosses + cover cut) before those modules switch EAR_SITE.
 - D20 rows at the 14 N·m drive limit (W37b, sw/config/can_map.yaml torque_caps_nm, flashed into the drive at bring-up; was the 22 N·m listed stall): the ears' friction at 30 % preload (15 N·m) now holds the limit, and the belt side load scales with it. Uncapped (a drive whose limit was not written) the D20 'now' rows read tipping 1.8× / friction 0.69×, so bring-up's limits step (written, read back, kept over a power cycle) is what these rows rely on. Full preload: 50 N·m.

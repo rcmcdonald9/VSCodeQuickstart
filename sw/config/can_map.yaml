@@ -12,7 +12,7 @@ bitrate: 1000000
 # GIM8108-8 (D20 shoulder pitch + elbow, 4 per robot) 14 N·m vs its 22 N·m listed stall: closes the flange-ear tipping /
 # friction rows and the belt peak (W35a); joint peak 14 × 3.15 / 3.1 × 0.95 ≈ 41–42 N·m still covers the basket pick, carry, R2c.
 torque_caps_nm:
-  GIM8108-8: 14.0
+  GIM8108-8: 14.5   # lead 2026-11-30: 14.5 balances R2d (≈ 2.08× vs 2×) against ear friction (≈ 1.04×)
 control_hz: 500
 buses:
   B1:

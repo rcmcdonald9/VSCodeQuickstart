@@ -6,9 +6,9 @@
   "lower": -3.490658503988659,
   "upper": 1.0471975511965976,
   "rated_nm": 23.625,
-  "peak_nm": 44.1,
+  "peak_nm": 45.675,
   "max_speed_rad_s": 1.9946603174603175,
-  "motor_torque_cap_nm": 14.0
+  "motor_torque_cap_nm": 14.5
  },
  {
   "name": "roll",
@@ -41,9 +41,9 @@
   "lower": -2.6179938779914944,
   "upper": 0.0,
   "rated_nm": 23.25,
-  "peak_nm": 43.4,
+  "peak_nm": 44.95,
   "max_speed_rad_s": 2.026832258064516,
-  "motor_torque_cap_nm": 14.0
+  "motor_torque_cap_nm": 14.5
  },
  {
   "name": "wpitch",

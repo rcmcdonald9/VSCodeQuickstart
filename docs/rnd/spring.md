@@ -27,10 +27,10 @@ The planar check in [arm sizing](arm_sizing.md) only looks at a straight horizon
 
 | Joint | Actuator × ratio | Need: 95th pct / worst (N·m) | Rated / peak | Margin rated/p95 | Margin peak/worst |
 |---|---|---|---|---|---|
-| shoulder_pitch | GIM8108-8 × 3.15 | 9.4 / 13.6 | 22.4 / 41.9 | 2.40 | 3.09 ✅ |
+| shoulder_pitch | GIM8108-8 × 3.15 | 9.4 / 13.6 | 22.4 / 43.4 | 2.40 | 3.20 ✅ |
 | shoulder_roll | GIM8108-36 × 1 | 14.6 / 18.8 | 35.1 / 102.9 | 2.40 | 5.47 ✅ |
 | upper_yaw | GIM6010-8 × 2 | 5.7 / 7.6 | 9.5 / 20.9 | 1.66 | 2.76 ✅ |
-| elbow | GIM8108-8 × 3.1 | 6.7 / 7.6 | 22.1 / 41.2 | 3.31 | 5.45 ✅ |
+| elbow | GIM8108-8 × 3.1 | 6.7 / 7.6 | 22.1 / 42.7 | 3.31 | 5.64 ✅ |
 | wrist_pitch | DM-J4310-2EC_V1.1 × 1 | 1.8 / 1.9 | 3.0 / 7.0 | 1.64 | 3.64 ✅ |
 
 **Loop 5 change:** upper-arm yaw DM-J4310 direct (rated/p95 0.65×, ❌) → **GIM6010-8 × 2 belt**. It's cheaper (~$70 per arm), backdrivable, the same part as the other big joints, and adds +0.29 kg per arm. Considered: DM-J4340P direct (1.96×, +70 g, +$29, but 40:1 gearing is barely backdrivable).
