@@ -477,7 +477,7 @@ class Run:
             self._exec(f"{name}: in", [self.q.copy()] + qs[::-1][1:] + [qg], None, None, None, 0.0)
         return qg
 
-    def drive(self, name, base, payload=None, n_check=6, q=None):
+    def drive(self, name, base, payload=None, n_check=6, q=None, T_min=0.0):
         bp = [self.base.copy(), np.asarray(base, float)]
         for u in np.linspace(0, 1, n_check):
             b = bp[0] + u * (bp[1] - bp[0])
@@ -487,7 +487,7 @@ class Run:
                 raise PlanFail("furniture clearance", f"base path '{name}': {col[0][1]}×{col[0][2]} {col[0][3] * 1000:.0f} mm")
         self.K.set_base(self.base)
         Q = [self.q.copy()] + ([np.asarray(q, float)] if q is not None else [self.q.copy()])
-        self._exec(name, Q, bp, None, payload, 0.0)
+        self._exec(name, Q, bp, None, payload, 0.0, T_min=T_min)
         if self.relocalize:
             self.localize()
 

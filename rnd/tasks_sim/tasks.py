@@ -878,6 +878,11 @@ class Vacuum(Task):
     OVERSHOOT, EDGE_OUT = (0.06, 0.03), 0.02
     POSTURE = "side"         # "side" (W23b) | "under" (W25c pole_adapter.md); variants in __main__.RUNS
     HEAD_LOOP = True         # W28b planner rule: lane shifts with the head lifted 3 cm and each lane aimed on the head camera's fix
+    # W47a planner rule ($0, push + pull strokes only): each pull starts with a 5 cm ease-off over 2 s. At the end of a push
+    # the compliant arms (kp 60 N·m/rad) hold the head's drag as a preload (elbow_l ≈ 10°, wpitch_l ≈ 4°); on a full-speed
+    # reversal under D20 the preload sprang back at once (elbow_l 7.9° → 2.0° in 0.16 s; GIM6010 ≈ 1.4 s), the left jaws
+    # lost the wand (≈ 70 mm out), and the wrist pitch then saturated at its 7 N·m peak on the wrong lever (48°, lane 4)
+    PULL_EASE = (0.05, 2.0)  # (m, s); None: one min-jerk pull (W25a)
     PUSH_ONLY = True         # W28b: W25b's pole rule (pull strokes only in the 'under' posture): push-only strokes in the side posture, the head lifted for the return
 
     def scene(self, rng, noisy):
@@ -1012,6 +1017,10 @@ class Vacuum(Task):
                 head_lift(True, f"lane {k + 1}: lift the head")
                 R.drive(f"lane {k + 1}: return (head up)", b + np.array([-nx, 0, 0]))
             else:
+                if self.PULL_EASE:
+                    d_, t_ = self.PULL_EASE
+                    b_now = np.asarray(R.base, float)
+                    R.drive(f"lane {k + 1}: pull (ease off)", b_now + np.array([-d_, 0, 0]), T_min=t_)
                 R.drive(f"lane {k + 1}: pull", b + np.array([-nx, 0, 0]))
             sc["cleaning"] = False
             if k < self.LANES - 1:
