@@ -16,4 +16,7 @@ under D20 and fix it at $0 (pose / IK seed / speed profile / grip pose), or repo
 - [x] 3. MC (`--only vacuum --var as,pushpull --jobs 3`): pushpull 13/50 (W45a 12), as 11/50 (unchanged, same failures).
 - [x] 4. Findings §4 + result paragraph + remaining-failures row; report.py note (the two vacuum rows' W46a cells = W47a);
   report regenerated. rnd/out PNGs restored, not committed.
-- [ ] 5. `python -m rnd.check --since fdd9733` (background, summary only).
+- [x] 5. `python -m rnd.check --since fdd9733`: exit 0, "no checks cover" the 7 changed files (task-sim code and docs);
+  the nominal + MC runs above are the verification.
+
+Done. Head = this commit.
