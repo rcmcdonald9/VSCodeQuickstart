@@ -1824,3 +1824,17 @@ One long push instead of half-hour runs. In order:
     - sw/bench_env books the motor in the upper arm the same way;
     - the description was re-exported (checks OK); test_description + test_s2 17/17;
     - fixed the inline_study sentence that contradicted itself (I1/I2a now pass A10).
+- **W45a (kitchen ZMP watch item): merged.**
+  - **Cause:** the 66/21 mm reading was one 20 ms sample catching a 50 N plate-on-dishwasher scrape. The scrape was there before W44a too; the planner modelled the Ø270 plate as its inscribed square.
+  - **Fixes:**
+    - the plate is held as a disc on every path check;
+    - ZMP finite differences use the true sample spacing (the old 92/57 was an artifact);
+    - each run records where its worst ZMP sample falls.
+  - **Result:** kitchen nominal 123/95 mm.
+  - **Full Monte Carlo, the first since W29b:**
+    - nominal 8/21;
+    - 183/400 successes (W29b 215);
+    - kitchen 8/50: plate-on-tine, a coin-flip on ±6.7 mm slot clearance.
+  - **Regressions found:** fetch, can and shelf have dropped since W29b (46 → 41, 47 → 39, 20 → 14). They come from W30a–W43, unnoticed because the Monte Carlo wasn't re-run.
+  - **New finding:** passing basket trial 1035 has its ZMP 86 mm outside the support polygon (the upper arm presses the basket at 160 N); arm–object contact doesn't fail a run.
+  - **Lead decision (tightening, not loosening):** a run whose ZMP leaves the support polygon fails, whatever the cause. A follow-up engineer adds the rule, fixes the basket planner gap, and finds the fetch/can/shelf regressions.
