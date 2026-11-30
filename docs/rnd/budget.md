@@ -13,7 +13,7 @@
 
 | Item | kg |
 |---|---|
-| chassis | 4.478 |
+| chassis | 4.479 |
 | omni wheels | 1.800 |
 | wheel cartridges | 1.552 |
 | power board (A5 v2 contactor, pre-charge, clamp plate; A10 v2: in the base) | 1.530 |

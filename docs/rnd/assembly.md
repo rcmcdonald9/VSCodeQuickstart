@@ -59,7 +59,7 @@
 | cover collar_bot | 2 × 110 × 110 | 15 | ✅ |
 | forearm (ends) [2] | 36 × 80 × 110 | 89 | ✅ |
 | KX74 collar | 20 × 98 × 103 | 38 | ✅ |
-| mast coupling | 40 × 100 × 100 | 213 | ✅ |
+| mast coupling | 40 × 100 × 100 | 211 | ✅ |
 | pitch shaft (integral 60T) | 50 × 99 × 99 | 98 | ✅ |
 | cover collar_door [1] | 3 × 27 × 98 | 7 | ✅ |
 | upper bone cap [2] | 5 × 93 × 98 | 3 | ✅ |
