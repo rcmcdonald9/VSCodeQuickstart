@@ -15,7 +15,11 @@ belts.py STOCK_TEETH / D26_OFFSET / STAGES yaw centre. Off: every number bit-equ
 ## Status
 
 - [x] Switch + CAD plumbing
-- [ ] masses / hood volume on vs off
+- [x] masses / hood volume on vs off: yaw block 192.0 → 209.8 mm long; printed block +18.6 g, band +3.2 g, belt +2.1 g
+      (yaw_stage +23.9 g); hood 83.15 → 92.57 cm³ (+12.0 g: it hugs the can, so fewer swept cuts), skirt −1.5 g → +34 g/arm.
+- [x] roll motor stack: roll.X_ARM_R was derived from the yaw cartridge's front; pinned to main's place under the switch.
+- [x] belts: 350-5M exact 98.71, CAD 99.33, ring band 133–222 N ✅ (off 134–220), span f 237–318 Hz, TIM 8.75 → 8.98, sf same.
+- [x] R2b stiffness on: 5.923 → 5.931 mm (yaw block 0.385 → 0.392) ✅ ≤ 6.
 - [ ] pinch (roll, yaw, pitch) on, --diag
 - [ ] R2b stiffness, stow, belts, R2 / R2c / R2d, spacing, assembly_seq, assembly_check, harness_cad, swept on
 - [ ] yaw_aft_study.md, rnd.check --since 132c414 (switch off)
