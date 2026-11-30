@@ -24,22 +24,21 @@ Report: docs/rnd/fastener_audit.md + .json. Exit 1 if a pair in a track-owned fi
 non-base) has no joint; base and hand gaps are listed for their owners (OWNER_GAPS_OK) and do not fail the check until
 their owners declare them.
 
-**354 touching / stacked part pairs** among 233 parts (left arm + everything else; the right arm is its mirror). **334 have a declared joint, 20 have none: 0 in this track's files, 20 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 17.
+**354 touching / stacked part pairs** among 233 parts (left arm + everything else; the right arm is its mirror). **354 have a declared joint, 0 have none: 0 in this track's files, 0 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 2.
 
 | Kind | Pairs |
 |---|---|
-| screw | 168 |
-| clear | 46 |
-| captured | 38 |
+| screw | 176 |
+| clear | 47 |
+| captured | 41 |
 | clip | 32 |
-| **none (gap)** | 20 |
-| bond | 19 |
-| press | 13 |
+| bond | 21 |
+| press | 16 |
 | fused | 8 |
 | abut | 4 |
-| mesh | 3 |
+| mesh | 4 |
+| slide | 3 |
 | bearing | 2 |
-| slide | 1 |
 
 ## Fastener count (D33, the track's modules; per arm for the arm modules)
 
@@ -82,30 +81,11 @@ From the JOINTS tables (screws, bolts, studs and set screws; inserts and nuts ar
 
 | Owner | Part | Part | Gap (mm) |
 |---|---|---|---|
-| rnd/parts/hand.py | arm_hand_finray_fixed | arm_hand_pad_fixed | 0.1 |
-| rnd/parts/hand.py | arm_hand_grip_base | arm_hand_grip_rack | 0.0 |
-| rnd/parts/hand.py | arm_hand_grip_base | arm_hand_grip_rod_0 | 0.09 |
-| rnd/parts/hand.py | arm_hand_grip_base | arm_hand_grip_rod_1 | 0.09 |
-| rnd/parts/hand.py | arm_hand_grip_base | arm_hand_finray_fixed | 0.0 |
-| rnd/parts/hand.py | arm_hand_grip_base | arm_hand_pad_fixed | 0.1 |
-| rnd/parts/hand.py | arm_hand_grip_base | arm_hand_finger_hook | 0.0 |
-| rnd/parts/hand.py | arm_hand_grip_base | arm_hand_palm_tof | 0.1 |
-| rnd/parts/hand.py | arm_hand_grip_base | arm_hand_wrist_cam | 0.0 |
-| rnd/parts/hand.py | arm_hand_grip_rack | arm_hand_grip_pinion | 0.0 |
-| rnd/parts/hand.py | arm_hand_grip_rod_0 | arm_hand_jaw_moving | 0.3 |
-| rnd/parts/hand.py | arm_hand_grip_rod_1 | arm_hand_jaw_moving | 0.29 |
-| rnd/parts/hand.py | arm_hand_grip_servo | arm_hand_grip_pinion | 0.0 |
-| rnd/parts/hand.py | arm_hand_grip_shroud | arm_hand_grip_servo | 0.0 |
-| rnd/parts/hand.py | arm_hand_jaw_moving | arm_hand_grip_shroud | 0.0 |
-| rnd/parts/hand.py | arm_hand_jaw_moving | arm_hand_grip_servo | 0.3 |
-| rnd/parts/hand.py | arm_hand_jaw_moving | arm_hand_pad_moving | 0.0 |
-| rnd/parts/hand.py | arm_hand_palm | arm_hand_wr_cassette_hub | 0.5 |
-| rnd/parts/hand.py | arm_hand_palm | arm_hand_wp_cassette_face | 0.0 |
-| rnd/parts/hand.py | arm_hand_wr_cassette_hub | arm_hand_wr_dog | 0.09 |
+| — | — | — | — |
 
 ## Parts not held (no declared joint path to the ground)
 
-arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip_rack, arm_hand_grip_rod_0, arm_hand_grip_rod_1, arm_hand_grip_servo, arm_hand_grip_shroud, arm_hand_jaw_moving, arm_hand_pad_fixed, arm_hand_pad_moving, arm_hand_palm_tof, arm_hand_wp_cassette_face, arm_hand_wr_cassette_hub, arm_hand_wrist_cam, cam_lever, plug
+cam_lever, plug
 
 ## Every pair
 
@@ -333,26 +313,26 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | mast_cap_l | belt_duct | 0.0 | captured | W26a: its top end clamped line-to-line in the two cap halves' floor notches; the foot located in the lift cover's chimney (1 mm) (was 'M3 into the mast's rear face', impossible: the carriage and pod ride between them; ≈ 5 × M3) | rnd/parts/covers.py |
 | mast_cap_r | belt_duct | 0.0 | captured | W26a: its top end clamped line-to-line in the two cap halves' floor notches; the foot located in the lift cover's chimney (1 mm) (was 'M3 into the mast's rear face', impossible: the carriage and pod ride between them; ≈ 5 × M3) | rnd/parts/covers.py |
 | spine_pod | back_plate | 0.3 | clip | W33b: a separate print again (W26a had it fused with the pod): its floor tongue closes the pod's floor mouth from below, so it goes on after the pod (along +y, as the guide fits it); 2 snap hooks over the pod floor's edge (not drawn) | rnd/parts/covers.py |
-| arm_hand_finray_fixed | arm_hand_pad_fixed | 0.1 | ❌ | — | — |
-| arm_hand_grip_base | arm_hand_grip_rack | 0.0 | ❌ | — | — |
-| arm_hand_grip_base | arm_hand_grip_rod_0 | 0.09 | ❌ | — | — |
-| arm_hand_grip_base | arm_hand_grip_rod_1 | 0.09 | ❌ | — | — |
-| arm_hand_grip_base | arm_hand_finray_fixed | 0.0 | ❌ | — | — |
-| arm_hand_grip_base | arm_hand_pad_fixed | 0.1 | ❌ | — | — |
-| arm_hand_grip_base | arm_hand_finger_hook | 0.0 | ❌ | — | — |
-| arm_hand_grip_base | arm_hand_palm_tof | 0.1 | ❌ | — | — |
-| arm_hand_grip_base | arm_hand_wrist_cam | 0.0 | ❌ | — | — |
-| arm_hand_grip_rack | arm_hand_grip_pinion | 0.0 | ❌ | — | — |
-| arm_hand_grip_rod_0 | arm_hand_jaw_moving | 0.3 | ❌ | — | — |
-| arm_hand_grip_rod_1 | arm_hand_jaw_moving | 0.29 | ❌ | — | — |
-| arm_hand_grip_servo | arm_hand_grip_pinion | 0.0 | ❌ | — | — |
-| arm_hand_grip_shroud | arm_hand_grip_servo | 0.0 | ❌ | — | — |
-| arm_hand_jaw_moving | arm_hand_grip_shroud | 0.0 | ❌ | — | — |
-| arm_hand_jaw_moving | arm_hand_grip_servo | 0.3 | ❌ | — | — |
-| arm_hand_jaw_moving | arm_hand_pad_moving | 0.0 | ❌ | — | — |
+| arm_hand_finray_fixed | arm_hand_pad_fixed | 0.1 | captured | the pad closes the tactile board's pocket | rnd/parts/hand.py (audit's reading) |
+| arm_hand_grip_base | arm_hand_grip_rack | 0.0 | screw | 3 × M3 × 8 ISO 4762 from the plate top into heat-set inserts in the rack (RACK_SCREW_X) | rnd/parts/hand.py (audit's reading) |
+| arm_hand_grip_base | arm_hand_grip_rod_0 | 0.09 | screw | 2 × M2.5 × 4 ISO 4026 cup-point set screws (one per rod) down through the plate onto the rod ends at the −X wall; the rods' other ends sit in blind press seats in the end block | rnd/parts/hand.py (audit's reading) |
+| arm_hand_grip_base | arm_hand_grip_rod_1 | 0.09 | screw | 2 × M2.5 × 4 ISO 4026 cup-point set screws (one per rod) down through the plate onto the rod ends at the −X wall; the rods' other ends sit in blind press seats in the end block | rnd/parts/hand.py (audit's reading) |
+| arm_hand_grip_base | arm_hand_finray_fixed | 0.0 | press | the 1.5 mm silicone sheet pad, cut 0.3 mm oversize, pressed into its 1.5 mm recess (the recess walls take the grip shear) | rnd/parts/hand.py (audit's reading) |
+| arm_hand_grip_base | arm_hand_pad_fixed | 0.1 | captured | the MLX90393 board in its pocket behind the pad recess, closed by the pressed pad | rnd/parts/hand.py (audit's reading) |
+| arm_hand_grip_base | arm_hand_finger_hook | 0.0 | screw | 2 × M3 × 10 ISO 4762 into heat-set inserts in the fixed finger's back (HOOK_SCREW_Z; + the Ø3 pin in the lip, no joint) | rnd/parts/hand.py (audit's reading) |
+| arm_hand_grip_base | arm_hand_palm_tof | 0.0 | press | W39a: the ToF board pressed between 4 crush ribs on its pocket's long walls (TOF_RIB_X, printed 0.15 proud) | rnd/parts/hand.py (audit's reading) |
+| arm_hand_grip_base | arm_hand_wrist_cam | 0.0 | screw | 2 × M2 × 8 through the camera board into the plate's camera cheeks (ESTIMATE) | rnd/parts/hand.py (audit's reading) |
+| arm_hand_grip_rack | arm_hand_grip_pinion | 0.0 | mesh | the 36T m1 pinion on the fixed rack | rnd/parts/hand.py (audit's reading) |
+| arm_hand_grip_rod_0 | arm_hand_jaw_moving | 0.3 | slide | the carriage's Ø6.6 bores (reamed to a slide fit) on the Ø6 rods; rack + pinion fix its x | rnd/parts/hand.py (audit's reading) |
+| arm_hand_grip_rod_1 | arm_hand_jaw_moving | 0.29 | slide | the carriage's Ø6.6 bores (reamed to a slide fit) on the Ø6 rods; rack + pinion fix its x | rnd/parts/hand.py (audit's reading) |
+| arm_hand_grip_servo | arm_hand_grip_pinion | 0.0 | screw | 4 × M3 × 8 ISO 4762 on the horn's 9.9 mm square | rnd/parts/hand.py (audit's reading) |
+| arm_hand_grip_shroud | arm_hand_grip_servo | 0.0 | captured | the shroud's −X end wall closes the servo pocket's open +Y side over the servo's face | rnd/parts/hand.py (audit's reading) |
+| arm_hand_jaw_moving | arm_hand_grip_shroud | 0.0 | screw | 2 × M2.5 × 6 ISO 4762 up through the shroud lip into carriage inserts | rnd/parts/hand.py (audit's reading) |
+| arm_hand_jaw_moving | arm_hand_grip_servo | 0.3 | screw | 2 × M2.5 × 8 through the STS3215's outboard ear into carriage inserts (ear pattern ESTIMATE) | rnd/parts/hand.py (audit's reading) |
+| arm_hand_jaw_moving | arm_hand_pad_moving | 0.0 | press | the 1.5 mm silicone sheet pad, cut 0.3 mm oversize, pressed into its 1.5 mm recess (the recess walls take the grip shear) | rnd/parts/hand.py (audit's reading) |
 | arm_hand_palm | arm_hand_wr_sleeve | 0.0 | fused | the wrist-roll sleeve is printed with the palm (torque pad: torque.with_pin_slot) | rnd/parts/hand.py (audit's reading) |
-| arm_hand_palm | arm_hand_wr_cassette_hub | 0.5 | ❌ | — | — |
-| arm_hand_palm | arm_hand_wp_cassette_face | 0.0 | ❌ | — | — |
+| arm_hand_palm | arm_hand_wr_cassette_hub | 0.5 | clear | 0.5 mm running gap: the hub turns with the dog in the palm's cassette cavity | rnd/parts/hand.py (audit's reading) |
+| arm_hand_palm | arm_hand_wp_cassette_face | 0.0 | bond | the wrist cassette's rotating face bonded round the palm boss (Ø48; arm.WRIST_CASS: the drum is bonded to its front ring) | rnd/parts/hand.py (audit's reading) |
 | arm_hand_palm | arm_hand_wr_spindle | 0.4 | clear | 0.4 mm running gap | rnd/parts/hand.py (audit's reading) |
 | arm_hand_palm | arm_hand_wr_cap | 0.0 | screw | cap screws at r 21.5 (CAP_SCREW_R) | rnd/parts/hand.py (audit's reading) |
 | arm_hand_palm | arm_hand_wr_brg_U | 0.0 | press | 6804 full complement in the palm seats | rnd/parts/hand.py (audit's reading) |
@@ -360,7 +340,7 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | arm_hand_wr_brg_L | arm_hand_grip_base | 0.0 | captured | the spacer boss clamps the lower inner race | rnd/parts/hand.py (audit's reading) |
 | arm_hand_wr_brg_U | arm_hand_wr_brg_L | 0.0 | captured | races stacked in the palm bore | rnd/parts/hand.py (audit's reading) |
 | arm_hand_wr_cap | arm_hand_wr_brg_L | 0.0 | captured | the cap holds the lower outer race | rnd/parts/hand.py (audit's reading) |
-| arm_hand_wr_cassette_hub | arm_hand_wr_dog | 0.09 | ❌ | — | — |
+| arm_hand_wr_cassette_hub | arm_hand_wr_dog | 0.09 | bond | the clock spring's hub ring bonded to the dog (hand.WR_CASS); axially trapped in the palm's cassette cavity (its r 11.5 over the r 11 bores above and below), so it cannot be printed with the dog | rnd/parts/hand.py (audit's reading) |
 | arm_hand_wr_dog | arm_hand_wr_spindle | 0.1 | screw | 4 × M3 on the Ø20 horn (wrist-roll servo dog → spindle) | rnd/parts/hand.py (audit's reading) |
 | arm_hand_wr_spindle | arm_hand_wr_brg_U | 0.0 | press | spindle on the inner races (shoulder + spacer boss) | rnd/parts/hand.py (audit's reading) |
 | arm_hand_wr_spindle | arm_hand_wr_brg_L | 0.0 | press | spindle on the inner races (shoulder + spacer boss) | rnd/parts/hand.py (audit's reading) |

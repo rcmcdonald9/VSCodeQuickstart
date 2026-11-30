@@ -37,7 +37,7 @@
    "sigma_stall_MPa": 54.2
   },
   "masses": {
-   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.11501737831952533,
+   "printed (base, carriage(s) + fingers, rack(s), pinion)": 0.11502029003370036,
    "\u00d86 pultruded CF rods": 0.015961144219901767,
    "hook (PETG-CF 80 %) + \u00d83 pin": 0.006290125954782781,
    "silicone pads": 0.001152,
