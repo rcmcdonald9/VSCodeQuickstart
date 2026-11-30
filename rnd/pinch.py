@@ -333,6 +333,7 @@ class Robot:
         judged = {r["part"] for r in self.compliant if r["part"]} | ({self.guard_rule["part"]} if self.guard_rule else set())
         self.unjudged = sorted({_strip(n) for n, _, _ in self.parts if SOFT.search(n) and _strip(n) not in judged})
         self.names = [n for n, _, _ in self.parts]
+        self.frames = {}    # (joint, side) -> (R, t): roll-module frame → robot (swept_joints' fit; --diag reports in that frame)
         self.idx = {n: i for i, n in enumerate(self.names)}
         self.cen, self.sig = {}, {}
         for n, p, _ in self.parts:
@@ -439,6 +440,7 @@ def swept_joints(rb, ranges, wanted):
             u = R @ np.asarray(d, float); c = R @ np.asarray(o, float) + t
             sense = float(np.linalg.det(R))                 # a mirrored arm turns the other way about the mapped axis
             bodies.append((side, sorted(set(members)), u, c, sense, 0.0))
+            rb.frames[(key, side)] = (R, t)
             rb.log(f"  {key}/{side}: {len(set(members))} parts from rnd/swept.py, fit {res:.3f} mm")
         out.append((key, bodies, (lo, hi)))
     return out
@@ -515,6 +517,7 @@ class Tracker:
         self.expo = {}      # part name -> (max accessible area mm², joint, pose)
         self.sets = {}      # (joint, side) -> names moving with it (the kinematic tree, from the experiments)
         self.deform = set()
+        self.bufs = None    # --diag: joint -> the sweep's per-step sample records (run_joint), kept for diagnose()
 
     def expose_idx(self):
         rb = self.rb
@@ -566,6 +569,8 @@ def _aggregate(tr, joint, buf, poses):
         _cells(old, b)
         _cells(hist, b, keep)
         _cells(sp, dict(b, dd=b.get("dd0", b["dd"]), sp=b.get("sp0", b["sp"])), keep)   # W33c: before the refinement
+    if tr.bufs is not None:
+        tr.bufs[joint] = buf
     for h in (hist, old, sp):
         h.setdefault("_poses", []).extend(poses)
 
@@ -932,6 +937,84 @@ def _rule_diff(new, old):
             for loc in sorted(set(o) | set(n), key=lambda x: (x[3], x[0], x[1], x[2])) if not same(o.get(loc), n.get(loc))]
 
 
+def _worst_cell(rb, tr, r, poses):
+    """The cell behind a failing row: (min, max, key, {pose: (gap, static part, reach)}, side), the row's own aggregation
+    (evaluate) restricted to `poses`, or None."""
+    hist, best = tr.gaps[r["joint"]], None
+    for side in sorted(r["sides"]):
+        ia = rb.idx.get(r["moving"] if side == "-" else f"{side}_{r['moving']}")
+        for k, h in hist.items():
+            if k == "_poses" or (k >> 42) != ia:
+                continue
+            seen = {}
+            for p_, g_, s_, ra, _ in h:
+                if p_ in poses and (p_ not in seen or g_ < seen[p_][0]):
+                    seen[p_] = (g_, s_, ra)
+            if not any(v[2] for v in seen.values()):
+                continue
+            g = [seen.get(p_, (BOUND, -1, False))[0] for p_ in poses]
+            mn, mx = min(g), max(g)
+            if mn >= OPEN or mx <= CLOSED or mx - mn < SHEAR_TOL:
+                continue
+            s_ = seen[poses[int(np.argmin(g))]][1]
+            if RIGID_GROUPS.get(_strip(rb.names[s_]), _strip(rb.names[s_])) != r["static"]:
+                continue
+            if best is None or mn < best[0]:
+                best = (mn, mx, k, seen, side)
+    return best
+
+
+def diagnose(rb, tr):
+    """--diag (diagnostics only; no rule, tolerance or verdict changes): for every tier-1 fail, full range and people near,
+    the worst cell: its gap and nearest static part at each step (* = the probe reaches it at that step), and its three
+    nearest reachable moving samples at the closing step, at the reference pose, in the roll-module frame for roll / yaw
+    (rnd/parts/roll.py: y outboard of the detach plane, roll axis X through y ROLL_Y; swept_joints' fit), else the robot
+    frame. Written to pinch_diag.md next to pinch.md."""
+    L = ["# Pinch diagnostics (python -m rnd.pinch --diag)", "",
+         "Where each tier-1 fail of the gate is: the worst 20 mm cell of the row (the checker's own sweep, probe and W32a / "
+         "W33c aggregation), its gap per step (`*`: reachable by the probe at that step), and its three nearest reachable "
+         "samples at the closing step, placed at the reference pose (roll / yaw: roll-module frame, rnd/parts/roll.py; "
+         "else robot frame). Diagnostics only: the gate is pinch.md.", ""]
+    win = people_near()
+    for label, window in (("full range", None), ("people near (D25)", win)):
+        gaps, _ = evaluate(rb, tr, window)
+        L += [f"## {label}", ""]
+        for r in [g for g in gaps if g["tier"] == 1 and not g["ok"]]:
+            j = r["joint"]
+            lo, hi = (window or {}).get(j, (-np.inf, np.inf))
+            poses = [p_ for p_ in tr.gaps[j]["_poses"] if lo - 1e-6 <= p_ <= hi + 1e-6]
+            best = _worst_cell(rb, tr, r, poses)
+            L.append(f"### {j}: {r['moving']} × {r['static']} ({r['min']:.1f} … {_mx(r['max'])} mm)")
+            if best is None:
+                L += ["", "(no single cell found)", ""]
+                continue
+            mn, mx, k, seen, side = best
+            short = lambda i: _strip(rb.names[i]).replace("roll_", "") if i >= 0 else "—"
+            L += ["", f"Worst cell ({side}): {mn:.1f} … {_mx(mx)} mm. Per step: " +
+                  ", ".join(f"{p_:g}° {seen[p_][0]:.1f}{'*' if seen[p_][2] else ''} ({short(seen[p_][1])})" if p_ in seen else f"{p_:g}° > {BOUND:.0f}"
+                            for p_ in poses), ""]
+            pm = min(seen, key=lambda p_: seen[p_][0])
+            buf = (tr.bufs or {}).get(j, [])
+            ever = np.unique(np.concatenate([b["touch"] for b in buf if "touch" in b] + [np.zeros(0, int)]))
+            rec = [b for b in buf if "k" in b and b["pose"] == pm]
+            fr = rb.frames.get((j, side))
+            if rec:
+                b = rec[0]
+                m = (b["k"] == k) & ((b["sid"] < 0) | np.isin(b["sid"], ever))
+                sid, dd, sp = b["sid"][m], b["dd"][m], b["sp"][m]
+                L += [f"Nearest reachable samples at {pm:g}° ({'roll-module' if fr else 'robot'} frame, reference pose):", "",
+                      "| Point (mm) | Normal | Gap (mm) | Static part |", "|---|---|---|---|"]
+                for i in np.argsort(dd)[:3]:
+                    P_, N_ = rb.P[sid[i]], rb.N[sid[i]]
+                    if fr:
+                        R_, t_ = fr
+                        P_, N_ = (P_ - t_) @ R_, N_ @ R_
+                    L.append(f"| {', '.join(f'{v:.1f}' for v in P_)} | {', '.join(f'{v:.2f}' for v in N_)} | {dd[i]:.1f} | {_strip(rb.names[sp[i]])} |")
+                L.append("")
+    (DOCS / "pinch_diag.md").write_text("\n".join(L) + "\n")
+    rb.log(f"  diagnostics → {DOCS / 'pinch_diag.md'}")
+
+
 def report(rb, tr, joints_done, skipped, t_run, quick):
     gaps, expo = evaluate(rb, tr)
     gaps_old, _ = evaluate(rb, tr, legacy=True)
@@ -1075,6 +1158,8 @@ def main(argv=None):
     ap.add_argument("--joints", default="", help="comma list to sweep: pitch,elbow,wrist,roll,yaw,pan,tilt,lift")
     ap.add_argument("--step", default="", help="step overrides, e.g. roll=2.5,tilt=5 (deg)")
     ap.add_argument("--out", default="", help="write pinch.md / pinch.json here instead of docs/rnd (exploratory runs)")
+    ap.add_argument("--diag", action="store_true", help="also write pinch_diag.md: where each tier-1 fail is (worst cell, its gap per step, "
+                    "the nearest reachable samples, in the roll-module frame for roll / yaw); diagnostics only, the gate is unchanged")
     a = ap.parse_args(argv)
     global DOCS
     if a.out:
@@ -1095,6 +1180,8 @@ def main(argv=None):
     with _Memo():
         rb = Robot(log)
         tr = Tracker(rb)
+        if a.diag:
+            tr.bufs = {}
         rot, skipped = rotary_joints(rb, ranges, None)              # the whole tree, even when sweeping a subset
         rot += swept_joints(rb, ranges, None)
         for key, bodies, _ in rot:
@@ -1118,6 +1205,8 @@ def main(argv=None):
             run_lift(rb, tr, lifts, memb)
             done.append("lift")
     L, ng, ne = report(rb, tr, done, skipped, time.time() - t0, a.quick)
+    if a.diag:
+        diagnose(rb, tr)
     print("\n".join(L[L.index("## Exposed drive parts (accessible to the Ø12 probe at some step)"):]))
     print(f"\npinch: {ng} joint-nip gap fails, {ne} exposed drive parts")
     return ng + ne
