@@ -27,5 +27,7 @@ needed. Base: 985c523. Scratch: /tmp/claude-0/-home-user-VSCodeQuickstart/61a963
 - rnd.pinch (31 min): tier-1 gap fails 5 → 4 (arm_cover_elbow_bay × torso_shell gone; the 4 left are the pre-W33c roll rows),
   exposed drive parts 5 → 0 (R17 0 ✅); people near 3 → 2 fails, 5 → 0 exposed.
 
+- rnd.stiffness: 1 kg straight out 5.9 mm (≤ 6 ✅), 1.2 mm after gravity model; yaw-seat moment 14.4 → 14.5 N·m (the +4.7 g).
+
 ## Next
-- rnd.stiffness, then rnd.check --since 985c523.
+- rnd.check --since 985c523.
