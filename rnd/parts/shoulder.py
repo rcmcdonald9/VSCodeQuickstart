@@ -355,7 +355,7 @@ SHOULDER_TIE = dict(x=(-150.0, -126.0), y_car=-137.0, z=(-70.0, 90.0), flange=(6
 # plate is relieved through its 4 mm in front of the end wall: x ≥ the lobe's reach − `clr`, from the flange plane + `clr` to
 # the flange's far face + DIRECT_LIFT + `clr`, from the lobe's top + `clr` down to under the tie. Only the plate's front
 # 15.7 mm below z 26 goes (the end wall and the plate above stay; the FEA's fixed region is x < −132). GIM6010: no cut.
-TIE_RELIEF = dict(ang=160.0, clr=0.6)
+TIE_RELIEF = dict(ang=160.0, clr=1.0)
 
 
 def _ear_relief() -> Part:
@@ -508,9 +508,9 @@ def spring_ring() -> Part:
 # W37a (D20, rnd.integration: slot strap × can 65 mm³): the GIM8108-8 flange's −120° ear lobe (centre x −98, z −48.5, boss r
 # 6.5) sits on the wall's inboard face right where the strap's top edge (z −51) and its −26 screw (x −96: head and washer
 # 9.7 mm from the ear centre) were. The strap is notched round the lobe (`notch_clr` over the boss) and its −X screw moves
-# out to −36 (washer r 4.5 + boss 6.5 + 1.4 mm), so the strap's −X end runs 7 mm further (`x`: 77 long, 6 mm edge
-# distance); the notch leaves 9.4 mm of strap under the lobe. GIM6010: the same strap (its ears do not reach the notch).
-SLOT_KEY = dict(clr=0.2, strap=(77.0, 14.0, 3.0), x=(-42.0, 35.0), z_strap=-58.0, screw_x=(-36.0, -8.0, 8.0, 26.0), notch_clr=0.6,
+# out to −36 (washer r 4.5 + boss 6.5 + notch 1.0, 0.4 mm to spare), so the strap's −X end runs 7 mm further (`x`: 77 long, 6 mm edge
+# distance); the notch leaves 9.0 mm of strap under the lobe. GIM6010: the same strap (its ears do not reach the notch).
+SLOT_KEY = dict(clr=0.2, strap=(77.0, 14.0, 3.0), x=(-42.0, 35.0), z_strap=-58.0, screw_x=(-36.0, -8.0, 8.0, 26.0), notch_clr=1.0,
                 screw="ISO 4762 M4 × 10 + ISO 7089 washer into heat-set inserts")
 
 

@@ -145,6 +145,11 @@ def _ring(od, idd, t):
     return Cylinder(od / 2, t) - Cylinder(idd / 2, t)
 
 
+# W37a (rnd.spacing R15, static target 1.0): the D20 cuts round the can's swap envelope and plate A's ear lobes were 0.6 mm
+# (upper_bone × e_can 0.6); 1.2 for D20 (the GIM6010 can has room to spare, 0.6 kept).
+ENV_CLR = 1.2 if D20 else 0.6
+
+
 def upper_bone() -> Part:
     h = HOUSING
     p = Pos(0, 0, -6) * Cylinder(45, 6, align=MIN)                                    # yaw-hub flange
@@ -178,10 +183,10 @@ def upper_bone() -> Part:
     # D24 v2 (Fable C3): the cartridge's flange ears (r 48; D20 r 56) pass the −Y wall on the way in and out, and the same
     # notches are the driver paths to the 4 ear screws (straight Ø6 along −Y past the sleeve; rnd/assembly_seq.py R14 c/d)
     # (D20: the upper ±140° ears (r 56) reach the housing stiffener in front of plate A, so the cut starts at the flange plane)
-    p -= STAGE * cm.can_envelope(MOT, EAR_SITE, 0.6, -0.6 if D20 else Y_E + 30.0, 140.0)
+    p -= STAGE * cm.can_envelope(MOT, EAR_SITE, ENV_CLR, -0.6 if D20 else Y_E + 30.0, 140.0)
     if D20:                                                                              # … and plate A's lobes under those ears (r 7.5) sat in it too
         for a_ in cm.EAR_SITES[EAR_SITE]:
-            p -= STAGE * cm._lobe(cm.ear_r(MOT), a_, 7.5 + 0.6, (CAS_A[1] - CAS_A[0]) + 1.2, -(CAS_A[1] - CAS_A[0]) - 0.6)
+            p -= STAGE * cm._lobe(cm.ear_r(MOT), a_, 7.5 + ENV_CLR, (CAS_A[1] - CAS_A[0]) + 2 * ENV_CLR, -(CAS_A[1] - CAS_A[0]) - ENV_CLR)
     p -= Pos(0, h["y"] / 2, -ELBOW_Z) * Rot(90, 0, 0) * Cylinder(26, 20)
     p -= Pos(0, -h["y"] / 2 + 3, -ELBOW_Z) * Rot(90, 0, 0) * Cylinder(26, 20, align=MIN)   # loop 40: −Y wall opened for the elbow shaft (was blind; the shaft now goes in from −Y)
     # D19: U-slots under both elbow seats: the whole cassette (shaft + 40T + plates + belt + small stage, 61808s on the tube
@@ -720,10 +725,10 @@ def harness_cuts(part: str):
 # W37a (D20, rnd.integration: upper_bone × e_can 338 / × e_motor 374 mm³; rnd.assembly_seq: the elbow cartridge stuck at 0 mm
 # and the ±140° ear screws blocked by the bone): the fence was drawn for the GIM6010 housing (top z −74.7), so its bottom edge
 # at z −75 hung 9 mm into the D20 can (top z −65.7). The fence is cut by the cartridge's own swap envelope (can sleeve and
-# ear lobes + `clr`, the same cut the bone's −Y wall gets): an arch 0.6 mm over the Ø102.6 can, Ø16 notches over the ±140°
+# ear lobes + `clr`, the same cut the bone's −Y wall gets): an arch 1.2 mm over the Ø102.6 can, Ø16 notches over the ±140°
 # ear lobes (the Ø12 driver paths and the ears' way out along −Y). The pod (covers.ELBOW_POD) still closes on its top and
-# ±X ends; under the arch the can itself closes the pod's +Y side (0.6 mm).
-NODE_FENCE = dict(x=(-50.0, 50.0), y=(-44.0, -42.0), z=(-75.0, -48.5), clr=0.6)
+# ±X ends; under the arch the can itself closes the pod's +Y side (1.2 mm).
+NODE_FENCE = dict(x=(-50.0, 50.0), y=(-44.0, -42.0), z=(-75.0, -48.5), clr=ENV_CLR)
 
 
 def harness_adds(part: str):
