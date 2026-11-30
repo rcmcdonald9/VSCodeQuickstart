@@ -81,3 +81,73 @@ swept, harness_cad, fastener audit, the guide checker (steps 1–4), tip / thres
    power bracket's saddle (left strip)"; B-DOCK's mate: F1's input stud; B-RNG's power-board end: J20 / J21 lugs.
 5. kicad owner: rnd/kicad_fit.py SKIP should hold the stack's own parts (`power_board*`, `logic_board`) and allow the posts' top
    cell (the board's seat), or `--check` reads them as obstacles.
+
+## Later changes (after the first check pass)
+- Each bench sub-assembly is now ONE part (as the guide moves it): `power_board` = board + bars + 4 spacers; `power_bracket` = bracket
+  + F1 + R5; `power_clamp_a` = plate + R1 + R2 + TH1; `power_clamp_b` = plate + R3 + R7. This left 3 designed contacts for spacing:
+  power_board × logic_board (spacer seats), power_board_ribbon × both boards (IDC sockets).
+- Clamp webs moved 0.3 mm out (|v| 36.3–40.3: 1.3 mm off the tray); TH1 to u 130 (it stood over the tray's screw (129, 90)); its
+  screw axis fixed; bench screws of the resistors / F1 / R5 / TH1 are `@construction` (the flange holes lie outside the housings,
+  which are drawn as solid envelopes); the strip post's M3 × 8 gets cb 16 (the hex key past J23's stud, 9.5 mm off); K1's feet cb
+  60 (a long-arm key beside the body).
+- Routes: B-RING meets the ring start along its tangent; B-NODE rises first (over the bracket); B-DOCK runs at y 45 under the
+  w90 hanger; B-CLF1 rises outboard of R2; B-BLT passes over the end of plate b.
+
+## Check results (this tree, 14c69db + route commit)
+- `kicad_fit` (w36c/fit_run.py, stack parts skipped): logic L free; power L / strip free from z 36 up; the band z 34–36 meets only
+  the 5 posts' top cells (the board's seat).
+- `rnd.parts.harness_cad`: **0 through a solid / 0 bend / 0 sweep hard**, 0 feature crossings.
+- `rnd.assembly_seq`: base tool access **178/178** (base_fasteners.md, committed); R14 (c) arm rows unchanged (not base).
+- `rnd.integration`: torque reaction 17/17, no base row ❌ (first pass; the later changes are part merges / small moves).
+- `rnd.spacing`: base hard = the 3 designed contacts above (spacing.MATE wants `("power_board", "logic_board")`,
+  `("power_board_ribbon", "power_board")`, `("power_board_ribbon", "logic_board")`); under target: caster315_guide × power_board /
+  logic_board 0.96 mm (the W31a outline vs the caster tube, spec).
+- `rnd.assembly_check`, `rnd.swept`: no base clash; swept 0 / 0 (first pass).
+- `rnd.fastener_audit`: 11 new base pairs without a declared joint (BASE_JOINTS, rnd/fastener_audit.py, its owner):
+  `("power_board", "belly_*", "screw", "4 M3 M-F spacers + 1 M3 × 8 into the 5 printed posts' inserts")` (replaces the old
+  "4 × M3 countersunk through the Al clamp plate" reading), `("logic_board", "power_board", "screw", "4 × M3 × 6 into the spacers")`,
+  `("power_board_ribbon", "power_board|logic_board", "captured", "IDC sockets on J30 / J31")`, `("power_bracket", "belly_*",
+  "screw", "2 × M3 csk from below")`, `("power_clamp_?", "belly_*", "screw", "2 × M4 csk from below into the tapped foot")`,
+  `("power_k1", "belly_*", "screw", "2 × M4 into the bosses' inserts")`; near-contacts power_clamp_a/b × liner 0.46 mm,
+  w90_can × power_bracket 0.33 mm (see the open problems).
+- Tip (scratch override w36c/tipthr.py: power_board_mass 1.53 at (0.0434, −0.0227, 0.0642), struct 4.478): A10 16/16, worst
+  **42 → 46 mm**; real-state 10/16, worst −42 → **−37 mm**; tipping push 60 → 62 N. Threshold sim ok15 ✅ ok20 ✅, 15 mm peak
+  5.44 N·m (2.0×). R4 static 1.455 → **1.424×** (below the 1.5× row on this tree already). Docs restored (params is the lead's).
+- Guide checker (w36c/guide_run.py, `--only 1,2,3,4 --jobs 2`, stand-ins as listed above): **not 0: ≈ 54 distinct contacts**,
+  all base / W36c. They split into:
+  1. **Spec conflict (W31a, kicad owner + lead): the power board's strip lies in the w270 cartridge's 32 mm slide-in / slide-out
+     path** (2.2: w270_motor × power_board 16 mm, w270_can × power_board 4 mm; the can's bottom is z 32.9, under the board's
+     top z 35.6, so nothing on the strip can stay in that path). Installing the board after the cartridge does not help (the w270
+     hanger over the strip blocks lowering it, and the cartridge's service slide-out would still hit it). Options: shorten the
+     strip to x ≥ 44 (re-lay J2 / J4 / J20 / J21 / J23 / F4 / Q6 into the L: a power-board re-layout), or a shorter cartridge
+     slide (needs the hub / shaft engagement checked: the guide's 32 mm is the animation's value).
+  2. **Mine, to fix next: the power bracket (F1, R5, XT90 saddle) in the left strip lies in the w90 cartridge's slide path**
+     (2.2: w90_can / w90_motor × power_bracket 16–20 mm) and crowds the finger room of B-BAT, B-BMS, B-NODE. Plan: move it to
+     the rear-left cell (x −110 … −45, y 110 … 176, z 29–149, the mirror of K1's; clear of the w90 path |x| ≤ 43.3 and of w180's):
+     F1 along x on the floor (y 112–137), R5 standing (terminal axis vertical, z0 46) on a wall at y ≈ 164–170, the XT90 pair
+     standing vertical at x ≈ −49 or parked on the pack lead by the battery's rear corner; distances F1 → J2 ≈ 235 mm,
+     R5 → J6 ≈ 300 mm (at the 0.3 m limit: check), B-DOCK re-pointed. Then re-run export → harness_cad → assembly_seq →
+     spacing → guide.
+  3. Guide order (guide owner, rnd/video + rnd/harness.py HOOKUP): the post inserts `fx_base_power_board_ins_*` go with the belly
+     in sub 1.1 (1.4: power_board × the inserts 1.5 mm, set after the board now); the hook-up must be split around the logic
+     board (3.4: the logic board lowers through B-CLF2 / B-W270's conn laid over the L; 3.7: B-SOL's finger probe hits the logic
+     board; 3.6: B-RING's J20 / J21 finger probe hits the w270 hanger → the strip lugs go on in step 1, before the cartridges);
+     the ribbon moves in from +z, not −y (3.4: ribbon × w270 wheel / liner / skirt).
+  4. Lane separation between my base routes (harness pieces collide with each other in the guide, harness_cad does not test
+     route × route): B-RING × B-PLUG × B-SOL share the strip-junction corridor (x 30–40, y −46 … −64, z 72–112): 1–4 mm; B-DOCK ×
+     B-BAT / B-BMS conn (≈ 3 mm); B-BAT conn × B-W090 (2.3 mm). Offset them by ≥ their radii (B-PLUG r ≈ 6) when the bracket moves.
+  5. 1.5: the clamp plates touch the w0 / w90 pods 0.76 mm on the way down (the pod bridge over the foot's inner corner): start
+     the plates at u 128 or lower them radially inward.
+
+## Next (handoff)
+Fix 2 (bracket to the rear-left cell) and 4, 5 in base.py / harness_cad.py; 1 and 3 are for the lead / owners. Resume:
+```
+cd /home/user/VSCodeQuickstart/.claude/worktrees/agent-a3775cb5f8f69f894
+S=/tmp/claude-0/-home-user-VSCodeQuickstart/61a963f1-4a40-5b98-b071-fa4ecbb7fbcc/scratchpad/w36c
+python $S/clash.py                                   # W36c parts × every base part (≈ 3 min)
+python $S/boxfit.py dx dy dz [occ=x0,x1,y0,y1,z0,z1] [rot=45]   # free placements (fit.npz + the boards)
+bash $S/chain.sh rnd.video.web_export_cad rnd.parts.harness_cad rnd.assembly_seq rnd.spacing   # logs → $S/c_*.log, $S/chain.sum
+python $S/guide_run.py --only 1,2,3,4 --jobs 2 --md $S/guide.md --json $S/guide.json
+python $S/fit_run.py                                 # kicad_fit with the stack skipped
+python $S/tipthr.py [thr|tip]                        # scratch mass override; restore docs/rnd/tip.*, threshold.* after
+```

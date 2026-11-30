@@ -1,10 +1,10 @@
 {
- "screws": 153,
- "items": 265,
- "cost": 20.46,
- "mass_kg": 0.54,
- "tool_ok": 153,
- "tool_n": 153,
+ "screws": 178,
+ "items": 307,
+ "cost": 23.62,
+ "mass_kg": 0.57,
+ "tool_ok": 178,
+ "tool_n": 178,
  "min_margin": 2.1,
  "rows": [
   {
@@ -225,11 +225,43 @@
   },
   {
    "group": "power_board",
+   "n": 5,
+   "fastener": "4 M3 M-F spacers (male end) + 1 M3 \u00d7 8 into M3 inserts in 5 printed belly posts",
+   "load": 2,
+   "cap": 800,
+   "margin": 365.4
+  },
+  {
+   "group": "logic_board",
+   "n": 4,
+   "fastener": "M3 \u00d7 6 into the spacers' female ends",
+   "load": 8,
+   "cap": 870,
+   "margin": 108.5
+  },
+  {
+   "group": "k1",
    "n": 2,
-   "fastener": "M3 \u00d7 8 countersunk into the tapped Al plate (2 diagonal)",
-   "load": 11,
-   "cap": 270,
-   "margin": 24.5
+   "fastener": "M4 \u00d7 12 into M4 inserts in 2 printed belly bosses",
+   "load": 5,
+   "cap": 1200,
+   "margin": 254.8
+  },
+  {
+   "group": "power_bracket",
+   "n": 2,
+   "fastener": "M3 \u00d7 8 countersunk from below into M3 inserts in the bracket floor",
+   "load": 28,
+   "cap": 800,
+   "margin": 28.6
+  },
+  {
+   "group": "clamp",
+   "n": 4,
+   "fastener": "M4 \u00d7 8 countersunk from below into the tapped 6061 foot (2 per plate)",
+   "load": 28,
+   "cap": 360,
+   "margin": 13.0
   }
  ]
 }
