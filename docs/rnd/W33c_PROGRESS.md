@@ -72,8 +72,20 @@ docs/rnd/w33c/seqpatch_crank_ring.py applied (scratch chk4–chk6, chk4p). harne
 - Masses (params.ARM_COVERS, FROM CAD): hood +16.36 cm³, node shelf 16.82, bay cover + pod +12.42, bone fence 5.30, boot +1.60
   → per arm roll +42.2 g, upper +22.5 g, fore +2.0 g (+60.7 g).
 
+- Pinch (rnd.pinch in rnd.check, adaptive static sampling on): tier-1 gap fails 5 → 5, but the set changed. The rear-plate
+  row (roll_cover_yaw × gim_housing_plate, 7.3–8.4) is gone: the hood's rear bay puts it at 3.5 mm ✅ (≤ 8). The refinement
+  changes no verdict (5 → 5 full, 3 → 3 people near; largest corrections 0.75–2.46 mm). **Two regressions are still open, from the
+  elbow pod (Group B):**
+  (a) a new tier-1 row, pitch arm_cover_elbow_bay × torso_shell 17.9 mm at pitch 60 (the pod's top, z −78…−46, faces the torso).
+  (b) **exposed drive parts 0 → 5**: l/r arm_e_can 663/691 mm², e_can_cap, e_motor (R17 needs 0). Suspect: the pod's inner cut
+  (covers._elbow_dome, the box from z pz0 − 18 = −96 and y to −39.3) removes the dome's top over the can's rear end below the pod.
+  The fence (arm.NODE_FENCE z −75…−48.5) does not close z −96…−75. Scratch expo.py prints where the Ø12 probe touches the can
+  (pinch.accessible at rest). Fix candidates: keep the dome's top below z −78 and cut only lead slots for ELB/EEN that run along
+  y (the cover slides on along +Y); or the fence down to z −85.5 (the can top is r 43.3 → z −87). Then re-check pinch and 16.2.
+
 ## Next
-1. Export → harness_cad → check 6,8–12,16 (+ the patched 6.2/10.1) → rnd.check --since f84588f.
+1. Fix the elbow pod's pinch regressions (above), then re-export and run harness_cad, checker 11, 15 and 16, and rnd.pinch.
+2. Lead: apply docs/rnd/w33c/seqpatch_crank_ring.py to the guide steps (6.2, 10.1).
 
 ## Resume
 ```bash
