@@ -1,13 +1,10 @@
 {
  "summary": {
-  "pairs": 354,
+  "pairs": 357,
   "gaps": 0,
   "track_gaps": 0,
   "owner_gaps": 0,
-  "loose": [
-   "cam_lever",
-   "plug"
-  ]
+  "loose": []
  },
  "rows": [
   {
@@ -573,6 +570,17 @@
   },
   {
    "a": "deck0",
+   "b": "plug",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "captured",
+   "how": "W41a: the plug housing's 2 mm top flange sits in a 2 mm rebate in the deck top round the pass-through (takes the mating force)",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "deck0",
    "b": "caster45_guide",
    "gap": 0.0,
    "module_a": "base",
@@ -647,17 +655,6 @@
    "kind": "clip",
    "how": "W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35)",
    "declared_in": "rnd/parts/base.py (audit's reading)"
-  },
-  {
-   "a": "deck0",
-   "b": "mast",
-   "gap": 0.0,
-   "module_a": "base",
-   "module_b": "torso / mast / head",
-   "owner": "rnd/parts/upper.py",
-   "kind": "clear",
-   "how": "the mast passes the deck's centre hole; it is held by the coupling (base)",
-   "declared_in": "rnd/parts/upper.py"
   },
   {
    "a": "deck0",
@@ -822,6 +819,17 @@
    "owner": "rnd/parts/base.py",
    "kind": "screw",
    "how": "4 \u00d7 M5 + washers into inserts ('mast coupling \u2192 deck') + 2 hanger M5 through it",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "deck1",
+   "b": "plug",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "captured",
+   "how": "W41a: the plug housing's 2 mm top flange sits in a 2 mm rebate in the deck top round the pass-through (takes the mating force)",
    "declared_in": "rnd/parts/base.py (audit's reading)"
   },
   {
@@ -1090,6 +1098,17 @@
   },
   {
    "a": "deck2",
+   "b": "plug",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "captured",
+   "how": "W41a: the plug housing's 2 mm top flange sits in a 2 mm rebate in the deck top round the pass-through (takes the mating force)",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "deck2",
    "b": "caster225_guide",
    "gap": 0.0,
    "module_a": "base",
@@ -1164,17 +1183,6 @@
    "kind": "clip",
    "how": "W31b cosmetic deck cover: snap bumps into the rim groove, rests on the deck (no screws, D33/D35)",
    "declared_in": "rnd/parts/base.py (audit's reading)"
-  },
-  {
-   "a": "deck2",
-   "b": "mast",
-   "gap": 0.0,
-   "module_a": "base",
-   "module_b": "torso / mast / head",
-   "owner": "rnd/parts/upper.py",
-   "kind": "clear",
-   "how": "the mast passes the deck's centre hole; it is held by the coupling (base)",
-   "declared_in": "rnd/parts/upper.py"
   },
   {
    "a": "deck2",
@@ -1482,6 +1490,28 @@
    "owner": "rnd/parts/base.py",
    "kind": "captured",
    "how": "pack in its tray",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "coupling",
+   "b": "cam_lever",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "clip",
+   "how": "W41a: printed quarter-turn lever; its \u00d810 shaft's split tip snaps past the step of the \u00d810.4 bore in the socket's +y wall (the clamp force goes through the hub's face ramp into the wall, not the snap)",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "coupling",
+   "b": "plug",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "captured",
+   "how": "W41a: the socket's front-wall stubs sit on the flange's ends (|y| 22 \u2026 30): the 4 coupling screws trap it, no screws of its own",
    "declared_in": "rnd/parts/base.py (audit's reading)"
   },
   {
