@@ -370,7 +370,8 @@ def place(model, comps, pads):
     rem = pack(logic, LAY["rest_regions"], LAY["rest_gap"], True, LAY.get("rest_side", "F"))
     if rem:
         raise SystemExit(f"{LAY['name']} board: no room for {rem}")
-    swap_optimize(fps, [r for r in fps if r not in FIXED and r not in LAY.get("no_swap", ())], deco)
+    swap_optimize(fps, [r for r in fps if r not in FIXED and r not in LAY.get("no_swap", ())], deco,
+                  seed=int(os.environ.get("PIP_PCB_SWAPSEED", LAY.get("swap_seed", 27))))   # W31a: a layout may pick its seed
     return board, nets, fps
 
 
@@ -659,6 +660,8 @@ def build(argv):
             x += p
     if LAY.get("planes") and "--ses" not in argv:     # with --ses the routed DSN's locked wiring is added back (import_dsn_fixed)
         netclasses(board)
+        n_rl = row_links(board, nets)
+        print(f"{LAY['name']}: same-net pins split by another pin joined under the part's body: {n_rl}")
         n_f, failed = fanout(board)
         for net, pts in LAY.get("fixed_tracks", []):    # W31a: hand-placed tracks (power: the U21 Kelvin pair at R79)
             add_track(board, nets, net, pts)
@@ -715,10 +718,11 @@ def build(argv):
                 n_fx = import_dsn_fixed(board, dsn_r if dsn_r.exists() else WORK / f"{LAY['file']}.dsn")
                 print(f"{LAY['name']}: locked wiring added back from the routed DSN (pre-route, fanout, stitching): {n_fx} items")
         prune_anchors(board)
-        drop_edge(board)
+        n_e = drop_edge(board)
         merge_close_vias(board)
         kelvin_link(board)
-        tie_ends(board)
+        n_t = tie_ends(board)
+        print(f"{LAY['name']}: routed copper removed at the board edge: {n_e}; net-tie ends changed / removed: {n_t}")
         if os.environ.get("PIP_PCB_PATCH", "1") != "0":
             netclasses(board)
             n_fix, n_left = patch_open(board, rip_budget=int(os.environ.get("PIP_PCB_RIP", "30")))
@@ -1301,10 +1305,53 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
     nets = sorted({it[0] for it in items if it[0] and (it[0] != "GND" or use_fill) and not it[0].startswith("unconnected") and (only is None or it[0] in only)
                    and it[0] not in planes})
     for net in sorted(nets, key=lambda n: (n not in PREROUTE, n)):        # the clamp / stop-path nets first
-        _, m, l_ = join(net, 2 if rip_count[0] < rip_budget else 0)
+        _, m, l_ = join(net, int(os.environ.get("PIP_PCB_RIPDEPTH", "2")) if rip_count[0] < rip_budget else 0)
         made += m
         left += l_
     return made, left
+
+
+def row_links(board, nets, margin=0.6):
+    """W31a: two SMD pins of one net in one pin row with only other nets' pins between them (UCC27524 +12V 6 / 8 round OUTA,
+    a 74LVC1G123's GND 1 / 4, ...) are joined under the part's body: from each pin inward past the row's inner pad edge
+    (+ margin) and along the row. Routed any other way the link walls the middle pin in, or the middle pin's track walls the
+    link out (runs 9 / 13: U9 +12V and CLAMP_DRV open). Returns the links drawn (their tracks are locked with the rest)."""
+    n = 0
+    for fp in board.GetFootprints():
+        ps = [pd for pd in fp.Pads() if pd.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and pd.GetNetname()]
+        if len(ps) < 4:
+            continue
+        rows = {}
+        for pd in ps:
+            rows.setdefault(round(pcbnew.ToMM(pd.GetPos0().x), 2), []).append(pd)
+        cx, cy = pcbnew.ToMM(fp.GetPosition().x), pcbnew.ToMM(fp.GetPosition().y)
+        for row in rows.values():
+            row.sort(key=lambda pd: pcbnew.ToMM(pd.GetPos0().y))
+            for i in range(len(row)):
+                for j in range(i + 2, len(row)):
+                    a, b = row[i], row[j]
+                    if a.GetNetname() != b.GetNetname() or any(row[k].GetNetname() == a.GetNetname() for k in range(i + 1, j)):
+                        continue
+                    ax, ay = pcbnew.ToMM(a.GetPosition().x), pcbnew.ToMM(a.GetPosition().y)
+                    bx, by = pcbnew.ToMM(b.GetPosition().x), pcbnew.ToMM(b.GetPosition().y)
+                    dx, dy = bx - ax, by - ay
+                    L = math.hypot(dx, dy)
+                    ux, uy = dx / L, dy / L
+                    nx_, ny_ = -uy, ux                                      # row normal, pointed toward the body centre
+                    if (cx - ax) * nx_ + (cy - ay) * ny_ < 0:
+                        nx_, ny_ = -nx_, -ny_
+                    bb = a.GetBoundingBox()
+                    ext = pcbnew.ToMM(bb.GetWidth() if abs(nx_) > abs(ny_) else bb.GetHeight()) / 2
+                    reach = (cx - ax) * nx_ + (cy - ay) * ny_               # pin centre → body centre line
+                    d = ext + margin
+                    if d > reach - 0.3:                                     # no room before the body's centre line
+                        continue
+                    pa = (ax + nx_ * d, ay + ny_ * d)
+                    pb = (bx + nx_ * d, by + ny_ * d)
+                    lid = pcbnew.B_Cu if fp.IsFlipped() else pcbnew.F_Cu
+                    add_track(board, nets, a.GetNetname(), [(x - OX, y - OY) for x, y in ((ax, ay), pa, pb, (bx, by))], layer=lid)
+                    n += 1
+    return n
 
 
 def fanout(board):
