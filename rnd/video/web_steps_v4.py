@@ -572,6 +572,27 @@ if "lift_cover" in _s16["parts"]:
                 _m["t"] = [_t0, _t0 + 0.75 * (_t1 - _t0)]
                 _s["moves"].append(dict(parts=["belt_duct"], **{"from": [0, 0, 1]}, dist=8, t=[_t0 + 0.75 * (_t1 - _t0), _t1]))
 
+# W33c (docs/rnd/w33c/seqpatch_crank_ring.py): 6.2 the balancer crank (Ø44 + the r 24 pin-B ear) goes onto the shaft's inboard
+# end from inboard after the shaft (it can't pass the 61808's Ø40 bore with it); 10.1 the roll spring ring's last approach
+# 8 → 1.5 mm (its spiral rides 1.85 mm off the hub core).
+for _st in d["steps"]:
+    for _sub in _st["subs"]:
+        for _m in list(_sub["moves"]):
+            if _m.get("parts") == ["{s}_sh_shaft", "{s}_sh_pitch_hub_crank"]:
+                _m["parts"] = ["{s}_sh_shaft"]
+                _t0, _t1 = _m["t"]
+                _k = _sub["moves"].index(_m)
+                _sub["moves"].insert(_k + 1, dict(parts=["{s}_sh_pitch_hub_crank"], **{"from": [0, -1, 0]}, dist=40, t=[_t1, _t1 + 0.2],
+                                                  exact=True, rdelay=_m.get("rdelay", 0.0)))
+                for _q in _sub["moves"]:
+                    if _q.get("parts") in (["{s}_sh_enc_pcb"], ["{s}_sh_idler_roller"]):
+                        _q["t"] = [round(max(_q["t"][0], _t1 + 0.2), 2), max(_q["t"][1], round(_t1 + 0.39, 2))]
+                _sub["caption"] = _sub["caption"].replace("Fit the one-piece pitch shaft, with its big pulley, into the bracket",
+                                                          "Fit the one-piece pitch shaft, with its big pulley, into the bracket from outside, the "
+                                                          "balancer crank onto its inboard end from inside (4 hub-tie studs)")
+            if _m.get("parts") == ["{s}_roll_roll_spring_ring", "{s}_roll_roll_enc_pcb"] and _m.get("from") == [0, 1, -1]:
+                _m["dist"] = 1.5
+
 one = lambda x: json.dumps(x, ensure_ascii=False)
 
 
