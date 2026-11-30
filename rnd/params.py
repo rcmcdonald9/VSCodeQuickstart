@@ -313,7 +313,7 @@ class Base:
     ballast_mass: float = 4.9      # FROM CAD (rnd/parts/base.py ballast(): 2 × 92 × 44.45 × 76.2 mm steel (D26: saw-cut 1-3/4 × 3" flat bar), 7.85 g/cm³ = 2 × 2.45 kg): removable, lifts out through two deck hatches; carried as its own pieces (R3)
     ballast_on: bool = True        # False = the robot without its ballast blocks (tip.py compares both)
     ballast_xyz: tuple = (-0.105, 0.0857, 0.0691)  # FROM CAD (base.BAL_X/Y/Z): centroid of the left block (the right one mirrors y), m from the base centre / floor
-    power_board_xyz: tuple = (0.0434, -0.0227, 0.0642)  # W36c FROM CAD: board stack + chassis power parts centroid
+    power_board_xyz: tuple = (0.0348, -0.0189, 0.0634)  # W38a FROM CAD (bracket moved to the rear-left cell); W36c: board stack + chassis power parts centroid
 
 
 @dataclass

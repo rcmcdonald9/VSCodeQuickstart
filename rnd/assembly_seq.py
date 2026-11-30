@@ -477,7 +477,10 @@ BASE_GUIDE_CHANGES = [
     "countersunk (`fx_base_battery_*`, W25d: was 4), tray + pack out downward. Replace the note that the battery cannot come out with this procedure.",
     "Step 2 (motors, casters): 2.1 bench: motor into its can (`fx_base_motor_can_*`, 3 × DIN 7984 M3 × 8, drawn now), hub onto the output "
     "(`fx_base_hub_motor_*`, W25d: 2 × M3 × 12 through the boss counterbores, was 4; web_steps_build's \"Hub adapter: 4 screws\" → 2); 2.2: cartridge "
-    "(can + motor + hub + hanger) lowered in, the hub meets the shaft; then the 2 shaft ties from the wheel side (`fx_base_tie_*`, M4 × 55, along the "
+    "(can + motor + hub + hanger) lowered in, the hub meets the shaft (W38a, the real path: down 22 mm inboard of the seat to 24 mm above it, "
+    "out 22 mm, down 24 mm: the hub boss (r 148) passes inboard of the pod bridge's inner edge (r 128) while above its underside (z 137), and the "
+    "can's underside (z 56.9 at 24 mm up) clears the power board strip's studs (z 53.6); the hub / shaft joint is a face joint, 0 mm engagement, "
+    "so the bridge sets the slide, not the 32 mm the animation used; service is the same path reversed with the deck off, for w270 the J20 / J21 lugs off first); then the 2 shaft ties from the wheel side (`fx_base_tie_*`, M4 × 55, along the "
     "axis, inward; was 4). Caster units: bench foot (2 × M4 × 12, was 4) + rods (`fx_base_caster_foot_*`, `fx_base_caster_rod_*`), solenoid on the "
     "guide (`fx_base_solenoid_*`; W31b: the solenoid sits inside the guide block's cavity, its 2 × M3 through the inboard pad from outside, as now); guides now stand on the belly.",
     "Step 3 (liners, wheels, skirt, deck): liners slid in as now, no screws (W25d: captured by the pod bosses, skirt, belly and deck; the old "
@@ -521,7 +524,7 @@ BASE_GUIDE_CHANGES = [
 W24B_COUNTS = dict(pod_deck=(16, 16), pod_belly=(16, 16), liner=(8, 8), motor_can=(12, 0), hub_motor=(16, 0), tie=(16, 16), wheel=(24, 24),
                    hanger=(8, 8), coupling=(4, 4), caster_deck=(16, 16), caster_foot=(16, 16), caster_rod=(8, 0), solenoid=(8, 0), cradle=(4, 4),
                    rim=(24, 24), skirt_bot=(8, 8), lidar=(3, 3), clip=(8, 8), seam=(6, 6), battery=(4, 4), electronics=(8, 0), power_board=(4, 0),
-                   logic_board=(0, 0), k1=(0, 0), power_bracket=(0, 0), clamp=(0, 0))   # W36c: new joints (the W31a board pair, the chassis power parts)
+                   logic_board=(0, 0), k1=(0, 0), power_bracket=(0, 0), clamp=(0, 0), bracket_bench=(0, 0), clamp_bench=(0, 0))   # W36c (W38a: the bench screws in their own groups): new joints (the W31a board pair, the chassis power parts)
 PRINTED_ROWS = dict(skirt_peg=("skirt bottom tab → belly pan", "— (pegs drop in with the skirt)"),
                     coupling_wall=("mast coupling socket, front wall (W24c plug pocket)", "—"),
                     caster_ring=("caster guide → belly (locating ring)", "— (the guide drops into it)"),

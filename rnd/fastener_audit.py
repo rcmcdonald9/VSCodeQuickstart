@@ -376,7 +376,14 @@ BASE_JOINTS = [
     ("battery", "belly_4", "captured", "pack in its tray"),
     ("belly_4", "belly_*", "screw", "4 × M3 countersunk ('battery tray → belly pan')"),
     ("belly_?", "belly_?", "captured", "the belly quarters meet on seams; each is bridged by two pods' feet"),
-    ("power_board", "belly_*", "screw", "4 × M3 countersunk through the Al clamp plate"),
+    ("power_board", "belly_*", "screw", "W36c: 4 M3 M-F spacers + 1 M3 × 8 into the 5 printed posts' inserts"),
+    ("logic_board", "power_board", "screw", "W36c: 4 × M3 × 6 into the stack spacers"),
+    ("power_board_ribbon*", "power_board", "captured", "W36c: IDC socket on J30"),
+    ("power_board_ribbon*", "logic_board", "captured", "W36c: IDC socket on J31"),
+    ("power_board_ribbon_top", "power_board_ribbon", "fused", "W38a: one ribbon, drawn as the J30 piece and the J31 fold"),
+    ("power_bracket", "belly_*", "screw", "W36c / W38a: 2 × M3 × 8 countersunk from below into the floor's inserts (rear-left cell)"),
+    ("power_clamp_?", "belly_*", "screw", "W36c: 2 × M4 × 8 countersunk from below into the tapped foot (per plate)"),
+    ("power_k1", "belly_*", "screw", "W36c: 2 × M4 × 12 into the printed bosses' inserts"),
     ("base_electronics", "belly_*", "screw", "8 × M3 on standoffs ('electronics bay → belly pan')"),
     ("liner_w*", "deck*", "clear", "the liner's top edge under the deck"),
     ("liner_w*", "skirt*", "clear", "the liner meets the skirt's well opening"),
@@ -398,6 +405,28 @@ HAND_JOINTS = [
     ("arm_hand_grip_base", "arm_hand_wr_spindle", "screw", "4 × M3 into the spindle's lower end"),
     ("arm_hand_grip_base", "arm_hand_wr_brg_L", "captured", "the spacer boss clamps the lower inner race"),
     ("arm_hand_palm", "arm_hand_wr_spindle", "clear", "0.4 mm running gap"),
+    # W39a: the rack1 gripper (W25b / W29a / W33a) and the two clock-spring parts, from gripper_rack.fasteners("rack1") where
+    # it draws the fastener; the ToF crush ribs are new (D33: a press, no screw); the rest are the drawn fits and captures.
+    ("arm_hand_grip_base", "arm_hand_grip_rack", "screw", "3 × M3 × 8 ISO 4762 from the plate top into heat-set inserts in the rack (RACK_SCREW_X)"),
+    ("arm_hand_grip_base", "arm_hand_grip_rod_?", "screw", "2 × M2.5 × 4 ISO 4026 cup-point set screws (one per rod) down through the plate onto the rod ends at the −X wall; "
+     "the rods' other ends sit in blind press seats in the end block"),
+    ("arm_hand_grip_rod_?", "arm_hand_jaw_moving", "slide", "the carriage's Ø6.6 bores (reamed to a slide fit) on the Ø6 rods; rack + pinion fix its x"),
+    ("arm_hand_grip_rack", "arm_hand_grip_pinion", "mesh", "the 36T m1 pinion on the fixed rack"),
+    ("arm_hand_grip_servo", "arm_hand_grip_pinion", "screw", "4 × M3 × 8 ISO 4762 on the horn's 9.9 mm square"),
+    ("arm_hand_jaw_moving", "arm_hand_grip_servo", "screw", "2 × M2.5 × 8 through the STS3215's outboard ear into carriage inserts (ear pattern ESTIMATE)"),
+    ("arm_hand_jaw_moving", "arm_hand_grip_shroud", "screw", "2 × M2.5 × 6 ISO 4762 up through the shroud lip into carriage inserts"),
+    ("arm_hand_grip_shroud", "arm_hand_grip_servo", "captured", "the shroud's −X end wall closes the servo pocket's open +Y side over the servo's face"),
+    ("arm_hand_grip_base", "arm_hand_finger_hook", "screw", "2 × M3 × 10 ISO 4762 into heat-set inserts in the fixed finger's back (HOOK_SCREW_Z; + the Ø3 pin in the lip, no joint)"),
+    ("arm_hand_grip_base", "arm_hand_wrist_cam", "screw", "2 × M2 × 8 through the camera board into the plate's camera cheeks (ESTIMATE)"),
+    ("arm_hand_grip_base", "arm_hand_palm_tof", "press", "W39a: the ToF board pressed between 4 crush ribs on its pocket's long walls (TOF_RIB_X, printed 0.15 proud)"),
+    ("arm_hand_grip_base", "arm_hand_finray_fixed", "press", "the 1.5 mm silicone sheet pad, cut 0.3 mm oversize, pressed into its 1.5 mm recess (the recess walls take the grip shear)"),
+    ("arm_hand_jaw_moving", "arm_hand_pad_moving", "press", "the 1.5 mm silicone sheet pad, cut 0.3 mm oversize, pressed into its 1.5 mm recess (the recess walls take the grip shear)"),
+    ("arm_hand_grip_base", "arm_hand_pad_fixed", "captured", "the MLX90393 board in its pocket behind the pad recess, closed by the pressed pad"),
+    ("arm_hand_finray_fixed", "arm_hand_pad_fixed", "captured", "the pad closes the tactile board's pocket"),
+    ("arm_hand_wr_cassette_hub", "arm_hand_wr_dog", "bond", "the clock spring's hub ring bonded to the dog (hand.WR_CASS); axially trapped in the palm's cassette "
+     "cavity (its r 11.5 over the r 11 bores above and below), so it cannot be printed with the dog"),
+    ("arm_hand_palm", "arm_hand_wr_cassette_hub", "clear", "0.5 mm running gap: the hub turns with the dog in the palm's cassette cavity"),
+    ("arm_hand_wp_cassette_face", "arm_hand_palm", "bond", "the wrist cassette's rotating face bonded round the palm boss (Ø48; arm.WRIST_CASS: the drum is bonded to its front ring)"),
 ]
 
 

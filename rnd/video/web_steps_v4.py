@@ -139,15 +139,19 @@ s1 = {
           "base trunks violet, with a white label sleeve behind each connector. A parked connector waits just short of its grey socket and slides in when it is plugged."],
  "fasteners": ["Pods to the belly: {fx:base_pod_belly} countersunk ({each:base_pod_belly} per pod)",
                "Electronics tray: {fx:base_electronics} from the tray top into inserts in {n:base_electronics} printed belly posts",
-               "Power board: {fx:base_power_board} countersunk into its aluminium clamp plate",
+               "Power board: on {n:base_power_board_ins} printed posts, the strip's {fx:base_power_board} and 4 M3 × 49.4 stack spacers",
+               "K1 contactor: {fx:base_k1}; power bracket (F1, R5): {fx:base_power_bracket} countersunk from below; clamp plates: {fx:base_clamp} countersunk from below",
                "Heat-set inserts set first: {n:base_pod_deck_ins+base_pod_belly_ins} in the pods, {n:base_battery_ins+base_electronics_ins} in the belly"],
  "src": BASE_SRC,
  "parts": ["belly_[0-3]", "fx_base_battery_ins_*", "w[0-9]*_pod", "fx_base_pod_deck_ins_*", "fx_base_pod_belly_*",
-           "w[0-9]*_shaft", "fx_base_wheel_ins_*", "base_electronics", "fx_base_electronics_*", "power_board", "fx_base_power_board_*"],
+           "w[0-9]*_shaft", "fx_base_wheel_ins_*", "base_electronics", "fx_base_electronics_*", "power_board", "fx_base_power_board_*",
+           "power_k1", "fx_base_k1_*", "power_bracket", "fx_base_power_bracket_*", "fx_base_bracket_bench_*", "power_clamp_*",
+           "fx_base_clamp_[0-9]*", "fx_base_clamp_bench_*"],   # W38a: the W36c chassis power parts
  "view": {"az": 35, "el": 32},
  "subs": [
   {"hx": 1, "caption": "Lay the four belly pan quarters on the bench as the build plate, their inserts for the battery tray and the electronics tray's posts already set.",
-   "moves": [mv(["belly_[0-3]", "fx_base_battery_ins_*", "fx_base_electronics_ins_*"], [0, 0, 1], 140, (0, 0.8), per="^(belly_\\d|fx)", stagger=0.04)], "dur": 2.4},
+   "moves": [mv(["belly_[0-3]", "fx_base_battery_ins_*", "fx_base_electronics_ins_*", "fx_base_power_board_ins_*", "fx_base_k1_ins_*"], [0, 0, 1], 140, (0, 0.8),
+                per="^(belly_\\d|fx)", stagger=0.04)], "dur": 2.4},   # W38a: + the board posts' and K1 bosses' inserts (set in the belly)
   {"hx": 0, "caption": "Stand the four wheel pods on the belly in a plus shape, one pointing forward, and screw each to the belly from "
                        "below with {eachn:base_pod_belly} countersunk screws into the inserts in its plate feet.",
    "fasteners": ["Pods to the belly: {fx:base_pod_belly} countersunk", "Inserts already set in each pod: {eachn:base_pod_deck_ins} × M5 (deck), {eachn:base_pod_belly_ins} × M3 (belly)"],
@@ -157,11 +161,24 @@ s1 = {
   {"caption": "Slide each 40 mm wheel shaft into its pod's two bearings from outboard. Its flange carries the {eachn:base_wheel_ins} M5 inserts for the wheel.",
    "moves": [mv(["w*_shaft", "fx_base_wheel_ins_*"], "radial", 160, (0, 0.82), per="^(?:.*_)?(w\\d+)_", stagger=0.06, exact=True)], "dur": 2.4},
   {"hx": 2, "caption": "Set the base electronics tray in its diagonal bay on its {n:base_electronics} printed belly posts and screw it down from the tray top "
-                       "with {n:base_electronics} M3 × 8 screws, then the power board on the belly, screwed from below into its aluminium clamp plate.",
+                       "with {n:base_electronics} M3 × 8 screws, then the power board (its heatsink bars and 4 stack spacers fitted on the bench) "
+                       "onto its {n:base_power_board_ins} printed posts: the spacers screw by hand into the 4 stack posts, the strip's post takes an M3 × 8.",
    "fasteners": ["Electronics tray: {fx:base_electronics} from the tray top into the posts' inserts (no standoffs)",
-                 "Power board: {fx:base_power_board} countersunk from below"],
+                 "Power board: the strip's M3 × 8 ({fx:base_power_board}); its 4 M3 × 49.4 stack spacers into the other posts' inserts"],
    "moves": [mv(["base_electronics"], [0, 0, 1], 200, (0, 0.45), exact=True), fx(["fx_base_electronics_[0-9]*"], (0.45, 0.7), 0.03),
-             mv(["power_board"], [0, 0, 1], 200, (0.4, 0.75)), fx(["fx_base_power_board_*"], (0.75, 0.95), 0.03)], "dur": 3.2},
+             mv(["power_board"], [0, 0, 1], 200, (0.4, 0.75)), fx(["fx_base_power_board_[0-9]*"], (0.75, 0.95), 0.03)], "dur": 3.2},
+  # W38a (W36c's guide list): the chassis power parts, each a bench sub-assembly, before the wheel cartridges
+  {"caption": "Bolt the K1 contactor in the rear-right corner cell to its two belly bosses with {fx:base_k1} M4 × 12 screws. Lower the power bracket "
+              "(F1's fuse holder and the R5 pre-charge resistor fitted on the bench) into the rear-left cell and the two aluminium clamp plates "
+              "(R1–R3, R7 and TH1 fitted on the bench) either side of the electronics tray, then screw them from below: "
+              "{n:base_power_bracket} and {n:base_clamp} countersunk screws.",
+   "fasteners": ["K1: {fx:base_k1} into the belly bosses' inserts", "Power bracket: {fx:base_power_bracket} countersunk from below into its floor's inserts "
+                 "(bench: F1 and R5, {n:base_bracket_bench} × M3 into the bracket's inserts)",
+                 "Clamp plates: {fx:base_clamp} countersunk from below into the tapped feet (bench: the resistors and TH1, {n:base_clamp_bench} × M3 into the tapped webs)"],
+   "moves": [mv(["power_k1"], [0, 0, 1], 150, (0, 0.25)), fx(["fx_base_k1_[0-9]*"], (0.25, 0.4), 0.03),
+             mv(["power_bracket", "fx_base_bracket_bench_*", "fx_base_power_bracket_ins_*"], [0, 0, 1], 150, (0.3, 0.55)),
+             mv(["power_clamp_*", "fx_base_clamp_bench_*"], [0, 0, 1], 150, (0.5, 0.75)),
+             fx(["fx_base_power_bracket_[0-9]*", "fx_base_clamp_[0-9]*"], (0.78, 0.96), 0.03)], "dur": 4.0},
  ]}
 
 CART = lambda a: [f"w{a}_can", f"w{a}_motor", f"w{a}_hub", f"w{a}_torque_hanger", f"fx_base_motor_can_w{a}_*", f"fx_base_hub_motor_w{a}_*",
@@ -194,12 +211,19 @@ s2 = {
              fx(["fx_base_motor_can_*"], (0.35, 0.55), 0.01),
              mv(["w*_hub", "fx_base_tie_ins_*"], "radial", 90, (0.5, 0.75), per="^(?:.*_)?(w\\d+)_", stagger=0.03),
              fx(["fx_base_hub_motor_*"], (0.75, 0.95), 0.008)], "dur": 3.4},
-  {"hx": 1, "caption": "Fit the torque pin and hanger, lower each cartridge in just inboard of its pod, can pointing inward, and slide it out "
-                       "along the wheel axis until the hub meets the shaft. Then tie the shaft to the hub with {eachn:base_tie} M4 × 55 screws from the wheel side.",
+  {"hx": 1, "caption": "Fit the torque pin and hanger, then lower each cartridge, can pointing inward, 22 mm inboard of its seat to 24 mm above it, "
+                       "slide it 22 mm out along the wheel axis (the hub passes under the pod's top bridge) and lower it the last 24 mm, the hub "
+                       "against the shaft's end. Then tie the shaft to the hub with {eachn:base_tie} M4 × 55 screws from the wheel side.",
    "fasteners": ["Shaft to hub: {fx:base_tie}, threadlocker, from the wheel side"],
+   # W38a (the real slide, rnd/assembly_seq.py BASE_GUIDE_CHANGES): the hub (boss to r 148) must pass inboard of the pod bridge's inner
+   # edge (r 128, z >= 137) while it is higher than the bridge's underside, so: down at 22 mm inboard to 24 mm over the seat (hub top
+   # z 135 < 137), out 22 mm, down 24 mm. The hub / shaft joint is a face joint (no spigot: 0 mm engagement, the 2 ties locate it), so
+   # the bridge, not an engagement depth, sets the slide. At 24 mm up the w270 can's underside (z 56.9) clears the power board strip's
+   # studs (z 53.6) while it is over them; the straight 32 mm animation slide ran it through the strip.
    "moves": [m for i, a in enumerate(W) for m in (
-                 mv(CART(a), [0, 0, 1], 240, (0.04 * i, 0.4 + 0.04 * i), exact=True),
-                 mv(CART(a), "-radial", 32, (0.44 + 0.04 * i, 0.62 + 0.04 * i), exact=True))] +
+                 mv(CART(a), [0, 0, 1], 216, (0.04 * i, 0.32 + 0.04 * i), exact=True),
+                 mv(CART(a), "-radial", 22, (0.34 + 0.04 * i, 0.48 + 0.04 * i), exact=True),
+                 mv(CART(a), [0, 0, 1], 24, (0.5 + 0.04 * i, 0.64 + 0.04 * i), exact=True))] +
             [fx(["fx_base_tie_w*"], (0.8, 0.96), 0.006)], "dur": 3.8},
   {"hx": "Wheel pods, belly and battery#3",
    "caption": "With the base on blocks, lift the 6S battery in its tray up into the centre bay from below, under its hook-and-loop strap, and "
@@ -240,7 +264,8 @@ s3 = {
  "view": {"az": 35, "el": 30},
  "parts": ["liner_*", "w[0-9]*_wheel", "fx_base_wheel_w*", "skirt*", "fx_base_clip_ins_*", "fx_base_rim_ins_*", "deck_plate*", "deck*",
            "fx_base_seam_*", "fx_base_rim_*", "fx_base_lidar_ins_*", "fx_base_pod_deck_w*", "fx_base_hanger_w0_*",
-           "fx_base_hanger_w90_*", "fx_base_hanger_w270_*", "fx_base_caster_deck_caster*", "fx_base_cradle_cradle_*", "rim"],
+           "fx_base_hanger_w90_*", "fx_base_hanger_w270_*", "fx_base_caster_deck_caster*", "fx_base_cradle_cradle_*", "rim",
+           "logic_board", "power_board_ribbon*", "fx_base_logic_board_*"],   # W38a: the W31a logic board after the first half of the hook-up
  "subs": [
   {"hx": 0, "caption": "Slide a liner into each wheel well from outside, over the wheel shaft. It needs no screws: the pod bosses, skirt, belly and deck capture it.",
    "moves": [mv(["liner_*"], "radial", 200, (0, 0.9), per="^(liner_w\\d+)", stagger=0.04)], "dur": 2.4},
@@ -250,8 +275,16 @@ s3 = {
   {"hx": 2, "caption": "Fit the four skirt quarters round the sides: their bottom pegs drop into the belly's holes, no screws. Their top tabs carry the rim's inserts.",
    "fasteners": ["Skirt: no screws (bottom pegs into the belly; the top tabs are held by the rim screws)", "Inserts already set in each quarter: {eachn:base_rim_ins} × M3 (rim, top tabs), {eachn:base_clip_ins} × M3 (light-ring clips)"],
    "moves": [mv(["skirt*", "fx_base_rim_ins_*", "fx_base_clip_ins_*"], [0, 0, 1], 260, (0, 0.9), per="^(?:.*_)?(skirt\\d)", stagger=0.04)], "dur": 2.6},
-  # hx 3 (v3: the deck): the base hook-up and its plugs come before the plate, which closes the bay from above
-  {"hx": 3, "caption": "Lay the aluminium chassis plate on the pods and the torque hangers' flanges, its holes over theirs. It has no screws of its own: "
+  # hx 3 (v3: the deck): the base hook-up and its plugs come before the plate, which closes the bay from above. W38a: the hook-up
+  # is split round the W31a logic board: its anchor (hx 3) is now the logic-board sub, so the hook-up's lugs and plugs under the board
+  # (J24-J27, J11 / J12, J20 / J21 ...) go first; the logic-board headers (J13-J18: B-ESB -> J15) are plugged after it, before the plate
+  # (hx 30, rnd/harness.py plug_at)
+  {"hx": 3, "caption": "Plug the 26-way ribbon onto the power board's J30, lower the logic board onto the 4 spacers and screw it down with {fx:base_logic_board} "
+                       "M3 × 6 screws, then fold the ribbon over the leg's edge onto J31. Plug K1's coil lead into J13 and TH1's lead into J17.",
+   "fasteners": ["Logic board: {fx:base_logic_board} into the stack spacers", "Ribbon: IDC sockets on J30 (power) and J31 (logic)"],
+   "moves": [mv(["power_board_ribbon"], [0, 0, 1], 120, (0, 0.25)), mv(["logic_board"], [0, 0, 1], 140, (0.28, 0.62)),
+             fx(["fx_base_logic_board_*"], (0.62, 0.8), 0.03), mv(["power_board_ribbon_top"], [0, 0, 1], 60, (0.82, 1.0))], "dur": 3.4},
+  {"hx": 30, "caption": "Lay the aluminium chassis plate on the pods and the torque hangers' flanges, its holes over theirs. It has no screws of its own: "
               "the pod, hanger and coupling bolts clamp it, and the coupling's screws thread into it.",
    "fasteners": ["Chassis plate: 3 mm 6061, clamped by the pod, hanger and coupling bolts (the coupling's M5 thread into it)"],
    "moves": [mv(["deck_plate*"], [0, 0, 1], 220, (0, 0.9))], "dur": 2.4, "view": {"az": 35, "el": 50}},
@@ -337,7 +370,7 @@ d["harness"] = {
   # trunk-end connectors that are parked when laid and plugged later (the others are fixed in their housings)
   "end_plug": {"B-RING:a": "hookup:2:0", "B-PLUG:b": "sub:Mast, lift drive and carriage#0", "U-UMB:a": "hookup:13:1",
                "U-UMB:b": "hookup:14:0", "H-LIFT:a": "hookup:14:1", "{S}-TRK-T:a": "hookup:14:2", "H-NECK:b": "sub:Head#4"},
-  "hookup_titles": {"2": "Base hook-up, before the deck", "13": "Hook-up: lift, lidar and umbilical", "14": "Hook-up: torso, head and arms"},
+  "hookup_titles": {"2": "Base hook-up, before the logic board", "13": "Hook-up: lift, lidar and umbilical", "14": "Hook-up: torso, head and arms"},
   # v5: each clock-spring spiral rides the cassette part that carries it (wound into it on the bench)
   "spiral_with": {"pitch": "{s}_sh_bracket_wall_spring_ring", "roll": "{s}_roll_roll_spring_ring", "yaw": "{s}_roll_yaw_spring_ring",
                   "elbow": "{s}_arm_e_spring_ring", "wrist": "{s}_arm_forearm", "wroll": "{s}_arm_hand_wr_cassette_hub"},   # the wrist ribbon is wound into the forearm's open cassette before the hand (its drum) goes on

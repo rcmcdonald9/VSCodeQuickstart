@@ -237,6 +237,10 @@ LOOP = dict(y_fix=-26.0, y_mov=0.0, x_fix=-50.0, R=13.0, mov_in=14.0)   # W33a: 
 #   CAM: bay → −Y lane on the plate top (y −29.2, open) → over the camera → its back (USB header).
 # The +Y / −Y lanes run outside r 28 (the cap's lugs reach r 25.5: R15's 2 mm over the roll) and under nothing (the palm
 # body is 32 mm above the plate there): every lead is laid from above or the side after the gripper is built.
+# W39a (fastener audit, D33): the ToF board (10 × 5) had nothing holding it in its 11 × 6 pocket. Four 1 mm crush ribs on the
+# pocket's long walls (x F + 4.5, F + 10.5) are drawn line-to-line with the board and printed 0.15 mm proud: a press, no
+# screw (the pocket opens downward and the board weighs < 1 g; its Qwiic lead leaves upward through its own hole).
+TOF_RIB_X = (4.5, 10.5)
 TAC_CH = (2.6, 5.6)          # W33a: rack1's tactile lead channel (y) on the fixed finger's back and in the hook plate (the screws are at y 0)
 HARNESS_R1 = dict(bay=(-68.5, -38.0, -22.0, 12.0), trk=dict(z=-103.4, w=4.2, w_slot=5.6, floor=-105.2, x_end=-42.0),
                   sock=dict(GRP=(-50.0, -12.0), TOF=(-46.0, 6.0), TAC=(-62.0, 6.0)),
@@ -320,6 +324,8 @@ def r1_parts(opening=STROKE, cam=True):
         base -= cyl_z(x0 + g["wall"] / 2, y, 1.25, zr, zb + 0.01)
     lp = LOOP
     base -= B(F + 2.0, F + 13.0, -22.0, -16.0, -118.5, -116.4)                                      # ToF board pocket in the end block (flush)
+    for xr in TOF_RIB_X:                                                                            # W39a: 4 crush ribs on its long walls hold the board (press, no screw)
+        base += B(F + xr - 0.5, F + xr + 0.5, -22.0, -21.5, -118.0, -116.4) + B(F + xr - 0.5, F + xr + 0.5, -16.5, -16.0, -118.0, -116.4)
     base -= r1_harness_cuts(g)                                                                      # W33a: the lanes, slots and holes of HARNESS_R1
     out.append(("grip_base", base, "white"))
     # ---- fixed rack (printed on its side, 3 × M3 from the plate top into heat-set inserts)
