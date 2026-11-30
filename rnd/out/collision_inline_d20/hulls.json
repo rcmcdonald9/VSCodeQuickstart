@@ -210,15 +210,15 @@
    "enc_pcb",
    "cover_collar_door"
   ],
-  "volume_cm3": 2616.1,
+  "volume_cm3": 2706.9,
   "bounds_mm": [
    [
-    -54.5,
+    -56.5,
     -72.8,
     -260.3
    ],
    [
-    59.8,
+    61.8,
     77.5,
     -55.0
    ]
@@ -231,7 +231,7 @@
    "e_motor",
    "cover_elbow_bay"
   ],
-  "volume_cm3": 1057.6,
+  "volume_cm3": 1047.4,
   "bounds_mm": [
    [
     -61.7,
@@ -447,7 +447,7 @@
    "pulleyA y\u2026195.0",
    "enc_pcb y\u2026195.0"
   ],
-  "volume_cm3": 3766.4,
+  "volume_cm3": 3766.2,
   "bounds_mm": [
    [
     -90.0,
