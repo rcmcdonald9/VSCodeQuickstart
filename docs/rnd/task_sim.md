@@ -116,7 +116,43 @@ to bend ≈ 10 mm onto the cloth). The fold motions are open loop (no cloth-stat
 (pads, the V-groove, the 2 mm tips) is rnd/hand_sim's; here the drawn hand is mounted on the whole arm with the furniture
 (W28b). The pads use μ 0.7; MuJoCo takes the larger of the pad's and the object's friction.
 Tipping is measured (cart-table ZMP from the robot COM acceleration plus the forces objects put on the hands, against the
-wheel diamond and the locked-caster octagon), not simulated as a free body.
+wheel diamond and the locked-caster octagon), not simulated as a free body. It is sampled every 20 ms (10 steps): the COM
+acceleration is a finite difference over the true sample spacing (W45a; before, a fixed 20 ms was assumed, and the 1–10-step
+gap at each segment boundary read as a false acceleration spike whenever the base was still creeping, which set many
+tasks' minimum), while the object forces are the instantaneous contact forces at the sample. A chattering contact (a
+held object scraping furniture, an arm pressing on a load) therefore shows up at a random fraction of its peak: a sudden
+change in a task's minimum margin points to a contact event, and the JSON names where the minimum fell (`zmp_at`).
+
+## W45a re-run: W29b → W44a (elbow motor in the upper arm) → W45a (kitchen plate as a disc, ZMP on the true sample spacing)
+
+Every configuration, with the full 50-trial Monte Carlo on each one that passes nominally. W29b = the last full run (docs/rnd/task_sim_w29b.json; W30a–W43 changed the robot since); W44a = the tree before W45a's two fixes (docs/rnd/task_sim_w44a.json); W45a = this run. ZMP = the nominal run's minimum margin to the locked-caster octagon / the wheels-only diamond (mm), with where it falls (W45a); worst MC = the lowest diamond margin over the passing Monte Carlo trials, in brackets over all trials (a failed trial includes simulation faults; logged per trial from W45a).
+
+| Configuration | W29b | W44a | **W45a** | ZMP W44a | **ZMP W45a** (at) | Worst MC dia, passing trials (all trials) (mm) |
+|---|---|---|---|---|---|---|
+| basket/d20 | ❌ arm–load collision | ❌ arm–load collision | **❌ arm–load collision** | 25 / 17 | **25 / 17** ('capture check (hook load)', 7.2 s) | — |
+| basket/default | ❌ arm–load collision | ❌ arm–load collision | **❌ arm–load collision** | 25 / 16 | **25 / 16** ('capture check (hook load)', 7.2 s) | — |
+| basket/a_setdown | ❌ arm–load collision | ❌ arm–load collision | **❌ arm–load collision** | 68 / 53 | **68 / 53** ('capture check 1.00 (+10 mm)', 8.8 s) | — |
+| basket/b_floor | ✅ MC 32/50 | ✅ MC 29/50 | **✅ MC 29/50** | 54 / 42 | **65 / 50** ('out to the set-down x', 33.1 s) | -86 (-86) |
+| basket/c_elbows | ❌ reach / joint limits | ❌ arm–load collision | **❌ arm–load collision** | 68 / 53 | **68 / 53** ('capture check 1.00 (+10 mm)', 8.8 s) | — |
+| basket/c_tilt_in | ❌ arm–load collision | ❌ arm–load collision | **❌ arm–load collision** | 69 / 53 | **69 / 53** ('capture check 1.00 (+10 mm)', 8.6 s) | — |
+| basket/c_tilt_out | ❌ arm–load collision | ❌ grasp | **❌ grasp** | -336 / -263 | **-336 / -263** ('hooks out (re-seat)', 10.3 s) | — |
+| basket/c_bar20 | ❌ reach / joint limits | ❌ reach / joint limits | **❌ reach / joint limits** | 69 / 53 | **69 / 53** ('capture check 1.00 (+10 mm)', 8.9 s) | — |
+| basket/lift | ❌ arm–load collision | ❌ arm–load collision | **❌ arm–load collision** | 26 / 17 | **26 / 17** ('capture check (hook load)', 7.2 s) | — |
+| basket/lift_a | ❌ arm–load collision | ❌ arm–load collision | **❌ arm–load collision** | 69 / 53 | **69 / 53** ('capture check 1.00 (+10 mm)', 8.8 s) | — |
+| vacuum/as | ✅ MC 12/50 | ✅ MC 10/50 | **✅ MC 10/50** | 56 / 36 | **107 / 74** ('shift to lane 4', 76.5 s) | 26 (-288) |
+| vacuum/push4 | ❌ task outcome | ❌ task outcome | **❌ task outcome** | 68 / 47 | **107 / 73** ('shift to lane 4', 77.3 s) | — |
+| towel/as | ❌ furniture clearance | ❌ furniture clearance | **❌ furniture clearance** | 138 / 106 | **138 / 106** ('fold 1: lift', 13.5 s) | — |
+| tshirt/as | ❌ reach / joint limits | ❌ reach / joint limits | **❌ reach / joint limits** | 138 / 106 | **138 / 106** ('fold 1 (bottom up): lift', 15.3 s) | — |
+| fetch/as | ✅ MC 46/50 | ✅ MC 41/50 | **✅ MC 41/50** | 114 / 88 | **162 / 125** ('drive to the table', 0.7 s) | 86 (55) |
+| fetch/can66 | ✅ MC 47/50 | ✅ MC 39/50 | **✅ MC 39/50** | 114 / 88 | **162 / 125** ('drive to the table', 0.7 s) | 90 (44) |
+| floor/as | ✅ MC 31/50 | ✅ MC 30/50 | **✅ MC 30/50** | 116 / 88 | **141 / 109** ('drive to the remote', 1.9 s) | 101 (96) |
+| kitchen/as | ✅ MC 14/50 | ✅ MC 11/50 | **✅ MC 8/50** | 66 / 21 | **123 / 95** ('pinch the rim', 13.1 s) | 98 (49) |
+| shelf/as | ✅ MC 20/50 | ✅ MC 14/50 | **✅ MC 14/50** | 125 / 83 | **125 / 83** ('withdraw', 15.7 s) | 64 (62) |
+| vacuum/pushpull | ✅ MC 13/50 | ✅ MC 12/50 | **✅ MC 12/50** | 68 / 44 | **107 / 73** ('shift to lane 3', 58.1 s) | 26 (-673) |
+| vacuum/under | ❌ reach / joint limits | ❌ reach / joint limits | **❌ reach / joint limits** | 34 / 3 | **156 / 113** ('both hands to the vacuum: re-position the base (3)', 1.5 s) | — |
+
+Totals: W29B nominal 8/21, Monte Carlo 215/400; W44A nominal 8/21, Monte Carlo 186/400; W45A nominal 8/21, Monte Carlo 183/400.
+
 
 ## Summary: W25a (pivot jaw, D21 hook foot) → W28b (the drawn rack1 parallel jaw)
 
@@ -125,18 +161,77 @@ Nominal run pass / fail (the first limiting factor when it fails) and, on a pass
 | Task | W25a as designed | **W28b as designed (rack1)** | Cycle W25a → W28b (s) / human (ESTIMATE) |
 |---|---|---|---|
 | Laundry basket floor → bed (R2d, 9.07 kg, 2 hands) | ❌ arm–load collision | **❌ arm–load collision** | — → — / 15 |
-| Fetch / tidy: object table → counter | ✅ MC 17/50 | **✅ MC 46/50** | 30 → 31 / 8 |
-| Floor pickup: TV remote → toy bin | ✅ MC 30/50 | **✅ MC 31/50** | 18 → 19 / 5 |
-| Kitchen: plate, dish rack → dishwasher lower rack | ❌ task outcome | **✅ MC 14/50** | — → 42 / 6 |
-| High shelf: box 1.40 m → 0.80 m shelf | ✅ MC 16/50 | **✅ MC 20/50** | 18 → 17 / 5 |
-| Stick vacuum, 2 hands, 4 lanes | ✅ MC 32/50 | **✅ MC 12/50** | 75 → 116 / 20 |
+| Fetch / tidy: object table → counter | ✅ MC 17/50 | **✅ MC 41/50** | 30 → 31 / 8 |
+| Floor pickup: TV remote → toy bin | ✅ MC 30/50 | **✅ MC 30/50** | 18 → 19 / 5 |
+| Kitchen: plate, dish rack → dishwasher lower rack | ❌ task outcome | **✅ MC 8/50** | — → 43 / 6 |
+| High shelf: box 1.40 m → 0.80 m shelf | ✅ MC 16/50 | **✅ MC 14/50** | 18 → 16 / 5 |
+| Stick vacuum, 2 hands, 4 lanes | ✅ MC 32/50 | **✅ MC 10/50** | 75 → 115 / 20 |
 | Fold a hand towel (flex cloth, 2 hands) | ❌ furniture clearance | **❌ furniture clearance** | — → — / 10 |
 | Fold a T-shirt (flex cloth, 2 hands) | ❌ grasp | **❌ reach / joint limits** | — → — / 15 |
-| Fetch: 355 ml can Ø66 mm | ❌ task outcome | ✅ MC 47/50 | — → 30 |
-| Kitchen (W25a: without the hook foot, study) | ✅ MC 7/50 | ✅ MC 14/50 | 44 → 42 |
-| Laundry basket, fallback: on the floor by the bed (b) + set-down box (a) | — | ✅ MC 32/50 | — → 42 |
+| Fetch: 355 ml can Ø66 mm | ❌ task outcome | ✅ MC 39/50 | — → 30 |
+| Kitchen (W25a: without the hook foot, study) | ✅ MC 7/50 | ✅ MC 8/50 | 44 → 43 |
+| Laundry basket, fallback: on the floor by the bed (b) + set-down box (a) | — | ✅ MC 29/50 | — → 42 |
 | Basket, lift + mast +0.10 m (comparison) | ✅ MC 8/50 | ❌ arm–load collision | 42 → — |
-| Stick vacuum, push + pull side posture (W25a's design; breaks W25b's pull rule) | ✅ MC 32/50 | ✅ MC 13/50 | 75 → 96 |
+| Stick vacuum, push + pull side posture (W25a's design; breaks W25b's pull rule) | ✅ MC 32/50 | ✅ MC 12/50 | 75 → 96 |
+## W45a findings (2026-11-30): the kitchen ZMP drop after W44a
+
+**What dropped, and where.** After W44a moved the elbow motor into the upper arm, kitchen/as's minimum ZMP margin fell
+from 92 / 57 mm (octagon / diamond) to 66 / 21 mm. The 66 / 21 is **one 20 ms sample** at t 38.51 s in *over the slot:
+pre-grasp*, the transfer with the plate from the carry pose down to 156 mm above the dishwasher slot. Both its neighbours
+read 146 / 110 or more. In that move the **held plate's rim scrapes the dishwasher top** (dw_top: 1.5 s, ≤ 39 N) **and the tub front** (dw_tub: 0.7 s,
+≤ 50 N), in 3–4-step contact bursts. The ZMP adds the object contact forces at the sampled instant, so the reading of
+that chatter is random. On the pre-W44a tree the **same scrape** is there (same forces, same times), but the samples
+missed its peaks: that segment read 112 / 72. After W44a one sample landed on a 50 N peak. **So the drop was a contact event that had always been there,
+not the mass model and not a planner or controller profile transient.**
+
+**Why the plate scraped.** The planner held the Ø270 plate as its inscribed square (half-size R/√2 = 95 mm; W25a). The
+outer 40 mm of the rim was never checked against the furniture. On the transfer the hand turns from the 45° pick to the
+vertical place, and the rim swung into the tub face and under the dishwasher top. The run still passed, because only
+robot–furniture contact fails a run, not held-object–furniture contact.
+
+**The pre-W44a minimum (92 / 57) was a measurement artifact.** It was the first sample of *open the jaw to the object*.
+`_log` samples every 10 steps within a segment, so the sample spacing across a segment boundary is 1–10 steps, but the
+COM finite differences divided by a fixed 10 steps. The base was still creeping (0.056 m/s) at the end of the drive, and
+the 14 ms gap read as a velocity drop: a false deceleration spike.
+
+**Fixes ($0, task planner and measurement only; no hardware, masses or pass rules changed).**
+1. The kitchen plate is held as the disc it is: a cylinder obstacle (r 135 mm, 15 mm thick) on every path check
+   (`runner.hold_object(shape="cyl")`, a second mocap shape in `robot.Kin`). The transfer is now planned around the dishwasher top
+   and tub, and the nominal run has no plate–furniture contact before the descent into the rack.
+2. The ZMP finite differences use the true sample spacing.
+3. The JSON now records where each run's minimum falls (`zmp_at`) and each Monte Carlo trial's margins.
+
+**Result.** Kitchen nominal **123 / 95 mm** (W44a 66 / 21; pre-W44a 92 / 57). The minimum is now *pinch the rim*, the
+hand pressing the plate onto the dish rack's base: a real, static load. Fix 2 also raises other tasks' nominal minima
+that had been set by segment-boundary artifacts: fetch 88 → 125 mm (diamond), floor 88 → 109, vacuum 36 → 74, vacuum
+'under' 3 → 113. Basket, shelf and the cloth tasks are unchanged.
+
+**Monte Carlo (the full run, the first since W29b).**
+- Nominal 8 / 21 configurations pass before and after (pre-W44a tree, dce3ee7: 7 / 21).
+- Monte Carlo successes: W29b 215 / 400, pre-W44a 173 (vacuum push+pull was not run there: its nominal failed),
+  W44a 186, **W45a 183**.
+- Kitchen: W29b 14, pre-W44a 9, W44a 11, **W45a 8 / 50**. The 3 trials lost (seeds 1000, 1012, 1048) are not the scrape.
+  With the disc the planner rejects their direct transfer (the real clearance was under the 4 mm rule) and takes a via
+  path. The plate then reaches the slot 4 mm further off and lands on a tine. The kitchen's Monte Carlo is limited by the
+  slot fit (± 6.7 mm for the 15 mm plate): ≈ 5° of plate tilt in the pinch (± 12 mm at the bottom edge), or a 7–10 mm y
+  offset. The run-to-run spread of 8–14 / 50 sits inside that coin-flip band.
+- W45a tried W28b's suggested $0 fix, a wrist-camera y correction on the slot before the descent: +1 / 50 (2 gained, 1 lost
+  to reach at the slot bottom). It was not kept; plate tilt is the larger term.
+- The fetch, can and shelf drops since W29b (46 → 41, 47 → 39, 20 → 14) were already in the pre-W44a tree. They come from
+  the W30a–W43 changes, not from W44a or W45a, and were not caught because the Monte Carlo had not been re-run.
+
+**Worst margins in passing trials (W45a).**
+- Kitchen: 98 mm on the diamond (all trials 49).
+- Fetch: 86; floor: 101; shelf: 64; vacuum: 26.
+- **Basket (b) floor by the bed: −86 mm on the diamond (−34 on the octagon) in a passing trial (seed 1035).** The tree before W45a gives the same
+  value. In *hooks down* / *hooks in* the right upper arm presses on the basket at ≈ 160 N (137 N up, 69 N back on the
+  robot) for ≈ 0.5 s, and the ZMP leaves the support polygon backwards.
+- The run passes because arm–object contact is recorded (`ocontacts`) but is not a failure criterion.
+- This is a planner gap in the basket fallback, an arm–load contact that the path check's 10 mm load box does not catch
+  under pose noise. It is a watch item for the next basket work, not part of this fix.
+- The negative "all trials" values for the vacuum (−288 / −673 mm) are supervisor-fault trials, which are simulation
+  blow-ups that already fail.
+
 
 **Bottom line (W28b, 2026-11-29).** With the drawn rack1 hand, **5 of the 8 use cases run end to end as designed** (W25a: 4):
 fetch, floor pickup, **kitchen** (new: the hook lip is off the pinch face), high shelf and stick vacuum. Robustness rose
@@ -234,7 +329,7 @@ some phases continue with a person near.
 | Laundry basket onto the bed | as designed, (a), (c), lift +0.10 m | the upper arm meets the basket's near face side-on at the raise to bed height (the lip's height makes no difference: R2b) | (b) as the task definition ($0, passes); else the lift +0.10 m with a posture change, not the lip | $0 / lift ≲ $15 | owner (task definition) / lift |
 | Basket, any carry | fixed (W29a) | W28b: 5 mm of lip under the 12 mm bar, no stop at its end | done: 13.5 mm seat + 2 mm up-stand, captured under a 20 % side load (gripper_rack.md) | $0 print | — |
 | Basket on the floor by the bed (b) | MC 32/50 | one hand stops ≈ 40 mm high, 6° tilted, short of its bar (10: reach on that side, the same seeds with W28b's lip), the hands 5–7 mm past the 0.45 box face lowering from the carry (6), the load clearance at the lift (2) | re-square the base on the wrist cameras' bar fix before the hooks go down; plan the carry 1 cm inside the box face | $0 | no |
-| Kitchen | MC 14/50 | the plate lands on a tine (±1 cm vs 32 mm pitch), the base next to the open door, reach from behind the door | wrist-camera fix on the slot before the descent; a side approach past the door | $0 | no |
+| Kitchen | MC 8/50 (W45a; W29b 14, W44a 11) | the plate lands on a tine: the slot is ±6.7 mm for the 15 mm plate; W45a's trials: ≈ 5° plate tilt in the pinch (±12 mm at the bottom edge) or a 7–10 mm y offset; the base next to the open door, reach from behind the door | a firmer plate hold against tilt (pinch torsion); W45a tried the wrist-camera y fix on the slot before the descent: +1/50 only (2 gained, 1 lost to reach at the slot), not kept; a side approach past the door | $0 | no |
 | Floor, shelf | MC 31, 20/50 | reach at the lift's bottom / the 1.45 m shelf | a tilted floor grasp; the lift +0.10 m for the shelf | $0 / lift | lift: yes |
 | Vacuum | MC 12/50 | coverage on the push-only lanes; time ×1.5 | the closed head loop is in; 'under' reach (a pole adapter, W25c) would allow pulls again | $0 | no |
 | Towel, T-shirt | as W25a | the upper arm on the table laying the far half; the hem 0.62 m out; open-loop cloth | 12(d): closed-loop cloth (drag toward the robot, re-grasp), then the lift | $0 + the lift | the lift: yes |
@@ -243,16 +338,16 @@ some phases continue with a person near.
 
 | Configuration | Nominal | First limit | Monte Carlo (50) | Cycle (s) | Wrist pitch peak / p90 (N·m) |
 |---|---|---|---|---|---|
-| as designed (rack1 hook lip, basket mode z ≤ 0.85), D20 motors | ❌ | **arm–load collision**: 'raise over the bed height' at 17 % of the line: collision: held object upper_r×held -5 mm; held object upper_r×held -6 mm; held object fore_r×held 7 mm | — | 31 | 1.07 / 0.28 |
-| as designed (rack1 hook lip, basket mode z ≤ 0.85), default motors (GIM6010-8) | ❌ | **arm–load collision**: 'raise over the bed height' at 17 % of the line: collision: held object upper_r×held -5 mm; held object upper_r×held -6 mm; held object fore_r×held 7 mm | — | 31 | 1.07 / 0.28 |
-| (a) set-down box x ≤ 0.50 with the base stopped + ramped capture check, D20 | ❌ | **arm–load collision**: 'raise over the bed height' at 17 % of the line: collision: held object upper_r×held 3 mm; held object upper_r×held 2 mm; held object upper_l×held 3 mm | — | 33 | 0.57 / 0.33 |
-| (b) on the floor by the bed (fallback task definition) + (a), D20 | ✅ | — | 32/50 (supervisor workspace rule 6, arm–load collision 2, grasp 10) | 42 | 1.10 / 0.30 |
-| (c) elbows out: shoulder roll ≥ 4° (abducted) from the carry on + (a), D20 | ❌ | **reach / joint limits**: no IK solution within tolerance (closest 5 mm / 7°, 5 mm / 7°) | — | 33 | 0.57 / 0.33 |
-| (c) wrists pitched 10° (fingertips toward the basket centre, forearms out over the rim) + (a), D20 | ❌ | **arm–load collision**: 'raise over the bed height' at 17 % of the line: collision: held object upper_r×held -10 mm; held object upper_r×held -10 mm; held object fore_r×held 3 mm | — | 32 | 0.61 / 0.33 |
-| (c) wrists pitched 10° the other way (fingertips toward the end walls) + (a), D20 | ❌ | **arm–load collision**: 'raise over the bed height' at 17 % of the line: collision: held object upper_r×held 5 mm; held object upper_r×held 5 mm; held object upper_l×held 5 mm | — | 33 | 0.75 / 0.49 |
-| (c) W25a's 20° tilt along the bar (wrist flexion saved) + (a), D20 | ❌ | **reach / joint limits**: 'pull in to carry (walk into the load box)' at 100 % of the line: no IK solution within tolerance (closest 6 mm / 2°, 0 mm / 0°) | — | 12 | 3.16 / 2.79 |
-| D20 + lift and mast +0.10 m (comparison only) | ❌ | **arm–load collision**: 'raise over the bed height' at 83 % of the line: collision: held object upper_r×held 3 mm; held object upper_r×held 2 mm; held object upper_l×held 3 mm | — | 31 | 1.07 / 0.28 |
-| D20 + lift +0.10 m + (a) (comparison only) | ❌ | **arm–load collision**: 'raise over the bed height' at 83 % of the line: collision: held object upper_r×held 5 mm; held object upper_r×held 4 mm; held object upper_l×held 5 mm | — | 33 | 0.57 / 0.33 |
+| as designed (rack1 hook lip, basket mode z ≤ 0.85), D20 motors | ❌ | **arm–load collision**: 'pull in to carry (walk into the load box)' at 100 % of the line: collision: held object upper_r×held -2 mm; held object upper_r×held -3 mm; held object fore_r×held 9 mm | — | 10 | 1.09 / 0.43 |
+| as designed (rack1 hook lip, basket mode z ≤ 0.85), default motors (GIM6010-8) | ❌ | **arm–load collision**: 'pull in to carry (walk into the load box)' at 100 % of the line: collision: held object upper_r×held -2 mm; held object upper_r×held -3 mm; held object fore_r×held 9 mm | — | 10 | 1.09 / 0.43 |
+| (a) set-down box x ≤ 0.50 with the base stopped + ramped capture check, D20 | ❌ | **arm–load collision**: 'pull in to carry (walk into the load box)' at 100 % of the line: collision: held object upper_r×held 7 mm; held object upper_r×held 6 mm; held object upper_l×held 7 mm | — | 11 | 0.59 / 0.43 |
+| (b) on the floor by the bed (fallback task definition) + (a), D20 | ✅ | — | 29/50 (arm–load collision 6, supervisor workspace rule 5, grasp 10) | 42 | 1.10 / 0.31 |
+| (c) elbows out: shoulder roll ≥ 4° (abducted) from the carry on + (a), D20 | ❌ | **arm–load collision**: 'pull in to carry (walk into the load box)' at 100 % of the line: collision: held object upper_r×held 7 mm; held object upper_r×held 6 mm; held object upper_l×held 7 mm | — | 11 | 0.59 / 0.43 |
+| (c) wrists pitched 10° (fingertips toward the basket centre, forearms out over the rim) + (a), D20 | ❌ | **arm–load collision**: 'pull in to carry (walk into the load box)' at 100 % of the line: collision: held object upper_r×held -5 mm; held object upper_r×held -5 mm; held object fore_r×held 7 mm | — | 11 | 0.59 / 0.43 |
+| (c) wrists pitched 10° the other way (fingertips toward the end walls) + (a), D20 | ❌ | **grasp**: ramped capture check: a hook does not carry its share after one re-seat | — | 13 | 0.45 / 0.42 |
+| (c) W25a's 20° tilt along the bar (wrist flexion saved) + (a), D20 | ❌ | **reach / joint limits**: 'pull in to carry (walk into the load box)' at 100 % of the line: no IK solution within tolerance (closest 6 mm / 2°, 0 mm / 0°) | — | 12 | 3.17 / 2.79 |
+| D20 + lift and mast +0.10 m (comparison only) | ❌ | **arm–load collision**: 'raise over the bed height' at 67 % of the line: collision: held object upper_r×held 6 mm; held object upper_r×held 5 mm; held object upper_l×held 6 mm | — | 31 | 1.09 / 0.28 |
+| D20 + lift +0.10 m + (a) (comparison only) | ❌ | **arm–load collision**: 'raise over the bed height' at 67 % of the line: collision: held object upper_r×held 9 mm; held object upper_r×held 8 mm; held object upper_l×held 9 mm | — | 33 | 0.59 / 0.35 |
 
 ## Wrist torque with the rack1 hand (+51 g, l_hand 0.156 m)
 
@@ -260,17 +355,17 @@ Wrist pitch (DM-J4310, 3 N·m rated) and wrist roll (STS3215, 0.98 N·m rated): 
 
 | Task (run) | Pitch peak / p90 nominal | Pitch: MC (passing) worst peak / median p90 | Roll peak / p90 nominal | Roll: MC (passing) worst peak / median p90 | Passing trials with roll > 0.98 | … with pitch > 3 (peak, transient) |
 |---|---|---|---|---|---|---|
-| basket | 1.10 / 0.30 | 7.00 / 0.45 | 0.20 / 0.15 | 1.94 / 0.21 | 3/32 | 23/32 |
-| fetch | 0.66 / 0.57 | 7.00 / 0.59 | 0.21 / 0.08 | 1.46 / 0.08 | 2/46 | 9/46 |
-| fetch Ø66 | 0.91 / 0.71 | 7.00 / 0.72 | 0.20 / 0.11 | 2.94 / 0.11 | 4/47 | 9/47 |
-| floor | 0.47 / 0.43 | 1.51 / 0.43 | 0.13 / 0.07 | 0.95 / 0.08 | 0/31 | 0/31 |
-| kitchen | 2.02 / 1.60 | 4.00 / 1.45 | 0.30 / 0.13 | 0.46 / 0.10 | 0/14 | 1/14 |
-| shelf | 1.63 / 1.13 | 7.00 / 1.12 | 0.14 / 0.09 | 1.72 / 0.09 | 3/20 | 5/20 |
-| vacuum (push-only, W25b rule) | 4.63 / 2.30 | 6.37 / 2.16 | 1.55 / 1.06 | 1.76 / 1.02 | 12/12 | 12/12 |
-| vacuum push + pull (side) | 4.63 / 2.54 | 7.00 / 2.27 | 1.55 / 1.05 | 2.01 / 1.08 | 13/13 | 13/13 |
-| vacuum 'under' | 0.28 / 0.26 | — | 0.02 / 0.02 | — | — | — |
-| towel | 1.15 / 0.40 | — | 0.69 / 0.09 | — | — | — |
-| T-shirt | 1.37 / 0.39 | — | 0.75 / 0.09 | — | — | — |
+| basket | 1.10 / 0.31 | 7.00 / 0.43 | 0.20 / 0.15 | 1.20 / 0.21 | 1/29 | 18/29 |
+| fetch | 0.67 / 0.58 | 7.00 / 0.60 | 0.21 / 0.08 | 1.46 / 0.07 | 1/41 | 7/41 |
+| fetch Ø66 | 0.93 / 0.72 | 7.00 / 0.73 | 0.20 / 0.11 | 1.17 / 0.11 | 2/39 | 5/39 |
+| floor | 0.48 / 0.44 | 1.40 / 0.44 | 0.13 / 0.07 | 0.85 / 0.08 | 0/30 | 0/30 |
+| kitchen | 2.01 / 1.52 | 3.05 / 1.57 | 0.22 / 0.12 | 0.30 / 0.13 | 0/8 | 1/8 |
+| shelf | 1.61 / 1.14 | 7.00 / 1.19 | 0.22 / 0.12 | 1.41 / 0.14 | 1/14 | 1/14 |
+| vacuum (push-only, W25b rule) | 4.67 / 2.14 | 6.66 / 1.96 | 1.54 / 1.01 | 1.76 / 1.03 | 10/10 | 10/10 |
+| vacuum push + pull (side) | 4.67 / 2.50 | 6.66 / 2.34 | 1.54 / 1.03 | 1.76 / 1.08 | 12/12 | 12/12 |
+| vacuum 'under' | 0.29 / 0.27 | — | 0.02 / 0.02 | — | — | — |
+| towel | 1.19 / 0.41 | — | 0.71 / 0.09 | — | — | — |
+| T-shirt | 1.34 / 0.40 | — | 0.77 / 0.09 | — | — | — |
 
 ## People in the room: task time lost to the 3.5 m pauses (rules unchanged: the owner's call)
 
@@ -360,16 +455,16 @@ Columns: nominal run (no noise) pass / fail and the first limiting factor; Monte
 
 | Configuration | Nominal | Limiting factor (first failure) | Monte Carlo | Cycle (s) | Worst joint torque | ZMP oct / dia (mm) |
 |---|---|---|---|---|---|---|
-| as designed (rack1 hook lip, basket mode z ≤ 0.85), D20 motors | ❌ fail | **arm–load collision**: 'raise over the bed height' at 17 % of the line: collision: held object upper_r×held -5 mm; held object upper_r×held -6 mm; held object fore_r×held 7 mm | — | (31) | pitch_l 39% of peak / 114% of rated; > rated: pitch_r 24 s, pitch_l 24 s | 19 / 11 |
-| as designed (rack1 hook lip, basket mode z ≤ 0.85), default motors (GIM6010-8) | ❌ fail | **arm–load collision**: 'raise over the bed height' at 17 % of the line: collision: held object upper_r×held -5 mm; held object upper_r×held -6 mm; held object fore_r×held 7 mm | — | (31) | pitch_l 78% of peak / 171% of rated; > rated: pitch_r 24 s, elbow_r 24 s, pitch_l 24 s | 18 / 11 |
-| (a) set-down box x ≤ 0.50 with the base stopped + ramped capture check, D20 | ❌ fail | **arm–load collision**: 'raise over the bed height' at 17 % of the line: collision: held object upper_r×held 3 mm; held object upper_r×held 2 mm; held object upper_l×held 3 mm | — | (33) | pitch_l 38% of peak / 113% of rated; > rated: pitch_r 24 s, pitch_l 24 s | 64 / 49 |
-| (b) on the floor by the bed (fallback task definition) + (a), D20 | ✅ pass | — | 32/50 (supervisor workspace rule 6, arm–load collision 2, grasp 10) | 42, MC median 40 | pitch_l 38% of peak / 113% of rated; > rated: pitch_r 29 s, pitch_l 29 s | 52 / 40 |
-| (c) elbows out: shoulder roll ≥ 4° (abducted) from the carry on + (a), D20 | ❌ fail | **reach / joint limits**: no IK solution within tolerance (closest 5 mm / 7°, 5 mm / 7°) | — | (33) | pitch_l 38% of peak / 113% of rated; > rated: pitch_r 24 s, pitch_l 24 s | 64 / 49 |
-| (c) wrists pitched 10° (fingertips toward the basket centre, forearms out over the rim) + (a), D20 | ❌ fail | **arm–load collision**: 'raise over the bed height' at 17 % of the line: collision: held object upper_r×held -10 mm; held object upper_r×held -10 mm; held object fore_r×held 3 mm | — | (32) | pitch_l 38% of peak / 112% of rated; > rated: pitch_r 15 s, pitch_l 14 s | 64 / 49 |
-| (c) wrists pitched 10° the other way (fingertips toward the end walls) + (a), D20 | ❌ fail | **arm–load collision**: 'raise over the bed height' at 17 % of the line: collision: held object upper_r×held 5 mm; held object upper_r×held 5 mm; held object upper_l×held 5 mm | — | (33) | pitch_l 39% of peak / 114% of rated; > rated: pitch_r 24 s, pitch_l 24 s | 64 / 48 |
-| (c) W25a's 20° tilt along the bar (wrist flexion saved) + (a), D20 | ❌ fail | **reach / joint limits**: 'pull in to carry (walk into the load box)' at 100 % of the line: no IK solution within tolerance (closest 6 mm / 2°, 0 mm / 0°) | — | (12) | wpitch_r 45% of peak / 105% of rated; > rated: pitch_r 3 s, wpitch_r 0 s, pitch_l 3 s | 64 / 50 |
-| D20 + lift and mast +0.10 m (comparison only) | ❌ fail | **arm–load collision**: 'raise over the bed height' at 83 % of the line: collision: held object upper_r×held 3 mm; held object upper_r×held 2 mm; held object upper_l×held 3 mm | — | (31) | pitch_l 39% of peak / 114% of rated; > rated: pitch_r 24 s, pitch_l 24 s | 19 / 12 |
-| D20 + lift +0.10 m + (a) (comparison only) | ❌ fail | **arm–load collision**: 'raise over the bed height' at 83 % of the line: collision: held object upper_r×held 5 mm; held object upper_r×held 4 mm; held object upper_l×held 5 mm | — | (33) | pitch_l 38% of peak / 113% of rated; > rated: pitch_r 24 s, pitch_l 24 s | 64 / 49 |
+| as designed (rack1 hook lip, basket mode z ≤ 0.85), D20 motors | ❌ fail | **arm–load collision**: 'pull in to carry (walk into the load box)' at 100 % of the line: collision: held object upper_r×held -2 mm; held object upper_r×held -3 mm; held object fore_r×held 9 mm | — | (10) | pitch_l 56% of peak / 108% of rated; > rated: pitch_r 2 s, pitch_l 2 s | 25 / 17 |
+| as designed (rack1 hook lip, basket mode z ≤ 0.85), default motors (GIM6010-8) | ❌ fail | **arm–load collision**: 'pull in to carry (walk into the load box)' at 100 % of the line: collision: held object upper_r×held -2 mm; held object upper_r×held -3 mm; held object fore_r×held 9 mm | — | (10) | pitch_l 77% of peak / 169% of rated; > rated: pitch_r 2 s, elbow_r 2 s, pitch_l 2 s | 25 / 16 |
+| (a) set-down box x ≤ 0.50 with the base stopped + ramped capture check, D20 | ❌ fail | **arm–load collision**: 'pull in to carry (walk into the load box)' at 100 % of the line: collision: held object upper_r×held 7 mm; held object upper_r×held 6 mm; held object upper_l×held 7 mm | — | (11) | pitch_l 55% of peak / 106% of rated; > rated: pitch_r 3 s, pitch_l 3 s | 68 / 53 |
+| (b) on the floor by the bed (fallback task definition) + (a), D20 | ✅ pass | — | 29/50 (arm–load collision 6, supervisor workspace rule 5, grasp 10) | 42, MC median 40 | pitch_l 55% of peak / 106% of rated; > rated: pitch_r 11 s, pitch_l 11 s | 65 / 50 |
+| (c) elbows out: shoulder roll ≥ 4° (abducted) from the carry on + (a), D20 | ❌ fail | **arm–load collision**: 'pull in to carry (walk into the load box)' at 100 % of the line: collision: held object upper_r×held 7 mm; held object upper_r×held 6 mm; held object upper_l×held 7 mm | — | (11) | pitch_l 55% of peak / 106% of rated; > rated: pitch_r 3 s, pitch_l 3 s | 68 / 53 |
+| (c) wrists pitched 10° (fingertips toward the basket centre, forearms out over the rim) + (a), D20 | ❌ fail | **arm–load collision**: 'pull in to carry (walk into the load box)' at 100 % of the line: collision: held object upper_r×held -5 mm; held object upper_r×held -5 mm; held object fore_r×held 7 mm | — | (11) | pitch_l 55% of peak / 106% of rated; > rated: pitch_r 3 s, pitch_l 3 s | 69 / 53 |
+| (c) wrists pitched 10° the other way (fingertips toward the end walls) + (a), D20 | ❌ fail | **grasp**: ramped capture check: a hook does not carry its share after one re-seat | — | (13) | pitch_l 18% of peak / 35% of rated | -336 / -263 |
+| (c) W25a's 20° tilt along the bar (wrist flexion saved) + (a), D20 | ❌ fail | **reach / joint limits**: 'pull in to carry (walk into the load box)' at 100 % of the line: no IK solution within tolerance (closest 6 mm / 2°, 0 mm / 0°) | — | (12) | pitch_r 56% of peak / 108% of rated; > rated: pitch_r 3 s, wpitch_r 0 s, pitch_l 3 s | 69 / 53 |
+| D20 + lift and mast +0.10 m (comparison only) | ❌ fail | **arm–load collision**: 'raise over the bed height' at 67 % of the line: collision: held object upper_r×held 6 mm; held object upper_r×held 5 mm; held object upper_l×held 6 mm | — | (31) | pitch_l 56% of peak / 108% of rated; > rated: pitch_r 4 s, pitch_l 4 s | 26 / 17 |
+| D20 + lift +0.10 m + (a) (comparison only) | ❌ fail | **arm–load collision**: 'raise over the bed height' at 67 % of the line: collision: held object upper_r×held 9 mm; held object upper_r×held 8 mm; held object upper_l×held 9 mm | — | (33) | pitch_l 55% of peak / 106% of rated; > rated: pitch_r 4 s, pitch_l 4 s | 69 / 53 |
 
 (a) set-down box x ≤ 0.50 with the base stopped + ramped capture check, D20: recaptures 0
 
@@ -378,8 +473,6 @@ Columns: nominal run (no noise) pass / fail and the first limiting factor; Monte
 (c) elbows out: shoulder roll ≥ 4° (abducted) from the carry on + (a), D20: recaptures 0
 
 (c) wrists pitched 10° (fingertips toward the basket centre, forearms out over the rim) + (a), D20: recaptures 0
-
-(c) wrists pitched 10° the other way (fingertips toward the end walls) + (a), D20: recaptures 0
 
 (c) W25a's 20° tilt along the bar (wrist flexion saved) + (a), D20: recaptures 0
 
@@ -393,8 +486,8 @@ D20 + lift +0.10 m + (a) (comparison only): recaptures 0
 
 | Configuration | Nominal | Limiting factor (first failure) | Monte Carlo | Cycle (s) | Worst joint torque | ZMP oct / dia (mm) |
 |---|---|---|---|---|---|---|
-| as designed (45° grasp, place 8 cm into the counter) | ✅ pass | — | 46/50 (supervisor fault 3, task outcome 1) | 31, MC median 31 | pitch_r 19% of peak / 42% of rated | 113 / 87 |
-| 355 ml can Ø66 mm (45° grasp) | ✅ pass | — | 47/50 (supervisor fault 2, task outcome 1) | 30, MC median 31 | pitch_r 21% of peak / 45% of rated | 113 / 87 |
+| as designed (45° grasp, place 8 cm into the counter) | ✅ pass | — | 41/50 (furniture clearance 5, supervisor fault 3, task outcome 1) | 31, MC median 33 | pitch_r 18% of peak / 39% of rated | 162 / 125 |
+| 355 ml can Ø66 mm (45° grasp) | ✅ pass | — | 39/50 (furniture clearance 5, supervisor fault 5, task outcome 1) | 30, MC median 32 | pitch_r 19% of peak / 42% of rated | 162 / 125 |
 
 ![fetch](../../rnd/out/tasks_sim/fetch__as.png)
 ![fetch](../../rnd/out/tasks_sim/fetch__can66.png)
@@ -403,7 +496,7 @@ D20 + lift +0.10 m + (a) (comparison only): recaptures 0
 
 | Configuration | Nominal | Limiting factor (first failure) | Monte Carlo | Cycle (s) | Worst joint torque | ZMP oct / dia (mm) |
 |---|---|---|---|---|---|---|
-| as designed (top-down, the remote between the 2 mm tips) | ✅ pass | — | 31/50 (reach / joint limits 16, task outcome 2, furniture clearance 1) | 19, MC median 20 | pitch_r 17% of peak / 38% of rated | 118 / 90 |
+| as designed (top-down, the remote between the 2 mm tips) | ✅ pass | — | 30/50 (reach / joint limits 16, self-collision 1, task outcome 2, furniture clearance 1) | 19, MC median 20 | pitch_r 15% of peak / 34% of rated | 141 / 109 |
 
 ![floor](../../rnd/out/tasks_sim/floor__as.png)
 
@@ -411,7 +504,7 @@ D20 + lift +0.10 m + (a) (comparison only): recaptures 0
 
 | Configuration | Nominal | Limiting factor (first failure) | Monte Carlo | Cycle (s) | Worst joint torque | ZMP oct / dia (mm) |
 |---|---|---|---|---|---|---|
-| as designed (45° pinch of the rim, top-down into the rack) | ✅ pass | — | 14/50 (task outcome 18, furniture clearance 11, reach / joint limits 6, supervisor fault 1) | 42, MC median 38 | elbow_r 36% of peak / 79% of rated; > rated: pitch_r 1 s, elbow_r 1 s, wpitch_r 0 s | 20 / -13 |
+| as designed (45° pinch of the rim, top-down into the rack) | ✅ pass | — | 8/50 (task outcome 18, supervisor fault 2, furniture clearance 16, reach / joint limits 6) | 43, MC median 42 | wpitch_r 29% of peak / 67% of rated | 123 / 95 |
 
 ![kitchen](../../rnd/out/tasks_sim/kitchen__as.png)
 
@@ -419,7 +512,7 @@ D20 + lift +0.10 m + (a) (comparison only): recaptures 0
 
 | Configuration | Nominal | Limiting factor (first failure) | Monte Carlo | Cycle (s) | Worst joint torque | ZMP oct / dia (mm) |
 |---|---|---|---|---|---|---|
-| as designed (side grasp at 1.45 m) | ✅ pass | — | 20/50 (reach / joint limits 18, furniture contact 2, furniture clearance 5, task outcome 4, supervisor fault 1) | 17, MC median 18 | elbow_r 31% of peak / 68% of rated | 142 / 98 |
+| as designed (side grasp at 1.45 m) | ✅ pass | — | 14/50 (reach / joint limits 19, furniture contact 1, furniture clearance 9, self-collision 4, supervisor fault 1, task outcome 2) | 16, MC median 19 | wpitch_r 23% of peak / 54% of rated | 125 / 83 |
 
 ![shelf](../../rnd/out/tasks_sim/shelf__as.png)
 
@@ -427,16 +520,16 @@ D20 + lift +0.10 m + (a) (comparison only): recaptures 0
 
 | Configuration | Nominal | Limiting factor (first failure) | Monte Carlo | Cycle (s) | Worst joint torque | ZMP oct / dia (mm) |
 |---|---|---|---|---|---|---|
-| as designed (W25b pole rule: across the jaw, side posture, push-only strokes; 5 lanes × 0.15 m) | ✅ pass | — | 12/50 (task outcome 16, supervisor fault 18, reach / joint limits 4) | 116, MC median 120 | wpitch_l 66% of peak / 154% of rated; > rated: yaw_r 9 s, elbow_l 5 s, wpitch_l 17 s | 59 / 36 |
-| push-only, W25a's 4 lanes × 0.20 m | ❌ fail | **task outcome**: coverage 83%, head flat on the floor 98% of the time, still in both hands: True | — | (97) | wpitch_l 66% of peak / 154% of rated; > rated: yaw_r 8 s, elbow_l 5 s, wpitch_l 13 s | 67 / 45 |
-| side posture, push + pull strokes, 4 lanes (W25a; breaks W25b's pull rule: comparison) | ✅ pass | — | 13/50 (supervisor fault 17, task outcome 16, reach / joint limits 4) | 96, MC median 99 | wpitch_l 66% of peak / 154% of rated; > rated: yaw_r 10 s, elbow_l 6 s, wpitch_l 14 s | 68 / 44 |
-| 'under' posture both hands, push + pull (the posture W25b allows pulls in) | ❌ fail | **reach / joint limits**: no IK solution within tolerance (closest 25 mm / 11°, 88 mm / 38°) (also from 6 other base positions; 0 not reachable) | — | (5) | elbow_r 13% of peak / 29% of rated | 36 / 8 |
+| as designed (W25b pole rule: across the jaw, side posture, push-only strokes; 5 lanes × 0.15 m) | ✅ pass | — | 10/50 (task outcome 18, supervisor fault 18, reach / joint limits 4) | 115, MC median 118 | wpitch_l 67% of peak / 156% of rated; > rated: yaw_r 9 s, elbow_l 4 s, wpitch_l 16 s | 107 / 74 |
+| push-only, W25a's 4 lanes × 0.20 m | ❌ fail | **task outcome**: coverage 84%, head flat on the floor 98% of the time, still in both hands: True | — | (97) | wpitch_l 67% of peak / 156% of rated; > rated: yaw_r 8 s, elbow_l 4 s, wpitch_l 13 s | 107 / 73 |
+| side posture, push + pull strokes, 4 lanes (W25a; breaks W25b's pull rule: comparison) | ✅ pass | — | 12/50 (supervisor fault 16, task outcome 18, reach / joint limits 4) | 96, MC median 99 | wpitch_l 67% of peak / 156% of rated; > rated: yaw_r 10 s, elbow_l 5 s, wpitch_l 14 s | 107 / 73 |
+| 'under' posture both hands, push + pull (the posture W25b allows pulls in) | ❌ fail | **reach / joint limits**: no IK solution within tolerance (closest 25 mm / 11°, 88 mm / 38°) (also from 6 other base positions; 0 not reachable) | — | (5) | elbow_r 13% of peak / 29% of rated | 156 / 113 |
 
-as designed (W25b pole rule: across the jaw, side posture, push-only strokes; 5 lanes × 0.15 m): coverage 0.90, on_floor 0.97, s_per_m2 166.71, stroke_time 99.19
+as designed (W25b pole rule: across the jaw, side posture, push-only strokes; 5 lanes × 0.15 m): coverage 0.92, on_floor 0.97, s_per_m2 165.78, stroke_time 98.64
 
-push-only, W25a's 4 lanes × 0.20 m: coverage 0.83, on_floor 0.98, s_per_m2 135.04, stroke_time 80.35
+push-only, W25a's 4 lanes × 0.20 m: coverage 0.84, on_floor 0.98, s_per_m2 134.88, stroke_time 80.26
 
-side posture, push + pull strokes, 4 lanes (W25a; breaks W25b's pull rule: comparison): coverage 0.91, on_floor 0.98, s_per_m2 132.68, stroke_time 78.94
+side posture, push + pull strokes, 4 lanes (W25a; breaks W25b's pull rule: comparison): coverage 0.92, on_floor 0.98, s_per_m2 133.82, stroke_time 79.62
 
 ![vacuum](../../rnd/out/tasks_sim/vacuum__as.png)
 ![vacuum](../../rnd/out/tasks_sim/vacuum__push4.png)
@@ -446,7 +539,7 @@ side posture, push + pull strokes, 4 lanes (W25a; breaks W25b's pull rule: compa
 
 | Configuration | Nominal | Limiting factor (first failure) | Monte Carlo | Cycle (s) | Worst joint torque | ZMP oct / dia (mm) |
 |---|---|---|---|---|---|---|
-| as designed | ❌ fail | **furniture clearance**: collision: furniture upper_r×table_top -32 mm; furniture upper_r×table_top -32 mm; furniture upper_r×table_top -32 mm | — | (16) | wroll_l 24% of peak / 71% of rated | 139 / 106 |
+| as designed | ❌ fail | **furniture clearance**: collision: furniture upper_r×table_top -29 mm; furniture upper_r×table_top -29 mm; furniture upper_r×table_top -29 mm | — | (16) | wroll_l 24% of peak / 72% of rated | 138 / 106 |
 
 as designed: fold_err_cm 60.13, area_ratio 1.00
 
@@ -456,7 +549,7 @@ as designed: fold_err_cm 60.13, area_ratio 1.00
 
 | Configuration | Nominal | Limiting factor (first failure) | Monte Carlo | Cycle (s) | Worst joint torque | ZMP oct / dia (mm) |
 |---|---|---|---|---|---|---|
-| as designed | ❌ fail | **reach / joint limits**: no IK solution within tolerance (closest 118 mm / 19°, 118 mm / 19°) | — | (18) | wroll_l 26% of peak / 77% of rated | 139 / 106 |
+| as designed | ❌ fail | **reach / joint limits**: no IK solution within tolerance (closest 118 mm / 19°, 118 mm / 19°) | — | (18) | wroll_l 26% of peak / 78% of rated | 138 / 106 |
 
 as designed: area_ratio 1.00
 
@@ -468,15 +561,15 @@ Approach directions reachable at each task's key hand position (right arm, any w
 
 | Task | Key pose | Directions reachable | Needed direction reachable | Margin | Wrist at the solution (pitch / roll) |
 |---|---|---|---|---|---|
-| basket | floor pick: handles z 0.26, 0.50 out | 69% | ✅ | 88° | 88° / -0° |
+| basket | floor pick: handles z 0.26, 0.50 out | 67% | ✅ | 70° | 88° / -0° |
 | basket | set on the bed: handles z 0.83, 0.45 out | 71% | ✅ | 20° | 114° / -0° |
 | fetch | 45° grasp at the table (z 0.83) | 74% | ✅ | 60° | 79° / -0° |
-| fetch | 45° place on the counter (z 0.98) | 67% | ✅ | 22° | 117° / -0° |
+| fetch | 45° place on the counter (z 0.98) | 65% | ✅ | 22° | 117° / -0° |
 | floor | top-down pick on the floor (z 0.02) | 29% | ✅ | 23° | 93° / -0° |
 | kitchen | 45° pinch of a plate rim (z 1.12) | 65% | ✅ | 31° | 107° / -0° |
-| kitchen | plate into the lower rack (z 0.43) | 64% | ✅ | 74° | 102° / 0° |
+| kitchen | plate into the lower rack (z 0.43) | 50% | ✅ | 45° | 102° / 0° |
 | shelf | side grasp on the 1.40 m shelf (z 1.45) | 24% | ✅ | 23° | 85° / -0° |
-| vacuum | handle (z 0.77, close to the body) | 62% | ✅ | 45° | 2° / 0° |
+| vacuum | handle (z 0.77, close to the body) | 58% | ✅ | 45° | 2° / 0° |
 | towel | cloth pinch at the table (z 0.77) | 82% | ✅ | 48° | 90° / 0° |
 
 ![dexterity map](../../rnd/out/tasks_sim/dexterity_map.png)

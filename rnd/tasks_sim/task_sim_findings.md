@@ -1,3 +1,62 @@
+## W45a findings (2026-11-30): the kitchen ZMP drop after W44a
+
+**What dropped, and where.** After W44a moved the elbow motor into the upper arm, kitchen/as's minimum ZMP margin fell
+from 92 / 57 mm (octagon / diamond) to 66 / 21 mm. The 66 / 21 is **one 20 ms sample** at t 38.51 s in *over the slot:
+pre-grasp*, the transfer with the plate from the carry pose down to 156 mm above the dishwasher slot. Both its neighbours
+read 146 / 110 or more. In that move the **held plate's rim scrapes the dishwasher top** (dw_top: 1.5 s, ≤ 39 N) **and the tub front** (dw_tub: 0.7 s,
+≤ 50 N), in 3–4-step contact bursts. The ZMP adds the object contact forces at the sampled instant, so the reading of
+that chatter is random. On the pre-W44a tree the **same scrape** is there (same forces, same times), but the samples
+missed its peaks: that segment read 112 / 72. After W44a one sample landed on a 50 N peak. **So the drop was a contact event that had always been there,
+not the mass model and not a planner or controller profile transient.**
+
+**Why the plate scraped.** The planner held the Ø270 plate as its inscribed square (half-size R/√2 = 95 mm; W25a). The
+outer 40 mm of the rim was never checked against the furniture. On the transfer the hand turns from the 45° pick to the
+vertical place, and the rim swung into the tub face and under the dishwasher top. The run still passed, because only
+robot–furniture contact fails a run, not held-object–furniture contact.
+
+**The pre-W44a minimum (92 / 57) was a measurement artifact.** It was the first sample of *open the jaw to the object*.
+`_log` samples every 10 steps within a segment, so the sample spacing across a segment boundary is 1–10 steps, but the
+COM finite differences divided by a fixed 10 steps. The base was still creeping (0.056 m/s) at the end of the drive, and
+the 14 ms gap read as a velocity drop: a false deceleration spike.
+
+**Fixes ($0, task planner and measurement only; no hardware, masses or pass rules changed).**
+1. The kitchen plate is held as the disc it is: a cylinder obstacle (r 135 mm, 15 mm thick) on every path check
+   (`runner.hold_object(shape="cyl")`, a second mocap shape in `robot.Kin`). The transfer is now planned around the dishwasher top
+   and tub, and the nominal run has no plate–furniture contact before the descent into the rack.
+2. The ZMP finite differences use the true sample spacing.
+3. The JSON now records where each run's minimum falls (`zmp_at`) and each Monte Carlo trial's margins.
+
+**Result.** Kitchen nominal **123 / 95 mm** (W44a 66 / 21; pre-W44a 92 / 57). The minimum is now *pinch the rim*, the
+hand pressing the plate onto the dish rack's base: a real, static load. Fix 2 also raises other tasks' nominal minima
+that had been set by segment-boundary artifacts: fetch 88 → 125 mm (diamond), floor 88 → 109, vacuum 36 → 74, vacuum
+'under' 3 → 113. Basket, shelf and the cloth tasks are unchanged.
+
+**Monte Carlo (the full run, the first since W29b).**
+- Nominal 8 / 21 configurations pass before and after (pre-W44a tree, dce3ee7: 7 / 21).
+- Monte Carlo successes: W29b 215 / 400, pre-W44a 173 (vacuum push+pull was not run there: its nominal failed),
+  W44a 186, **W45a 183**.
+- Kitchen: W29b 14, pre-W44a 9, W44a 11, **W45a 8 / 50**. The 3 trials lost (seeds 1000, 1012, 1048) are not the scrape.
+  With the disc the planner rejects their direct transfer (the real clearance was under the 4 mm rule) and takes a via
+  path. The plate then reaches the slot 4 mm further off and lands on a tine. The kitchen's Monte Carlo is limited by the
+  slot fit (± 6.7 mm for the 15 mm plate): ≈ 5° of plate tilt in the pinch (± 12 mm at the bottom edge), or a 7–10 mm y
+  offset. The run-to-run spread of 8–14 / 50 sits inside that coin-flip band.
+- W45a tried W28b's suggested $0 fix, a wrist-camera y correction on the slot before the descent: +1 / 50 (2 gained, 1 lost
+  to reach at the slot bottom). It was not kept; plate tilt is the larger term.
+- The fetch, can and shelf drops since W29b (46 → 41, 47 → 39, 20 → 14) were already in the pre-W44a tree. They come from
+  the W30a–W43 changes, not from W44a or W45a, and were not caught because the Monte Carlo had not been re-run.
+
+**Worst margins in passing trials (W45a).**
+- Kitchen: 98 mm on the diamond (all trials 49).
+- Fetch: 86; floor: 101; shelf: 64; vacuum: 26.
+- **Basket (b) floor by the bed: −86 mm on the diamond (−34 on the octagon) in a passing trial (seed 1035).** The tree before W45a gives the same
+  value. In *hooks down* / *hooks in* the right upper arm presses on the basket at ≈ 160 N (137 N up, 69 N back on the
+  robot) for ≈ 0.5 s, and the ZMP leaves the support polygon backwards.
+- The run passes because arm–object contact is recorded (`ocontacts`) but is not a failure criterion.
+- This is a planner gap in the basket fallback, an arm–load contact that the path check's 10 mm load box does not catch
+  under pose noise. It is a watch item for the next basket work, not part of this fix.
+- The negative "all trials" values for the vacuum (−288 / −673 mm) are supervisor-fault trials, which are simulation
+  blow-ups that already fail.
+
 
 **Bottom line (W28b, 2026-11-29).** With the drawn rack1 hand, **5 of the 8 use cases run end to end as designed** (W25a: 4):
 fetch, floor pickup, **kitchen** (new: the hook lip is off the pinch face), high shelf and stick vacuum. Robustness rose
