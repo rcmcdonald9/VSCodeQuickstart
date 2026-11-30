@@ -1143,7 +1143,7 @@ def coupling():
     lever = Pos(-60, 58, Z1 + 20) * Box(70, 10, 12)
     lever += Pos(xa, 50.0, za) * Rot(-90, 0, 0) * Cylinder(cl["hub"] / 2, 3.0, align=MIN)                 # hub in the 3 mm gap
     lever += Pos(xa, cl["tip_y"], za) * Rot(-90, 0, 0) * Cylinder(cl["shaft"] / 2, 50.0 - cl["tip_y"], align=MIN)
-    lever += Pos(xa, cl["tip_y"], za) * Rot(-90, 0, 0) * Cylinder(cl["lip"] / 2, cl["relief_y"] - 0.5 - cl["tip_y"], align=MIN)  # snap lip
+    # the split tip's Ø11.6 snap lip (in the relief, y 31.3 … 32.5) is not drawn: the guide sweeps the lever in along −y, and the lip only clears the Ø10.4 bore by flexing
     pf = HARNESS["plug_flange"]
     plug = Pos(-60 + 40, 0, Z1 - 20) * Box(20, 40, 20, align=MIN)
     plug += Pos(-60 + 40, 0, Z1 - pf["t"]) * Box(20, 2 * pf["y"], pf["t"], align=MIN)                   # flange under the wall stubs

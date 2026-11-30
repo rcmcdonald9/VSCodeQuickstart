@@ -8,14 +8,14 @@
   "generated_by": "python -m rnd.parts.harness_cad"
  },
  "summary": {
-  "routes": 80,
+  "routes": 81,
   "static_fail": 0,
   "bend_fail": 0,
   "features": 0,
   "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 444,
-  "corners_under_10xOD_everywhere": 154
+  "corners": 452,
+  "corners_under_10xOD_everywhere": 159
  },
  "routes": {
   "B-RING": {
@@ -377,6 +377,25 @@
    "fails": [],
    "crossings": [],
    "note": ""
+  },
+  "B-PCH": {
+   "group": "chassis lead",
+   "wires": {
+    "18s": 2
+   },
+   "length_mm": 329.4,
+   "r_env": 1.63,
+   "bend_static": 6.0,
+   "bend_flex": 20.0,
+   "bend_fan": 6.0,
+   "corners_min": [
+    6.8,
+    6.0
+   ],
+   "bend_fail": [],
+   "fails": [],
+   "crossings": [],
+   "note": "pre-charge pair R5 \u2192 J6 (K2_C, VBUS; 18 AWG: the 3.3 \u03a9 pulse only); the base's \u2248 0.3 m chassis-lead guidance (safety_board_kicad.md)"
   },
   "B-ESB": {
    "group": "pigtail",
