@@ -18,4 +18,46 @@ swept, harness_cad, fastener audit, the guide checker (steps 1–4), tip / thres
 - Over the battery (z 99–135) is the largest volume but has no support that does not cross the battery's drop path or the board strip.
 
 ## Done
-(in progress)
+- **Board stack** (rnd/parts/base.py, W36c section; `power_parts()` in `module()`; the placeholder `power_board()` box, PB_X/Y/Z,
+  PB_PADS, PB_SCREWS are gone):
+  - `power_board`: the L + strip slab (PB_OUT, 1.6 mm, underside z 34) with 5 Ø3.2 holes, and its tall parts at the layout's
+    positions: C1 Ø30 × 45 (z to 80.6), the 14 lug studs (Ø11 hex base + M5 × 12, PB_STUDS = the spec's J2 … J23), J6's block,
+    F4's ATO holder, J24–J27 (JST-VH 2-pin, one column at x 64.4) and J30 (2 × 13 box header at (77, −167.5));
+  - `power_board_bar_a` (x 46.6–167.7, y −51.6 … −46.6, z 36–62) and `power_board_bar_q6` (x 27.3–37.8, y −58.6 … −53.6);
+  - `power_board_spacer_0…3`: M3 M-F hex 5.5 AF × 49.4 at the 4 stacks (power top z 35.6 → logic underside z 85);
+  - `logic_board`: the L slab (z 85–86.6), J13–J18 along its top edge (JST-VH vertical, to z 104), J31 above J30;
+  - `power_board_ribbon`: IDC sockets on J30 / J31, the 26-way ribbon up from J30, out under the logic board, up past the leg's
+    bottom edge at y −175.4 and back in to J31 from above (≈ 90 mm), fitted after the logic board.
+  - Belly (covers.base_frame): 5 printed posts Ø8 (z 28–34, M3 insert) at PB_POSTS (the 4 stacks + the strip's power-only post).
+- **Chassis power parts** (all ESTIMATE sizes, no datasheet drawings in hand; every lead ≤ 0.3 m straight to its stud):
+  - `power_k1` (ALEV100, 48 × 48 × 58 body on a 64 × 48 flange, 2 × M5 studs on top, coil / aux as flying leads to J13) in the
+    rear-right cell, centre (−76, −142), on 2 printed belly bosses (Ø10 × 9, M4 inserts), 2 × M4 × 12. To J4 136 mm, J5 158 mm.
+  - `power_bracket` (printed, left strip x −54 … 72, y 56–82, on the belly, 2 × M3 × 8 countersunk from below into its inserts):
+    `power_f1` (60 A MIDI holder 58 × 25 × 22 + 2 M5 studs, 2 × M3 into the floor's inserts, bench), `power_r5` (RH-50 on its side,
+    its flange on the bracket's 5.7 mm wall, 2 × M3 × 10 into the wall's inserts, bench) and a saddle shelf over R5 for the pack's
+    XT90 pair (mating face x 50, z 92; both halves drawn by the harness). F1 → J2 ≈ 155 mm; R5 → J6 ≈ 175 mm.
+  - `power_clamp_a` / `_b`: two 6061 angle plates (4 mm web at |v| 36–40 + 24 mm foot) either side of the electronics tray in
+    the 45° sector (local u radial 124–218), each on the belly by 2 × M4 × 8 countersunk from below into its tapped foot; the
+    NH-50s stand on the webs' outer faces, terminal axis vertical (R1, R2 on A toward w0; R3, R7 on B toward w90; 2 × M3 each into
+    the tapped web, bench), TH1 on A's inner face (2 × M3). A relief in the web's foot clears the caster guide's belly ring.
+    Clamp leads: R1 → J7 ≈ 175 mm, R7 → J23 ≈ 250 mm (the longest), common → J10 ≈ 190 mm.
+  - Tried first and dropped: one horizontal plate over the tray (z 95–99, two tiers of NH-50): it covered the base node's 4 plug
+    columns (harness NODE_ROW); the over-battery volume (the largest, z 99–135) has no support off the battery's drop path or
+    the board strip; the rear corner cells take only one 70.6 mm NH-50 per face.
+- **Fasteners** (base.fasteners(), groups `power_board`, `logic_board`, `k1`, `power_bracket`, `clamp`): 2 csk (PB_SCREWS) out,
+  27 screws + 13 inserts in (power-only post M3 × 8 + 5 post inserts; logic 4 × M3 × 6; K1 2 × M4 + 2 inserts; bracket 2 csk + 2,
+  F1 2 + 2, R5 2 + 2; clamp 4 × M4 csk (tapped, no insert), 8 × M3 resistors, 2 × M3 TH1); + 4 spacers (fastener_bom line). Loads
+  (fastener_loads): all margins ≥ 13× (clamp foot csk in the 3 mm belly, plate + 2 NH-50 × 3 g + 50 N lead pull).
+- **Mass** (base.power_masses(), ESTIMATE bought parts, FR4 / Al from the drawn volumes): electronics + chassis power parts
+  **1.53 kg** (power board 0.29, logic 0.08, bars 0.05, spacers + ribbon 0.02, K1 0.32, F1 0.06, 5 resistors 0.23, TH1 0.005,
+  clamp plates 0.20, XT90 0.03, 10 AWG leads 0.25) vs params `power_board_mass` 0.75 (the A5 v2 estimate had no boards, 3
+  resistors, 0.08 for K2 / fuses / leads); centroid (0.0434, −0.0227, 0.0642) m vs (0.095, −0.076, 0.0525). Structure +0.064 kg
+  (fasteners +29.7 g, bracket 32 g, posts / bosses 2 g): struct_mass 4.414 → 4.478. **Base 10.191 → 11.035 kg** (≤ 12, D35).
+- **R4** (drive.threshold_torque_45, static, scratch override w36c/tipthr.py): 7.560 N·m 1.455× (this tree) → **7.726 N·m 1.424×**.
+- **kicad_fit** (scratch w36c/fit_run.py: rnd.kicad_fit's voxeliser on this CAD, the stack's own parts skipped — kicad_fit.SKIP
+  knows only the old `power_board` name — output in scratch): logic L z 85–104 free; power L z 34–82 / strip z 34–62 "blocked" by
+  39 / 10 columns = the 5 posts' top cell (z 34–36: the board sits on them); from z 36 up both free (0 columns).
+- **Harness** (rnd/parts/harness_cad.py base routes): B-RING from J20 / J21 (out under the w270 hanger along the strip, up beside
+  the L); B-PLUG from J11 / J12 under the logic board, between the boards to the strip, then as before; B-SOL to J24–J27's column;
+  B-BAT to the XT90 saddle on the power bracket (the pack lead leaves the +y face now); B-DOCK over plate A to F1's input stud;
+  B-ESB to J15 (S2) on the logic board; owner list: `power_`, `logic_board` → base.py.

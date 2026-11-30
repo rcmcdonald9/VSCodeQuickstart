@@ -879,7 +879,7 @@ CLAMP = dict(t=4.0, az=45.0, u=(124.0, 218.0), v=(36.0, 40.0), z=(Z0 + BELLY_T, 
 # the web on the bench. (A single horizontal plate over the tray was tried first: it covered the node's plug columns.)
 TH1 = dict(r=8.0, h=10.0, ear=(28.0, 8.0, 1.0), screws=12.0)
 BRACKET = dict(x=(-54.0, 72.0), y=(56.0, 82.0), floor=6.0, wall=(76.3, 82.0), wall_x=(10.0, 72.0), wall_h=Z0 + BELLY_T + 56.0,
-               screws=((-30.0, 69.0), (60.0, 66.0)), bridge=(26.0, 72.0))
+               screws=((-30.0, 69.0), (60.0, 66.0)), bridge=(10.0, 88.0))
 # Printed bracket in the left strip (x −54 … 72 (the electronics tray's corner), y 56–82, on the belly: the battery tray's frame ring y 49–55.5 is only 3 mm high,
 # the w90 can starts at y 82.3): F1's MIDI holder on its floor, R5 (RH-50) on its side bolted to a 5.7 mm wall at y 76.3–82
 # (bench: 2 × M3 × 10 from the resistor side into the wall's inserts), and a saddle on a bridge over R5 for the pack's XT90 pair
@@ -888,7 +888,9 @@ BRACKET = dict(x=(-54.0, 72.0), y=(56.0, 82.0), floor=6.0, wall=(76.3, 82.0), wa
 F1 = dict(c=(-24.0, 69.0), base=(58.0, 25.0, 22.0), studs=((-17.0, 0.0), (17.0, 0.0)), stud=(5.0, 12.0), screws=((-27.0, 0.0), (27.0, 0.0)))
 # 60 A MIDI bolt-down fuse in its holder (Littelfuse 498 class, electrical.py MAIN_FUSE): ≈ 58 × 25 × 22 + 2 × M5 studs, 2 × M3 — ESTIMATE
 R5 = dict(c=(41.3, 63.2), z0=35.0)               # RH-50 on its side: terminal axis along x, base flange against the wall (+y face)
-XT90 = dict(c=(51.5, 70.0), s=(50.0, 21.0, 16.0), z0=Z0 + BELLY_T + 60.0)     # the mated XT90 pair lying along x in its saddle (ESTIMATE)
+XT90 = dict(face=50.0, y=70.0, z=92.0, s=(39.0, 21.5, 10.8), z0=Z0 + BELLY_T + 58.6)
+# the mated XT90 pair lies along x in the saddle, mating face at x 50: the pack half (x 11–50) on the pack lead from −x, the chassis
+# half (x 50–89) toward +x; both halves are drawn by the harness (rnd/parts/harness_cad.py B-BAT, rnd/harness.py XT90 39 × 21.5 × 10.8)
 
 
 def _nh50(cx, cy, z0, axis="y", flip=False) -> Part:
@@ -975,7 +977,7 @@ def power_bracket() -> Part:
     xb0, xb1 = b["bridge"]                                                     # the XT90 saddle: a shelf cantilevered off the wall's top, over R5
     z_s = XT90["z0"] - 3.0
     p += _box((xb0, xb1), (b["y"][0], b["wall"][0]), (z_s, z_s + 3.0)) + _box((xb0, xb1), b["wall"], (b["wall_h"], z_s + 3.0))
-    p += _box((xb0, xb1), (b["y"][0], b["y"][0] + 3.0), (z_s, XT90["z0"] + 8.0))   # saddle lip (−y)
+    p += _box((xb0, xb1), (b["y"][0], b["y"][0] + 2.0), (z_s, XT90["z0"] + 3.0))   # saddle lip (−y)
     cx, cy = F1["c"]
     for sx, sy in F1["screws"]:
         p -= Pos(cx + sx, cy + sy, zf + b["floor"] - INS[3][1]) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN)
@@ -1009,17 +1011,13 @@ def r5_precharge() -> Part:
     return p
 
 
-def xt90_pair() -> Part:
-    return Pos(*XT90["c"], XT90["z0"]) * Box(*XT90["s"], align=MIN)
-
-
 def power_parts():
     """W36c: the board stack and the chassis power parts, as module() entries"""
     out = [("power_board", power_board(), "dark")] + [(n, p, "grey") for n, p in power_board_bars()]
     out += [(f"power_board_spacer_{k}", board_spacer(x, y), "grey") for k, (x, y) in enumerate(PB_STACKS)]
     out += [("power_board_ribbon", ribbon(), "grey"), ("logic_board", logic_board(), "dark")]
     out += [("power_k1", k1_contactor(), "dark"), ("power_bracket", power_bracket(), "white"), ("power_f1", f1_fuse(), "dark"),
-            ("power_r5", r5_precharge(), "dark"), ("power_xt90", xt90_pair(), "orange")]
+            ("power_r5", r5_precharge(), "dark")]
     out += clamp_parts()
     return out
 

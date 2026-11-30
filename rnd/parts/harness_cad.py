@@ -511,9 +511,9 @@ def base_routes():
                  group="pigtail"))   # W31b (guide v5): its drop moves θ −40° → 70° (z 133), met straight from below beside the pack's +y face, so
     #                                  the finger room runs down past the pack (at θ −40° it hit the w0 can, its hanger, the pack, the w0 drop's mate
     #                                  and the lidar lead whichever way it came in)
-    R.append(_mk("B-BAT", {"10s": 2}, [(62.0, 36.0, 90.0), (68.0, 48.0, 93.0), (84.0, 70.0, 94.0), (77.5, 70.0, 94.0)],   # W36c: the XT90 pair in its saddle on the power bracket (left strip)
+    R.append(_mk("B-BAT", {"10s": 2}, [(-20.0, 36.0, 88.0), (-14.0, 52.0, 92.0), (11.0, 70.0, 92.0), (50.0, 70.0, 92.0)],   # W36c: the XT90 pair in its saddle on the power bracket (left strip)
                  group="pigtail", skip=(6.0, 0.0),
-                 note="pack lead leaves the battery's +y face near its front to the XT90 pair on the power bracket (base.XT90; chassis half → F1 and J3)"))
+                 note="pack lead leaves the battery's +y face to the XT90 pair in the power bracket's saddle (base.XT90, mating face x 50; chassis half → F1 and J3, 10 AWG, not drawn)"))
     R.append(_mk("B-NODE", {"26tp": 1, "18s": 2}, [(85.0, 85.0, 66.0), (60.0, 62.0, 100.0), (44.0, 44.0, RING_Z - 5)], group="pigtail"))
     for k, a in enumerate((25.0, -25.0, 155.0, 205.0)):
         p0 = (215 * math.cos(math.radians(a)), 215 * math.sin(math.radians(a)), 33.0)
