@@ -405,6 +405,28 @@ HAND_JOINTS = [
     ("arm_hand_grip_base", "arm_hand_wr_spindle", "screw", "4 × M3 into the spindle's lower end"),
     ("arm_hand_grip_base", "arm_hand_wr_brg_L", "captured", "the spacer boss clamps the lower inner race"),
     ("arm_hand_palm", "arm_hand_wr_spindle", "clear", "0.4 mm running gap"),
+    # W39a: the rack1 gripper (W25b / W29a / W33a) and the two clock-spring parts, from gripper_rack.fasteners("rack1") where
+    # it draws the fastener; the ToF crush ribs are new (D33: a press, no screw); the rest are the drawn fits and captures.
+    ("arm_hand_grip_base", "arm_hand_grip_rack", "screw", "3 × M3 × 8 ISO 4762 from the plate top into heat-set inserts in the rack (RACK_SCREW_X)"),
+    ("arm_hand_grip_base", "arm_hand_grip_rod_?", "screw", "2 × M2.5 × 4 ISO 4026 cup-point set screws (one per rod) down through the plate onto the rod ends at the −X wall; "
+     "the rods' other ends sit in blind press seats in the end block"),
+    ("arm_hand_grip_rod_?", "arm_hand_jaw_moving", "slide", "the carriage's Ø6.6 bores (reamed to a slide fit) on the Ø6 rods; rack + pinion fix its x"),
+    ("arm_hand_grip_rack", "arm_hand_grip_pinion", "mesh", "the 36T m1 pinion on the fixed rack"),
+    ("arm_hand_grip_servo", "arm_hand_grip_pinion", "screw", "4 × M3 × 8 ISO 4762 on the horn's 9.9 mm square"),
+    ("arm_hand_jaw_moving", "arm_hand_grip_servo", "screw", "2 × M2.5 × 8 through the STS3215's outboard ear into carriage inserts (ear pattern ESTIMATE)"),
+    ("arm_hand_jaw_moving", "arm_hand_grip_shroud", "screw", "2 × M2.5 × 6 ISO 4762 up through the shroud lip into carriage inserts"),
+    ("arm_hand_grip_shroud", "arm_hand_grip_servo", "captured", "the shroud's −X end wall closes the servo pocket's open +Y side over the servo's face"),
+    ("arm_hand_grip_base", "arm_hand_finger_hook", "screw", "2 × M3 × 10 ISO 4762 into heat-set inserts in the fixed finger's back (HOOK_SCREW_Z; + the Ø3 pin in the lip, no joint)"),
+    ("arm_hand_grip_base", "arm_hand_wrist_cam", "screw", "2 × M2 × 8 through the camera board into the plate's camera cheeks (ESTIMATE)"),
+    ("arm_hand_grip_base", "arm_hand_palm_tof", "press", "W39a: the ToF board pressed between 4 crush ribs on its pocket's long walls (TOF_RIB_X, printed 0.15 proud)"),
+    ("arm_hand_grip_base", "arm_hand_finray_fixed", "press", "the 1.5 mm silicone sheet pad, cut 0.3 mm oversize, pressed into its 1.5 mm recess (the recess walls take the grip shear)"),
+    ("arm_hand_jaw_moving", "arm_hand_pad_moving", "press", "the 1.5 mm silicone sheet pad, cut 0.3 mm oversize, pressed into its 1.5 mm recess (the recess walls take the grip shear)"),
+    ("arm_hand_grip_base", "arm_hand_pad_fixed", "captured", "the MLX90393 board in its pocket behind the pad recess, closed by the pressed pad"),
+    ("arm_hand_finray_fixed", "arm_hand_pad_fixed", "captured", "the pad closes the tactile board's pocket"),
+    ("arm_hand_wr_cassette_hub", "arm_hand_wr_dog", "bond", "the clock spring's hub ring bonded to the dog (hand.WR_CASS); axially trapped in the palm's cassette "
+     "cavity (its r 11.5 over the r 11 bores above and below), so it cannot be printed with the dog"),
+    ("arm_hand_palm", "arm_hand_wr_cassette_hub", "clear", "0.5 mm running gap: the hub turns with the dog in the palm's cassette cavity"),
+    ("arm_hand_wp_cassette_face", "arm_hand_palm", "bond", "the wrist cassette's rotating face bonded round the palm boss (Ø48; arm.WRIST_CASS: the drum is bonded to its front ring)"),
 ]
 
 

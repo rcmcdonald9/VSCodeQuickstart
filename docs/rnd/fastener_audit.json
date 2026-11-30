@@ -1,25 +1,10 @@
 {
  "summary": {
   "pairs": 354,
-  "gaps": 20,
+  "gaps": 0,
   "track_gaps": 0,
-  "owner_gaps": 20,
+  "owner_gaps": 0,
   "loose": [
-   "arm_hand_finger_hook",
-   "arm_hand_finray_fixed",
-   "arm_hand_grip_pinion",
-   "arm_hand_grip_rack",
-   "arm_hand_grip_rod_0",
-   "arm_hand_grip_rod_1",
-   "arm_hand_grip_servo",
-   "arm_hand_grip_shroud",
-   "arm_hand_jaw_moving",
-   "arm_hand_pad_fixed",
-   "arm_hand_pad_moving",
-   "arm_hand_palm_tof",
-   "arm_hand_wp_cassette_face",
-   "arm_hand_wr_cassette_hub",
-   "arm_hand_wrist_cam",
    "cam_lever",
    "plug"
   ]
@@ -3354,9 +3339,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "clear",
+   "how": "0.5 mm running gap: the hub turns with the dog in the palm's cassette cavity",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_palm",
@@ -3365,9 +3350,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "bond",
+   "how": "the wrist cassette's rotating face bonded round the palm boss (\u00d848; arm.WRIST_CASS: the drum is bonded to its front ring)",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_palm",
@@ -3420,9 +3405,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "bond",
+   "how": "the clock spring's hub ring bonded to the dog (hand.WR_CASS); axially trapped in the palm's cassette cavity (its r 11.5 over the r 11 bores above and below), so it cannot be printed with the dog",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_wr_dog",
@@ -3508,9 +3493,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "screw",
+   "how": "3 \u00d7 M3 \u00d7 8 ISO 4762 from the plate top into heat-set inserts in the rack (RACK_SCREW_X)",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_grip_base",
@@ -3519,9 +3504,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "screw",
+   "how": "2 \u00d7 M2.5 \u00d7 4 ISO 4026 cup-point set screws (one per rod) down through the plate onto the rod ends at the \u2212X wall; the rods' other ends sit in blind press seats in the end block",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_grip_base",
@@ -3530,9 +3515,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "screw",
+   "how": "2 \u00d7 M2.5 \u00d7 4 ISO 4026 cup-point set screws (one per rod) down through the plate onto the rod ends at the \u2212X wall; the rods' other ends sit in blind press seats in the end block",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_grip_base",
@@ -3541,9 +3526,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "press",
+   "how": "the 1.5 mm silicone sheet pad, cut 0.3 mm oversize, pressed into its 1.5 mm recess (the recess walls take the grip shear)",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_grip_base",
@@ -3552,9 +3537,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "captured",
+   "how": "the MLX90393 board in its pocket behind the pad recess, closed by the pressed pad",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_grip_base",
@@ -3563,20 +3548,20 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "screw",
+   "how": "2 \u00d7 M3 \u00d7 10 ISO 4762 into heat-set inserts in the fixed finger's back (HOOK_SCREW_Z; + the \u00d83 pin in the lip, no joint)",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_grip_base",
    "b": "arm_hand_palm_tof",
-   "gap": 0.1,
+   "gap": 0.0,
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "press",
+   "how": "W39a: the ToF board pressed between 4 crush ribs on its pocket's long walls (TOF_RIB_X, printed 0.15 proud)",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_grip_base",
@@ -3585,9 +3570,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "screw",
+   "how": "2 \u00d7 M2 \u00d7 8 through the camera board into the plate's camera cheeks (ESTIMATE)",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_grip_rack",
@@ -3596,9 +3581,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "mesh",
+   "how": "the 36T m1 pinion on the fixed rack",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_grip_rod_0",
@@ -3607,9 +3592,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "slide",
+   "how": "the carriage's \u00d86.6 bores (reamed to a slide fit) on the \u00d86 rods; rack + pinion fix its x",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_grip_rod_1",
@@ -3618,9 +3603,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "slide",
+   "how": "the carriage's \u00d86.6 bores (reamed to a slide fit) on the \u00d86 rods; rack + pinion fix its x",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_jaw_moving",
@@ -3629,9 +3614,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "screw",
+   "how": "2 \u00d7 M2.5 \u00d7 6 ISO 4762 up through the shroud lip into carriage inserts",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_jaw_moving",
@@ -3640,9 +3625,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "screw",
+   "how": "2 \u00d7 M2.5 \u00d7 8 through the STS3215's outboard ear into carriage inserts (ear pattern ESTIMATE)",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_jaw_moving",
@@ -3651,9 +3636,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "press",
+   "how": "the 1.5 mm silicone sheet pad, cut 0.3 mm oversize, pressed into its 1.5 mm recess (the recess walls take the grip shear)",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_grip_shroud",
@@ -3662,9 +3647,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "captured",
+   "how": "the shroud's \u2212X end wall closes the servo pocket's open +Y side over the servo's face",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_grip_servo",
@@ -3673,9 +3658,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "screw",
+   "how": "4 \u00d7 M3 \u00d7 8 ISO 4762 on the horn's 9.9 mm square",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "arm_hand_finray_fixed",
@@ -3684,9 +3669,9 @@
    "module_a": "hand",
    "module_b": "hand",
    "owner": "rnd/parts/hand.py",
-   "kind": null,
-   "how": null,
-   "declared_in": null
+   "kind": "captured",
+   "how": "the pad closes the tactile board's pocket",
+   "declared_in": "rnd/parts/hand.py (audit's reading)"
   },
   {
    "a": "roll_cover_yaw",
