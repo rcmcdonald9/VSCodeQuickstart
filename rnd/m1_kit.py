@@ -82,7 +82,7 @@ B6001 = (3.45, "eBay VXB 10 × 6001 (12×28×8) $34.49 pro rata (2026-11-27 sear
 B61901 = (3.85, "Zoro Tritan 61901-2RS $3.85 each (2026-11-27 search snapshot; ZEN £2.82 ex VAT at Bearing Boys)")
 B625 = (0.99, "OpenBuilds 625-2RS $0.99 each (2026-11-27 search snapshot; RS PRO 10-pack £17.20 ex VAT)")
 IDLER_HW = (1.5, "ESTIMATE: ISO 4762 M5 × 40 (cut to 38) + captive M5 nut + 2 Ø8 × 5.3 spacers + M4 × 20 jack screw + nut")
-STRAP = (4.0, "ESTIMATE: 3 mm 6061-T6 strap 70 × 14 + 4 holes, rides on the SendCutSend-class chassis-ring order")
+STRAP = (4.0, "ESTIMATE: 3 mm 6061-T6 strap 77 × 14 + 4 holes + an ear-lobe notch (W37a; shoulder.SLOT_KEY), rides on the SendCutSend-class chassis-ring order")
 STRAP_HW = (1.0, "ESTIMATE: 4 × M4 × 12 ISO 4762 + 2 M4 heat-set inserts (from the 100-pack)")
 SLEEVE = (7.0, "ESTIMATE: turned 42CrMo4+QT, Ø ± 0.02, length = print − 0.05; JLCCNC lists CNC turning from $5.00 a part (jlccnc.com, "
                "2026-11-27 search), + ≈ $2 for the QT bar and the length tolerance; US instant-quote shops (Xometry / Hubs class) cost several times this")

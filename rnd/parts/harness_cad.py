@@ -579,9 +579,16 @@ HEADL = dict(y_fixed=-12.1, y_move=-58.8, top=1160.0, Lr=920.0)
 # Robot coordinates at lift 0.75 (frame "lift"); the board is not drawn (each site's socket box stands for its header).
 # A route ends on the header's mating face (HUB_Z), so its connector body stands on it along +z.
 HUB_Z = 713.0                                  # header mating face, 0.5 mm over the tray floor (lift − 37.5 = 712.5)
-HUB_SITE = {"PIT": (-4.0, 40.0), "UMB": (-4.0, 20.0), "PWL": (-4.0, 0.0), "HLIFT": (-4.0, -20.0),
-            "PEN": (16.0, 40.0), "EST": (16.0, 0.0),
-            "TRKT": (36.0, 40.0), "SPK": (36.0, 20.0), "MIC": (36.0, 0.0), "CHL": (36.0, -20.0)}   # (x, y); PIT / PEN / TRKT: left (+y), mirrored on the right
+# W40b (D20): the GIM8108-8 pitch cans' rear faces stand at |y| 46.6 (GIM6010 56.6), so the ±40 row's Ø20 finger columns
+# (PIT, PEN, TRKT: to |y| 50) ran 2–3.3 mm into the cans / caps (guide 15.2 / 15.3, 22 rows) and the tray (|y| ≤ 46) stopped
+# the pitch swap. The board is re-laid inside |y| 35 (finger to 45: 1.6 mm off the can face) on a hex grid at 20 mm: rows
+# 0 and ±35 at x −4 / 16 / 36, rows ±17.5 at x 6 / 26 (staggered 10 mm: 20.2 mm between neighbours, so a neighbour's
+# connector (≤ 9 mm half-width) still stays ≥ 1 mm off a finger column). Same 13 sites and the same row per lead as the
+# 20 mm grid (outer: pitch motor, encoder, arm ribbon; ±17.5: umbilical / speaker, head lead / chest light; centre: pawl,
+# e-stop, mic); the AI bay's rear posts move out of the grid to (42.5, ±17.5) (upper.HUB_TRAY, now |y| ≤ 36).
+HUB_SITE = {"PIT": (-4.0, 35.0), "UMB": (6.0, 17.5), "PWL": (-4.0, 0.0), "HLIFT": (6.0, -17.5),
+            "PEN": (16.0, 35.0), "EST": (16.0, 0.0),
+            "TRKT": (36.0, 35.0), "SPK": (26.0, 17.5), "MIC": (36.0, 0.0), "CHL": (26.0, -17.5)}   # (x, y); PIT / PEN / TRKT: left (+y), mirrored on the right
 
 
 def _hub(key, z=HUB_Z):
