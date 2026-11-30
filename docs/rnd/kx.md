@@ -26,7 +26,7 @@
 
 | Socket | Interface | Bending moment (N·m) | Bearing pair | Max radial load per bearing | Static safety C0/P0 |
 |---|---|---|---|---|---|
-| shoulder_roll | KX74 | 16.3 | 2 × 61808 | 1041 N | 3.5 ✅ |
+| shoulder_roll | KX74 | 16.3 | 2 × 61808 | 1042 N | 3.5 ✅ |
 | upper_yaw | KX74 | 13.5 | 2 × 61808 | 861 N | 4.2 ✅ |
 | elbow | KX74 | 7.6 | 2 × 61808 | 489 N | 7.5 ✅ |
 | wrist_pitch | KX56 | 1.9 | 2 × 61805 | 145 N | 17.9 ✅ |

@@ -29,5 +29,9 @@ needed. Base: 985c523. Scratch: /tmp/claude-0/-home-user-VSCodeQuickstart/61a963
 
 - rnd.stiffness: 1 kg straight out 5.9 mm (≤ 6 ✅), 1.2 mm after gravity model; yaw-seat moment 14.4 → 14.5 N·m (the +4.7 g).
 
+- rnd.check --since 985c523 (43 min): 10/11 ✅; pinch ❌ only for the 4 pre-existing roll rows (4 / 0, was 5 / 5; R17 needs
+  0 / 0). Scorecard drift from the +9.3 g: R2 at spec load 1.91 → 1.90×, R5 lift margin 1.58 → 1.57×; assembly_seq, spacing,
+  integration, assembly_check, swept, harness_cad, fastener_audit, basket, test_params, run_all --quick pass.
+
 ## Next
-- rnd.check --since 985c523.
+- Lead: merge; the 4 roll rows (roll_yaw_block / roll_yaw_band / roll_cover_yaw × ferrule / link at roll −15) stay open (not W36a's).
