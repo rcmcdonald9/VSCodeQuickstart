@@ -713,6 +713,20 @@ ELBOW_DOME = dict(clear=1.8, end_gap=4.0, skirt=14.0, boss_r=47.6, boss_d=7.6, b
 from ..params import BASELINE as _BL
 if _BL.arm.arm_motors == "d20":                                                     # = arm.D20
     ELBOW_DOME.update(boss_r=56.0, boss_ang=(70.0, 110.0, 250.0, 290.0), boss_y1=-40.0)
+# W40a (D20, rnd.pinch R17): (1) at pitch 60 the dome's top rear corner (y −81.6, z −55.3) came 17.4 mm from the torso shell
+# (tier 1; the torso lies along ≈ (0, −0.72, 0.69) in the arm frame there). The D20 dome (r 61.7, 6 mm further back than the
+# GIM6010's) stood ≈ 9.5 mm proud of the W36a pod chamfer along that line. `rear_chamfer` cuts the dome's top rear corner on
+# the plane n·p = c (n = (0, ny, nz) unit, outer face; the inner face WALL behind it): the can's rear top edge (y −75.4,
+# z −65.7, n·p 8.96) stays 1.2 mm inside, and the elbow leads behind the can (|x| ≥ 20 above z −96, n·p ≤ 4) are not reached.
+# (2) The elbow can was exposed (57 / 83 mm²) through the pocket over the housing top between the node fence (y −42), the
+# neck gussets (±45°) and the neck socket: the can's top is 2.7 mm under the skin there, inside the Ø12 probe's reach
+# through a thin wall. `lid` carries the pod's top on toward +Y over that pocket (and over the node lead in its groove), at
+# the pod top's height (0.8 mm over the gussets, 0.3 over the fence, so the cover still slides on from −Y), cut round the
+# neck socket outside the bone-tie clamp ring and its nuts (r 29.6; the lid stops at r 31).
+    ELBOW_DOME.update(rear_chamfer=dict(wall=2.0, planes=[((0.0, -0.722, 0.692), 11.96), ((-0.15, -0.722, 0.692), 12.67)]))
+    ELBOW_POD_LID = dict(x=(-44.0, 44.0), y1=-20.0, r_neck=31.0)
+else:
+    ELBOW_POD_LID = None
 # W33c (guide v5: the elbow node's two plugs had no room in the neck tube, 77 interferences): the elbow node moves out of the
 # neck onto the housing's top edge on the −Y side, and the bay cover grows a pod over it (ELBOW_POD, arm frame, outer box; the
 # housing and the bone are cut out of it as from the dome; it is open on +Y and closes on a fence on the bone, arm.NODE_FENCE,
@@ -745,7 +759,16 @@ def _elbow_dome():
     ri, ye = r_can + c["clear"], y_can - c["end_gap"]
     y_top = -arm.HOUSING["y"] / 2 + c["skirt"]                                     # skirt end beside the housing's ±X faces
     ax = lambda y0, r, L: Pos(0, y0, zS) * Rot(-90, 0, 0) * Cylinder(r, L, align=MIN)
-    d = ax(ye - WALL, ri + WALL, y_top - ye + WALL) - ax(ye, ri, y_top - ye + 1)
+    shell_o, shell_i = ax(ye - WALL, ri + WALL, y_top - ye + WALL), ax(ye, ri, y_top - ye + 1)
+    if c.get("rear_chamfer"):                                                        # W40a: the top rear corner off the torso (pitch 60)
+        rc = c["rear_chamfer"]
+        for n_, co in rc["planes"]:
+            u = np.array(n_, float) / np.linalg.norm(n_)
+            # {u·p > off}: a 400 box whose +Z face lies on the plane (Rot turns +Z onto u)
+            ry, rx = math.degrees(math.atan2(u[0], math.hypot(u[1], u[2]))), math.degrees(math.atan2(-u[1], u[2]))
+            hs = lambda off: Pos(*(u * (off + 200))) * Rot(rx, 0, 0) * Rot(0, ry, 0) * Box(400, 400, 400)
+            shell_o, shell_i = shell_o - hs(co), shell_i - hs(co - rc["wall"])
+    d = shell_o - shell_i
     for a in c["boss_ang"]:
         t = math.radians(a)
         x, z = c["boss_r"] * math.sin(t), zS - c["boss_r"] * math.cos(t)
@@ -762,6 +785,9 @@ def _elbow_dome():
     inner = lambda z0: box(px0 + pw, px1 - pw, py0 + pw, py1 + 5, z0, pz1 - pw) - half(pw)
     pod = box(px0, px1, py0, py1, k["wall_z0"], pz1) - half(0.0) - inner(k["wall_z0"] - 1) - ax(ye, ri, y_top - ye + 1)   # walls only
     d = (d + pod) - inner(k["cut_z0"])                                               # the dome's top open for the leads above z −96
+    if ELBOW_POD_LID:                                                                # W40a: the pod's top on over the neck pocket (R17 e_can)
+        g = ELBOW_POD_LID
+        d += box(g["x"][0], g["x"][1], py1 - 1.0, g["y1"], pz1 - pw, pz1) - Pos(0, 0, pz1 - pw - 1) * Cylinder(g["r_neck"], pw + 2, align=MIN)
     d -= arm._housing_solid(-0.3)
     d -= arm.upper_bone()
     for n, p in [(n, p) for n, p, _ in elbow_parts()[0]] + [(n, p) for n, p, _ in elbow_parts()[1]]:
