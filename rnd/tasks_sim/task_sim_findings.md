@@ -2,7 +2,8 @@
 
 **Result (the "W46a re-run" table above).** Nominal 7/21 (W45a 8/21), Monte Carlo on the nominal passes: basket (b) 33/50
 (W45a 29), vacuum 11 (10), fetch 47 (41), can 47 (39), floor 35 (30), kitchen 7 (8), shelf 17 (14). That is 197/350
-against W45a's 183/400 (171/350 on the same 7 configurations); the W45a total includes vacuum/pushpull's 12/50, which now fails nominally (below). **No run, nominal or
+against W45a's 183/400 (171/350 on the same 7 configurations); the W45a total includes vacuum/pushpull's 12/50, which failed nominally here (§4; W47a fixed it: MC 13/50, so the table's totals now read nominal 8/21, MC 210/400; one of its
+trials, seed 1004, fails the ZMP rule at −11 mm). **No run, nominal or
 MC, failed the new ZMP rule.** The worst passing margins (octagon / diamond, mm) are basket (b) 60 / 46, vacuum 100 / 63,
 fetch 124 / 86, can 127 / 87, floor 130 / 100, kitchen 133 / 97 and shelf 121 / 90. No passing trial has a negative margin.
 
@@ -52,7 +53,30 @@ saw identical outcomes per seed for fetch, can and shelf, but that check never c
 nominally with a supervisor fault: wpitch_l tracking error 48° > 20° in "lane 4: pull", a latched stop, at 40 % coverage. The
 ZMP minimum is 19 / 10 mm, in lane 3. W46b isolated it on the W46a tree, nominal: with `motors="gim6010"` it passes (coverage
 92 %), with the default it fails. So the cause is the D20 motor and mass set, not rules 15–18. Vacuum/as is not affected (MC 11/50,
-W45a 10). Not fixed here; see the remaining-failures table.
+W45a 10). **Fixed by W47a (below).**
+
+**W47a: cause and fix (planner rule 19, $0).** The 48° is a consequence, not the wrist's own limit. Nominal, D20 against
+GIM6010 on the same tree:
+- Same IK branch: identical joint references through every lane (wpitch_l −66.5°). Lane 1's pushes are the same on both sets
+  (wpitch_l ≤ 4.7 N·m, elbow_l lag 10.5°).
+- At the end of a push the compliant arms (kp 60 N·m/rad) hold the head's drag as a preload: elbow_l ≈ 10° (≈ 10 N·m),
+  wpitch_l ≈ 4° (3.7 N·m). In 'lane 1: pull' under D20 that preload sprang back at once, 1.7 s into the reversal: elbow_l
+  7.9° → 2.0° in 0.16 s, the left hand's force on the wand 23 N → 0, and the wand came ≈ 70 mm out of the left jaws (grip
+  point [13, −11, −10] → [−78, −12, −80] mm in the hand frame). On GIM6010 the same preload unloads smoothly over ≈ 1.4 s
+  and the grip point stays within 1 mm. The heavier D20 arm only moves where the release falls; both sets carry it.
+- With the wand loose in the jaws the left wrist carries the push on a longer lever: wpitch_l sits at its 7.0 N·m peak
+  (DM-J4310: 3 N·m rated, 7 N·m peak) through the pushes of lanes 2–4, lags 13°, 7°, then 33–38° in lane 4, and reads 48°
+  in 'lane 4: pull'. So it is not a wrist-pitch rating limit: with the grip intact the demand is 4.7 N·m peak (0.67 of
+  peak, 1.56 × rated; 14 s over rated in 102 s, winding 41 °C), the same as GIM6010 and vacuum/as. No hardware change.
+- Not a slower pull: a pull ≥ 8 s long (the whole segment) still lost the grip in lane 2 (32°).
+
+Rule 19 (`Vacuum.PULL_EASE`, push + pull strokes only): each pull starts with a 5 cm ease-off over 2 s (peak 0.05 m/s), then
+the rest of the pull as before. The preload unloads before the head's drag reverses. Nominal under D20: pass, coverage 93 %,
+worst tracking 10.6° (elbow_l, lane 1 push), wpitch_l 4.7 N·m peak; GIM6010 the same; cycle 101.7 s. MC (W47a, 50 trials):
+pushpull **13/50** (W45a 12, W29b 13 on the hybrid): supervisor 19 (wroll_r 15, wpitch_l 4 in a pull), outcome 13, reach 4,
+ZMP 1 (seed 1004, −11 mm diamond in a lane-1 push, not a pull). Worst passing diamond 70 mm. Vacuum/as is unchanged
+(push-only strokes don't run the rule): MC 11/50 with the same failures. No other task's code path changes (`Run.drive`
+gains `T_min`, default 0); vacuum/under still fails nominally at the grasp reach, before any stroke.
 
 ## W45a findings (2026-11-30): the kitchen ZMP drop after W44a
 
@@ -213,6 +237,6 @@ some phases continue with a person near.
 | Kitchen | MC 7/50 (W46a; W45a 8, W29b 14, W44a 11) | the plate lands on a tine: the slot is ±6.7 mm for the 15 mm plate; W45a's trials: ≈ 5° plate tilt in the pinch (±12 mm at the bottom edge) or a 7–10 mm y offset; the base next to the open door, reach from behind the door | a firmer plate hold against tilt (pinch torsion); W45a tried the wrist-camera y fix on the slot before the descent: +1/50 only (2 gained, 1 lost to reach at the slot), not kept; a side approach past the door | $0 | no |
 | Floor, shelf | MC 35, 17/50 (W46a; W29b 31, 20) | reach at the lift's bottom / the 1.45 m shelf | a tilted floor grasp; the lift +0.10 m for the shelf | $0 / lift | lift: yes |
 | Shelf vs W29b (−3, D20 geometry) | MC 17/50 (W29b 20) | the D20 upper arm (18 mm longer, 7 mm wider housing; 30 mm taller elbow cart) at the 1.40 m board: upper_r × shelf_b3 clearance (1010, 1016, 1024, 1038, 1045, 1049), upper_l × shelf_b2 with the base offsets not reachable (1004) | the reach-in pre-grasp with the lift scan (rule 18), or a lower approach (W46a next step 1, not tried) | $0 | no |
-| Vacuum push-pull (W46a default → D20) | nominal ❌ (W45a MC 12/50 on the GIM6010/D20-hull hybrid) | wpitch_l tracking 48° > 20° in 'lane 4: pull' with the D20 motor/mass set; passes nominally with motors gim6010 on the same tree (W46b) | look at the pull's wrist-pitch load and trajectory under D20 (a slower pull or a lower wrist-pitch demand) before any motor change | $0 | no |
+| Vacuum push-pull (D20) | fixed (W47a): nominal ✅, MC 13/50 (W45a 12 on the GIM6010/D20-hull hybrid) | W46a: the push preload in the compliant arms sprang back at the pull's reversal, the wand came out of the left jaws and wpitch_l saturated (7 N·m) on the longer lever: 48° in 'lane 4: pull'. The rest: wroll_r tracking (15), coverage (13) as W45a | done: rule 19, a 5 cm / 2 s ease-off before each pull; the remainder as the vacuum row ('under' reach) | $0 | no |
 | Vacuum | MC 11/50 (W46a) | coverage on the push-only lanes; time ×1.5 | the closed head loop is in; 'under' reach (a pole adapter, W25c) would allow pulls again | $0 | no |
 | Towel, T-shirt | as W25a | the upper arm on the table laying the far half; the hem 0.62 m out; open-loop cloth | 12(d): closed-loop cloth (drag toward the robot, re-grasp), then the lift | $0 + the lift | the lift: yes |

@@ -109,7 +109,8 @@ def rerun_section(runs, w29b, w45a):
     L = ["## W46a re-run: W29b → W45a → W46a (ZMP fail rule, basket set-down rule, D20-hull planner rules)", "",
          "Every configuration, with the full 50-trial Monte Carlo on each one that passes nominally. W29b = docs/rnd/task_sim_w29b.json "
          "(the last run before W30a–W43); W45a = docs/rnd/task_sim_w45a.json (W44a's tree: docs/rnd/task_sim_w44a.json); "
-         "W46a = this run, under the stricter ZMP rule. ZMP = the nominal run's minimum margin to the locked-caster octagon / "
+         "W46a = this run, under the stricter ZMP rule (W47a re-ran vacuum/as and vacuum/pushpull with the pull ease-off rule: "
+         "their W46a cells are the W47a results). ZMP = the nominal run's minimum margin to the locked-caster octagon / "
          "the wheels-only diamond (mm), with where it falls; worst MC = the lowest diamond margin over the passing Monte "
          "Carlo trials, in brackets over all trials (failed trials include simulation faults).", "",
          "| Configuration | W29b | W45a | **W46a** | ZMP W45a | **ZMP W46a** (at) | Worst MC dia W45a | **Worst MC dia W46a**, passing (all) (mm) |",

@@ -144,7 +144,7 @@ could pass (basket (b) seed 1035 passed at −86 mm). No other pass rule changed
 
 ## W46a re-run: W29b → W45a → W46a (ZMP fail rule, basket set-down rule, D20-hull planner rules)
 
-Every configuration, with the full 50-trial Monte Carlo on each one that passes nominally. W29b = docs/rnd/task_sim_w29b.json (the last run before W30a–W43); W45a = docs/rnd/task_sim_w45a.json (W44a's tree: docs/rnd/task_sim_w44a.json); W46a = this run, under the stricter ZMP rule. ZMP = the nominal run's minimum margin to the locked-caster octagon / the wheels-only diamond (mm), with where it falls; worst MC = the lowest diamond margin over the passing Monte Carlo trials, in brackets over all trials (failed trials include simulation faults).
+Every configuration, with the full 50-trial Monte Carlo on each one that passes nominally. W29b = docs/rnd/task_sim_w29b.json (the last run before W30a–W43); W45a = docs/rnd/task_sim_w45a.json (W44a's tree: docs/rnd/task_sim_w44a.json); W46a = this run, under the stricter ZMP rule (W47a re-ran vacuum/as and vacuum/pushpull with the pull ease-off rule: their W46a cells are the W47a results). ZMP = the nominal run's minimum margin to the locked-caster octagon / the wheels-only diamond (mm), with where it falls; worst MC = the lowest diamond margin over the passing Monte Carlo trials, in brackets over all trials (failed trials include simulation faults).
 
 | Configuration | W29b | W45a | **W46a** | ZMP W45a | **ZMP W46a** (at) | Worst MC dia W45a | **Worst MC dia W46a**, passing (all) (mm) |
 |---|---|---|---|---|---|---|---|
@@ -167,10 +167,10 @@ Every configuration, with the full 50-trial Monte Carlo on each one that passes 
 | floor/as | ✅ MC 31/50 | ✅ MC 30/50 | **✅ MC 35/50** | 141 / 109 | **140 / 108** ('drive to the remote', 1.9 s) | 101 (96) | **100 (96)** |
 | kitchen/as | ✅ MC 14/50 | ✅ MC 8/50 | **✅ MC 7/50** | 123 / 95 | **133 / 98** ('drive to the dish rack', 5.2 s) | 98 (49) | **97 (47)** |
 | shelf/as | ✅ MC 20/50 | ✅ MC 14/50 | **✅ MC 17/50** | 125 / 83 | **142 / 106** ('close (≤ 50 mm/s, ≤ 15 N)', 6.7 s) | 64 (62) | **90 (79)** |
-| vacuum/pushpull | ✅ MC 13/50 | ✅ MC 12/50 | **❌ supervisor fault** | 107 / 73 | **19 / 10** ('lane 3: push to the far end', 72.7 s) | 26 (-673) | **—** |
+| vacuum/pushpull | ✅ MC 13/50 | ✅ MC 12/50 | **✅ MC 13/50** | 107 / 73 | **111 / 76** ('shift to lane 4', 81.7 s) | 26 (-673) | **70 (-110)** |
 | vacuum/under | ❌ reach / joint limits | ❌ reach / joint limits | **❌ reach / joint limits** | 156 / 113 | **155 / 112** ('both hands to the vacuum: re-position the base (3)', 1.5 s) | — | **—** |
 
-Totals: W29B nominal 8/21, Monte Carlo 215/400; W45A nominal 8/21, Monte Carlo 183/400; W46A nominal 7/21, Monte Carlo 197/350.
+Totals: W29B nominal 8/21, Monte Carlo 215/400; W45A nominal 8/21, Monte Carlo 183/400; W46A nominal 8/21, Monte Carlo 210/400.
 
 
 ## Summary: W25a (pivot jaw, D21 hook foot) → W28b (the drawn rack1 parallel jaw)
@@ -191,12 +191,13 @@ Nominal run pass / fail (the first limiting factor when it fails) and, on a pass
 | Kitchen (W25a: without the hook foot, study) | ✅ MC 7/50 | ✅ MC 7/50 | 44 → 43 |
 | Laundry basket, fallback: on the floor by the bed (b) + set-down box (a) | — | ✅ MC 33/50 | — → 41 |
 | Basket, lift + mast +0.10 m (comparison) | ✅ MC 8/50 | ❌ arm–load collision | 42 → — |
-| Stick vacuum, push + pull side posture (W25a's design; breaks W25b's pull rule) | ✅ MC 32/50 | ❌ supervisor fault | 75 → — |
+| Stick vacuum, push + pull side posture (W25a's design; breaks W25b's pull rule) | ✅ MC 32/50 | ✅ MC 13/50 | 75 → 102 |
 ## W46a findings (2026-11-30; full re-run W46b): ZMP fail rule, basket set-down gap, fetch/can/shelf regression since W29b
 
 **Result (the "W46a re-run" table above).** Nominal 7/21 (W45a 8/21), Monte Carlo on the nominal passes: basket (b) 33/50
 (W45a 29), vacuum 11 (10), fetch 47 (41), can 47 (39), floor 35 (30), kitchen 7 (8), shelf 17 (14). That is 197/350
-against W45a's 183/400 (171/350 on the same 7 configurations); the W45a total includes vacuum/pushpull's 12/50, which now fails nominally (below). **No run, nominal or
+against W45a's 183/400 (171/350 on the same 7 configurations); the W45a total includes vacuum/pushpull's 12/50, which failed nominally here (§4; W47a fixed it: MC 13/50, so the table's totals now read nominal 8/21, MC 210/400; one of its
+trials, seed 1004, fails the ZMP rule at −11 mm). **No run, nominal or
 MC, failed the new ZMP rule.** The worst passing margins (octagon / diamond, mm) are basket (b) 60 / 46, vacuum 100 / 63,
 fetch 124 / 86, can 127 / 87, floor 130 / 100, kitchen 133 / 97 and shelf 121 / 90. No passing trial has a negative margin.
 
@@ -246,7 +247,30 @@ saw identical outcomes per seed for fetch, can and shelf, but that check never c
 nominally with a supervisor fault: wpitch_l tracking error 48° > 20° in "lane 4: pull", a latched stop, at 40 % coverage. The
 ZMP minimum is 19 / 10 mm, in lane 3. W46b isolated it on the W46a tree, nominal: with `motors="gim6010"` it passes (coverage
 92 %), with the default it fails. So the cause is the D20 motor and mass set, not rules 15–18. Vacuum/as is not affected (MC 11/50,
-W45a 10). Not fixed here; see the remaining-failures table.
+W45a 10). **Fixed by W47a (below).**
+
+**W47a: cause and fix (planner rule 19, $0).** The 48° is a consequence, not the wrist's own limit. Nominal, D20 against
+GIM6010 on the same tree:
+- Same IK branch: identical joint references through every lane (wpitch_l −66.5°). Lane 1's pushes are the same on both sets
+  (wpitch_l ≤ 4.7 N·m, elbow_l lag 10.5°).
+- At the end of a push the compliant arms (kp 60 N·m/rad) hold the head's drag as a preload: elbow_l ≈ 10° (≈ 10 N·m),
+  wpitch_l ≈ 4° (3.7 N·m). In 'lane 1: pull' under D20 that preload sprang back at once, 1.7 s into the reversal: elbow_l
+  7.9° → 2.0° in 0.16 s, the left hand's force on the wand 23 N → 0, and the wand came ≈ 70 mm out of the left jaws (grip
+  point [13, −11, −10] → [−78, −12, −80] mm in the hand frame). On GIM6010 the same preload unloads smoothly over ≈ 1.4 s
+  and the grip point stays within 1 mm. The heavier D20 arm only moves where the release falls; both sets carry it.
+- With the wand loose in the jaws the left wrist carries the push on a longer lever: wpitch_l sits at its 7.0 N·m peak
+  (DM-J4310: 3 N·m rated, 7 N·m peak) through the pushes of lanes 2–4, lags 13°, 7°, then 33–38° in lane 4, and reads 48°
+  in 'lane 4: pull'. So it is not a wrist-pitch rating limit: with the grip intact the demand is 4.7 N·m peak (0.67 of
+  peak, 1.56 × rated; 14 s over rated in 102 s, winding 41 °C), the same as GIM6010 and vacuum/as. No hardware change.
+- Not a slower pull: a pull ≥ 8 s long (the whole segment) still lost the grip in lane 2 (32°).
+
+Rule 19 (`Vacuum.PULL_EASE`, push + pull strokes only): each pull starts with a 5 cm ease-off over 2 s (peak 0.05 m/s), then
+the rest of the pull as before. The preload unloads before the head's drag reverses. Nominal under D20: pass, coverage 93 %,
+worst tracking 10.6° (elbow_l, lane 1 push), wpitch_l 4.7 N·m peak; GIM6010 the same; cycle 101.7 s. MC (W47a, 50 trials):
+pushpull **13/50** (W45a 12, W29b 13 on the hybrid): supervisor 19 (wroll_r 15, wpitch_l 4 in a pull), outcome 13, reach 4,
+ZMP 1 (seed 1004, −11 mm diamond in a lane-1 push, not a pull). Worst passing diamond 70 mm. Vacuum/as is unchanged
+(push-only strokes don't run the rule): MC 11/50 with the same failures. No other task's code path changes (`Run.drive`
+gains `T_min`, default 0); vacuum/under still fails nominally at the grasp reach, before any stroke.
 
 ## W45a findings (2026-11-30): the kitchen ZMP drop after W44a
 
@@ -407,7 +431,7 @@ some phases continue with a person near.
 | Kitchen | MC 7/50 (W46a; W45a 8, W29b 14, W44a 11) | the plate lands on a tine: the slot is ±6.7 mm for the 15 mm plate; W45a's trials: ≈ 5° plate tilt in the pinch (±12 mm at the bottom edge) or a 7–10 mm y offset; the base next to the open door, reach from behind the door | a firmer plate hold against tilt (pinch torsion); W45a tried the wrist-camera y fix on the slot before the descent: +1/50 only (2 gained, 1 lost to reach at the slot), not kept; a side approach past the door | $0 | no |
 | Floor, shelf | MC 35, 17/50 (W46a; W29b 31, 20) | reach at the lift's bottom / the 1.45 m shelf | a tilted floor grasp; the lift +0.10 m for the shelf | $0 / lift | lift: yes |
 | Shelf vs W29b (−3, D20 geometry) | MC 17/50 (W29b 20) | the D20 upper arm (18 mm longer, 7 mm wider housing; 30 mm taller elbow cart) at the 1.40 m board: upper_r × shelf_b3 clearance (1010, 1016, 1024, 1038, 1045, 1049), upper_l × shelf_b2 with the base offsets not reachable (1004) | the reach-in pre-grasp with the lift scan (rule 18), or a lower approach (W46a next step 1, not tried) | $0 | no |
-| Vacuum push-pull (W46a default → D20) | nominal ❌ (W45a MC 12/50 on the GIM6010/D20-hull hybrid) | wpitch_l tracking 48° > 20° in 'lane 4: pull' with the D20 motor/mass set; passes nominally with motors gim6010 on the same tree (W46b) | look at the pull's wrist-pitch load and trajectory under D20 (a slower pull or a lower wrist-pitch demand) before any motor change | $0 | no |
+| Vacuum push-pull (D20) | fixed (W47a): nominal ✅, MC 13/50 (W45a 12 on the GIM6010/D20-hull hybrid) | W46a: the push preload in the compliant arms sprang back at the pull's reversal, the wand came out of the left jaws and wpitch_l saturated (7 N·m) on the longer lever: 48° in 'lane 4: pull'. The rest: wroll_r tracking (15), coverage (13) as W45a | done: rule 19, a 5 cm / 2 s ease-off before each pull; the remainder as the vacuum row ('under' reach) | $0 | no |
 | Vacuum | MC 11/50 (W46a) | coverage on the push-only lanes; time ×1.5 | the closed head loop is in; 'under' reach (a pole adapter, W25c) would allow pulls again | $0 | no |
 | Towel, T-shirt | as W25a | the upper arm on the table laying the far half; the hem 0.62 m out; open-loop cloth | 12(d): closed-loop cloth (drag toward the robot, re-grasp), then the lift | $0 + the lift | the lift: yes |
 
@@ -439,7 +463,7 @@ Wrist pitch (DM-J4310, 3 N·m rated) and wrist roll (STS3215, 0.98 N·m rated): 
 | kitchen | 2.01 / 1.52 | 2.32 / 1.52 | 0.18 / 0.12 | 0.30 / 0.12 | 0/7 | 0/7 |
 | shelf | 1.62 / 1.14 | 7.00 / 1.13 | 0.22 / 0.12 | 1.40 / 0.14 | 2/17 | 1/17 |
 | vacuum (push-only, W25b rule) | 4.67 / 2.36 | 7.00 / 2.06 | 1.55 / 1.09 | 2.18 / 1.04 | 11/11 | 11/11 |
-| vacuum push + pull (side) | 7.00 / 7.00 | — | 2.94 / 2.94 | — | — | — |
+| vacuum push + pull (side) | 4.67 / 2.43 | 6.65 / 2.12 | 1.55 / 1.03 | 1.90 / 1.03 | 13/13 | 13/13 |
 | vacuum 'under' | 0.29 / 0.27 | — | 0.02 / 0.02 | — | — | — |
 | towel | 1.19 / 0.41 | — | 0.72 / 0.09 | — | — | — |
 | T-shirt | 1.35 / 0.40 | — | 0.78 / 0.09 | — | — | — |
@@ -599,14 +623,14 @@ D20 + lift +0.10 m + (a) (comparison only): recaptures 0
 |---|---|---|---|---|---|---|
 | as designed (W25b pole rule: across the jaw, side posture, push-only strokes; 5 lanes × 0.15 m) | ✅ pass | — | 11/50 (task outcome 17, supervisor fault 18, reach / joint limits 4) | 116, MC median 119 | wpitch_l 67% of peak / 156% of rated; > rated: yaw_r 12 s, wpitch_l 18 s, wroll_r 13 s | 108 / 76 |
 | push-only, W25a's 4 lanes × 0.20 m | ❌ fail | **task outcome**: coverage 83%, head flat on the floor 98% of the time, still in both hands: True | — | (97) | wpitch_l 67% of peak / 156% of rated; > rated: yaw_r 8 s, wpitch_l 14 s, wroll_r 10 s | 109 / 76 |
-| side posture, push + pull strokes, 4 lanes (W25a; breaks W25b's pull rule: comparison) | ❌ fail | **supervisor fault**: tracking error 48° > TRACK_FAULT 20° (wpitch_l in 'lane 4: pull': a latched stop) | — | (102) | wpitch_r 100% of peak / 233% of rated; > rated: yaw_r 37 s, elbow_r 6 s, wpitch_r 28 s | 19 / 10 |
+| side posture, push + pull strokes, 4 lanes (W25a; breaks W25b's pull rule: comparison) | ✅ pass | — | 13/50 (supervisor fault 19, task outcome 13, tipping (ZMP outside) 1, reach / joint limits 4) | 102, MC median 106 | wpitch_l 67% of peak / 156% of rated; > rated: yaw_r 10 s, wpitch_l 14 s, wroll_r 11 s | 111 / 76 |
 | 'under' posture both hands, push + pull (the posture W25b allows pulls in) | ❌ fail | **reach / joint limits**: no IK solution within tolerance (closest 25 mm / 11°, 88 mm / 38°) (also from 6 other base positions; 0 not reachable) | — | (5) | elbow_r 7% of peak / 14% of rated | 155 / 112 |
 
 as designed (W25b pole rule: across the jaw, side posture, push-only strokes; 5 lanes × 0.15 m): coverage 0.90, on_floor 0.97, s_per_m2 167.75, stroke_time 99.81
 
 push-only, W25a's 4 lanes × 0.20 m: coverage 0.83, on_floor 0.98, s_per_m2 134.98, stroke_time 80.31
 
-side posture, push + pull strokes, 4 lanes (W25a; breaks W25b's pull rule: comparison): coverage 0.40, on_floor 0.69, s_per_m2 144.53, stroke_time 86.00
+side posture, push + pull strokes, 4 lanes (W25a; breaks W25b's pull rule: comparison): coverage 0.93, on_floor 0.98, s_per_m2 143.11, stroke_time 85.15
 
 ![vacuum](../../rnd/out/tasks_sim/vacuum__as.png)
 ![vacuum](../../rnd/out/tasks_sim/vacuum__push4.png)
