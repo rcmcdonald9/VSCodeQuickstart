@@ -1764,3 +1764,7 @@ One long push instead of half-hour runs. In order:
   - the D20 purchase gates (24 V speed, flange drawing, belt stock);
   - R17's 4 roll rows;
   - assembly_seq doesn't check the covers' own slide-on.
+- **Guide v5 republished (version 6)** to https://claude.ai/artifact/3h3h3vjV4NvvboHaN2TYH1 from the D20 tree.
+  - Fresh export_cad + web_assembly_check: **0 interferences**.
+  - sw tests 29/29 on the merged tree.
+  - The WIP note now reads "0 open contacts".
