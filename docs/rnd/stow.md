@@ -84,6 +84,9 @@ In words: the **right arm swings back** (pitch +39°, elbow -61°); the **left a
 | arm parts above the floor | ≥ 183 mm | ≥ 50 mm | ✅ |
 | into the stow from twin.TUCK, all joints together | gap ≥ -13 mm, ≥ 142 mm off the floor | ≥ 25 / 50 mm | ❌ |
 | into the stow, one joint group at a time (better of two orders) | gap ≥ -77 mm, ≥ 128 mm | ≥ 25 / 50 mm | ❌ |
+| **into the stow from twin.TUCK via the planned pose (the door mode's path)** | gap ≥ 25.0 mm (set by the end poses' own pairs); every other pair ≥ 36 mm; ≥ 159 mm off the floor | ≥ 25 / 50 mm | ✅ |
+
+Via pose (W37b, plan_via): the joint-space midpoint of twin.TUCK → stow with the lift +50 mm and the shoulder rolls +30° / +10° (right / left), so the hands pass outside and above the base shell: lift 0.76 m, right pitch +19°, roll +39°, yaw +33°, elbow -101°, wpitch +88°, wroll +1°; left (right-arm convention) pitch -78°, roll +18°, yaw +39°, elbow -81°, wpitch +30°, wroll +4°. Pairs held at the end poses' own gap (not raisable by any path): fore_link_r × hand_gripbase_r, fore_wrist_l × hand_gripbase_l, fore_wrist_r × hand_gripbase_r, fore_wrist_r × robot:cylinder2, upper_elbow_cart_r × torso:box11, upper_housing_r × hand_gripbase_r.
 
 **Not gated here: the roll output × torso wedge** (roll_yawcart_r × torso:box11: 15 mm in the stow, 16 mm in twin.TUCK). It is a pitch + roll pair that rnd/pinch.py already sweeps (rows roll_cover_yaw / roll_yaw_band × torso_shell; 17 mm at +15° with people near), it sits in the 8–25 mm band in every arms-down pose, and only a cover change closes it (a torso-side skirt that keeps it ≤ 8 mm, or a hood that keeps ≥ 25 mm). The stow is no worse than the park pose.
 
@@ -113,7 +116,7 @@ Not recommended: the 45° crossing fits with the shipped geometry, and 2 × 25 m
 For the software owner. A door is a map feature with a clear width c and a threshold flag.
 
 1. `planner.door_mode(door)`: crossing heading ψ = 45° or 135° (the mirror stow; whichever needs less base rotation) when the door has a threshold, ψ = 90° (sideways stow) otherwise; refuse the door and report it if c − W(ψ) < 2 × 40 mm (W from docs/rnd/stow.json).
-2. Stop ≥ 0.5 m before the door; move lift and arms together along the straight joint-space line from the park pose (twin.TUCK) to the stow, the path checked above (joint-by-joint orders close a gap below 25 mm); pan the head to the travel direction; centre on the door axis (lateral error ≤ (c − W) / 2); cross at ≤ 0.12 m/s (SW-T4, D2b); back to the park pose.
+2. Stop ≥ 0.5 m before the door; move lift and arms together from the park pose (twin.TUCK) to the planned via pose (stow.json approach_via.q), then on to the stow, each leg a straight joint-space line: the path checked above (the single straight line and every joint-by-joint order close a gap below 25 mm on the D20 hulls); back out the same way (stow → via → park); pan the head to the travel direction; centre on the door axis (lateral error ≤ (c − W) / 2); cross at ≤ 0.12 m/s (SW-T4, D2b); back to the park pose.
 3. Supervisor: the stow puts the hands outside the hand workspace box (ws_lo / ws_hi: x ≥ 0.10 m, z ≥ 0.76 m), so the fk workspace check would reject it. Proposed `Supervisor.set_door_stow(q_stow | None)`: while set, arm targets must lie within ±3° of the stow path (anything else rejected) in place of the workspace box; base_accel_limit() unchanged; refused when payload > LOAD_KG (no door crossing with a load in this pose). The stow is inside the people-near bounds, so set_people_near() never has to walk it out.
 
 ## Scorecard row (for rnd/run_all.py)
