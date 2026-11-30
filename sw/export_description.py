@@ -21,8 +21,9 @@ W42a (CAD meshes): `python -m sw.export_description [--reuse-meshes | --no-meshe
 - the MJCF / URDF reference them by relative path (meshes/...). In the MJCF the meshes carry no mass (mass="0"): every
   link's mass and inertia still come from the sw/bench_env.py primitives (rnd/params.py), which stay in the model as
   hidden (group 4), non-colliding mass carriers; the main() self-check asserts the compiled masses / inertias are unchanged.
-  Groups: 2 = CAD visual, 3 = collision hulls. The finger boxes stay the gripper's contact geometry (the hand_jaws hull
-  fills the grip gap, so it is not a collider).
+  Groups: 2 = CAD visual, 3 = collision hulls. The finger boxes stay the gripper's contact geometry: the hand_jaws hull
+  fills the grip gap, so it is not a collider, and the hand's hulls skip the cube (the CAD rack gripper's base hull spans
+  the bench's stand-in grasp zone; they still collide with the table, the stand and the arm).
 - main() also checks joints.json against sw/config/can_map.yaml (ratio, device kind, motor torque cap) and that no
   collision mesh starts in contact at the zero pose and at BenchEnv's home pose; `BenchEnv(xml_path=...)` loads the file.
 """
@@ -178,6 +179,13 @@ def mesh_mjcf(x: str, man: dict, torso_pos) -> str:
             mn = "c_" + r["name"]
             ET.SubElement(asset, "mesh", name=mn, file=r["file"])
             ET.SubElement(bodies[link], "geom", name=mn, type="mesh", mesh=mn, group="3", mass="0", rgba=COLL_RGBA)
+    # the CAD rack gripper (W25b) is laid out along the hand, so the gripbase hull spans the bench's stand-in grasp zone (the
+    # symmetric finger boxes at ±50 mm about the grasp site): the hand's hulls skip the cube, the fingers grasp it
+    c = root.find("contact")
+    if c is None:
+        c = ET.Element("contact")
+        root.insert(list(root).index(root.find("equality")), c)
+    ET.SubElement(c, "exclude", body1="hand", body2="cube")
     return ET.tostring(root, encoding="unicode")
 
 

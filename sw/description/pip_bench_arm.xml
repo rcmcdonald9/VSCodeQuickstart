@@ -44,7 +44,7 @@
   <geom type="box" size="0.022 0.022 0.022" mass="0.1" friction="1.2 0.01 0.001" rgba=".2 .5 .9 1" /></body>
  <site name="goal" pos="0.40 -0.15 0.752" size="0.03 0.001" type="cylinder" rgba=".2 .8 .3 .5" />
 </worldbody>
-<equality><joint joint1="fb" joint2="fa" polycoef="0 1 0 0 0" /></equality>
+<contact><exclude body1="hand" body2="cube" /></contact><equality><joint joint1="fb" joint2="fa" polycoef="0 1 0 0 0" /></equality>
 <actuator>
  <position name="a_pitch" joint="pitch" kp="600" kv="40" /><position name="a_roll" joint="roll" kp="600" kv="40" /><position name="a_yaw" joint="yaw" kp="300" kv="20" /><position name="a_elbow" joint="elbow" kp="400" kv="25" /><position name="a_wpitch" joint="wpitch" kp="120" kv="6" /><position name="a_wroll" joint="wroll" kp="40" kv="2" />
  <position name="a_grip" joint="fa" kp="300" kv="10" forcerange="-25 25" />
