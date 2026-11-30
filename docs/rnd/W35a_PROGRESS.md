@@ -38,6 +38,31 @@ rnd/basket.py, docs. Base commit: 115615e; main merged at 985c523 (W33c: K 6.0, 
 - Joint speed (ESTIMATE 60 rpm at 24 V): pitch 1.99, elbow 2.03 rad/s (GIM6010 sets 4.2 / 5.7).
 - Motor price (web, 2026-11-30): $85 bare (Robotics Center, AIFit Lab; both backordered); OpenElab $94.99–165.99 by variant.
 
-## Next
-1. Stow on the re-exported D20 hulls; rnd.check --since 115615e (CAD checks, stiffness, run_all --quick, basket, payload).
-2. Pinch: elbow sweep only (housing 1.6 mm deeper), if time allows; W36a owns the bay-cover regression.
+- Stow on the re-exported D20 hulls: 563 mm ✅ (≤ 570; gaps in the pose ≥ 25 ✅) but the move into it from twin.TUCK
+  reads −13 mm (linear) / −77 mm (staged) ❌ (main 29 ✅ / 27 ❌ on hulls from 2026-11-28).
+- rnd.check --since 115615e (74 min): ✅ balancer, basket, harness, test_params, assembly_seq (exit), spacing (exit),
+  integration (exit), assembly_check, swept, dexterity, joints, payload_study, run_all --quick, fastener_audit, stiffness
+  (exit); ❌ harness_cad, pinch. Reads behind the exit codes:
+  - stiffness R2b 5.9 → 6.5 mm ❌ (after the gravity model 1.3 ✅): the D20 elbow housing term 1.83 → 2.39 mm (no SIDE_T
+    layer beside the Ø102.6 can, taller housing).
+  - integration: 4 module clashes ❌: arm upper_bone × e_can 338 / × e_motor 374 mm³ at y −44…−42, z −75…−66 = W33c's
+    node fence (arm.NODE_FENCE) over the D20 can top (z −65.7): W36a owns those lines; shoulder bracket × can 85 mm³
+    (wall A at the 160° ear lobe, x −129…−126) and slot_strap × can 65 mm³ (the −120° ear lobe reaches z −55; the strap
+    top is z −51): D20-branch defects older than this track (the 63T touches neither). spacing: the same 2 arm pairs hard.
+  - assembly_seq: pitch and elbow cartridges now stuck (bracket / upper bone), elbow ±140° ear screws blocked by the bone.
+  - harness_cad: 15 routes through solids (static), all at the D20 cans: U-UMB, H-LIFT, T-PWL, L/R-PIT, L/R-PEN (pitch
+    can, ≤ 4.4 mm), L/R-ELB, L/R-EEN, L/R-TRK-E (elbow can/motor, ≤ 12.8 mm), L/R-TRK-A (cassette 0.7 mm). Sweep 0 hard.
+  - pinch: 5 tier-1 (the 4 known roll rows + pitch elbow-bay cover × torso 17.9 → 17.3, W36a); exposed 5 → 2 (e_can 691 →
+    169 mm²). No new pinch row from D20.
+  - R1 reach 99 → 92 % ❌: mostly stale hulls; fresh hulls (quick grid) give GIM6010 93.1 %, D20 92.2 % (floor 94 → 89).
+  - belts R2 peak vs ultimate 2.8× ❌ (D20 22 N·m stall, any ratio): closed by the same ≤ 14 N·m motor cap (≈ 4.4×).
+  - R15 spacing 0 → 2 hard (the fence pairs above).
+
+## Open (proposed cheapest fixes)
+1. Software motor-torque cap ≤ 14 N·m at the 4 GIM8108-8 (sw owner): ear tipping/friction + belt peak.
+2. shoulder.py (this track, next): strap notch round the −120° ear (+ move the −26 screw out), wall A relief at the 160°
+   ear for the D20 can; re-run integration + assembly_seq.
+3. arm.py fence/pod over the D20 can (W36a); then harness_cad re-routes round the Ø102.6 cans (harness owner).
+4. Stiffness: D20 housing inner layer (x 109 → ≈ 113 for a 2 mm SIDE_T, ≈ +10 g) and one stiffness run.
+5. sw/config/can_map.yaml: pitch 3.0 → 3.15, elbow 2.2 → 3.1, kind gim8108 (sw.can_map fails now).
+6. inline_study.variants(): pre-existing 0.701 vs 0.718 MASS_LINES assert (W33c covers).
