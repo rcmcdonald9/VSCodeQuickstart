@@ -24,5 +24,8 @@ needed. Base: 985c523. Scratch: /tmp/claude-0/-home-user-VSCodeQuickstart/61a963
   3 mm off the fence), 1.5 mm under the chamfer's inner face. harness_cad: 0 / 0 / 0 (static, sweep < 1, < 2 mm). Checker 11,15,16
   (chk2.log): 0 interferences (11.7 4 plug probes 0, 16.2 0).
 
+- rnd.pinch (31 min): tier-1 gap fails 5 → 4 (arm_cover_elbow_bay × torso_shell gone; the 4 left are the pre-W33c roll rows),
+  exposed drive parts 5 → 0 (R17 0 ✅); people near 3 → 2 fails, 5 → 0 exposed.
+
 ## Next
-- rnd.pinch, rnd.stiffness, then rnd.check --since 985c523.
+- rnd.stiffness, then rnd.check --since 985c523.
