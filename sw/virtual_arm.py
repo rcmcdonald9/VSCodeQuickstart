@@ -442,7 +442,7 @@ class VirtualArm:
                 self.hold[k] = math.radians(cfg["fixture_pose"][j])
         d.qvel[:] = 0
         mujoco.mj_forward(m, d)
-        fa = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, "fa")           # gripper finger (the arm only)
+        fa = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, "jaw")          # the rack gripper jaw (the arm only; W43a: was finger "fa")
         self.fa = m.jnt_qposadr[fa] if fa >= 0 else None
         self.fa_d = m.jnt_dofadr[fa] if fa >= 0 else None
         # fixture stiffness per joint: 15 Hz, critically damped, from the joint's own inertia (stable at the 2 ms step)

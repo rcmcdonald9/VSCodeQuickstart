@@ -44,8 +44,29 @@ MESHES = OUT / "meshes"                 # generated, gitignored (python -m sw.ex
 SIDE = "r"                              # the bench arm is the right arm (sw/bench_env.py s = -1)
 TORSO = "torso_pitch_module"            # static link: the torso-side pitch module (HULLS "torso"), fixed on the bench
 BODY = {"sh": "sh", "roll": "roll", "upper": "upper", "fore": "fore", "wristb": "wrist", "hand": "hand", "torso": TORSO}   # twin body → bench body
-ARM_BODIES = ("sh", "roll", "upper", "fore", "wrist", "hand")
-NOT_COLLIDER = {"hand_jaws"}            # its convex hull fills the grip gap: the finger boxes stay the gripper's contact geometry
+ARM_BODIES = ("sh", "roll", "upper", "fore", "wrist", "hand", "jaw_moving")
+JAW = "jaw_moving"                      # the rack1 gripper's moving finger + carriage + STS3215 (sw/bench_env.py, slide joint `jaw`)
+# rnd's two hand hulls are convex hulls of the whole rack gripper (gripbase: base plate + garage + end block + fixed finger;
+# jaws: both fingers at full opening), so they fill the grip gap and cannot move with the jaw. W43a replaces them with
+# HAND_SPLIT, built here from the same CAD parts.
+NOT_COLLIDER = {"hand_jaws", "hand_gripbase"}
+# W43a: the rack1 gripper's collision pieces (convex hulls of CAD parts, clipped where one part spans two pieces), in the
+# twin hand body frame (CAD hand frame z + 40, mm, left arm; mirrored for the right arm). Clip planes FROM
+# rnd/parts/gripper_rack.r1_geom(): base-plate bottom zp −106.4 → −66.4; garage end x0 + garage = −110.6; fixed pad face
+# F = +30; the moving finger's back x M − 10 (M = the moving pad face at the CAD's opening: F − STROKE, fully open).
+ZP_H, GARAGE_X1, F_X, FINGER_T = -66.4, -110.6, 30.0, 10.0
+HAND_SPLIT = {
+    ("hand", "plate"): [("hand_grip_base", dict(z=(ZP_H, None))), ("hand_wr_spindle", None), ("hand_wr_dog", None)],   # plate, hub, spindle, camera cheeks
+    ("hand", "rails"): [("hand_grip_rack", None), ("hand_grip_rod_0", None), ("hand_grip_rod_1", None)],
+    ("hand", "garage"): [("hand_grip_base", dict(x=(None, GARAGE_X1), z=(None, ZP_H)))],                               # −X end wall + garage
+    ("hand", "jawfixed"): [("hand_grip_base", dict(x=(F_X, None), z=(None, ZP_H))), ("hand_finray_fixed", None), ("hand_pad_fixed", None),
+                           ("hand_finger_hook", None), ("hand_palm_tof", None)],                                          # end block + fixed finger + pad + hook
+    ("hand", "cam"): [("hand_wrist_cam", None)],
+    (JAW, "finger"): [("hand_jaw_moving", dict(x=("back", None))), ("hand_pad_moving", None)],                          # root block + moving finger + pad
+    (JAW, "carriage"): [("hand_jaw_moving", dict(x=(None, "back"))), ("hand_grip_servo", None), ("hand_grip_pinion", None), ("hand_grip_shroud", None)],
+}
+MOVING_PARTS = {"hand_jaw_moving", "hand_grip_servo", "hand_grip_pinion", "hand_pad_moving", "hand_grip_shroud"}   # gripper_rack.MOVING["rack1"]
+PAD_HULLS = {"hand_jawfixed", f"{JAW}_finger"}       # carry the pads' friction (sw/bench_env.GRIP pad_mu)
 VIS_TOL_MM = 0.25                       # tessellation tolerance of the visual meshes (mm; angular 0.2 rad)
 PALETTE = {"white": ".92 .92 .90 1", "dark": ".18 .18 .20 1", "steel": ".62 .64 .67 1", "orange": ".95 .55 .20 1", "green": ".20 .55 .30 1"}
 GREY = ".70 .70 .72 1"
@@ -72,6 +93,7 @@ def _cad_by_link():
     hulls' clips only split a part between pieces of one link), in the twin body frame (left arm, mm). The colours are the
     ones the part builders return (the web guide's), recorded while collision.sources() calls them."""
     from unittest import mock
+    from build123d import Pos
     from rnd.parts import arm, collision, covers, roll, shoulder
     colours = {}
 
@@ -99,13 +121,52 @@ def _cad_by_link():
                     continue
                 seen.add((body, fam, part))
                 c = colours.get(fam_key[fam], {}).get(part, "grey")
-                out.setdefault(BODY[body], {}).setdefault(c if c in PALETTE else "grey", []).append((part, p))
+                link = BODY[body]
+                if fam == "arm_hand" and part in MOVING_PARTS:              # W43a: the rack1 jaw's moving parts ride its slide
+                    link, p = JAW, Pos(-mov_x(), 0, 0) * p
+                out.setdefault(link, {}).setdefault(c if c in PALETTE else "grey", []).append((part, p))
+    return out, src
+
+
+def mov_x():
+    """x (mm, hand frame) of the moving pad face in the CAD (hand.assembly draws the jaw fully open): the jaw_moving body's
+    origin at the CAD's opening (its frame: the moving pad face, x = F at opening 0)."""
+    from rnd.parts import gripper_rack as gr
+    return gr.R1["F"] - gr.STROKE
+
+
+def hand_split_hulls(src):
+    """{(link, piece): (convex hull trimesh, [parts])} for HAND_SPLIT (left arm, mm, link frame: the moving pieces shifted to
+    the jaw_moving frame)."""
+    import trimesh
+    from rnd.parts.collision import _clip, _mesh, _verts
+    M = mov_x()
+    out = {}
+    for (link, piece), items in HAND_SPLIT.items():
+        P, used = [], []
+        for part, clip in items:
+            p = src["arm_hand"].get(part)
+            if p is None:
+                continue
+            if clip:
+                clip = {k: tuple(M - FINGER_T if v == "back" else v for v in lohi) for k, lohi in clip.items()}
+                V, T = _mesh(p)
+                V = _clip(V, T, clip)
+            else:
+                V = _verts(p)
+            if len(V):
+                P.append(V)
+                used.append(part + ("" if not clip else " " + ",".join(f"{k}{lo if lo is not None else ''}…{hi if hi is not None else ''}" for k, (lo, hi) in clip.items())))
+        V = np.concatenate(P)
+        if link == JAW:
+            V = V - [M, 0.0, 0.0]
+        out[(link, piece)] = (trimesh.convex.convex_hull(V), used)
     return out
 
 
 def export_meshes(side=SIDE):
-    """Write MESHES/visual/*.stl (CAD, per link and colour) and MESHES/collision/*.stl (rnd's hulls), metres, the `side` arm;
-    returns (and writes) the manifest."""
+    """Write MESHES/visual/*.stl (CAD, per link and colour) and MESHES/collision/*.stl (rnd's hulls; the gripper's from
+    HAND_SPLIT), metres, the `side` arm; returns (and writes) the manifest."""
     import trimesh
     from rnd.parts.collision import _mesh
     from rnd.twin import COLL
@@ -116,7 +177,8 @@ def export_meshes(side=SIDE):
         (MESHES / sub).mkdir(parents=True)
     flip = np.array([1.0, -1.0, 1.0]) if side == "r" else np.ones(3)
     man = {"side": side, "units": "m", "visual_tol_mm": VIS_TOL_MM, "collision_source": str(COLL.relative_to(ROOT)), "visual": {}, "collision": {}}
-    for link, by_c in sorted(_cad_by_link().items()):
+    by_link, src = _cad_by_link()
+    for link, by_c in sorted(by_link.items()):
         for c, parts in sorted(by_c.items()):
             Vs, Ts, n0, names = [], [], 0, []
             for name, p in parts:
@@ -144,6 +206,15 @@ def export_meshes(side=SIDE):
             m.apply_scale(1e-3)
             row["file"] = str(Path("collision") / f"{stem}.stl")
             m.export(MESHES / row["file"])
+        else:
+            row["replaced_by"] = "HAND_SPLIT (sw/export_description.py, W43a)"
+        man["collision"].setdefault(link, []).append(row)
+    for (link, piece), (hull, used) in sorted(hand_split_hulls(src).items()):
+        name = f"{link}_{piece}"
+        V, T = np.asarray(hull.vertices) * flip * 1e-3, np.asarray(hull.faces)
+        h = trimesh.convex.convex_hull(V)                                # re-hulled after the mirror (outward normals)
+        row = dict(name=name, source="CAD parts: " + "; ".join(used), collider=True, file=str(Path("collision") / f"{name}.stl"))
+        h.export(MESHES / row["file"])
         man["collision"].setdefault(link, []).append(row)
     (MESHES / "manifest.json").write_text(json.dumps(man, indent=1))
     return man
@@ -152,6 +223,7 @@ def export_meshes(side=SIDE):
 def mesh_mjcf(x: str, man: dict, torso_pos) -> str:
     """The bench MJCF with the meshes: arm primitives → hidden (group 4), non-colliding mass carriers; CAD visuals (group 2,
     no contact, no mass); collision hulls (group 3, no mass); the static torso-side pitch module at torso_pos."""
+    from sw.bench_env import GRIP
     root = ET.fromstring(x, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True)))
     root.insert(0, ET.Element("compiler", meshdir="meshes"))
     asset = root.find("asset")
@@ -178,14 +250,9 @@ def mesh_mjcf(x: str, man: dict, torso_pos) -> str:
                 continue
             mn = "c_" + r["name"]
             ET.SubElement(asset, "mesh", name=mn, file=r["file"])
-            ET.SubElement(bodies[link], "geom", name=mn, type="mesh", mesh=mn, group="3", mass="0", rgba=COLL_RGBA)
-    # the CAD rack gripper (W25b) is laid out along the hand, so the gripbase hull spans the bench's stand-in grasp zone (the
-    # symmetric finger boxes at ±50 mm about the grasp site): the hand's hulls skip the cube, the fingers grasp it
-    c = root.find("contact")
-    if c is None:
-        c = ET.Element("contact")
-        root.insert(list(root).index(root.find("equality")), c)
-    ET.SubElement(c, "exclude", body1="hand", body2="cube")
+            ET.SubElement(bodies[link], "geom", name=mn, type="mesh", mesh=mn, group="3", mass="0", rgba=COLL_RGBA,
+                          **({"friction": f"{GRIP['pad_mu']} 0.02 0.002"} if r["name"] in PAD_HULLS else {}))
+    # W43a: no hand × cube exclusion (W42a had one): the jaw hulls (HAND_SPLIT jawfixed / jaw_moving_finger) grasp the cube
     return ET.tostring(root, encoding="unicode")
 
 
@@ -271,6 +338,9 @@ def start_contacts(m, q=None):
     open), cube and table included: [(geom 1, geom 2, distance m)]."""
     import mujoco
     d = mujoco.MjData(m)
+    jaw = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, "jaw")
+    if jaw >= 0:                                                     # the rack jaw fully open (its carriage in the garage)
+        d.qpos[m.jnt_qposadr[jaw]] = m.jnt_range[jaw][1]
     for j, v in (q or {}).items():
         d.qpos[m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, j)]] = v
     mujoco.mj_forward(m, d)

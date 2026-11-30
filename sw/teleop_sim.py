@@ -124,6 +124,7 @@ class SupervisedBench:
 
     def step(self, action, estop=False, stall=False):
         """One 15 Hz teleop step. stall: the leader/loop freezes for this step (watchdog test)."""
+        from sw.bench_env import grip_ctrl
         env, m, d = self.env, self.env.m, self.env.d
         a = np.clip(np.asarray(action, float), [-0.02] * 3 + [-0.1] * 3 + [0], [0.02] * 3 + [0.1] * 3 + [1])
         env.target_p = np.clip(env.target_p + a[:3], env.WS_LO, env.WS_HI)
@@ -138,7 +139,7 @@ class SupervisedBench:
         q_goal = env.ctrl_q + dq * min(1.0, self.DQ_STEP / max(float(np.max(np.abs(dq))), 1e-9))
         q_goal = self._in_box(env.ctrl_q, q_goal)
         env.ctrl_q = q_goal
-        d.ctrl[6] = 0.045 * a[6]
+        d.ctrl[6] = grip_ctrl(a[6])
         if estop:
             self.sup.press_estop()
         reasons = set()
@@ -186,7 +187,7 @@ class ScriptedLeader:
         a, ok = env.expert_action(o, self.phase)
         if self.phase in (2, 6):
             self.hold += 1
-            ok = self.hold > 6
+            ok = self.hold > env.GRIP_HOLD
         # an operator whose hand stops short of a free-space waypoint moves on from where it is; the planner alone would
         # wait for it forever (W14a: seed 3's lift 0.15 m above a cube 0.41 m out needs the wrist pitch past its 119° bound,
         # the hand stops 3 cm low; other seeds stop in an IK local minimum on the 150° turn from home to hand-down, and the

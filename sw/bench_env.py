@@ -30,6 +30,102 @@ SHOULDER_Z = TABLE_Z + 0.40         # bench stand: shoulder pitch axis 0.40 m ab
 IMG = 160
 
 
+# W43a: the CAD rack1 gripper (rnd/parts/gripper_rack.py, PIP_GRIPPER=rack1 = the default; docs/rnd/hand_study.md §5, (a′)),
+# was two symmetric stand-in finger boxes (90 mm). CAD hand frame, mm, LEFT arm (origin on the wrist-pitch axis, fingers
+# along −Z, the jaw closes along X); the bench hand body is 40 mm lower (z + 40) and the right arm mirrors y. Values FROM
+# gripper_rack.r1_geom() / FINGER / HOOK / CAMS / STROKE (checked against the CAD by sw/test_description.py
+# test_gripper_matches_cad; the same numbers as rnd/tasks_sim/robot.R1):
+# - fixed finger, part of the gripper base: pad face x = F = +30, 10 mm thick (back at +X), 22 wide, root z −118 under the
+#   end block, the last 10 mm chamfered on the back to a 2 mm tip at z −168; the D21 hook lip on its back.
+# - moving finger on a carriage that carries the STS3215 (its Ø36 pinion rolls on a fixed rack under the 194 mm base plate):
+#   one slide joint `jaw` = the opening, 0 … 110 mm, the moving pad face at x = F − opening.
+# - grasp / TCP site `grasp` = the fixed pad face at the pad centre, 12 mm above the tips (z −156: l_hand 0.156 m; as
+#   rnd/tasks_sim's tool site): the jaw always closes onto that face, so the hand's +X face is the reference.
+# - grip 30 N (hand_study §5: 25–30 N), the STS3215's 45 rpm no-load through the Ø36 pinion ≈ 85 mm/s (joint damping).
+GRIP = dict(F=30.0, t=10.0, w=22.0, tip=2.0, chamfer=10.0, z_tip=-168.0, root_fixed=-118.0, stroke=110.0, grasp_above_tip=12.0,
+            x0=-144.6, x1=44.0, y_plate=(-30.5, 32.0), zb=-100.4, zp=-106.4, z_rod=-117.4, rod_d=6.0, rod_y=(-12.0, 6.0),
+            rail_x1=38.0, y_pin=(17.0, 25.0), z_pitch=-117.65, c_top=-112.4, c_bot=-149.65, c_y=(-24.2, 13.4), c_len=48.6,
+            z_sh=(-157.15, -120.65), y_sh=(26.5, 28.0), garage=34.0, hook_proud=20.0, hook_above=2.0, hook_h=7.0,
+            cam_c=(30.0, -50.0, -87.0), cam_target=(15.0, 0.0, -160.0), cam_size=(25.0, 25.0, 16.0),
+            mov_mass=0.0915, mov_com=(-29.9, -1.6, -134.3),   # kg; mm from the moving pad face (rnd/tasks_sim/robot.R1_MOV, FROM CAD)
+            f_hold=30.0, v_close=0.085, closed_cmd=-0.004, pad_mu=0.7)
+CUBE_HALF = 0.022
+
+
+def _mm(v):
+    return " ".join(f"{x / 1000:.6g}" for x in v)
+
+
+def _ys(y, s):
+    """A CAD (left-arm) y range in the arm of side s (−1: right, y mirrored)."""
+    return tuple(sorted((s * y[0], s * y[1]))) if s < 0 else tuple(y)
+
+
+def _box(lo, hi, extra=""):
+    """A box geom from CAD-frame corners (mm, z already in the body frame)."""
+    c = [(a + b) / 2 for a, b in zip(lo, hi)]
+    h = [abs(b - a) / 2 for a, b in zip(lo, hi)]
+    return f'<geom type="box" pos="{_mm(c)}" size="{_mm(h)}" mass="0" {extra}/>'
+
+
+def _finger_mesh(name, face, back, z_top, s):
+    """A rack1 finger as a convex prism mesh (gripper_rack.finger without the root V-groove and the pad pocket): pad face at
+    x = face, back toward `back`, root z_top … the 2 mm tip at z_tip (CAD z, mm), 22 mm wide; vertices in the body frame (m)."""
+    g = GRIP
+    X = lambda u: face + back * u
+    pts = [(X(0), z_top), (X(g["t"]), z_top), (X(g["t"]), g["z_tip"] + g["chamfer"]), (X(g["tip"]), g["z_tip"]), (X(0), g["z_tip"])]
+    v = [(x, y, z + 40.0) for x, z in pts for y in (-g["w"] / 2, g["w"] / 2)]
+    return f'<mesh name="{name}" vertex="{" ".join(_mm(p) for p in v)}"/>'
+
+
+def _gripper_xml(s=-1):
+    """The rack1 gripper in the hand (wrist-roll) body: static base (plate, rails, −X end wall / garage, end block, fixed
+    finger, hook lip, camera) + the moving finger body (carriage, pinion shroud, finger) on the `jaw` slide."""
+    g = GRIP
+    z = lambda v: v + 40.0
+    ys = lambda y: _ys(y, s)
+    pad = f'friction="{g["pad_mu"]} 0.02 0.002" rgba=".95 .55 .2 1"'
+    hard = 'rgba=".85 .85 .82 1"'
+    F, t = g["F"], g["t"]
+    py, cy = ys(g["y_plate"]), ys(g["c_y"])
+    rails_y = ys((min(g["rod_y"]) - g["rod_d"] / 2, g["y_pin"][1]))
+    end_y = ys((g["c_y"][0], g["y_pin"][0] - 2.0))
+    gar_y = ys((g["c_y"][0] - 4.5, g["y_plate"][1]))                 # −X end wall + garage (encloses the carriage when open)
+    sh_y = ys((g["c_y"][1], g["y_sh"][1]))                           # pinion shroud beside the carriage
+    yy = lambda y: -y if s < 0 else y
+    L = [_box((g["x0"], py[0], z(g["zp"])), (g["x1"], py[1], z(g["zb"])), hard + ' name="grip_plate"'),
+         _box((g["x0"], rails_y[0], z(g["z_rod"] - g["rod_d"] / 2)), (g["rail_x1"], rails_y[1], z(g["zp"])), 'rgba=".2 .2 .22 1" name="grip_rails"'),
+         _box((g["x0"], gar_y[0], z(g["z_sh"][0] - 4.0)), (g["x0"] + g["garage"], gar_y[1], z(g["zp"])), hard + ' name="grip_garage"'),
+         _box((F, end_y[0], z(g["root_fixed"])), (g["x1"], end_y[1], z(g["zp"])), hard + ' name="grip_endblock"'),
+         f'<geom name="finger_fixed" type="mesh" mesh="finger_fixed" mass="0" {pad}/>',
+         _box((F + t, -g["w"] / 2, z(g["z_tip"] + g["hook_above"])), (F + t + g["hook_proud"], g["w"] / 2, z(g["z_tip"] + g["hook_above"] + g["hook_h"])),
+              'rgba=".2 .2 .22 1" name="grip_hook"')]
+    c = np.array([g["cam_c"][0], yy(g["cam_c"][1]), z(g["cam_c"][2])])
+    tg = np.array([g["cam_target"][0], yy(g["cam_target"][1]), z(g["cam_target"][2])])
+    dn = (tg - c) / np.linalg.norm(tg - c)
+    zc = -dn
+    up = np.array([0.0, 0.0, 1.0])
+    yc = up - (up @ zc) * zc
+    yc /= np.linalg.norm(yc)
+    xc = np.cross(yc, zc)
+    L.append(f'<geom name="wrist_cam" type="box" pos="{_mm(c)}" size="{_mm(np.array(g["cam_size"]) / 2)}" zaxis="{dn[0]:.5f} {dn[1]:.5f} {dn[2]:.5f}" mass="0" rgba=".18 .18 .2 1"/>')
+    # OV9281 board + lens (gripper_rack.CAMS rack1): above the plate, off its edge on the static side, aimed at the jaw
+    L.append(f'<camera name="wrist" pos="{_mm(c + dn * (g["cam_size"][2] / 2 + 1.0))}" xyaxes="{" ".join(f"{v:.5f}" for v in (*xc, *yc))}" fovy="80"/>')
+    L.append(f'<site name="grasp" pos="{F / 1000} 0 {z(g["z_tip"] + g["grasp_above_tip"]) / 1000}" size="0.005"/>')
+    # moving finger body: frame on the moving pad face at opening 0 (x = F); joint jaw = opening (m)
+    mc = g["mov_com"]
+    damp = g["f_hold"] / g["v_close"]
+    J = [f'<body name="jaw_moving" gravcomp="1" pos="{F / 1000} 0 0">',
+         f' <joint name="jaw" type="slide" axis="-1 0 0" range="0 {g["stroke"] / 1000}" damping="{damp:.0f}" armature="0.05"/>',
+         f' <inertial pos="{_mm((mc[0], yy(mc[1]), z(mc[2])))}" mass="{g["mov_mass"]}" diaginertia="4e-5 4e-5 4e-5"/>',
+         f' <geom name="finger_moving" type="mesh" mesh="finger_moving" mass="0" {pad}/>',
+         " " + _box((-t - g["c_len"], cy[0], z(g["c_bot"])), (-t, cy[1], z(g["c_top"])), hard + ' name="jaw_carriage"'),
+         " " + _box((-t, cy[0], z(g["root_fixed"])), (0.0, cy[1], z(g["c_top"])), hard + ' name="jaw_root"'),
+         " " + _box((-44.0, sh_y[0], z(g["z_sh"][0])), (0.0, sh_y[1], z(g["z_sh"][1])), hard + ' name="jaw_shroud"'),
+         "</body>"]
+    return "\n".join("       " + x for x in L + J)
+
+
 def xml(d=BASELINE) -> str:
     a = d.arm
     m = {j: act(n)["mass"] for j, (n, _) in a.joints.items()}
@@ -39,7 +135,9 @@ def xml(d=BASELINE) -> str:
 <option timestep="0.002" cone="elliptic" impratio="10"/>
 <visual><headlight ambient=".4 .4 .4"/><global offwidth="640" offheight="640"/></visual>
 <asset><texture name="grid" type="2d" builtin="checker" rgb1=".55 .5 .45" rgb2=".5 .45 .4" width="64" height="64"/>
- <material name="tbl" texture="grid" texrepeat="6 6"/></asset>
+ <material name="tbl" texture="grid" texrepeat="6 6"/>
+ {_finger_mesh("finger_fixed", GRIP["F"], +1, GRIP["root_fixed"], s)}
+ {_finger_mesh("finger_moving", 0.0, -1, GRIP["c_top"], s)}</asset>
 <worldbody>
  <light name="key" pos="0.4 -0.6 2.0" dir="-0.2 0.3 -1" diffuse=".7 .7 .7"/>
  <geom name="floor" type="plane" size="3 3 .1" rgba=".7 .7 .72 1"/>
@@ -63,13 +161,8 @@ def xml(d=BASELINE) -> str:
       <geom type="sphere" size="0.028" mass="{m['wrist_pitch']}" rgba=".1 .1 .1 1"/>
       <body name="hand" gravcomp="1" pos="0 0 -0.04">
        <joint name="wroll" axis="0 0 1" range="{JR['wroll'][0]} {JR['wroll'][1]}" damping="{A["wroll"]["viscous_nms"]}" armature="{A["wroll"]["armature"]}"/>
-       <geom type="box" size="0.032 0.02 0.025" pos="0 0 -0.035" mass="{m['wrist_roll'] + m['gripper'] + a.gripper_mech_mass}" rgba=".15 .15 .15 1"/>
-       <camera name="wrist" pos="0.05 0 -0.03" xyaxes="0 -1 0 0.95 0 0.3" fovy="80"/>  <!-- looks down past the fingertips (DROID-style wrist view) -->
-       <site name="grasp" pos="0 0 {-(a.l_hand - 0.04)}" size="0.005"/>
-       <body name="finger_a" gravcomp="1" pos="0.05 0 {-(a.l_hand - 0.04)}"><joint name="fa" type="slide" axis="-1 0 0" range="0 0.045" damping="5"/>
-        <geom type="box" size="0.005 0.012 0.025" mass="0.03" friction="1.5 0.02 0.002" rgba=".95 .55 .2 1"/></body>
-       <body name="finger_b" gravcomp="1" pos="-0.05 0 {-(a.l_hand - 0.04)}"><joint name="fb" type="slide" axis="1 0 0" range="0 0.045" damping="5"/>
-        <geom type="box" size="0.005 0.012 0.025" mass="0.03" friction="1.5 0.02 0.002" rgba=".95 .55 .2 1"/></body>
+       <geom type="box" size="0.032 0.02 0.025" pos="0 0 -0.035" mass="{m['wrist_roll'] + m['gripper'] + a.gripper_mech_mass - GRIP['mov_mass']}" rgba=".15 .15 .15 1"/>
+{_gripper_xml(s)}
       </body>
      </body>
     </body>
@@ -80,14 +173,20 @@ def xml(d=BASELINE) -> str:
   <geom type="box" size="0.022 0.022 0.022" mass="0.1" friction="1.2 0.01 0.001" rgba=".2 .5 .9 1"/></body>
  <site name="goal" pos="0.40 -0.15 {TABLE_Z + 0.002}" size="0.03 0.001" type="cylinder" rgba=".2 .8 .3 .5"/>
 </worldbody>
-<equality><joint joint1="fb" joint2="fa" polycoef="0 1 0 0 0"/></equality>
 <actuator>
  {''.join(f'<position name="a_{j}" joint="{j}" kp="{kp}" kv="{kv}"/>' for j, kp, kv in (("pitch", 600, 40), ("roll", 600, 40), ("yaw", 300, 20), ("elbow", 400, 25), ("wpitch", 120, 6), ("wroll", 40, 2)))}
- <position name="a_grip" joint="fa" kp="300" kv="10" forcerange="-25 25"/>
+ <position name="a_grip" joint="jaw" kp="{GRIP['f_hold'] / 0.002:.0f}" forcerange="{-GRIP['f_hold']} {GRIP['f_hold']}" ctrllimited="true" ctrlrange="{GRIP['closed_cmd']} {GRIP['stroke'] / 1000}"/>
 </actuator></mujoco>"""
 
 
 ARM = ["pitch", "roll", "yaw", "elbow", "wpitch", "wroll"]
+
+
+def grip_ctrl(a6):
+    """Gripper action (0 open … 1 closed) → the jaw servo's opening target (m): fully open 110 mm; closed commands 4 mm
+    past contact, so the servo's 30 N force cap sets the grip (rnd/tasks_sim jaw_closed)."""
+    a6 = min(max(float(a6), 0.0), 1.0)
+    return (1 - a6) * GRIP["stroke"] / 1000 + a6 * GRIP["closed_cmd"]
 
 
 class BenchEnv:
@@ -106,6 +205,8 @@ class BenchEnv:
         self.n_sub = int(round(1 / CONTROL_HZ / self.m.opt.timestep))
         self.rng = np.random.default_rng(0)
         self._d2 = mujoco.MjData(self.m)
+        self.jaw_q = self.m.jnt_qposadr[mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_JOINT, "jaw")]
+        self._reset_n = 0
         self.jrange = np.array([self.m.jnt_range[mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_JOINT, j)] for j in ARM])
 
     WS_LO, WS_HI = np.array([0.15, -0.40, TABLE_Z + 0.015]), np.array([0.75, 0.40, TABLE_Z + 0.55])   # commanded-target workspace box
@@ -210,7 +311,7 @@ class BenchEnv:
         p, R = self.eef()
         quat = np.zeros(4); mujoco.mju_mat2Quat(quat, R.flatten())
         o = dict(qpos=np.array([self.d.qpos[a] for a in self.qadr]), eef_pos=p, eef_quat=quat,
-                 gripper=float(self.d.qpos[self.m.jnt_qposadr[mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_JOINT, "fa")]] / 0.045),
+                 gripper=float(1.0 - self.d.qpos[self.jaw_q] / (GRIP["stroke"] / 1000)),   # 0 open (110 mm) … 1 closed
                  cube_quat=self.d.xquat[self.cube].copy(),
                  cube_pos=self.d.xpos[self.cube].copy())
         if self.render_on:
@@ -242,6 +343,8 @@ class BenchEnv:
         p, R = self.eef()
         self.target_p, self.target_R = p, R
         self.t = 0
+        self._reset_n += 1
+        self.plan_log = []
         return self.obs()
 
     def step(self, action):
@@ -252,7 +355,7 @@ class BenchEnv:
         q = self._ik(self.target_p, self.target_R)
         self.ctrl_q = q
         self.d.ctrl[:6] = q
-        self.d.ctrl[6] = 0.045 * a[6]                                 # fingers open 90 mm (real gripper: 100 mm)
+        self.d.ctrl[6] = grip_ctrl(a[6])
         for _ in range(self.n_sub):
             mujoco.mj_step(self.m, self.d)
         self.t += 1
@@ -269,20 +372,109 @@ class BenchEnv:
         return np.concatenate([[math.cos(th / 2)], math.sin(th / 2) * ax])
 
     # ---- scripted expert (S0.3): top-down pick, carry, place
+    GRIP_HOLD = 14          # steps (0.93 s) the expert holds a jaw command: the rack jaw sweeps 110 → 44 mm at ≈ 85 mm/s
+    GRASP_CLEAR = 0.003     # the fixed pad face stops this far off the cube face on the way down; the moving jaw sweeps the cube onto it
+    HAND_CLEAR = 0.010      # planner: wanted distance of the hand / jaw collision geometry from the arm at every waypoint (m)
+    CLEAR_BODIES = ("fore", "upper", "roll", "sh", "torso_pitch_module")   # the arm links the hand can fold onto (the wrist is its parent)
+
+    @staticmethod
+    def _Rz(yaw):
+        """Hand pointing down (fingers along world −z), its jaw axis (hand +x, toward the fixed finger) at `yaw`."""
+        c, s = math.cos(yaw), math.sin(yaw)
+        return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])
+
+    def _clear_sets(self):
+        if not hasattr(self, "_hand_g"):
+            m = self.m
+            bid = lambda n: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, n)
+            hand = {bid("hand"), bid("jaw_moving")}
+            arm = {bid(n) for n in self.CLEAR_BODIES} - {-1}
+            live = lambda g: m.geom_contype[g] or m.geom_conaffinity[g]
+            self._hand_g = [g for g in range(m.ngeom) if m.geom_bodyid[g] in hand and live(g)]
+            self._arm_g = [g for g in range(m.ngeom) if m.geom_bodyid[g] in arm and live(g)]
+            self._jaw_adr = m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, "jaw")]
+        return self._hand_g, self._arm_g
+
+    def clearance(self, q, opening=None):
+        """Smallest distance (m, < 0 = penetration) between the hand + moving jaw and the arm links at arm pose q (jaw at
+        `opening` m, else as it is now). Planner check (W43a): the rack gripper's 194 mm base reaches the forearm when the
+        wrist folds with the plate in the pitch plane."""
+        hg, ag = self._clear_sets()
+        d2 = self._d2
+        d2.qpos[:] = self.d.qpos
+        for k, a in enumerate(self.qadr):
+            d2.qpos[a] = q[k]
+        if opening is not None:
+            d2.qpos[self._jaw_adr] = opening
+        mujoco.mj_kinematics(self.m, d2)
+        best = 0.1
+        for g1 in hg:
+            for g2 in ag:
+                best = min(best, mujoco.mj_geomDistance(self.m, d2, g1, g2, best, None))
+        return best
+
+    def plan_yaw(self, yaw0, waypoints, opening=None):
+        """Pick the hand yaw among yaw0 + k·90° (the cube's faces) within 135° of the current hand yaw: IK each
+        waypoint (site positions) from the current command, then score IK error, clearance deficit below HAND_CLEAR at each
+        waypoint and the turn from the current hand yaw. W43a: a fixed modulo-90° choice could put the gripper's long base
+        in the wrist-pitch plane where a folded wrist lays it on the forearm (W42a: 4/10 meshed seeds)."""
+        R = self.target_R
+        cur = math.atan2(R[1, 0], R[0, 0])
+        best = None
+        for k in (-2, -1, 0, 1, 2):
+            yaw = yaw0 + k * math.pi / 2
+            turn = abs((yaw - cur + math.pi) % (2 * math.pi) - math.pi)
+            if turn > math.radians(135):                              # the expert's rotation error (½ Σ eᵢ × e*ᵢ) is blind to a half turn
+                continue
+            Rt = self._Rz(yaw)
+            q, cost, clr = self.ctrl_q, 0.0, 1.0
+            for p in waypoints(yaw):
+                q = self._ik_from(q, p, Rt, 60)
+                err = self._ik_err
+                if err > 0.005:
+                    for sd in self.SEEDS:
+                        q2 = self._ik_from(sd, p, Rt, 60)
+                        if self._ik_err < err:
+                            q, err = q2, self._ik_err
+                c = self.clearance(q, opening)
+                clr = min(clr, c)
+                cost += 50 * err + 20 * max(0.0, self.HAND_CLEAR - c)
+            cost += 0.002 * turn
+            if best is None or cost < best[0]:
+                best = (cost, yaw, clr)
+        self.plan_log = getattr(self, "plan_log", []) + [dict(t=self.t, yaw=best[1], cost=best[0], clearance=best[2])]
+        return best[1]
+
     def expert_action(self, o, phase):
         p = self.target_p; g = self.goal                                  # commanded pose (DROID-style deltas on the command)
         if phase <= 2 or not hasattr(self, "_latch"):
             self._latch = o["cube_pos"].copy()                            # cube position latched at the grasp
         c = self._latch
-        q = o["cube_quat"]; cy = 2 * math.atan2(q[3], q[0])          # cube yaw; grasp across faces → align wrist roll modulo 90°
+        q = o["cube_quat"]; cy = 2 * math.atan2(q[3], q[0])          # cube yaw; grasp across faces → align the jaw modulo 90°
         cy = (cy + math.pi / 4) % (math.pi / 2) - math.pi / 4
-        R_down = np.array([[math.cos(cy), -math.sin(cy), 0], [math.sin(cy), math.cos(cy), 0], [0, 0, 1]])   # hand down, rolled to the cube
+        off = lambda yaw, d: np.array([math.cos(yaw), math.sin(yaw), 0.0]) * d   # site (fixed pad face) from the cube centre
+        if phase == 0 and getattr(self, "_plan_t", None) != ("pick", self._reset_n):
+            self._plan_t = ("pick", self._reset_n)
+            self._k_pick = round((self.plan_yaw(cy, lambda y: [c + off(y, CUBE_HALF + self.GRASP_CLEAR) + [0, 0, z] for z in (0.12, 0.002)],
+                                                opening=GRIP["stroke"] / 1000) - cy) / (math.pi / 2))
+        if phase <= 2:
+            yaw = cy + self._k_pick * math.pi / 2
+        else:
+            if getattr(self, "_plan_t", None) != ("place", self._reset_n):    # carry: the place pose picks its own yaw
+                self._plan_t = ("place", self._reset_n)
+                R = self.target_R
+                y0 = math.atan2(R[1, 0], R[0, 0])
+                self._yaw_place = self.plan_yaw(y0, lambda y: [np.array([g[0], g[1], TABLE_Z + z]) + off(y, CUBE_HALF) for z in (0.03, 0.18)])
+            yaw = self._yaw_place
+        R_t = self._Rz(yaw)
         R = self.target_R
-        er = 0.5 * (np.cross(R[:, 0], R_down[:, 0]) + np.cross(R[:, 1], R_down[:, 1]) + np.cross(R[:, 2], R_down[:, 2]))
+        er = 0.5 * (np.cross(R[:, 0], R_t[:, 0]) + np.cross(R[:, 1], R_t[:, 1]) + np.cross(R[:, 2], R_t[:, 2]))
         rot = np.clip(er * 0.8, -0.1, 0.1)
-        plan = {0: (c + [0, 0, 0.12], 0.0), 1: (c + [0, 0, 0.005], 0.0), 2: (c + [0, 0, 0.005], 1.0), 3: (c + [0, 0, 0.15], 1.0),
-                4: (np.array([g[0], g[1], c[2] + 0.13]), 1.0), 5: (np.array([g[0], g[1], TABLE_Z + 0.03]), 1.0), 6: (np.array([g[0], g[1], TABLE_Z + 0.03]), 0.0),
-                7: (np.array([g[0], g[1], TABLE_Z + 0.18]), 0.0)}
+        gp = c + off(yaw, CUBE_HALF + self.GRASP_CLEAR)                    # grasp: site 2 mm over the cube centre, tips 10 mm off the table
+        pl = np.array([g[0], g[1], 0.0]) + off(yaw, CUBE_HALF)              # place: the cube (now against the fixed pad) over the goal
+        plan = {0: (gp + [0, 0, 0.12], 0.0), 1: (gp + [0, 0, 0.002], 0.0), 2: (gp + [0, 0, 0.002], 1.0), 3: (gp + [0, 0, 0.15], 1.0),
+                4: (pl + [0, 0, c[2] + 0.13], 1.0), 5: (pl + [0, 0, TABLE_Z + 0.03], 1.0), 6: (pl + [0, 0, TABLE_Z + 0.03], 0.0),
+                7: (pl + [0, 0, TABLE_Z + 0.18], 0.0)}
         tgt, grip = plan[phase]
         e = tgt - p
         act_ = np.concatenate([np.clip(e * 0.6, -0.02, 0.02), rot, [grip]])
@@ -296,7 +488,7 @@ def rollout_expert(env, seed, max_steps=200, record=False):
     for _ in range(max_steps):
         a, ok = env.expert_action(o, phase)
         if phase in (2, 6):
-            hold += 1; ok = hold > 6
+            hold += 1; ok = hold > env.GRIP_HOLD
         if ok:
             phase, hold = phase + 1, 0
         if phase > 7:
