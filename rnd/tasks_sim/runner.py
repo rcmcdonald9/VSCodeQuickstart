@@ -119,7 +119,7 @@ class Run:
         mujoco.mj_forward(m, D)
         self.t = 0.0
         self.segs = []
-        self.log = dict(t=[], tau={k: [] for k in self.torque_j + self.roll_j}, bound={k: [] for k in self.torque_j + self.roll_j}, lift=[], track=[], zmp_d=[], zmp_o=[], zmp_at=[],
+        self.log = dict(t=[], tau={k: [] for k in self.torque_j + self.roll_j}, bound={k: [] for k in self.torque_j + self.roll_j}, lift=[], track=[], zmp_d=[], zmp_o=[], zmp_at=[], zmp_dp=[],
                         payload=[], seg=[], out_pws=[], base_v=[])
         self.fcontacts = []
         self.ocontacts = []                                  # arm (not hand) against an object: e.g. the elbow on the basket
@@ -131,6 +131,13 @@ class Run:
         self.renderer = mujoco.Renderer(m, 360, 480) if video else None
         self._com_prev = self._vel_prev = None
         self._t_prev = self._h_prev = None
+        # W46a: the object wrench on the robot is summed over EVERY physics step between two ZMP samples (_zmp_acc), not read
+        # at the sample instant: a contact burst counts with its impulse, never missed or caught at a random fraction of its peak
+        self._isrob = np.zeros(m.ngeom, bool); self._isrob[list(self.robot_geoms)] = True
+        self._isfurn = np.zeros(m.ngeom, bool); self._isfurn[list(self.furn_geoms)] = True
+        self._wsum = np.zeros(6)                             # Σ over the steps since the last sample: force (3), moment about the origin (3)
+        self._wpeak = None                                   # the step with the largest object force in the window (diagnostic)
+        self._wn = 0
         self.dia = twin.support_polygon("xdrive", d.base.wheel_radius_pos, 0)
         self.octa = octagon(d, d.base.caster_r)
         self.tip_rule = tip_rule
@@ -658,6 +665,7 @@ class Run:
                 else:
                     D.ctrl[self.a[f"a_{j}_{sd_}"]] = tau[k_]
             mujoco.mj_step(m, D)
+            self._zmp_acc()
             self.t += self.dt
             if i % 10 == 0:
                 self._log(name, qr, e, ev, ff, pay)
@@ -672,6 +680,29 @@ class Run:
                                     for b in range(m.nbody) if b not in self.robot_bodies and b > 0 and m.body_jntnum[b] and m.jnt_type[m.body_jntadr[b]] == 0}))
         if self.video:
             self._frame(name)
+
+    def _zmp_acc(self):
+        """W46a: add this physics step's object wrench on the robot (every robot–object contact; furniture contacts are a
+        separate fail rule) to the running sum that the next ZMP sample averages."""
+        m, D = self.m, self.data
+        w = np.zeros(6)
+        if D.ncon:
+            g1, g2 = D.contact.geom1, D.contact.geom2
+            r1, r2 = self._isrob[g1], self._isrob[g2]
+            sel = np.nonzero((r1 != r2) & ~self._isfurn[g1] & ~self._isfurn[g2])[0]
+            if len(sel):
+                f6 = np.zeros(6)
+                for ci in sel:
+                    c = D.contact[ci]
+                    mujoco.mj_contactForce(m, D, ci, f6)
+                    fw = c.frame.reshape(3, 3).T @ f6[:3]             # force on geom2 (the normal points geom1 → geom2)
+                    fr = -fw if r1[ci] else fw                        # on the robot geom
+                    w[:3] += fr
+                    w[3:] += np.cross(c.pos, fr)
+        self._wsum += w
+        self._wn += 1
+        if self._wpeak is None or w[:3] @ w[:3] > self._wpeak[:3] @ self._wpeak[:3]:
+            self._wpeak = w
 
     def _log(self, name, qr, e, ev, ff, pay):
         m, D, L = self.m, self.data, self.log
@@ -728,31 +759,33 @@ class Run:
             if self._vel_prev is not None:
                 a = (vel - self._vel_prev) / (0.5 * (h + self._h_prev))
                 M = float(m.body_subtreemass[self.robot])
-                F = M * (np.array([0, 0, -G]) - a)
-                Mo = np.cross(com, F)
-                f6 = np.zeros(6)
-                for ci in range(D.ncon):
-                    c = D.contact[ci]
-                    r1, r2 = c.geom1 in self.robot_geoms, c.geom2 in self.robot_geoms
-                    if r1 == r2 or (c.geom1 in self.furn_geoms or c.geom2 in self.furn_geoms):
+                F0 = M * (np.array([0, 0, -G]) - a)
+                Mo0 = np.cross(com, F0)
+                # W46a: the object wrench is the mean over every physics step since the last sample (the impulse over the same
+                # window the COM acceleration is a finite difference over), not the contacts at the sample instant: a
+                # 3-4-step burst counts in full, whatever its phase to the 10-step log (W45a: kitchen read 72 or 21 mm from
+                # the same scrape, depending on where the sample fell)
+                wm = self._wsum / max(self._wn, 1)
+                b = self.true_base()
+                for tag, w in (("", wm), ("p", self._wpeak if self._wpeak is not None else wm)):
+                    F, Mo = F0 + w[:3], Mo0 + w[3:]
+                    Rz = -F[2]
+                    if Rz <= 1e-6:
+                        if tag:
+                            break
                         continue
-                    mujoco.mj_contactForce(m, D, ci, f6)
-                    fw = c.frame.reshape(3, 3).T @ f6[:3]             # force on geom2 (the normal points geom1 → geom2)
-                    fr = -fw if r1 else fw                            # on the robot geom
-                    F = F + fr
-                    Mo = Mo + np.cross(c.pos, fr)
-                for s in RB.SIDES:                                    # a weld (cloth pinch) acts on the hand too
-                    for eid in self.welds.get(s, []):
-                        pass
-                Rz = -F[2]
-                if Rz > 1e-6:
                     zmp = np.array([Mo[1] / Rz, -Mo[0] / Rz])
-                    b = self.true_base()
                     rel = RB.to_robot(b, np.r_[zmp, 0])[:2]
+                    if tag:                                           # diagnostic: the window's peak-force step instead of the mean
+                        L["zmp_dp"].append(twin.margin(self.dia, rel))
+                        continue
                     L["zmp_d"].append(twin.margin(self.dia, rel)); L["zmp_o"].append(twin.margin(self.octa, rel))
                     L["zmp_at"].append((name, round(self.t, 2)))
             self._vel_prev, self._h_prev = vel, h
         self._com_prev, self._t_prev = com, self.t
+        self._wsum[:] = 0.0
+        self._wn = 0
+        self._wpeak = None
 
     def _frame(self, label):
         cam = mujoco.MjvCamera()
@@ -794,6 +827,10 @@ class Run:
         out["zmp_dia_mm"] = float(zd.min() * 1000) if len(zd) else float("nan")
         out["zmp_oct_mm"] = float(zo.min() * 1000) if len(zo) else float("nan")
         out["zmp_at"] = L["zmp_at"][5 + int(np.argmin(zd))] if len(zd) else None     # W45a: (segment, t) of the worst diamond sample
+        zp = np.array(L["zmp_dp"][5:])                                      # W46a diagnostic: each window's peak-force step, not its mean
+        out["zmp_dia_peak_mm"] = float(zp.min() * 1000) if len(zp) else float("nan")
+        # W46a fail rule (lead decision): the ZMP outside the support polygon at any sample, margin < 0 on the octagon or the diamond
+        out["zmp_out"] = bool(len(zd)) and (out["zmp_dia_mm"] < 0.0 or out["zmp_oct_mm"] < 0.0)
         out["fcontacts"] = sorted({(a, b, c) for a, b, c, _ in self.fcontacts})
         out["ocontacts"] = sorted({(a, b, c) for a, b, c, _ in self.ocontacts})
         out["ws_viol"] = [v for v in self.ws_viol if not v.get("walkin")]

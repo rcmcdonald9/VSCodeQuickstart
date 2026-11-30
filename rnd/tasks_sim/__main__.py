@@ -104,6 +104,10 @@ def run_one(task_key, cfg, seed=0, noisy=False, video=False):
             fail = ("supervisor workspace rule", rule)
         elif mt["fcontacts"]:
             fail = ("furniture contact", f"{mt['fcontacts'][0]}")
+        elif mt.get("zmp_out"):                                  # W46a (lead decision): the ZMP left the support polygon
+            at = mt.get("zmp_at") or ("?", float("nan"))
+            fail = ("tipping (ZMP outside)", f"ZMP margin {mt['zmp_oct_mm']:.0f} / {mt['zmp_dia_mm']:.0f} mm (octagon / diamond) < 0 "
+                                             f"in '{at[0]}' at {at[1]:.2f} s")
         elif not ok:
             fail = ("task outcome", why)
         res = dict(task=task_key, ok=fail is None, fail=fail, check=why, metrics=mt, events=R.events,
@@ -124,7 +128,8 @@ def mc_trial(job):
         wrist = {j: dict(peak=round(max(jt.get(f"{j}_{s}", {}).get("peak", 0.0) for s in "rl"), 3),
                          p90=round(max(jt.get(f"{j}_{s}", {}).get("p90", 0.0) for s in "rl"), 3)) for j in ("wpitch", "wroll")}
         return dict(ok=r["ok"], fail=r["fail"][0] if r["fail"] else None, why=(r["fail"][1][:160] if r["fail"] else ""),
-                    cycle=round(r["metrics"]["cycle"], 1), zmp=r["metrics"]["zmp_oct_mm"], zmp_dia=r["metrics"]["zmp_dia_mm"], track=round(r["metrics"]["track_max_deg"], 1),
+                    cycle=round(r["metrics"]["cycle"], 1), zmp=r["metrics"]["zmp_oct_mm"], zmp_dia=r["metrics"]["zmp_dia_mm"],
+                    zmp_peak=r["metrics"].get("zmp_dia_peak_mm"), zmp_at=r["metrics"].get("zmp_at"), track=round(r["metrics"]["track_max_deg"], 1),
                     peak=max((v["peak_use"] for v in jt.values()), default=0), extra=r.get("extra", {}), wrist=wrist,
                     out_pws_s=round(r["metrics"].get("out_pws_s", 0.0), 1))
     except Exception as e:
@@ -149,6 +154,7 @@ def slim(res):
                 zmp_dia_mm=round(mt["zmp_dia_mm"], 0) if not math.isnan(mt["zmp_dia_mm"]) else None,
                 zmp_oct_mm=round(mt["zmp_oct_mm"], 0) if not math.isnan(mt["zmp_oct_mm"]) else None,
                 zmp_at=mt.get("zmp_at"),
+                zmp_dia_peak_mm=None if math.isnan(mt.get("zmp_dia_peak_mm", float("nan"))) else round(mt["zmp_dia_peak_mm"], 0),
                 fcontacts=mt["fcontacts"][:3], ocontacts=mt["ocontacts"][:3], ws_walkin=len(mt["ws_walkin"]),
                 segs=mt["segs"], joints={k: {a: round(b, 2) for a, b in v.items()} for k, v in jt.items()}, extra=res.get("extra", {}),
                 events=res.get("events", [])[-6:])
@@ -212,6 +218,8 @@ def main(argv):
                              trials=[dict(ok=t["ok"], fail=t["fail"], why=t["why"][:110], track=t.get("track"), cycle=t.get("cycle"), wrist=t.get("wrist"),
                                           zmp=None if t.get("zmp") is None or math.isnan(t["zmp"]) else round(t["zmp"]),
                                           zmp_dia=None if t.get("zmp_dia") is None or math.isnan(t["zmp_dia"]) else round(t["zmp_dia"]),
+                                          zmp_peak=None if t.get("zmp_peak") is None or math.isnan(t["zmp_peak"]) else round(t["zmp_peak"]),
+                                          zmp_at=t.get("zmp_at"),
                                           out_pws_s=t.get("out_pws_s")) for t in trials])
         data["runs"][key] = row
         jf.write_text(json.dumps(data, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
