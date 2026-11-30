@@ -2,305 +2,24 @@
 
 Every part the web build guide (rnd/video/web_assembly.py, web_steps.json) moves is swept along its animated path (sampled at ≤ 1.0 mm of travel and at every move's start and end) against every part already in place and every part moving with it. A sample fails when the two overlap by more than 0.2 mm beyond the overlap the same pair has in the finished CAD (designed mates and seated fits).
 
-Parts: 1178, of which 284 harness pieces (tubes, ties and label sleeves, connector bodies, sockets): swept like the CAD parts when laid, plugged and as obstacles afterwards, with no seated-overlap allowance; every plug also gets a Ø20 mm finger / tool envelope from the connector's rear face back past its park point by 30 mm.
+Parts: 1235, of which 296 harness pieces (tubes, ties and label sleeves, connector bodies, sockets): swept like the CAD parts when laid, plugged and as obstacles afterwards, with no seated-overlap allowance; every plug also gets a Ø20 mm finger / tool envelope from the connector's rear face back past its park point by 30 mm.
 
-By kind: 0 CAD × CAD, 229 involving a harness piece, 50 finger / tool access.
+By kind: 0 CAD × CAD, 0 involving a harness piece, 0 finger / tool access.
 
-**Result: 279 interferences in the guide's motion.**
-
-| Sub-step | Kind | Moving part | Hits | Beyond seated (mm) | Depth (mm) | At u | Offset (mm) |
-|---|---|---|---|---|---|---|---|
-| 8.3 Shoulder roll | harness | h_L-ROL_conn | l_roll_roll_link | 7.07 | 7.07 | 0.55 | [-7.0, 5.3, 12.6] |
-| 8.3 Shoulder roll | harness | h_R-ROL_conn | r_roll_roll_link | 7.01 | 7.01 | 0.58 | [-14.4, -5.3, 1.5] |
-| 8.4 Shoulder roll | harness | h_R-ROL_conn | r_roll_roll_link | 7.38 | 7.38 | 0.404 | [-12.6, -4.6, 1.3] |
-| 8.4 Shoulder roll | harness | h_L-ROL_conn | l_roll_roll_link | 7.13 | 7.13 | 0.468 | [-5.0, 3.8, 9.1] |
-| 8.4 Shoulder roll | harness | h_L-ROL_mate | l_roll_ferrule_m | 5.48 | 5.48 | 0.2 | [0.0, 0.0, 0.0] |
-| 8.4 Shoulder roll | harness | h_R-ROL_mate | r_roll_ferrule_m | 4.85 | 4.85 | 0.2 | [0.0, 0.0, 0.0] |
-| 8.4 Shoulder roll | harness | h_L-ROL_conn | l_roll_ferrule_m | 4.39 | 4.39 | 0.766 | [-0.1, 0.0, 0.1] |
-| 8.4 Shoulder roll | harness | h_L-ROL_mate | l_roll_roll_gim_housing | 3.99 | 3.99 | 0.2 | [0.0, 0.0, 0.0] |
-| 8.4 Shoulder roll | harness | h_R-ROL_conn | r_roll_ferrule_m | 3.84 | 3.84 | 0.766 | [-0.1, -0.0, 0.0] |
-| 8.4 Shoulder roll | harness | h_L-ROL_mate | l_roll_roll_link | 3.59 | 3.59 | 0.2 | [0.0, 0.0, 0.0] |
-| 8.4 Shoulder roll | harness | h_R-ROL_mate | r_roll_roll_gim_housing | 3.58 | 3.58 | 0.2 | [0.0, 0.0, 0.0] |
-| 8.4 Shoulder roll | harness | h_L-ROL_conn | l_roll_roll_gim_housing | 2.89 | 2.89 | 0.766 | [-0.1, 0.0, 0.1] |
-| 8.4 Shoulder roll | harness | h_R-ROL_conn | r_roll_roll_gim_housing | 2.67 | 2.67 | 0.766 | [-0.1, -0.0, 0.0] |
-| 8.4 Shoulder roll | harness | h_R-ROL_mate | r_roll_roll_link | 1.99 | 1.99 | 0.2 | [0.0, 0.0, 0.0] |
-| 8.4 Shoulder roll | finger | finger@h_L-ROL_conn | l_roll_roll_link | 8.1 | 8.1 | 0.2 | [0, 0, 0] |
-| 8.4 Shoulder roll | finger | finger@h_R-ROL_conn | r_roll_roll_link | 7.97 | 7.97 | 0.2 | [0, 0, 0] |
-| 8.6 Shoulder roll | harness | h_R-TRK-R_a_conn | r_roll_ferrule_m | 0.95 | 0.95 | 0.58 | [0.0, 0.0, 0.0] |
-| 8.6 Shoulder roll | harness | h_L-TRK-R_a_conn | l_roll_ferrule_m | 0.84 | 0.84 | 0.55 | [0.0, 0.0, 0.0] |
-| 9.4 Yaw stage and upper arm | harness | h_R-SND_conn | r_roll_yaw_block | 7.3 | 7.3 | 0.58 | [271.3, -14.4, 135.4] |
-| 9.4 Yaw stage and upper arm | harness | h_L-SND_conn | l_roll_yaw_block | 7.27 | 7.27 | 0.55 | [266.5, 14.4, -144.6] |
-| 9.6 Yaw stage and upper arm | harness | h_R-YEN_conn | r_roll_yaw_block | 2.68 | 2.68 | 0.58 | [258.8, -3.9, 132.8] |
-| 9.6 Yaw stage and upper arm | harness | h_R-YEN | h_R-SND_conn | 2.04 | 2.04 | 0.03 | [263.2, 0.0, 138.3] |
-| 9.6 Yaw stage and upper arm | harness | h_L-YEN_conn | l_roll_yaw_block | 1.48 | 1.48 | 0.55 | [257.3, 3.9, -135.8] |
-| 9.6 Yaw stage and upper arm | harness | h_L-YEN | h_L-SND | 0.64 | 0.64 | 0.0 | [264.3, 0.0, -136.2] |
-| 9.6 Yaw stage and upper arm | harness | h_R-YEN | h_R-SND | 0.63 | 0.63 | 0.03 | [263.2, 0.0, 138.3] |
-| 9.7 Yaw stage and upper arm | harness | r_roll_yaw_block | h_R-SND_conn | 7.3 | 7.3 | 0.0 | [263.2, 0.0, 138.3] |
-| 9.7 Yaw stage and upper arm | harness | l_roll_yaw_block | h_L-SND_conn | 7.27 | 7.27 | 0.0 | [264.3, 0.0, -136.2] |
-| 9.7 Yaw stage and upper arm | harness | r_roll_yaw_block | h_R-SND_mate | 5.12 | 5.12 | 0.23 | [263.2, 0.0, 138.3] |
-| 9.7 Yaw stage and upper arm | harness | l_roll_yaw_block | h_L-SND_mate | 3.71 | 3.71 | 0.2 | [264.3, 0.0, -136.2] |
-| 9.7 Yaw stage and upper arm | harness | r_roll_yaw_block | h_R-YEN_mate | 3.45 | 3.45 | 0.23 | [263.2, 0.0, 138.3] |
-| 9.7 Yaw stage and upper arm | harness | h_R-SND_conn | h_R-YEN_mate | 2.82 | 2.82 | 0.23 | [271.3, -14.4, 135.4] |
-| 9.7 Yaw stage and upper arm | harness | r_roll_yaw_block | h_R-YEN_conn | 2.68 | 2.68 | 0.0 | [263.2, 0.0, 138.3] |
-| 9.7 Yaw stage and upper arm | harness | l_roll_yaw_block | h_L-YEN_mate | 2.34 | 2.34 | 0.2 | [264.3, 0.0, -136.2] |
-| 9.7 Yaw stage and upper arm | harness | h_L-SND_conn | h_L-YEN_mate | 2.25 | 2.25 | 0.2 | [266.5, 14.4, -144.6] |
-| 9.7 Yaw stage and upper arm | harness | h_R-YEN | h_R-SND_conn | 2.04 | 2.04 | 0.0 | [263.2, 0.0, 138.3] |
-| 9.7 Yaw stage and upper arm | harness | h_L-SND | h_L-YEN_mate | 1.55 | 1.55 | 0.2 | [264.3, 0.0, -136.2] |
-| 9.7 Yaw stage and upper arm | harness | h_R-SND | h_R-YEN_mate | 1.51 | 1.51 | 0.23 | [263.2, 0.0, 138.3] |
-| 9.7 Yaw stage and upper arm | harness | l_roll_yaw_block | h_L-YEN_conn | 1.48 | 1.48 | 0.0 | [264.3, 0.0, -136.2] |
-| 9.7 Yaw stage and upper arm | harness | h_L-YEN | h_L-SND | 0.64 | 0.64 | 0.0 | [264.3, 0.0, -136.2] |
-| 9.7 Yaw stage and upper arm | harness | h_R-YEN | h_R-SND | 0.63 | 0.63 | 0.0 | [263.2, 0.0, 138.3] |
-| 9.8 Yaw stage and upper arm | harness | h_R-TRK-Y_ties | h_R-SND_mate | 2.57 | 2.57 | 0.06 | [0.0, 0.0, 0.0] |
-| 9.8 Yaw stage and upper arm | harness | h_L-TRK-Y_ties | h_L-SND_mate | 2.57 | 2.57 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.8 Yaw stage and upper arm | harness | h_R-TRK-Y | h_R-SND_mate | 2.31 | 2.31 | 0.06 | [0.0, 0.0, 0.0] |
-| 9.8 Yaw stage and upper arm | harness | h_L-TRK-Y | h_L-SND_mate | 1.74 | 1.74 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.8 Yaw stage and upper arm | harness | h_R-TRK-Y_ties | h_R-SND | 1.52 | 1.52 | 0.06 | [0.0, 0.0, 0.0] |
-| 9.8 Yaw stage and upper arm | harness | h_L-TRK-Y_ties | h_L-SND | 1.45 | 1.45 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.8 Yaw stage and upper arm | harness | h_L-TRK-Y | h_L-SND | 1.4 | 1.4 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.8 Yaw stage and upper arm | harness | h_R-TRK-Y | h_R-SND | 1.33 | 1.33 | 0.06 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_R-YAW_conn | r_roll_yaw_block | 3.22 | 3.22 | 0.58 | [-4.8, -11.5, -9.0] |
-| 9.10 Yaw stage and upper arm | harness | h_L-YAW_conn | l_roll_yaw_block | 2.88 | 2.88 | 0.55 | [-10.1, 11.5, -1.2] |
-| 9.10 Yaw stage and upper arm | harness | h_L-YAW_conn | h_L-YEN_conn | 2.82 | 2.82 | 0.55 | [-10.1, 11.5, -1.2] |
-| 9.10 Yaw stage and upper arm | harness | h_R-YAW_conn | h_R-YEN_conn | 2.79 | 2.79 | 0.58 | [-4.8, -11.5, -9.0] |
-| 9.10 Yaw stage and upper arm | harness | h_R-YAW | h_R-SND_conn | 2.66 | 2.66 | 0.03 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_L-YAW_ties | h_L-YEN_conn | 1.97 | 1.97 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_R-YAW_ties | h_R-YEN_conn | 1.93 | 1.93 | 0.03 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_L-YAW | h_L-YEN_mate | 1.92 | 1.92 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_R-YAW | h_R-YEN_mate | 1.9 | 1.9 | 0.03 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_R-YAW_ties | h_R-YEN_mate | 1.81 | 1.81 | 0.03 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_L-YAW | h_L-YEN_conn | 1.81 | 1.81 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_L-YAW_ties | h_L-YEN_mate | 1.78 | 1.78 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_R-YAW | h_R-YEN_conn | 1.75 | 1.75 | 0.03 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_L-YAW | h_L-YEN | 1.63 | 1.63 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_L-YAW_conn | h_L-YEN | 1.56 | 1.56 | 0.55 | [-10.1, 11.5, -1.2] |
-| 9.10 Yaw stage and upper arm | harness | h_R-YAW | h_R-YEN | 1.53 | 1.53 | 0.03 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_R-YAW_ties | h_R-YEN_ties | 1.2 | 1.2 | 0.03 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_L-YAW_ties | h_L-YEN_ties | 1.18 | 1.18 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_R-YAW | h_R-YEN_ties | 1.15 | 1.15 | 0.03 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_L-YAW | h_L-YEN_ties | 1.14 | 1.14 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_R-YAW_ties | h_R-YEN | 1.11 | 1.11 | 0.03 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_L-YAW_ties | h_L-YEN | 1.07 | 1.07 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_R-YAW_conn | h_R-YEN | 1.03 | 1.03 | 0.58 | [-4.8, -11.5, -9.0] |
-| 9.10 Yaw stage and upper arm | harness | h_L-YAW_conn | l_roll_yaw_band | 1.0 | 1.0 | 0.55 | [-10.1, 11.5, -1.2] |
-| 9.10 Yaw stage and upper arm | harness | h_R-YAW_conn | r_roll_yaw_band | 0.97 | 0.97 | 0.58 | [-4.8, -11.5, -9.0] |
-| 9.10 Yaw stage and upper arm | harness | h_L-YAW | h_L-SND_conn | 0.95 | 0.95 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_R-YAW | h_R-SND | 0.6 | 0.6 | 0.03 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_L-YAW | h_L-SND | 0.53 | 0.53 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_R-YAW_ties | h_R-SND_conn | 0.49 | 0.49 | 0.03 | [0.0, 0.0, 0.0] |
-| 9.10 Yaw stage and upper arm | harness | h_L-YAW_ties | h_L-SND_conn | 0.25 | 0.25 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-SND_conn | r_roll_yaw_block | 7.74 | 7.74 | 0.451 | [6.3, -11.1, -2.3] |
-| 9.11 Yaw stage and upper arm | harness | h_L-SND_conn | l_roll_yaw_block | 7.66 | 7.66 | 0.431 | [1.8, 11.8, -6.8] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YAW_mate | r_roll_yaw_block | 6.12 | 6.12 | 0.2 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YAW_mate | l_roll_yaw_block | 5.85 | 5.85 | 0.2 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-SND_mate | r_roll_yaw_block | 5.12 | 5.12 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YAW_conn | l_roll_yaw_block | 5.06 | 5.06 | 0.49 | [-6.5, 7.4, -0.8] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YAW_conn | r_roll_yaw_block | 4.95 | 4.95 | 0.725 | [-0.1, -0.3, -0.3] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YAW_mate | h_L-YEN | 3.87 | 3.87 | 0.2 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YAW_mate | h_L-YEN_ties | 3.87 | 3.87 | 0.2 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YEN_conn | h_R-YAW_mate | 3.87 | 3.87 | 0.627 | [-0.7, -0.6, -0.9] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YEN_conn | h_L-YAW_mate | 3.86 | 3.86 | 0.588 | [-1.8, 1.0, 0.1] |
-| 9.11 Yaw stage and upper arm | harness | h_R-SND_conn | h_R-YAW_mate | 3.86 | 3.86 | 0.588 | [2.1, -3.8, -0.8] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YAW_mate | h_R-YEN_ties | 3.86 | 3.86 | 0.2 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YAW_mate | h_L-YEN_mate | 3.85 | 3.85 | 0.2 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YAW_mate | h_R-YEN_mate | 3.81 | 3.81 | 0.2 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YAW_mate | h_R-YEN | 3.8 | 3.8 | 0.2 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-SND_mate | l_roll_yaw_block | 3.71 | 3.71 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YEN_mate | r_roll_yaw_block | 3.45 | 3.45 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YAW_conn | h_L-YEN | 3.4 | 3.4 | 0.686 | [-0.6, 0.7, -0.1] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YAW_conn | h_L-YEN_conn | 3.4 | 3.4 | 0.49 | [-6.5, 7.4, -0.8] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YAW_conn | h_R-YEN_conn | 3.39 | 3.39 | 0.529 | [-2.3, -5.5, -4.3] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YAW_conn | h_L-YEN_mate | 3.37 | 3.37 | 0.725 | [-0.3, 0.3, -0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YAW_conn | h_R-YEN | 3.35 | 3.35 | 0.725 | [-0.1, -0.3, -0.3] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YAW_conn | h_R-YEN_mate | 3.34 | 3.34 | 0.725 | [-0.1, -0.3, -0.3] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YAW_conn | h_L-YEN_ties | 3.32 | 3.32 | 0.588 | [-2.6, 3.0, -0.3] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YAW_conn | h_R-YEN_ties | 3.09 | 3.09 | 0.588 | [-1.3, -3.0, -2.3] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YEN_conn | r_roll_yaw_block | 2.92 | 2.92 | 0.529 | [-2.1, -1.9, -2.6] |
-| 9.11 Yaw stage and upper arm | harness | h_L-SND_conn | h_L-YAW_mate | 2.82 | 2.82 | 0.765 | [0.0, 0.1, -0.1] |
-| 9.11 Yaw stage and upper arm | harness | h_R-SND_conn | h_R-YEN_mate | 2.82 | 2.82 | 0.0 | [8.1, -14.4, -3.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-SND_conn | h_R-YAW | 2.66 | 2.66 | 0.0 | [8.1, -14.4, -3.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-SND_mate | h_R-TRK-Y_ties | 2.57 | 2.57 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-SND_mate | h_L-TRK-Y_ties | 2.57 | 2.57 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YAW_conn | h_R-SND_conn | 2.56 | 2.56 | 0.725 | [-0.1, -0.3, -0.3] |
-| 9.11 Yaw stage and upper arm | harness | h_R-SND_conn | h_R-TRK-Y_ties | 2.42 | 2.42 | 0.765 | [0.1, -0.1, -0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-SND_conn | h_L-TRK-Y_ties | 2.42 | 2.42 | 0.765 | [0.0, 0.1, -0.1] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YEN_mate | l_roll_yaw_block | 2.34 | 2.34 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-SND_conn | h_L-YEN_mate | 2.32 | 2.32 | 0.647 | [0.3, 1.8, -1.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-SND_mate | h_R-TRK-Y | 2.31 | 2.31 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YEN_conn | l_roll_yaw_block | 2.3 | 2.3 | 0.627 | [-1.1, 0.6, 0.1] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YAW_conn | h_L-SND_conn | 2.2 | 2.2 | 0.725 | [-0.3, 0.3, -0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YEN_conn | h_L-YAW | 2.14 | 2.14 | 0.373 | [-6.5, 3.6, 0.4] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YEN_conn | h_R-YAW_ties | 2.13 | 2.13 | 0.745 | [-0.1, -0.1, -0.1] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YEN_conn | h_L-YAW_ties | 2.11 | 2.11 | 0.412 | [-6.0, 3.3, 0.4] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YEN_conn | h_R-YAW | 2.09 | 2.09 | 0.745 | [-0.1, -0.1, -0.1] |
-| 9.11 Yaw stage and upper arm | harness | h_R-SND_conn | h_R-YEN | 2.04 | 2.04 | 0.0 | [8.1, -14.4, -3.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-SND_conn | h_R-TRK-Y | 2.0 | 2.0 | 0.765 | [0.1, -0.1, -0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YEN_mate | h_L-YAW | 1.92 | 1.92 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YEN_mate | h_R-YAW | 1.9 | 1.9 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YEN_conn | h_L-SND_conn | 1.89 | 1.89 | 0.765 | [-0.1, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YEN_mate | h_R-YAW_ties | 1.81 | 1.81 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YEN_mate | h_L-YAW_ties | 1.78 | 1.78 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-SND_mate | h_L-TRK-Y | 1.74 | 1.74 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YEN_conn | h_R-SND_conn | 1.64 | 1.64 | 0.765 | [-0.0, -0.0, -0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YEN_mate | h_L-SND | 1.55 | 1.55 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YEN_mate | h_R-SND | 1.51 | 1.51 | 0.0 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YEN_conn | h_L-SND | 1.42 | 1.42 | 0.745 | [-0.1, 0.1, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YEN_conn | h_R-SND | 1.38 | 1.38 | 0.745 | [-0.1, -0.1, -0.1] |
-| 9.11 Yaw stage and upper arm | harness | h_L-SND_conn | h_L-TRK-Y | 1.35 | 1.35 | 0.725 | [0.1, 0.4, -0.2] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YAW_mate | h_L-SND | 1.1 | 1.1 | 0.2 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YAW_mate | h_R-SND | 1.07 | 1.07 | 0.2 | [0.0, 0.0, 0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YAW_conn | l_roll_yaw_band | 1.0 | 1.0 | 0.529 | [-4.9, 5.5, -0.6] |
-| 9.11 Yaw stage and upper arm | harness | h_R-YAW_conn | r_roll_yaw_band | 1.0 | 1.0 | 0.431 | [-3.9, -9.5, -7.4] |
-| 9.11 Yaw stage and upper arm | harness | h_L-SND_conn | h_L-YAW | 0.95 | 0.95 | 0.0 | [2.2, 14.4, -8.4] |
-| 9.11 Yaw stage and upper arm | harness | h_L-YAW_conn | h_L-SND | 0.67 | 0.67 | 0.725 | [-0.3, 0.3, -0.0] |
-| 9.11 Yaw stage and upper arm | harness | h_R-SND_conn | h_R-YAW_ties | 0.49 | 0.49 | 0.0 | [8.1, -14.4, -3.0] |
-| 9.11 Yaw stage and upper arm | harness | h_L-SND_conn | h_L-YAW_ties | 0.25 | 0.25 | 0.0 | [2.2, 14.4, -8.4] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_L-SND_conn | l_roll_yaw_block | 6.95 | 6.95 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_L-SND_conn | l_roll_yaw_plate_bot | 2.44 | 2.44 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_L-SND_conn | l_roll_yaw_band | 5.21 | 5.21 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_L-SND_conn | h_L-YAW_mate | 6.15 | 6.15 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_L-SND_conn | h_L-YEN_mate | 4.83 | 4.83 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_R-SND_conn | r_roll_yaw_block | 7.12 | 7.12 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_R-SND_conn | r_roll_yaw_plate_bot | 2.41 | 2.41 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_R-SND_conn | r_roll_yaw_band | 7.84 | 7.84 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_R-SND_conn | h_R-YAW_mate | 7.17 | 7.17 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_R-SND_conn | h_R-YEN_mate | 4.77 | 4.77 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_L-YEN_conn | l_roll_yaw_block | 8.6 | 8.6 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_L-YEN_conn | l_roll_yaw_band | 3.6 | 3.6 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_L-YEN_conn | h_L-YAW_conn | 9.34 | 9.34 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_L-YEN_conn | h_L-YAW_mate | 4.03 | 4.03 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_R-YEN_conn | r_roll_yaw_block | 8.56 | 8.56 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_R-YEN_conn | r_roll_yaw_band | 3.81 | 3.81 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_R-YEN_conn | h_R-YAW_conn | 9.65 | 9.65 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_R-YEN_conn | h_R-YAW_mate | 4.02 | 4.02 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_L-YAW_conn | l_roll_yaw_block | 5.17 | 5.17 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_L-YAW_conn | l_roll_yaw_band | 6.8 | 6.8 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_R-YAW_conn | r_roll_yaw_block | 4.94 | 4.94 | 0.2 | [0, 0, 0] |
-| 9.11 Yaw stage and upper arm | finger | finger@h_R-YAW_conn | r_roll_yaw_band | 4.55 | 4.55 | 0.2 | [0, 0, 0] |
-| 9.12 Yaw stage and upper arm | harness | r_roll_cover_yaw | h_R-YAW | 1.62 | 1.62 | 0.802 | [-2.2, 0.0, -6.1] |
-| 9.12 Yaw stage and upper arm | harness | l_roll_cover_yaw | h_L-YAW | 1.58 | 1.58 | 0.362 | [-21.1, 0.0, 47.8] |
-| 9.12 Yaw stage and upper arm | harness | l_roll_cover_yaw | h_L-YAW_ties | 1.32 | 1.32 | 0.604 | [-7.8, 0.0, -1.7] |
-| 9.12 Yaw stage and upper arm | harness | r_roll_cover_yaw | h_R-YAW_ties | 1.29 | 1.29 | 0.845 | [-1.2, 0.0, -3.4] |
-| 10.1 Roll clock spring and elbow cassette | harness | r_roll_roll_spring_hub | h_SP-roll-R | 0.97 | 0.97 | 0.848 | [0.0, 0.0, 0.0] |
-| 10.1 Roll clock spring and elbow cassette | harness | l_roll_roll_spring_hub | h_SP-roll-L | 0.95 | 0.95 | 0.836 | [0.0, 0.0, 0.0] |
-| 11.7 Elbow motor cartridge | harness | h_L-ELB_conn | h_L-EEN | 3.35 | 3.35 | 0.55 | [0.7, -15.2, -2.6] |
-| 11.7 Elbow motor cartridge | harness | h_L-ELB_conn | l_arm_upper_bone | 3.22 | 3.22 | 0.55 | [0.7, -15.2, -2.6] |
-| 11.7 Elbow motor cartridge | harness | h_L-EEN_conn | l_arm_upper_bone | 3.18 | 3.18 | 0.58 | [1.0, -7.8, -1.4] |
-| 11.7 Elbow motor cartridge | harness | h_R-ELB_conn | r_arm_cf_neck | 2.78 | 2.78 | 0.61 | [2.5, 15.2, -0.9] |
-| 11.7 Elbow motor cartridge | harness | h_R-ELB_conn | h_R-EEN_conn | 2.46 | 2.46 | 0.64 | [2.5, 15.2, -0.9] |
-| 11.7 Elbow motor cartridge | harness | h_L-ELB_conn | h_L-EEN_conn | 2.4 | 2.4 | 0.58 | [0.7, -15.2, -2.6] |
-| 11.7 Elbow motor cartridge | harness | h_L-ELB | h_L-EEN_conn | 2.13 | 2.13 | 0.58 | [0.0, 0.0, 0.0] |
-| 11.7 Elbow motor cartridge | harness | h_R-EEN_conn | r_arm_upper_bone | 2.09 | 2.09 | 0.64 | [1.8, 7.8, 0.1] |
-| 11.7 Elbow motor cartridge | harness | h_L-ELB_ties | h_L-EEN_conn | 2.09 | 2.09 | 0.58 | [0.0, 0.0, 0.0] |
-| 11.7 Elbow motor cartridge | harness | h_R-ELB_conn | r_arm_upper_bone | 1.64 | 1.64 | 0.61 | [2.5, 15.2, -0.9] |
-| 11.7 Elbow motor cartridge | harness | h_R-ELB_ties | h_R-EEN_conn | 1.46 | 1.46 | 0.64 | [0.0, 0.0, 0.0] |
-| 11.7 Elbow motor cartridge | harness | h_R-ELB_conn | h_R-EEN_ties | 1.45 | 1.45 | 0.61 | [2.5, 15.2, -0.9] |
-| 11.7 Elbow motor cartridge | harness | h_R-ELB_conn | r_arm_e_can | 1.28 | 1.28 | 0.61 | [2.5, 15.2, -0.9] |
-| 11.7 Elbow motor cartridge | harness | h_R-ELB_conn | h_R-EEN | 1.16 | 1.16 | 0.61 | [2.5, 15.2, -0.9] |
-| 11.7 Elbow motor cartridge | harness | h_L-ELB_conn | l_arm_cf_neck | 1.14 | 1.14 | 0.55 | [0.7, -15.2, -2.6] |
-| 11.7 Elbow motor cartridge | harness | h_R-ELB | h_R-EEN_conn | 0.94 | 0.94 | 0.64 | [0.0, 0.0, 0.0] |
-| 11.7 Elbow motor cartridge | harness | h_L-ELB_ties | h_L-EEN_ties | 0.38 | 0.38 | 0.03 | [0.0, 0.0, 0.0] |
-| 11.7 Elbow motor cartridge | harness | h_R-ELB_ties | h_R-EEN_ties | 0.34 | 0.34 | 0.09 | [0.0, 0.0, 0.0] |
-| 12.5 Forearm, wrist and hand | harness | h_R-WRP_conn | r_arm_wrist_motor | 5.2 | 5.2 | 0.58 | [13.8, 1.9, 6.5] |
-| 12.5 Forearm, wrist and hand | harness | h_L-WRP_conn | l_arm_wrist_motor | 5.06 | 5.06 | 0.55 | [15.2, -1.9, -1.3] |
-| 12.5 Forearm, wrist and hand | harness | h_L-WRP_conn | l_arm_wrist_can | 3.25 | 3.25 | 0.55 | [15.2, -1.9, -1.3] |
-| 12.5 Forearm, wrist and hand | harness | h_R-WRP_conn | r_arm_wrist_can | 3.03 | 3.03 | 0.58 | [13.8, 1.9, 6.5] |
-| 12.5 Forearm, wrist and hand | harness | h_R-WRP_conn | r_arm_forearm | 1.45 | 1.45 | 0.58 | [13.8, 1.9, 6.5] |
-| 12.5 Forearm, wrist and hand | harness | h_L-WRP_conn | l_arm_forearm | 0.72 | 0.72 | 0.55 | [15.2, -1.9, -1.3] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-WRP_conn | r_arm_wrist_motor | 5.2 | 5.2 | 0.0 | [13.8, 1.9, 6.5] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-WRP_conn | l_arm_wrist_motor | 5.06 | 5.06 | 0.0 | [15.2, -1.9, -1.3] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-EEN_conn | h_R-ELB_mate | 3.88 | 3.88 | 0.681 | [0.1, 0.6, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-WRP_mate | l_arm_wrist_can | 3.87 | 3.87 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-EEN_conn | h_L-ELB_mate | 3.87 | 3.87 | 0.489 | [0.7, -5.1, -0.9] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-ELB_mate | h_L-EEN_ties | 3.87 | 3.87 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-ELB_mate | h_R-EEN_mate | 3.86 | 3.86 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-ELB_mate | h_L-EEN | 3.83 | 3.83 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-ELB_mate | h_L-EEN_mate | 3.82 | 3.82 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-WRP_mate | r_arm_wrist_can | 3.54 | 3.54 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-ELB_conn | h_R-EEN_conn | 3.4 | 3.4 | 0.723 | [0.1, 0.4, -0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-WRP_conn | l_arm_wrist_can | 3.39 | 3.39 | 0.638 | [2.1, -0.3, -0.2] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-ELB_conn | h_L-EEN_ties | 3.39 | 3.39 | 0.66 | [0.1, -1.5, -0.3] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-ELB_conn | h_R-EEN_mate | 3.39 | 3.39 | 0.766 | [0.0, 0.1, -0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-ELB_conn | h_L-EEN_conn | 3.38 | 3.38 | 0.723 | [0.0, -0.4, -0.1] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-ELB_conn | h_L-EEN | 3.37 | 3.37 | 0.574 | [0.2, -4.6, -0.8] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-ELB_conn | h_L-EEN_mate | 3.35 | 3.35 | 0.766 | [0.0, -0.1, -0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-ELB_mate | l_arm_upper_bone | 3.25 | 3.25 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-ELB_conn | l_arm_upper_bone | 3.22 | 3.22 | 0.404 | [0.6, -13.3, -2.3] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-EEN_conn | l_arm_upper_bone | 3.19 | 3.19 | 0.426 | [0.9, -6.5, -1.2] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-WRP_conn | r_arm_wrist_can | 3.07 | 3.07 | 0.766 | [0.1, 0.0, 0.1] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-WRP_mate | r_arm_wrist_motor | 2.96 | 2.96 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-EEN_mate | l_arm_upper_bone | 2.87 | 2.87 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-EEN_mate | r_arm_upper_bone | 2.84 | 2.84 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-WRP_mate | l_arm_wrist_motor | 2.79 | 2.79 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-ELB_conn | r_arm_cf_neck | 2.78 | 2.78 | 0.0 | [2.5, 15.2, -0.9] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-ELB_mate | h_R-EEN_ties | 2.72 | 2.72 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-ELB_mate | h_R-EEN | 2.59 | 2.59 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-EEN_conn | r_arm_upper_bone | 2.58 | 2.58 | 0.787 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-ELB_mate | r_arm_upper_bone | 2.53 | 2.53 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-ELB_conn | r_arm_upper_bone | 2.38 | 2.38 | 0.617 | [0.5, 2.8, -0.2] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-ELB_conn | h_R-EEN_ties | 2.24 | 2.24 | 0.66 | [0.3, 1.5, -0.1] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-EEN_mate | h_L-ELB | 2.15 | 2.15 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-EEN_conn | h_L-ELB | 2.14 | 2.14 | 0.489 | [0.7, -5.1, -0.9] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-ELB_conn | h_R-EEN | 2.11 | 2.11 | 0.702 | [0.1, 0.7, -0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-EEN_conn | h_L-ELB_ties | 2.1 | 2.1 | 0.787 | [0.0, -0.0, -0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-EEN_conn | h_R-ELB_ties | 1.91 | 1.91 | 0.787 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-EEN_mate | h_R-ELB | 1.73 | 1.73 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-WRP_conn | r_arm_forearm | 1.45 | 1.45 | 0.489 | [9.0, 1.2, 4.2] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-EEN_conn | h_R-ELB | 1.43 | 1.43 | 0.787 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-ELB_conn | r_arm_e_can | 1.28 | 1.28 | 0.0 | [2.5, 15.2, -0.9] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-WRP_mate | l_arm_forearm | 1.22 | 1.22 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-WRP_mate | r_arm_forearm | 1.19 | 1.19 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-ELB_conn | l_arm_cf_neck | 1.14 | 1.14 | 0.617 | [0.1, -2.8, -0.5] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-EEN_mate | h_L-ELB_ties | 1.06 | 1.06 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_R-EEN_mate | h_R-ELB_ties | 0.95 | 0.95 | 0.2 | [0.0, 0.0, 0.0] |
-| 15.4 Hook-up: torso, head and arms | harness | h_L-WRP_conn | l_arm_forearm | 0.75 | 0.75 | 0.766 | [0.1, -0.0, -0.0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_L-ELB_conn | l_arm_upper_bone | 7.8 | 7.8 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_L-ELB_conn | l_arm_e_can | 6.82 | 6.82 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_L-ELB_conn | l_arm_e_motor | 4.44 | 4.44 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_L-ELB_conn | l_arm_cf_neck | 1.79 | 1.79 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_L-EEN_conn | l_arm_upper_bone | 8.05 | 8.05 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_L-EEN_conn | l_arm_e_can | 3.09 | 3.09 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_L-EEN_conn | l_arm_e_motor | 2.73 | 2.73 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_L-EEN_conn | l_arm_cf_neck | 5.39 | 5.39 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_L-EEN_conn | h_L-ELB_conn | 9.0 | 9.0 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_L-EEN_conn | h_L-ELB_mate | 2.03 | 2.03 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_R-ELB_conn | r_arm_upper_bone | 7.73 | 7.73 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_R-ELB_conn | r_arm_e_can | 6.78 | 6.78 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_R-ELB_conn | r_arm_e_motor | 4.19 | 4.19 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_R-ELB_conn | r_arm_cf_neck | 1.8 | 1.8 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_R-EEN_conn | r_arm_upper_bone | 8.09 | 8.09 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_R-EEN_conn | r_arm_e_can | 3.77 | 3.77 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_R-EEN_conn | r_arm_e_motor | 2.78 | 2.78 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_R-EEN_conn | r_arm_cf_neck | 5.34 | 5.34 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_R-EEN_conn | h_R-ELB_conn | 9.59 | 9.59 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_R-EEN_conn | h_R-ELB_mate | 2.0 | 2.0 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_L-WRP_conn | l_arm_forearm | 5.84 | 5.84 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_L-WRP_conn | l_arm_wrist_can | 8.73 | 8.73 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_L-WRP_conn | l_arm_wrist_motor | 8.61 | 8.61 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_R-WRP_conn | r_arm_forearm | 6.9 | 6.9 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_R-WRP_conn | r_arm_wrist_can | 8.74 | 8.74 | 0.2 | [0, 0, 0] |
-| 15.4 Hook-up: torso, head and arms | finger | finger@h_R-WRP_conn | r_arm_wrist_motor | 8.61 | 8.61 | 0.2 | [0, 0, 0] |
-| 16.2 Covers | harness | l_arm_cover_elbow_bay | h_L-ELB_ties | 0.39 | 0.39 | 0.522 | [0.0, -0.1, 0.0] |
-| 16.2 Covers | harness | l_arm_cover_elbow_bay | h_L-EEN_ties | 0.35 | 0.35 | 0.522 | [0.0, -0.1, 0.0] |
-| 16.3 Covers | harness | r_arm_cover_wrist_f | h_R-WRP_mate | 1.12 | 1.12 | 0.638 | [-0.6, 0.0, 1.2] |
-| 16.3 Covers | harness | r_arm_cover_wrist_r | h_R-WRP_conn | 1.1 | 1.1 | 0.917 | [0.9, 0.0, -1.9] |
-| 16.3 Covers | harness | l_arm_cover_wrist_f | h_L-WRP_conn | 1.08 | 1.08 | 0.558 | [0.1, 0.0, 1.2] |
-| 16.3 Covers | harness | r_arm_cover_wrist_f | h_R-WRP_conn | 1.07 | 1.07 | 0.664 | [-0.1, 0.0, 0.3] |
-| 16.3 Covers | harness | l_arm_cover_wrist_f | h_L-WRP_mate | 1.06 | 1.06 | 0.549 | [0.1, 0.0, 1.7] |
-| 16.3 Covers | harness | r_arm_cover_wrist_r | h_R-WRP_mate | 1.06 | 1.06 | 0.911 | [1.1, 0.0, -2.4] |
-| 16.3 Covers | harness | l_arm_cover_wrist_r | h_L-WRP_mate | 1.01 | 1.01 | 0.827 | [-0.2, 0.0, -2.4] |
-| 16.3 Covers | harness | l_arm_cover_wrist_r | h_L-WRP_conn | 0.97 | 0.97 | 0.868 | [-0.1, 0.0, -0.6] |
+**Result: 0 interferences in the guide's motion.**
 
 ## Sub-steps checked
 
 | Sub-step | Step | Moving parts | Samples | Failing pairs |
 |---|---|---|---|---|
-| 1.1 | Belly, wheel pods and electronics | 8 | 429 | 0 |
+| 1.1 | Belly, wheel pods and electronics | 15 | 429 | 0 |
 | 1.2 | Belly, wheel pods and electronics | 32 | 613 | 0 |
 | 1.3 | Belly, wheel pods and electronics | 16 | 487 | 0 |
-| 1.4 | Belly, wheel pods and electronics | 6 | 601 | 0 |
+| 1.4 | Belly, wheel pods and electronics | 5 | 601 | 0 |
+| 1.5 | Belly, wheel pods and electronics | 32 | 459 | 0 |
 | 2.1 | Wheel motors, battery and casters | 40 | 317 | 0 |
-| 2.2 | Wheel motors, battery and casters | 60 | 844 | 0 |
-| 2.3 | Wheel motors, battery and casters | 30 | 53 | 0 |
+| 2.2 | Wheel motors, battery and casters | 60 | 824 | 0 |
+| 2.3 | Wheel motors, battery and casters | 27 | 49 | 0 |
 | 2.4 | Wheel motors, battery and casters | 4 | 484 | 0 |
 | 2.5 | Wheel motors, battery and casters | 6 | 26 | 0 |
 | 2.6 | Wheel motors, battery and casters | 56 | 398 | 0 |
@@ -310,17 +29,20 @@ By kind: 0 CAD × CAD, 229 involving a harness piece, 50 finger / tool access.
 | 3.1 | Wheels, skirt, chassis plate and deck | 4 | 601 | 0 |
 | 3.2 | Wheels, skirt, chassis plate and deck | 16 | 619 | 0 |
 | 3.3 | Wheels, skirt, chassis plate and deck | 28 | 786 | 0 |
-| 3.4 | Wheels, skirt, chassis plate and deck | 9 | 30 | 0 |
-| 3.5 | Wheels, skirt, chassis plate and deck | 4 | 43 | 0 |
-| 3.6 | Wheels, skirt, chassis plate and deck | 28 | 78 | 0 |
+| 3.4 | Wheels, skirt, chassis plate and deck | 6 | 26 | 0 |
+| 3.5 | Wheels, skirt, chassis plate and deck | 12 | 58 | 0 |
+| 3.6 | Wheels, skirt, chassis plate and deck | 14 | 55 | 0 |
 | 3.7 | Wheels, skirt, chassis plate and deck | 0 | 0 | 0 |
-| 3.8 | Wheels, skirt, chassis plate and deck | 2 | 30 | 0 |
+| 3.8 | Wheels, skirt, chassis plate and deck | 4 | 78 | 0 |
 | 3.9 | Wheels, skirt, chassis plate and deck | 0 | 0 | 0 |
-| 3.10 | Wheels, skirt, chassis plate and deck | 1 | 661 | 0 |
-| 3.11 | Wheels, skirt, chassis plate and deck | 15 | 116 | 0 |
-| 3.12 | Wheels, skirt, chassis plate and deck | 15 | 1261 | 0 |
-| 3.13 | Wheels, skirt, chassis plate and deck | 38 | 165 | 0 |
-| 3.14 | Wheels, skirt, chassis plate and deck | 17 | 502 | 0 |
+| 3.10 | Wheels, skirt, chassis plate and deck | 7 | 429 | 0 |
+| 3.11 | Wheels, skirt, chassis plate and deck | 7 | 35 | 0 |
+| 3.12 | Wheels, skirt, chassis plate and deck | 2 | 30 | 0 |
+| 3.13 | Wheels, skirt, chassis plate and deck | 1 | 661 | 0 |
+| 3.14 | Wheels, skirt, chassis plate and deck | 15 | 116 | 0 |
+| 3.15 | Wheels, skirt, chassis plate and deck | 15 | 1261 | 0 |
+| 3.16 | Wheels, skirt, chassis plate and deck | 38 | 165 | 0 |
+| 3.17 | Wheels, skirt, chassis plate and deck | 17 | 502 | 0 |
 | 4.1 | Ballast, lidar and light ring | 4 | 901 | 0 |
 | 4.2 | Ballast, lidar and light ring | 4 | 664 | 0 |
 | 4.3 | Ballast, lidar and light ring | 3 | 22 | 0 |
@@ -334,7 +56,7 @@ By kind: 0 CAD × CAD, 229 involving a harness piece, 50 finger / tool access.
 | 5.7 | Mast, lift drive and carriage | 5 | 2102 | 0 |
 | 5.8 | Mast, lift drive and carriage | 2 | 1561 | 0 |
 | 6.1 | Shoulder pitch modules | 6 | 996 | 0 |
-| 6.2 | Shoulder pitch modules | 8 | 667 | 0 |
+| 6.2 | Shoulder pitch modules | 8 | 665 | 0 |
 | 6.3 | Shoulder pitch modules | 12 | 550 | 0 |
 | 6.4 | Shoulder pitch modules | 12 | 555 | 0 |
 | 6.5 | Shoulder pitch modules | 6 | 26 | 0 |
@@ -342,33 +64,37 @@ By kind: 0 CAD × CAD, 229 involving a harness piece, 50 finger / tool access.
 | 6.7 | Shoulder pitch modules | 8 | 105 | 0 |
 | 6.8 | Shoulder pitch modules | 14 | 372 | 0 |
 | 7.1 | Torso | 6 | 843 | 0 |
-| 7.2 | Torso | 31 | 53 | 0 |
-| 7.3 | Torso | 3 | 1201 | 0 |
-| 7.4 | Torso | 1 | 1261 | 0 |
-| 7.5 | Torso | 4 | 662 | 0 |
-| 7.6 | Torso | 2 | 421 | 0 |
-| 7.7 | Torso | 6 | 26 | 0 |
+| 7.2 | Torso | 12 | 33 | 0 |
+| 7.3 | Torso | 6 | 26 | 0 |
+| 7.4 | Torso | 6 | 26 | 0 |
+| 7.5 | Torso | 3 | 22 | 0 |
+| 7.6 | Torso | 4 | 22 | 0 |
+| 7.7 | Torso | 3 | 1201 | 0 |
+| 7.8 | Torso | 1 | 1261 | 0 |
+| 7.9 | Torso | 4 | 662 | 0 |
+| 7.10 | Torso | 2 | 421 | 0 |
+| 7.11 | Torso | 6 | 26 | 0 |
 | 8.1 | Shoulder roll | 8 | 790 | 0 |
 | 8.2 | Shoulder roll | 20 | 629 | 0 |
-| 8.3 | Shoulder roll | 6 | 26 | 2 |
-| 8.4 | Shoulder roll | 4 | 51 | 14 |
-| 8.5 | Shoulder roll | 10 | 315 | 0 |
-| 8.6 | Shoulder roll | 6 | 26 | 2 |
+| 8.3 | Shoulder roll | 10 | 315 | 0 |
+| 8.4 | Shoulder roll | 18 | 69 | 0 |
 | 9.1 | Yaw stage and upper arm | 2 | 22 | 0 |
 | 9.2 | Yaw stage and upper arm | 6 | 545 | 0 |
-| 9.3 | Yaw stage and upper arm | 8 | 520 | 0 |
-| 9.4 | Yaw stage and upper arm | 6 | 26 | 2 |
+| 9.3 | Yaw stage and upper arm | 8 | 566 | 0 |
+| 9.4 | Yaw stage and upper arm | 8 | 58 | 0 |
 | 9.5 | Yaw stage and upper arm | 18 | 764 | 0 |
-| 9.6 | Yaw stage and upper arm | 6 | 26 | 5 |
-| 9.7 | Yaw stage and upper arm | 68 | 1285 | 15 |
-| 9.8 | Yaw stage and upper arm | 8 | 27 | 8 |
-| 9.9 | Yaw stage and upper arm | 56 | 409 | 0 |
-| 9.10 | Yaw stage and upper arm | 6 | 26 | 30 |
-| 9.11 | Yaw stage and upper arm | 12 | 55 | 88 |
-| 9.12 | Yaw stage and upper arm | 4 | 451 | 4 |
-| 10.1 | Roll clock spring and elbow cassette | 8 | 491 | 2 |
+| 9.6 | Yaw stage and upper arm | 8 | 32 | 0 |
+| 9.7 | Yaw stage and upper arm | 68 | 1285 | 0 |
+| 9.8 | Yaw stage and upper arm | 4 | 23 | 0 |
+| 9.9 | Yaw stage and upper arm | 4 | 23 | 0 |
+| 9.10 | Yaw stage and upper arm | 4 | 23 | 0 |
+| 9.11 | Yaw stage and upper arm | 56 | 409 | 0 |
+| 9.12 | Yaw stage and upper arm | 6 | 26 | 0 |
+| 9.13 | Yaw stage and upper arm | 4 | 51 | 0 |
+| 9.14 | Yaw stage and upper arm | 4 | 451 | 0 |
+| 10.1 | Roll clock spring and elbow cassette | 8 | 491 | 0 |
 | 10.2 | Roll clock spring and elbow cassette | 4 | 23 | 0 |
-| 10.3 | Roll clock spring and elbow cassette | 10 | 664 | 0 |
+| 10.3 | Roll clock spring and elbow cassette | 10 | 678 | 0 |
 | 10.4 | Roll clock spring and elbow cassette | 12 | 370 | 0 |
 | 10.5 | Roll clock spring and elbow cassette | 10 | 429 | 0 |
 | 11.1 | Elbow motor cartridge | 8 | 338 | 0 |
@@ -377,12 +103,12 @@ By kind: 0 CAD × CAD, 229 involving a harness piece, 50 finger / tool access.
 | 11.4 | Elbow motor cartridge | 4 | 365 | 0 |
 | 11.5 | Elbow motor cartridge | 46 | 574 | 0 |
 | 11.6 | Elbow motor cartridge | 8 | 94 | 0 |
-| 11.7 | Elbow motor cartridge | 12 | 33 | 18 |
+| 11.7 | Elbow motor cartridge | 16 | 65 | 0 |
 | 12.1 | Forearm, wrist and hand | 4 | 363 | 0 |
 | 12.2 | Forearm, wrist and hand | 10 | 601 | 0 |
 | 12.3 | Forearm, wrist and hand | 4 | 23 | 0 |
 | 12.4 | Forearm, wrist and hand | 18 | 301 | 0 |
-| 12.5 | Forearm, wrist and hand | 6 | 26 | 6 |
+| 12.5 | Forearm, wrist and hand | 12 | 61 | 0 |
 | 12.6 | Forearm, wrist and hand | 32 | 530 | 0 |
 | 12.7 | Forearm, wrist and hand | 12 | 38 | 0 |
 | 12.8 | Forearm, wrist and hand | 26 | 193 | 0 |
@@ -407,9 +133,9 @@ By kind: 0 CAD × CAD, 229 involving a harness piece, 50 finger / tool access.
 | 15.1 | Hook-up: torso, head and arms | 2 | 61 | 0 |
 | 15.2 | Hook-up: torso, head and arms | 18 | 67 | 0 |
 | 15.3 | Hook-up: torso, head and arms | 8 | 61 | 0 |
-| 15.4 | Hook-up: torso, head and arms | 12 | 51 | 73 |
+| 15.4 | Hook-up: torso, head and arms | 0 | 0 | 0 |
 | 15.5 | Hook-up: torso, head and arms | 0 | 0 | 0 |
 | 16.1 | Covers | 2 | 545 | 0 |
-| 16.2 | Covers | 6 | 367 | 2 |
-| 16.3 | Covers | 8 | 758 | 8 |
+| 16.2 | Covers | 6 | 367 | 0 |
+| 16.3 | Covers | 8 | 758 | 0 |
 | 17.1 | Finished robot | 0 | 0 | 0 |

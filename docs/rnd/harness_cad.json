@@ -14,8 +14,8 @@
   "features": 0,
   "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 440,
-  "corners_under_10xOD_everywhere": 153
+  "corners": 444,
+  "corners_under_10xOD_everywhere": 154
  },
  "routes": {
   "B-RING": {
@@ -26,7 +26,7 @@
     "22e": 2,
     "26c": 2
    },
-   "length_mm": 415.6,
+   "length_mm": 407.3,
    "r_env": 3.15,
    "bend_static": 10.2,
    "bend_flex": 34.0,
@@ -48,7 +48,7 @@
     "26c": 8,
     "26tp": 1
    },
-   "length_mm": 250.3,
+   "length_mm": 248.3,
    "r_env": 4.88,
    "bend_static": 10.2,
    "bend_flex": 34.0,
@@ -128,7 +128,7 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 91.6,
+   "length_mm": 89.3,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
@@ -167,7 +167,7 @@
    "wires": {
     "18s": 2
    },
-   "length_mm": 235.2,
+   "length_mm": 231.0,
    "r_env": 1.63,
    "bend_static": 6.0,
    "bend_flex": 20.0,
@@ -206,7 +206,7 @@
    "wires": {
     "10s": 2
    },
-   "length_mm": 86.4,
+   "length_mm": 72.3,
    "r_env": 4.06,
    "bend_static": 15.0,
    "bend_flex": 50.0,
@@ -218,7 +218,7 @@
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "pack lead leaves the battery's +y face to the XT90 pair in the power bracket's saddle (base.XT90, mating face x 50; chassis half \u2192 F1 and J3, 10 AWG, not drawn)"
+   "note": "pack lead leaves the battery's +y face near its front, the XT90 pair lies flat over the battery tray's +y wall beside it (base.XT90: the pack half plugs toward \u2212x, mating face x \u221214; chassis half \u2192 F1's input stud and J3, 10 AWG, not drawn)"
   },
   "B-NODE": {
    "group": "pigtail",
@@ -326,7 +326,7 @@
     "18s": 2,
     "26c": 1
    },
-   "length_mm": 385.4,
+   "length_mm": 452.6,
    "r_env": 1.71,
    "bend_static": 6.0,
    "bend_flex": 20.0,
@@ -338,7 +338,7 @@
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "dock pads (+, \u2212, ID) \u2192 the supply input at F1 (power bracket; ID \u2192 base node): W36c ESTIMATE of the charge path's entry, electrical owner to confirm"
+   "note": "dock pads (+, \u2212, ID) \u2192 the supply input at F1 (power bracket, rear-left cell; ID \u2192 base node): W36c ESTIMATE of the charge path's entry, electrical owner to confirm"
   },
   "B-LDR": {
    "group": "pigtail",
@@ -384,7 +384,7 @@
     "22e": 4,
     "26c": 1
    },
-   "length_mm": 394.6,
+   "length_mm": 394.1,
    "r_env": 1.26,
    "bend_static": 3.0,
    "bend_flex": 10.0,
@@ -406,7 +406,7 @@
     "26tp": 1,
     "26c": 12
    },
-   "length_mm": 1355.9,
+   "length_mm": 1360.0,
    "r_env": 1.45,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
@@ -432,7 +432,7 @@
     "26c": 1,
     "usb3f": 1
    },
-   "length_mm": 1320.1,
+   "length_mm": 1324.2,
    "r_env": 1.4,
    "bend_static": 5.4,
    "bend_flex": 18.0,
@@ -474,13 +474,13 @@
    "wires": {
     "26c": 3
    },
-   "length_mm": 167.1,
+   "length_mm": 179.9,
    "r_env": 0.9,
    "bend_static": 2.7,
    "bend_flex": 9.0,
    "bend_fan": 2.7,
    "corners_min": [
-    10.0,
+    7.7,
     2.7
    ],
    "bend_fail": [],
@@ -493,13 +493,13 @@
    "wires": {
     "22e": 2
    },
-   "length_mm": 198.6,
+   "length_mm": 212.7,
    "r_env": 0.81,
    "bend_static": 3.0,
    "bend_flex": 10.0,
    "bend_fan": 3.0,
    "corners_min": [
-    10.0,
+    7.7,
     3.0
    ],
    "bend_fail": [],
@@ -531,7 +531,7 @@
    "wires": {
     "18s": 2
    },
-   "length_mm": 220.3,
+   "length_mm": 217.6,
    "r_env": 1.63,
    "bend_static": 6.0,
    "bend_flex": 20.0,
@@ -638,13 +638,13 @@
     "26tp": 2,
     "usb2": 1
    },
-   "length_mm": 272.9,
+   "length_mm": 276.0,
    "r_env": 1.6,
    "bend_static": 11.0,
    "bend_flex": 22.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    14.0,
+    14.5,
     11.0
    ],
    "bend_fail": [],
@@ -798,13 +798,13 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 41.8,
+   "length_mm": 44.5,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
    "bend_fan": 7.800000000000001,
    "corners_min": [
-    8.5,
+    11.7,
     7.800000000000001
    ],
    "bend_fail": [],
@@ -818,7 +818,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 145.0,
+   "length_mm": 145.9,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
@@ -1153,13 +1153,13 @@
     "26tp": 2,
     "usb2": 1
    },
-   "length_mm": 272.9,
+   "length_mm": 276.0,
    "r_env": 1.6,
    "bend_static": 11.0,
    "bend_flex": 22.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    14.0,
+    14.5,
     11.0
    ],
    "bend_fail": [],
@@ -1313,13 +1313,13 @@
     "16s": 2,
     "26tp": 1
    },
-   "length_mm": 41.8,
+   "length_mm": 44.5,
    "r_env": 2.35,
    "bend_static": 7.800000000000001,
    "bend_flex": 26.0,
    "bend_fan": 7.800000000000001,
    "corners_min": [
-    8.5,
+    11.7,
     7.800000000000001
    ],
    "bend_fail": [],
@@ -1333,7 +1333,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 145.0,
+   "length_mm": 145.9,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
@@ -1875,14 +1875,14 @@
  ],
  "loops": {
   "U-UMB": {
-   "L_min": 1355.8786477276421,
-   "L_max": 1355.8786477276421,
+   "L_min": 1359.9831744010462,
+   "L_max": 1359.9831744010464,
    "bend_ratio_min": 1.0210526315789472,
    "at": null
   },
   "H-LIFT": {
-   "L_min": 1320.0690435207791,
-   "L_max": 1320.0690435207796,
+   "L_min": 1324.1736316050315,
+   "L_max": 1324.173631605032,
    "bend_ratio_min": 1.2962962962962963,
    "at": null
   },
