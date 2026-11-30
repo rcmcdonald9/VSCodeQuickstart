@@ -656,8 +656,11 @@ class Kitchen(Task):
         R.grip("pinch the rim", ["r"], True, width=self.T_PL)
         R.set_hold(self.M_PL)
         R.line("lift out of the rack", {"r": dict(g, p=g["p"] + np.array([0, 0, 0.14]))}, n=8)
-        h = self.R_PL / math.sqrt(2)                                   # the disc as its inscribed square (the hand holds the rim)
-        R.hold_object("r", c + np.array([0, 0, 0.14]), (h, self.T_PL / 2, h))     # W25a: the plate on every path check
+        # W25a: the plate on every path check. W45a: as the disc it is (axis along y, the plate stands in the x–z plane), not
+        # its inscribed square (W25a), which left the outer 40 mm of the rim unchecked: on the transfer to the slot the
+        # plate's rim scraped the dishwasher top and tub (≤ 50 N chatter on the hand, the run's worst ZMP sample)
+        R.hold_object("r", c + np.array([0, 0, 0.14]), (self.R_PL, self.R_PL, self.T_PL / 2),
+                      R_world=np.array([[1.0, 0, 0], [0, 0, 1], [0, -1, 0]]), shape="cyl")
         R.line("withdraw", {"r": dict(g, p=g["p"] + np.array([-0.15, 0, 0.14]))}, n=6)
         # the open door reaches 0.55 m out at 0.20 m: the base stays behind it (front edge at the door's end)
         bdw = (sc["face"] - 0.55 - 0.26 + self.DW_BASE[0], sc["slot"] + 0.10 + self.DW_BASE[1], 0.0)

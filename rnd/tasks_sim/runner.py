@@ -130,6 +130,7 @@ class Run:
         self.cam = cam or dict(distance=2.6, azimuth=-60, elevation=-20, lookat=(0.4, 0.0, 0.6))
         self.renderer = mujoco.Renderer(m, 360, 480) if video else None
         self._com_prev = self._vel_prev = None
+        self._t_prev = self._h_prev = None
         self.dia = twin.support_polygon("xdrive", d.base.wheel_radius_pos, 0)
         self.octa = octagon(d, d.base.caster_r)
         self.tip_rule = tip_rule
@@ -561,17 +562,18 @@ class Run:
             self.data.eq_active[i] = 0
         self.welds[s] = []
 
-    def hold_object(self, side, center, half, R_world=None, furniture=True):
+    def hold_object(self, side, center, half, R_world=None, furniture=True, shape="box"):
         """Planner model of a rigid object just grasped by one hand (W25a): a box (half extents, axes R_world, default
         the world axes) at `center` (world, the planner's estimate), fixed in that hand's frame from the current plan, an
-        obstacle for the arm links (10 mm) and the furniture (4 mm) on every later path check. release_object() ends it."""
+        obstacle for the arm links (10 mm) and the furniture (4 mm) on every later path check. release_object() ends it.
+        shape "cyl" (W45a): a disc / cylinder, half = (r, r, half-length) with its axis along R_world's z."""
         self.K.set_base(self.base)
         self.K.fk(self.q)
         Rh = self.K.d.xmat[self.K.hand[side]].reshape(3, 3).copy()
         site = self.K.d.site_xpos[self.K.site[side]].copy()
         Rw = np.eye(3) if R_world is None else np.asarray(R_world, float)
         self.K.held = dict(half=tuple(map(float, half)), hand_off=Rh.T @ (np.asarray(center, float) - site), R_rel=Rh.T @ Rw, sides=(side,),
-                           furniture=furniture)
+                           furniture=furniture, shape=shape)
 
     def release_object(self):
         self.K.held = None
@@ -717,11 +719,14 @@ class Run:
             self.probe(self)
         # ZMP: robot COM inertia + gravity + the forces objects put on the robot
         com = D.subtree_com[self.robot].copy()
-        h = 10 * self.dt
-        if self._com_prev is not None:
+        # W45a: the real time since the last sample. _log runs every 10 steps within a segment, so across a segment boundary
+        # the spacing is 1–10 steps; dividing by a fixed 10 dt there made a false velocity step (and a fake acceleration spike
+        # whenever the base or the arms were still moving: kitchen's worst sample before W44a, 'open the jaw', 14 ms apart)
+        h = None if self._t_prev is None else self.t - self._t_prev
+        if self._com_prev is not None and h > 1e-9:
             vel = (com - self._com_prev) / h
             if self._vel_prev is not None:
-                a = (vel - self._vel_prev) / h
+                a = (vel - self._vel_prev) / (0.5 * (h + self._h_prev))
                 M = float(m.body_subtreemass[self.robot])
                 F = M * (np.array([0, 0, -G]) - a)
                 Mo = np.cross(com, F)
@@ -745,8 +750,8 @@ class Run:
                     b = self.true_base()
                     rel = RB.to_robot(b, np.r_[zmp, 0])[:2]
                     L["zmp_d"].append(twin.margin(self.dia, rel)); L["zmp_o"].append(twin.margin(self.octa, rel))
-            self._vel_prev = vel
-        self._com_prev = com
+            self._vel_prev, self._h_prev = vel, h
+        self._com_prev, self._t_prev = com, self.t
 
     def _frame(self, label):
         cam = mujoco.MjvCamera()

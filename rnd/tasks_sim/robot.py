@@ -413,6 +413,11 @@ class Kin:
         ET.SubElement(hb, "geom", name="held", type="box", size="0.6 0.6 0.6", contype="2", conaffinity="1", rgba="0 1 0 .3", margin="0.01")
         # W25a: the carried object against the furniture too (the shelf box hit the boards on a transfer in W23b's runs)
         ET.SubElement(hb, "geom", name="heldf", type="box", size="0.6 0.6 0.6", contype="4", conaffinity="0", rgba="0 1 0 .3", margin=str(furn_clear))
+        # W45a: a disc-shaped load (the kitchen plate) as a cylinder (axis = its local z), not its inscribed square: the square
+        # left 40 mm of the Ø270 plate unchecked and the plate scraped the dishwasher top and tub on the transfer to the slot
+        hc = ET.SubElement(world, "body", name="heldc", mocap="true", pos="0 0 -20")
+        ET.SubElement(hc, "geom", name="heldc", type="cylinder", size="0.6 0.6", contype="2", conaffinity="1", rgba="0 1 0 .3", margin="0.01")
+        ET.SubElement(hc, "geom", name="heldcf", type="cylinder", size="0.6 0.6", contype="4", conaffinity="0", rgba="0 1 0 .3", margin=str(furn_clear))
         if furniture_xml:
             for e in ET.fromstring(f"<w>{furniture_xml}</w>"):
                 for g in e.iter("geom"):
@@ -449,6 +454,8 @@ class Kin:
         self.n_random = 12                       # random IK restarts after the structured seeds
         self.held_gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "held")
         self.heldf_gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "heldf")
+        self.heldc_gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "heldc")
+        self.heldcf_gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "heldcf")
         self.furn_gids = [g for g in range(m.ngeom) if m.geom_bodyid[g] == 0 and m.geom_contype[g] == 2 and m.geom_conaffinity[g] == 5]
 
     def _under(self, b, top):
@@ -478,6 +485,10 @@ class Kin:
         if q is not None:
             self.fk(q)
         m, d = self.m, self.d
+        cyl = self.held is not None and self.held.get("shape") == "cyl"
+        mi, gids = (1, (self.heldc_gid, self.heldcf_gid)) if cyl else (0, (self.held_gid, self.heldf_gid))
+        d.mocap_pos[1 - mi] = (0, 0, -20)                    # the other shape parked
+        held_g, held_fg = gids
         if self.held is not None:                            # the carried object, placed from the hands (an obstacle for the arms)
             h = self.held
             if "hand_off" in h:                              # held in one hand: rigid in that hand's frame (W25a)
@@ -485,15 +496,19 @@ class Kin:
                 c = d.site_xpos[self.site[h["sides"][0]]] + Rh @ np.asarray(h["hand_off"])
                 qv = np.zeros(4)
                 mujoco.mju_mat2Quat(qv, (Rh @ np.asarray(h["R_rel"])).reshape(-1))
-                d.mocap_quat[0] = qv
+                d.mocap_quat[mi] = qv
             else:
                 c = np.mean([d.site_xpos[self.site[s]] for s in h["sides"]], axis=0) + np.asarray(h["off"])
                 yaw = h.get("yaw", 0.0)
-                d.mocap_quat[0] = (math.cos(yaw / 2), 0, 0, math.sin(yaw / 2))
-            d.mocap_pos[0] = c
-            for gid in (self.held_gid, self.heldf_gid):
-                m.geom_size[gid] = h["half"]
-                m.geom_rbound[gid] = float(np.linalg.norm(h["half"]))
+                d.mocap_quat[mi] = (math.cos(yaw / 2), 0, 0, math.sin(yaw / 2))
+            d.mocap_pos[mi] = c
+            for gid in gids:
+                if cyl:                                      # half = (r, r, half-length): radius, axis along the local z
+                    m.geom_size[gid] = (h["half"][0], h["half"][2], 0)
+                    m.geom_rbound[gid] = float(math.hypot(h["half"][0], h["half"][2]))
+                else:
+                    m.geom_size[gid] = h["half"]
+                    m.geom_rbound[gid] = float(np.linalg.norm(h["half"]))
                 m.geom_aabb[gid] = (0, 0, 0, *h["half"])
             mujoco.mj_kinematics(m, d)
         else:
@@ -510,7 +525,7 @@ class Kin:
                     out.append(("self", mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, b1), mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, b2), c.dist))
             elif r1 or r2:
                 rb = b1 if r1 else b2
-                if self.held_gid in (c.geom1, c.geom2):
+                if held_g in (c.geom1, c.geom2):
                     if any(rb in self.hand_bodies[s] for s in SIDES) or c.dist > 0.01:      # 10 mm clearance to the load
                         continue
                     out.append(("held object", mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, rb), "held", c.dist))
@@ -524,7 +539,7 @@ class Kin:
             # the carried object vs the furniture (W25a): a mocap body is static, so mj_collision skips it against the world's
             # geoms; measured directly instead
             for g in self.furn_gids:
-                dist = mujoco.mj_geomDistance(m, d, self.heldf_gid, g, self.furn_clear + 0.01, None)
+                dist = mujoco.mj_geomDistance(m, d, held_fg, g, self.furn_clear + 0.01, None)
                 if dist < self.furn_clear:
                     out.append(("furniture", "held", mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, g), dist))
         return out
