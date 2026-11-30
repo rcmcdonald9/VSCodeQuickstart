@@ -349,6 +349,30 @@ SHOULDER_TIE = dict(x=(-150.0, -126.0), y_car=-137.0, z=(-70.0, 90.0), flange=(6
                     plate_win=((-118.0, -68.0, -52.0, -6.0), (-118.0, -68.0, 10.0, 56.0)))   # W26a R4 mass trim: 2 windows per side plate (y0, y1, z0, z1)
 
 
+# W37a (D20, rnd.integration: bracket × can 85 mm³; rnd.assembly_seq: the pitch cartridge stuck at 0 mm by the bracket). The
+# GIM8108-8 flange's 160° ear lobe (r 56 + boss 6.5) reaches x −129.1, 3.1 mm into the tie's +X side plate (x −130 … −126),
+# and a swap moves that lobe 8.5 mm along the axis (−Y) and then down through wall A's exit slot, past the whole plate. The
+# plate is relieved through its 4 mm in front of the end wall: x ≥ the lobe's reach − `clr`, from the flange plane + `clr` to
+# the flange's far face + DIRECT_LIFT + `clr`, from the lobe's top + `clr` down to under the tie. Only the plate's front
+# 15.7 mm below z 26 goes (the end wall and the plate above stay; the FEA's fixed region is x < −132). GIM6010: no cut.
+TIE_RELIEF = dict(ang=160.0, clr=0.6)
+
+
+def _ear_relief() -> Part:
+    m = MOT
+    if m is not cm.MOTOR_8108:
+        return Part()
+    k = TIE_RELIEF
+    _, f = cm.nose_flange(m, EAR_SITE)
+    a = math.radians(k["ang"])
+    cx, cz = -BELT_C + f["bolt_r"] * math.cos(a), f["bolt_r"] * math.sin(a)
+    rb = cm.ear_boss_r(EAR_SITE, k["ang"]) + k["clr"]
+    x0, x1 = min(cx - rb, SHOULDER_TIE["pocket"][1] - 0.5), SHOULDER_TIE["x"][1] + 1.0   # through the plate (no 0.3 mm skin)
+    y0, y1 = Y_F - f["t"] - cm.DIRECT_LIFT - k["clr"], Y_F + k["clr"]
+    z0, z1 = SHOULDER_TIE["z"][0] - 10.0, cz + rb
+    return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
+
+
 def shoulder_tie() -> Part:
     k = SHOULDER_TIE
     (x0, x1), (z0, z1) = k["x"], k["z"]
@@ -371,7 +395,8 @@ def shoulder_tie() -> Part:
     for mx, my in k["m5"]:
         t -= Pos(mx, my, z1 - 1) * Cylinder(2.65, ft + 2, align=MIN)
     t &= _torso_inside(1.0)
-    for bx, by in k["boss"]:                                                             # half-shell M4 bosses up to the torso top (flat there)
+    t -= _ear_relief()                                                                   # W37a: the D20 160° ear lobe's way out (TIE_RELIEF)
+    for bx, by in k["boss"]:                                                            # half-shell M4 bosses up to the torso top (flat there)
         t += Pos(bx, by, z1 - 0.01) * (Cylinder(k["boss_r"], k["boss_h"], align=MIN) - Cylinder(2.8, k["boss_h"] + 1, align=MIN))
         t -= Pos(bx, by, z1 + k["boss_h"] - 8.0) * Cylinder(2.8, 8.1, align=MIN)                           # M4 heat-set insert
     return t
@@ -480,7 +505,12 @@ def spring_ring() -> Part:
 # out downward after 8.5 mm along the axis) cost the bracket half its stiffness (P2 rot 1.27 → 2.85 mrad, hand 1.0 → 2.3 mm).
 # A printed key fills the slot below the stage hole and a 3 mm 6061 strap on the wall's inboard face ties it across the
 # slot (2 × M4 into heat-set inserts in the wall either side + 2 into the key); both come off for a pitch swap.
-SLOT_KEY = dict(clr=0.2, strap=(70.0, 14.0, 3.0), z_strap=-58.0, screw_x=(-26.0, -8.0, 8.0, 26.0),
+# W37a (D20, rnd.integration: slot strap × can 65 mm³): the GIM8108-8 flange's −120° ear lobe (centre x −98, z −48.5, boss r
+# 6.5) sits on the wall's inboard face right where the strap's top edge (z −51) and its −26 screw (x −96: head and washer
+# 9.7 mm from the ear centre) were. The strap is notched round the lobe (`notch_clr` over the boss) and its −X screw moves
+# out to −36 (washer r 4.5 + boss 6.5 + 1.4 mm), so the strap's −X end runs 7 mm further (`x`: 77 long, 6 mm edge
+# distance); the notch leaves 9.4 mm of strap under the lobe. GIM6010: the same strap (its ears do not reach the notch).
+SLOT_KEY = dict(clr=0.2, strap=(77.0, 14.0, 3.0), x=(-42.0, 35.0), z_strap=-58.0, screw_x=(-36.0, -8.0, 8.0, 26.0), notch_clr=0.6,
                 screw="ISO 4762 M4 × 10 + ISO 7089 washer into heat-set inserts")
 
 
@@ -501,10 +531,14 @@ def slot_strap() -> Part:
     """D26: 3 mm 6061 strap across the exit slot on the inner wall's inboard face, 4 × Ø4.5."""
     k = SLOT_KEY
     L, H, t = k["strap"]
+    (xa, xb) = k["x"]
     y0 = W_IN - WALL_T / 2
-    s = Pos(-BELT_C, y0 - t / 2, k["z_strap"]) * Box(L, t, H)
+    s = Pos(-BELT_C + (xa + xb) / 2, y0 - t / 2, k["z_strap"]) * Box(xb - xa, t, H)
     for dx in k["screw_x"]:
         s -= Pos(-BELT_C + dx, y0, k["z_strap"]) * Rot(90, 0, 0) * Cylinder(2.25, 10, align=MIN)
+    _, f = cm.nose_flange(MOT, EAR_SITE)                                                # W37a: notched round the flange ears' lobes
+    for a in f["ang"]:
+        s -= _ST * Pos(f["bolt_r"] * math.cos(math.radians(a)), f["bolt_r"] * math.sin(math.radians(a)), -1.0) * Cylinder(cm.ear_boss_r(EAR_SITE, a) + k["notch_clr"], f["t"] + 2.0, align=MIN)
     return s
 
 
