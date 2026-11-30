@@ -17,59 +17,59 @@ limit are what the safety supervisor allows (sw/safety.py is read, not copied): 
 LOAD_WS and base_accel_limit(); at or under LOAD_KG the arms may be straight out at shoulder height, lift mid (the old
 worst pose). Target: reserve ≥ 30 mm in every case (twin v1 dynamic rule); R12 keeps its own 50 mm static rule.
 
-**Result: worst reserve 43 mm, 16/16 cases ≥ 30 mm with the A10 v2 hardware and the requested supervisor rules (SW-T1/T2 below); 16/16 (worst 43 mm) with the rules sw/safety.py enforces today.** Before: loop 40's reading -58 mm (8/16; the review quoted the older −102 mm); the same hardware read honestly (D18 take-up, all headings, today's rules) -95 mm (6/16).
+**Result: worst reserve 47 mm, 16/16 cases ≥ 30 mm with the A10 v2 hardware and the requested supervisor rules (SW-T1/T2 below); 16/16 (worst 47 mm) with the rules sw/safety.py enforces today.** Before: loop 40's reading -56 mm (8/16; the review quoted the older −102 mm); the same hardware read honestly (D18 take-up, all headings, today's rules) -93 mm (6/16).
 
-**A10 from the real states (Astra review #3, finding 2): conditional.** The 16/16 above credits the push cases with the SW-T1 state (arms in, lift down, 0.1 m/s²). A person needn't wait for it: detected at 1.5 m and walking at 1.6 m/s they can push 0.30 s later, the transition takes up to 1.5 s. From the states the robot is actually in then (arms out, lift mid or top, casters locked, braking at the then-current limit): **10/16, worst -42 mm**. With SW-T6 (person approaching at 3.5 m ≥ the 3.4 m the transition needs, in sw/safety.py) the push meets the SW-T1 state: **16/16, worst 43 mm**. The basket needs nobody within 8.2 m (SW-T7, BASKET_CLEAR_R 9.5 m). Still open: the lock take-up and pad sinkage (sensitivity below), an e-stop that brakes harder than the planner (table below), one failed caster lock, and the ballast interlock (A10 counts the blocks as fitted).
+**A10 from the real states (Astra review #3, finding 2): conditional.** The 16/16 above credits the push cases with the SW-T1 state (arms in, lift down, 0.1 m/s²). A person needn't wait for it: detected at 1.5 m and walking at 1.6 m/s they can push 0.30 s later, the transition takes up to 1.7 s. From the states the robot is actually in then (arms out, lift mid or top, casters locked, braking at the then-current limit): **10/16, worst -36 mm**. With SW-T6 (person approaching at 3.5 m ≥ the 3.7 m the transition needs, NOT in sw/safety.py) the push meets the SW-T1 state: **10/16, worst -36 mm**. The basket needs nobody within 8.2 m (SW-T7, BASKET_CLEAR_R 9.5 m). Still open: the lock take-up and pad sinkage (sensitivity below), an e-stop that brakes harder than the planner (table below), one failed caster lock, and the ballast interlock (A10 counts the blocks as fitted).
 
-**Snag at the locked cap (W17, section below): PASS with the rules sw/safety.py enforces.** Travelling locked at each payload's cap (≤ 2.5 kg 0.20; 2.5–10 kg 0.15 m/s; above 10 kg 0), 23/23 states pass; the basket in its real carry poses at 0.15 m/s uses up to 13 % of the tip energy (limit 25 %; W16a's tuck-pose reading: 31 %) and 278 N per foot (limit 440 N). Allowed: basket 0.19 m/s, 2.5 kg 0.20 m/s. One flat 0.20 m/s for every payload would fail 14 states (12 basket rows up to 23 % / 494 N; 6 kg and 10 kg at the far face, 9 % / 553 N). The caps this page derives (≤ 2.5 kg 0.20 m/s; 2.5–10 kg 0.15 m/s; = SW-T8 in sw/safety.py). D28 / SW-T7 still holds.
+**Snag at the locked cap (W17, section below): PASS with the rules sw/safety.py enforces.** Travelling locked at each payload's cap (≤ 2.5 kg 0.20; 2.5–10 kg 0.15 m/s; above 10 kg 0), 23/23 states pass; the basket in its real carry poses at 0.15 m/s uses up to 12 % of the tip energy (limit 25 %; W16a's tuck-pose reading: 28 %) and 280 N per foot (limit 440 N). Allowed: basket 0.19 m/s, 2.5 kg 0.20 m/s. One flat 0.20 m/s for every payload would fail 14 states (12 basket rows up to 21 % / 498 N; 6 kg and 10 kg at the far face, 8 % / 553 N). The caps this page derives (≤ 2.5 kg 0.20 m/s; 2.5–10 kg 0.15 m/s; = SW-T8 in sw/safety.py). D28 / SW-T7 still holds.
 
 ## What changed (A10 v2)
 
-1. **Mass low in the base.** The battery already sat on the belly (z ≈ 33–98 mm). The A5 v2 power stage (contactor, pre-charge, clamp plate, bulk cap: 0.75 kg, ESTIMATE) was in no budget; it now sits on the belly in the front-right sector (`base.power_board`). **Removable steel ballast: 2 × 2.45 kg** (92 × 44 × 76 mm blocks, FROM CAD: 4.89 kg) in the two rear sectors at z 31–107 mm, sitting in printed cradles, lifted out through two deck hatches once the upper core is off (no tools). R3: base module 10.2 kg (≤ 8 target, 10 piece limit), each ballast block 2.45 kg as its own carry piece (≤ 10); robot 29.9 → 36.3 kg (twin). Moving mass *down* barely matters here (the braking term is h·a/g: 0.3 m/s² × 0.05 m = 1.5 mm); what the ballast buys is **mass** (the push term F·H/(M g) falls 102 → 84 mm) and, sitting at the rear, a COM that starts 33 → 15 mm ahead of the centre with the arms parked, so a forward load has more room.
+1. **Mass low in the base.** The battery already sat on the belly (z ≈ 33–98 mm). The A5 v2 power stage (contactor, pre-charge, clamp plate, bulk cap: 1.53 kg, ESTIMATE) was in no budget; it now sits on the belly in the front-right sector (`base.power_board`). **Removable steel ballast: 2 × 2.45 kg** (92 × 44 × 76 mm blocks, FROM CAD: 4.89 kg) in the two rear sectors at z 31–107 mm, sitting in printed cradles, lifted out through two deck hatches once the upper core is off (no tools). R3: base module 11.0 kg (≤ 8 target, 10 piece limit), each ballast block 2.45 kg as its own carry piece (≤ 10); robot 30.1 → 37.3 kg (twin). Moving mass *down* barely matters here (the braking term is h·a/g: 0.3 m/s² × 0.05 m = 1.5 mm); what the ballast buys is **mass** (the push term F·H/(M g) falls 101 → 82 mm) and, sitting at the rear, a COM that starts 34 → 15 mm ahead of the centre with the arms parked, so a forward load has more room.
 2. **Support polygon: not widened.** R5's 70 cm door is set by the arms, not the base: folded, the shoulders and forearms span 0.70–0.78 m (twin CAD hulls, tuck poses; ≥ 0.65 m even at −15° roll), so the door rule is already the arm owner's problem (flagged). A wider base would not change the door fit but would push the base edge into the R1 floor targets (x ≥ 0.30 m from the centre) and the counter approach, and the wheels at r 0.21 m already reach the Ø50 cm shell (wheel faces at r 0.233). The 4 casters are what widens the polygon (diamond → octagon), and only once they carry load.
 3. **Casters D18 → D18b.** D18's ball transfers rode on a 5 N spring with a hard stop after 5 mm: they carry nothing until the base has tilted 4.0° about the wheel edge (COM ≈ 36 mm outward first), and a 5 mm stroke can't clear a 15 mm threshold, and at the D2b 45° heading a caster is the leading point (review finding 4). D18b v2 (D26 cost-down; W8d had a 2" steel ball transfer, ≈ $45 and 0.54 kg of ball each): a printed skid foot on a replaceable Ø19 PTFE glide pad with a 44° cone flank (PTFE tape) up to Ø60 at 22 mm, at r 205 mm on a printed guide with **22 mm of float** on a 5 N spring, and a **spring-applied one-way rod lock** (caulk-gun plate on a Ø8 steel rod) released by a 24 V pull solenoid. Locked, it can follow the floor down but not be pushed up, so it is a rigid support after the lock's take-up (1.0 mm, ESTIMATE → 1.0°); released, it floats over a 15 mm threshold: the edge meets the flank for any step of 2–22 mm, so the climb takes tan(44° + atan 0.15) = 1.32 × the 5–10 N spring force (7–13 N; the 2" ball needed 2.2 × (11–22 N), a 1½" ball 4.6 ×). Locked casters carry only their 5 N preload at rest (20 N of ≈ 300 N off the wheels); sliding, that is ≈ 3 N of drag on hard floors (PTFE μ ≈ 0.15, ESTIMATE; furniture-glide duty), against the rolling ball's ≈ 1 N. Tip statics are unchanged (a friction force at the contact that carries the tip load has no moment about it).
 4. **Planner rules last** (below): the 8 push cases need SW-T1, the casters need SW-T2, the ballast's R4 cost needs SW-T4; the rest is enforced today.
 
 | Load | Load COM | Braking | Push 30 N @ 1 m | Pose (rules) | Decel m/s² | COM offset mm | h m | ZMP shift mm | Loop 40 reading | Before, honest | A10 v2, SW today | **A10 v2 + SW-T1/T2** | worst heading |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1.0 kg | 0° |  |  | straight | 0.0 | 87 | 0.43 | 0 | 85 ✅ | 64 ✅ | 104 ✅ | **104 ✅** | 336° |
-| 1.0 kg | 0° | yes |  | straight | 1.0 | 87 | 0.43 | 44 | 61 ✅ | 13 ❌ | 61 ✅ | **61 ✅** | 336° |
-| 1.0 kg | 0° |  | yes | box_person | 0.0 | 48 | 0.51 | 82 | -8 ❌ | -35 ❌ | 57 ✅ | **57 ✅** | 336° |
-| 1.0 kg | 0° | yes | yes | box_person | 0.1 | 48 | 0.51 | 87 | -32 ❌ | -86 ❌ | 51 ✅ | **51 ✅** | 336° |
-| 1.0 kg | 45° |  |  | straight | 0.0 | 87 | 0.43 | 0 | 91 ✅ | 55 ✅ | 102 ✅ | **102 ✅** | 66° |
-| 1.0 kg | 45° | yes |  | straight | 1.0 | 87 | 0.43 | 44 | 67 ✅ | 4 ❌ | 59 ✅ | **59 ✅** | 66° |
-| 1.0 kg | 45° |  | yes | box_person | 0.0 | 48 | 0.51 | 82 | 1 ❌ | -43 ❌ | 56 ✅ | **56 ✅** | 66° |
-| 1.0 kg | 45° | yes | yes | box_person | 0.1 | 48 | 0.51 | 87 | -22 ❌ | -95 ❌ | 50 ✅ | **50 ✅** | 66° |
-| 2.5 kg | 0° |  |  | box | 0.0 | 75 | 0.53 | 0 | 56 ✅ | 76 ✅ | 114 ✅ | **114 ✅** | 336° |
-| 2.5 kg | 0° | yes |  | box | 0.3 | 75 | 0.53 | 16 | 31 ✅ | 57 ✅ | 98 ✅ | **98 ✅** | 24° |
-| 2.5 kg | 0° |  | yes | box_person | 0.0 | 60 | 0.51 | 79 | -33 ❌ | -19 ❌ | 49 ✅ | **49 ✅** | 336° |
-| 2.5 kg | 0° | yes | yes | box_person | 0.1 | 60 | 0.51 | 84 | -58 ❌ | -38 ❌ | 44 ✅ | **44 ✅** | 336° |
-| 2.5 kg | 45° |  |  | box | 0.0 | 75 | 0.53 | 0 | 62 ✅ | 62 ✅ | 112 ✅ | **112 ✅** | 66° |
-| 2.5 kg | 45° | yes |  | box | 0.3 | 75 | 0.53 | 16 | 39 ✅ | 43 ✅ | 96 ✅ | **96 ✅** | 66° |
-| 2.5 kg | 45° |  | yes | box_person | 0.0 | 60 | 0.51 | 79 | -23 ❌ | -33 ❌ | 48 ✅ | **48 ✅** | 66° |
-| 2.5 kg | 45° | yes | yes | box_person | 0.1 | 60 | 0.51 | 84 | -46 ❌ | -52 ❌ | 43 ✅ | **43 ✅** | 66° |
+| 1.0 kg | 0° |  |  | straight | 0.0 | 84 | 0.42 | 0 | 87 ✅ | 65 ✅ | 108 ✅ | **108 ✅** | 336° |
+| 1.0 kg | 0° | yes |  | straight | 1.0 | 84 | 0.42 | 43 | 63 ✅ | 14 ❌ | 65 ✅ | **65 ✅** | 336° |
+| 1.0 kg | 0° |  | yes | box_person | 0.0 | 46 | 0.50 | 80 | -6 ❌ | -33 ❌ | 61 ✅ | **61 ✅** | 336° |
+| 1.0 kg | 0° | yes | yes | box_person | 0.1 | 46 | 0.50 | 85 | -30 ❌ | -84 ❌ | 56 ✅ | **56 ✅** | 336° |
+| 1.0 kg | 45° |  |  | straight | 0.0 | 84 | 0.42 | 0 | 92 ✅ | 57 ✅ | 106 ✅ | **106 ✅** | 66° |
+| 1.0 kg | 45° | yes |  | straight | 1.0 | 84 | 0.42 | 43 | 69 ✅ | 6 ❌ | 63 ✅ | **63 ✅** | 66° |
+| 1.0 kg | 45° |  | yes | box_person | 0.0 | 46 | 0.50 | 80 | 3 ❌ | -41 ❌ | 60 ✅ | **60 ✅** | 66° |
+| 1.0 kg | 45° | yes | yes | box_person | 0.1 | 46 | 0.50 | 85 | -20 ❌ | -93 ❌ | 55 ✅ | **55 ✅** | 66° |
+| 2.5 kg | 0° |  |  | box | 0.0 | 72 | 0.53 | 0 | 57 ✅ | 77 ✅ | 117 ✅ | **117 ✅** | 336° |
+| 2.5 kg | 0° | yes |  | box | 0.3 | 72 | 0.53 | 16 | 33 ✅ | 58 ✅ | 101 ✅ | **101 ✅** | 336° |
+| 2.5 kg | 0° |  | yes | box_person | 0.0 | 57 | 0.50 | 77 | -31 ❌ | -17 ❌ | 54 ✅ | **54 ✅** | 336° |
+| 2.5 kg | 0° | yes | yes | box_person | 0.1 | 57 | 0.50 | 82 | -56 ❌ | -36 ❌ | 49 ✅ | **49 ✅** | 336° |
+| 2.5 kg | 45° |  |  | box | 0.0 | 72 | 0.53 | 0 | 64 ✅ | 63 ✅ | 115 ✅ | **115 ✅** | 66° |
+| 2.5 kg | 45° | yes |  | box | 0.3 | 72 | 0.53 | 16 | 40 ✅ | 44 ✅ | 99 ✅ | **99 ✅** | 66° |
+| 2.5 kg | 45° |  | yes | box_person | 0.0 | 57 | 0.50 | 77 | -21 ❌ | -30 ❌ | 53 ✅ | **53 ✅** | 66° |
+| 2.5 kg | 45° | yes | yes | box_person | 0.1 | 57 | 0.50 | 82 | -44 ❌ | -50 ❌ | 47 ✅ | **47 ✅** | 66° |
 
-Columns: *loop 40 reading* = the old tip.py (rigid D18, both arms straight out, 0.5 m/s², along the load direction only); *before, honest* = the same hardware with D18's 5 mm take-up, every heading and the supervisor's real limits (1 kg: arms straight out allowed, 1.0 m/s²; 2.5 kg: load box, 0.3 m/s²); *A10 v2* = power board + ballast + locked D18b casters. Without the ballast blocks (A10 v2 + rules): worst 7 mm, 6/16.
+Columns: *loop 40 reading* = the old tip.py (rigid D18, both arms straight out, 0.5 m/s², along the load direction only); *before, honest* = the same hardware with D18's 5 mm take-up, every heading and the supervisor's real limits (1 kg: arms straight out allowed, 1.0 m/s²; 2.5 kg: load box, 0.3 m/s²); *A10 v2* = power board + ballast + locked D18b casters. Without the ballast blocks (A10 v2 + rules): worst 14 mm, 8/16.
 
-**Push that tips the robot, arms parked, 1.0 m up, worst heading:** 37 N before (wheels only) → 61 N (A10 v2, casters locked).
+**Push that tips the robot, arms parked, 1.0 m up, worst heading:** 37 N before (wheels only) → 63 N (A10 v2, casters locked).
 
 ## Sensitivity (A10 v2 + rules): worst reserve / cases ≥ 30 mm
 
 | Ballast | lock take-up 0.5 mm | 1.0 mm | 2.0 mm |
 |---|---|---|---|
-| 0.00 kg | 12 mm, 7/16 | 7 mm, 6/16 | -3 mm, 6/16 |
-| 2.45 kg | 31 mm, 16/16 | 26 mm, 14/16 | 16 mm, 9/16 |
-| 4.90 kg | 47 mm, 16/16 | 43 mm, 16/16 | 33 mm, 16/16 |
+| 0.00 kg | 19 mm, 10/16 | 14 mm, 8/16 | 4 mm, 6/16 |
+| 2.45 kg | 36 mm, 16/16 | 32 mm, 16/16 | 22 mm, 11/16 |
+| 4.90 kg | 52 mm, 16/16 | 47 mm, 16/16 | 39 mm, 16/16 |
 
 ## Other modes (A10 v2, requested rules)
 
 | Mode | Mass kg | Reserve | |
 |---|---|---|---|
-| No load, arms parked, transit (casters released, > 0.3 m/s allowed), braking 1.0 m/s², no person within reach | 36.3 | 97 mm at 314° | ✅ |
-| No load, arms parked, person within reach: ≤ 0.1 m/s → casters locked, braking 0.1 m/s² + 30 N push | 36.3 | 82 mm at 336° | ✅ |
-| Threshold crossing (D2b, casters released) with 2.5 kg in the load box, braking 0.3 m/s², no person within reach | 38.8 | 78 mm at 316° | ✅ |
-| R2d basket 9.07 kg at the load box face, casters locked, braking 0.3 m/s², no person within reach | 45.4 | 48 mm at 336° | ✅ |
-| R2d basket 9.07 kg, person within reach: held at x ≤ 0.35 m, z ≤ 0.60 m, braking 0.1 m/s² + 30 N push | 45.4 | 16 mm at 336° | ❌ (rule: not allowed) |
+| No load, arms parked, transit (casters released, > 0.3 m/s allowed), braking 1.0 m/s², no person within reach | 37.3 | 99 mm at 314° | ✅ |
+| No load, arms parked, person within reach: ≤ 0.1 m/s → casters locked, braking 0.1 m/s² + 30 N push | 37.3 | 85 mm at 336° | ✅ |
+| Threshold crossing (D2b, casters released) with 2.5 kg in the load box, braking 0.3 m/s², no person within reach | 39.8 | 81 mm at 314° | ✅ |
+| R2d basket 9.07 kg at the load box face, casters locked, braking 0.3 m/s², no person within reach | 46.4 | 52 mm at 336° | ✅ |
+| R2d basket 9.07 kg, person within reach: held at x ≤ 0.35 m, z ≤ 0.60 m, braking 0.1 m/s² + 30 N push | 46.4 | 21 mm at 336° | ❌ (rule: not allowed) |
 
 ## A10 from the states the robot is in when a person appears
 
@@ -78,112 +78,112 @@ Timeline: the person is detected at 1.5 m (PeopleNearTrigger) and can push once 
 | Mode when the person appears | Braking (s) | Arms / lift (s) | Transition (s) | Detection radius it needs (m) |
 |---|---|---|---|---|
 | ≤ 1 kg, arms straight out (lift mid / top) | 0.10 | 0.72 | 0.72 | 2.2 |
-| 2.5 kg in the load box | 0.33 | 1.49 | 1.49 | 3.4 |
+| 2.5 kg in the load box | 0.33 | 1.70 | 1.70 | 3.7 |
 | unloaded transit, casters released | 1.40 | 0.56 | 1.40 | 3.3 |
-| 2.5 kg threshold crossing, casters released | 0.07 | 1.49 | 1.49 | 3.4 |
+| 2.5 kg threshold crossing, casters released | 0.07 | 1.70 | 1.70 | 3.7 |
 | R2d basket 9.07 kg: stop and set it down | 0.50 | 4.00 | 4.50 | 8.2 |
 
 So the push meets the state the robot was in. The 16 cases from that state (the pose and braking today's rules allow, lift mid or top, whichever is worse; casters locked):
 
 | Load | Load COM | Braking | Push | Pose | Decel m/s² | **From the real state** | Credited (SW-T1 state) | worst heading |
 |---|---|---|---|---|---|---|---|---|
-| 1.0 kg | 0° |  |  | straight_high | 0.0 | **102 ✅** | 104 ✅ | 336° |
-| 1.0 kg | 0° | yes |  | straight_high | 1.0 | **42 ✅** | 61 ✅ | 336° |
-| 1.0 kg | 0° |  | yes | straight_high | 0.0 | **20 ❌** | 57 ✅ | 336° |
-| 1.0 kg | 0° | yes | yes | straight_high | 1.0 | **-40 ❌** | 51 ✅ | 336° |
-| 1.0 kg | 45° |  |  | straight_high | 0.0 | **100 ✅** | 102 ✅ | 66° |
-| 1.0 kg | 45° | yes |  | straight_high | 1.0 | **40 ✅** | 59 ✅ | 24° |
-| 1.0 kg | 45° |  | yes | straight_high | 0.0 | **18 ❌** | 56 ✅ | 24° |
-| 1.0 kg | 45° | yes | yes | straight_high | 1.0 | **-42 ❌** | 50 ✅ | 24° |
-| 2.5 kg | 0° |  |  | box | 0.0 | **114 ✅** | 114 ✅ | 336° |
-| 2.5 kg | 0° | yes |  | box | 0.3 | **98 ✅** | 98 ✅ | 24° |
-| 2.5 kg | 0° |  | yes | box | 0.0 | **35 ✅** | 49 ✅ | 336° |
-| 2.5 kg | 0° | yes | yes | box | 0.3 | **19 ❌** | 44 ✅ | 336° |
-| 2.5 kg | 45° |  |  | box | 0.0 | **112 ✅** | 112 ✅ | 66° |
-| 2.5 kg | 45° | yes |  | box | 0.3 | **96 ✅** | 96 ✅ | 66° |
-| 2.5 kg | 45° |  | yes | box | 0.0 | **34 ✅** | 48 ✅ | 24° |
-| 2.5 kg | 45° | yes | yes | box | 0.3 | **17 ❌** | 43 ✅ | 66° |
+| 1.0 kg | 0° |  |  | straight_high | 0.0 | **105 ✅** | 108 ✅ | 336° |
+| 1.0 kg | 0° | yes |  | straight_high | 1.0 | **46 ✅** | 65 ✅ | 336° |
+| 1.0 kg | 0° |  | yes | straight_high | 0.0 | **25 ❌** | 61 ✅ | 336° |
+| 1.0 kg | 0° | yes | yes | straight_high | 1.0 | **-34 ❌** | 56 ✅ | 336° |
+| 1.0 kg | 45° |  |  | straight_high | 0.0 | **103 ✅** | 106 ✅ | 66° |
+| 1.0 kg | 45° | yes |  | straight_high | 1.0 | **44 ✅** | 63 ✅ | 66° |
+| 1.0 kg | 45° |  | yes | straight_high | 0.0 | **23 ❌** | 60 ✅ | 66° |
+| 1.0 kg | 45° | yes | yes | straight_high | 1.0 | **-36 ❌** | 55 ✅ | 66° |
+| 2.5 kg | 0° |  |  | box | 0.0 | **117 ✅** | 117 ✅ | 336° |
+| 2.5 kg | 0° | yes |  | box | 0.3 | **101 ✅** | 101 ✅ | 336° |
+| 2.5 kg | 0° |  | yes | box | 0.0 | **40 ✅** | 54 ✅ | 336° |
+| 2.5 kg | 0° | yes | yes | box | 0.3 | **24 ❌** | 49 ✅ | 336° |
+| 2.5 kg | 45° |  |  | box | 0.0 | **115 ✅** | 115 ✅ | 66° |
+| 2.5 kg | 45° | yes |  | box | 0.3 | **99 ✅** | 99 ✅ | 66° |
+| 2.5 kg | 45° |  | yes | box | 0.0 | **39 ✅** | 53 ✅ | 24° |
+| 2.5 kg | 45° | yes | yes | box | 0.3 | **23 ❌** | 47 ✅ | 24° |
 
 | Other mode, from the real state, + 30 N push | Mass kg | Reserve | |
 |---|---|---|---|
-| Unloaded transit, arms parked, casters still released, braking at 0.5 m/s² + push | 36.3 | 33 mm at 316° | ✅ |
-| 2.5 kg threshold crossing (casters released), braking 0.3 m/s² + push | 38.8 | -0 mm at 314° | ❌ |
-| R2d basket 9.07 kg at the load box face, casters locked, braking 0.3 m/s² + push | 45.4 | -19 mm at 336° | ❌ |
-| R2d basket 9.07 kg at the load box face, base stopped + push | 45.4 | -3 mm at 336° | ❌ |
-| R2d basket 9.07 kg pulled into PERSON_WS, base stopped + push | 45.4 | 21 mm at 336° | ❌ |
+| Unloaded transit, arms parked, casters still released, braking at 0.5 m/s² + push | 37.3 | 36 mm at 316° | ✅ |
+| 2.5 kg threshold crossing (casters released), braking 0.3 m/s² + push | 39.8 | 5 mm at 314° | ❌ |
+| R2d basket 9.07 kg at the load box face, casters locked, braking 0.3 m/s² + push | 46.4 | -14 mm at 336° | ❌ |
+| R2d basket 9.07 kg at the load box face, base stopped + push | 46.4 | 2 mm at 336° | ❌ |
+| R2d basket 9.07 kg pulled into PERSON_WS, base stopped + push | 46.4 | 26 mm at 336° | ❌ |
 
 **E-stop / snag braking.** A stop need not respect the planner's limit. Base deceleration at which the reserve falls to 30 mm / tips (no push):
 
 | State | 30 mm at (m/s²) | Tips at (m/s²) |
 |---|---|---|
-| ≤ 1 kg, arms straight out, lift top, casters locked | 1.18 | 1.68 |
-| 2.5 kg in the load box, casters locked | 1.53 | 2.09 |
-| R2d basket 9.07 kg at the load box face, casters locked | 0.63 | 1.13 |
-| unloaded, arms parked, casters released (transit) | 2.71 | 3.47 |
-| 2.5 kg in PERSON_WS, casters locked (SW-T1 state) | 1.87 | 2.45 |
+| ≤ 1 kg, arms straight out, lift top, casters locked | 1.26 | 1.77 |
+| 2.5 kg in the load box, casters locked | 1.62 | 2.18 |
+| R2d basket 9.07 kg at the load box face, casters locked | 0.70 | 1.20 |
+| unloaded, arms parked, casters released (transit) | 2.77 | 3.55 |
+| 2.5 kg in PERSON_WS, casters locked (SW-T1 state) | 1.96 | 2.55 |
 
-Rule changes (sw/safety.py, tested in sw/test_s1.py): **SW-T6** person approaching at PN_PREP_RADIUS (3.5 m ≥ 3.4 m): the SW-T1 part (PERSON_WS, base caps, casters locked, basket stop) starts there, the D25 roll bound / roll latch / hand-speed cap stay at 1.5 m; **SW-T7** the base moves with > 2.5 kg only with perception reporting nobody within BASKET_CLEAR_R (9.5 m ≥ 8.2 m; fail-safe default: not clear); **slower while loaded**: the people-near hand-speed cap falls with payload (rnd/hand_speed.py). Not in software: the base e-stop has to be a controlled stop (stop category 1: ramp at ≤ the limit in force, then remove power) with the wheel drives not shorted, since a 2.5 kg load-box carry tips at ≈ 2.1 m/s² and the wheels can brake harder on a dry floor (μ·g ≈ 5 m/s², ESTIMATE): electrical / base-drive track.
+Rule changes (sw/safety.py, tested in sw/test_s1.py): **SW-T6** person approaching at PN_PREP_RADIUS (3.5 m ≥ 3.7 m): the SW-T1 part (PERSON_WS, base caps, casters locked, basket stop) starts there, the D25 roll bound / roll latch / hand-speed cap stay at 1.5 m; **SW-T7** the base moves with > 2.5 kg only with perception reporting nobody within BASKET_CLEAR_R (9.5 m ≥ 8.2 m; fail-safe default: not clear); **slower while loaded**: the people-near hand-speed cap falls with payload (rnd/hand_speed.py). Not in software: the base e-stop has to be a controlled stop (stop category 1: ramp at ≤ the limit in force, then remove power) with the wheel drives not shorted, since a 2.5 kg load-box carry tips at ≈ 2.2 m/s² and the wheels can brake harder on a dry floor (μ·g ≈ 5 m/s², ESTIMATE): electrical / base-drive track.
 
 ## R4 cost of the mass (rnd/threshold.py's roller model re-run at each mass and COM height, 15 mm, 45°, hard floor + carpet)
 
 | Design | Speed | Mass (+ 2 kg) | COM h | Crossed | Peak wheel torque | Margin to GIM peak (≥ 1.5×) |
 |---|---|---|---|---|---|---|
-| before | 0.12 m/s | 31.9 kg | 0.46 m | ✅ | 6.2 N·m | 1.77× ✅ |
-| A10 v2 | 0.12 m/s | 38.3 kg | 0.40 m | ✅ | 7.0 N·m | 1.58× ✅ |
-| A10 v2, SW-T4 | 0.12 m/s | 38.3 kg | 0.40 m | ✅ | 7.0 N·m | 1.58× ✅ |
+| before | 0.12 m/s | 32.1 kg | 0.46 m | ✅ | 6.3 N·m | 1.75× ✅ |
+| A10 v2 | 0.12 m/s | 39.3 kg | 0.39 m | ✅ | 7.1 N·m | 1.54× ✅ |
+| A10 v2, SW-T4 | 0.12 m/s | 39.3 kg | 0.39 m | ✅ | 7.1 N·m | 1.54× ✅ |
 
 ## Snag at the locked cap (W17: the real carry poses; W16a open point)
 
-W15b's model (rnd/safety_board_sim.py `caster_snag`, called here read-only): a locked D18b foot meets a step edge (rug edge, tile lip, cable) at speed and stops dead; angular momentum about the pivot is kept and the robot pitches about it. Pass: snag energy ≤ 25 % of the tip-over energy and peak force ≤ 440 N per foot (½ × the 880 N that yields its two Ø8 rods, 3 mm contact compliance: ESTIMATES). W16a fed it the basket's 9.07 kg at the tuck-pose hand point, lift top: **31 % at 0.15 m/s** (COM 54 mm behind its pivot, h 0.62 m). Here every travel state the supervisor allows, on the twin (CAD masses and body inertias, both arms, the lift where the pose puts it): the basket in rnd/basket.py's IK carry poses (D20, the actuator masses on their bodies, every collision-free solution: the worst counts), hung 0.12 m below the handles as a rigid 0.45 × 0.60 × 0.28 m box with its own inertia (ESTIMATE), also at the hand point, and with its COM moved sideways by the 62 % share at which basket.py's rule aborts; loads up to 10 kg at the LOAD_WS far face (x 0.45 m, z 0.20–0.80 m, the worst of tip.py's box poses); unloaded and 1 kg with the arms straight out at shoulder height.
+W15b's model (rnd/safety_board_sim.py `caster_snag`, called here read-only): a locked D18b foot meets a step edge (rug edge, tile lip, cable) at speed and stops dead; angular momentum about the pivot is kept and the robot pitches about it. Pass: snag energy ≤ 25 % of the tip-over energy and peak force ≤ 440 N per foot (½ × the 880 N that yields its two Ø8 rods, 3 mm contact compliance: ESTIMATES). W16a fed it the basket's 9.07 kg at the tuck-pose hand point, lift top: **28 % at 0.15 m/s** (COM 56 mm behind its pivot, h 0.61 m). Here every travel state the supervisor allows, on the twin (CAD masses and body inertias, both arms, the lift where the pose puts it): the basket in rnd/basket.py's IK carry poses (D20, the actuator masses on their bodies, every collision-free solution: the worst counts), hung 0.12 m below the handles as a rigid 0.45 × 0.60 × 0.28 m box with its own inertia (ESTIMATE), also at the hand point, and with its COM moved sideways by the 62 % share at which basket.py's rule aborts; loads up to 10 kg at the LOAD_WS far face (x 0.45 m, z 0.20–0.80 m, the worst of tip.py's box poses); unloaded and 1 kg with the arms straight out at shoulder height.
 
 **Pivot.** W15b pivots about the chord through the snagged casters. At a wheel heading (0°, 90°, …) that chord is 65 mm behind the leading wheel, which is still on the floor (or on the step it has just climbed), so the base cannot rotate about the chord without driving that wheel into the floor: it rotates about the support polygon's leading edge or vertex (the octagon of wheels and locked casters), and the caster's impulse at floor level has no moment about that line. At a caster heading (45°, …) the two pivots are the same. Both are shown; the polygon pivot is the result. Moving the pivot out also stops less of the momentum in rotation, so the force per foot rises (the rod limit then sets most of the allowed speeds).
 
 | State (at its locked cap: caster_locked_v_for(payload)) | Mass kg | COM x / h (m) | Lift q | v m/s | Energy / tip energy | Peak force per foot | Allowed v: energy / force (m/s) | W15b chord: energy at v, allowed v | |
 |---|---|---|---|---|---|---|---|---|---|
-| unloaded, arms parked, lift mid (W15b) | 36.3 | 0.015 / 0.39 | 0.70 | 0.20 | 3 % | 290 N | 0.62 / **0.25** | 5 %, 0.26 | ✅ |
-| unloaded, arms parked, lift top (W15b) | 36.3 | 0.015 / 0.54 | 1.05 | 0.20 | 4 % | 267 N | 0.51 / **0.26** | 7 %, 0.27 | ✅ |
-| unloaded, arms straight out at shoulder height, lift mid / top | 36.3 | 0.068 / 0.42 | 0.70 | 0.20 | 5 % | 339 N | 0.43 / **0.23** | 15 %, 0.26 | ✅ |
-| 1.0 kg, arms straight out at shoulder height, lift mid / top (≤ LOAD_KG) | 37.3 | 0.087 / 0.43 | 0.70 | 0.20 | 7 % | 367 N | 0.37 / **0.22** | 27 %, 0.19 | ✅ |
-| 1.0 kg at the LOAD_WS far face (x 0.45 m, z ≤ 0.80 m) | 37.3 | 0.058 / 0.26 | 0.35 | 0.20 | 2 % | 388 N | 0.66 / **0.21** | 6 %, 0.23 | ✅ |
-| 2.5 kg at the LOAD_WS far face (x 0.45 m, z ≤ 0.80 m), held at the hands | 38.8 | 0.073 / 0.26 | 0.35 | 0.20 | 3 % | 419 N | 0.60 / **0.20** | 9 %, 0.22 | ✅ |
-| 6.0 kg at the LOAD_WS far face (x 0.45 m, z ≤ 0.80 m), held at the hands | 42.3 | 0.094 / 0.24 | 0.39 | 0.15 | 2 % | 269 N | 0.54 / **0.19** | 9 %, 0.21 | ✅ |
-| 10.0 kg at the LOAD_WS far face (x 0.45 m, z ≤ 0.80 m), held at the hands | 46.3 | 0.134 / 0.25 | 0.35 | 0.15 | 5 % | 311 N | 0.34 / **0.18** | 202 %, 0.05 | ✅ |
+| unloaded, arms parked, lift mid (W15b) | 37.3 | 0.015 / 0.38 | 0.70 | 0.20 | 3 % | 300 N | 0.63 / **0.24** | 5 %, 0.25 | ✅ |
+| unloaded, arms parked, lift top (W15b) | 37.3 | 0.015 / 0.53 | 1.05 | 0.20 | 4 % | 277 N | 0.52 / **0.25** | 7 %, 0.27 | ✅ |
+| unloaded, arms straight out at shoulder height, lift mid / top | 37.3 | 0.065 / 0.41 | 0.70 | 0.20 | 5 % | 350 N | 0.45 / **0.22** | 14 %, 0.25 | ✅ |
+| 1.0 kg, arms straight out at shoulder height, lift mid / top (≤ LOAD_KG) | 38.3 | 0.084 / 0.42 | 0.70 | 0.20 | 7 % | 378 N | 0.39 / **0.22** | 24 %, 0.21 | ✅ |
+| 1.0 kg at the LOAD_WS far face (x 0.45 m, z ≤ 0.80 m) | 38.3 | 0.056 / 0.26 | 0.35 | 0.20 | 2 % | 400 N | 0.68 / **0.21** | 6 %, 0.22 | ✅ |
+| 2.5 kg at the LOAD_WS far face (x 0.45 m, z ≤ 0.80 m), held at the hands | 39.8 | 0.070 / 0.25 | 0.35 | 0.20 | 3 % | 431 N | 0.62 / **0.20** | 8 %, 0.22 | ✅ |
+| 6.0 kg at the LOAD_WS far face (x 0.45 m, z ≤ 0.80 m), held at the hands | 43.3 | 0.091 / 0.24 | 0.39 | 0.15 | 2 % | 275 N | 0.56 / **0.19** | 7 %, 0.20 | ✅ |
+| 10.0 kg at the LOAD_WS far face (x 0.45 m, z ≤ 0.80 m), held at the hands | 47.3 | 0.131 / 0.25 | 0.35 | 0.15 | 4 % | 311 N | 0.36 / **0.18** | 109 %, 0.07 | ✅ |
 
 | Basket travel pose (rnd/basket.py IK) | Load at | Mass kg | COM x / h (m) | Lift q | v m/s | Energy / tip energy | Peak force per foot | Allowed v: energy / force (m/s) | W15b chord: energy at v, allowed v | |
 |---|---|---|---|---|---|---|---|---|---|---|
-| basket 9.07 kg, carry, handles at 0.70, centre 0.35 m out | basket COM (0.12 m below the handles) | 45.4 | 0.085 / 0.55 | 1.05 | 0.15 | 6 % | 240 N | 0.31 / 0.20 | 21 %, 0.16 | ✅ |
-| basket 9.07 kg, carry, handles at 0.70, centre 0.35 m out | hand point (W16a's convention) | 45.4 | 0.085 / 0.57 | 1.05 | 0.15 | 6 % | 236 N | 0.30 / 0.20 | 23 %, 0.16 | ✅ |
-| basket 9.07 kg, carry, handles at 0.70, centre 0.35 m out | basket COM, 62 % share (sideways) | 45.4 | 0.086 / 0.54 | 1.03 | 0.15 | 6 % | 243 N | 0.30 / 0.20 | 21 %, 0.16 | ✅ |
-| basket 9.07 kg, carry, handles at 0.70, centre 0.40 m out | basket COM (0.12 m below the handles) | 45.4 | 0.101 / 0.55 | 1.05 | 0.15 | 7 % | 257 N | 0.27 / 0.20 | 38 %, 0.12 | ✅ |
-| basket 9.07 kg, carry, handles at 0.70, centre 0.40 m out | hand point (W16a's convention) | 45.4 | 0.101 / 0.57 | 1.05 | 0.15 | 8 % | 253 N | 0.26 / 0.20 | 41 %, 0.12 | ✅ |
-| basket 9.07 kg, carry, handles at 0.70, centre 0.40 m out | basket COM, 62 % share (sideways) | 45.4 | 0.102 / 0.53 | 1.00 | 0.15 | 8 % | 261 N | 0.26 / 0.19 | 40 %, 0.12 | ✅ |
-| basket 9.07 kg, carry, handles at 0.70, centre 0.45 m out | basket COM (0.12 m below the handles) | 45.4 | 0.116 / 0.54 | 1.04 | 0.15 | 10 % | 273 N | 0.24 / 0.19 | 90 %, 0.08 | ✅ |
-| basket 9.07 kg, carry, handles at 0.70, centre 0.45 m out | hand point (W16a's convention) | 45.4 | 0.116 / 0.57 | 1.04 | 0.15 | 11 % | 270 N | 0.23 / 0.19 | 97 %, 0.08 | ✅ |
-| basket 9.07 kg, carry, handles at 0.70, centre 0.45 m out | basket COM, 62 % share (sideways) | 45.4 | 0.117 / 0.53 | 1.01 | 0.15 | 11 % | 278 N | 0.22 / 0.19 | 94 %, 0.08 | ✅ |
-| basket 9.07 kg, handles at 0.80, centre 0.40 m out | basket COM (0.12 m below the handles) | 45.4 | 0.103 / 0.57 | 1.05 | 0.15 | 8 % | 255 N | 0.26 / 0.20 | 44 %, 0.11 | ✅ |
-| basket 9.07 kg, handles at 0.80, centre 0.40 m out | hand point (W16a's convention) | 45.4 | 0.103 / 0.59 | 1.05 | 0.15 | 9 % | 252 N | 0.25 / 0.20 | 47 %, 0.11 | ✅ |
-| basket 9.07 kg, handles at 0.80, centre 0.40 m out | basket COM, 62 % share (sideways) | 45.4 | 0.103 / 0.57 | 1.05 | 0.15 | 9 % | 259 N | 0.25 / 0.20 | 44 %, 0.11 | ✅ |
-| basket 9.07 kg, handles at 0.80, centre 0.45 m out | basket COM (0.12 m below the handles) | 45.4 | 0.119 / 0.57 | 1.05 | 0.15 | 11 % | 272 N | 0.22 / 0.19 | 113 %, 0.07 | ✅ |
-| basket 9.07 kg, handles at 0.80, centre 0.45 m out | hand point (W16a's convention) | 45.4 | 0.119 / 0.59 | 1.05 | 0.15 | 12 % | 269 N | 0.21 / 0.19 | 122 %, 0.07 | ✅ |
-| basket 9.07 kg, handles at 0.80, centre 0.45 m out | basket COM, 62 % share (sideways) | 45.4 | 0.119 / 0.57 | 1.05 | 0.15 | 13 % | 276 N | 0.21 / 0.19 | 113 %, 0.07 | ✅ |
+| basket 9.07 kg, carry, handles at 0.70, centre 0.35 m out | basket COM (0.12 m below the handles) | 46.4 | 0.083 / 0.54 | 1.05 | 0.15 | 5 % | 247 N | 0.32 / 0.20 | 19 %, 0.17 | ✅ |
+| basket 9.07 kg, carry, handles at 0.70, centre 0.35 m out | hand point (W16a's convention) | 46.4 | 0.083 / 0.56 | 1.05 | 0.15 | 6 % | 242 N | 0.31 / 0.20 | 21 %, 0.16 | ✅ |
+| basket 9.07 kg, carry, handles at 0.70, centre 0.35 m out | basket COM, 62 % share (sideways) | 46.4 | 0.083 / 0.54 | 1.05 | 0.15 | 6 % | 247 N | 0.31 / 0.20 | 19 %, 0.17 | ✅ |
+| basket 9.07 kg, carry, handles at 0.70, centre 0.40 m out | basket COM (0.12 m below the handles) | 46.4 | 0.099 / 0.54 | 1.05 | 0.15 | 7 % | 264 N | 0.28 / 0.19 | 34 %, 0.13 | ✅ |
+| basket 9.07 kg, carry, handles at 0.70, centre 0.40 m out | hand point (W16a's convention) | 46.4 | 0.099 / 0.56 | 1.05 | 0.15 | 8 % | 260 N | 0.27 / 0.20 | 36 %, 0.12 | ✅ |
+| basket 9.07 kg, carry, handles at 0.70, centre 0.40 m out | basket COM, 62 % share (sideways) | 46.4 | 0.099 / 0.54 | 1.05 | 0.15 | 8 % | 264 N | 0.27 / 0.19 | 34 %, 0.13 | ✅ |
+| basket 9.07 kg, carry, handles at 0.70, centre 0.45 m out | basket COM (0.12 m below the handles) | 46.4 | 0.114 / 0.54 | 1.04 | 0.15 | 9 % | 269 N | 0.25 / 0.19 | 75 %, 0.09 | ✅ |
+| basket 9.07 kg, carry, handles at 0.70, centre 0.45 m out | hand point (W16a's convention) | 46.4 | 0.114 / 0.56 | 1.04 | 0.15 | 10 % | 266 N | 0.24 / 0.19 | 81 %, 0.08 | ✅ |
+| basket 9.07 kg, carry, handles at 0.70, centre 0.45 m out | basket COM, 62 % share (sideways) | 46.4 | 0.114 / 0.54 | 1.04 | 0.15 | 10 % | 280 N | 0.23 / 0.19 | 75 %, 0.09 | ✅ |
+| basket 9.07 kg, handles at 0.80, centre 0.40 m out | basket COM (0.12 m below the handles) | 46.4 | 0.101 / 0.56 | 1.05 | 0.15 | 8 % | 261 N | 0.27 / 0.19 | 39 %, 0.12 | ✅ |
+| basket 9.07 kg, handles at 0.80, centre 0.40 m out | hand point (W16a's convention) | 46.4 | 0.101 / 0.58 | 1.05 | 0.15 | 8 % | 259 N | 0.26 / 0.20 | 42 %, 0.12 | ✅ |
+| basket 9.07 kg, handles at 0.80, centre 0.40 m out | basket COM, 62 % share (sideways) | 46.4 | 0.101 / 0.56 | 1.05 | 0.15 | 9 % | 262 N | 0.26 / 0.19 | 39 %, 0.12 | ✅ |
+| basket 9.07 kg, handles at 0.80, centre 0.45 m out | basket COM (0.12 m below the handles) | 46.4 | 0.116 / 0.56 | 1.05 | 0.15 | 10 % | 267 N | 0.23 / 0.19 | 93 %, 0.08 | ✅ |
+| basket 9.07 kg, handles at 0.80, centre 0.45 m out | hand point (W16a's convention) | 46.4 | 0.116 / 0.59 | 1.05 | 0.15 | 11 % | 264 N | 0.22 / 0.19 | 100 %, 0.08 | ✅ |
+| basket 9.07 kg, handles at 0.80, centre 0.45 m out | basket COM, 62 % share (sideways) | 46.4 | 0.116 / 0.56 | 1.05 | 0.15 | 12 % | 278 N | 0.22 / 0.19 | 93 %, 0.08 | ✅ |
 
-**At the caps sw/safety.py enforces (≤ 2.5 kg 0.20; 2.5–10 kg 0.15 m/s; above 10 kg 0): 23/23 states pass** (each row runs at its own payload's cap: 0.20 / 0.15 m/s). The basket at 0.15 m/s uses 6 %–13 % of the tip energy (not W16a's 31 %: the basket hangs lower than the tuck-pose hand point and the pivot is the polygon, not the chord) and 240–278 N per foot; 0 of 23 states exceed the 440 N rod limit. One flat cap at the top band's 0.20 m/s for every payload (the pre-SW-T8 rule) would fail 14 states: 12 basket rows up to 23 % / 494 N; 6 kg and 10 kg at the far face, 9 % / 553 N. The W15b chord model would fail on energy instead (the basket at 0.45 m out: 113 %).
+**At the caps sw/safety.py enforces (≤ 2.5 kg 0.20; 2.5–10 kg 0.15 m/s; above 10 kg 0): 23/23 states pass** (each row runs at its own payload's cap: 0.20 / 0.15 m/s). The basket at 0.15 m/s uses 5 %–12 % of the tip energy (not W16a's 28 %: the basket hangs lower than the tuck-pose hand point and the pivot is the polygon, not the chord) and 247–280 N per foot; 0 of 23 states exceed the 440 N rod limit. One flat cap at the top band's 0.20 m/s for every payload (the pre-SW-T8 rule) would fail 14 states: 12 basket rows up to 21 % / 498 N; 6 kg and 10 kg at the far face, 8 % / 553 N. The W15b chord model would fail on energy instead (the basket at 0.45 m out: 93 %).
 
 **Allowed locked speed per payload band** (polygon pivot; the lowest of any state in the band, the basket rows without the hand-point variant):
 
 | Payload band | Sets it | Allowed (polygon) | W15b chord | Derived cap | sw/safety.py `caster_locked_v_for` |
 |---|---|---|---|---|---|
-| unloaded | unloaded, arms straight out at shoulder height, lift mid / top | 0.228 m/s | 0.257 m/s | 0.20 m/s | **0.20 m/s** ✅ |
-| 0.0–1.0 kg | 1.0 kg at the LOAD_WS far face (x 0.45 m, z ≤ 0.80 m) | 0.213 m/s | 0.192 m/s | 0.20 m/s | **0.20 m/s** ✅ |
-| 1.0–2.5 kg | 2.5 kg at the LOAD_WS far face (x 0.45 m, z ≤ 0.80 m), held at the hands | 0.205 m/s | 0.221 m/s | 0.20 m/s | **0.20 m/s** ✅ |
-| 2.5–6.0 kg | 6.0 kg at the LOAD_WS far face (x 0.45 m, z ≤ 0.80 m), held at the hands | 0.192 m/s | 0.207 m/s | 0.15 m/s | **0.15 m/s** ✅ |
-| 6.0–10.0 kg | 10.0 kg at the LOAD_WS far face (x 0.45 m, z ≤ 0.80 m), held at the hands | 0.178 m/s | 0.053 m/s | 0.15 m/s | **0.15 m/s** ✅ |
+| unloaded | unloaded, arms straight out at shoulder height, lift mid / top | 0.224 m/s | 0.252 m/s | 0.20 m/s | **0.20 m/s** ✅ |
+| 0.0–1.0 kg | 1.0 kg at the LOAD_WS far face (x 0.45 m, z ≤ 0.80 m) | 0.210 m/s | 0.206 m/s | 0.20 m/s | **0.20 m/s** ✅ |
+| 1.0–2.5 kg | 2.5 kg at the LOAD_WS far face (x 0.45 m, z ≤ 0.80 m), held at the hands | 0.202 m/s | 0.217 m/s | 0.20 m/s | **0.20 m/s** ✅ |
+| 2.5–6.0 kg | 6.0 kg at the LOAD_WS far face (x 0.45 m, z ≤ 0.80 m), held at the hands | 0.190 m/s | 0.204 m/s | 0.15 m/s | **0.15 m/s** ✅ |
+| 6.0–10.0 kg | 10.0 kg at the LOAD_WS far face (x 0.45 m, z ≤ 0.80 m), held at the hands | 0.178 m/s | 0.072 m/s | 0.15 m/s | **0.15 m/s** ✅ |
 
-**Basket: 0.19 m/s allowed → 0.15 m/s derived, 0.15 m/s enforced; 2.5 kg: 0.20 → 0.20 m/s derived, 0.20 m/s enforced.** At the derived caps every state passes: ✅ (the basket then uses ≤ 13 % of the tip energy and ≤ 311 N). Rule options for the basket:
+**Basket: 0.19 m/s allowed → 0.15 m/s derived, 0.15 m/s enforced; 2.5 kg: 0.20 → 0.20 m/s derived, 0.20 m/s enforced.** At the derived caps every state passes: ✅ (the basket then uses ≤ 12 % of the tip energy and ≤ 311 N). Rule options for the basket:
 
 1. **Payload-dependent locked cap (SW-T8, in sw/safety.py since W18b):** ≤ 2.5 kg 0.20 m/s; 2.5–10 kg 0.15 m/s; no travel above 10 kg. The octagon keeps carrying the braking and push cases (A10 rows above, unchanged), and the snag has ≥ 1.6× margin on the basket's energy and force.
-2. **Basket only in threshold mode** (casters released, 0.12 m/s): no snag while the feet float, but braking at 0.3 m/s² then rests on the wheel diamond alone: reserve 46–71 mm, 38 mm with the 62 % share (need 30), and a hardware lock on the way (Q9 timer, power loss) snags at ≤ 8 %. It passes, thinly and slower, and loses the casters exactly when the load is highest: not proposed.
-3. **Bench snag test** (would justify more): a locked D18b foot with its guide and rods on a sled ballasted to 45 kg with the COM height of the basket carry, driven into a 5 / 10 / 15 mm step and a Ø8 cable at 0.10–0.25 m/s, at a wheel heading and a caster heading; load cell on the foot (peak force, pulse length = the real compliance), IMU on the sled (pitch reached), the rods measured for set after each run. The force limit sets most bands, and it rests on two ESTIMATES (3 mm compliance, the rods' 40 mm lever and yield; the printed guide is unrated): a measured pulse twice as long, or rods and guide good for 2× the load, raise the force-limited speeds by √2 (≤ 6 kg: 0.19 → 0.27 m/s, energy limit 0.37), which would put that band back at 0.25 m/s. It cannot buy the basket much: its energy limit (polygon pivot) is 0.21 m/s, so ≤ 0.15 → 0.20 at best. The same rig checks the pivot correction (pitch at a wheel heading).
+2. **Basket only in threshold mode** (casters released, 0.12 m/s): no snag while the feet float, but braking at 0.3 m/s² then rests on the wheel diamond alone: reserve 49–73 mm, 39 mm with the 62 % share (need 30), and a hardware lock on the way (Q9 timer, power loss) snags at ≤ 8 %. It passes, thinly and slower, and loses the casters exactly when the load is highest: not proposed.
+3. **Bench snag test** (would justify more): a locked D18b foot with its guide and rods on a sled ballasted to 46 kg with the COM height of the basket carry, driven into a 5 / 10 / 15 mm step and a Ø8 cable at 0.10–0.25 m/s, at a wheel heading and a caster heading; load cell on the foot (peak force, pulse length = the real compliance), IMU on the sled (pitch reached), the rods measured for set after each run. The force limit sets most bands, and it rests on two ESTIMATES (3 mm compliance, the rods' 40 mm lever and yield; the printed guide is unrated): a measured pulse twice as long, or rods and guide good for 2× the load, raise the force-limited speeds by √2 (≤ 6 kg: 0.19 → 0.27 m/s, energy limit 0.39), which would put that band back at 0.25 m/s. It cannot buy the basket much: its energy limit (polygon pivot) is 0.22 m/s, so ≤ 0.15 → 0.20 at best. The same rig checks the pivot correction (pitch at a wheel heading).
 
 **D28 still holds.** Its rule is about people, not snags: with more than 2.5 kg the base moves only while nobody is within BASKET_CLEAR_R (9.5 m). The radius the stop-and-set-down needs falls with the slower cap: 8.2 m from the basket's enforced 0.15 m/s, 8.2 m from the derived 0.15 m/s (W16a's flat 0.25 m/s: 8.8 m; stop at A_LOAD, then 4 s to lower and release, ESTIMATE) ≤ 9.5 m ✅. The snag is a separate failure (the robot falls with nobody near), so it needs its own rule (option 1); D28's 2.5 kg boundary is not a snag boundary (the caps step at 2.5 kg).
 
@@ -212,7 +212,7 @@ Lock plates, rods, feet and their positions are unchanged; the base loses 0.08 k
 
 | Layout | A10 (requested rules) worst / cases ≥ 30 mm | A10 from the real states (today's rules) worst / cases |
 |---|---|---|
-| four (caster 0.180 kg each) | 43 mm / 16/16 | -42 mm / 10/16 |
-| cable (caster 0.160 kg each) | 42 mm / 16/16 | -43 mm / 10/16 |
+| four (caster 0.180 kg each) | 47 mm / 16/16 | -36 mm / 10/16 |
+| cable (caster 0.160 kg each) | 47 mm / 16/16 | -36 mm / 10/16 |
 
 **Re-check: A10 PASS; force + timing PASS with the JF-1264B** (the per-caster JF-1039 cannot pull four cables: 0.84× at nominal). Not modelled: a mechanically stuck plunger or a kinked liner now holds **all four** casters released (one solenoid per caster leaves three locking), which the A10 rows with locked casters do not cover; a slack cable on a rigid equaliser leaves its caster locked on a threshold crossing (safe side for tip, a jam for R4). Bench: pull force through the four liners at the lock plates, and the release / re-lock times on a scope.

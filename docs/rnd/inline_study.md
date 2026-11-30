@@ -37,45 +37,45 @@ poses, the hand and the elbow, empty hand and 1 kg, against the R17 bound m_max 
 
 | | B0 today (GIM6010 belts + inline roll) | B1 today + D20 (GIM8108-8 belts at pitch + elbow) | B1y D20 + inline DM-J4340-2EC yaw | I1 all-inline SteadyWin (8108-36 ×3, 6010-48 yaw) | I2a all-inline mixed (DM-J4340 yaw, 8108-36 elbow) | I2b all-inline mixed (DM-J4340 yaw, DM-J8009 elbow) |
 |---|---|---|---|---|---|---|
-| Pitch / roll / yaw / elbow (actuator × belt) | GIM6010-8 ×3, GIM8108-36, GIM6010-8 ×2, GIM6010-8 ×2 | GIM8108-8 ×3, GIM8108-36, GIM6010-8 ×2, GIM8108-8 ×3 | GIM8108-8 ×3, GIM8108-36, DM-J4340, GIM8108-8 ×3 | GIM8108-36, GIM8108-36, GIM6010-48, GIM8108-36 | GIM8108-36, GIM8108-36, DM-J4340, GIM8108-36 | GIM8108-36, GIM8108-36, DM-J4340, DM-J8009 |
-| **Arm drives per arm** (4 big joints: actuators + drive parts + joint encoders + thermal caps / rings, $) | **805** (510 + 295); dearest listing 884 | **885** (560 + 325); dearest listing 1,154 | **928** (625 + 304); dearest listing 1,253 | **1,140** (855 + 285); dearest listing 1,362 | **1,140** (875 + 265); dearest listing 1,401 | **1,350** (1,105 + 245); dearest listing 1,554 |
-| **Robot, both arms, landed (+15 %)**: Δ vs B0 / Δ vs B1 | **1,852** (+$0 / −$184) | **2,036** (+$184 / +$0) | **2,136** (+$284 / +$100) | **2,621** (+$769 / +$585) | **2,621** (+$769 / +$585) | **3,104** (+$1,252 / +$1,068) |
-| Increment applied to the scorecard's $5,845 (illustration, as Astra #3) | 5,845 | 6,029 | 6,129 | 6,614 | 6,614 | 7,097 |
-| One arm, detachable piece (kg) | 4.80 | 4.84 | 4.52 | 5.19 | 4.75 | 4.64 |
-| Elbow actuator (kg): on the upper arm / on the forearm (where) | 0.39: 0.39 / 0.00 (71 mm up the upper arm) | 0.40: 0.40 / 0.00 (84 mm up the upper arm) | 0.40: 0.40 / 0.00 (84 mm up the upper arm) | 1.00: 0.80 / 0.20 (on the elbow axis) | 1.00: 0.80 / 0.20 (on the elbow axis) | 0.90: 0.72 / 0.18 (on the elbow axis) |
-| Mass outboard of the elbow axis (forearm side, kg) | 1.02 | 1.02 | 1.02 | 1.22 | 1.22 | 1.20 |
-| Arm gravity moment straight out, no balancer (N·m): study twin (point-mass first version) | 9.1 (9.4) | 9.1 (9.5) | 9.2 (9.3) | 11.1 (10.9) | 10.6 (10.6) | 10.2 (10.3) |
-| Torso side per arm: pitch module + pitch actuator (kg) | 1.32 | 1.35 | 1.35 | 1.80 | 1.80 | 1.80 |
-| Robot mass (kg) / COM height parked, arms straight (m) | 31.5 / 0.393, 0.420 | 31.6 / 0.394, 0.421 | 30.9 / 0.387, 0.417 | 32.3 / 0.389, 0.429 | 31.5 / 0.384, 0.422 | 31.3 / 0.384, 0.420 |
-| **Tip A10** (16 cases, requested rules): worst reserve, cases ≥ 30 mm | **37.7 mm, 16/16** ✅ | **37.8 mm, 16/16** ✅ | **35.9 mm, 16/16** ✅ | **29.3 mm, 15/16** ❌ | **30.0 mm, 15/16** ❌ | **31.1 mm, 16/16** ✅ |
-| Push that tips it, arms parked, 1 m up (N) | 54 | 55 | 53 | 55 | 54 | 53 |
-| **20 lb hug at the R2c spec 0.25 m**: rated × pitch / elbow (≥ 1.5) | **1.03 / 0.69** ❌ | **1.54 / 1.54** ✅ | **1.54 / 1.54** ✅ | **2.53 / 2.53** ✅ | **2.53 / 2.53** ✅ | **2.53 / 1.44** ❌ |
-| Hug brackets: worst rated × at 0.20 / 0.30 m | 0.82 / 0.59 | 1.84 / 1.33 | 1.84 / 1.33 | 3.02 / 2.18 | 3.02 / 2.18 | 1.72 / 1.24 |
-| **Laundry basket** R2d, equal shares: worst duty margin (≥ 1) / max 2-min rise | **0.71** ❌ / 21.3 K | **1.57** ✅ / 9.5 K | **1.54** ✅ / 9.8 K | **2.43** ✅ / 4.0 K | **2.46** ✅ / 3.9 K | **1.56** ✅ / 4.5 K |
-| Basket, heavier hand 60 % / 70 % (seating × 1.3 on the pick): worst margin, failing joints | 0.51 ❌ (pitch, elbow) / 0.39 ❌ (pitch, elbow) | 1.15 ✅ / 0.87 ❌ (pitch) | 1.12 ✅ / 0.85 ❌ (pitch) | 2.08 ✅ / 1.83 ✅ | 2.11 ✅ / 1.84 ✅ | 1.33 ✅ / 1.16 ✅ |
-| Workspace margin rated / p95 (pitch, roll, yaw, elbow, wrist) | 1.69, 2.79, 1.82, 1.55, 1.70 | 2.53, 2.78, 1.82, 3.49, 1.70 | 2.52, 2.77, 1.72, 3.49, 1.70 | 3.60, 2.47, 5.73, 5.74, 1.70 | 3.74, 2.54, 1.72, 5.74, 1.70 | 3.83, 2.59, 1.72, 3.27, 1.70 |
-| Joint speed at rated (rpm): pitch / roll / yaw / elbow | 40 / 48 / 60 / 60 | 20 / 48 / 60 / 20 | 20 / 48 / 36 / 20 | 48 / 48 / 20 / 48 | 48 / 48 / 36 / 48 | 48 / 48 / 36 / 100 |
-| **Whole-joint ratio N** (actuator × belt): pitch / roll / yaw / elbow | **24 / 36 / 16 / 16** | **24 / 36 / 16 / 24** | **24 / 36 / 40 / 24** | **36 / 36 / 48 / 36** | **36 / 36 / 40 / 36** | **36 / 36 / 40 / 9** |
-| **Reflected rotor inertia J_r·N²** (kg·m²; J_r ESTIMATE): pitch / roll / yaw / elbow | **0.014 / 0.078 / 0.006 / 0.006** | **0.035 / 0.078 / 0.006 / 0.035** | **0.035 / 0.078 / 0.013 / 0.035** | **0.078 / 0.078 / 0.055 / 0.078** | **0.078 / 0.078 / 0.013 / 0.078** | **0.078 / 0.078 / 0.013 / 0.005** |
-| Back-drive drag at the joint, efficiency model (N·m, mid; band ×0.5–2 = 4× wide, unverified): pitch / roll / yaw / elbow | 0.64 / 0.94 / 0.44 / 0.44 | 0.78 / 0.94 / 0.44 / 0.78 | 0.78 / 0.94 / 0.58 / 0.78 | 0.94 / 0.94 / 0.87 / 0.94 | 0.94 / 0.94 / 0.58 / 0.94 | 0.94 / 0.94 / 0.58 / 0.25 |
-| **Hand effective mass**, reach (pitch −60°, elbow −60°), wrist held, worst direction (kg): empty hand / 1 kg (R17 bound 1.05 kg) | **2.56 / 3.56** ❌ | **3.67 / 4.67** ❌ | **3.68 / 4.68** ❌ | **6.49 / 7.49** ❌ | **6.38 / 7.39** ❌ | **4.18 / 5.18** ❌ |
-| Hand speed that keeps 140 N on 75 N/mm, same pose (m/s): empty / 1 kg | 0.32 / 0.27 | 0.27 / 0.24 | 0.27 / 0.24 | 0.20 / 0.19 | 0.20 / 0.19 | 0.25 / 0.22 |
-| Share of contact normals within 1.05 kg, same pose, empty hand | 80 % | 74 % | 73 % | 56 % | 66 % | 76 % |
-| **Hand accuracy** (joint RSS, mm): no extra encoders, 2EC as reference only / 2EC closing an outer loop / joint-side encoders everywhere | **4.3 / 4.3 / 0.9** | **4.1 / 4.1 / 0.9** | **4.1 / 3.7 / 0.9** | **4.6 / 4.6 / 0.9** | **4.6 / 4.2 / 0.9** | **4.4 / 3.7 / 0.9** |
+| Pitch / roll / yaw / elbow (actuator × belt) | GIM6010-8 ×3, GIM8108-36, GIM6010-8 ×2, GIM6010-8 ×2.2 | GIM8108-8 ×3.15, GIM8108-36, GIM6010-8 ×2, GIM8108-8 ×3.1 | GIM8108-8 ×3.15, GIM8108-36, DM-J4340, GIM8108-8 ×3.1 | GIM8108-36, GIM8108-36, GIM6010-48, GIM8108-36 | GIM8108-36, GIM8108-36, DM-J4340, GIM8108-36 | GIM8108-36, GIM8108-36, DM-J4340, DM-J8009 |
+| **Arm drives per arm** (4 big joints: actuators + drive parts + joint encoders + thermal caps / rings, $) | **771** (450 + 321); dearest listing 910 | **891** (540 + 351); dearest listing 1,180 | **954** (625 + 330); dearest listing 1,279 | **1,166** (855 + 311); dearest listing 1,388 | **1,166** (875 + 291); dearest listing 1,427 | **1,376** (1,105 + 271); dearest listing 1,580 |
+| **Robot, both arms, landed (+15 %)**: Δ vs B0 / Δ vs B1 | **1,774** (+$0 / −$276) | **2,050** (+$276 / +$0) | **2,195** (+$422 / +$146) | **2,681** (+$907 / +$631) | **2,681** (+$907 / +$631) | **3,164** (+$1,390 / +$1,114) |
+| Increment applied to the scorecard's $5,845 (illustration, as Astra #3) | 5,845 | 6,121 | 6,267 | 6,752 | 6,752 | 7,235 |
+| One arm, detachable piece (kg) | 5.56 | 5.69 | 5.32 | 5.85 | 5.42 | 5.29 |
+| Elbow actuator (kg): on the upper arm / on the forearm (where) | 0.39: 0.39 / 0.00 (70 mm up the upper arm) | 0.40: 0.40 / 0.00 (84 mm up the upper arm) | 0.40: 0.40 / 0.00 (84 mm up the upper arm) | 1.00: 0.80 / 0.20 (on the elbow axis) | 1.00: 0.80 / 0.20 (on the elbow axis) | 0.90: 0.72 / 0.18 (on the elbow axis) |
+| Mass outboard of the elbow axis (forearm side, kg) | 1.27 | 1.27 | 1.27 | 1.47 | 1.47 | 1.45 |
+| Arm gravity moment straight out, no balancer (N·m): study twin (point-mass first version) | 10.8 (11.0) | 11.0 (11.2) | 11.1 (11.0) | 12.6 (12.7) | 12.1 (12.3) | 11.8 (12.0) |
+| Torso side per arm: pitch module + pitch actuator (kg) | 1.57 | 1.63 | 1.63 | 1.91 | 1.91 | 1.91 |
+| Robot mass (kg) / COM height parked, arms straight (m) | 36.9 / 0.380, 0.408 | 37.3 / 0.382, 0.411 | 36.5 / 0.375, 0.406 | 37.3 / 0.374, 0.413 | 36.5 / 0.369, 0.406 | 36.2 / 0.368, 0.404 |
+| **Tip A10** (16 cases, requested rules): worst reserve, cases ≥ 30 mm | **51.3 mm, 16/16** ✅ | **51.2 mm, 16/16** ✅ | **49.7 mm, 16/16** ✅ | **42.8 mm, 16/16** ✅ | **44.0 mm, 16/16** ✅ | **45.0 mm, 16/16** ✅ |
+| Push that tips it, arms parked, 1 m up (N) | 63 | 64 | 62 | 63 | 62 | 61 |
+| **20 lb hug at the R2c spec 0.25 m**: rated × pitch / elbow (≥ 1.5) | **0.98 / 0.72** ❌ | **1.55 / 1.52** ✅ | **1.55 / 1.52** ✅ | **2.42 / 2.42** ✅ | **2.42 / 2.42** ✅ | **2.42 / 1.38** ❌ |
+| Hug brackets: worst rated × at 0.20 / 0.30 m | 0.85 / 0.63 | 1.80 / 1.32 | 1.80 / 1.32 | 2.86 / 2.10 | 2.86 / 2.10 | 1.63 / 1.20 |
+| **Laundry basket** R2d, equal shares: worst duty margin (≥ 1) / max 2-min rise | **0.69** ❌ / 21.7 K | **1.07** ✅ / 8.9 K | **1.06** ✅ / 9.1 K | **2.41** ✅ / 4.0 K | **2.44** ✅ / 3.9 K | **1.51** ✅ / 4.8 K |
+| Basket, heavier hand 60 % / 70 % (seating × 1.3 on the pick): worst margin, failing joints | 0.50 ❌ (pitch, elbow) / 0.38 ❌ (pitch, elbow) | 0.91 ❌ (pitch) / 0.80 ❌ (pitch) | 0.90 ❌ (pitch) / 0.79 ❌ (pitch) | 2.07 ✅ / 1.82 ✅ | 2.09 ✅ / 1.83 ✅ | 1.30 ✅ / 1.14 ✅ |
+| Workspace margin rated / p95 (pitch, roll, yaw, elbow, wrist) | 1.58, 2.50, 1.66, 1.57, 1.64 | 2.46, 2.46, 1.66, 3.31, 1.64 | 2.45, 2.46, 1.57, 3.31, 1.64 | 3.49, 2.24, 5.25, 5.26, 1.64 | 3.60, 2.31, 1.57, 5.26, 1.64 | 3.68, 2.35, 1.57, 3.00, 1.64 |
+| Joint speed at rated (rpm): pitch / roll / yaw / elbow | 40 / 48 / 60 / 55 | 19 / 48 / 60 / 19 | 19 / 48 / 36 / 19 | 48 / 48 / 20 / 48 | 48 / 48 / 36 / 48 | 48 / 48 / 36 / 100 |
+| **Whole-joint ratio N** (actuator × belt): pitch / roll / yaw / elbow | **24 / 36 / 16 / 18** | **25 / 36 / 16 / 25** | **25 / 36 / 40 / 25** | **36 / 36 / 48 / 36** | **36 / 36 / 40 / 36** | **36 / 36 / 40 / 9** |
+| **Reflected rotor inertia J_r·N²** (kg·m²; J_r ESTIMATE): pitch / roll / yaw / elbow | **0.014 / 0.078 / 0.006 / 0.007** | **0.038 / 0.078 / 0.006 / 0.037** | **0.038 / 0.078 / 0.013 / 0.037** | **0.078 / 0.078 / 0.055 / 0.078** | **0.078 / 0.078 / 0.013 / 0.078** | **0.078 / 0.078 / 0.013 / 0.005** |
+| Back-drive drag at the joint, efficiency model (N·m, mid; band ×0.5–2 = 4× wide, unverified): pitch / roll / yaw / elbow | 0.64 / 0.94 / 0.44 / 0.48 | 0.81 / 0.94 / 0.44 / 0.80 | 0.81 / 0.94 / 0.58 / 0.80 | 0.94 / 0.94 / 0.87 / 0.94 | 0.94 / 0.94 / 0.58 / 0.94 | 0.94 / 0.94 / 0.58 / 0.25 |
+| **Hand effective mass**, reach (pitch −60°, elbow −60°), wrist held, worst direction (kg): empty hand / 1 kg (R17 bound 1.05 kg) | **3.05 / 4.05** ❌ | **4.28 / 5.29** ❌ | **4.30 / 5.30** ❌ | **6.89 / 7.89** ❌ | **6.78 / 7.78** ❌ | **4.58 / 5.58** ❌ |
+| Hand speed that keeps 140 N on 75 N/mm, same pose (m/s): empty / 1 kg | 0.29 / 0.25 | 0.25 / 0.22 | 0.25 / 0.22 | 0.19 / 0.18 | 0.20 / 0.18 | 0.24 / 0.22 |
+| Share of contact normals within 1.05 kg, same pose, empty hand | 76 % | 68 % | 66 % | 46 % | 58 % | 71 % |
+| **Hand accuracy** (joint RSS, mm): no extra encoders, 2EC as reference only / 2EC closing an outer loop / joint-side encoders everywhere | **4.2 / 4.2 / 0.9** | **4.1 / 4.1 / 0.9** | **4.1 / 3.6 / 0.9** | **4.6 / 4.6 / 0.9** | **4.6 / 4.2 / 0.9** | **4.4 / 3.7 / 0.9** |
 | **Hand accuracy with the encoders the BOM buys** (AS5048A on belt joints, off-axis on SteadyWin inline joints; 2EC as reference only / closing a loop, mm) | **0.9 / 0.9** | **0.9 / 0.9** | **2.1 / 0.9** | **0.9 / 0.9** | **2.1 / 0.9** | **2.4 / 0.9** |
-| Worst 1 kg hold in the BOM mount, yaw: winding nominal (band hi), time to 100 °C | 65 °C (86), unlimited ✅ | 65 °C (86), unlimited ✅ | 119 °C (184), 15 min ❌; with the ring 67 °C (87) | 43 °C (53), unlimited ✅; with the ring 38 °C (45) | 119 °C (184), 15 min ❌; with the ring 67 °C (87) | 119 °C (184), 15 min ❌; with the ring 67 °C (87) |
-| Same, elbow | 65 °C (86), unlimited ✅ | 41 °C (50), unlimited ✅ | 41 °C (50), unlimited ✅ | 41 °C (50), unlimited ✅; with the ring 37 °C (43) | 41 °C (50), unlimited ✅; with the ring 37 °C (43) | 53 °C (70), unlimited ✅; with the ring 42 °C (51) |
+| Worst 1 kg hold in the BOM mount, yaw: winding nominal (band hi), time to 100 °C | 71 °C (94), unlimited ✅ | 71 °C (94), unlimited ✅ | 135 °C (211), 10 min ❌; with the ring 73 °C (96) | 44 °C (56), unlimited ✅; with the ring 39 °C (46) | 135 °C (211), 10 min ❌; with the ring 73 °C (96) | 135 °C (211), 10 min ❌; with the ring 73 °C (96) |
+| Same, elbow | 64 °C (85), unlimited ✅ | 42 °C (51), unlimited ✅ | 42 °C (51), unlimited ✅ | 42 °C (52), unlimited ✅; with the ring 38 °C (44) | 42 °C (52), unlimited ✅; with the ring 38 °C (44) | 56 °C (76), unlimited ✅; with the ring 43 °C (53) |
 | Elbow envelope (mm) | 98 × 108 × 168 (fore-aft × along axis × height; arm.HOUSING, FROM CAD): motor 70 mm above the axis | 109 × 108 × 196 (arm.HOUSING D20, FROM CAD) | as B1 | Ø105 × 108 (Ø96 × 57 GIM8108-36 + 4.6 mm wall; along-axis span set by the forearm link plane), ≈ 125 tall with the neck socket | Ø105 × 108, ≈ 125 tall (as I1) | Ø107 × 108 (Ø98 × 61.7 DM-J8009, Damiao manual), ≈ 128 tall |
 | Yaw envelope (mm) | 175 × 92 plan (yaw axis → the off-axis GIM6010 cartridge at x −81 + can r 43; roll.py FROM CAD), drop 99 mm | as B0 | Ø92 plan (the plates ±46 stay; Ø57 × 56 DM-J4340 + wall + cover) coaxial under the roll motor: drop 99 → 114 mm (+15; Astra: +15–25 mm); the 175 mm fore-aft cartridge bay behind the yaw axis goes | Ø92 plan (Ø80 GIM6010-48 + wall + cover), 67.5 mm tall coaxial under the roll motor: drop 99 → 124 mm | Ø92 plan (the plates ±46 stay; Ø57 DM-J4340), ≈ 56 mm tall: drop 99 → 114 mm | as I2a |
-| R5 door stow W(45° ± 2°), today's pose with the hull swap (mm; ≤ 570) | 567 (today's CAD) | 567 (today's CAD) | 567 | 567 | 567 | 567 |
+| R5 door stow W(45° ± 2°), today's pose with the hull swap (mm; ≤ 570) | 563 (today's CAD) | 563 (today's CAD) | 563 | 563 | 563 | 563 |
 | Drive part count per arm (pitch, yaw, elbow: pieces / fasteners) | 47 / 108 | 47 / 108 | 38 / 96 | 21 / 70 | 18 / 68 | 15 / 66 |
-| Build per arm (h, build_guide model) / print saved per arm (g ESTIMATE, P2S h) | 6.1 / 0 g, 0.0 h | 6.1 / 0 g, 0.0 h | 5.9 / 173 g, 4.0 h | 5.8 / 639 g, 16.0 h | 5.7 / 639 g, 16.0 h | 5.5 / 639 g, 16.0 h |
+| Build per arm (h, build_guide model) / print saved per arm (g ESTIMATE, P2S h) | 6.2 / 0 g, 0.0 h | 6.2 / 0 g, 0.0 h | 5.9 / 173 g, 4.0 h | 5.9 / 639 g, 16.0 h | 5.7 / 639 g, 16.0 h | 5.6 / 639 g, 16.0 h |
 
 ## Recommendation
 
-- **The 20 lb hug at the spec 0.25 m:** B0 0.69×, B1 1.54×, B1y 1.54×, I1 2.53×, I2a 2.53×, **I2b 1.44×** (its 20 N·m J8009 elbow: below the 1.5× rule; the first version's 1.72× was at 0.20 m). B1 and B1y share the hug (the forearm is the same) and pass it only just, with equal shares and before thermal derating.
-- **All-inline is not recommended** (Astra #3 Part A, and this rerun): I1 / I2a miss A10 (15/16, 15/16), I2b fails the hug at 0.25 m, and every all-inline variant costs +$585–+$1,068 landed over B1 for more reflected rotor inertia at the hand (reach pose, empty, wrist held: B1 3.67 kg → I1 6.49, I2b 4.18 kg). Keep the inline roll; D20 belts at pitch and elbow.
-- **B1y against B1.** Cost **+$100 landed** (+$57 before the thermal ring: Astra's ≈ +$57 holds). Arm piece 4.84 → 4.52 kg; tip 37.8 → 35.9 mm (16/16); basket equal 1.57 → 1.54, 70/30 0.87 → 0.85 (pitch limits both); hand effective mass 3.67 → 3.68 kg (v for 140 N 0.27 → 0.27 m/s); yaw J_r·N² 0.0061 → 0.0128 kg·m² (40:1 two-stage against 16:1); accuracy with the encoders each BOM buys: B1 0.9 mm (AS5048A on the yaw shaft) → B1y 2.1 mm with the 2EC as an absolute reference only (the J4340's ≈ 15 arcmin backlash stays in the loop), 0.9 mm only if an outer loop can be closed on the 2EC (not yet demonstrated: a regression until it is); R1 coverage change +0 points at worst (kinematics identical, FK diff 0.000 mm); yaw block 175 × 92 → Ø92 plan with +15 mm drop; drive pieces 47 → 38, one belt stage and its tension check fewer (D26's 0–156 N yaw spread gone). **Thermal is the catch:** the bare J4340 under the cover holds the worst 1 kg yaw pose at 119 °C nominal (184 band hi; continuous 6.1–4.7 N·m against 6.9) and reaches 100 °C in 15 min, where B1's capped GIM6010 sits at 65 °C; with an aluminium finned ring through the cover 67 °C (87 band hi), which is why the ring is costed.
+- **The 20 lb hug at the spec 0.25 m:** B0 0.72×, B1 1.52×, B1y 1.52×, I1 2.42×, I2a 2.42×, **I2b 1.38×** (its 20 N·m J8009 elbow: below the 1.5× rule; the first version's 1.72× was at 0.20 m). B1 and B1y share the hug (the forearm is the same) and pass it only just, with equal shares and before thermal derating.
+- **All-inline is not recommended** (Astra #3 Part A, and this rerun): I1 / I2a miss A10 (16/16, 16/16), I2b fails the hug at 0.25 m, and every all-inline variant costs +$631–+$1,114 landed over B1 for more reflected rotor inertia at the hand (reach pose, empty, wrist held: B1 4.28 kg → I1 6.89, I2b 4.58 kg). Keep the inline roll; D20 belts at pitch and elbow.
+- **B1y against B1.** Cost **+$146 landed** (+$103 before the thermal ring: Astra's ≈ +$57 holds). Arm piece 5.69 → 5.32 kg; tip 51.2 → 49.7 mm (16/16); basket equal 1.07 → 1.06, 70/30 0.80 → 0.79 (pitch limits both); hand effective mass 4.28 → 4.30 kg (v for 140 N 0.25 → 0.25 m/s); yaw J_r·N² 0.0061 → 0.0128 kg·m² (40:1 two-stage against 16:1); accuracy with the encoders each BOM buys: B1 0.9 mm (AS5048A on the yaw shaft) → B1y 2.1 mm with the 2EC as an absolute reference only (the J4340's ≈ 15 arcmin backlash stays in the loop), 0.9 mm only if an outer loop can be closed on the 2EC (not yet demonstrated: a regression until it is); R1 coverage change -3 points at worst (kinematics identical, FK diff 0.000 mm); yaw block 175 × 92 → Ø92 plan with +15 mm drop; drive pieces 47 → 38, one belt stage and its tension check fewer (D26's 0–156 N yaw spread gone). **Thermal is the catch:** the bare J4340 under the cover holds the worst 1 kg yaw pose at 135 °C nominal (211 band hi; continuous 6.1–4.7 N·m against 7.6) and reaches 100 °C in 10 min, where B1's capped GIM6010 sits at 71 °C; with an aluminium finned ring through the cover 73 °C (96 band hi), which is why the ring is costed.
 - **Recommendation: B1 is the build path; B1y is the preferred refinement, adopted only on a returnable J4340 sample** that shows (1) delivered price with the 24 V driver, (2) output-bearing support for the yaw's moment, (3) dual-encoder operation (output angle over power cycles; whether an outer loop can close on it), (4) the yaw thermal in a mock cover with the ring (winding rise at rated ≤ the thermal.md section 3 'bench must show' figure), and (5) the +15 mm drop against the torso / harness in CAD. B1y earns its place on packaging (the 175 mm cartridge bay and the yaw belt's fixed-centre tension spread go) and an absolute yaw output angle, not on load, tip or impact, where it is equal or marginally worse. If the sample fails any of these, B1 stays as is: no decision on the yaw blocks the D20 Step-1 test. If the D20 24 V test fails, reopen payload / gearing / budget; do not revert to B0 and keep a 20 lb rating.
 
 **Not covered (no inline CAD):** the inline yaw's seat, output support and harness / clock-spring routing under the roll motor; the inline pitch motor next to the balancer (all-inline only: the biggest packaging risk); the elbow fold with a Ø105 knee; the stiffness / FEA of new load paths; the R17 pinch sweep; the 24 V speed of the Damiao parts under load.
@@ -86,24 +86,24 @@ rnd/payload_study.py pose B (upper arm hanging, forearm horizontal, 4.54 kg per 
 
 | Variant | Elbow demand at 0.25 m (N·m) | 0.20 m: pitch / elbow | **0.25 m: pitch / elbow** | 0.30 m: pitch / elbow |
 |---|---|---|---|---|
-| B0 | 13.87 | 1.22 / 0.82 | **1.03 / 0.69** ❌ | 0.89 / 0.59 |
-| B1 | 13.87 | 1.84 / 1.84 | **1.54 / 1.54** ✅ | 1.33 / 1.33 |
-| B1y | 13.87 | 1.84 / 1.84 | **1.54 / 1.54** ✅ | 1.33 / 1.33 |
-| I1 | 13.87 | 3.02 / 3.02 | **2.53 / 2.53** ✅ | 2.18 / 2.18 |
-| I2a | 13.87 | 3.02 / 3.02 | **2.53 / 2.53** ✅ | 2.18 / 2.18 |
-| I2b | 13.87 | 3.02 / 1.72 | **2.53 / 1.44** ❌ | 2.18 / 1.24 |
+| B0 | 14.49 | 1.16 / 0.85 | **0.98 / 0.72** ❌ | 0.85 / 0.63 |
+| B1 | 14.49 | 1.83 / 1.80 | **1.55 / 1.52** ✅ | 1.34 / 1.32 |
+| B1y | 14.49 | 1.83 / 1.80 | **1.55 / 1.52** ✅ | 1.34 / 1.32 |
+| I1 | 14.49 | 2.86 / 2.86 | **2.42 / 2.42** ✅ | 2.10 / 2.10 |
+| I2a | 14.49 | 2.86 / 2.86 | **2.42 / 2.42** ✅ | 2.10 / 2.10 |
+| I2b | 14.49 | 2.86 / 1.63 | **2.42 / 1.38** ❌ | 2.10 / 1.20 |
 
 ## Cost detail (per arm, the four big joints)
 
 Unit prices: rnd/m1_kit.py constants where they exist (GIM6010-8 $90, GIM8108-8 $115 ESTIMATE, GIM8108-36 $240 with the SDC303), the new actuators at the lowest US-seller listing found (actuators.yaml), belt-stage parts from m1_kit / bom lines or ESTIMATE as marked. Robot landed = 2 arms × (1 + 15 % contingency, rnd/bom.py). A 15 % allowance is not a delivered quote (Astra #3): compare in-stock motors with the specified drivers, adapters, tax and freight on the same date.
 
-**B1y vs B1 at the yaw, per arm:** B1's GIM6010-8 + 2:1 belt stage (stub, pulley, 6001, belt, flange screws, Al cap + NTC, AS5048A) $155.20 → B1y's DM-J4340-2EC + Ø60 adapter $180.00 (+ the thermal ring $18.60) = $198.60. Robot landed: **+$57 without the ring (Astra's ≈ +$57), +$100 with it**; at the dearest J4340 listing ($215) +$238 with the ring.
+**B1y vs B1 at the yaw, per arm:** B1's GIM6010-8 + 2:1 belt stage (stub, pulley, 6001, belt, flange screws, Al cap + NTC, AS5048A) $135.20 → B1y's DM-J4340-2EC + Ø60 adapter $180.00 (+ the thermal ring $18.60) = $198.60. Robot landed: **+$103 without the ring (Astra's ≈ +$57), +$146 with it**; at the dearest J4340 listing ($215) +$284 with the ring.
 
-**B0 today (GIM6010 belts + inline roll): $805 per arm** (dearest listings $884)
+**B0 today (GIM6010 belts + inline roll): $771 per arm** (dearest listings $910)
 
 | Joint | Item | Qty | $ | Basis |
 |---|---|---|---|---|
-| shoulder_pitch | actuator GIM6010-8 | 1 | 90.00 | aifitlab $90 with SDC104 (loop 14); Robotics Center lists $70, backordered (2026-11-27) |
+| shoulder_pitch | actuator GIM6010-8 | 1 | 70.00 | Robotics Center of Silicon Valley $70 (SDC104 driver, 24 V; 'backordered, sourced to order', 2026-11-28 snapshot); **fallback: aifitlab $90 with SDC104** (loop 14) if the backorder outlasts the buy |
 | shoulder_pitch | turned C45 drive stub (Ø12 h6 shaft, 8 × M3 flange) | 1 | 12.00 | ESTIMATE: JLCCNC-class turning ≥ $5 + bar (m1_kit SLEEVE basis) |
 | shoulder_pitch | 8 × DIN 7984 M3 × 6 stub screws + key | 1 | 1.80 | ESTIMATE (m1_kit M3X6_PACK / KEYS shares) |
 | shoulder_pitch | keyed 20T HTD 5M pulley aluminium | 1 | 12.00 | m1_kit HOLD_A / KEYED_PULLEY |
@@ -114,9 +114,9 @@ Unit prices: rnd/m1_kit.py constants where they exist (GIM6010-8 $90, GIM8108-8 
 | shoulder_pitch | slotted idler: 2 × 625-2RS, M5 axle + nut + spacers, M4 jack screw | 1 | 2.50 | ESTIMATE (bom 625ZZ $0.25) |
 | shoulder_pitch | AS5048A joint encoder + magnet on the shaft end | 1 | 12.00 | rnd/bom.py sensor pack v2 line |
 | shoulder_roll | actuator GIM8108-36 | 1 | 240.00 | SteadyWin store $239.80 with the GDM810 (SDC303, 24 V) driver; aifitlab $240 with GDK810 ($190 bare, backordered); openelab.com $303.99+ with a driver (2026-11-27 search snapshots) |
-| shoulder_roll | inline roll hardware (adapter, 61806, clamp ring, dowels, W8c rear mount; same in every variant) | 1 | 77.00 | m1_kit HOLD_B (per arm, robot-wide consumables excluded) |
+| shoulder_roll | inline roll hardware (adapter, 61806, clamp ring, dowels, W8c rear mount; same in every variant) | 1 | 103.00 | m1_kit HOLD_B (per arm, robot-wide consumables excluded) |
 | shoulder_roll | off-axis joint encoder (ring magnet round the motor) | 1 | 20.00 | ESTIMATE (the motor fills the axis; same in every variant) |
-| upper_yaw | actuator GIM6010-8 | 1 | 90.00 | aifitlab $90 with SDC104 (loop 14); Robotics Center lists $70, backordered (2026-11-27) |
+| upper_yaw | actuator GIM6010-8 | 1 | 70.00 | Robotics Center of Silicon Valley $70 (SDC104 driver, 24 V; 'backordered, sourced to order', 2026-11-28 snapshot); **fallback: aifitlab $90 with SDC104** (loop 14) if the backorder outlasts the buy |
 | upper_yaw | turned C45 drive stub (Ø12 h6 shaft, 8 × M3 flange) | 1 | 12.00 | ESTIMATE: JLCCNC-class turning ≥ $5 + bar (m1_kit SLEEVE basis) |
 | upper_yaw | 8 × DIN 7984 M3 × 6 stub screws + key | 1 | 1.80 | ESTIMATE (m1_kit M3X6_PACK / KEYS shares) |
 | upper_yaw | keyed 20T HTD 5M pulley aluminium | 1 | 12.00 | m1_kit HOLD_A / KEYED_PULLEY |
@@ -125,7 +125,7 @@ Unit prices: rnd/m1_kit.py constants where they exist (GIM6010-8 $90, GIM8108-8 
 | upper_yaw | 4 flange-ear M4 screws + nuts + washers | 1 | 1.30 | ESTIMATE (bom flange-ear line ÷ 28) |
 | upper_yaw | aluminium finned rear cap (closed-sleeve thermal fix) + NTC | 1 | 15.60 | m1_kit AL_CAP / HOLD_A |
 | upper_yaw | AS5048A joint encoder + magnet on the shaft end | 1 | 12.00 | rnd/bom.py sensor pack v2 line |
-| elbow | actuator GIM6010-8 | 1 | 90.00 | aifitlab $90 with SDC104 (loop 14); Robotics Center lists $70, backordered (2026-11-27) |
+| elbow | actuator GIM6010-8 | 1 | 70.00 | Robotics Center of Silicon Valley $70 (SDC104 driver, 24 V; 'backordered, sourced to order', 2026-11-28 snapshot); **fallback: aifitlab $90 with SDC104** (loop 14) if the backorder outlasts the buy |
 | elbow | turned C45 drive stub (Ø12 h6 shaft, 8 × M3 flange) | 1 | 12.00 | ESTIMATE: JLCCNC-class turning ≥ $5 + bar (m1_kit SLEEVE basis) |
 | elbow | 8 × DIN 7984 M3 × 6 stub screws + key | 1 | 1.80 | ESTIMATE (m1_kit M3X6_PACK / KEYS shares) |
 | elbow | keyed 20T HTD 5M pulley aluminium | 1 | 12.00 | m1_kit HOLD_A / KEYED_PULLEY |
@@ -135,7 +135,7 @@ Unit prices: rnd/m1_kit.py constants where they exist (GIM6010-8 $90, GIM8108-8 
 | elbow | aluminium finned rear cap (closed-sleeve thermal fix) + NTC | 1 | 15.60 | m1_kit AL_CAP / HOLD_A |
 | elbow | AS5048A joint encoder + magnet on the shaft end | 1 | 12.00 | rnd/bom.py sensor pack v2 line |
 
-**B1 today + D20 (GIM8108-8 belts at pitch + elbow): $885 per arm** (dearest listings $1,154)
+**B1 today + D20 (GIM8108-8 belts at pitch + elbow): $891 per arm** (dearest listings $1,180)
 
 | Joint | Item | Qty | $ | Basis |
 |---|---|---|---|---|
@@ -150,9 +150,9 @@ Unit prices: rnd/m1_kit.py constants where they exist (GIM6010-8 $90, GIM8108-8 
 | shoulder_pitch | slotted idler: 2 × 625-2RS, M5 axle + nut + spacers, M4 jack screw | 1 | 2.50 | ESTIMATE (bom 625ZZ $0.25) |
 | shoulder_pitch | AS5048A joint encoder + magnet on the shaft end | 1 | 12.00 | rnd/bom.py sensor pack v2 line |
 | shoulder_roll | actuator GIM8108-36 | 1 | 240.00 | SteadyWin store $239.80 with the GDM810 (SDC303, 24 V) driver; aifitlab $240 with GDK810 ($190 bare, backordered); openelab.com $303.99+ with a driver (2026-11-27 search snapshots) |
-| shoulder_roll | inline roll hardware (adapter, 61806, clamp ring, dowels, W8c rear mount; same in every variant) | 1 | 77.00 | m1_kit HOLD_B (per arm, robot-wide consumables excluded) |
+| shoulder_roll | inline roll hardware (adapter, 61806, clamp ring, dowels, W8c rear mount; same in every variant) | 1 | 103.00 | m1_kit HOLD_B (per arm, robot-wide consumables excluded) |
 | shoulder_roll | off-axis joint encoder (ring magnet round the motor) | 1 | 20.00 | ESTIMATE (the motor fills the axis; same in every variant) |
-| upper_yaw | actuator GIM6010-8 | 1 | 90.00 | aifitlab $90 with SDC104 (loop 14); Robotics Center lists $70, backordered (2026-11-27) |
+| upper_yaw | actuator GIM6010-8 | 1 | 70.00 | Robotics Center of Silicon Valley $70 (SDC104 driver, 24 V; 'backordered, sourced to order', 2026-11-28 snapshot); **fallback: aifitlab $90 with SDC104** (loop 14) if the backorder outlasts the buy |
 | upper_yaw | turned C45 drive stub (Ø12 h6 shaft, 8 × M3 flange) | 1 | 12.00 | ESTIMATE: JLCCNC-class turning ≥ $5 + bar (m1_kit SLEEVE basis) |
 | upper_yaw | 8 × DIN 7984 M3 × 6 stub screws + key | 1 | 1.80 | ESTIMATE (m1_kit M3X6_PACK / KEYS shares) |
 | upper_yaw | keyed 20T HTD 5M pulley aluminium | 1 | 12.00 | m1_kit HOLD_A / KEYED_PULLEY |
@@ -171,7 +171,7 @@ Unit prices: rnd/m1_kit.py constants where they exist (GIM6010-8 $90, GIM8108-8 
 | elbow | aluminium finned rear cap (closed-sleeve thermal fix) + NTC | 1 | 18.60 | m1_kit AL_CAP / HOLD_A |
 | elbow | AS5048A joint encoder + magnet on the shaft end | 1 | 12.00 | rnd/bom.py sensor pack v2 line |
 
-**B1y D20 + inline DM-J4340-2EC yaw: $928 per arm** (dearest listings $1,253)
+**B1y D20 + inline DM-J4340-2EC yaw: $954 per arm** (dearest listings $1,279)
 
 | Joint | Item | Qty | $ | Basis |
 |---|---|---|---|---|
@@ -186,7 +186,7 @@ Unit prices: rnd/m1_kit.py constants where they exist (GIM6010-8 $90, GIM8108-8 
 | shoulder_pitch | slotted idler: 2 × 625-2RS, M5 axle + nut + spacers, M4 jack screw | 1 | 2.50 | ESTIMATE (bom 625ZZ $0.25) |
 | shoulder_pitch | AS5048A joint encoder + magnet on the shaft end | 1 | 12.00 | rnd/bom.py sensor pack v2 line |
 | shoulder_roll | actuator GIM8108-36 | 1 | 240.00 | SteadyWin store $239.80 with the GDM810 (SDC303, 24 V) driver; aifitlab $240 with GDK810 ($190 bare, backordered); openelab.com $303.99+ with a driver (2026-11-27 search snapshots) |
-| shoulder_roll | inline roll hardware (adapter, 61806, clamp ring, dowels, W8c rear mount; same in every variant) | 1 | 77.00 | m1_kit HOLD_B (per arm, robot-wide consumables excluded) |
+| shoulder_roll | inline roll hardware (adapter, 61806, clamp ring, dowels, W8c rear mount; same in every variant) | 1 | 103.00 | m1_kit HOLD_B (per arm, robot-wide consumables excluded) |
 | shoulder_roll | off-axis joint encoder (ring magnet round the motor) | 1 | 20.00 | ESTIMATE (the motor fills the axis; same in every variant) |
 | upper_yaw | actuator DM-J4340-2EC | 1 | 155.00 | aifitlab / rcdrone $155 (backordered / sold out); Robotics Center $215 (24 V), 2026-11-28 |
 | upper_yaw | 7075 output adapter Ø60 (CNC) + dowels + screws | 1 | 25.00 | ESTIMATE (as the roll's adapter + clamp-ring lines, m1_kit HOLD_B) |
@@ -201,7 +201,7 @@ Unit prices: rnd/m1_kit.py constants where they exist (GIM6010-8 $90, GIM8108-8 
 | elbow | aluminium finned rear cap (closed-sleeve thermal fix) + NTC | 1 | 18.60 | m1_kit AL_CAP / HOLD_A |
 | elbow | AS5048A joint encoder + magnet on the shaft end | 1 | 12.00 | rnd/bom.py sensor pack v2 line |
 
-**I1 all-inline SteadyWin (8108-36 ×3, 6010-48 yaw): $1,140 per arm** (dearest listings $1,362)
+**I1 all-inline SteadyWin (8108-36 ×3, 6010-48 yaw): $1,166 per arm** (dearest listings $1,388)
 
 | Joint | Item | Qty | $ | Basis |
 |---|---|---|---|---|
@@ -210,7 +210,7 @@ Unit prices: rnd/m1_kit.py constants where they exist (GIM6010-8 $90, GIM8108-8 
 | shoulder_pitch | far-side support bearing | 1 | 3.00 | ESTIMATE (61806 class, as the roll) |
 | shoulder_pitch | off-axis joint encoder (ring magnet round the motor; the on-axis AS5048A has no axis to sit on) | 1 | 20.00 | ESTIMATE |
 | shoulder_roll | actuator GIM8108-36 | 1 | 240.00 | SteadyWin store $239.80 with the GDM810 (SDC303, 24 V) driver; aifitlab $240 with GDK810 ($190 bare, backordered); openelab.com $303.99+ with a driver (2026-11-27 search snapshots) |
-| shoulder_roll | inline roll hardware (adapter, 61806, clamp ring, dowels, W8c rear mount; same in every variant) | 1 | 77.00 | m1_kit HOLD_B (per arm, robot-wide consumables excluded) |
+| shoulder_roll | inline roll hardware (adapter, 61806, clamp ring, dowels, W8c rear mount; same in every variant) | 1 | 103.00 | m1_kit HOLD_B (per arm, robot-wide consumables excluded) |
 | shoulder_roll | off-axis joint encoder (ring magnet round the motor) | 1 | 20.00 | ESTIMATE (the motor fills the axis; same in every variant) |
 | upper_yaw | actuator GIM6010-48 | 1 | 135.00 | aifitlab $135 (backordered; $156 regular elsewhere, sold out), 2026-11-28 search snippets |
 | upper_yaw | 7075 output adapter Ø60 (CNC) + dowels + screws | 1 | 25.00 | ESTIMATE (as the roll's adapter + clamp-ring lines, m1_kit HOLD_B) |
@@ -221,7 +221,7 @@ Unit prices: rnd/m1_kit.py constants where they exist (GIM6010-8 $90, GIM8108-8 
 | elbow | far-side support bearing | 1 | 3.00 | ESTIMATE (61806 class, as the roll) |
 | elbow | off-axis joint encoder (ring magnet round the motor; the on-axis AS5048A has no axis to sit on) | 1 | 20.00 | ESTIMATE |
 
-**I2a all-inline mixed (DM-J4340 yaw, 8108-36 elbow): $1,140 per arm** (dearest listings $1,401)
+**I2a all-inline mixed (DM-J4340 yaw, 8108-36 elbow): $1,166 per arm** (dearest listings $1,427)
 
 | Joint | Item | Qty | $ | Basis |
 |---|---|---|---|---|
@@ -230,7 +230,7 @@ Unit prices: rnd/m1_kit.py constants where they exist (GIM6010-8 $90, GIM8108-8 
 | shoulder_pitch | far-side support bearing | 1 | 3.00 | ESTIMATE (61806 class, as the roll) |
 | shoulder_pitch | off-axis joint encoder (ring magnet round the motor; the on-axis AS5048A has no axis to sit on) | 1 | 20.00 | ESTIMATE |
 | shoulder_roll | actuator GIM8108-36 | 1 | 240.00 | SteadyWin store $239.80 with the GDM810 (SDC303, 24 V) driver; aifitlab $240 with GDK810 ($190 bare, backordered); openelab.com $303.99+ with a driver (2026-11-27 search snapshots) |
-| shoulder_roll | inline roll hardware (adapter, 61806, clamp ring, dowels, W8c rear mount; same in every variant) | 1 | 77.00 | m1_kit HOLD_B (per arm, robot-wide consumables excluded) |
+| shoulder_roll | inline roll hardware (adapter, 61806, clamp ring, dowels, W8c rear mount; same in every variant) | 1 | 103.00 | m1_kit HOLD_B (per arm, robot-wide consumables excluded) |
 | shoulder_roll | off-axis joint encoder (ring magnet round the motor) | 1 | 20.00 | ESTIMATE (the motor fills the axis; same in every variant) |
 | upper_yaw | actuator DM-J4340-2EC | 1 | 155.00 | aifitlab / rcdrone $155 (backordered / sold out); Robotics Center $215 (24 V), 2026-11-28 |
 | upper_yaw | 7075 output adapter Ø60 (CNC) + dowels + screws | 1 | 25.00 | ESTIMATE (as the roll's adapter + clamp-ring lines, m1_kit HOLD_B) |
@@ -240,7 +240,7 @@ Unit prices: rnd/m1_kit.py constants where they exist (GIM6010-8 $90, GIM8108-8 
 | elbow | far-side support bearing | 1 | 3.00 | ESTIMATE (61806 class, as the roll) |
 | elbow | off-axis joint encoder (ring magnet round the motor; the on-axis AS5048A has no axis to sit on) | 1 | 20.00 | ESTIMATE |
 
-**I2b all-inline mixed (DM-J4340 yaw, DM-J8009 elbow): $1,350 per arm** (dearest listings $1,554)
+**I2b all-inline mixed (DM-J4340 yaw, DM-J8009 elbow): $1,376 per arm** (dearest listings $1,580)
 
 | Joint | Item | Qty | $ | Basis |
 |---|---|---|---|---|
@@ -249,7 +249,7 @@ Unit prices: rnd/m1_kit.py constants where they exist (GIM6010-8 $90, GIM8108-8 
 | shoulder_pitch | far-side support bearing | 1 | 3.00 | ESTIMATE (61806 class, as the roll) |
 | shoulder_pitch | off-axis joint encoder (ring magnet round the motor; the on-axis AS5048A has no axis to sit on) | 1 | 20.00 | ESTIMATE |
 | shoulder_roll | actuator GIM8108-36 | 1 | 240.00 | SteadyWin store $239.80 with the GDM810 (SDC303, 24 V) driver; aifitlab $240 with GDK810 ($190 bare, backordered); openelab.com $303.99+ with a driver (2026-11-27 search snapshots) |
-| shoulder_roll | inline roll hardware (adapter, 61806, clamp ring, dowels, W8c rear mount; same in every variant) | 1 | 77.00 | m1_kit HOLD_B (per arm, robot-wide consumables excluded) |
+| shoulder_roll | inline roll hardware (adapter, 61806, clamp ring, dowels, W8c rear mount; same in every variant) | 1 | 103.00 | m1_kit HOLD_B (per arm, robot-wide consumables excluded) |
 | shoulder_roll | off-axis joint encoder (ring magnet round the motor) | 1 | 20.00 | ESTIMATE (the motor fills the axis; same in every variant) |
 | upper_yaw | actuator DM-J4340-2EC | 1 | 155.00 | aifitlab / rcdrone $155 (backordered / sold out); Robotics Center $215 (24 V), 2026-11-28 |
 | upper_yaw | 7075 output adapter Ø60 (CNC) + dowels + screws | 1 | 25.00 | ESTIMATE (as the roll's adapter + clamp-ring lines, m1_kit HOLD_B) |
@@ -266,18 +266,18 @@ Unit prices: rnd/m1_kit.py constants where they exist (GIM6010-8 $90, GIM8108-8 
 |---|---|---|---|
 | bone_mass_upper | neck 15 mm shorter (yaw drop + 15 mm) | -0.010 | params ROLL_DRIVES neck g/mm |
 | **bone_mass_upper** | **sum** | **-0.010** | |
-| yaw_stage_mass | yaw D26 direct stage + bolted can flange / nose / cap | -0.198 | FROM CAD |
+| yaw_stage_mass | yaw D26 direct stage + bolted can flange / nose / cap | -0.252 | FROM CAD |
 | yaw_stage_mass | 40T half of the yaw shaft | -0.032 | ESTIMATE (½ of 0.063 FROM CAD) |
 | yaw_stage_mass | yaw belt | -0.010 | ESTIMATE |
 | yaw_stage_mass | yaw block: the off-axis cartridge bay goes, Ø57 seat instead (≈ 45 % of 0.231) | -0.100 | ESTIMATE |
 | yaw_stage_mass | Ø46 7075 output adapter + motor seat ring + 6 × M3 | +0.050 | ESTIMATE |
-| **yaw_stage_mass** | **sum** | **-0.290** | |
+| **yaw_stage_mass** | **sum** | **-0.344** | |
 
 **I1 all-inline SteadyWin (8108-36 ×3, 6010-48 yaw)**
 
 | Param | Item | Δ kg | Basis |
 |---|---|---|---|
-| bone_mass_upper | elbow D26 direct stage: C45 stub, alu 20T, 6001 + bonded bushing | -0.159 | FROM CAD |
+| bone_mass_upper | elbow D26 direct stage: C45+QT integral pinion shaft, 6001 + bonded bushing | -0.213 | FROM CAD |
 | bone_mass_upper | elbow can nose / flange / rear cap | -0.033 | FROM CAD |
 | bone_mass_upper | elbow shaft + integral 40T (the motor output carries a printed forearm hub instead) | -0.099 | FROM CAD |
 | bone_mass_upper | elbow 6061 core tube (no elbow shaft left to stiffen; owner: rigidity adders not a constraint) | -0.051 | FROM CAD |
@@ -287,25 +287,25 @@ Unit prices: rnd/m1_kit.py constants where they exist (GIM6010-8 $90, GIM8108-8 
 | bone_mass_upper | 7075 output adapter (as the roll's, 61 g FROM CAD) + printed forearm hub | +0.101 | ESTIMATE |
 | bone_mass_upper | motor seat ring / rear cover + 8 × M4 (PCD 84) | +0.030 | ESTIMATE |
 | bone_mass_upper | neck 25 mm shorter (yaw drop + 25 mm) | -0.017 | params ROLL_DRIVES neck g/mm |
-| **bone_mass_upper** | **sum** | **-0.348** | |
-| pitch_module_mass | D26 drive stub + idler + can nose / flange / cap | -0.107 | FROM CAD |
+| **bone_mass_upper** | **sum** | **-0.402** | |
+| pitch_module_mass | D26 integral pinion shaft + idler + can nose / flange / cap | -0.249 | FROM CAD |
 | pitch_module_mass | 60T half of the integral pitch shaft (a plain Ø40 tube stays on the 2 × 61808) | -0.081 | ESTIMATE (½ of 0.162 FROM CAD) |
 | pitch_module_mass | D26 exit-slot key + 6061 strap (belt-pull bracket stiffness) | -0.020 | FROM CAD |
 | pitch_module_mass | pitch belt | -0.020 | ESTIMATE |
 | pitch_module_mass | 7075 output adapter + motor seat in the bracket (8 × M4) | +0.101 | ESTIMATE |
-| **pitch_module_mass** | **sum** | **-0.127** | |
-| yaw_stage_mass | yaw D26 direct stage + bolted can flange / nose / cap | -0.198 | FROM CAD |
+| **pitch_module_mass** | **sum** | **-0.269** | |
+| yaw_stage_mass | yaw D26 direct stage + bolted can flange / nose / cap | -0.252 | FROM CAD |
 | yaw_stage_mass | 40T half of the yaw shaft | -0.032 | ESTIMATE (½ of 0.063 FROM CAD) |
 | yaw_stage_mass | yaw belt | -0.010 | ESTIMATE |
 | yaw_stage_mass | yaw block: the off-axis cartridge bay (x −81 … −129) goes, Ø80 seat instead (≈ 35 % of 0.231) | -0.080 | ESTIMATE |
 | yaw_stage_mass | Ø60 7075 output adapter + motor seat ring + 6 × M4 | +0.060 | ESTIMATE |
-| **yaw_stage_mass** | **sum** | **-0.260** | |
+| **yaw_stage_mass** | **sum** | **-0.314** | |
 
 **I2a all-inline mixed (DM-J4340 yaw, 8108-36 elbow)**
 
 | Param | Item | Δ kg | Basis |
 |---|---|---|---|
-| bone_mass_upper | elbow D26 direct stage: C45 stub, alu 20T, 6001 + bonded bushing | -0.159 | FROM CAD |
+| bone_mass_upper | elbow D26 direct stage: C45+QT integral pinion shaft, 6001 + bonded bushing | -0.213 | FROM CAD |
 | bone_mass_upper | elbow can nose / flange / rear cap | -0.033 | FROM CAD |
 | bone_mass_upper | elbow shaft + integral 40T (the motor output carries a printed forearm hub instead) | -0.099 | FROM CAD |
 | bone_mass_upper | elbow 6061 core tube (no elbow shaft left to stiffen; owner: rigidity adders not a constraint) | -0.051 | FROM CAD |
@@ -315,25 +315,25 @@ Unit prices: rnd/m1_kit.py constants where they exist (GIM6010-8 $90, GIM8108-8 
 | bone_mass_upper | 7075 output adapter (as the roll's, 61 g FROM CAD) + printed forearm hub | +0.101 | ESTIMATE |
 | bone_mass_upper | motor seat ring / rear cover + 8 × M4 (PCD 84) | +0.030 | ESTIMATE |
 | bone_mass_upper | neck 15 mm shorter (yaw drop + 15 mm) | -0.010 | params ROLL_DRIVES neck g/mm |
-| **bone_mass_upper** | **sum** | **-0.341** | |
-| pitch_module_mass | D26 drive stub + idler + can nose / flange / cap | -0.107 | FROM CAD |
+| **bone_mass_upper** | **sum** | **-0.395** | |
+| pitch_module_mass | D26 integral pinion shaft + idler + can nose / flange / cap | -0.249 | FROM CAD |
 | pitch_module_mass | 60T half of the integral pitch shaft (a plain Ø40 tube stays on the 2 × 61808) | -0.081 | ESTIMATE (½ of 0.162 FROM CAD) |
 | pitch_module_mass | D26 exit-slot key + 6061 strap (belt-pull bracket stiffness) | -0.020 | FROM CAD |
 | pitch_module_mass | pitch belt | -0.020 | ESTIMATE |
 | pitch_module_mass | 7075 output adapter + motor seat in the bracket (8 × M4) | +0.101 | ESTIMATE |
-| **pitch_module_mass** | **sum** | **-0.127** | |
-| yaw_stage_mass | yaw D26 direct stage + bolted can flange / nose / cap | -0.198 | FROM CAD |
+| **pitch_module_mass** | **sum** | **-0.269** | |
+| yaw_stage_mass | yaw D26 direct stage + bolted can flange / nose / cap | -0.252 | FROM CAD |
 | yaw_stage_mass | 40T half of the yaw shaft | -0.032 | ESTIMATE (½ of 0.063 FROM CAD) |
 | yaw_stage_mass | yaw belt | -0.010 | ESTIMATE |
 | yaw_stage_mass | yaw block: the off-axis cartridge bay goes, Ø57 seat instead (≈ 45 % of 0.231) | -0.100 | ESTIMATE |
 | yaw_stage_mass | Ø46 7075 output adapter + motor seat ring + 6 × M3 | +0.050 | ESTIMATE |
-| **yaw_stage_mass** | **sum** | **-0.290** | |
+| **yaw_stage_mass** | **sum** | **-0.344** | |
 
 **I2b all-inline mixed (DM-J4340 yaw, DM-J8009 elbow)**
 
 | Param | Item | Δ kg | Basis |
 |---|---|---|---|
-| bone_mass_upper | elbow D26 direct stage: C45 stub, alu 20T, 6001 + bonded bushing | -0.159 | FROM CAD |
+| bone_mass_upper | elbow D26 direct stage: C45+QT integral pinion shaft, 6001 + bonded bushing | -0.213 | FROM CAD |
 | bone_mass_upper | elbow can nose / flange / rear cap | -0.033 | FROM CAD |
 | bone_mass_upper | elbow shaft + integral 40T (the motor output carries a printed forearm hub instead) | -0.099 | FROM CAD |
 | bone_mass_upper | elbow 6061 core tube (no elbow shaft left to stiffen; owner: rigidity adders not a constraint) | -0.051 | FROM CAD |
@@ -344,19 +344,19 @@ Unit prices: rnd/m1_kit.py constants where they exist (GIM6010-8 $90, GIM8108-8 
 | bone_mass_upper | motor seat ring / rear cover + 8 × M4 (PCD 84) | +0.030 | ESTIMATE |
 | bone_mass_upper | neck 15 mm shorter (yaw drop + 15 mm) | -0.010 | params ROLL_DRIVES neck g/mm |
 | bone_mass_upper | AS5048A elbow bracket / board / magnet (the DM-J8009-2EC reads its output itself) | -0.012 | params D24 v2 note (ESTIMATE) |
-| **bone_mass_upper** | **sum** | **-0.353** | |
-| pitch_module_mass | D26 drive stub + idler + can nose / flange / cap | -0.107 | FROM CAD |
+| **bone_mass_upper** | **sum** | **-0.407** | |
+| pitch_module_mass | D26 integral pinion shaft + idler + can nose / flange / cap | -0.249 | FROM CAD |
 | pitch_module_mass | 60T half of the integral pitch shaft (a plain Ø40 tube stays on the 2 × 61808) | -0.081 | ESTIMATE (½ of 0.162 FROM CAD) |
 | pitch_module_mass | D26 exit-slot key + 6061 strap (belt-pull bracket stiffness) | -0.020 | FROM CAD |
 | pitch_module_mass | pitch belt | -0.020 | ESTIMATE |
 | pitch_module_mass | 7075 output adapter + motor seat in the bracket (8 × M4) | +0.101 | ESTIMATE |
-| **pitch_module_mass** | **sum** | **-0.127** | |
-| yaw_stage_mass | yaw D26 direct stage + bolted can flange / nose / cap | -0.198 | FROM CAD |
+| **pitch_module_mass** | **sum** | **-0.269** | |
+| yaw_stage_mass | yaw D26 direct stage + bolted can flange / nose / cap | -0.252 | FROM CAD |
 | yaw_stage_mass | 40T half of the yaw shaft | -0.032 | ESTIMATE (½ of 0.063 FROM CAD) |
 | yaw_stage_mass | yaw belt | -0.010 | ESTIMATE |
 | yaw_stage_mass | yaw block: the off-axis cartridge bay goes, Ø57 seat instead (≈ 45 % of 0.231) | -0.100 | ESTIMATE |
 | yaw_stage_mass | Ø46 7075 output adapter + motor seat ring + 6 × M3 | +0.050 | ESTIMATE |
-| **yaw_stage_mass** | **sum** | **-0.290** | |
+| **yaw_stage_mass** | **sum** | **-0.344** | |
 
 Arm piece by item (kg):
 
@@ -368,11 +368,11 @@ Arm piece by item (kg):
 | arm wrist_pitch | 0.300 | 0.300 | 0.300 | 0.300 | 0.300 | 0.300 |
 | arm wrist_roll | 0.055 | 0.055 | 0.055 | 0.055 | 0.055 | 0.055 |
 | arm gripper | 0.055 | 0.055 | 0.055 | 0.055 | 0.055 | 0.055 |
-| arm bones+shells | 1.180 | 1.220 | 1.210 | 0.830 | 0.840 | 0.830 |
-| gripper mechanism | 0.280 | 0.280 | 0.280 | 0.280 | 0.280 | 0.280 |
+| arm bones+shells | 1.572 | 1.695 | 1.685 | 1.172 | 1.182 | 1.162 |
+| gripper mechanism | 0.363 | 0.363 | 0.363 | 0.363 | 0.363 | 0.363 |
 | wrist camera | 0.050 | 0.050 | 0.050 | 0.050 | 0.050 | 0.050 |
-| upper-arm yaw belt stage | 0.690 | 0.690 | 0.400 | 0.430 | 0.400 | 0.400 |
-| roll stage | 0.410 | 0.410 | 0.410 | 0.410 | 0.410 | 0.410 |
+| upper-arm yaw belt stage | 0.738 | 0.738 | 0.398 | 0.428 | 0.398 | 0.398 |
+| roll stage | 0.654 | 0.654 | 0.654 | 0.654 | 0.654 | 0.654 |
 
 **Body assignment (Astra #3 Part A b).** The twin (rnd/twin.py) puts every actuator as a sphere on its joint's child body at the axis. This study's twin (study_xml) moves each to the body that carries it: the belt elbow motor onto the upper arm (B0 71 mm, B1/B1y 84 mm above the elbow axis, the belt centre); an inline elbow's housing, stator and rotor (80%, ESTIMATE) onto the upper arm and its output (20%) onto the forearm, both on the axis; the belt yaw cartridge onto the roll output 81 mm behind the yaw axis; an inline yaw's housing onto the roll output coaxially above the yaw interface; the inline roll's housing onto the pitch body; the wrist pitch's onto the forearm. Each is a cylinder of the motor's frame (own COM and inertia); rotor spin is the joint armature J_r·N². The tip, basket, workspace-torque, gravity-moment and effective-mass rows use this model; the gravity moment rises against the first version's point-mass figure mainly because the twin places the yaw stage and bones farther out than the point list did. The detachable-arm mass alone is the wrong number to minimise (Astra): an inline elbow adds little moment about the elbow but its full mass to the shoulder.
 
@@ -382,30 +382,30 @@ The useful comparison is the whole joint's ratio N (actuator × belt) and its re
 
 | Variant | Joint | Actuator | N total | J_r (kg·m², ESTIMATE) | **J_r·N² (kg·m²)** | ×B1's same joint | T drag mid (N·m) | **band ×0.5–2 (N·m)** | hand force at the fixed lever (N, band) |
 |---|---|---|---|---|---|---|---|---|---|
-| B0 | shoulder_pitch | GIM6010-8 | 24 | 2.4e-05 | **0.0138** | 0.40 | 0.64 | **0.32–1.28** | 1.1 (0.5–2.1) |
+| B0 | shoulder_pitch | GIM6010-8 | 24 | 2.4e-05 | **0.0138** | 0.36 | 0.64 | **0.32–1.28** | 1.1 (0.5–2.1) |
 | B0 | shoulder_roll | GIM8108-36 | 36 | 6.0e-05 | **0.0778** | 1.00 | 0.94 | **0.47–1.88** | 1.6 (0.8–3.1) |
 | B0 | upper_yaw | GIM6010-8 | 16 | 2.4e-05 | **0.0061** | 1.00 | 0.44 | **0.22–0.89** | 1.0 (0.5–2.1) |
-| B0 | elbow | GIM6010-8 | 16 | 2.4e-05 | **0.0061** | 0.18 | 0.44 | **0.22–0.89** | 1.0 (0.5–2.1) |
-| B1 | shoulder_pitch | GIM8108-8 | 24 | 6.0e-05 | **0.0346** | 1.00 | 0.78 | **0.39–1.55** | 1.3 (0.6–2.6) |
+| B0 | elbow | GIM6010-8 | 18 | 2.4e-05 | **0.0074** | 0.20 | 0.48 | **0.24–0.96** | 1.1 (0.6–2.2) |
+| B1 | shoulder_pitch | GIM8108-8 | 25 | 6.0e-05 | **0.0381** | 1.00 | 0.81 | **0.41–1.62** | 1.4 (0.7–2.7) |
 | B1 | shoulder_roll | GIM8108-36 | 36 | 6.0e-05 | **0.0778** | 1.00 | 0.94 | **0.47–1.88** | 1.6 (0.8–3.1) |
 | B1 | upper_yaw | GIM6010-8 | 16 | 2.4e-05 | **0.0061** | 1.00 | 0.44 | **0.22–0.89** | 1.0 (0.5–2.1) |
-| B1 | elbow | GIM8108-8 | 24 | 6.0e-05 | **0.0346** | 1.00 | 0.78 | **0.39–1.55** | 1.8 (0.9–3.6) |
-| B1y | shoulder_pitch | GIM8108-8 | 24 | 6.0e-05 | **0.0346** | 1.00 | 0.78 | **0.39–1.55** | 1.3 (0.6–2.6) |
+| B1 | elbow | GIM8108-8 | 25 | 6.0e-05 | **0.0369** | 1.00 | 0.80 | **0.40–1.60** | 1.9 (0.9–3.7) |
+| B1y | shoulder_pitch | GIM8108-8 | 25 | 6.0e-05 | **0.0381** | 1.00 | 0.81 | **0.41–1.62** | 1.4 (0.7–2.7) |
 | B1y | shoulder_roll | GIM8108-36 | 36 | 6.0e-05 | **0.0778** | 1.00 | 0.94 | **0.47–1.88** | 1.6 (0.8–3.1) |
 | B1y | upper_yaw | DM-J4340-2EC | 40 | 8.0e-06 | **0.0128** | 2.08 | 0.58 | **0.29–1.17** | 1.4 (0.7–2.7) |
-| B1y | elbow | GIM8108-8 | 24 | 6.0e-05 | **0.0346** | 1.00 | 0.78 | **0.39–1.55** | 1.8 (0.9–3.6) |
-| I1 | shoulder_pitch | GIM8108-36 | 36 | 6.0e-05 | **0.0778** | 2.25 | 0.94 | **0.47–1.88** | 1.6 (0.8–3.1) |
+| B1y | elbow | GIM8108-8 | 25 | 6.0e-05 | **0.0369** | 1.00 | 0.80 | **0.40–1.60** | 1.9 (0.9–3.7) |
+| I1 | shoulder_pitch | GIM8108-36 | 36 | 6.0e-05 | **0.0778** | 2.04 | 0.94 | **0.47–1.88** | 1.6 (0.8–3.1) |
 | I1 | shoulder_roll | GIM8108-36 | 36 | 6.0e-05 | **0.0778** | 1.00 | 0.94 | **0.47–1.88** | 1.6 (0.8–3.1) |
 | I1 | upper_yaw | GIM6010-48 | 48 | 2.4e-05 | **0.0553** | 9.00 | 0.87 | **0.43–1.74** | 2.0 (1.0–4.0) |
-| I1 | elbow | GIM8108-36 | 36 | 6.0e-05 | **0.0778** | 2.25 | 0.94 | **0.47–1.88** | 2.2 (1.1–4.4) |
-| I2a | shoulder_pitch | GIM8108-36 | 36 | 6.0e-05 | **0.0778** | 2.25 | 0.94 | **0.47–1.88** | 1.6 (0.8–3.1) |
+| I1 | elbow | GIM8108-36 | 36 | 6.0e-05 | **0.0778** | 2.11 | 0.94 | **0.47–1.88** | 2.2 (1.1–4.4) |
+| I2a | shoulder_pitch | GIM8108-36 | 36 | 6.0e-05 | **0.0778** | 2.04 | 0.94 | **0.47–1.88** | 1.6 (0.8–3.1) |
 | I2a | shoulder_roll | GIM8108-36 | 36 | 6.0e-05 | **0.0778** | 1.00 | 0.94 | **0.47–1.88** | 1.6 (0.8–3.1) |
 | I2a | upper_yaw | DM-J4340-2EC | 40 | 8.0e-06 | **0.0128** | 2.08 | 0.58 | **0.29–1.17** | 1.4 (0.7–2.7) |
-| I2a | elbow | GIM8108-36 | 36 | 6.0e-05 | **0.0778** | 2.25 | 0.94 | **0.47–1.88** | 2.2 (1.1–4.4) |
-| I2b | shoulder_pitch | GIM8108-36 | 36 | 6.0e-05 | **0.0778** | 2.25 | 0.94 | **0.47–1.88** | 1.6 (0.8–3.1) |
+| I2a | elbow | GIM8108-36 | 36 | 6.0e-05 | **0.0778** | 2.11 | 0.94 | **0.47–1.88** | 2.2 (1.1–4.4) |
+| I2b | shoulder_pitch | GIM8108-36 | 36 | 6.0e-05 | **0.0778** | 2.04 | 0.94 | **0.47–1.88** | 1.6 (0.8–3.1) |
 | I2b | shoulder_roll | GIM8108-36 | 36 | 6.0e-05 | **0.0778** | 1.00 | 0.94 | **0.47–1.88** | 1.6 (0.8–3.1) |
 | I2b | upper_yaw | DM-J4340-2EC | 40 | 8.0e-06 | **0.0128** | 2.08 | 0.58 | **0.29–1.17** | 1.4 (0.7–2.7) |
-| I2b | elbow | DM-J8009-2EC | 9 | 6.5e-05 | **0.0053** | 0.15 | 0.25 | **0.12–0.49** | 0.6 (0.3–1.1) |
+| I2b | elbow | DM-J8009-2EC | 9 | 6.5e-05 | **0.0053** | 0.14 | 0.25 | **0.12–0.49** | 0.6 (0.3–1.1) |
 
 ## Collision: directional effective mass against the R17 bound
 
@@ -413,38 +413,38 @@ Fixed-target spring model (Astra #3): a free effective mass m at speed v on a co
 
 | Variant | Pose | Hand, wrist held: principal m (kg), empty | 1 kg | **v for 140 N, empty / 1 kg (m/s)** | normals ≤ 1.05 kg (empty) | Hand, all joints free: worst empty / 1 kg | Elbow: principal m (kg) | v for 140 N at the elbow (m/s) |
 |---|---|---|---|---|---|---|---|---|
-| B0 | reach (pitch −60°, elbow −60°) | 0.48 / 0.49 / 2.56 | 1.48 / 1.50 / 3.56 | **0.32 / 0.27** | 80 % | 2.56 / 3.56 | 1.92 / 1.99 / ∞ (constrained) | 0.36 |
-| B0 | arm straight out (pitch −90°) | 0.47 / 0.90 / ∞ (constrained) | 1.48 / 1.90 / ∞ (constrained) | **0.54 / 0.37** | 59 % | 0.90 / 1.90 | 1.37 / 5.43 / ∞ (constrained) | 0.22 |
-| B0 | hand at chest height, elbow 90° (pitch −45°, elbow −90°) | 0.47 / 0.48 / 2.07 | 1.48 / 1.48 / 3.07 | **0.36 / 0.29** | 84 % | 2.06 / 3.06 | 1.85 / 2.06 / ∞ (constrained) | 0.36 |
-| B0 | low reach (pitch −30°, elbow −30°) | 0.48 / 0.59 / 6.28 | 1.48 / 1.60 / 7.29 | **0.20 / 0.19** | 74 % | 6.24 / 7.24 | 1.56 / 2.59 / ∞ (constrained) | 0.32 |
-| B0 | across the body (pitch −60°, roll 15°, yaw 45°, elbow −90°) | 0.47 / 0.48 / 2.35 | 1.48 / 1.48 / 3.35 | **0.33 / 0.28** | 82 % | 2.34 / 3.34 | 1.45 / 2.50 / ∞ (constrained) | 0.32 |
-| B1 | reach (pitch −60°, elbow −60°) | 0.49 / 0.60 / 3.67 | 1.50 / 1.60 / 4.67 | **0.27 / 0.24** | 74 % | 3.38 / 4.39 | 1.99 / 2.52 / ∞ (constrained) | 0.32 |
-| B1 | arm straight out (pitch −90°) | 0.60 / 0.90 / ∞ (constrained) | 1.60 / 1.90 / ∞ (constrained) | **0.54 / 0.37** | 54 % | 0.90 / 1.90 | 2.27 / 5.43 / ∞ (constrained) | 0.22 |
-| B1 | hand at chest height, elbow 90° (pitch −45°, elbow −90°) | 0.47 / 0.60 / 2.65 | 1.48 / 1.60 / 3.65 | **0.31 / 0.27** | 78 % | 2.45 / 3.45 | 1.85 / 2.45 / ∞ (constrained) | 0.33 |
-| B1 | low reach (pitch −30°, elbow −30°) | 0.59 / 0.60 / 10.46 | 1.60 / 1.60 / 11.47 | **0.16 / 0.15** | 66 % | 9.58 / 10.63 | 2.37 / 2.60 / ∞ (constrained) | 0.32 |
-| B1 | across the body (pitch −60°, roll 15°, yaw 45°, elbow −90°) | 0.47 / 0.60 / 2.86 | 1.48 / 1.60 / 3.86 | **0.30 / 0.26** | 76 % | 2.66 / 3.66 | 1.64 / 2.71 / ∞ (constrained) | 0.31 |
-| B1y | reach (pitch −60°, elbow −60°) | 0.54 / 0.60 / 3.68 | 1.55 / 1.60 / 4.68 | **0.27 / 0.24** | 73 % | 3.39 / 4.40 | 2.18 / 2.53 / ∞ (constrained) | 0.32 |
-| B1y | arm straight out (pitch −90°) | 0.60 / 0.91 / ∞ (constrained) | 1.60 / 1.91 / ∞ (constrained) | **0.54 / 0.37** | 54 % | 0.91 / 1.91 | 2.27 / 5.46 / ∞ (constrained) | 0.22 |
-| B1y | hand at chest height, elbow 90° (pitch −45°, elbow −90°) | 0.51 / 0.60 / 2.66 | 1.52 / 1.60 / 3.66 | **0.31 / 0.27** | 76 % | 2.46 / 3.46 | 1.94 / 2.45 / ∞ (constrained) | 0.33 |
-| B1y | low reach (pitch −30°, elbow −30°) | 0.60 / 0.67 / 10.49 | 1.60 / 1.68 / 11.50 | **0.16 / 0.15** | 64 % | 9.60 / 10.66 | 2.37 / 3.07 / ∞ (constrained) | 0.29 |
-| B1y | across the body (pitch −60°, roll 15°, yaw 45°, elbow −90°) | 0.52 / 0.60 / 2.88 | 1.52 / 1.60 / 3.88 | **0.30 / 0.26** | 76 % | 2.68 / 3.68 | 1.73 / 2.73 / ∞ (constrained) | 0.31 |
-| I1 | reach (pitch −60°, elbow −60°) | 0.74 / 0.78 / 6.49 | 1.74 / 1.78 / 7.49 | **0.20 / 0.19** | 56 % | 5.27 / 6.29 | 3.44 / 3.93 / ∞ (constrained) | 0.26 |
-| I1 | arm straight out (pitch −90°) | 0.72 / 1.02 / ∞ (constrained) | 1.73 / 2.02 / ∞ (constrained) | **0.51 / 0.36** | 41 % | 1.02 / 2.02 | 3.85 / 6.14 / ∞ (constrained) | 0.21 |
-| I1 | hand at chest height, elbow 90° (pitch −45°, elbow −90°) | 0.74 / 0.76 / 4.39 | 1.74 / 1.76 / 5.39 | **0.24 / 0.22** | 59 % | 3.73 / 4.74 | 2.84 / 3.72 / ∞ (constrained) | 0.27 |
-| I1 | low reach (pitch −30°, elbow −30°) | 0.73 / 0.91 / 20.17 | 1.73 / 1.91 / 21.18 | **0.11 / 0.11** | 48 % | 15.78 / 16.91 | 3.89 / 4.81 / ∞ (constrained) | 0.23 |
-| I1 | across the body (pitch −60°, roll 15°, yaw 45°, elbow −90°) | 0.73 / 0.76 / 4.40 | 1.73 / 1.77 / 5.40 | **0.24 / 0.22** | 59 % | 3.74 / 4.75 | 3.01 / 3.75 / ∞ (constrained) | 0.26 |
-| I2a | reach (pitch −60°, elbow −60°) | 0.55 / 0.74 / 6.38 | 1.55 / 1.74 / 7.39 | **0.20 / 0.19** | 66 % | 5.16 / 6.19 | 2.79 / 3.84 / ∞ (constrained) | 0.26 |
-| I2a | arm straight out (pitch −90°) | 0.72 / 1.01 / ∞ (constrained) | 1.72 / 2.01 / ∞ (constrained) | **0.51 / 0.36** | 42 % | 1.01 / 2.01 | 3.78 / 6.07 / ∞ (constrained) | 0.21 |
-| I2a | hand at chest height, elbow 90° (pitch −45°, elbow −90°) | 0.52 / 0.76 / 4.30 | 1.52 / 1.76 / 5.30 | **0.25 / 0.22** | 68 % | 3.65 / 4.66 | 2.55 / 3.64 / ∞ (constrained) | 0.27 |
-| I2a | low reach (pitch −30°, elbow −30°) | 0.69 / 0.73 / 19.86 | 1.69 / 1.73 / 20.87 | **0.11 / 0.11** | 58 % | 15.48 / 16.60 | 3.68 / 3.83 / ∞ (constrained) | 0.26 |
-| I2a | across the body (pitch −60°, roll 15°, yaw 45°, elbow −90°) | 0.52 / 0.76 / 4.31 | 1.52 / 1.76 / 5.31 | **0.25 / 0.22** | 69 % | 3.66 / 4.66 | 2.63 / 3.65 / ∞ (constrained) | 0.27 |
-| I2b | reach (pitch −60°, elbow −60°) | 0.48 / 0.55 / 4.18 | 1.48 / 1.55 / 5.18 | **0.25 / 0.22** | 76 % | 4.17 / 5.17 | 2.68 / 3.13 / ∞ (constrained) | 0.29 |
-| I2b | arm straight out (pitch −90°) | 0.47 / 0.99 / ∞ (constrained) | 1.47 / 1.99 / ∞ (constrained) | **0.51 / 0.36** | 56 % | 0.99 / 1.99 | 2.56 / 5.96 / ∞ (constrained) | 0.21 |
-| I2b | hand at chest height, elbow 90° (pitch −45°, elbow −90°) | 0.48 / 0.52 / 3.29 | 1.48 / 1.52 / 4.29 | **0.28 / 0.25** | 79 % | 3.28 / 4.28 | 2.44 / 3.28 / ∞ (constrained) | 0.28 |
-| I2b | low reach (pitch −30°, elbow −30°) | 0.47 / 0.68 / 11.09 | 1.48 / 1.69 / 12.10 | **0.15 / 0.15** | 69 % | 11.03 / 12.03 | 2.75 / 3.58 / ∞ (constrained) | 0.27 |
-| I2b | across the body (pitch −60°, roll 15°, yaw 45°, elbow −90°) | 0.48 / 0.52 / 3.29 | 1.48 / 1.52 / 4.29 | **0.28 / 0.25** | 79 % | 3.29 / 4.29 | 2.52 / 3.29 / ∞ (constrained) | 0.28 |
+| B0 | reach (pitch −60°, elbow −60°) | 0.56 / 0.57 / 3.05 | 1.56 / 1.57 / 4.05 | **0.29 / 0.25** | 76 % | 3.04 / 4.05 | 2.20 / 2.31 / ∞ (constrained) | 0.34 |
+| B0 | arm straight out (pitch −90°) | 0.55 / 1.04 / ∞ (constrained) | 1.55 / 2.04 / ∞ (constrained) | **0.50 / 0.36** | 48 % | 1.04 / 2.04 | 1.62 / 6.28 / ∞ (constrained) | 0.20 |
+| B0 | hand at chest height, elbow 90° (pitch −45°, elbow −90°) | 0.55 / 0.56 / 2.46 | 1.55 / 1.56 / 3.46 | **0.33 / 0.27** | 78 % | 2.45 / 3.45 | 2.07 / 2.45 / ∞ (constrained) | 0.33 |
+| B0 | low reach (pitch −30°, elbow −30°) | 0.55 / 0.68 / 7.46 | 1.56 / 1.69 / 8.47 | **0.19 / 0.18** | 67 % | 7.41 / 8.41 | 1.84 / 2.92 / ∞ (constrained) | 0.30 |
+| B0 | across the body (pitch −60°, roll 15°, yaw 45°, elbow −90°) | 0.54 / 0.56 / 2.73 | 1.55 / 1.56 / 3.74 | **0.31 / 0.26** | 78 % | 2.72 / 3.72 | 1.66 / 2.89 / ∞ (constrained) | 0.30 |
+| B1 | reach (pitch −60°, elbow −60°) | 0.57 / 0.69 / 4.28 | 1.58 / 1.69 / 5.29 | **0.25 / 0.22** | 68 % | 4.01 / 5.02 | 2.28 / 2.99 / ∞ (constrained) | 0.30 |
+| B1 | arm straight out (pitch −90°) | 0.69 / 1.05 / ∞ (constrained) | 1.69 / 2.05 / ∞ (constrained) | **0.50 / 0.36** | 39 % | 1.05 / 2.05 | 2.65 / 6.33 / ∞ (constrained) | 0.20 |
+| B1 | hand at chest height, elbow 90° (pitch −45°, elbow −90°) | 0.55 / 0.68 / 3.13 | 1.55 / 1.68 / 4.13 | **0.29 / 0.25** | 72 % | 2.92 / 3.93 | 2.12 / 2.92 / ∞ (constrained) | 0.30 |
+| B1 | low reach (pitch −30°, elbow −30°) | 0.68 / 0.69 / 12.08 | 1.69 / 1.70 / 13.09 | **0.15 / 0.14** | 61 % | 11.27 / 12.32 | 2.75 / 3.03 / ∞ (constrained) | 0.29 |
+| B1 | across the body (pitch −60°, roll 15°, yaw 45°, elbow −90°) | 0.55 / 0.68 / 3.32 | 1.55 / 1.69 / 4.32 | **0.28 / 0.25** | 71 % | 3.11 / 4.12 | 1.93 / 3.16 / ∞ (constrained) | 0.29 |
+| B1y | reach (pitch −60°, elbow −60°) | 0.62 / 0.69 / 4.30 | 1.63 / 1.69 / 5.30 | **0.25 / 0.22** | 66 % | 4.02 / 5.03 | 2.48 / 3.00 / ∞ (constrained) | 0.30 |
+| B1y | arm straight out (pitch −90°) | 0.69 / 1.06 / ∞ (constrained) | 1.69 / 2.06 / ∞ (constrained) | **0.50 / 0.36** | 38 % | 1.06 / 2.06 | 2.67 / 6.36 / ∞ (constrained) | 0.20 |
+| B1y | hand at chest height, elbow 90° (pitch −45°, elbow −90°) | 0.59 / 0.68 / 3.14 | 1.59 / 1.68 / 4.14 | **0.29 / 0.25** | 70 % | 2.93 / 3.94 | 2.21 / 2.93 / ∞ (constrained) | 0.30 |
+| B1y | low reach (pitch −30°, elbow −30°) | 0.69 / 0.77 / 12.13 | 1.69 / 1.78 / 13.14 | **0.15 / 0.14** | 56 % | 11.32 / 12.37 | 2.79 / 3.49 / ∞ (constrained) | 0.27 |
+| B1y | across the body (pitch −60°, roll 15°, yaw 45°, elbow −90°) | 0.59 / 0.68 / 3.34 | 1.59 / 1.69 / 4.34 | **0.28 / 0.25** | 69 % | 3.14 / 4.14 | 2.03 / 3.19 / ∞ (constrained) | 0.29 |
+| I1 | reach (pitch −60°, elbow −60°) | 0.82 / 0.86 / 6.89 | 1.82 / 1.87 / 7.89 | **0.19 / 0.18** | 46 % | 5.77 / 6.80 | 3.71 / 4.30 / ∞ (constrained) | 0.25 |
+| I1 | arm straight out (pitch −90°) | 0.81 / 1.16 / ∞ (constrained) | 1.81 / 2.16 / ∞ (constrained) | **0.48 / 0.35** | 24 % | 1.16 / 2.16 | 4.16 / 6.96 / ∞ (constrained) | 0.19 |
+| I1 | hand at chest height, elbow 90° (pitch −45°, elbow −90°) | 0.81 / 0.84 / 4.73 | 1.81 / 1.84 / 5.73 | **0.24 / 0.21** | 50 % | 4.10 / 5.11 | 3.06 / 4.09 / ∞ (constrained) | 0.25 |
+| I1 | low reach (pitch −30°, elbow −30°) | 0.81 / 1.02 / 21.10 | 1.82 / 2.02 / 22.11 | **0.11 / 0.11** | 36 % | 17.17 / 18.28 | 4.22 / 5.29 / ∞ (constrained) | 0.22 |
+| I1 | across the body (pitch −60°, roll 15°, yaw 45°, elbow −90°) | 0.80 / 0.84 / 4.74 | 1.81 / 1.84 / 5.74 | **0.23 / 0.21** | 50 % | 4.11 / 5.12 | 3.24 / 4.12 / ∞ (constrained) | 0.25 |
+| I2a | reach (pitch −60°, elbow −60°) | 0.62 / 0.82 / 6.78 | 1.62 / 1.82 / 7.78 | **0.20 / 0.18** | 58 % | 5.66 / 6.68 | 2.99 / 4.21 / ∞ (constrained) | 0.25 |
+| I2a | arm straight out (pitch −90°) | 0.81 / 1.14 / ∞ (constrained) | 1.81 / 2.15 / ∞ (constrained) | **0.48 / 0.35** | 25 % | 1.14 / 2.15 | 4.09 / 6.89 / ∞ (constrained) | 0.19 |
+| I2a | hand at chest height, elbow 90° (pitch −45°, elbow −90°) | 0.59 / 0.83 / 4.64 | 1.59 / 1.84 / 5.64 | **0.24 / 0.22** | 62 % | 4.02 / 5.02 | 2.73 / 4.00 / ∞ (constrained) | 0.26 |
+| I2a | low reach (pitch −30°, elbow −30°) | 0.77 / 0.81 / 20.78 | 1.78 / 1.82 / 21.80 | **0.11 / 0.11** | 50 % | 16.85 / 17.96 | 3.96 / 4.16 / ∞ (constrained) | 0.25 |
+| I2a | across the body (pitch −60°, roll 15°, yaw 45°, elbow −90°) | 0.59 / 0.83 / 4.65 | 1.59 / 1.84 / 5.65 | **0.24 / 0.22** | 61 % | 4.02 / 5.03 | 2.82 / 4.01 / ∞ (constrained) | 0.26 |
+| I2b | reach (pitch −60°, elbow −60°) | 0.55 / 0.62 / 4.58 | 1.55 / 1.62 / 5.58 | **0.24 / 0.22** | 71 % | 4.58 / 5.58 | 2.87 / 3.43 / ∞ (constrained) | 0.28 |
+| I2b | arm straight out (pitch −90°) | 0.54 / 1.13 / ∞ (constrained) | 1.54 / 2.13 / ∞ (constrained) | **0.48 / 0.35** | 45 % | 1.13 / 2.13 | 2.73 / 6.77 / ∞ (constrained) | 0.20 |
+| I2b | hand at chest height, elbow 90° (pitch −45°, elbow −90°) | 0.55 / 0.59 / 3.63 | 1.55 / 1.59 / 4.63 | **0.27 / 0.24** | 74 % | 3.62 / 4.62 | 2.61 / 3.62 / ∞ (constrained) | 0.27 |
+| I2b | low reach (pitch −30°, elbow −30°) | 0.54 / 0.77 / 12.01 | 1.55 / 1.78 / 13.02 | **0.15 / 0.14** | 64 % | 11.89 / 12.89 | 2.97 / 3.86 / ∞ (constrained) | 0.26 |
+| I2b | across the body (pitch −60°, roll 15°, yaw 45°, elbow −90°) | 0.55 / 0.59 / 3.63 | 1.55 / 1.59 / 4.63 | **0.27 / 0.24** | 73 % | 3.63 / 4.63 | 2.70 / 3.63 / ∞ (constrained) | 0.27 |
 
-**Reading.** In the reference pose with an empty hand (wrist held) the worst direction is B0 2.56 kg, B1 3.67 kg, B1y 3.68 kg, I1 6.49 kg, I2a 6.38 kg, I2b 4.18 kg: every variant is over the 1.05 kg bound, and the speed that meets 140 N is B0 0.32, B1 0.27, B1y 0.27, I1 0.20, I2a 0.20, I2b 0.25 m/s, before any uncertainty allowance. The variant spread is the reflected rotor inertia at pitch and elbow; B1y adds the J4340's 0.0128 kg·m² at yaw against B1's 0.0061.
+**Reading.** In the reference pose with an empty hand (wrist held) the worst direction is B0 3.05 kg, B1 4.28 kg, B1y 4.30 kg, I1 6.89 kg, I2a 6.78 kg, I2b 4.58 kg: every variant is over the 1.05 kg bound, and the speed that meets 140 N is B0 0.29, B1 0.25, B1y 0.25, I1 0.19, I2a 0.20, I2b 0.24 m/s, before any uncertainty allowance. The variant spread is the reflected rotor inertia at pitch and elbow; B1y adds the J4340's 0.0128 kg·m² at yaw against B1's 0.0061.
 
 ## Accuracy (hand error, joint RSS at 0.6 m)
 
@@ -452,9 +452,9 @@ Belt joints: rnd/accuracy.py (GIM backlash ÷ belt ratio + belt play + stretch).
 
 | Variant | shoulder_pitch (ref / loop / enc) | shoulder_roll (ref / loop / enc) | upper_yaw (ref / loop / enc) | elbow (ref / loop / enc) | wrist_pitch (ref / loop / enc) | RSS ref / loop / enc |
 |---|---|---|---|---|---|---|
-| B0 | 2.0 / 2.0 / 0.5 | 2.6 / 2.6 / 0.5 | 1.9 / 1.9 / 0.4 | 1.9 / 1.9 / 0.4 | 0.1 / 0.1 / 0.1 | **4.3 / 4.3 / 0.9** |
-| B1 | 2.0 / 2.0 / 0.5 | 2.6 / 2.6 / 0.5 | 1.9 / 1.9 / 0.4 | 1.5 / 1.5 / 0.4 | 0.1 / 0.1 / 0.1 | **4.1 / 4.1 / 0.9** |
-| B1y | 2.0 / 2.0 / 0.5 | 2.6 / 2.6 / 0.5 | 2.0 / 0.4 / 0.4 | 1.5 / 1.5 / 0.4 | 0.1 / 0.1 / 0.1 | **4.1 / 3.7 / 0.9** |
+| B0 | 2.0 / 2.0 / 0.5 | 2.6 / 2.6 / 0.5 | 2.0 / 2.0 / 0.4 | 1.6 / 1.6 / 0.4 | 0.1 / 0.1 / 0.1 | **4.2 / 4.2 / 0.9** |
+| B1 | 2.0 / 2.0 / 0.5 | 2.6 / 2.6 / 0.5 | 2.0 / 2.0 / 0.4 | 1.4 / 1.4 / 0.4 | 0.1 / 0.1 / 0.1 | **4.1 / 4.1 / 0.9** |
+| B1y | 2.0 / 2.0 / 0.5 | 2.6 / 2.6 / 0.5 | 2.0 / 0.4 / 0.4 | 1.4 / 1.4 / 0.4 | 0.1 / 0.1 / 0.1 | **4.1 / 3.6 / 0.9** |
 | I1 | 2.6 / 2.6 / 0.5 | 2.6 / 2.6 / 0.5 | 2.0 / 2.0 / 0.4 | 1.9 / 1.9 / 0.4 | 0.1 / 0.1 / 0.1 | **4.6 / 4.6 / 0.9** |
 | I2a | 2.6 / 2.6 / 0.5 | 2.6 / 2.6 / 0.5 | 2.0 / 0.4 / 0.4 | 1.9 / 1.9 / 0.4 | 0.1 / 0.1 / 0.1 | **4.6 / 4.2 / 0.9** |
 | I2b | 2.6 / 2.6 / 0.5 | 2.6 / 2.6 / 0.5 | 2.0 / 0.4 / 0.4 | 1.3 / 0.4 / 0.4 | 0.1 / 0.1 / 0.1 | **4.4 / 3.7 / 0.9** |
@@ -465,12 +465,12 @@ Belt joints: closed sleeve + aluminium finned rear cap; inline joints bare under
 
 | Variant | shoulder_pitch: worst / continuous nominal–band (N·m), winding nominal (band hi), to 100 °C | shoulder_roll: worst / continuous nominal–band (N·m), winding nominal (band hi), to 100 °C | upper_yaw: worst / continuous nominal–band (N·m), winding nominal (band hi), to 100 °C | elbow: worst / continuous nominal–band (N·m), winding nominal (band hi), to 100 °C |
 |---|---|---|---|---|
-| B0 | 11.6 / 15.4–12.4, 72 °C (97), unlimited (sleeve + Al cap) | 16.3 / 23.4–17.9, 66 °C (93), unlimited (cover) | 6.9 / 10.2–8.3, 65 °C (86), unlimited (sleeve + Al cap) | 6.9 / 10.2–8.3, 65 °C (86), unlimited (sleeve + Al cap) |
-| B1 | 11.6 / 22.8–18.2, 52 °C (67), unlimited (sleeve + Al cap) | 16.3 / 23.4–17.9, 67 °C (94), unlimited (cover) | 6.9 / 10.2–8.3, 65 °C (86), unlimited (sleeve + Al cap) | 6.9 / 22.8–18.2, 41 °C (50), unlimited (sleeve + Al cap) |
-| B1y | 11.7 / 22.8–18.2, 52 °C (67), unlimited (sleeve + Al cap) | 16.4 / 23.4–17.9, 67 °C (94), unlimited (cover) | 6.9 / 6.1–4.7, 119 °C (184), 15 min (cover); ring: 9.9–8.1, 67 °C (87) | 6.9 / 22.8–18.2, 41 °C (50), unlimited (sleeve + Al cap) |
-| I1 | 13.5 / 23.4–17.9, 57 °C (77), unlimited (cover); ring: 38.5–30.4, 43 °C (53) | 18.2 / 23.4–17.9, 75 °C (107), unlimited (cover) | 6.9 / 20.0–15.4, 43 °C (53), unlimited (cover); ring: 32.2–25.7, 38 °C (45) | 6.9 / 23.4–17.9, 41 °C (50), unlimited (cover); ring: 38.5–30.4, 37 °C (43) |
-| I2a | 13.0 / 23.4–17.9, 55 °C (74), unlimited (cover); ring: 38.5–30.4, 42 °C (52) | 17.7 / 23.4–17.9, 72 °C (104), unlimited (cover) | 6.9 / 6.1–4.7, 119 °C (184), 15 min (cover); ring: 9.9–8.1, 67 °C (87) | 6.9 / 23.4–17.9, 41 °C (50), unlimited (cover); ring: 38.5–30.4, 37 °C (43) |
-| I2b | 12.7 / 23.4–17.9, 54 °C (73), unlimited (cover); ring: 38.5–30.4, 42 °C (51) | 17.4 / 23.4–17.9, 71 °C (101), unlimited (cover) | 6.9 / 6.1–4.7, 119 °C (184), 15 min (cover); ring: 9.9–8.1, 67 °C (87) | 6.9 / 13.3–10.2, 53 °C (70), unlimited (cover); ring: 21.7–17.1, 42 °C (51) |
+| B0 | 13.3 / 15.4–12.4, 84 °C (115), unlimited (sleeve + Al cap) | 18.1 / 23.4–17.9, 74 °C (106), unlimited (cover) | 7.6 / 10.2–8.3, 71 °C (94), unlimited (sleeve + Al cap) | 7.6 / 11.3–9.1, 64 °C (85), unlimited (sleeve + Al cap) |
+| B1 | 13.4 / 24.0–19.1, 55 °C (72), unlimited (sleeve + Al cap) | 18.3 / 23.4–17.9, 75 °C (108), unlimited (cover) | 7.6 / 10.2–8.3, 71 °C (94), unlimited (sleeve + Al cap) | 7.6 / 23.6–18.8, 42 °C (51), unlimited (sleeve + Al cap) |
+| B1y | 13.5 / 24.0–19.1, 55 °C (72), unlimited (sleeve + Al cap) | 18.4 / 23.4–17.9, 75 °C (108), unlimited (cover) | 7.6 / 6.1–4.7, 135 °C (211), 10 min (cover); ring: 9.9–8.1, 73 °C (96) | 7.6 / 23.6–18.8, 42 °C (51), unlimited (sleeve + Al cap) |
+| I1 | 13.7 / 23.4–17.9, 57 °C (78), unlimited (cover); ring: 38.5–30.4, 43 °C (53) | 20.0 / 23.4–17.9, 82 °C (121), unlimited (cover) | 7.6 / 20.0–15.4, 44 °C (56), unlimited (cover); ring: 32.2–25.7, 39 °C (46) | 7.6 / 23.4–17.9, 42 °C (52), unlimited (cover); ring: 38.5–30.4, 38 °C (44) |
+| I2a | 13.5 / 23.4–17.9, 57 °C (77), unlimited (cover); ring: 38.5–30.4, 43 °C (53) | 19.5 / 23.4–17.9, 80 °C (117), unlimited (cover) | 7.6 / 6.1–4.7, 135 °C (211), 10 min (cover); ring: 9.9–8.1, 73 °C (96) | 7.6 / 23.4–17.9, 42 °C (52), unlimited (cover); ring: 38.5–30.4, 38 °C (44) |
+| I2b | 13.5 / 23.4–17.9, 57 °C (77), unlimited (cover); ring: 38.5–30.4, 43 °C (53) | 19.1 / 23.4–17.9, 78 °C (114), unlimited (cover) | 7.6 / 6.1–4.7, 135 °C (211), 10 min (cover); ring: 9.9–8.1, 73 °C (96) | 7.6 / 13.3–10.2, 56 °C (76), unlimited (cover); ring: 21.7–17.1, 43 °C (53) |
 
 ## Envelope, reach and door stow
 
@@ -480,18 +480,18 @@ Belt joints: closed sleeve + aluminium finned rear cap; inline joints bare under
 | yaw | 175 × 92 plan (yaw axis → the off-axis GIM6010 cartridge at x −81 + can r 43; roll.py FROM CAD), drop 99 mm | as B0 | Ø92 plan (the plates ±46 stay; Ø57 × 56 DM-J4340 + wall + cover) coaxial under the roll motor: drop 99 → 114 mm (+15; Astra: +15–25 mm); the 175 mm fore-aft cartridge bay behind the yaw axis goes | Ø92 plan (Ø80 GIM6010-48 + wall + cover), 67.5 mm tall coaxial under the roll motor: drop 99 → 124 mm | Ø92 plan (the plates ±46 stay; Ø57 DM-J4340), ≈ 56 mm tall: drop 99 → 114 mm | as I2a |
 | pitch | GIM6010 cartridge 70 mm off the pitch axis inside the torso, belt to the 60T (inside the 390 mm torso) | GIM8108-8 cartridge off-axis (inside the torso) | as B1 | Ø96 × 57 GIM8108-36 coaxial inboard of the pitch bearings (inside the torso; the balancer cord and spring must re-route) | as I1 | as I1 |
 
-Door stow (rnd/stow.py pose for 45°, today 567 mm, set by robot:cylinder2 and roll_xarm_r): the inline variants take out the off-axis yaw cartridge (and, all-inline, the elbow cartridge) hulls and add the motor cylinders with wall + cover allowance; the pose is not re-optimised and the other hulls are today's. A hull substitution in one old pose with 3 mm to the limit, not a swept, wired, guarded assembly (Astra #3).
+Door stow (rnd/stow.py pose for 45°, today 563 mm, set by robot:cylinder2 and sh_cap_r): the inline variants take out the off-axis yaw cartridge (and, all-inline, the elbow cartridge) hulls and add the motor cylinders with wall + cover allowance; the pose is not re-optimised and the other hulls are today's. A hull substitution in one old pose with 3 mm to the limit, not a swept, wired, guarded assembly (Astra #3).
 
 **B1y yaw drop (+15 mm) against reach and dexterity.** The yaw axis lies along the upper arm and l_upper is kept (the neck shortens), so the joint-to-hand kinematics are identical: the grasp site of 200 random joint vectors differs by 0.000 mm between B1 and B1y, and the dexterity map (rnd/dexterity.py, kinematic, sw/bench_env) cannot change. What can change is collision: R1 coverage on the study twin (twin.ik_study, CAD hulls; B1y without the off-axis yaw cartridge hull, with a Ø92 × 56 coaxial motor cylinder, upper-arm hulls kept on the elbow):
 
 | R1 target | B1 | B1y |
 |---|---|---|
 | counter, angled 45° grasp (z 0.95) | 100 % | 100 % |
-| floor pickup (z 0.03, gripper down) | 100 % | 100 % |
-| dishwasher low rack (z 0.20, down) | 97 % | 97 % |
-| table top (z 0.78, down) | 98 % | 98 % |
-| shelf (z 1.20, horizontal) | 100 % | 100 % |
-| high shelf (z 1.40, horizontal) | 100 % | 100 % |
+| floor pickup (z 0.03, gripper down) | 97 % | 97 % |
+| dishwasher low rack (z 0.20, down) | 94 % | 91 % |
+| table top (z 0.78, down) | 95 % | 95 % |
+| shelf (z 1.20, horizontal) | 97 % | 97 % |
+| high shelf (z 1.40, horizontal) | 95 % | 95 % |
 
 The coaxial motor sits 15 mm lower on the arm than the yaw block's old bottom; its envelope against the torso at full adduction and the yaw harness / clock spring routing need the CAD (no inline-yaw CAD yet). The extra drop is inside the +15–25 mm Astra named; at +25 mm the kinematics are still unchanged and only the hull clearance moves.
 
@@ -499,12 +499,12 @@ The coaxial motor sits 15 mm lower on the arm than the yaw block's old bottom; i
 
 | Variant | Belt joints | Inline joints | Drive pieces | Drive fasteners | Drive build min | Arm build h | Print saved (g ESTIMATE / P2S h) |
 |---|---|---|---|---|---|---|---|
-| B0 | shoulder_pitch, upper_yaw, elbow | roll only | 47 | 108 | 113 | 6.1 | 0 / 0.0 |
-| B1 | shoulder_pitch, upper_yaw, elbow | roll only | 47 | 108 | 113 | 6.1 | 0 / 0.0 |
+| B0 | shoulder_pitch, upper_yaw, elbow | roll only | 47 | 108 | 113 | 6.2 | 0 / 0.0 |
+| B1 | shoulder_pitch, upper_yaw, elbow | roll only | 47 | 108 | 113 | 6.2 | 0 / 0.0 |
 | B1y | shoulder_pitch, elbow | upper_yaw | 38 | 96 | 97 | 5.9 | 173 / 4.0 |
-| I1 | — | shoulder_pitch, upper_yaw, elbow | 21 | 70 | 95 | 5.8 | 639 / 16.0 |
+| I1 | — | shoulder_pitch, upper_yaw, elbow | 21 | 70 | 95 | 5.9 | 639 / 16.0 |
 | I2a | — | shoulder_pitch, upper_yaw, elbow | 18 | 68 | 85 | 5.7 | 639 / 16.0 |
-| I2b | — | shoulder_pitch, upper_yaw, elbow | 15 | 66 | 75 | 5.5 | 639 / 16.0 |
+| I2b | — | shoulder_pitch, upper_yaw, elbow | 15 | 66 | 75 | 5.6 | 639 / 16.0 |
 
 Counts: a D26 belt joint is the cartridge (can, rear cap, Al cap, NTC), the stub + key + pulley + 6001 + bushing, the belt and the shaft-end encoder (+ the pitch idler, + the elbow cassette and seat caps); D26's fixed centres removed the eccentric bushings (belts.md), so they are no longer counted (Astra #3). An inline joint is the actuator, a metal output adapter, a printed seat and a far-side bearing (+ an off-axis encoder for a SteadyWin, + the thermal ring at the yaw). Build minutes use rnd/build_guide.py's 9 min cartridge and 15 min stage; inline heavy joint 25 min, yaw 15, encoder 7 / off-axis 10 (ESTIMATE). The print saving is print_plan.md rows per piece, an ESTIMATE until a printed-only mass ledger of the replacement parts exists.
 
