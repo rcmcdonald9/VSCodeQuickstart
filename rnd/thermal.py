@@ -300,13 +300,15 @@ def design_section(rows):
 
 
 def designs():
-    """(label, design, basket rows) for B0 (default), D20 (B1) and B1y: the basket rows come from docs/rnd/basket.json
-    (rnd/basket.py writes the D20 and B1y equal-share runs) when it exists."""
+    """(label, design, basket rows) for B0 (the GIM6010 set), D20 (B1) and B1y: the basket rows come from docs/rnd/basket.json
+    (rnd/basket.py writes the D20 and B1y equal-share runs) when it exists. W37b: B0 is the GIM6010 set explicitly (it was
+    BASELINE, which is D20 since W35a, so "B0" and "B1 (D20)" were the same arm)."""
     from .params import BASELINE, with_arm_motors
     bj = json.loads((DOCS / "basket.json").read_text()) if (DOCS / "basket.json").exists() else {}
     var = bj.get("variants", {})
     sr = bj.get("share_rows", {})
-    return [("B0", BASELINE, None, None), ("B1 (D20)", with_arm_motors(BASELINE, "d20"), var.get("B1") or bj.get("rows"), sr.get("B1", {}).get("0.70")),
+    b0 = BASELINE if BASELINE.arm.arm_motors == "gim6010" else with_arm_motors(BASELINE, "gim6010")
+    return [("B0", b0, None, None), ("B1 (D20)", with_arm_motors(BASELINE, "d20"), var.get("B1") or bj.get("rows"), sr.get("B1", {}).get("0.70")),
             ("B1y", with_arm_motors(BASELINE, "d20_yaw"), var.get("B1y"), sr.get("B1y", {}).get("0.70"))]
 
 

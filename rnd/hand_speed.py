@@ -128,7 +128,8 @@ def study(n=600, seed=3):
     from .params import BASELINE, with_arm_motors
     rng = np.random.default_rng(seed)
     res = {}
-    for key, d in (("B0", BASELINE), ("B1", with_arm_motors(BASELINE, "d20"))):
+    b0 = BASELINE if BASELINE.arm.arm_motors == "gim6010" else with_arm_motors(BASELINE, "gim6010")   # W37b: B0 = the GIM6010 set (BASELINE is D20 since W35a)
+    for key, d in (("B0", b0), ("B1", with_arm_motors(BASELINE, "d20"))):
         L = Lam(d)
         qs = sample(L, n, rng, S.PERSON_WS)
         m0 = np.array([L.at(q)[0] for q in qs])
@@ -182,7 +183,7 @@ def report(res):
          f"**Result: with the per-joint slew at {OMEGA_PN} rad/s in people-near mode, the closing speed that keeps the first impact "
          f"≤ {F_MAX:.0f} N at k {K_HAND / 1000:.0f} N/mm is {cp[0][1]:.3f} m/s empty (sampled worst × {SAMPLE_MARGIN}), "
          + ", ".join(f"{v:.3f} m/s with {p:g} kg" for p, v in cp[1:])
-         + f" (the lower of today's arm and D20). The arm gets that minus the base speed (≤ {S.PERSON_V} m/s). "
+         + f" (the lower of the GIM6010 set and D20). The arm gets that minus the base speed (≤ {S.PERSON_V} m/s). "
          f"sw/safety.py: PN_JOINT_V = {getattr(S, 'PN_JOINT_V', '?')} rad/s, V_HAND_PN = {sw_tab} "
          f"({'≤ these ✅' if sw_tab and all(v <= c + 1e-9 for (_, v), (_, c) in zip(sw_tab, cp)) else 'ABOVE these ❌'}).** "
          f"For comparison: at 0.5 m/s the bound allows {(F_MAX / 0.5) ** 2 / K_HAND:.2f} kg (Astra); the reach pose's worst direction is "
