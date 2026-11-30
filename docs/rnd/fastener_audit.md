@@ -24,21 +24,21 @@ Report: docs/rnd/fastener_audit.md + .json. Exit 1 if a pair in a track-owned fi
 non-base) has no joint; base and hand gaps are listed for their owners (OWNER_GAPS_OK) and do not fail the check until
 their owners declare them.
 
-**343 touching / stacked part pairs** among 226 parts (left arm + everything else; the right arm is its mirror). **323 have a declared joint, 20 have none: 0 in this track's files, 20 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 17.
+**354 touching / stacked part pairs** among 233 parts (left arm + everything else; the right arm is its mirror). **334 have a declared joint, 20 have none: 0 in this track's files, 20 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 17.
 
 | Kind | Pairs |
 |---|---|
-| screw | 162 |
+| screw | 168 |
 | clear | 46 |
-| captured | 36 |
+| captured | 38 |
 | clip | 32 |
 | **none (gap)** | 20 |
 | bond | 19 |
 | press | 13 |
-| fused | 7 |
+| fused | 8 |
+| abut | 4 |
 | mesh | 3 |
 | bearing | 2 |
-| abut | 2 |
 | slide | 1 |
 
 ## Fastener count (D33, the track's modules; per arm for the arm modules)
@@ -234,8 +234,19 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | deck3 | liner_w0 | 0.0 | clear | the liner's top edge under the deck | rnd/parts/base.py (audit's reading) |
 | deck_plate | ballast_cradle_l | 0.0 | screw | 4 × M3 (2 per cradle; 'ballast cradle → deck') | rnd/parts/base.py (audit's reading) |
 | deck_plate | ballast_cradle_r | 0.0 | screw | 4 × M3 (2 per cradle; 'ballast cradle → deck') | rnd/parts/base.py (audit's reading) |
+| logic_board | power_board_ribbon_top | 0.0 | captured | W36c: IDC socket on J31 | rnd/parts/base.py (audit's reading) |
 | plug | mast | 0.0 | clear | the blind-mate plug's upper half rides the mast foot (base.py) | rnd/parts/upper.py |
-| power_board | belly_3 | 0.0 | screw | 4 × M3 countersunk through the Al clamp plate | rnd/parts/base.py (audit's reading) |
+| power_board | logic_board | 0.0 | screw | W36c: 4 × M3 × 6 into the stack spacers | rnd/parts/base.py (audit's reading) |
+| power_board | power_board_ribbon | 0.0 | captured | W36c: IDC socket on J30 | rnd/parts/base.py (audit's reading) |
+| power_board | belly_2 | 0.0 | screw | W36c: 4 M3 M-F spacers + 1 M3 × 8 into the 5 printed posts' inserts | rnd/parts/base.py (audit's reading) |
+| power_board | belly_3 | 0.0 | screw | W36c: 4 M3 M-F spacers + 1 M3 × 8 into the 5 printed posts' inserts | rnd/parts/base.py (audit's reading) |
+| power_board_ribbon | power_board_ribbon_top | 0.0 | fused | W38a: one ribbon, drawn as the J30 piece and the J31 fold | rnd/parts/base.py (audit's reading) |
+| power_bracket | belly_1 | 0.0 | screw | W36c / W38a: 2 × M3 × 8 countersunk from below into the floor's inserts (rear-left cell) | rnd/parts/base.py (audit's reading) |
+| power_clamp_a | liner_w0 | 0.46 | abut | touching neighbours, each held by its own joints (no load between them) | — |
+| power_clamp_a | belly_0 | 0.0 | screw | W36c: 2 × M4 × 8 countersunk from below into the tapped foot (per plate) | rnd/parts/base.py (audit's reading) |
+| power_clamp_b | liner_w90 | 0.46 | abut | touching neighbours, each held by its own joints (no load between them) | — |
+| power_clamp_b | belly_0 | 0.0 | screw | W36c: 2 × M4 × 8 countersunk from below into the tapped foot (per plate) | rnd/parts/base.py (audit's reading) |
+| power_k1 | belly_2 | 0.0 | screw | W36c: 2 × M4 × 12 into the printed bosses' inserts | rnd/parts/base.py (audit's reading) |
 | rim | top_cover_deck_q0 | 0.44 | clip | W31b cosmetic deck cover: snap bumps click into the 1 mm rim groove | rnd/parts/base.py (audit's reading) |
 | rim | top_cover_deck_q1 | 0.44 | clip | W31b cosmetic deck cover: snap bumps click into the 1 mm rim groove | rnd/parts/base.py (audit's reading) |
 | rim | top_cover_deck_q1a | 0.44 | clip | W31b cosmetic deck cover: snap bumps click into the 1 mm rim groove | rnd/parts/base.py (audit's reading) |

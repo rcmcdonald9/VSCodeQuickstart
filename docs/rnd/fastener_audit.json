@@ -1,6 +1,6 @@
 {
  "summary": {
-  "pairs": 343,
+  "pairs": 354,
   "gaps": 20,
   "track_gaps": 0,
   "owner_gaps": 20,
@@ -1600,13 +1600,134 @@
   },
   {
    "a": "power_board",
+   "b": "logic_board",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "W36c: 4 \u00d7 M3 \u00d7 6 into the stack spacers",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "power_board",
+   "b": "power_board_ribbon",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "captured",
+   "how": "W36c: IDC socket on J30",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "power_board",
+   "b": "belly_2",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "W36c: 4 M3 M-F spacers + 1 M3 \u00d7 8 into the 5 printed posts' inserts",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "power_board",
    "b": "belly_3",
    "gap": 0.0,
    "module_a": "base",
    "module_b": "base",
    "owner": "rnd/parts/base.py",
    "kind": "screw",
-   "how": "4 \u00d7 M3 countersunk through the Al clamp plate",
+   "how": "W36c: 4 M3 M-F spacers + 1 M3 \u00d7 8 into the 5 printed posts' inserts",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "logic_board",
+   "b": "power_board_ribbon_top",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "captured",
+   "how": "W36c: IDC socket on J31",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "power_board_ribbon",
+   "b": "power_board_ribbon_top",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "fused",
+   "how": "W38a: one ribbon, drawn as the J30 piece and the J31 fold",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "power_k1",
+   "b": "belly_2",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "W36c: 2 \u00d7 M4 \u00d7 12 into the printed bosses' inserts",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "power_bracket",
+   "b": "belly_1",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "W36c / W38a: 2 \u00d7 M3 \u00d7 8 countersunk from below into the floor's inserts (rear-left cell)",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "power_clamp_a",
+   "b": "liner_w0",
+   "gap": 0.46,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "abut",
+   "how": "touching neighbours, each held by its own joints (no load between them)",
+   "declared_in": null
+  },
+  {
+   "a": "power_clamp_a",
+   "b": "belly_0",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "W36c: 2 \u00d7 M4 \u00d7 8 countersunk from below into the tapped foot (per plate)",
+   "declared_in": "rnd/parts/base.py (audit's reading)"
+  },
+  {
+   "a": "power_clamp_b",
+   "b": "liner_w90",
+   "gap": 0.46,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "abut",
+   "how": "touching neighbours, each held by its own joints (no load between them)",
+   "declared_in": null
+  },
+  {
+   "a": "power_clamp_b",
+   "b": "belly_0",
+   "gap": 0.0,
+   "module_a": "base",
+   "module_b": "base",
+   "owner": "rnd/parts/base.py",
+   "kind": "screw",
+   "how": "W36c: 2 \u00d7 M4 \u00d7 8 countersunk from below into the tapped foot (per plate)",
    "declared_in": "rnd/parts/base.py (audit's reading)"
   },
   {
