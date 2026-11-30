@@ -21,15 +21,15 @@
    "joint": "pitch hub \u2194 tube",
    "case": "basket \u00d7 1.5",
    "N": 0.0,
-   "M": 18.56,
-   "T": 41.78,
+   "M": 18.57,
+   "T": 41.79,
    "pose": "floor pick, x 0.50",
    "F_bolt": 1644,
    "strip": 7641,
    "margin": 2.91,
    "verdict": true,
    "text": "no gap up to 56 N\u00b7m at the life preload; bolt 1.64 kN; print contact 4.1 MPa (\u2264 12)",
-   "before": 2.51
+   "before": 2.5
   },
   {
    "joint": "pitch hub \u2194 tube",
@@ -37,7 +37,7 @@
    "N": 0.0,
    "M": 31.91,
    "T": 24.76,
-   "pose": "yaw -45\u00b0, elbow -90\u00b0",
+   "pose": "yaw 45\u00b0, elbow 90\u00b0",
    "F_bolt": 1748,
    "strip": 7641,
    "margin": 1.74,
@@ -49,8 +49,8 @@
    "joint": "pitch hub \u2194 tube",
    "case": "bump 140 N",
    "N": 140.0,
-   "M": 133.39,
-   "T": 114.67,
+   "M": 133.4,
+   "T": 114.68,
    "pose": "abducted 90\u00b0, -Z",
    "F_bolt": 3283,
    "strip": 7641,
@@ -64,7 +64,7 @@
    "case": "stall (pitch 43 / roll 103 / elbow 43 N\u00b7m)",
    "N": 343.0,
    "M": 184.62,
-   "T": 83.72,
+   "T": 83.73,
    "pose": "roll stall, elbow 90\u00b0",
    "F_bolt": 4326,
    "strip": 7641,
@@ -80,23 +80,23 @@
    "margin": 1.55,
    "F0": 1200.0,
    "F_life": 1049,
-   "F_req": 675,
+   "F_req": 676,
    "F_bare": 296,
    "F_req_bare": 358,
    "disc": {
     "F_life": 682,
     "F_req": 719
    },
-   "text": "6 \u00d7 M3 12.9 at 1.20 kN in \u00d84.6/3.2 steel crush sleeves (29.7 mm, 58 kN/mm; the print sandwiched with a 0.05 mm squeeze \u2248 2.4 MPa that may creep away): metal stack, embedding only \u2192 life preload **1.05 kN (87 %)** vs 0.68 kN for no gap under the worst service wrench (33.8 N\u00b7m, 109 N) \u2192 **1.55\u00d7**. Before: wave 3 as designed (print as the clamped member, 1.0 kN): bolt 36 vs print 145 \u00b5m/kN per bolt (37.7 mm of PETG: 145 \u00b5m of elastic squeeze, so the springs are bolt + print, not the bolt alone), life preload 0.30 kN (30 %; \u03c6 1: 0.43 kN) vs 0.36 kN needed \u2192 0.83\u00d7. Not chosen: the review's disc springs (3 \u00d7 DIN 6796-M3 in series, 0.53 mm travel): life 0.68 kN but the softer bolts need 0.72 kN \u2192 0.95\u00d7 (the stiff bolts carried the bending)."
+   "text": "6 \u00d7 M3 12.9 at 1.20 kN in \u00d84.6/3.2 steel crush sleeves (29.7 mm, 58 kN/mm; the print sandwiched with a 0.05 mm squeeze \u2248 2.4 MPa that may creep away): metal stack, embedding only \u2192 life preload **1.05 kN (87 %)** vs 0.68 kN for no gap under the worst service wrench (33.9 N\u00b7m, 109 N) \u2192 **1.55\u00d7**. Before: wave 3 as designed (print as the clamped member, 1.0 kN): bolt 36 vs print 145 \u00b5m/kN per bolt (37.7 mm of PETG: 145 \u00b5m of elastic squeeze, so the springs are bolt + print, not the bolt alone), life preload 0.30 kN (30 %; \u03c6 1: 0.43 kN) vs 0.36 kN needed \u2192 0.83\u00d7. Not chosen: the review's disc springs (3 \u00d7 DIN 6796-M3 in series, 0.53 mm travel): life 0.68 kN but the softer bolts need 0.72 kN \u2192 0.95\u00d7 (the stiff bolts carried the bending)."
   },
   {
    "joint": "yaw flange \u2194 tube",
    "case": "basket \u00d7 1.5",
    "N": 109.2,
-   "M": 33.84,
+   "M": 33.85,
    "T": 2.39,
    "pose": "floor pick, x 0.50",
-   "F_bolt": 1498,
+   "F_bolt": 1499,
    "strip": 14314,
    "margin": 1.56,
    "verdict": true,
@@ -121,9 +121,9 @@
    "joint": "yaw flange \u2194 tube",
    "case": "bump 140 N",
    "N": 168.7,
-   "M": 97.43,
+   "M": 97.44,
    "T": 61.04,
-   "pose": "abducted 90\u00b0, -Z",
+   "pose": "forward, -Z",
    "F_bolt": 2349,
    "strip": 14314,
    "margin": 2.08,
@@ -134,7 +134,7 @@
   {
    "joint": "yaw flange \u2194 tube",
    "case": "stall (pitch 43 / roll 103 / elbow 43 N\u00b7m)",
-   "N": 126.6,
+   "N": 126.7,
    "M": 97.31,
    "T": 149.55,
    "pose": "roll stall, abducted 90\u00b0",
@@ -206,8 +206,8 @@
   {
    "joint": "bone \u2194 yaw flange",
    "case": "stall (pitch 43 / roll 103 / elbow 43 N\u00b7m)",
-   "N": 126.6,
-   "M": 96.7,
+   "N": 126.7,
+   "M": 96.71,
    "T": 149.55,
    "pose": "roll stall, abducted 90\u00b0",
    "F_bolt": 1959,
@@ -241,7 +241,7 @@
    "after": "61806 floats axially (\u00b1 0.3 mm on the stub) and is bonded into an oversize seat in situ; the misalignment preload is bounded by the printed support's radial stiffness: \u2264 800 N (worst) / 240 N (RSS). 61806 s0 2.1 service / 1.0 fault (need 1.5 / 1.0); the motor bearing needs \u2265 1448 N radial in service, 3130 N at a fault",
    "ok": true,
    "margin": 1.0408815189691685,
-   "basis": "reactions from the twin wrench of the roll output (the static roll stage taken off) on supports -32.5 / 36.5 mm (69 mm apart): service (basket, hug \u00d7 1.5) 61806 559 N, motor 648 N; fault (bump, stall) 1986 / 2330 N. Misalignment: the stub and the cup's driver pilot are one print (\u00d875.2 pilot on the \u00d875 driver, 0.1 radial) \u2192 static offset \u2264 0.25 worst / 0.15 RSS mm (pilot fit + print coaxiality 0.1 + motor 0.05, ESTIMATE); the rotating seat's own error (the clevis/arm print loop) is taken out by bonding the outer race (Loctite 660, 0.3 mm radial gap) with the arm bolted at mid-travel. Radial stiffness of the printed rear support 1.6\u20133.2 kN/mm (fea.md: stub 288 N \u2192 0.13 mm, rear arm 525 N \u2192 0.09 mm, in series; \u00d7 2 upper bound, ESTIMATE). The extra 61806 friction at 800 N is 18 mN\u00b7m (SKF \u03bc 0.0015): it does not bind or blind the collision observer. **Deleting the 61806** (the review's option) needs the motor's output bearing to carry 126 N radial + 38.6 N\u00b7m tilting in service and 345 N + 137 N\u00b7m at a fault (about its own centre): only a crossed-roller or a preloaded pair with M0 \u2265 137 N\u00b7m qualifies. Seller question still open (output bearing type, C0, M0) \u2014 until then the 61806 stays"
+   "basis": "reactions from the twin wrench of the roll output (the static roll stage taken off) on supports -32.5 / 36.5 mm (69 mm apart): service (basket, hug \u00d7 1.5) 61806 560 N, motor 648 N; fault (bump, stall) 1986 / 2330 N. Misalignment: the stub and the cup's driver pilot are one print (\u00d875.2 pilot on the \u00d875 driver, 0.1 radial) \u2192 static offset \u2264 0.25 worst / 0.15 RSS mm (pilot fit + print coaxiality 0.1 + motor 0.05, ESTIMATE); the rotating seat's own error (the clevis/arm print loop) is taken out by bonding the outer race (Loctite 660, 0.3 mm radial gap) with the arm bolted at mid-travel. Radial stiffness of the printed rear support 1.6\u20133.2 kN/mm (fea.md: stub 288 N \u2192 0.13 mm, rear arm 525 N \u2192 0.09 mm, in series; \u00d7 2 upper bound, ESTIMATE). The extra 61806 friction at 800 N is 18 mN\u00b7m (SKF \u03bc 0.0015): it does not bind or blind the collision observer. **Deleting the 61806** (the review's option) needs the motor's output bearing to carry 126 N radial + 38.6 N\u00b7m tilting in service and 345 N + 137 N\u00b7m at a fault (about its own centre): only a crossed-roller or a preloaded pair with M0 \u2265 137 N\u00b7m qualifies. Seller question still open (output bearing type, C0, M0) \u2014 until then the 61806 stays"
   },
   {
    "item": "M1 roll hard stops (both ends)",
@@ -254,8 +254,8 @@
  ],
  "roll_bearings": {
   "basket \u00d7 1.5": {
-   "R1": 559.4,
-   "R2": 647.9,
+   "R1": 559.5,
+   "R2": 648.0,
    "F": 125.7,
    "Mm": 38.6,
    "T": 3.2,
@@ -264,14 +264,14 @@
   "hug \u00d7 1.5": {
    "R1": 425.7,
    "R2": 418.4,
-   "F": 126.4,
+   "F": 126.5,
    "Mm": 29.4,
    "T": 17.5,
    "note": "yaw 0\u00b0, elbow -90\u00b0"
   },
   "bump 140 N": {
-   "R1": 1662.0,
-   "R2": 1662.0,
+   "R1": 1662.1,
+   "R2": 1662.1,
    "F": 179.8,
    "Mm": 114.7,
    "T": 114.7,
@@ -445,8 +445,8 @@
    "item": "detach V-band: preload over life",
    "case": "service: basket / hug \u00d7 1.5",
    "ok": true,
-   "margin": 1.0226118350925681,
-   "before": "D29 wing nut by hand: 1.0\u20135.8 kN fresh (bom.detach_recheck) \u2192 **0.00\u20130.00 kN** after embedding + creep (the band is 1.0 \u00b5m/kN axially, the two printed flanges 1.6, 3 printed interfaces \u00d7 10 \u00b5m) vs **2.22 kN** for no face gap under the worst service row (28.1 N\u00b7m; full face r 15\u201345.5: lever 12.6 mm) \u274c. The D29 row's 832 N used the face as a ring at r 40 (P\u00b7r: 3.2\u00d7 the face's real lever) and kx_check's 24.7 N\u00b7m (the static socket moment \u00d7 1.5), under this file's hug row; fresh at a light hand it gaps at 13 N\u00b7m",
+   "margin": 1.0222475273493932,
+   "before": "D29 wing nut by hand: 1.0\u20135.8 kN fresh (bom.detach_recheck) \u2192 **0.00\u20130.00 kN** after embedding + creep (the band is 1.0 \u00b5m/kN axially, the two printed flanges 1.6, 3 printed interfaces \u00d7 10 \u00b5m) vs **2.23 kN** for no face gap under the worst service row (28.1 N\u00b7m; full face r 15\u201345.5: lever 12.6 mm) \u274c. The D29 row's 832 N used the face as a ring at r 40 (P\u00b7r: 3.2\u00d7 the face's real lever) and kx_check's 24.7 N\u00b7m (the static socket moment \u00d7 1.5), under this file's hug row; fresh at a light hand it gaps at 13 N\u00b7m",
    "text": "8 \u00d7 DIN 2093 B 16 \u00d7 8.2 \u00d7 0.6 in series under a one-wing lever nut, a steel stop sleeve inside the stack at 0.75 h0: tighten until it stops \u2192 T-bolt 410 N (F(s) of the stack, not the hand), 0.65 N\u00b7m on the lever (\u2264 1.3); P 2.2\u20133.8 kN (\u03bc 0.30\u20130.15); the stack's 2.7 mm of stroke makes the band 63 \u00b5m/kN axially \u2192 life **1.39 kN** vs **1.36 kN** (faces on the outer land r 41\u201345.5: lever 20.6 mm)"
   },
   {
@@ -467,7 +467,7 @@
    "item": "detach V-band: pitch torque",
    "case": "rated hold 41.8 / pitch peak 43.4 N\u00b7m",
    "ok": true,
-   "margin": 1.2407850646242222,
+   "margin": 1.2404881550610194,
    "text": "3 \u00d7 \u00d86 dowels at r 30 in bearing on the printed holes (\u2248 8 mm a side, ESTIMATE): 9.7 / 10.0 MPa (\u2264 12 / 40); land friction at the life preload 15 N\u00b7m helps"
   }
  ],
@@ -477,11 +477,11 @@
    "P_hi": 5832.90959734971,
    "life_lo": 0.0,
    "life_hi": 0.0,
-   "need": 2224.9950985731402,
+   "need": 2225.7880405184624,
    "k_face": 12.611263736263735,
-   "d29_need": 924.7112927848127,
-   "d29_m": 24.658967807595005,
-   "m_svc": 28.06
+   "d29_need": 924.9333973160626,
+   "d29_m": 24.664890595095002,
+   "m_svc": 28.07
   },
   "after": {
    "T_set": 410.0792546857961,
@@ -489,7 +489,7 @@
    "P0_lo": 2238.63616747429,
    "P0_hi": 3779.289248122658,
    "life_lo": 1392.1750970665612,
-   "need": 1361.3915361546149,
+   "need": 1361.8767077640784,
    "k_face": 20.611263736263737,
    "torque": 0.647925222403558,
    "stroke": 2.7,
@@ -506,10 +506,10 @@
   "P_cap": 19024.729865024616,
   "p_flank_f": 4.690380975407981,
   "dR": 0.009109272236194541,
-  "T_svc": 41.78,
+  "T_svc": 41.79,
   "T_flt": 43.39124999999999,
   "p_dow": [
-   9.671296296296296,
+   9.67361111111111,
    10.044270833333332
   ],
   "T_fric": 15.070295425745524,

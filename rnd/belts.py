@@ -9,6 +9,7 @@ import math
 
 from .arm_sizing import motor_peak
 from .params import BASELINE, COMP, Design, act
+from .params import YAW_AFT as _YAW_AFT, YAW_AFTS as _YAW_AFTS   # W42b yaw-aft study switch
 
 B = COMP["timing_belt_htd5m"]
 PITCH = 5.0
@@ -171,6 +172,7 @@ def centre_for(z_small, z_big, belt_teeth):
 
 # Stock belts (teeth = pitch length / 5) per stage. Gates/Optibelt-class HTD 5M stock lengths (ESTIMATE until ordered).
 STOCK_TEETH = {"shoulder_pitch": 71, "shoulder_roll": 95, "upper_yaw": 63, "elbow": 61, "elbow_d20": 77, "shoulder_pitch_d20": 73}   # W32a: elbow 20T:44T on 305-5M (was 40T, 295-5M)
+STOCK_TEETH["upper_yaw"] = _YAW_AFTS[_YAW_AFT]["belt_teeth"]   # W42b: PIP_YAW_AFT=on → 350-5M (70T); off: 63 as above
 # W35a (D20 default, 2026-11-30): elbow 20T:60T on 380-5M → 20T:62T on 385-5M (exact centre 83.19 mm); pitch 20T:60T on 355-5M
 # → 20T:63T on 365-5M at the same 70 mm centre (exact 70.24: 0.41 mm of idler take-up vs 0.26 before). A 62T pitch would need
 # a 360-5M with the motor 0.9 mm in (exact 69.27) or a 365-5M at 70 (3.7 mm of slack: the idler runs into a pulley).
@@ -239,6 +241,8 @@ D26_TENSION = dict(f_err=0.04, mu_err=0.05, span_err=0.02, step=0.30 * math.sin(
                    alpha=68e-6 - 6e-6, dT=(-10.0, 20.0), mu_kg_m=0.06, window=(0.75, 1.35), EA_steel=150e3)
 # mu: HTD 5M 15 mm ≈ 60 g/m (ESTIMATE, weigh one belt); EA_steel: PU steel cord (shoulder.idler, ESTIMATE)
 D26_OFFSET = {"elbow": 0.55, "upper_yaw": 0.55, "elbow_d20": 0.48}   # W35a: D20 62T on 385-5M off_target 0.484 → 0.48 (was 0.44 on 380-5M, off_target 0.473)   # CAD: mm over the stock belt's exact centre = the target stretch (W32a: elbow 305-5M off_target 0.548 → 0.55; was 0.51 on 295-5M)
+if _YAW_AFT != "off":                # W42b: the CAD centre over the 350-5M's exact one (target stretch ∝ belt length: 0.55 × 350 / 315)
+    D26_OFFSET["upper_yaw"] = round(_YAW_AFTS[_YAW_AFT]["centre"] - centre_for(20, 40, STOCK_TEETH["upper_yaw"]), 2)
 
 
 GIM6010_OUT_BRG_N = 800.0            # GIM6010-8 output: "max radial load 800 N, max axial 200 N" (OpenELAB reseller listing, found
@@ -636,7 +640,7 @@ def stage(joint, ratio, z_small, centre_mm, width_mm, d: Design = BASELINE):
 # exact centre for its stock belt (70.70 for 295-5M, D20 83.89 for 380-5M); pitch 70 → 70.15 and yaw 80 → 80.93 belong to
 # shoulder.py / roll.py (adjuster() reports what each CAD centre leaves of the ±1 mm eccentric).
 STAGES = [("shoulder_pitch", BASELINE.arm.joints["shoulder_pitch"][1], 20, 70, 15),   # W35a: 3:1 (60T) or D20 3.15:1 (63T)
-          ("shoulder_roll", 80 / 18, 18, 103.3, 15), ("upper_yaw", 2.0, 20, 81.48, 15),
+          ("shoulder_roll", 80 / 18, 18, 103.3, 15), ("upper_yaw", 2.0, 20, _YAW_AFTS[_YAW_AFT]["centre"], 15),   # W42b: 81.48 (off) or the yaw-aft centre
           ("elbow", BASELINE.arm.elbow_teeth / 20, 20, round(BASELINE.arm.elbow_belt_c * 1000, 2), 15)]   # D20 switch: 20T:44T (W32a; was 20T:40T) or 20T:60T
 from .params import ROLL_DRIVE as _RD                     # D24 (owner, 2026-11-27): the inline GIM8108-36 roll has no belt
 if _RD == "inline":

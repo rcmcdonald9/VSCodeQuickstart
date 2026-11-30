@@ -783,7 +783,8 @@ ELBOW_PLUGS = {"ELB": (-3.0, -55.5, -62.0), "EEN": (1.0, -55.5, -62.0)}   # W33c
 if __import__("rnd.parts.arm", fromlist=["D20"]).D20:
     ELBOW_PLUGS = {"ELB": (-3.0, -54.5, -58.0), "EEN": (1.0, -55.5, -56.5)}
 from .arm import WRP_PLUG          # W33c: the DM-J4310 plug's front face (forearm frame), axis −z, beside the wrist can's +X side
-NODE_PLUGS = {"YAW": (-145.0, 52.0, -50.4), "SND": (-145.0, 78.0, -50.4), "YEN": (-145.0, 104.0, -50.4)}
+from .roll import YAW_DX as _YDX   # W42b (PIP_YAW_AFT=on): the node bay and the yaw cartridge move aft by this (0 off)
+NODE_PLUGS = {"YAW": (-145.0 - _YDX, 52.0, -50.4), "SND": (-145.0 - _YDX, 78.0, -50.4), "YEN": (-145.0 - _YDX, 104.0, -50.4)}
 
 
 # W37a: D20 waypoints (arm frame) of the arm ribbon over cassette plates A / B and of the elbow-node lead over the housing top
@@ -878,20 +879,20 @@ def arm_routes(s):
     # along the can's +Y side (through the hood front wall's foot notch), the node feed (the shoulder ribbon's B1 tap) through
     # the W26a node_lead / +Y-wall channels and on under the plate (roll.SND_WAY)
     yx, sx, ex = NODE_PLUGS["YAW"], NODE_PLUGS["SND"], NODE_PLUGS["YEN"]
-    R.append(_mk(f"{S}-YAW", {"16e": 2, "26tp": 1}, [(f("rollout"), p) for p in [(-81.5, 70.0, 15.0), (-81.5, 70.0, 21.0), (-122.0, 66.0, 21.0),
-                 (-136.0, yx[1] + 4.0, 19.0), (yx[0], yx[1], 4.0), yx]],
+    R.append(_mk(f"{S}-YAW", {"16e": 2, "26tp": 1}, [(f("rollout"), p) for p in [(-81.5 - _YDX, 70.0, 15.0), (-81.5 - _YDX, 70.0, 21.0), (-122.0 - _YDX, 66.0, 21.0),
+                 (-136.0 - _YDX, yx[1] + 4.0, 19.0), (yx[0], yx[1], 4.0), yx]],
                  group="pigtail", skip=(3.0, 0.0), via=ARM_VIA,
                  note="yaw cartridge: lead out of the rear cap, over the cap under the hood top (raised 4.5 mm, W33c) back into the hood's "
                       "rear bay and down into the shoulder node's XT30 (24 V + CAN B1 through the node board)"))
     R.append(_mk(f"{S}-YEN", {"sh4": 1}, [(f("rollout"), p) for p in [(6.0, 103.0, -50.2), (6.0, 108.0, -49.8), (-20.0, 114.8, -49.8),
-                 (-110.0, 114.8, -49.8), (-118.0, 111.6, -49.8), (-128.0, 111.4, -40.0), (-136.0, 110.0, -10.0), (ex[0], ex[1], -10.0), ex]],
+                 (-110.0 - _YDX, 114.8, -49.8), (-118.0 - _YDX, 111.6, -49.8), (-128.0 - _YDX, 111.4, -40.0), (-136.0 - _YDX, 110.0, -10.0), (ex[0], ex[1], -10.0), ex]],
                  group="pigtail", skip=(2.0, 0.0), flex=(2, 3, 4), via={**ARM_VIA, "cover_yaw": "yaw hood: 3 × 3.6 mm notch in the front wall's foot (covers.HOOD_NOTCH)"},
                  note="yaw AS5048A (top plate) → the shoulder node in the hood's rear bay, along the can's +Y side on the top plate (loose in the "
                       "3 mm gap between the can and the hood wall there, under the wall foot's fillet: no tie, the hood holds it; `flex` only drops "
                       "those ties); it turns in from under the fillet at z −49.8 before it rises (W33c: the hood comes down 8 mm behind its seat)"))
     import numpy as np
     from . import roll
-    way = [tuple(p) for p in roll.SND_WAY] + [(-132.0, 94.0, -26.0), (-136.0, sx[1] + 10.0, -6.0), (sx[0], sx[1], -6.0), sx]
+    way = [tuple(p) for p in roll.SND_WAY] + [(-132.0 - _YDX, 94.0, -26.0), (-136.0 - _YDX, sx[1] + 10.0, -6.0), (sx[0], sx[1], -6.0), sx]
     R.append(_mk(f"{S}-SND", {"26tp": 1, "16e": 2}, [(f("rollout"), p) for p in way],
                  group="pigtail", skip=(8.0, 0.0), via={**ARM_VIA, "yaw_block": "yaw block: node-feed channel (roll.SND_WAY: node_lead → +Y wall under the plate → up inside the hood)"},
                  note="shoulder node feed: the shoulder ribbon's B1 tap (24 V + CAN B1; the node is the B1 end, 120 Ω, and carries the yaw "
