@@ -4,7 +4,8 @@ One Pip arm (right arm kinematics, ranges and masses from rnd/params.py + rnd/tw
 a cube to pick. Interface conventions match the large open datasets (DROID / Open X-Embodiment), so their data and
 checkpoints transfer:
 - action: end-effector pose delta in the base frame [dx, dy, dz, drx, dry, drz] (m, rad per step) + gripper ∈ [0, 1]
-  (1 = closed), at CONTROL_HZ. Joint targets come from damped-least-squares IK on the grasp site.
+  (1 = closed), at CONTROL_HZ. Joint targets come from damped-least-squares IK on the grasp site (W43a: the fixed pad
+  face of the CAD rack1 jaw, GRIP below; the gripper is one fixed + one moving finger, 0–110 mm).
 - the arm bodies are gravity-compensated (the real arm has the spring balancer + gravity feed-forward in its joint loops).
 - observations: joint positions, EEF position and quaternion, gripper opening; images from a **wrist** camera and one
   **exterior** camera (DROID-style).
@@ -413,37 +414,50 @@ class BenchEnv:
                 best = min(best, mujoco.mj_geomDistance(self.m, d2, g1, g2, best, None))
         return best
 
-    def plan_yaw(self, yaw0, waypoints, opening=None):
-        """Pick the hand yaw among yaw0 + k·90° (the cube's faces) within 135° of the current hand yaw: IK each
-        waypoint (site positions) from the current command, then score IK error, clearance deficit below HAND_CLEAR at each
-        waypoint and the turn from the current hand yaw. W43a: a fixed modulo-90° choice could put the gripper's long base
-        in the wrist-pitch plane where a folded wrist lays it on the forearm (W42a: 4/10 meshed seeds)."""
+    def _score(self, q, yaw, points, opening):
+        """IK through `points` (site positions, hand down at `yaw`) from q: (cost, last q, smallest clearance). Cost = IK
+        error and clearance deficit below HAND_CLEAR at each point."""
+        Rt, cost, clr = self._Rz(yaw), 0.0, 1.0
+        for p in points:
+            q = self._ik_from(q, p, Rt, 60)
+            err = self._ik_err
+            if err > 0.005:
+                for sd in self.SEEDS:
+                    q2 = self._ik_from(sd, p, Rt, 60)
+                    if self._ik_err < err:
+                        q, err = q2, self._ik_err
+            c = self.clearance(q, opening)
+            clr = min(clr, c)
+            cost += 50 * err + 20 * max(0.0, self.HAND_CLEAR - c)
+        return cost, q, clr
+
+    def plan_yaws(self, cy, pick_pts, place_pts):
+        """W43a planner: the hand yaw for the pick (cy + k·90°: the cube's faces, within 135° of the current hand yaw; the
+        expert's rotation error ½ Σ eᵢ × e*ᵢ is blind to a half turn) and for the place (the pick yaw + j·90°, j = −1…1),
+        chosen together: IK through the pick waypoints (jaw open, then on the cube) and on through the place waypoints,
+        scored by IK error, clearance deficit at each waypoint and the turns. A fixed modulo-90° yaw (W42a) could leave the
+        gripper's 194 mm base in the wrist-pitch plane, where a folded wrist lays it on the forearm (4/10 meshed seeds); a
+        place yaw chosen only after the grasp could find no clear pose from there."""
         R = self.target_R
         cur = math.atan2(R[1, 0], R[0, 0])
+        wrap = lambda x: abs((x + math.pi) % (2 * math.pi) - math.pi)
+        held = 2 * CUBE_HALF
         best = None
         for k in (-2, -1, 0, 1, 2):
-            yaw = yaw0 + k * math.pi / 2
-            turn = abs((yaw - cur + math.pi) % (2 * math.pi) - math.pi)
-            if turn > math.radians(135):                              # the expert's rotation error (½ Σ eᵢ × e*ᵢ) is blind to a half turn
+            yp = cy + k * math.pi / 2
+            if wrap(yp - cur) > math.radians(135):
                 continue
-            Rt = self._Rz(yaw)
-            q, cost, clr = self.ctrl_q, 0.0, 1.0
-            for p in waypoints(yaw):
-                q = self._ik_from(q, p, Rt, 60)
-                err = self._ik_err
-                if err > 0.005:
-                    for sd in self.SEEDS:
-                        q2 = self._ik_from(sd, p, Rt, 60)
-                        if self._ik_err < err:
-                            q, err = q2, self._ik_err
-                c = self.clearance(q, opening)
-                clr = min(clr, c)
-                cost += 50 * err + 20 * max(0.0, self.HAND_CLEAR - c)
-            cost += 0.002 * turn
-            if best is None or cost < best[0]:
-                best = (cost, yaw, clr)
-        self.plan_log = getattr(self, "plan_log", []) + [dict(t=self.t, yaw=best[1], cost=best[0], clearance=best[2])]
-        return best[1]
+            pts = pick_pts(yp)
+            c1, q1, r1 = self._score(self.ctrl_q, yp, pts[:2], GRIP["stroke"] / 1000)
+            c2, q2, r2 = self._score(q1, yp, pts[2:], held)
+            for j in (-1, 0, 1):
+                yl = yp + j * math.pi / 2
+                c3, _, r3 = self._score(q2, yl, place_pts(yl), held)
+                cost = c1 + c2 + c3 + 0.002 * (wrap(yp - cur) + abs(j) * math.pi / 2)
+                if best is None or cost < best[0]:
+                    best = (cost, yp, yl, min(r1, r2, r3))
+        self.plan_log = getattr(self, "plan_log", []) + [dict(t=self.t, yaw_pick=best[1], yaw_place=best[2], cost=best[0], clearance=best[3])]
+        return best[1], best[2]
 
     def expert_action(self, o, phase):
         p = self.target_p; g = self.goal                                  # commanded pose (DROID-style deltas on the command)
@@ -453,25 +467,19 @@ class BenchEnv:
         q = o["cube_quat"]; cy = 2 * math.atan2(q[3], q[0])          # cube yaw; grasp across faces → align the jaw modulo 90°
         cy = (cy + math.pi / 4) % (math.pi / 2) - math.pi / 4
         off = lambda yaw, d: np.array([math.cos(yaw), math.sin(yaw), 0.0]) * d   # site (fixed pad face) from the cube centre
-        if phase == 0 and getattr(self, "_plan_t", None) != ("pick", self._reset_n):
-            self._plan_t = ("pick", self._reset_n)
-            self._k_pick = round((self.plan_yaw(cy, lambda y: [c + off(y, CUBE_HALF + self.GRASP_CLEAR) + [0, 0, z] for z in (0.12, 0.002)],
-                                                opening=GRIP["stroke"] / 1000) - cy) / (math.pi / 2))
-        if phase <= 2:
-            yaw = cy + self._k_pick * math.pi / 2
-        else:
-            if getattr(self, "_plan_t", None) != ("place", self._reset_n):    # carry: the place pose picks its own yaw
-                self._plan_t = ("place", self._reset_n)
-                R = self.target_R
-                y0 = math.atan2(R[1, 0], R[0, 0])
-                self._yaw_place = self.plan_yaw(y0, lambda y: [np.array([g[0], g[1], TABLE_Z + z]) + off(y, CUBE_HALF) for z in (0.03, 0.18)])
-            yaw = self._yaw_place
+        gp_of = lambda y: c + off(y, CUBE_HALF + self.GRASP_CLEAR)            # grasp: site 2 mm over the cube centre, tips 10 mm off the table
+        pl_of = lambda y: np.array([g[0], g[1], 0.0]) + off(y, CUBE_HALF)     # place: the cube (now against the fixed pad) over the goal
+        if getattr(self, "_plan_n", None) != self._reset_n:
+            self._plan_n = self._reset_n
+            yp, yl = self.plan_yaws(cy, lambda y: [gp_of(y) + [0, 0, z] for z in (0.12, 0.002, 0.15)],
+                                    lambda y: [pl_of(y) + [0, 0, z] for z in (c[2] + 0.13, TABLE_Z + 0.03, TABLE_Z + 0.18)])
+            self._k_pick, self._yaw_place = round((yp - cy) / (math.pi / 2)), yl
+        yaw = cy + self._k_pick * math.pi / 2 if phase <= 3 else self._yaw_place
         R_t = self._Rz(yaw)
         R = self.target_R
         er = 0.5 * (np.cross(R[:, 0], R_t[:, 0]) + np.cross(R[:, 1], R_t[:, 1]) + np.cross(R[:, 2], R_t[:, 2]))
         rot = np.clip(er * 0.8, -0.1, 0.1)
-        gp = c + off(yaw, CUBE_HALF + self.GRASP_CLEAR)                    # grasp: site 2 mm over the cube centre, tips 10 mm off the table
-        pl = np.array([g[0], g[1], 0.0]) + off(yaw, CUBE_HALF)              # place: the cube (now against the fixed pad) over the goal
+        gp, pl = gp_of(yaw), pl_of(yaw)
         plan = {0: (gp + [0, 0, 0.12], 0.0), 1: (gp + [0, 0, 0.002], 0.0), 2: (gp + [0, 0, 0.002], 1.0), 3: (gp + [0, 0, 0.15], 1.0),
                 4: (pl + [0, 0, c[2] + 0.13], 1.0), 5: (pl + [0, 0, TABLE_Z + 0.03], 1.0), 6: (pl + [0, 0, TABLE_Z + 0.03], 0.0),
                 7: (pl + [0, 0, TABLE_Z + 0.18], 0.0)}

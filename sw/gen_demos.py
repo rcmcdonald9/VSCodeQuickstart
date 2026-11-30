@@ -83,8 +83,10 @@ def main():
             batch = [(s, a.img) for s in range(seed, seed + a.workers * 2)]
             seed += len(batch)
             for s, ep in pool.imap(_episode, batch):
+                if len(eps) >= a.episodes:                    # W43a: the batch's surplus episodes are not tries (they counted as failures)
+                    continue
                 tried += 1
-                if ep is None or len(eps) >= a.episodes:
+                if ep is None:
                     continue
                 ei = len(eps)
                 n = len(ep["action"])

@@ -21,9 +21,11 @@ W42a (CAD meshes): `python -m sw.export_description [--reuse-meshes | --no-meshe
 - the MJCF / URDF reference them by relative path (meshes/...). In the MJCF the meshes carry no mass (mass="0"): every
   link's mass and inertia still come from the sw/bench_env.py primitives (rnd/params.py), which stay in the model as
   hidden (group 4), non-colliding mass carriers; the main() self-check asserts the compiled masses / inertias are unchanged.
-  Groups: 2 = CAD visual, 3 = collision hulls. The finger boxes stay the gripper's contact geometry: the hand_jaws hull
-  fills the grip gap, so it is not a collider, and the hand's hulls skip the cube (the CAD rack gripper's base hull spans
-  the bench's stand-in grasp zone; they still collide with the table, the stand and the arm).
+  Groups: 2 = CAD visual, 3 = collision hulls.
+W43a (the bench gripper is the CAD rack1 jaw, sw/bench_env.GRIP): rnd's two hand hulls (gripbase, jaws: each a convex hull
+  of the whole gripper, filling the grip gap) are replaced by HAND_SPLIT, per-piece convex hulls of the same CAD parts
+  (plate, rails, garage, fixed jaw, camera on the hand; finger and carriage on the moving link `jaw_moving`, whose CAD
+  visual parts move with it too). The jaw hulls grasp the cube: no hand × cube exclusion (W42a had one).
 - main() also checks joints.json against sw/config/can_map.yaml (ratio, device kind, motor torque cap) and that no
   collision mesh starts in contact at the zero pose and at BenchEnv's home pose; `BenchEnv(xml_path=...)` loads the file.
 """
@@ -289,8 +291,9 @@ def urdf(m, meshinfo=None):
             if m.geom_bodyid[g] != b:
                 continue
             t, sz = m.geom_type[g], m.geom_size[g]
-            if t == mujoco.mjtGeom.mjGEOM_MESH:
-                f, c = meshinfo[mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_MESH, m.geom_dataid[g])]
+            mesh_name = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_MESH, m.geom_dataid[g]) if t == mujoco.mjtGeom.mjGEOM_MESH else None
+            if mesh_name in meshinfo:
+                f, c = meshinfo[mesh_name]
                 geo = f'<geometry><mesh filename="{f}"/></geometry>'
                 if m.geom_group[g] == 2:
                     L.append(f'    <visual>{geo}<material name="{c}"/></visual>')
@@ -300,6 +303,11 @@ def urdf(m, meshinfo=None):
             if m.geom_group[g] == 4 and m.geom_contype[g] == 0 and m.geom_conaffinity[g] == 0:
                 continue                                             # hidden mass carrier (meshed export)
             geo = None
+            if t == mujoco.mjtGeom.mjGEOM_MESH:                     # W43a: an inline primitive mesh (a rack1 finger prism) → its box
+                o = f'<origin xyz="{_f(m.geom_pos[g] + m.geom_aabb[g][:3])}" rpy="{_f(_rpy(m.geom_quat[g]))}"/>'
+                geo = f'<box size="{_f(2 * m.geom_aabb[g][3:])}"/>'
+                L += [f"    <visual>{o}<geometry>{geo}</geometry></visual>", f"    <collision>{o}<geometry>{geo}</geometry></collision>"]
+                continue
             if t == mujoco.mjtGeom.mjGEOM_BOX:
                 geo = f'<box size="{_f(2 * sz)}"/>'
             elif t == mujoco.mjtGeom.mjGEOM_SPHERE:
