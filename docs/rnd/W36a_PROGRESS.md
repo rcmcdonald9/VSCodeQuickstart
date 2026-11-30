@@ -1,0 +1,21 @@
+# W36a: elbow pod pinch regressions (R17) → pre-W33c counts (progress)
+
+Track files: rnd/parts/covers.py (_elbow_dome / ELBOW_POD), arm.py NODE_FENCE only if needed, harness_cad.py ELBOW_PLUGS only if
+needed. Base: 985c523. Scratch: /tmp/claude-0/-home-user-VSCodeQuickstart/61a963f1-4a40-5b98-b071-fa4ecbb7fbcc/scratchpad/w36a/
+(lprobe.py: Ø12 probe on the arm + its covers alone, 40 s; tgap.py / tgrid.py: cover ↔ torso shell gap over pitch).
+
+## Diagnosis
+- (b) exposed can/motor: the pod's inner cut opens the dome's top down to z −96 (for the ELB/EEN leads), but the pod's ±X walls
+  stopped at z −78; between their bottom edge and the dome's outside (|x| ≥ 49.8, z −96…−78, y −69.4…−54) the Ø12 probe went in
+  sideways onto the can's top (lprobe: can 210 samples at y −65…−53, z −99…−87; motor 8). Not the fence (that side is the housing).
+- (a) the 17.9 mm nip at pitch 60 is the pod's top −Y edge (y −71.6, z −46); at pitch 60 the gap grows ≈ 0.85 mm per mm in +y
+  and ≈ 0.6 per mm down (tgrid), so a chamfer, not a lower pod, clears it.
+
+## Done
+- covers.ELBOW_POD: ±X and −Y walls run down to wall_z0 −117 (the dome's outside reaches |x| 52 there) and close on the dome; the
+  pocket over the dome's shoulders stays hollow (the dome's inner cylinder is cut again). The top −Y edge is chamfered on the
+  plane (y −71.6, z −62.5) – (y −59.5, z −46), 2.2 mm wall parallel inside; the plugs (y −60.5, z −62) and leads are untouched.
+  lprobe: can / cap / motor 210 / 0 / 8 → 0 / 0 / 0. tgap: pitch 60 17.7 → 27.3 mm (pitch 40 34.9). Bay cover 46.37 → 50.25 cm³.
+
+## Next
+- Re-export, harness_cad, checker 11/15/16, rnd.pinch, rnd.stiffness, then rnd.check --since 985c523.
