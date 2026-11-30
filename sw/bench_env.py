@@ -79,6 +79,15 @@ def _finger_mesh(name, face, back, z_top, s):
     return f'<mesh name="{name}" vertex="{" ".join(_mm(p) for p in v)}"/>'
 
 
+def _elbow_motor_geom(a, m, s):
+    """W44a: a belt set's elbow motor sits in the upper-arm housing at its CAD centroid (rnd params elbow_motor_at /
+    elbow_motor_y, mirrored in Y like rnd/twin.py); a mass carrier only, no contact. "" when the motor is at the elbow."""
+    if a.elbow_motor_at is None:
+        return ""
+    return (f'<geom type="cylinder" size="0.043 0.025" pos="0 {s * a.elbow_motor_y:.5f} {-(a.elbow_motor_at - a.yaw_drop):.5f}" '
+            f'euler="90 0 0" mass="{m["elbow"]}" rgba=".1 .1 .1 1" contype="0" conaffinity="0"/>')
+
+
 def _gripper_xml(s=-1):
     """The rack1 gripper in the hand (wrist-roll) body: static base (plate, rails, −X end wall / garage, end block, fixed
     finger, hook lip, camera) + the moving finger body (carriage, pinion shroud, finger) on the `jaw` slide."""
@@ -154,9 +163,10 @@ def xml(d=BASELINE) -> str:
    <body name="upper" gravcomp="1" pos="0 0 {-a.yaw_drop}">
     <joint name="yaw" axis="0 0 1" range="{JR['yaw'][0]} {JR['yaw'][1]}" damping="{A["yaw"]["viscous_nms"]}" armature="{A["yaw"]["armature"]}"/>
     <geom type="capsule" fromto="0 0 0 0 0 {-(a.l_upper - a.yaw_drop)}" size="0.032" mass="{a.bone_mass_upper + m['upper_yaw'] + a.yaw_stage_mass}" rgba=".9 .9 .9 1"/>
+{_elbow_motor_geom(a, m, s)}
     <body name="fore" gravcomp="1" pos="0 0 {-(a.l_upper - a.yaw_drop)}">
      <joint name="elbow" axis="0 1 0" range="{JR['elbow'][0]} {JR['elbow'][1]}" damping="{A["elbow"]["viscous_nms"]}" armature="{A["elbow"]["armature"]}"/>
-     <geom type="capsule" fromto="0 0 0 0 0 {-(a.l_fore - 0.06)}" size="0.026" mass="{a.bone_mass_fore + m['elbow']}" rgba=".9 .9 .9 1"/>
+     <geom type="capsule" fromto="0 0 0 0 0 {-(a.l_fore - 0.06)}" size="0.026" mass="{a.bone_mass_fore + (m['elbow'] if a.elbow_motor_at is None else a.elbow_hub_mass)}" rgba=".9 .9 .9 1"/>
      <body name="wrist" gravcomp="1" pos="0 0 {-a.l_fore}">
       <joint name="wpitch" axis="0 1 0" range="{-a.wrist_pitch_range_deg} {a.wrist_pitch_range_deg}" damping="{A["wpitch"]["viscous_nms"]}" armature="{A["wpitch"]["armature"]}"/>
       <geom type="sphere" size="0.028" mass="{m['wrist_pitch']}" rgba=".1 .1 .1 1"/>
