@@ -9,9 +9,9 @@
  },
  "summary": {
   "routes": 81,
-  "static_fail": 0,
+  "static_fail": 4,
   "bend_fail": 0,
-  "features": 0,
+  "features": 2,
   "sweep_hard": 0,
   "sweep_soft": 0,
   "corners": 452,
@@ -926,7 +926,16 @@
     5.699999999999999
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "l_roll_yaw_can",
+     -3.27
+    ],
+    [
+     "l_roll_yaw_can_cap",
+     -1.36
+    ]
+   ],
    "crossings": [],
    "note": "yaw cartridge: lead out of the rear cap, over the cap under the hood top (raised 4.5 mm, W33c) back into the hood's rear bay and down into the shoulder node's XT30 (24 V + CAN B1 through the node board)"
   },
@@ -965,7 +974,16 @@
     5.699999999999999
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "l_roll_yaw_can",
+     -3.36
+    ],
+    [
+     "l_roll_yaw_motor",
+     -1.33
+    ]
+   ],
    "crossings": [],
    "note": "shoulder node feed: the shoulder ribbon's B1 tap (24 V + CAN B1; the node is the B1 end, 120 \u03a9, and carries the yaw cartridge's XT30) from the clevis arm through the yaw block to the node in the hood's rear bay"
   },
@@ -1441,7 +1459,16 @@
     5.699999999999999
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "r_roll_yaw_can",
+     -3.27
+    ],
+    [
+     "r_roll_yaw_can_cap",
+     -1.36
+    ]
+   ],
    "crossings": [],
    "note": "yaw cartridge: lead out of the rear cap, over the cap under the hood top (raised 4.5 mm, W33c) back into the hood's rear bay and down into the shoulder node's XT30 (24 V + CAN B1 through the node board)"
   },
@@ -1480,7 +1507,16 @@
     5.699999999999999
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "r_roll_yaw_can",
+     -3.36
+    ],
+    [
+     "r_roll_yaw_motor",
+     -1.33
+    ]
+   ],
    "crossings": [],
    "note": "shoulder node feed: the shoulder ribbon's B1 tap (24 V + CAN B1; the node is the B1 end, 120 \u03a9, and carries the yaw cartridge's XT30) from the clevis arm through the yaw block to the node in the hood's rear bay"
   },
@@ -1681,7 +1717,44 @@
    "note": "the hand ribbon's USB tail (it leaves the breakout bay), along the plate's open \u2212Y lane, up and over the camera into its back"
   }
  },
- "features": [],
+ "features": [
+  {
+   "route": "L-SND",
+   "part": "l_roll_yaw_block",
+   "owner": "rnd/parts/roll.py",
+   "feature": "yaw block: node-feed channel (roll.SND_WAY: node_lead \u2192 +Y wall under the plate \u2192 up inside the hood)",
+   "depth": 5.3,
+   "at_world": [
+    -41.4,
+    310.4,
+    665.2
+   ],
+   "at_part_frame": [
+    -119.9,
+    110.4,
+    -55.6
+   ],
+   "frame": "l.rollout"
+  },
+  {
+   "route": "R-SND",
+   "part": "r_roll_yaw_block",
+   "owner": "rnd/parts/roll.py",
+   "feature": "yaw block: node-feed channel (roll.SND_WAY: node_lead \u2192 +Y wall under the plate \u2192 up inside the hood)",
+   "depth": 5.3,
+   "at_world": [
+    71.3,
+    -310.4,
+    618.3
+   ],
+   "at_part_frame": [
+    -119.9,
+    110.4,
+    -55.6
+   ],
+   "frame": "r.rollout"
+  }
+ ],
  "sweep": [
   {
    "joint": "lift",

@@ -229,11 +229,11 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 
 ### CAD checks (`python -m rnd.parts.harness_cad`)
 
-- **80 routes** (base, torso, umbilical, head, both arms) as swept tubes; 65 connector bodies; 430 tie points; 12 clock-spring spirals.
-- **Through a solid part: 0** (every crossing that remains is a declared feature the part's owner cuts: 0 crossings, listed below).
+- **81 routes** (base, torso, umbilical, head, both arms) as swept tubes; 65 connector bodies; 430 tie points; 12 clock-spring spirals.
+- **Through a solid part: 4** (every crossing that remains is a declared feature the part's owner cuts: 2 crossings, listed below).
 - **Bend radius: 0 below the minimum** (fixed runs 5 × OD shielded / multi-core, 3 × OD single wires; 10 × OD on every flexing run (R15); 3 × the thickest core inside a connector's fan-out).
 - **Moving joints over their range** (twin JR, head limits, lift 0.35–1.05 m): **0 pairs under 1 mm, 0 between 1 and 2 mm** (R15 moving ≥ 2 mm); U-UMB: bend ≥ 1.02 × the minimum, length 1.36–1.36 m, H-LIFT: bend ≥ 1.30 × the minimum, length 1.32–1.32 m, H-NECK: bend ≥ 1.03 × the minimum, length 0.41–0.48 m.
-- **Question for the lead (R15 reading):** R15 says 'cable bend radius ≥ 10 × OD'. Applied to flexing runs it passes; applied to every fixed bend too, 154 of 444 corners fail (fold former, motor-lead exits, connector fan-outs). This harness reads R15 as the flexing rule.
+- **Question for the lead (R15 reading):** R15 says 'cable bend radius ≥ 10 × OD'. Applied to flexing runs it passes; applied to every fixed bend too, 159 of 452 corners fail (fold former, motor-lead exits, connector fan-outs). This harness reads R15 as the flexing rule.
 - Not checked here: the spirals inside their cassettes (capacity above; C11 coupon), the arm links in the lift sweep (they keep the guide pose, which meets the base at 0.35 m).
 - Robot pose, not harness: L-GRP × deck0 at l.pitch 40°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
 - Robot pose, not harness: L-GRP × skirt0 at l.pitch 40°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
@@ -260,6 +260,7 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 
 | Owner file | Part | Feature | Where (part frame, mm) | Routes |
 |---|---|---|---|---|
+| rnd/parts/roll.py | roll_yaw_block | yaw block: node-feed channel (roll.SND_WAY: node_lead → +Y wall under the plate → up inside the hood) | (-119.9, 110.4, -55.6) (l.rollout), 5.3 mm deep | L-SND, R-SND |
 | rnd/parts/base.py | torque hangers (4) | 15 × 8 mm tab with 2 tie slots reaching r 60 mm at z 140 (the base ring's tie points) | inboard face of each hanger's deck flange | the base ring is laid and plugged before the deck closes the base |
 | rnd/parts/base.py | coupling / plug | 14-pin pogo block instead of 12 (+ LIDAR_TX, LIDAR_RX) and a pocket for the plug's upper half in the coupling's front wall | x −30 … −10, |y| ≤ 22, z 155 … 195 | the lidar's data had no path across the coupling (electrical.md pin list) |
 | rnd/parts/upper.py | hub tray (new printed tray) | ≈ 58 × 96 × 70 mm tray: torso node, 5 USB-CAN adapters, powered USB 3 hub, 12 V 10 A DC-DC, the umbilical / ribbon terminations | x −14 … 44, |y| ≤ 48, z lift − 35 … + 35 (between the pitch cans, in front of the carriage) | the e-tray (60 × 150) is full with the Pi and the 5 V DC-DC |
@@ -286,7 +287,7 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 | wire | 18 AWG high-flex ETFE (umbilical 12 V-input and logic pairs, head 12 V) | 11.1 m | 6.66 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 22 AWG ETFE (head logic 24 V, e-stop loops) | 8.9 m | 2.23 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | STS3215 servo lead, 3-core 24 AWG flat (Molex 5264), 3.6 × 1.2 mm | 7.8 m | 11.70 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
-| wire | 18 AWG silicone (torso 12 V / 5 V runs, pawl, caster solenoid) | 4.1 m | 1.43 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
+| wire | 18 AWG silicone (torso 12 V / 5 V runs, pawl, caster solenoid) | 4.9 m | 1.72 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 14 AWG silicone (base: power board ↔ plug arm feeds, base ring) | 2.4 m | 1.68 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | USB 3.0 flat FPC cable, shielded (head RGB-D across the lift and the neck), 0.4 × 12 mm | 2.3 m | 41.40 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 16 AWG silicone (24 V motor drops in the base) | 2.2 m | 1.10 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
