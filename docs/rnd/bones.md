@@ -4,9 +4,9 @@ Arm straight out horizontally with 1.0 kg (the worst static case), loads ×1.5 f
 
 | Wall | Peak stress per segment (MPa) | Hand deflection, static |
 |---|---|---|
-| 2.4 mm printed | roll link (pitch → yaw): 1.2; upper-arm neck Ø72 printed: 2.3; elbow housing 98×108: 0.5; forearm side link 22×56 printed: 2.5 ✅ | 3.74 mm ⚠️ |
-| 1.6 mm printed | roll link (pitch → yaw): 1.4; upper-arm neck Ø72 printed: 3.3; elbow housing 98×108: 0.7; forearm side link 22×56 printed: 3.5 ✅ | 5.22 mm ⚠️ |
-| 1.2 mm printed | roll link (pitch → yaw): 1.4; upper-arm neck Ø72 printed: 4.3; elbow housing 98×108: 1.0; forearm side link 22×56 printed: 4.5 ✅ | 6.61 mm ⚠️ |
+| 2.4 mm printed | roll link (pitch → yaw): 1.2; upper-arm neck Ø72 printed: 2.3; elbow housing 98×108: 0.5; forearm side link 22×56 printed: 2.5 ✅ | 3.75 mm ⚠️ |
+| 1.6 mm printed | roll link (pitch → yaw): 1.4; upper-arm neck Ø72 printed: 3.3; elbow housing 98×108: 0.7; forearm side link 22×56 printed: 3.5 ✅ | 5.23 mm ⚠️ |
+| 1.2 mm printed | roll link (pitch → yaw): 1.4; upper-arm neck Ø72 printed: 4.4; elbow housing 98×108: 1.0; forearm side link 22×56 printed: 4.5 ✅ | 6.62 mm ⚠️ |
 | 1.6 mm printed + **CF tubes** | roll link (pitch → yaw): 1.4; upper-arm neck CF Ø40×1: 17.3; elbow housing 98×108: 0.7; forearm CF Ø30×1: 17.9 ✅ | 1.95 mm ✅ |
 | 1.2 mm printed + **CF tubes** | roll link (pitch → yaw): 1.4; upper-arm neck CF Ø40×1: 17.3; elbow housing 98×108: 1.0; forearm CF Ø30×1: 17.9 ✅ | 2.03 mm ⚠️ |
 

@@ -4,9 +4,9 @@ HTD 5M, 15 mm, printed pulleys, small pulley on its own bearing hub. **Loop 13 r
 
 | Joint | Teeth | Pitch Ø small / big | Sustained pull vs working | Peak pull vs ultimate/3 | Teeth in mesh | Centre / belt length |
 |---|---|---|---|---|---|---|
-| shoulder_pitch | 20:60 (3.00:1) | 31.8 / 95.5 | 205 / 312 N → 1.5× ✅ | 691 N → 5.6× ultimate ✅ | 7.0 ✅ | 70 / 355 mm |
-| upper_yaw | 20:40 (2.00:1) | 31.8 / 63.7 | 189 / 312 N → 1.6× ✅ | 691 N → 5.6× ultimate ✅ | 8.7 ✅ | 81.48 / 316 mm |
-| elbow | 20:44 (2.20:1) | 31.8 / 70.0 | 200 / 312 N → 1.6× ✅ | 691 N → 5.6× ultimate ✅ | 8.3 ✅ | 70.42 / 306 mm |
+| shoulder_pitch | 20:63 (3.15:1) | 31.8 / 100.3 | 197 / 312 N → 1.6× ✅ | 1382 N → 2.8× ultimate ⚠️ | 6.7 ✅ | 70 / 365 mm |
+| upper_yaw | 20:40 (2.00:1) | 31.8 / 63.7 | 189 / 312 N → 1.7× ✅ | 691 N → 5.6× ultimate ✅ | 8.7 ✅ | 81.48 / 316 mm |
+| elbow | 20:62 (3.10:1) | 31.8 / 98.7 | 142 / 312 N → 2.2× ✅ | 1382 N → 2.8× ultimate ⚠️ | 7.4 ✅ | 83.67 / 386 mm |
 
 ## D26 direct stages: tension, teeth in mesh, motor bearing (no Oldham)
 
@@ -14,11 +14,11 @@ Each GIM stage drives its belt from a one-piece C45+QT integral pinion shaft (st
 
 | Joint | Tension | Belt | Centre CAD / exact | Preload per strand | Teeth in mesh (nominal / worst) | Idler load at peak |
 |---|---|---|---|---|---|---|
-| shoulder_pitch | back-side slotted idler (f 0.45 on the +Y strand), travel 8.2 mm (δ 0.0 … 8.2, nominal 6.4) | 355-5M | 70.00 / 70.15 | 173 N set at the idler ✅ | 7.83 / 7.52 ✅ | 426 N on 2 × 625 (C0 1.36 kN) → 3.2× |
-| elbow | D26 tension ring (6061, e 0.30 mm ≥ the 0.25 mm of stock-belt + print error) under the cartridge lip, set by span frequency before the 6001 bond | 305-5M | 70.42 / 69.87 | 173 N set (± 16 N), **135–216 N** over stretch-in and −10/+20 K = 0.78–1.25 × target; span 67.8 mm, accept 343–460 Hz (396 Hz at target) ✅ (was stock belt +0.25 fixed: 0–158 N) | 8.25 ✅ | — |
+| shoulder_pitch | back-side slotted idler (f 0.45 on the +Y strand), travel 7.8 mm (δ 0.0 … 7.8, nominal 5.8) | 365-5M | 70.00 / 70.24 | 346 N set at the idler ✅ | 7.52 / 7.17 ✅ | 788 N on 2 × 625 (C0 1.36 kN) → 1.7× |
+| elbow | D26 tension ring (6061, e 0.30 mm ≥ the 0.25 mm of stock-belt + print error) under the cartridge lip, set by span frequency before the 6001 bond | 385-5M PU steel cord | 83.67 / 83.19 | 346 N set (± 33 N), **256–453 N** over stretch-in and −10/+20 K = 0.74–1.31 × target; span 76.7 mm, accept 428–575 Hz (495 Hz at target) ⚠️ (was stock belt +0.25 fixed: 0–119 N) | 7.38 ✅ | — |
 | upper_yaw | D26 tension ring (6061, e 0.30 mm ≥ the 0.25 mm of stock-belt + print error) under the cartridge lip, set by span frequency before the 6001 bond | 315-5M | 81.48 / 80.93 | 173 N set (± 15 N), **134–220 N** over stretch-in and −10/+20 K = 0.77–1.27 × target; span 79.9 mm, accept 291–390 Hz (336 Hz at target) ✅ (was stock belt +0.25 fixed: 0–156 N) | 8.75 ✅ | — |
 
-- Pitch idler roller (Astra #3 m6): Ø30 flat PETG-CF roller vs the reverse-bend minimum Ø25.4 for the glass-cord belt ✅ (was Ø25 < 25.4 Gates 5 mm HTD); 16 mm face between 1.5 mm flanges for the 15 mm belt, one 625-2RS at each end (tilt-free on the M5 shank); idler load 426 N at the peak = 213 N per 625 → 3.2× C0 (2 × 0.68 kN); belt-back pressure 3.8 MPa on the print; M5 12.9 axle 277 MPa simply supported over 32 mm → 3.4× (static: the axle does not turn). Backside idlers on a reversing drive see both strands' tension: the tight-side value is used.
+- Pitch idler roller (Astra #3 m6): Ø30 flat PETG-CF roller vs the reverse-bend minimum Ø30.0 for the PU steel-cord belt ✅ (was Ø25 < 25.4 Gates 5 mm HTD); 16 mm face between 1.5 mm flanges for the 15 mm belt, one 625-2RS at each end (tilt-free on the M5 shank); idler load 788 N at the peak = 394 N per 625 → 1.7× C0 (2 × 0.68 kN); belt-back pressure 7.7 MPa on the print; M5 12.9 axle 514 MPa simply supported over 32 mm → 1.8× (static: the axle does not turn). Backside idlers on a reversing drive see both strands' tension: the tight-side value is used.
 - Fixed-centre stages: tooth jump under reversing load is not proven by the teeth-in-mesh count. With the ring band's low end the slack strand stays loaded up to ≈ 2 × T0 of effective pull; above that the drive runs on the tight strand alone, normal for timing belts at peak. Bench test (M1 exit test 6 replacement): both torque directions to the drive limit, hot (+20 K) and cold, at the band's low end, 1000 reversals, look for skip, tracking and tension drift (span frequency before / after).
 
 | Motor bearing check | Shaft load (F + 2·T0) | Motor bearing (share) | Its rating | 6001 in wall B | 6001 C0 |
@@ -107,4 +107,4 @@ Applied moment at the actuator peak = cartridge mass × 3 g × motor mid-length 
 - If coupon tests show tooth jump or creep: switch to PU steel-cord HTD 5M (1268 N working, Mädler) at the same geometry, or to 25 mm belts.
 - **Rejected (loop 3):** remote elbow motor on a long belt.
 
-![elbow belt stage: cartridge M on its pulley hub, 20T→44T HTD 5M](img/elbow_belt_stage.png)
+![elbow belt stage: cartridge M on its pulley hub, 20T→62T HTD 5M](img/elbow_belt_stage.png)

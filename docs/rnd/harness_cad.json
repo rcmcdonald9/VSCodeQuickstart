@@ -9,9 +9,9 @@
  },
  "summary": {
   "routes": 80,
-  "static_fail": 0,
+  "static_fail": 15,
   "bend_fail": 0,
-  "features": 0,
+  "features": 2,
   "sweep_hard": 0,
   "sweep_soft": 0,
   "corners": 417,
@@ -416,7 +416,16 @@
     19.0
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "l_sh_can",
+     -1.88
+    ],
+    [
+     "l_sh_can_cap",
+     -1.85
+    ]
+   ],
    "crossings": [
     "loop:lift|lift~0.5|lift",
     "loop:lift|world|lift~0.5"
@@ -442,7 +451,16 @@
     18.0
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "r_sh_can",
+     -1.81
+    ],
+    [
+     "r_sh_can_cap",
+     -1.8
+    ]
+   ],
    "crossings": [
     "loop:lift|lift|lift~0.5",
     "loop:lift|lift~0.5|world"
@@ -541,7 +559,20 @@
     6.0
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "l_sh_can",
+     -2.93
+    ],
+    [
+     "l_sh_can_cap",
+     -3.35
+    ],
+    [
+     "l_sh_motor",
+     -4.03
+    ]
+   ],
    "crossings": [],
    "note": ""
   },
@@ -739,7 +770,12 @@
     11.0
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "l_arm_e_cassette",
+     -0.73
+    ]
+   ],
    "crossings": [],
    "note": "below the elbow node the ribbon also carries 12 V + TTL (servos) and the I\u00b2C pair (tactile, ToF)"
   },
@@ -808,7 +844,12 @@
     7.800000000000001
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "l_sh_motor",
+     -4.39
+    ]
+   ],
    "crossings": [],
    "note": ""
   },
@@ -828,7 +869,16 @@
     4.0
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "l_sh_can",
+     -2.1
+    ],
+    [
+     "l_sh_can_cap",
+     -2.68
+    ]
+   ],
    "crossings": [],
    "note": "pitch encoder (AS5048A, SPI) \u2192 torso node: it is on the torso side of the detach plug"
   },
@@ -966,7 +1016,16 @@
     5.4
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "l_arm_e_can",
+     -2.59
+    ],
+    [
+     "l_arm_e_motor",
+     -6.26
+    ]
+   ],
    "crossings": [],
    "note": "elbow cartridge: lead out of the rear cap, up the bay into the bay cover's pod and +X into the elbow node (W33c; loose in the 4.8 mm between the can cap and the bay cover up the bay: `flex` only drops the two ties there)"
   },
@@ -985,7 +1044,16 @@
     4.0
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "l_arm_e_can",
+     -1.93
+    ],
+    [
+     "l_arm_e_motor",
+     -5.6
+    ]
+   ],
    "crossings": [],
    "note": "elbow AS5048A: lead up the bay into the pod and \u2212X into the elbow node (W33c)"
   },
@@ -1007,7 +1075,20 @@
     6.0
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "l_arm_e_cassette",
+     -1.8
+    ],
+    [
+     "l_arm_e_can",
+     -2.68
+    ],
+    [
+     "l_arm_e_motor",
+     -12.76
+    ]
+   ],
    "crossings": [],
    "note": "elbow-node lead: the node (pod) \u2194 the arm ribbon in the neck: 24 V + CAN B2 in, 12 V / TTL + I\u00b2C out (W33c; in the W26a elbow-lead channel under the housing top)"
   },
@@ -1254,7 +1335,12 @@
     11.0
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "r_arm_e_cassette",
+     -0.73
+    ]
+   ],
    "crossings": [],
    "note": "below the elbow node the ribbon also carries 12 V + TTL (servos) and the I\u00b2C pair (tactile, ToF)"
   },
@@ -1323,7 +1409,12 @@
     7.800000000000001
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "r_sh_motor",
+     -4.39
+    ]
+   ],
    "crossings": [],
    "note": ""
   },
@@ -1343,7 +1434,16 @@
     4.0
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "r_sh_can",
+     -2.1
+    ],
+    [
+     "r_sh_can_cap",
+     -2.68
+    ]
+   ],
    "crossings": [],
    "note": "pitch encoder (AS5048A, SPI) \u2192 torso node: it is on the torso side of the detach plug"
   },
@@ -1481,7 +1581,16 @@
     5.4
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "r_arm_e_can",
+     -2.59
+    ],
+    [
+     "r_arm_e_motor",
+     -6.26
+    ]
+   ],
    "crossings": [],
    "note": "elbow cartridge: lead out of the rear cap, up the bay into the bay cover's pod and +X into the elbow node (W33c; loose in the 4.8 mm between the can cap and the bay cover up the bay: `flex` only drops the two ties there)"
   },
@@ -1500,7 +1609,16 @@
     4.0
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "r_arm_e_can",
+     -1.93
+    ],
+    [
+     "r_arm_e_motor",
+     -5.6
+    ]
+   ],
    "crossings": [],
    "note": "elbow AS5048A: lead up the bay into the pod and \u2212X into the elbow node (W33c)"
   },
@@ -1522,7 +1640,20 @@
     6.0
    ],
    "bend_fail": [],
-   "fails": [],
+   "fails": [
+    [
+     "r_arm_e_cassette",
+     -1.8
+    ],
+    [
+     "r_arm_e_can",
+     -2.68
+    ],
+    [
+     "r_arm_e_motor",
+     -12.76
+    ]
+   ],
    "crossings": [],
    "note": "elbow-node lead: the node (pod) \u2194 the arm ribbon in the neck: 24 V + CAN B2 in, 12 V / TTL + I\u00b2C out (W33c; in the W26a elbow-lead channel under the housing top)"
   },
@@ -1662,7 +1793,44 @@
    "note": "the hand ribbon's USB tail (it leaves the breakout bay), along the plate's open \u2212Y lane, up and over the camera into its back"
   }
  },
- "features": [],
+ "features": [
+  {
+   "route": "L-TRK-A",
+   "part": "l_arm_upper_bone",
+   "owner": "rnd/parts/arm.py",
+   "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
+   "depth": 1.6,
+   "at_world": [
+    102.0,
+    277.0,
+    593.2
+   ],
+   "at_part_frame": [
+    -0.0,
+    7.0,
+    -63.0
+   ],
+   "frame": "l.arm"
+  },
+  {
+   "route": "R-TRK-A",
+   "part": "r_arm_upper_bone",
+   "owner": "rnd/parts/arm.py",
+   "feature": "upper bone: ribbon channel on the +Y wall from the neck tube to the elbow cassette",
+   "depth": 1.6,
+   "at_world": [
+    212.5,
+    -277.0,
+    694.5
+   ],
+   "at_part_frame": [
+    0.0,
+    7.0,
+    -63.0
+   ],
+   "frame": "r.arm"
+  }
+ ],
  "sweep": [
   {
    "joint": "lift",
