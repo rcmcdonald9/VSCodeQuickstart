@@ -751,6 +751,15 @@ def build(argv):
             n_fix, n_left = patch_open(board, rip_budget=int(os.environ.get("PIP_PCB_RIP", "30")))
             tie_ends(board)
             print(f"{LAY['name']}: open connections finished by the generator's own router: {n_fix} (left: {n_left})")
+        if ses_in and LAY.get("hand_routes") and Path(ses_in).name == LAY.get("hand_routes_ses"):
+            # W36b: what the routers left open on this session, drawn by hand (fixed coordinates, locked); the unlocked tracks
+            # they cross are removed and their nets re-joined by the leftover router (GND re-joins through its pours after the fill)
+            netclasses(board)
+            n_h, vic = hand_routes(board, LAY["hand_routes"])
+            vic = [v for v in vic if v != "GND"]
+            n_j, n_l = patch_open(board, only=vic) if vic else (0, 0)
+            print(f"{LAY['name']}: hand-routed items {n_h}; nets whose crossed tracks were removed and re-joined: {', '.join(vic) or '-'} "
+                  f"({n_j} joins, {n_l} left)")
         board.Save(str(PCB))
         restore_pro()
         routed = True
@@ -1573,6 +1582,107 @@ def kelvin_link(board):
     board.Add(tr)
     # W31a: the sense side (NT3 pad 2 → U21 pin 2, VIN_SNS) is routed like any net (a fixed L stub assumed W27a's U21 position)
     return 1
+
+
+def hand_routes(board, routes):
+    """W36b: connections drawn by hand (a layout's `hand_routes`: (net, "F" | "B", [(x, y), ...]) polylines and (net, "via", (x, y))
+    through vias, board mm, the net's class width / via), added after the leftover router and locked. Unlocked tracks / vias of
+    other signal nets (GND included: its pours refill) closer than the class clearance are removed first; the stop path, the
+    Kelvin taps, the plane nets, power copper wider than 0.3 mm and every locked item are never touched. Returns (items added, nets whose copper was
+    removed: the caller re-joins them with the leftover router)."""
+    from shapely.geometry import LineString, Point
+    if not routes:
+        return 0, []
+    ns = _NETSET.get("v") or {}
+    nc = {c["name"]: (c["clearance"], c["track_width"], c["via_diameter"], c["via_drill"]) for c in ns.get("classes", [])}
+    pat = {a["pattern"]: a["netclass"] for a in (ns.get("netclass_patterns") or [])}
+    cls = lambda n: nc.get(pat.get(n, "Default"), (0.2, 0.25, 0.8, 0.4))   # noqa: E731
+    keep = set(PREROUTE + LAY.get("preroute", []) + list(LAY.get("planes") or ())) | {"VIN_SNS", "Q9_D"}
+    nets = {r[0]: board.FindNet(r[0]) for r in routes}
+    shapes = []                                   # (net, layer, geometry)
+    for net, kind, geo in routes:
+        clr, w, vd, _ = cls(net)
+        if kind == "via":
+            shapes += [(net, L, Point(geo).buffer(vd / 2, 16)) for L in "FB"]
+        else:
+            shapes.append((net, kind, LineString(geo).buffer(w / 2, 8)))
+
+    def mm(v):
+        return pcbnew.ToMM(v.x) - OX, pcbnew.ToMM(v.y) - OY
+    victims, ends = set(), []
+    for t in list(board.GetTracks()):
+        n = t.GetNetname()
+        if t.IsLocked() or n in keep or (pat.get(n, "Default") == "POWER" and pcbnew.ToMM(t.GetWidth()) > 0.3):
+            continue                              # a power net's thin (sense) track may go: it is re-joined like the others
+        if t.GetClass() == "PCB_VIA":
+            g, lays = Point(mm(t.GetPosition())).buffer(pcbnew.ToMM(t.GetWidth()) / 2, 16), "FB"
+        else:
+            p0, p1 = mm(t.GetStart()), mm(t.GetEnd())
+            g = LineString([p0, p1]).buffer(pcbnew.ToMM(t.GetWidth()) / 2, 8) if p0 != p1 else Point(p0).buffer(pcbnew.ToMM(t.GetWidth()) / 2)
+            lays = {pcbnew.F_Cu: "F", pcbnew.B_Cu: "B"}.get(t.GetLayer(), "")
+        if any(sn != n and L in lays and g.distance(s) < max(cls(n)[0], cls(sn)[0]) for sn, L, s in shapes):
+            if t.GetClass() != "PCB_VIA":
+                ends += [(n, p0), (n, p1)]
+            board.Delete(t)
+            victims.add(n)
+    for v in [t for t in board.GetTracks() if t.GetClass() == "PCB_VIA" and not t.IsLocked() and t.GetNetname() in victims]:
+        p, r = mm(v.GetPosition()), pcbnew.ToMM(v.GetWidth()) / 2       # a via a removed track ended on, now joined to no track: gone
+        vn = v.GetNetname()
+        if any(n == vn and math.dist(p, e) <= r for n, e in ends) and not any(
+                t.GetClass() != "PCB_VIA" and t.GetNetname() == vn and min(math.dist(p, mm(t.GetStart())), math.dist(p, mm(t.GetEnd()))) <= r
+                for t in board.GetTracks()):
+            board.Delete(v)
+    added = 0
+    for net, kind, geo in routes:
+        _, w, vd, vdr = cls(net)
+        objs = [add_via(board, nets, net, geo[0], geo[1], d=vd, drill=vdr)] if kind == "via" else \
+            add_track(board, nets, net, geo, w=w, layer=pcbnew.B_Cu if kind == "B" else pcbnew.F_Cu)
+        for o in objs:
+            o.SetLocked(True)
+        added += len(objs)
+    # the removed tracks' leftovers: a stub of a victim net without zones with a free end (no pad, via or track of its net there)
+    # goes, then the next one, until none is left
+    from shapely.geometry import Polygon
+    zpoly = [(net, layer[0], Polygon(pts)) for net, layer, pts, prio, clr in zone_specs()]
+    zpoly += [("GND", layer[0], Polygon(pts)) for layer, pts, prio, clr in LAY.get("gnd_pours", [])]
+    pads = [(pd.GetNetname(), {L for L, li in (("F", pcbnew.F_Cu), ("B", pcbnew.B_Cu)) if pd.IsOnLayer(li)}, pd.GetBoundingBox())
+            for fp in board.GetFootprints() for pd in fp.Pads() if pd.GetNetname() in victims]
+    prune = victims - {zn for zn, _, _ in zpoly}        # a zone net's stub may be what joins its copper: kept
+    changed = True
+    while changed:
+        changed = False
+        trs = [t for t in board.GetTracks() if t.GetNetname() in prune]
+        for t in trs:
+            n = t.GetNetname()
+            if t.IsLocked():
+                continue
+            if t.GetClass() == "PCB_VIA":
+                p, r = mm(t.GetPosition()), pcbnew.ToMM(t.GetWidth()) / 2
+                lays_on = {("F" if o.GetLayer() == pcbnew.F_Cu else "B") for o in trs if o is not t and o.GetClass() != "PCB_VIA" and o.GetNetname() == n
+                           and LineString([mm(o.GetStart()), mm(o.GetEnd())]).distance(Point(p)) <= r}
+                lays_on |= {L for pn, pl, bb in pads if pn == n and bb.Contains(V(*p)) for L in pl}
+                if len(lays_on) < 2 and not any(zn == n for zn, L, zg in zpoly if zg.contains(Point(p))):
+                    board.Delete(t)          # a via joined on one layer only (or none) and in none of its net's zones
+                    changed = True
+                    break
+                continue
+            L = "F" if t.GetLayer() == pcbnew.F_Cu else "B"
+            w = pcbnew.ToMM(t.GetWidth()) / 2
+            for e in (mm(t.GetStart()), mm(t.GetEnd())):
+                pe = Point(e)
+                joined = any(o is not t and o.GetNetname() == n and (
+                    (o.GetClass() == "PCB_VIA" and math.dist(e, mm(o.GetPosition())) <= pcbnew.ToMM(o.GetWidth()) / 2 + w) or
+                    (o.GetClass() != "PCB_VIA" and o.GetLayer() == t.GetLayer() and
+                     LineString([mm(o.GetStart()), mm(o.GetEnd())]).distance(pe) <= pcbnew.ToMM(o.GetWidth()) / 2 + w)) for o in trs)
+                joined = joined or any(pn == n and L in pl and bb.Contains(V(*e)) for pn, pl, bb in pads)
+                joined = joined or any(zn == n and zl == L and zg.contains(pe) for zn, zl, zg in zpoly)
+                if not joined:
+                    board.Delete(t)
+                    changed = True
+                    break
+            if changed:
+                break
+    return added, sorted(victims)
 
 
 def tie_ends(board, ties=None):

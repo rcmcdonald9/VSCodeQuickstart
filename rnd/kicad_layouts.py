@@ -183,6 +183,44 @@ def power():
                       # U1's two F1_OUT pins sit just off the F1_OUT copper (B.Cu from y 11.3): a via each into it (run 13 / 14: open)
                       ("F1_OUT", [(79.5, 11.8), (79.5, 13.4)]), ("F1_OUT", [(81.7, 9.9), (83.0, 8.6)]), ("F1_OUT", [(83.0, 8.6), (83.0, 12.6)], "B")],
         fixed_vias=[("F1_OUT", 79.5, 13.4), ("F1_OUT", 83.0, 8.6)],
+        # W36b: the four connections run 14 (seed 27) left open, drawn by hand (rnd/kicad_pcb.py hand_routes: added after the
+        # leftover router and locked; the unlocked tracks they cross are removed and their nets re-joined). (net, layer, polyline)
+        # or (net, "via", (x, y)); class width / via (0.25 mm, 0.8 / 0.4 mm). Found with a raster router on the run-14 board, then
+        # fixed here as coordinates, so the board reproduces from the run-14 session (applied only on an import of that session).
+        hand_routes_ses="safety_power_run14s27.ses",
+        hand_routes=[
+            # C134 pad 1 (B.Cu, boxed in by the locked stop-path diagonals) up to the +3V3 track on F.Cu: 24.8 mm, 1 via
+            ("+3V3", "B", [(147.8, 65.13), (148.1, 64.66), (157.5, 56.46), (162.6, 56.86), (164.0, 57.36), (166.1, 56.56), (168.5, 54.16)]),
+            ("+3V3", "via", (168.5, 54.16)),
+            # R50 pad 2 out across R50's thin VIN lead (re-joined by the leftover router) to the PRE_N copper at R51 / U4: 17.9 mm, 1 via
+            ("PRE_N", "F", [(175.93, 38.36), (175.52, 37.98), (173.62, 37.08), (164.12, 38.28), (162.42, 39.98)]),
+            ("PRE_N", "B", [(162.42, 39.98), (161.32, 40.78), (159.22, 41.18), (159.02, 41.38)]),
+            ("PRE_N", "via", (162.42, 39.98)),
+            # U7 pin 3 round U7's GND pin (its link to R49 crosses; GND re-joins through the pour), under U7's GND track and along the
+            # band's lower edge to U16 pin 5: 37.2 mm, B.Cu only
+            ("U16_Q", "B", [(202.51, 58.85), (201.35, 59.35), (200.75, 60.95), (201.95, 62.45), (202.65, 62.85), (224.35, 62.25), (225.25, 61.25),
+                            (224.95, 58.35), (221.35, 54.85), (221.25, 54.95), (220.9, 55.1)]),
+            # U9 pin 5 (B.Cu) down band A and leg B to R15 pad 1 (F.Cu), across the locked stop-path diagonals: 97.6 mm, 9 vias
+            ("Q4_DRV", "B", [(163.27, 33.89), (160.88, 34.49), (160.58, 35.79)]),
+            ("Q4_DRV", "F", [(160.58, 35.79), (159.38, 36.09), (151.98, 33.89), (151.48, 33.39)]),
+            ("Q4_DRV", "B", [(151.48, 33.39), (150.68, 35.49)]),
+            ("Q4_DRV", "F", [(150.68, 35.49), (156.78, 40.29), (162.98, 46.89)]),
+            ("Q4_DRV", "B", [(162.98, 46.89), (159.68, 49.99)]),
+            ("Q4_DRV", "F", [(159.68, 49.99), (160.78, 51.49)]),
+            ("Q4_DRV", "B", [(160.78, 51.49), (156.58, 54.69), (150.38, 61.39)]),
+            ("Q4_DRV", "F", [(150.38, 61.39), (156.28, 70.79)]),
+            ("Q4_DRV", "B", [(156.28, 70.79), (152.88, 74.99), (150.48, 88.29), (149.28, 89.29), (142.38, 92.99)]),
+            ("Q4_DRV", "F", [(142.38, 92.99), (138.78, 93.19), (137.88, 92.26)]),
+            ("Q4_DRV", "via", (160.58, 35.79)), ("Q4_DRV", "via", (151.48, 33.39)), ("Q4_DRV", "via", (150.68, 35.49)),
+            ("Q4_DRV", "via", (162.98, 46.89)), ("Q4_DRV", "via", (159.68, 49.99)), ("Q4_DRV", "via", (160.78, 51.49)),
+            ("Q4_DRV", "via", (150.38, 61.39)), ("Q4_DRV", "via", (156.28, 70.79)), ("Q4_DRV", "via", (142.38, 92.99)),
+            # +5V to C17: its B.Cu link is the one Q4_DRV's escape from U9 crosses (the only way out); re-drawn north of it
+            ("+5V", "B", [(152.52, 33.04), (151.22, 32.44), (147.85, 34.4)]),
+            # +12V: the B.Cu piece that re-drawn +5V link crosses, hopped over on F.Cu
+            ("+12V", "F", [(153.72, 32.21), (149.62, 32.21)]),
+            ("+12V", "B", [(149.62, 32.21), (148.62, 32.21)]),
+            ("+12V", "via", (153.72, 32.21)), ("+12V", "via", (149.62, 32.21)),
+        ],
         preroute=["VIN_SNS"],   # its R85 / C133 branch routed and locked with the stop path
         gnd_pours=[("F.Cu", P_OUT, 0, 0.5), ("B.Cu", P_OUT, 0, 0.5)],
         edge_band=0.9,
