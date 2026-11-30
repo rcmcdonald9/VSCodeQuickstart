@@ -567,7 +567,8 @@ HEADL = dict(y_fixed=-12.1, y_move=-58.8, top=1160.0, Lr=920.0)
 # W33b (guide v5 checker, "hub board finger room", 31 rows): the v5 hub board stood on edge at y = 0 with headers on both
 # faces plugging along ±y, which left 27 mm between a header and the pitch cans for a Ø20 finger plus the park travel. The
 # hub board now lies FLAT on the tray floor (upper.HUB_TRAY, floor top at lift − 37.5) and every lead plugs DOWN into it on
-# a 20 mm grid: columns x −4 / 16 / 36, rows y 0, ±20, ±40 (13 sites; (16, ±20) are the AI bay's posts at (24, ±12)).
+# a 20 mm grid: columns x −4 / 16 / 36, rows y 0, ±20, ±40 (13 sites; (16, ±20) are the AI bay's posts at (24, ±12)); W40b
+# (D20): re-laid as a hex grid inside |y| 35, see HUB_SITE.
 # Above the board the torso is open to its top (z 853) but for the AI bay's ring walls (z ≥ 794, x ≥ 23), so each plug's
 # finger column (Ø20, park + 30 mm over its rear face) is clear: the carriage (x ≤ −16), the deck's back flange (x ≤ −14,
 # z ≤ 734), the cans (|y| ≥ 56.6), the Pi (x ≥ 47) and the posts (≥ 13.2 from a site) stay outside it, and a neighbour's
@@ -579,9 +580,16 @@ HEADL = dict(y_fixed=-12.1, y_move=-58.8, top=1160.0, Lr=920.0)
 # Robot coordinates at lift 0.75 (frame "lift"); the board is not drawn (each site's socket box stands for its header).
 # A route ends on the header's mating face (HUB_Z), so its connector body stands on it along +z.
 HUB_Z = 713.0                                  # header mating face, 0.5 mm over the tray floor (lift − 37.5 = 712.5)
-HUB_SITE = {"PIT": (-4.0, 40.0), "UMB": (-4.0, 20.0), "PWL": (-4.0, 0.0), "HLIFT": (-4.0, -20.0),
-            "PEN": (16.0, 40.0), "EST": (16.0, 0.0),
-            "TRKT": (36.0, 40.0), "SPK": (36.0, 20.0), "MIC": (36.0, 0.0), "CHL": (36.0, -20.0)}   # (x, y); PIT / PEN / TRKT: left (+y), mirrored on the right
+# W40b (D20): the GIM8108-8 pitch cans' rear faces stand at |y| 46.6 (GIM6010 56.6), so the ±40 row's Ø20 finger columns
+# (PIT, PEN, TRKT: to |y| 50) ran 2–3.3 mm into the cans / caps (guide 15.2 / 15.3, 22 rows) and the tray (|y| ≤ 46) stopped
+# the pitch swap. The board is re-laid inside |y| 35 (finger to 45: 1.6 mm off the can face) on a hex grid at 20 mm: rows
+# 0 and ±35 at x −4 / 16 / 36, rows ±17.5 at x 6 / 26 (staggered 10 mm: 20.2 mm between neighbours, so a neighbour's
+# connector (≤ 9 mm half-width) still stays ≥ 1 mm off a finger column). Same 13 sites and the same row per lead as the
+# 20 mm grid (outer: pitch motor, encoder, arm ribbon; ±17.5: umbilical / speaker, head lead / chest light; centre: pawl,
+# e-stop, mic); the AI bay's rear posts move out of the grid to (42.5, ±17.5) (upper.HUB_TRAY, now |y| ≤ 36).
+HUB_SITE = {"PIT": (-4.0, 35.0), "UMB": (6.0, 17.5), "PWL": (-4.0, 0.0), "HLIFT": (6.0, -17.5),
+            "PEN": (16.0, 35.0), "EST": (16.0, 0.0),
+            "TRKT": (36.0, 35.0), "SPK": (26.0, 17.5), "MIC": (36.0, 0.0), "CHL": (26.0, -17.5)}   # (x, y); PIT / PEN / TRKT: left (+y), mirrored on the right
 
 
 def _hub(key, z=HUB_Z):
@@ -663,10 +671,12 @@ def torso_routes():
     R.append(_mk("T-EST", {"22e": 4, "26c": 2}, [("lift", (-30.0, 80.0, 856.0)), ("lift", (-30.0, 80.0, 846.0)), ("lift", (6.0, 36.0, 836.0)),
                  ("lift", _hub("EST", 800.0)), ("lift", _hub("EST"))], group="pigtail", skip=(3.0, 1.0),
                  via={"torso_shell": "torso top: the e-stop's Ø22 panel hole (upper.ESTOP)"}))
+    # W40b: the speaker and chest-light leads come in between the AI bay's rear post (42.5, ±17.5) and the arm ribbon's parked
+    # XT60 on the board's outer row (36, ±35; guide 7.2 / 7.11 / 15.3: across the old (46, ±40) corner they ran through it)
     R.append(_mk("T-CHL", {"26c": 3}, [("lift", (128.0, -60.0, 720.0)), ("lift", (112.0, -68.0, 730.0)), ("lift", (100.0, -68.0, 752.0)),
-                 ("lift", (60.0, -62.0, 752.0)), ("lift", (46.0, -40.0, 752.0)), ("lift", _hub("CHL", 752.0)), ("lift", _hub("CHL"))],
+                 ("lift", (60.0, -62.0, 752.0)), ("lift", (52.0, -30.0, 752.0)), ("lift", (40.0, -24.0, 752.0)), ("lift", _hub("CHL", 752.0)), ("lift", _hub("CHL"))],
                  group="pigtail", skip=(1.0, 1.0)))
-    R.append(_mk("T-SPK", {"22e": 2}, [("lift", (110.0, 50.0, 690.0)), ("lift", (110.0, 82.0, 700.0)), ("lift", (60.0, 82.0, 746.0)), ("lift", (46.0, 40.0, 752.0)),
+    R.append(_mk("T-SPK", {"22e": 2}, [("lift", (110.0, 50.0, 690.0)), ("lift", (110.0, 82.0, 700.0)), ("lift", (60.0, 82.0, 746.0)), ("lift", (52.0, 30.0, 752.0)), ("lift", (40.0, 24.0, 752.0)),
                  ("lift", _hub("SPK", 752.0)), ("lift", _hub("SPK"))],
                  group="pigtail", note="speaker (3 W, Ø40): not in the CAD; drawn behind the chest at the lower front"))
     R.append(_mk("T-MIC", {"usb2": 1}, [("lift", (100.0, 0.0, 851.0)), ("lift", (100.0, 0.0, 785.0)), ("lift", _hub("MIC", 785.0)), ("lift", _hub("MIC"))],

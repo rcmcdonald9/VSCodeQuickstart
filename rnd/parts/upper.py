@@ -394,7 +394,7 @@ def torso(lift_mm: float):
 # W26a (docs/rnd/harness.md "hub tray"): the e-tray (60 × 150, x 45 … 105) is full with the Pi and the 5 V DC-DC, so the torso
 # node, the 5 USB-CAN adapters, the powered USB 3 hub, the 12 V 10 A DC-DC and the umbilical / arm-ribbon terminations get a
 # printed tray between the pitch cans, in front of the carriage: x −14 … 44, |y| ≤ 46 (the cans are at |y| ≥ 56.6 and back off
-# 8.5 mm along y for a swap: 2 mm left), boards on a 2.5 mm floor at lift − 40, open on its ±y edges (the trunks and pigtails
+# 8.5 mm along y for a swap: 2 mm left; W40b D20: |y| ≤ 36, see HUB_TRAY), boards on a 2.5 mm floor at lift − 40, open on its ±y edges (the trunks and pigtails
 # come in over them at lift − 34 … + 35), and a back flange against the carriage's front
 # face with 2 × M3 × 10 into heat-set inserts. It is printed in one piece with the e-tray (x 45 … 111, 6 mm; it was a
 # loose plate in the CAD: rnd/fastener_audit.py) as the torso's electronics deck, drawn as the "e_tray" entry; four Ø6 posts
@@ -411,8 +411,13 @@ PORT_Y_IN = 172.0
 ESTOP = dict(x=-30.0, y=80.0, hole=22.3)
 TORSO_M4 = ((-67.0, 75.0), (-67.0, 100.0))         # W26a: (x, |y|) of the half-shell's M4 into the shoulder tie (shoulder.SHOULDER_TIE boss)
 BACK_SLOT = dict(y=(44.0, 56.0), z_p=(-40.0, -2.0), z_m=(-40.0, -10.0))   # +y slot runs on up for the pawl solenoid's lead (T-PWL)
-HUB_TRAY = dict(x=(-14.0, 45.5), y=46.0, z=(-40.0, -37.5), t=2.0, flange=(-17.0, -14.0, 24.0), screws=((-17.0, 30.0), (-17.0, -30.0)), screw_z=-28.0,
-                posts=((24.0, 12.0), (24.0, -12.0), (107.5, 44.0), (107.5, -44.0)))   # under the bay's rear / side walls, clear of the leads that end at the tray's back (x 25 … 44, |y| 30 … 46)
+# W40b (D20): the GIM8108-8 pitch cans' rear faces stand at |y| 46.6 (GIM6010 56.6) and the swap backs each can off 8.5 mm
+# inboard (to |y| 38.1), so the tray's ±y edges come in 46 → 36 (2.1 mm left, as before) and the hub board is re-laid inside
+# |y| 35 (harness_cad.HUB_SITE: rows 0 / ±17.5 / ±35, staggered 10 mm). Its 13 sites fill the board as a hex grid at 20 mm,
+# which leaves no room for the AI bay's rear posts at (24, ±12): they move forward to (42.5, ±17.5), behind the board's front
+# column (x 36: 18.7 mm off its sites, ≥ 13.2 needed) and 1.5 mm behind the Pi, under the bay's floor (sockets there).
+HUB_TRAY = dict(x=(-14.0, 45.5), y=36.0, z=(-40.0, -37.5), t=2.0, flange=(-17.0, -14.0, 24.0), screws=((-17.0, 30.0), (-17.0, -30.0)), screw_z=-28.0,
+                posts=((42.5, 17.5), (42.5, -17.5), (107.5, 44.0), (107.5, -44.0)))   # W40b: rear posts under the bay floor; front ones under its side walls
 
 
 def hub_tray(lift_mm: float) -> Part:

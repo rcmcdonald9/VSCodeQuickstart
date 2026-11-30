@@ -82,8 +82,8 @@ B6001 = (3.45, "eBay VXB 10 × 6001 (12×28×8) $34.49 pro rata (2026-11-27 sear
 B61901 = (3.85, "Zoro Tritan 61901-2RS $3.85 each (2026-11-27 search snapshot; ZEN £2.82 ex VAT at Bearing Boys)")
 B625 = (0.99, "OpenBuilds 625-2RS $0.99 each (2026-11-27 search snapshot; RS PRO 10-pack £17.20 ex VAT)")
 IDLER_HW = (1.5, "ESTIMATE: ISO 4762 M5 × 40 (cut to 38) + captive M5 nut + 2 Ø8 × 5.3 spacers + M4 × 20 jack screw + nut")
-STRAP = (4.0, "ESTIMATE: 3 mm 6061-T6 strap 70 × 14 + 4 holes, rides on the SendCutSend-class chassis-ring order")
-STRAP_HW = (1.0, "ESTIMATE: 4 × M4 × 12 ISO 4762 + 2 M4 heat-set inserts (from the 100-pack)")
+STRAP = (4.0, "ESTIMATE: 3 mm 6061-T6 strap 77 × 14 + 4 holes + an ear-lobe notch (W37a; shoulder.SLOT_KEY), rides on the SendCutSend-class chassis-ring order")
+STRAP_HW = (1.0, "ESTIMATE: 4 × M4 × 10 ISO 4762 + 4 M4 washers + 2 M4 heat-set inserts (from the 100-pack)")
 SLEEVE = (7.0, "ESTIMATE: turned 42CrMo4+QT, Ø ± 0.02, length = print − 0.05; JLCCNC lists CNC turning from $5.00 a part (jlccnc.com, "
                "2026-11-27 search), + ≈ $2 for the QT bar and the length tolerance; US instant-quote shops (Xometry / Hubs class) cost several times this")
 STOP_BUSH_P = (10.0, "ESTIMATE: stepped Ø10 / Ø7 bush, Ø7.2 / Ø4.3 bores, 42CrMo4+QT, turned (basis as the sleeves)")   # W13; out since W16c (R17)
@@ -432,7 +432,7 @@ def step2_common():
         ("Stages (D26)", "6001-2RS (12×28×8): the stub's far end in wall B's bonded bushing", 3, *B6001[:1], "yaw, pitch, elbow (the 6801 pairs went with the Oldham shafts)", B6001[1]),
         ("Stages (D26)", "Pitch idler: 2 × 625-2RS + M5 axle, captive nut, spacers, M4 jack screw", 1, 2 * B625[0] + IDLER_HW[0],
          "the pitch belt's back-side slotted idler (rnd/belts.py IDLERS); elbow / yaw run at fixed centres", B625[1] + "; " + IDLER_HW[1]),
-        ("Stages (D26)", "Pitch exit-slot strap, 3 mm 6061-T6, + 4 × M4 × 12 + 2 inserts", 1, STRAP[0] + STRAP_HW[0],
+        ("Stages (D26)", "Pitch exit-slot strap, 3 mm 6061-T6, + 4 × M4 × 10 + washers + 2 inserts", 1, STRAP[0] + STRAP_HW[0],
          "ties the inner wall across the cartridge's exit slot (shoulder.slot_strap; the printed key is in the print plan)", STRAP[1] + "; " + STRAP_HW[1]),
         ("Thermal (M7, from Step 1)", "Aluminium finned rear cap for the yaw GIM6010 cartridge, **after seller question 6** confirms the mounting face", 1, *AL_CAP[:1],
          "sleeve vs cap difference (thermal.md: closed sleeve 0.65 × rated continuous)", AL_CAP[1]),

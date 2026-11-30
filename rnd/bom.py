@@ -319,7 +319,7 @@ def items(d=BASELINE, timer=None):
     A("Drive & structure", f"Stub screws: DIN 7984 M3 × 6 8.8 (8 per stub, {8 * (ns + 1)}), 100-pack; Loctite 243 from the fasteners line", 1, *K.M3X6_PACK)
     A("Drive & structure", "D26 pitch idler (×2, one per arm): 2 × 625-2RS on an M5 × 40 axle (cut to 38) + captive nut + spacers, M4 jack screw + nut "
       "(the roller is printed; elbow / yaw run at fixed centres)", 2, 2 * K.B625[0] + K.IDLER_HW[0], K.B625[1] + "; " + K.IDLER_HW[1])
-    A("Drive & structure", "D26 pitch exit-slot strap (×2): 3 mm 6061-T6 70 × 14 across the cartridge's exit slot + 4 × M4 × 12 + 2 heat-set inserts "
+    A("Drive & structure", "D26 pitch exit-slot strap (×2): 3 mm 6061-T6 77 × 14, notched round the cartridge's ear lobe (W37a), across the exit slot + 4 × M4 × 10 + washers + 2 heat-set inserts "
       "(the key is printed)", 2, K.STRAP[0] + K.STRAP_HW[0], K.STRAP[1] + "; " + K.STRAP_HW[1])
     A("Drive & structure", "D26 tension ring (Astra #3 m6) at the elbow and yaw of each arm: turned 6061-T6, bore eccentric 0.30 mm, under the cartridge's "
       "centring lip, set by span frequency before the 6001 bond (belt_stage.TENSION_RING; belts.md: 0–165 N → 134–220 N preload)",

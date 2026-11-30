@@ -391,6 +391,11 @@ CONNECTORS = {
     "PLUGUP": ("mast-foot plug, upper half: 3 × XT60 + 14-pin pogo in one printed housing", (20.0, 40.0, 20.0), "–", 0.00, "counted under XT60 / pogo"),
 }
 SIDES = {"l": ("L", "left", "B"), "r": ("R", "right", "C")}      # label prefix, name, CAN letter (B1/B2 left, C1/C2 right)
+def _arm_motor(j):                                                 # W40b: the motor the run's arm set puts on that joint (D20: GIM8108-8)
+    from .params import BASELINE as _D
+    return _D.arm.joints[j][0]
+
+
 POCKETED = ("DETACH", "PLUGUP")      # plug halves seated in pockets the part owners cut for them (W24c / W26a)
 
 # Guide steps (rnd/video/web_steps.json, read only): index → title; a pre-wire happens right after the sub-step named.
@@ -443,7 +448,7 @@ PIGTAILS = [
          mate="safety-board e-stop header (W31a logic board J15)", park="lead up through its deck hole as the deck goes on", trunk="power board", step=2, sub=3,   # W38a: laid once the logic board is on (it ends over it)
          test="each NC loop < 1 Ω released, open when pressed"),
     # --- torso ---
-    *[dict(route=f"{S}-PIT", module=f"{nm.capitalize()} shoulder-pitch cartridge (GIM6010-8, {c}1 0x01)", label=f"{S}-PIT-PC {c}1:0x01",
+    *[dict(route=f"{S}-PIT", module=f"{nm.capitalize()} shoulder-pitch cartridge ({_arm_motor("shoulder_pitch")}, {c}1 0x01)", label=f"{S}-PIT-PC {c}1:0x01",
            circ=f"24 V (arm branch) + CAN {c}1", conn="XT30-22", mate="pitch drop on the torso run of the pitch ribbon",
            park="clip on the bracket's inboard face, toward the hub tray", trunk=f"{S} pitch ribbon", step=6, sub=0,
            test="as the wheels") for s, (S, nm, c) in SIDES.items()],
@@ -488,7 +493,7 @@ PIGTAILS = [
         dict(route=f"{S}-REN", module=f"{nm.capitalize()} roll encoder (AS5048A PWM)", label=f"{S}-REN-S", circ="PWM (3V3 from an LDO on the 24 V pair)", conn="solder",
              mate="one core of the shoulder ribbon (28 AWG) at the roll ring", park="groove on the ring's outer face", trunk=f"{S} shoulder ribbon", step=9, sub=0,
              test="PWM duty changes with roll (scope)"),
-        dict(route=f"{S}-ELB", module=f"{nm.capitalize()} elbow cartridge (GIM6010-8, {c}2 0x04)", label=f"{S}-ELB-PC {c}2:0x04", circ=f"24 V + CAN {c}2",
+        dict(route=f"{S}-ELB", module=f"{nm.capitalize()} elbow cartridge ({_arm_motor("elbow")}, {c}2 0x04)", label=f"{S}-ELB-PC {c}2:0x04", circ=f"24 V + CAN {c}2",
              conn="XT30-22", mate="elbow-node XT30 socket (node on the housing's top edge, −Y side, in the bay cover's pod)", park="in the pod, short of the node board",
              trunk=f"{S} elbow node",
              step=10, sub=5, test="as the wheels"),
@@ -518,6 +523,37 @@ PIGTAILS = [
              step=11, sub=3, test="camera enumerates as UVC; 60 fps stream"),
     )],
 ]
+
+
+def route_paths():
+    """W40b: the build guide's words for the lead paths W37a drew for the D20 pitch / elbow cans (GIM8108-8), keyed by route
+    id. Each path gets its own pre-wire / lay sub-step in the guide (rnd/video/web_assembly.py), so the fitter sees where the
+    lead must go, not only that it is routed. Empty when neither joint is on the D20 motor."""
+    from .parts import arm, cartridge_m as cm, shoulder
+    out = {}
+    if shoulder.MOT is cm.MOTOR_8108:
+        for S in ("L", "R"):
+            out[f"{S}-PIT"] = ("The pitch lead leaves the D20 can's inboard face (the 8108 can stands 10 mm further in than the 6010) "
+                               "and drops straight onto the hub board's outer row; keep it flat against the can face, clear of the board's other plugs.")
+            out[f"{S}-PEN"] = ("The pitch encoder lead comes off the bracket top and down outside the can, 4 mm inboard of its face, "
+                               "to the hub board's outer row.")
+        gap = "the 3.6 mm gap between the carriage's side face and the {} D20 pitch can's rear face"
+        out["U-UMB"] = (f"From the shoulder tie's window the umbilical drops flat into {gap.format('left')}, then turns in over "
+                        "the hub board to its socket.")
+        out["H-LIFT"] = (f"At the torso end the head lead leaves the hub board and drops flat into "
+                         f"{gap.format('right')}, out through the shoulder tie's window.")
+        out["T-PWL"] = (f"The pawl lead comes through the shoulder tie's window into {gap.format('left')} beside the umbilical, "
+                        "at least 20 mm above it, then over the hub board's outer row to its socket.")
+    if getattr(arm, "D20", False):
+        for S in ("L", "R"):
+            for rid in (f"{S}-ELB", f"{S}-EEN"):
+                out[rid] = ("The elbow motor and encoder leads run up the 4 mm gap between the D20 can's rear face and the bay dome's end "
+                            "wall, inside the dome's screw bosses, then turn out past the can's top into the pod; the motor lead is not "
+                            "tied in the gap (no room for a tie), only at the turn out of it.")
+            out[f"{S}-TRK-E"] = ("The elbow-node lead leaves the pod through the slot in the node fence, runs over the housing top on its "
+                                 "centre line and goes into the neck tube at its bottom end.")
+            out[f"{S}-TRK-A"] = ("Under the housing top the arm ribbon lies flat over cassette plates A and B, in the channel cut for it.")
+    return out
 
 # Trunks (pre-made, plugged at hook-up). route ids; where each end lands; the hook-up step / sub-step it happens at.
 TRUNKS = [
@@ -618,6 +654,7 @@ def guide_export(R, routes, hc):
                          labels="<zone>-<module>-<circuits> (+ bus:CAN id on motors); same text on both halves; band colour by bus (rnd/harness.py)"),
                pigtails=[], trunks=[], connectors=[], ties=[], hookup=[], spirals=[])
     seen_conn = set()
+    paths = route_paths()                                          # W40b: D20 lead paths, each its own guide sub-step
 
     def geom(rt, runs=False):
         """Centreline, labels and the guide's decimated points (the clock-spring crossings left out: the spiral is drawn).
@@ -680,7 +717,8 @@ def guide_export(R, routes, hc):
         out["pigtails"].append(dict(id=pt["route"], label=pt["label"], module=pt["module"], circuits=pt["circ"], wires=rt.cable,
                                     length_cad_m=round(L, 3), cut_length_m=cut, connector=pt["conn"], mates=pt["mate"], park=pt["park"],
                                     trunk=pt["trunk"], prewire=dict(step=pt["step"], title=GUIDE[pt["step"]], after_sub=pt["sub"]), plug=plug_at(pt),
-                                    test=pt["test"], route=pts, radius=round(rt.r, 2), connector_body=c, skip=list(rt.skip)))
+                                    test=pt["test"], route=pts, radius=round(rt.r, 2), connector_body=c, skip=list(rt.skip),
+                                    **({"path": paths[pt["route"]]} if pt["route"] in paths else {})))
         for i in range(1, len(rt.pts) - 1):
             if i - 1 in rt.flexset and i in rt.flexset:
                 continue
@@ -700,6 +738,7 @@ def guide_export(R, routes, hc):
             pts = [p for r in runs for p in r]
             Ltot += hc.length(C) / 1000 + sum(SPIRAL_S.get(x.split(":")[-1], 0.0) for x in set(rt.cross.values()) if x.startswith("spring"))
             segs.append(dict(route=rid, points=pts, radius=round(rt.r, 2), crossings=sorted(set(rt.cross.values())), wires=rt.cable, skip=list(rt.skip),
+                             **({"path": paths[rid]} if rid in paths else {}),
                              runs=runs if len(runs) > 1 else None))
             P = rt.polyline(R.F)
             for i in range(1, len(rt.pts) - 1):
