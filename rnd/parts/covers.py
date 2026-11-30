@@ -704,7 +704,15 @@ def roll_frame():
 # cut by the housing envelope (+0.3), the upper bone itself, the encoder bracket and board (+1) and the elbow shaft's
 # Ø44 end: the openings left are ≤ 2.5 mm. 4 × M3 bosses at r 47.6 between the ears (±45°, ±135°, where the can is r 43.3);
 # their screws go into heat-set inserts in the housing's −Y wall, as the concept's (still to draw in arm.py).
-ELBOW_DOME = dict(clear=1.8, end_gap=4.0, skirt=14.0, boss_r=47.6, boss_d=7.6, boss_ang=(45.0, 135.0, 225.0, 315.0))
+ELBOW_DOME = dict(clear=1.8, end_gap=4.0, skirt=14.0, boss_r=47.6, boss_d=7.6, boss_ang=(45.0, 135.0, 225.0, 315.0), boss_y1=None)
+# W37a (D20): at r 47.6 the 4 bosses ran through the Ø102.6 can, its rear cap and the motor (cover_elbow_bay × e_can 813 /
+# × e_can_cap 326 / × e_motor 744 mm³; no check looked at a cover against the arm's own internals). They move out to r 56
+# (0.9 mm off the can sleeve, r 51.3) at ±70° / ±110° from the bottom: 20° from the rear-cap lugs (±90°, r ≤ 57.5) and 30°
+# from the flange ears (±40° / ±140°, r 56); there the housing's −Y face is its rounded vertical corner, so each boss runs on
+# to y −40 and is cut to the housing envelope + 0.3, as the dome is.
+from ..params import BASELINE as _BL
+if _BL.arm.arm_motors == "d20":                                                     # = arm.D20
+    ELBOW_DOME.update(boss_r=56.0, boss_ang=(70.0, 110.0, 250.0, 290.0), boss_y1=-40.0)
 # W33c (guide v5: the elbow node's two plugs had no room in the neck tube, 77 interferences): the elbow node moves out of the
 # neck onto the housing's top edge on the −Y side, and the bay cover grows a pod over it (ELBOW_POD, arm frame, outer box; the
 # housing and the bone are cut out of it as from the dome; it is open on +Y and closes on a fence on the bone, arm.NODE_FENCE,
@@ -741,7 +749,8 @@ def _elbow_dome():
     for a in c["boss_ang"]:
         t = math.radians(a)
         x, z = c["boss_r"] * math.sin(t), zS - c["boss_r"] * math.cos(t)
-        d += Pos(x, ye - 0.01, z) * Rot(-90, 0, 0) * Cylinder(c["boss_d"] / 2, -arm.HOUSING["y"] / 2 - 0.3 - ye, align=MIN)
+        y1 = c["boss_y1"] if c["boss_y1"] is not None else -arm.HOUSING["y"] / 2 - 0.3
+        d += Pos(x, ye - 0.01, z) * Rot(-90, 0, 0) * Cylinder(c["boss_d"] / 2, y1 - ye, align=MIN)
         d -= Pos(x, ye - WALL - 1, z) * Rot(-90, 0, 0) * Cylinder(M3_CLEAR / 2, 40, align=MIN)
     k = ELBOW_POD                                                                    # W33c: the elbow-node pod
     (px0, px1), (py0, py1), (_, pz1), pw = k["x"], k["y"], k["z"], k["wall"]
