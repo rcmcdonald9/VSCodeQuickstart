@@ -741,10 +741,11 @@ ARM_VIA = {"roll_link": "roll link: internal ribbon channel 12 × 4 mm (ferrule 
 # W36a: y −60.5 → −55.5, so the XT30's socket (14.5 wide in y) clears the bay cover pod's chamfered top −Y edge by 1.5 mm
 ELBOW_PLUGS = {"ELB": (-3.0, -55.5, -62.0), "EEN": (1.0, -55.5, -62.0)}   # W33c: plug front faces on the elbow node board (arm frame); ELB axis +X, EEN −X
 # W37a (guide 11.7: the plugs' Ø20 finger columns ran 2.1–2.8 mm into the D20 housing top / can, top z −63 / −65.7, which the
-# GIM6010 housing had at −74.7): on D20 the node board and its two plugs sit 5.5 mm higher (at + 8 the connector bodies stood
-# 1.1 mm into the pod's top, inner z −48.2, as the cover slid on: guide 16.2)
+# GIM6010 housing had at −74.7): on D20 the node board's two sockets sit higher, EEN + 5.5 mm, ELB + 4 mm and 1 mm toward +y
+# (its 22 × 14.5 × 6.8 body otherwise met the pod's W36a chamfer, inner face z −54 at y −63, as the cover slid on: guide 16.2;
+# its finger column stays 0.5 mm off the node fence, y ≥ −44)
 if __import__("rnd.parts.arm", fromlist=["D20"]).D20:
-    ELBOW_PLUGS = {k: (x, y, z + 5.5) for k, (x, y, z) in ELBOW_PLUGS.items()}
+    ELBOW_PLUGS = {"ELB": (-3.0, -54.5, -58.0), "EEN": (1.0, -55.5, -56.5)}
 from .arm import WRP_PLUG          # W33c: the DM-J4310 plug's front face (forearm frame), axis −z, beside the wrist can's +X side
 NODE_PLUGS = {"YAW": (-145.0, 52.0, -50.4), "SND": (-145.0, 78.0, -50.4), "YEN": (-145.0, 104.0, -50.4)}
 
@@ -752,7 +753,7 @@ NODE_PLUGS = {"YAW": (-145.0, 52.0, -50.4), "SND": (-145.0, 78.0, -50.4), "YEN":
 # W37a: D20 waypoints (arm frame) of the arm ribbon over cassette plates A / B and of the elbow-node lead over the housing top
 # (arm.HX holds their filleted centrelines, the channels cut in the bone and the neck tube)
 TRK_A_D20 = [(0.0, 0.0, -20.0), (0.0, 3.0, -45.0), (0.0, 6.0, -66.0), (0.0, 24.0, -74.0), (0.0, 49.0, -88.0), (0.0, 49.0, -146.0)]
-TRK_E_D20 = [(-1.0, -60.0, -63.0), (0.0, -50.0, -59.0), (0.0, -40.0, -59.5), (0.0, -30.0, -61.0), (0.0, -24.0, -61.1), (0.0, -12.0, -60.5),
+TRK_E_D20 = [(-1.0, -60.0, -63.0), (0.0, -46.0, -59.0), (0.0, -40.0, -59.5), (0.0, -30.0, -61.0), (0.0, -24.0, -61.1), (0.0, -12.0, -60.5),
              (0.0, 0.0, -58.0)]
 
 
