@@ -538,13 +538,18 @@ def insert_harness(sd, H):
                 if p["where"][0] == "at" and p["where"][1] is sub:
                     p["where"] = ("sub", sub, "at")
             mine = [it for it in items if it.get("after") is sub]
-            if mine:
-                pw = dict(caption=_prewire_caption(mine), fasteners=_prewire_chips(mine), moves=[], dur=3.2)
+            groups = {}                                   # W40b: a lead with its own path text (harness.route_paths: the D20
+            for it in mine:                               # leads) gets its own pre-wire / lay sub-step after the others
+                groups.setdefault(_item_path(it), []).append(it)
+            for path in sorted(groups, key=lambda k: k is not None):
+                grp = groups[path]
+                cap = _prewire_caption(grp) + (" " + path if path else "")
+                pw = dict(caption=cap, fasteners=_prewire_chips(grp), moves=[], dur=3.2 if not path else 3.6)
                 new.append(pw)
-                for it in mine:
+                for it in grp:
                     it["in"] = pw
                 for p in plugs:
-                    if p["where"][0] == "once" and p["item"] in mine:
+                    if p["where"][0] == "once" and p["item"] in grp:
                         p["where"] = ("sub", pw, "once")
         st["subs"] = new
     pos = {id(sub): (si, j) for si, st in enumerate(steps) for j, sub in enumerate(st["subs"])}
@@ -630,6 +635,11 @@ def _plug_caption(ps):
         why = f"{why} goes on next"
     return f"Plug the {stems} lead{'s' if len(ps) > 1 else ''} ({labs}) into {'their drops' if len(ps) > 1 else ps[0]['mates']} now" + \
            (f": {why}." if why else ".")
+
+
+def _item_path(it):
+    """W40b: the path text harness_guide.json gives this pigtail / trunk segment (D20 lead paths), or None."""
+    return (it["pt"] if it["kind"] == "pigtail" else it["seg"]).get("path")
 
 
 def _prewire_caption(its):
