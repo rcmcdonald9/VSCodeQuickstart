@@ -83,6 +83,10 @@ docs/rnd/w33c/seqpatch_crank_ring.py applied (scratch chk4–chk6, chk4p). harne
   (pinch.accessible at rest). Fix candidates: keep the dome's top below z −78 and cut only lead slots for ELB/EEN that run along
   y (the cover slides on along +Y); or the fence down to z −85.5 (the can top is r 43.3 → z −87). Then re-check pinch and 16.2.
 
+- rnd.check --since f84588f (def2d0b): 16/17 ✅. pinch ❌ (the two elbow-pod regressions above). Stiffness R2b 5.9 mm ≤ 6.
+  R2 at spec load 1.78 → 1.91×, R2 over the whole workspace 1.50 → 1.53×, R2c 0.72× (unchanged ❌), R2d basket 0.63 → 0.64
+  (unchanged FAIL). harness_cad 0/0/0.
+
 ## Next
 1. Fix the elbow pod's pinch regressions (above), then re-export and run harness_cad, checker 11, 15 and 16, and rnd.pinch.
 2. Lead: apply docs/rnd/w33c/seqpatch_crank_ring.py to the guide steps (6.2, 10.1).
