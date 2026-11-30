@@ -740,8 +740,19 @@ ARM_VIA = {"roll_link": "roll link: internal ribbon channel 12 × 4 mm (ferrule 
 # on the band's shelf, roll.NODE_SHELF, top z −52.4; board 1.6 mm), axis −z (pushed down into the board's socket from above)
 # W36a: y −60.5 → −55.5, so the XT30's socket (14.5 wide in y) clears the bay cover pod's chamfered top −Y edge by 1.5 mm
 ELBOW_PLUGS = {"ELB": (-3.0, -55.5, -62.0), "EEN": (1.0, -55.5, -62.0)}   # W33c: plug front faces on the elbow node board (arm frame); ELB axis +X, EEN −X
+# W37a (guide 11.7: the plugs' Ø20 finger columns ran 2.1–2.8 mm into the D20 housing top / can, top z −63 / −65.7, which the
+# GIM6010 housing had at −74.7): on D20 the node board and its two plugs sit 8 mm higher, under the pod's top (inner z −48.2)
+if __import__("rnd.parts.arm", fromlist=["D20"]).D20:
+    ELBOW_PLUGS = {k: (x, y, z + 8.0) for k, (x, y, z) in ELBOW_PLUGS.items()}
 from .arm import WRP_PLUG          # W33c: the DM-J4310 plug's front face (forearm frame), axis −z, beside the wrist can's +X side
 NODE_PLUGS = {"YAW": (-145.0, 52.0, -50.4), "SND": (-145.0, 78.0, -50.4), "YEN": (-145.0, 104.0, -50.4)}
+
+
+# W37a: D20 waypoints (arm frame) of the arm ribbon over cassette plates A / B and of the elbow-node lead over the housing top
+# (arm.HX holds their filleted centrelines, the channels cut in the bone and the neck tube)
+TRK_A_D20 = [(0.0, 0.0, -20.0), (0.0, 3.0, -45.0), (0.0, 6.0, -66.0), (0.0, 24.0, -74.0), (0.0, 49.0, -88.0), (0.0, 49.0, -146.0)]
+TRK_E_D20 = [(-1.0, -60.0, -63.0), (0.0, -50.0, -59.0), (0.0, -40.0, -59.5), (0.0, -30.0, -61.0), (0.0, -24.0, -61.1), (0.0, -12.0, -60.5),
+             (0.0, 0.0, -58.0)]
 
 
 def arm_routes(s):
@@ -776,7 +787,7 @@ def arm_routes(s):
     up = [(0.0, 0.0, -20.0), (0.0, 4.0, -45.0), (0.0, 8.0, -70.0), (0.0, 30.0, -80.0), (0.0, 49.0, -94.0), (0.0, 49.0, -146.0)]
     from . import arm
     if arm.D20:                                    # W37a: under the D20 housing's top over cassette plates A and B (arm.HX["bone_ribbon"])
-        up = [(0.0, 0.0, -20.0)] + [p for p in arm.HX["bone_ribbon"] if p[2] > -147.0] + [(0.0, 49.0, -146.0)]
+        up = list(TRK_A_D20)
     R.append(_mk(f"{S}-TRK-A", {**ARM_RIBBON, "sts3": 1, "sh4": 1}, [(f("arm"), p) for p in up], ribbon=True, group="arm trunk",
                  skip=(0.0, 1.0), via=ARM_VIA, note="below the elbow node the ribbon also carries 12 V + TTL (servos) and the I²C pair (tactile, ToF)"))
     # elbow crossing → forearm's elbow end → CF tube → wrist end (DM-J4310 drop, CSI bridge)
@@ -852,19 +863,23 @@ def arm_routes(s):
     # the neck through the W26a elbow-lead channel under the housing top (L-TRK-E)
     ex, nx = ELBOW_PLUGS["ELB"], ELBOW_PLUGS["EEN"]
     elb = [(0.0, -66.0, -129.5), (0.0, -67.5, -125.0), (-22.0, -67.5, -104.0), (-25.0, -67.5, -92.0), (-33.0, -66.0, -83.0), (-40.0, -65.0, -74.0)]
+    elb_flex = (1, 2, 3)
     een = [(0.0, -70.0, -189.0), (12.0, -67.5, -175.0), (12.0, -67.5, -110.0), (24.0, -67.5, -94.0), (30.0, -66.0, -84.0), (36.0, -65.0, -74.0)]
     if arm.D20:   # W37a: the D20 can's rear face is at y −75.4 (GIM6010 −65.4): both leads go up the 4 mm between it and the dome's end
-        yb = -77.4  # wall (y −79.4) inside r 51 (the dome's bosses stand at r 56), then out past the can's top into the pod at |x| 40
+        yb = -77.0  # wall (y −79.4) inside r 51 (the dome's bosses stand at r 56), then out past the can's top into the pod at |x| 40
+        # ELB loose behind the can (flex: no tie ring there, Ø5.9 in a 4 mm gap); its one tie there is at the turn out of the gap,
+        # leaning along the lead's +y run (guide 16.2: the dome slid over a tie ring 0.24 mm proud)
+        elb_flex = (0, 1, 2, 3)
         elb = [(0.0, -76.0, -117.0), (-6.0, yb, -112.0), (-20.0, yb, -96.0), (-30.0, yb, -88.0), (-40.0, yb, -80.0), (-40.0, -66.0, -77.0)]
         een = [(0.0, -70.0, -189.0), (12.0, -67.5, -175.0), (12.0, yb, -171.0), (20.0, yb, -120.0), (30.0, yb, -88.0), (40.0, yb, -80.0), (40.0, -66.0, -77.0)]
-    R.append(_mk(f"{S}-ELB", {"18e": 2, "26tp": 1}, [(f("arm"), p) for p in elb + [(-40.0, ex[1], ex[2] - 6.0), (-32.0, ex[1], ex[2]), ex]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, ribbon=True, flex=(1, 2, 3),
+    R.append(_mk(f"{S}-ELB", {"18e": 2, "26tp": 1}, [(f("arm"), p) for p in elb + [(-40.0, ex[1], ex[2] - 6.0), (-32.0, ex[1], ex[2]), ex]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, ribbon=True, flex=elb_flex,
                  note="elbow cartridge: lead out of the rear cap, up the bay into the bay cover's pod and +X into the elbow node (W33c; loose in "
                       "the 4.8 mm between the can cap and the bay cover up the bay: `flex` only drops the two ties there)"))
     R.append(_mk(f"{S}-EEN", {"sh4": 1}, [(f("arm"), p) for p in een + [(een[-1][0], nx[1], nx[2] - 6.0), (28.0, nx[1], nx[2]), nx]], group="pigtail", skip=(6.0, 0.0), via=ARM_VIA,
                  note="elbow AS5048A: lead up the bay into the pod and −X into the elbow node (W33c)"))
     trke = [(-1.0, -58.0, -66.0), (0.0, -61.0, -80.4), (0.0, -44.0, -80.4), (0.0, -30.7, -80.0), (0.0, -13.6, -77.1), (0.0, 4.0, -74.0), (0.0, 7.0, -73.5)]
     if arm.D20:                                    # W37a: out through the node fence, over the housing top, into the neck tube (arm.HX["elb_lead"])
-        trke = list(arm.HX["elb_lead"])
+        trke = list(TRK_E_D20)
     R.append(_mk(f"{S}-TRK-E", {"16e": 2, "26tp": 1, "sts3": 1, "sh4": 1}, [(f("arm"), p) for p in trke], ribbon=True, group="arm trunk",
                  skip=(1.0, 2.0), via=ARM_VIA, note="elbow-node lead: the node (pod) ↔ the arm ribbon in the neck: 24 V + CAN B2 in, 12 V / TTL + I²C out "
                                                     "(W33c; in the W26a elbow-lead channel under the housing top)"))

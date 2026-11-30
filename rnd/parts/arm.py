@@ -623,10 +623,15 @@ HX = {
 # - elb_lead: the node lead (L-TRK-E) leaves the pod through a 9 × 4 slot in the node fence (z −58), runs over the housing's
 #   top on the centre plane (2 mm over the skin, between the neck gussets at ±45°) and into the neck tube through a slot in
 #   the socket and the tube's bottom end (z −61), where it meets the arm ribbon (cut in upper_bone and cf_neck).
+# (D20 waypoints: harness_cad TRK_A_D20 / TRK_E_D20; below, their filleted centrelines every ≈ 4 mm, as above.)
 if D20:
-    HX["bone_ribbon"] = [(0.0, 3.0, -45.0), (0.0, 6.0, -66.0), (0.0, 24.0, -74.0), (0.0, 49.0, -88.0), (0.0, 49.0, -149.0)]
-    HX["elb_lead"] = [(-1.0, -58.0, -61.0), (0.0, -50.0, -58.0), (0.0, -40.0, -59.5), (0.0, -30.0, -61.0), (0.0, -24.0, -61.1),
-                      (0.0, -12.0, -60.5), (0.0, 0.0, -58.0)]
+    HX["bone_ribbon"] = [(0.0, 2.7, -42.9), (0.0, 3.3, -47.1), (0.0, 4.1, -53.0), (0.0, 5.1, -58.8), (0.0, 7.3, -63.8), (0.0, 11.2, -67.8),
+                         (0.0, 16.1, -70.5), (0.0, 21.5, -72.9), (0.0, 26.3, -75.3), (0.0, 31.0, -77.9), (0.0, 35.8, -80.6), (0.0, 40.6, -83.3),
+                         (0.0, 45.0, -87.0), (0.0, 48.0, -92.0), (0.0, 49.0, -97.7), (0.0, 49.0, -103.5), (0.0, 49.0, -120.9),
+                         (0.0, 49.0, -138.3), (0.0, 49.0, -149.0)]
+    HX["elb_lead"] = [(-1.0, -60.0, -63.0), (-0.5, -55.2, -61.1), (-0.1, -50.7, -59.4), (0.0, -45.9, -59.2), (0.0, -40.5, -59.5),
+                      (0.0, -36.0, -60.1), (0.0, -30.7, -60.9), (0.0, -26.0, -61.1), (0.0, -21.9, -61.0), (0.0, -16.4, -60.7),
+                      (0.0, -11.2, -60.3), (0.0, -5.6, -59.2), (0.0, 0.0, -58.0)]
 WRP_PLUG = (45.0, 88.0, -291.0)
 WRP_WAY = [(0.0, 93.5, -280.0), (0.0, 95.3, -270.0), (14.0, 95.3, -262.0), (43.0, 95.3, -256.0), (45.0, 88.0, -268.0), WRP_PLUG]
 # the drop runs 4.1 mm behind the pigtail (y 99.4, in the wrist covers' second relief, covers.WRIST_RELIEF_D) where they cross
@@ -705,7 +710,7 @@ def harness_cuts(part: str):
         return c
     if part == "cf_neck":
         if D20:                                                                          # W37a: the node lead's slot at the tube's bottom end
-            return ch(HX["elb_lead"][3:], 9.0, 4.0, wdir=(1, 0, 0))
+            return ch(HX["elb_lead"][6:], 9.0, 4.0, wdir=(1, 0, 0))
         return ch(HX["bone_ribbon"][:5], 12.0, 4.4, wdir=(1, 0, 0))
     if part == "forearm":
         k, d = ESPRING, ESPRING["dog"]
