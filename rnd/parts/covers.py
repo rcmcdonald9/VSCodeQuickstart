@@ -716,8 +716,10 @@ if _BL.arm.arm_motors == "d20":                                                 
 # W40a (D20, rnd.pinch R17): (1) at pitch 60 the dome's top rear corner (y −81.6, z −55.3) came 17.4 mm from the torso shell
 # (tier 1; the torso lies along ≈ (0, −0.72, 0.69) in the arm frame there). The D20 dome (r 61.7, 6 mm further back than the
 # GIM6010's) stood ≈ 9.5 mm proud of the W36a pod chamfer along that line. `rear_chamfer` cuts the dome's top rear corner on
-# the plane n·p = c (n = (0, ny, nz) unit, outer face; the inner face WALL behind it): the can's rear top edge (y −75.4,
-# z −65.7, n·p 8.96) stays 1.2 mm inside, and the elbow leads behind the can (|x| ≥ 20 above z −96, n·p ≤ 4) are not reached.
+# planes n·p = c (n unit, outer face; the inner face `wall` 2.0 behind it), each 1.0 mm (the static spacing target) off the
+# can's rear top edge (y −75.4, r 51.3): one square to that line (edge n·p 8.96), one tilted 0.15 toward −x, where the torso
+# is nearer (edge 9.67). The elbow leads behind the can (ELB / EEN at |x| 20…41, y −77, r ≤ 56) stay ≥ 0.6 mm inside it.
+# Pitch 60 gap 17.4 → 25.9 mm (rnd.pinch; the cover can be no nearer the can, so ≈ 26 is the most this corner gives).
 # (2) The elbow can was exposed (57 / 83 mm²) through the pocket over the housing top between the node fence (y −42), the
 # neck gussets (±45°) and the neck socket: the can's top is 2.7 mm under the skin there, inside the Ø12 probe's reach
 # through a thin wall. `lid` carries the pod's top on toward +Y over that pocket (and over the node lead in its groove), at
