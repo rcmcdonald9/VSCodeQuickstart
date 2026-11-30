@@ -38,4 +38,5 @@ New retention: only the ToF ribs (≈ +4 mm³, +0.005 g). No screws added. Mass 
 - [x] gripper_rack: rack1 159.2 g unchanged (json diff: float noise only), sweep / mesh / tooth stress / FoS / pinch / tools unchanged
 - [x] harness_cad: 0 routes through a solid, 0 under bend radius, 0 feature crossings
 - [x] guide step 12 (web_export_cad, web_assembly_check --only 12 --jobs 2): 0 interferences
-- [ ] rnd.check --since 0ca5f90
+- [x] rnd.check --since 0ca5f90: all 7 pass (assembly_seq, spacing, integration, assembly_check, swept, harness_cad, fastener_audit; 1317 s); docs/rnd/assembly.md regenerated (elbow-bay print estimate 46 → 50, robot 32.51 → 32.52: not from this change's parts)
+- hand_sim 11 / 14 unchanged (gripper_rack.md; no finger, pad or jaw geometry changed)
