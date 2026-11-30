@@ -204,7 +204,8 @@ def _hood_box():
         from . import roll
         can = [p for n, p, _ in roll.module() if n == "yaw_can"][0].bounding_box()
         t, g = WALL, 3.0
-        _HOOD_BOX.append((can.min.X - g - t - HOOD_BAY, roll.X_PLATE[0] - HOOD_FRONT, can.min.Y - g - t, can.max.Y + g + t, roll.ZF + 0.5,
+        x1 = can.max.X + g + t if roll.YAW_DX else roll.X_PLATE[0] - HOOD_FRONT    # W42b (PIP_YAW_AFT=on): the hood hugs the can
+        _HOOD_BOX.append((can.min.X - g - t - HOOD_BAY, x1, can.min.Y - g - t, can.max.Y + g + t, roll.ZF + 0.5,
                           can.max.Z + g + t + HOOD_RAISE))
     return _HOOD_BOX[0]
 
@@ -387,6 +388,20 @@ SKIRT_PINS = ([("face", x, -40.0) for x in (-94.8, -82.8, -70.8, -58.8, -46.8)] 
               + [("face", -96.8, z) for z in (6.0, -16.0)]                                 # rear column, astride the last fin
               + [("face", -58.8, 6.0), ("face", -58.8, -16.0), ("face", -46.8, -16.0)]   # front columns
               + [("edge", x, 45.0) for x in (-52.8, -46.8)])                               # the r 8 top-inboard edge, at 45°
+# W42b (PIP_YAW_AFT=on): the hood is the can's box (front 5.2 mm past the can, docs/rnd/yaw_aft_study.md), so the skirt and its
+# pins move aft with the can (YAW_DX) and the skirt ends 1.5 mm short of the hood's new front, as it ends short of today's.
+def _yaw_aft_skirt():
+    from ..params import YAW_AFT
+    if YAW_AFT == "off":                                                        # main: nothing imported, nothing moved
+        return
+    from . import roll
+    dx = roll.YAW_DX
+    can_front = -roll.YAW_C + roll.R_CAN                                        # the can sleeve's +X side
+    WEDGE_SKIRT["x"] = (WEDGE_SKIRT["x"][0] - dx, min(WEDGE_SKIRT["x"][1] - dx, can_front + 3.0 + WALL - 1.5))
+    SKIRT_PINS[:] = [(k, x - dx, v) for k, x, v in SKIRT_PINS]
+
+
+_yaw_aft_skirt()
 
 
 def skirt_pin_sites():

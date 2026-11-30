@@ -47,6 +47,17 @@ ROLL_GUARD = os.environ.get("PIP_ROLL_GUARD", "none")
 # ROLL_Y + 23–30 mm was rejected (the link row stays open, R5).
 WEDGE_GUARD = os.environ.get("PIP_WEDGE_GUARD", "skirt")   # D31 (owner 2026-11-28): TPU comb skirt on by default; "none" for comparison
 assert WEDGE_GUARD in ("none", "skirt"), "PIP_WEDGE_GUARD must be none | skirt"
+# W42b yaw-aft study (R17 roll rows 3–4: the yaw can / hood against the detach stack; docs/rnd/yaw_aft_study.md). "off"
+# (default = main): yaw cartridge 81.48 mm behind the yaw axis on a stock 315-5M (63T). "on": the cartridge moves aft on a
+# stock 350-5M (70T): exact centre 98.71 + the D26 target stretch (0.55 × 350 / 315 = 0.61, rnd/belts.py tension_band
+# scales it with the belt length) = 99.33 mm (+17.85); the yaw block, band, node shelf and the yaw / node leads move with it
+# and the yaw hood hugs the can (its front 5.2 mm past the can, not squared to the rear plate). PIP_YAW_AFT=on selects it
+# for a whole run (CAD rnd/parts/roll.py + covers.py, belts, twin masses). dm: kg, FROM CAD (roll.masses(split=True),
+# covers.arm_covers(), switch on − off).
+YAW_AFT = os.environ.get("PIP_YAW_AFT", "off")
+YAW_AFTS = {"off": dict(belt_teeth=63, centre=81.48, yaw_stage_dm=0.0, roll_stage_dm=0.0),
+            "on": dict(belt_teeth=70, centre=99.33, yaw_stage_dm=0.0, roll_stage_dm=0.0)}
+assert YAW_AFT in YAW_AFTS, f"PIP_YAW_AFT must be one of {list(YAW_AFTS)}"
 ROLL_DRIVES = {
     # 2026-11-27 (wave 2, roll track): both roll-side stages on D24 bolted cartridges (roll 0.72 → 0.68: −65 g KX74 sockets/forks,
     # +20 g M5 clevis clamps and solid shaft ends; yaw 0.57 → 0.56); yaw_drop 116.0 → 113.4: the upper-arm flange sits in a
@@ -273,8 +284,8 @@ class Arm:
     elbow_motor_at: float | None = None
     pitch_module_mass: float = _AM["pitch_module_mass"] + LOAD_CHAIN_DM["pitch_module_mass"] + DETACH_FITS[DETACH_FIT]["pitch_dm"] + W26A_DM["pitch_module_mass"]    # W22a: + the V-band disc stack (LOAD_CHAIN_DM) + the outboard plane's longer hub (DETACH_FITS); ARM_MOTOR_SETS (D20). GIM6010: D24/D19 (2026-11-27, shoulder.masses 0.758 → 0.729): bolted cartridge + Oldham, no KX74 socket / torque fork, integral 60T, bolted pitch hub + outer wall. FROM CAD (loop 7; loop 8 lightening 0.81 → 0.76; loop 10 60T pulley 0.79, rnd/parts/shoulder.py): bracket, pitch shaft + 50T pulley + balancer lever +
                                        # KX-V ferrule, small hub + KX74 socket, bearings, spring/cable/pulley A, V-band clamp. Torso side.
-    roll_stage_mass: float = _RD["roll_stage_mass"] + W26A_DM["roll_stage_mass"] + COVERS_DM["roll"]      # W32a: + the yaw hood, skirt, front collar (ARM_COVERS). inline: ROLL_DRIVES. Belt: FROM CAD (loop 40, rnd/parts/roll.py masses(split=True)): ferrule, roll link + spring ring, roll shaft + split 72T + spring hub, D13 stage + KX74 socket, 2×61808. Loop 10: 0.58
-    yaw_stage_mass: float = _RD["yaw_stage_mass"] + _AM.get("yaw_stage_dm", 0.0) + W26A_DM["yaw_stage_mass"]       # (+ ARM_MOTOR_SETS yaw_stage_dm: inline-yaw sets only) # inline: ROLL_DRIVES. Belt: FROM CAD (loop 40, incl. the A8 box walls): clevis + yaw block, yaw shaft + flange + split 40T + spring ring, D13 stage + KX74 socket, 2×61808. Loop 10: 0.47
+    roll_stage_mass: float = _RD["roll_stage_mass"] + W26A_DM["roll_stage_mass"] + COVERS_DM["roll"] + YAW_AFTS[YAW_AFT]["roll_stage_dm"]      # W42b: + the PIP_YAW_AFT delta (0 off). W32a: + the yaw hood, skirt, front collar (ARM_COVERS). inline: ROLL_DRIVES. Belt: FROM CAD (loop 40, rnd/parts/roll.py masses(split=True)): ferrule, roll link + spring ring, roll shaft + split 72T + spring hub, D13 stage + KX74 socket, 2×61808. Loop 10: 0.58
+    yaw_stage_mass: float = _RD["yaw_stage_mass"] + _AM.get("yaw_stage_dm", 0.0) + W26A_DM["yaw_stage_mass"] + YAW_AFTS[YAW_AFT]["yaw_stage_dm"]       # W42b: + the PIP_YAW_AFT delta (0 off). (+ ARM_MOTOR_SETS yaw_stage_dm: inline-yaw sets only) # inline: ROLL_DRIVES. Belt: FROM CAD (loop 40, incl. the A8 box walls): clevis + yaw block, yaw shaft + flange + split 40T + spring ring, D13 stage + KX74 socket, 2×61808. Loop 10: 0.47
     elbow_hub_mass: float = 0.12   # big pulley + hub + 2×61808 + tensioner when the motor is remote (ESTIMATE)
     wrist_pitch_range_deg: float = 120.0   # ±140 folded the hand into the forearm (collision study); ±120 is realistic and reaches more
     # Wrist roll ± range (2026-11-27, harness track finding): ±180° needs 432° of clock-spring capacity (× 1.2) and the 14–24 mm
@@ -370,6 +381,8 @@ def with_roll_drive(d: Design, drive: str) -> Design:
     keep["roll_stage_mass"] += W26A_DM["roll_stage_mass"]                   # W26a: the CAD deltas ride on every drive, as in Arm's defaults
     keep["roll_stage_mass"] += COVERS_DM["roll"]                            # W32a: the covers too (same order as Arm's defaults)
     keep["yaw_stage_mass"] += W26A_DM["yaw_stage_mass"]
+    keep["roll_stage_mass"] += YAW_AFTS[YAW_AFT]["roll_stage_dm"]             # W42b (0 off; same order as Arm's defaults)
+    keep["yaw_stage_mass"] += YAW_AFTS[YAW_AFT]["yaw_stage_dm"]
     keep["bone_mass_upper"] = d.arm.bone_mass_upper - ROLL_DRIVES[d.arm.roll_drive]["bone_upper_dm"] + v["bone_upper_dm"]
     return replace(d, arm=replace(d.arm, roll_drive=drive, joints=j, **keep))
 

@@ -77,6 +77,10 @@ if INLINE:
 #    margin (rated / p95, 1 kg, yaw ±150°) fell to 1.49×; 80T restores ≈ 1.6× with no motor change.
 ROLL_TEETH = 80
 ROLL_C, YAW_C = 103.3, 81.48         # 80T:18T roll on a stock 475 mm belt; yaw: the exact centre for a stock 315-5M belt (80.93, Neon #2 F7) + 0.55 mm = the 173 N target stretch (Astra #3 m6, 2026-11-28: was + 0.25; the D26 tension ring under the cartridge lip, rnd/belts.py D26_TENSION, sets it ± 0.30)
+from ..params import YAW_AFT, YAW_AFTS
+YAW_C0 = YAW_C                       # main's yaw centre (315-5M); the aft-of-cartridge features below are drawn for it
+YAW_C = YAW_AFTS[YAW_AFT]["centre"]  # W42b (PIP_YAW_AFT=on: 350-5M, 99.33 mm; docs/rnd/yaw_aft_study.md); off: 81.48, unchanged
+YAW_DX = round(YAW_C - YAW_C0, 2)    # how far everything aft of the yaw cartridge moves with it (0 off)
 # D24 (2026-11-27): both stages are belt_stage.small_stage_v3 with the bolted cartridge (D24 v2, Fable C3: M4 ear bolts from
 # the cartridge side into nuts on wall A's pulley face, site EAR_SITE; centring lip in the wall's counterbore, Oldham drive). Stage frame: z = 0 is the
 # flange plane = the cartridge-side face of wall A; the bearings, pulley and belt plane sit where the KX74 V2 stack had them.
@@ -894,7 +898,7 @@ def clevis_and_yaw_block() -> Part:
     # (≈ 17 mm at the hand). 4 mm side walls along both long edges close the block into a box section (belt clear by 9 mm;
     # the +X end stays open for the ribbon). The walls belong to the top half; the bottom plate still bolts on last.
     for yy in (ROLL_Y + YAW_WALL_Y, ROLL_Y - YAW_WALL_Y):
-        p += Pos((-112 + 32) / 2, yy, (P2[1] + P1[0]) / 2) * Box(144, 4, P1[0] - P2[1])
+        p += Pos((-112 - YAW_DX + 32) / 2, yy, (P2[1] + P1[0]) / 2) * Box(144 + YAW_DX, 4, P1[0] - P2[1])   # W42b: aft end with the cartridge
     p -= Pos(0, ROLL_Y, P2[1]) * Cylinder(YAW_SPR[1] + 1.6, RING_TOP + 1.0 - P2[1], align=MIN)   # the Ø88 yaw spring ring sits in the walls (2 mm left at x 0)
     if INLINE:
         # D24 inline: only the +X clevis arm is fused to the block; it bolts to the motor's output flange (6 × M4). The −X
@@ -1326,7 +1330,7 @@ def roll_sweep_envelope(pad=3.0, step=5):
     D24: the bolted yaw cartridge (Ø86.6 can, rear 69 mm above the top plate) replaces the KX74 collar + can + fork boxes."""
     from build123d import Axis
     from ..twin import JR
-    boxes = [(-130 - pad, 56 + pad, ROLL_Y - 50 - pad, ROLL_Y + 50 + pad, P2[0] - pad, P1[1] + pad),          # plates + band
+    boxes = [(-130 - YAW_DX - pad, 56 + pad, ROLL_Y - 50 - pad, ROLL_Y + 50 + pad, P2[0] - pad, P1[1] + pad),          # plates + band
              (-YAW_C - R_CAN - pad, -YAW_C + R_CAN + pad, ROLL_Y - R_CAN - pad, ROLL_Y + R_CAN + pad, ZF - 2 - pad, ZF + ZC + pad)]   # D24 bolted yaw cartridge
     ax = Axis((0, ROLL_Y, 0), (1, 0, 0))
     env = None
@@ -1457,9 +1461,9 @@ def _rol_paths():
 # the node feed (L-SND, the shoulder ribbon's B1 tap) and the yaw encoder (L-YEN) on the bench, the yaw cartridge (L-YAW) before
 # the hood. The node feed runs from the ribbon's tap in the clevis arm through the W26a node_lead and +Y-wall channels, on
 # under the plate to x −112 and up inside the hood (SND_WAY, harness_cad L-SND uses the same points).
-NODE_SHELF = dict(x=(-162.0, -131.5), y=(21.5, 120.0), z=(-58.0, -52.4))
+NODE_SHELF = dict(x=(-162.0 - YAW_DX, -131.5 - YAW_DX), y=(21.5, 120.0), z=(-58.0, -52.4))   # W42b: moves with the cartridge
 SND_WAY = [(56.0, 74.0, -56.0), (56.0, 84.0, -62.0), (54.0, 96.0, -64.0), (45.0, 106.0, -62.5), (37.0, 112.0, -61.8),
-           (-116.0, 112.0, -61.8), (-126.0, 108.0, -46.0)]       # rises behind the yaw cartridge's flange ears (r 49.5 round its axis)
+           (-116.0 - YAW_DX, 112.0, -61.8), (-126.0 - YAW_DX, 108.0, -46.0)]       # rises behind the yaw cartridge's flange ears (r 49.5 round its axis)
 
 
 def _snd_path():
@@ -1502,7 +1506,7 @@ def harness_cuts(part: str):
     return None
 
 
-YAW_LEAD_RIB = dict(y=(106.5, ROLL_Y + YAW_WALL_Y - 1.0), z=(-67.0, P1[0] + 0.5), x=(-118.0, 42.0))   # inner rib under the top plate (W33c: on to x −118 for L-SND)
+YAW_LEAD_RIB = dict(y=(106.5, ROLL_Y + YAW_WALL_Y - 1.0), z=(-67.0, P1[0] + 0.5), x=(-118.0 - YAW_DX, 42.0))   # inner rib under the top plate (W33c: on to x −118 for L-SND)
 
 
 def harness_adds(part: str):
