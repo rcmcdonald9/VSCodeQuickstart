@@ -35,7 +35,9 @@ BELT_C = _D.arm.elbow_belt_c * 1000                    # elbow belt centre dista
 E_GROW = (E_TEETH - 60) * 5.0 / math.pi / 2 if E_TEETH >= 60 else 0.0   # W35a: big-pulley radius over the D20 60T the housing was drawn for (62T: +1.59 mm)
 # D20 housing: 109 wide (can Ø102.6 + ≥ 1.0 mm + skin; the soft skin sits 0.6 mm inside its nominal face), 16 mm deeper below the axis (60T flange r 49.2, belt ≥ 3 mm), top
 # 54 mm above the motor axis (the inner stiffener layer is cut over the can; the CF neck keeps a 40 mm = 1 × OD bond)
-HOUSING = (dict(x=109.0, y=108.0, z0=-ELBOW_Z - 58.0 - E_GROW, z1=-ELBOW_Z + BELT_C + 54.0, rv=28.0, rv_minus=14.0) if D20 else
+# W37a (R2b 6.5 mm ❌, the D20 housing term 1.83 → 2.39 mm with no side layer): 109 → 113 wide for a SIDE_T 2.0 inner layer on
+# the ±X faces; every inside clearance (can, ears, belt, cassette) is as at 109, the skin moves 2 mm out each side.
+HOUSING = (dict(x=113.0, y=108.0, z0=-ELBOW_Z - 58.0 - E_GROW, z1=-ELBOW_Z + BELT_C + 54.0, rv=28.0, rv_minus=14.0) if D20 else
            dict(x=98.0, y=108.0, z0=-ELBOW_Z - 42.0, z1=-ELBOW_Z + 70.0 + 56.0, rv=28.0, rv_minus=14.0))   # D24 (2026-11-27): 110 → 98 wide, the KX collar (r 52.5 lugs, loop 23) is gone; the can (r 43.3) has 4.5 mm inside the skin. Corner r 14 on the −Y half, 28 on the +Y (forearm) half (was 34: at 98 wide that skin hit the cassette posts)
 SLOT_Z = -ELBOW_Z + BELT_C + 22.0     # cassette anti-rotation pin slot (−92 with the GIM6010)
 SLOT_X = 17.0                         # W26a: slot block and plate B's pin tab moved off the centre plane (x 0 → 17), clear of the
@@ -109,7 +111,7 @@ STIFF_T = 5.3                # W32a: 5.0 → 5.3 (R2b 6.04 → ≤ 6 once the ar
 # lugs and the split moved up 1.5 mm: P2 FEA hand term 1.90 → 2.23 mm (total 5.7 → 6.0, on the ≤ 6 limit). With the +Y
 # face and the top 0.7 mm thicker it is 1.85 mm (total ≈ 5.65). Tried: the +Y slab alone at 5.4 (2.01 mm); a thicker
 # side liner (SIDE_T 3.3) did not mesh. The +Y slab's inner face moves to y 47.8 (plate B 42.9, its 6001 bushing 45.7).
-SIDE_T = 0.0 if D20 else 2.8  # R2b last mile (2026-11-27): 2.8 mm inner layer on the ±X side faces (4 mm walls; the can r 43.3 keeps 1.7 mm). P2 FEA (housing case): hand term 3.37 → 2.12 (sides) → 1.42 mm (+ the 5.5 mm +Y face). D20: no room beside the Ø102.6 can
+SIDE_T = 2.0 if D20 else 2.8  # W37a D20: 2.0 in the 113 housing (inner face where the 109 skin's was). Was 0: no room beside the Ø102.6 can in 109. R2b last mile (2026-11-27): 2.8 mm inner layer on the ±X side faces (4 mm walls; the can r 43.3 keeps 1.7 mm). P2 FEA (housing case): hand term 3.37 → 2.12 (sides) → 1.42 mm (+ the 5.5 mm +Y face). D20: no room beside the Ø102.6 can
 
 
 def housing_stiffener() -> Part:
@@ -121,14 +123,14 @@ def housing_stiffener() -> Part:
     inner = _housing_solid(WALL - 0.4) - _housing_solid(WALL + STIFF_T)          # 0.4 mm overlap into the skin: coincident faces crash the fuse
     yw = h["y"] / 2 - WALL - STIFF_T - 0.5                                               # +Y face slab only (cassette plate B ends at y 43.7)
     st = (inner & Pos(0, yw + 100, 0) * Box(400, 200, 600)) + (inner & Pos(0, 0, h["z1"] - 10) * Box(400, 400, 20))
-    if SIDE_T > 0:
-        side = _housing_solid(WALL - 0.4) - _housing_solid(WALL + SIDE_T)
-        xs = h["x"] / 2 - WALL - SIDE_T - 0.5
-        st += (side & Pos(xs + 100, 0, 0) * Box(200, 400, 600)) + (side & Pos(-xs - 100, 0, 0) * Box(200, 400, 600))
     if D20:                                                                            # over the whole can sleeve (y −75 … −18), skin left on top
         st -= Pos(0, -47, -ELBOW_Z + BELT_C) * Rot(90, 0, 0) * Cylinder(cm.can_r_out(MOT) + 1.7, 60)
     else:
         st -= Pos(0, -20, -ELBOW_Z + BELT_C) * Rot(90, 0, 0) * Cylinder(45.0, 40)      # D24: clear of the bolted can (r 43.3; loop 40 kept r 61 for the KX collar)
+    if SIDE_T > 0:                                                                     # W37a: after the can cut (D20: the layer's inner face is the 109 skin's, 1.4 mm off the can)
+        side = _housing_solid(WALL - 0.4) - _housing_solid(WALL + SIDE_T)
+        xs = h["x"] / 2 - WALL - SIDE_T - 0.5
+        st += (side & Pos(xs + 100, 0, 0) * Box(200, 400, 600)) + (side & Pos(-xs - 100, 0, 0) * Box(200, 400, 600))
     for k in range(4):
         a = 45 + 90 * k
         st += Rot(0, 0, a) * Pos(23 + 14, 0, h["z1"]) * Box(28, 3, 14, align=(Align.CENTER, Align.CENTER, Align.MIN))
@@ -701,7 +703,13 @@ def harness_cuts(part: str):
 
 # W33c: the elbow node sits on the housing's top edge on the −Y side under the bay cover's pod (covers.ELBOW_POD); the pod slides
 # on from −Y with the cover, so its +Y side is this fence on the bone (one print with it): the pod's top and ±X walls close on it.
-NODE_FENCE = dict(x=(-50.0, 50.0), y=(-44.0, -42.0), z=(-75.0, -48.5))
+# W37a (D20, rnd.integration: upper_bone × e_can 338 / × e_motor 374 mm³; rnd.assembly_seq: the elbow cartridge stuck at 0 mm
+# and the ±140° ear screws blocked by the bone): the fence was drawn for the GIM6010 housing (top z −74.7), so its bottom edge
+# at z −75 hung 9 mm into the D20 can (top z −65.7). The fence is cut by the cartridge's own swap envelope (can sleeve and
+# ear lobes + `clr`, the same cut the bone's −Y wall gets): an arch 0.6 mm over the Ø102.6 can, Ø16 notches over the ±140°
+# ear lobes (the Ø12 driver paths and the ears' way out along −Y). The pod (covers.ELBOW_POD) still closes on its top and
+# ±X ends; under the arch the can itself closes the pod's +Y side (0.6 mm).
+NODE_FENCE = dict(x=(-50.0, 50.0), y=(-44.0, -42.0), z=(-75.0, -48.5), clr=0.6)
 
 
 def harness_adds(part: str):
@@ -710,7 +718,8 @@ def harness_adds(part: str):
     if part == "upper_bone":
         k = NODE_FENCE
         (x0, x1), (y0, y1), (z0, z1) = k["x"], k["y"], k["z"]
-        return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
+        f = Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
+        return f - STAGE * cm.can_envelope(MOT, EAR_SITE, k["clr"], -0.6, 140.0) if D20 else f   # W37a: round the D20 can and its ears
     if part == "forearm":
         return sum((Pos(x, WRIST_Y1, -FORE_L - 12.0) * Rot(-90, 0, 0) * Cylinder(1.0, 1.5, align=MIN) for x in (-10.0, 10.0)), Part())
     return Part()
