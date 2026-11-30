@@ -211,6 +211,33 @@ def _hood_box():
 
 
 _HOOD_BOX = []
+FRONT_EAR_Z, FRONT_EAR_RV = 9.0, 22.2   # W42b: the round front's lower box (flange plane + 9 = ear top + 3) and its outer corner
+# radius: the inner corner (r 20) clears the ±50° ear bosses (r cartridge_m.ear_r 48 + 5.5) by 3.0 mm
+
+
+def _round_front(h, box, t):
+    """W42b (PIP_YAW_AFT=on): the hood's front half (ahead of the yaw can's axis) is round in plan, concentric with the can
+    (r = the box's half-width, R_CAN + 3 + WALL), so its front-inboard corner does not stand ≈ 14 mm proud of the can toward
+    the detach stack. The can's flange ears (±50°, r ≤ ear_r + boss 5.5 = 51.8, up to the flange plane + 6) stand outside
+    that circle, so below FRONT_EAR_Z the front keeps the box with rv FRONT_EAR_RV corners (≥ 3 mm round the ears) and a
+    WALL-thick ledge joins the two. The rear half (node bay, raised top) stays the box. Same wall and top rounds."""
+    from . import roll
+    x0, x1, y0, y1, z0, z1 = box
+    cx, yc, w = -roll.YAW_C, (y0 + y1) / 2, y1 - y0
+    zs = roll.ZF + FRONT_EAR_Z
+    big = 400.0
+    half = Pos(cx + big / 2, yc, (z0 + z1) / 2) * Box(big, big, big)                  # x ≥ the can's axis
+    rear = h & Pos(cx - big / 2, yc, (z0 + z1) / 2) * Box(big, big, big)
+    prism = lambda ww, z_a, z_b, rv, re: Pos(cx, yc, (z_a + z_b) / 2) * soft_box(ww, ww, z_b - z_a, rv, re)
+    rv = FRONT_EAR_RV
+    outer = prism(w, z0 - 1.0, zs + t, rv, 0.0) + (prism(w, zs - 10.0, z1, w / 2, 8.0) & Pos(cx, yc, (zs + z1) / 2) * Box(big, big, z1 - zs))
+    inner = prism(w - 2 * t, z0 - 2.0, zs, rv - t, 0.0) + (prism(w - 2 * t, zs - 10.0, z1 - t, w / 2 - t, 8.0 - t)
+                                                         & Pos(cx, yc, (zs + z1 - t) / 2) * Box(big, big, z1 - t - zs))
+    front = (outer - inner) & half & Pos(cx, yc, (z0 + z1) / 2) * Box(big, big, z1 - z0)
+    # the yaw encoder lead (L-YEN, y = HOOD_NOTCH y, z0 + 1.8) now leaves under the lower front's +Y corner, not the front wall
+    ny, nz, nw, nh = HOOD_NOTCH
+    front -= Pos(cx + 36.0, ny, z0 + nh / 2 - 0.5) * Box(12.0, nw, nh + 1)
+    return _main(rear + front)
 
 
 def _yaw_hood():
@@ -230,6 +257,8 @@ def _yaw_hood():
         t = WALL
         x0, x1, y0, y1, z0, z1 = _hood_box()
         h = Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * soft_shell(x1 - x0, y1 - y0, z1 - z0, 14, 8, t)
+        if roll.YAW_DX:
+            h = _round_front(h, (x0, x1, y0, y1, z0, z1), t)
         h -= Pos((x0 + x1) / 2, (y0 + y1) / 2, z0) * Box(x1 - x0 - 2 * t, y1 - y0 - 2 * t, 2 * t + 1)
         R = lambda a: Pos(0, o[1], o[2]) * Rot(a, 0, 0) * Pos(0, -o[1], -o[2])
         hx = h.bounding_box().max.X
@@ -388,20 +417,6 @@ SKIRT_PINS = ([("face", x, -40.0) for x in (-94.8, -82.8, -70.8, -58.8, -46.8)] 
               + [("face", -96.8, z) for z in (6.0, -16.0)]                                 # rear column, astride the last fin
               + [("face", -58.8, 6.0), ("face", -58.8, -16.0), ("face", -46.8, -16.0)]   # front columns
               + [("edge", x, 45.0) for x in (-52.8, -46.8)])                               # the r 8 top-inboard edge, at 45°
-# W42b (PIP_YAW_AFT=on): the hood is the can's box (front 5.2 mm past the can, docs/rnd/yaw_aft_study.md), so the skirt and its
-# pins move aft with the can (YAW_DX) and the skirt ends 1.5 mm short of the hood's new front, as it ends short of today's.
-def _yaw_aft_skirt():
-    from ..params import YAW_AFT
-    if YAW_AFT == "off":                                                        # main: nothing imported, nothing moved
-        return
-    from . import roll
-    dx = roll.YAW_DX
-    can_front = -roll.YAW_C + roll.R_CAN                                        # the can sleeve's +X side
-    WEDGE_SKIRT["x"] = (WEDGE_SKIRT["x"][0] - dx, min(WEDGE_SKIRT["x"][1] - dx, can_front + 3.0 + WALL - 1.5))
-    SKIRT_PINS[:] = [(k, x - dx, v) for k, x, v in SKIRT_PINS]
-
-
-_yaw_aft_skirt()
 
 
 def skirt_pin_sites():
