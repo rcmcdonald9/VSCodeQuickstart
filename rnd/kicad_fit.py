@@ -157,15 +157,36 @@ def world(name, pts):
     return [(x - 54.0, -46.0 - y) for x, y in pts] if name == "power" else [(x + 46.0, -46.0 - y) for x, y in pts]
 
 
+def board_seats():
+    """W39a: each board's own declared seats, {board: [(x, y, r, z_top)]}: the cells a board stands on are not obstacles to
+    it. The power board sits on the 5 printed belly posts (base.PB_POSTS, Ø 2 × PB_POST_R, top z PB_Z = its underside); the
+    logic board on the 4 M-F spacers, which solids() already leaves out with the power_board* stack (no seat cells)."""
+    from .parts import base
+    return {"power": [(x, y, base.PB_POST_R, base.PB_Z) for x, y in base.PB_POSTS], "logic": []}
+
+
+def seat_mask(X, Y, zs, seats):
+    """occupancy cells [ix, iy, iz] that are a declared seat: the columns whose centres are within r + 0.5 mm of a seat's
+    axis (0.5 = the tessellation tolerance in voxels()), and only the cells up to its top (a cell is marked occupied up to
+    PITCH / 2 past a surface: the first 2 mm cell over the top). Anything else in those columns still counts."""
+    m = np.zeros(X.shape + (len(zs),), bool)
+    for x, y, r, zt in seats:
+        col = np.hypot(X - x, Y - y) <= r + 0.5
+        m |= col[:, :, None] & (zs <= zt + PITCH / 2)[None, None, :]
+    return m
+
+
 def check_boards():
     """every 2 mm column inside each board outline (inset 2 mm) must be free over the board's z band in the saved occupancy
-    (python -m rnd.kicad_fit first); returns [(board, part, z band, free?, blocked columns)]"""
+    (python -m rnd.kicad_fit first), less the board's own declared seat cells (board_seats); returns
+    [(board, part, z band, free?, blocked columns, columns, seat columns excluded)]"""
     from matplotlib.path import Path as MPath
     from .kicad_layouts import LAYOUTS
     d = np.load(OUT.with_suffix(".npz"))
     xs, zs, occ = d["xs"], d["zs"], d["occ"]
     X, Y = np.meshgrid(xs, xs, indexing="ij")
     pts = np.stack([X.ravel(), Y.ravel()], -1)
+    seats = board_seats()
     res = []
     for name, bands in BOARD_Z.items():
         outline = world(name, LAYOUTS[name]()["outline"])
@@ -173,11 +194,14 @@ def check_boards():
         if not inside.any():
             inside = MPath(outline).contains_points(pts, radius=2.0).reshape(X.shape)
         strip = X < 46.0
+        own = seat_mask(X, Y, zs, seats.get(name, []))
         for z0, z1, part in bands:
             sel = inside & (strip if part == "strip" else ~strip)
             k = (zs >= z0) & (zs <= z1)
-            hit = sel & occ[:, :, k].any(axis=2)
-            res.append((name, part, (z0, z1), not hit.any(), int(hit.sum()), int(sel.sum())))
+            band = occ[:, :, k]
+            hit = sel & (band & ~own[:, :, k]).any(axis=2)
+            seat = sel & (band & own[:, :, k]).any(axis=2)
+            res.append((name, part, (z0, z1), not hit.any(), int(hit.sum()), int(sel.sum()), int(seat.sum())))
     return res
 
 
@@ -186,6 +210,6 @@ if __name__ == "__main__":
     if "--check" in _sys.argv:
         for r in check_boards():
             print(f"{r[0]:6s} {r[1]:6s} z {r[2][0]:.0f}–{r[2][1]:.0f}: {'free' if r[3] else 'BLOCKED'} "
-                  f"({r[4]} occupied of {r[5]} 2 mm columns inside the outline)")
+                  f"({r[4]} occupied of {r[5]} 2 mm columns inside the outline; {r[6]} own seat columns excluded)")
     else:
         run()
