@@ -114,6 +114,13 @@ STIFF_T = 5.3                # W32a: 5.0 → 5.3 (R2b 6.04 → ≤ 6 once the ar
 SIDE_T = 2.0 if D20 else 2.8  # W37a D20: 2.0 in the 113 housing (inner face where the 109 skin's was). Was 0: no room beside the Ø102.6 can in 109. R2b last mile (2026-11-27): 2.8 mm inner layer on the ±X side faces (4 mm walls; the can r 43.3 keeps 1.7 mm). P2 FEA (housing case): hand term 3.37 → 2.12 (sides) → 1.42 mm (+ the 5.5 mm +Y face). D20: no room beside the Ø102.6 can
 
 
+# W37a (guide 10.3): the elbow cassette goes in from below with its belt (62T, outer r ≈ 52.4); the D20 side layer's own
+# bottom-edge fillet narrowed the opening at the cap split 0.5 mm a side and the belt met it (0.3 mm). Over the belt's band
+# (15 mm + 3 a side about BELT_Y) the layer stops at z −236.7 (where its bottom-edge fillet starts; the cap split is at −249), so the
+# opening there is the skin's (stopping the whole layer there cost 0.11 mm at the hand, FEA).
+SIDE_Z0 = -ELBOW_Z - 36.0
+
+
 def housing_stiffener() -> Part:
     """Loop 40 (A8, rnd/stiffness.py): with P2 elements the 1.2 mm housing tilted the elbow bosses ≈ 39 mrad under 1 kg
     straight out (≈ 20 mm at the hand; P1 had shown 5 mrad). The forearm load enters the +Y boss and has to reach the
@@ -130,6 +137,8 @@ def housing_stiffener() -> Part:
     if SIDE_T > 0:                                                                     # W37a: after the can cut (D20: the layer's inner face is the 109 skin's, 1.4 mm off the can)
         side = _housing_solid(WALL - 0.4) - _housing_solid(WALL + SIDE_T)
         xs = h["x"] / 2 - WALL - SIDE_T - 0.5
+        if D20:                                                                        # W37a: not over the belt's way in under SIDE_Z0
+            side -= Pos(0, BELT_Y, SIDE_Z0 - 100) * Box(400, 15.0 + 2 * 3.0, 200)
         st += (side & Pos(xs + 100, 0, 0) * Box(200, 400, 600)) + (side & Pos(-xs - 100, 0, 0) * Box(200, 400, 600))
     for k in range(4):
         a = 45 + 90 * k

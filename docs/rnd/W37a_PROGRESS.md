@@ -18,7 +18,6 @@ Files: rnd/parts/arm.py, shoulder.py, covers.py (arm functions), harness_cad.py 
     ear lobes (their driver paths and way out along −Y). The pod still closes on its top and ±X ends.
 - **params inline masses:** W32A_ARM_DM (= 0.011 + 0.008, the W32a gim6010 bone growth) added to the inline sets'
   bone_mass_upper (inline 0.54, inline_dm 0.55, inline_dm8009 0.53 + 0.019); inline_study.variants() asserts pass.
-
 - **Elbow-bay dome bosses (found here; no check looked at a cover against its own module's internals):** covers.ELBOW_DOME's
   4 M3 bosses at r 47.6 ran through the D20 can / rear cap / motor (813 / 326 / 744 mm³). D20: r 56 at ±70° / ±110° (20°
   from the cap lugs, 30° from the ears), run on to y −40 and cut to the housing + 0.3 (+2.2 g). Covers × arm / shoulder
@@ -31,14 +30,37 @@ Files: rnd/parts/arm.py, shoulder.py, covers.py (arm functions), harness_cad.py 
   clearance unchanged; the layer is added after the can cut). FEA elbow-housing case (P2, h 4.5, 53 k el.): rot 4.59 → 3.65
   mrad, hand 2.39 → 1.77 mm (total 6.5 → ≈ 5.9 mm). Mass +76.3 g, not ≈ +10 g: the 2 mm layer over both 196 × 87 mm side
   faces is 57 cm³ (W35a's estimate counted only the widening).
-- **params d20 / d20_yaw (FROM CAD):** bone_mass_upper 1.007 → 1.085 (+76.3 g housing, +2.2 g dome bosses), pitch_module_mass
-  1.126 → 1.122 (tie relief −4.2 g, strap +0.4 g). BASELINE arm: bone_mass_upper 1.2505, pitch_module_mass 1.233.
+- **params d20 / d20_yaw (FROM CAD):** bone_mass_upper 1.007 → 1.082 (+76.3 g housing layers, −3.6 g harness channels and
+  1.2 mm cuts, +2.2 g dome bosses), pitch_module_mass 1.126 → 1.122 (tie relief, strap). BASELINE arm: bone_mass_upper
+  1.2475, pitch_module_mass 1.233 kg.
+- **Spacing R15:** the 2 hard arm pairs (upper_bone × e_can / e_motor 0.0) are gone. The D20 bone cuts round the can's
+  envelope, the fence arch and plate A's lobe cut go 0.6 → 1.2 mm (arm.ENV_CLR; upper_bone × e_can 0.6 → 1.2, × e_cassette
+  0.6 → 1.2), the tie relief and the strap notch 1.0. Left under target (not hard, D20 rows older than this track):
+  upper_bone × e_belt 2.1 (belt target 3), e_cassette × e_belt 3.0. The 3 hard pairs now listed are the base's
+  (power_board / logic_board / power_board_ribbon 0.0, W36c's base: W38a).
 - **Harness (15 routes):** elbow leads (L/R-ELB, -EEN) up the 4 mm between the can's rear face (y −75.4) and the dome's end
   wall, inside r 51 (the bosses), then into the pod at |x| 40; node lead (L/R-TRK-E) through a 9 × 4 slot in the node
   fence, over the housing top on the centre plane, into the neck tube at its bottom end (arm.HX D20 "elb_lead", cut in the
   bone and the tube); arm ribbon (L/R-TRK-A) under the top over plates A (2.3 mm) and B (HX D20 "bone_ribbon"); pitch
   pigtail off the D20 can face (y 46.6); pitch encoder in at |y| 46 → 42 outside the can; torso lanes (U-UMB, H-LIFT,
   T-PWL) out of the tie window into the 3.6 mm between the carriage (|y| 43) and the cans' faces at |y| 44.8 (pawl ≥ 20 mm
-  over the umbilical). Static: all 15 pass (route-by-route check).
+  over the umbilical). harness_cad: static 0 / bend 0 / sweep hard 0.
+- **Guide checker (arm steps 6, 8–12, 15, 16; `--jobs 2`, on rnd/out/web less the 40 W36c base parts that no guide step
+  lists yet: with them web_assembly.resolve exits "parts in no step" before checking anything).** First run 37 rows; fixed
+  here: 9.8 L/R-TRK-A × bone (the D20 channels now follow the routes' filleted centrelines, as the GIM6010 ones do), 11.7
+  node plugs (ELBOW_PLUGS +8 mm on D20: the Ø20 finger columns ran 2.1–2.8 mm into the housing top / can, which sit 9–12 mm
+  higher than on the GIM6010), 11.7 EEN mate × TRK-E ties (the node lead leaves the board 3 mm lower), 16.2 dome × L-ELB tie
+  (ELB loose behind the can: no Ø5.9 tie ring in the 4 mm gap).
 
-## Open
+## Open (not in this track's files)
+1. **Torso hub tray / hub board vs the D20 pitch cans (upper.py HUB_TRAY, harness_cad HUB_SITE: torso / W33b).** The cans'
+   rear faces moved 10 mm inboard (|y| 56.6 → 46.6): (a) the pitch cartridge swap is stuck after 0.5 mm by the tray (|y| ≤
+   46; it needs 8.5 mm along −y); (b) guide 15.2 / 15.3: the hub board's ±40 row (PIT, PEN, TRKT plugs, connector ≤ 9 mm
+   half-width, Ø20 finger) reaches |y| 49–50, 2–3.3 mm into the can / cap. Fix: the tray's ±y edges and the board's outer row
+   ≤ |y| 36 over the cans' footprint (x −45 … 25 at the floor); the 20 mm grid has no spare site, so the board needs a new
+   layout (e.g. rows 0 / ±18 / ±36 at 20 mm x-pitch with the rows staggered 12 mm), plus the guide's park vectors.
+2. **Base parts in no guide step** (W36c / W38a): logic_board, power_board_ribbon, power_k1, power_bracket, power_clamp_a/b and
+   their 28 fasteners stop web_assembly_check before it checks anything. Spacing: their 3 hard pairs (power_board ×
+   logic_board / ribbon 0.0).
+3. **BOM / M1 kit text:** the exit-slot strap is 77 × 14 × 3 (was 70 × 14; rnd/bom.py, rnd/m1_kit.py STRAP).
+4. Lead: +75 g per upper arm for R2b (the brief's ≈ +10 g estimate missed the layer itself).

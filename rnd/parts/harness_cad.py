@@ -741,9 +741,10 @@ ARM_VIA = {"roll_link": "roll link: internal ribbon channel 12 × 4 mm (ferrule 
 # W36a: y −60.5 → −55.5, so the XT30's socket (14.5 wide in y) clears the bay cover pod's chamfered top −Y edge by 1.5 mm
 ELBOW_PLUGS = {"ELB": (-3.0, -55.5, -62.0), "EEN": (1.0, -55.5, -62.0)}   # W33c: plug front faces on the elbow node board (arm frame); ELB axis +X, EEN −X
 # W37a (guide 11.7: the plugs' Ø20 finger columns ran 2.1–2.8 mm into the D20 housing top / can, top z −63 / −65.7, which the
-# GIM6010 housing had at −74.7): on D20 the node board and its two plugs sit 8 mm higher, under the pod's top (inner z −48.2)
+# GIM6010 housing had at −74.7): on D20 the node board and its two plugs sit 5.5 mm higher (at + 8 the connector bodies stood
+# 1.1 mm into the pod's top, inner z −48.2, as the cover slid on: guide 16.2)
 if __import__("rnd.parts.arm", fromlist=["D20"]).D20:
-    ELBOW_PLUGS = {k: (x, y, z + 8.0) for k, (x, y, z) in ELBOW_PLUGS.items()}
+    ELBOW_PLUGS = {k: (x, y, z + 5.5) for k, (x, y, z) in ELBOW_PLUGS.items()}
 from .arm import WRP_PLUG          # W33c: the DM-J4310 plug's front face (forearm frame), axis −z, beside the wrist can's +X side
 NODE_PLUGS = {"YAW": (-145.0, 52.0, -50.4), "SND": (-145.0, 78.0, -50.4), "YEN": (-145.0, 104.0, -50.4)}
 
@@ -870,7 +871,7 @@ def arm_routes(s):
         # ELB loose behind the can (flex: no tie ring there, Ø5.9 in a 4 mm gap); its one tie there is at the turn out of the gap,
         # leaning along the lead's +y run (guide 16.2: the dome slid over a tie ring 0.24 mm proud)
         elb_flex = (0, 1, 2, 3)
-        elb = [(0.0, -76.0, -117.0), (-6.0, yb, -112.0), (-20.0, yb, -96.0), (-30.0, yb, -88.0), (-40.0, yb, -80.0), (-40.0, -66.0, -77.0)]
+        elb = [(0.0, -76.0, -117.0), (-6.0, yb, -112.0), (-20.0, yb, -96.0), (-30.0, yb, -88.0), (-41.5, yb, -79.0), (-40.0, -66.0, -77.0)]
         een = [(0.0, -70.0, -189.0), (12.0, -67.5, -175.0), (12.0, yb, -171.0), (20.0, yb, -120.0), (30.0, yb, -88.0), (40.0, yb, -80.0), (40.0, -66.0, -77.0)]
     R.append(_mk(f"{S}-ELB", {"18e": 2, "26tp": 1}, [(f("arm"), p) for p in elb + [(-40.0, ex[1], ex[2] - 6.0), (-32.0, ex[1], ex[2]), ex]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, ribbon=True, flex=elb_flex,
                  note="elbow cartridge: lead out of the rear cap, up the bay into the bay cover's pod and +X into the elbow node (W33c; loose in "
