@@ -91,6 +91,44 @@ def summary(runs, before):
     return L
 
 
+def _zmp(n):
+    z, zd = (n or {}).get("zmp_oct_mm"), (n or {}).get("zmp_dia_mm")
+    return "—" if z is None else f"{z:.0f} / {zd:.0f}"
+
+
+def rerun_section(runs, w29b, w44a):
+    """W45a: every configuration in the last full Monte Carlo (W29b), the W44a tree (elbow motor up the arm, before W45a's
+    planner and ZMP fixes) and this run, each with the full Monte Carlo. Worst MC = the lowest trial's diamond margin."""
+    L = ["## W45a re-run: W29b → W44a (elbow motor in the upper arm) → W45a (kitchen plate as a disc, ZMP on the true sample spacing)", "",
+         "Every configuration, with the full 50-trial Monte Carlo on each one that passes nominally. W29b = the last full run "
+         "(docs/rnd/task_sim_w29b.json; W30a–W43 changed the robot since); W44a = the tree before W45a's two fixes "
+         "(docs/rnd/task_sim_w44a.json); W45a = this run. ZMP = the nominal run's minimum margin to the locked-caster octagon / "
+         "the wheels-only diamond (mm), with where it falls (W45a); worst MC = the lowest diamond margin over the passing Monte "
+         "Carlo trials, in brackets over all trials (a failed trial includes simulation faults; logged per trial from W45a).", "",
+         "| Configuration | W29b | W44a | **W45a** | ZMP W44a | **ZMP W45a** (at) | Worst MC dia, passing trials (all trials) (mm) |", "|---|---|---|---|---|---|---|"]
+    tot = {k: [0, 0, 0, 0] for k in ("w29b", "w44a", "w45a")}
+    for key, r in runs.items():
+        n = r.get("nominal") or {}
+        at = n.get("zmp_at")
+        at_s = f" ('{at[0]}', {at[1]:.1f} s)" if at else ""
+        tr = [t for t in (r.get("mc") or {}).get("trials", []) if t.get("zmp_dia") is not None]
+        zs = [t["zmp_dia"] for t in tr if t["ok"]]
+        za = [t["zmp_dia"] for t in tr]
+        mc_z = "—" if not za else f"{min(zs) if zs else '—'} ({min(za)})"
+        L.append(f"| {key} | {cell(w29b, key)} | {cell(w44a, key)} | **{cell(runs, key)}** | {_zmp((w44a.get(key) or {}).get('nominal'))} | "
+                 f"**{_zmp(n)}**{at_s} | {mc_z} |")
+        for tag, src in (("w29b", w29b), ("w44a", w44a), ("w45a", runs)):
+            rr = src.get(key) or {}
+            if rr.get("nominal"):
+                tot[tag][0] += 1
+                tot[tag][1] += bool(rr["nominal"].get("ok"))
+                if rr.get("mc"):
+                    tot[tag][2] += rr["mc"]["ok"]
+                    tot[tag][3] += rr["mc"]["n"]
+    L += ["", "Totals: " + "; ".join(f"{t.upper()} nominal {a}/{b}, Monte Carlo {c}/{d}" for t, (b, a, c, d) in tot.items()) + "."]
+    return L
+
+
 def basket_section(runs):
     keys = [k for k in runs if k.startswith("basket/")]
     if not keys:
@@ -203,6 +241,10 @@ def main():
         data["dexmap"] = json.loads(bf.read_text()).get("dexmap")
     L = []
     L.append(Path(__file__).with_name("task_sim_head.md").read_text().rstrip())
+    w29b = json.loads((DOCS / "task_sim_w29b.json").read_text())["runs"] if (DOCS / "task_sim_w29b.json").exists() else {}
+    w44a = json.loads((DOCS / "task_sim_w44a.json").read_text())["runs"] if (DOCS / "task_sim_w44a.json").exists() else {}
+    if w29b or w44a:
+        L += [""] + rerun_section(runs, w29b, w44a) + [""]
     L += [""] + summary(runs, before)
     L.append(Path(__file__).with_name("task_sim_findings.md").read_text().rstrip())
     L += [""] + basket_section(runs) + wrist_section(runs) + people_section()

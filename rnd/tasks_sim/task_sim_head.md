@@ -116,4 +116,9 @@ to bend ≈ 10 mm onto the cloth). The fold motions are open loop (no cloth-stat
 (pads, the V-groove, the 2 mm tips) is rnd/hand_sim's; here the drawn hand is mounted on the whole arm with the furniture
 (W28b). The pads use μ 0.7; MuJoCo takes the larger of the pad's and the object's friction.
 Tipping is measured (cart-table ZMP from the robot COM acceleration plus the forces objects put on the hands, against the
-wheel diamond and the locked-caster octagon), not simulated as a free body.
+wheel diamond and the locked-caster octagon), not simulated as a free body. It is sampled every 20 ms (10 steps): the COM
+acceleration is a finite difference over the true sample spacing (W45a; before, a fixed 20 ms was assumed, and the 1–10-step
+gap at each segment boundary read as a false acceleration spike whenever the base was still creeping, which set many
+tasks' minimum), while the object forces are the instantaneous contact forces at the sample. A chattering contact (a
+held object scraping furniture, an arm pressing on a load) therefore shows up at a random fraction of its peak: a sudden
+change in a task's minimum margin points to a contact event, and the JSON names where the minimum fell (`zmp_at`).
