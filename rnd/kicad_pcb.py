@@ -660,11 +660,13 @@ def build(argv):
             x += p
     if LAY.get("planes") and "--ses" not in argv:     # with --ses the routed DSN's locked wiring is added back (import_dsn_fixed)
         netclasses(board)
+        for ft in LAY.get("fixed_tracks", []):          # W31a: hand-placed tracks (power: the U21 Kelvin pair at R79, U1's F1_OUT pins)
+            add_track(board, nets, ft[0], ft[1], layer=pcbnew.B_Cu if len(ft) > 2 and ft[2] == "B" else None)
+        for net, x, y in LAY.get("fixed_vias", []):
+            add_via(board, nets, net, x, y, d=0.8, drill=0.4)
         n_rl = row_links(board, nets)
         print(f"{LAY['name']}: same-net pins split by another pin joined under the part's body: {n_rl}")
         n_f, failed = fanout(board)
-        for net, pts in LAY.get("fixed_tracks", []):    # W31a: hand-placed tracks (power: the U21 Kelvin pair at R79)
-            add_track(board, nets, net, pts)
         for tr in board.GetTracks():
             tr.SetLocked(True)
         print(f"{LAY['name']}: SMD pads joined to their inner plane by a via: {n_f}; not fanned (left to the router): {failed}")
@@ -1313,7 +1315,7 @@ def patch_open(board, max_rounds=6, only=None, use_fill=False, rip_budget=0):
 
 def row_links(board, nets, margin=0.6):
     """W31a: two SMD pins of one net in one pin row with only other nets' pins between them (UCC27524 +12V 6 / 8 round OUTA,
-    a 74LVC1G123's GND 1 / 4, ...) are joined under the part's body: from each pin inward past the row's inner pad edge
+    a TLV3202's +3V3 6 / 8 round an unused pin; not GND, which the pours join) are joined under the part's body: from each pin inward past the row's inner pad edge
     (+ margin) and along the row. Routed any other way the link walls the middle pin in, or the middle pin's track walls the
     link out (runs 9 / 13: U9 +12V and CLAMP_DRV open). Returns the links drawn (their tracks are locked with the rest)."""
     n = 0
@@ -1330,7 +1332,8 @@ def row_links(board, nets, margin=0.6):
             for i in range(len(row)):
                 for j in range(i + 2, len(row)):
                     a, b = row[i], row[j]
-                    if a.GetNetname() != b.GetNetname() or any(row[k].GetNetname() == a.GetNetname() for k in range(i + 1, j)):
+                    if a.GetNetname() != b.GetNetname() or any(row[k].GetNetname() == a.GetNetname() for k in range(i + 1, j)) \
+                            or a.GetNetname() == "GND":   # the GND pour reaches each pin; a link would wall the middle pins in (run 14)
                         continue
                     ax, ay = pcbnew.ToMM(a.GetPosition().x), pcbnew.ToMM(a.GetPosition().y)
                     bx, by = pcbnew.ToMM(b.GetPosition().x), pcbnew.ToMM(b.GetPosition().y)
