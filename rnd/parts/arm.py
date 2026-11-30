@@ -26,14 +26,16 @@ WALL = 1.2                  # 3 perimeters at 0.4 mm. Loop 9 (rnd/bones.py): str
 from ..params import BASELINE as _D
 ELBOW_Z = (_D.arm.l_upper - _D.arm.yaw_drop) * 1000   # yaw interface → elbow axis (loop 10: 230 → 200 mm)
 FORE_L = 280.0              # elbow axis → wrist axis (params: l_fore)
-# D20 switch (params.ARM_MOTORS, PIP_ARM_MOTORS=d20): GIM8108-8 elbow cartridge (Ø96 ESTIMATE, can r 51.3) at 3:1 (20T:60T).
+# D20 switch (params.ARM_MOTORS; the default since W35a, PIP_ARM_MOTORS=gim6010 for the old set): GIM8108-8 elbow cartridge
+# (Ø96 ESTIMATE, can r 51.3) at 3.1:1 (20T:62T on 385-5M, W35a; was 3:1, 20T:60T on 380-5M).
 D20 = _D.arm.arm_motors == "d20"
 MOT = cm.MOTORS[_D.arm.joints["elbow"][0]]              # elbow motor (cartridge_m.MOTORS entry)
-E_TEETH = _D.arm.elbow_teeth                           # elbow big pulley: 44T (2.2:1, W32a; was 40T) or 60T (D20, 3:1)
-BELT_C = _D.arm.elbow_belt_c * 1000                    # elbow belt centre distance (rnd/belts.py): 70; D20 84.0 (76T belt): the r 51.3 can clears the −Y 61808 boss (r 35, cut to 31.5 by the bay)
+E_TEETH = _D.arm.elbow_teeth                           # elbow big pulley: 44T (2.2:1, W32a; was 40T) or D20 62T (3.1:1, W35a; was 60T)
+BELT_C = _D.arm.elbow_belt_c * 1000                    # elbow belt centre distance (rnd/belts.py): 70; D20 83.67 (W35a 385-5M; was 84.32 on 380-5M): the r 51.3 can clears the −Y 61808 boss (r 35, cut to 31.5 by the bay)
+E_GROW = (E_TEETH - 60) * 5.0 / math.pi / 2 if E_TEETH >= 60 else 0.0   # W35a: big-pulley radius over the D20 60T the housing was drawn for (62T: +1.59 mm)
 # D20 housing: 109 wide (can Ø102.6 + ≥ 1.0 mm + skin; the soft skin sits 0.6 mm inside its nominal face), 16 mm deeper below the axis (60T flange r 49.2, belt ≥ 3 mm), top
 # 54 mm above the motor axis (the inner stiffener layer is cut over the can; the CF neck keeps a 40 mm = 1 × OD bond)
-HOUSING = (dict(x=109.0, y=108.0, z0=-ELBOW_Z - 58.0, z1=-ELBOW_Z + BELT_C + 54.0, rv=28.0, rv_minus=14.0) if D20 else
+HOUSING = (dict(x=109.0, y=108.0, z0=-ELBOW_Z - 58.0 - E_GROW, z1=-ELBOW_Z + BELT_C + 54.0, rv=28.0, rv_minus=14.0) if D20 else
            dict(x=98.0, y=108.0, z0=-ELBOW_Z - 42.0, z1=-ELBOW_Z + 70.0 + 56.0, rv=28.0, rv_minus=14.0))   # D24 (2026-11-27): 110 → 98 wide, the KX collar (r 52.5 lugs, loop 23) is gone; the can (r 43.3) has 4.5 mm inside the skin. Corner r 14 on the −Y half, 28 on the +Y (forearm) half (was 34: at 98 wide that skin hit the cassette posts)
 SLOT_Z = -ELBOW_Z + BELT_C + 22.0     # cassette anti-rotation pin slot (−92 with the GIM6010)
 SLOT_X = 17.0                         # W26a: slot block and plate B's pin tab moved off the centre plane (x 0 → 17), clear of the
@@ -520,7 +522,7 @@ def elbow_pulley_hub() -> Part:
     L = y1 - y0
     t = Cylinder(20, L, align=MIN) - Cylinder(15, L, align=MIN)
     big = pulley(E_TEETH, 16, flange=True)
-    if E_TEETH >= 60:                                         # D20 60T: 5 mm web between a Ø56 hub and a 5 mm rim (as the pitch 60T)
+    if E_TEETH >= 60:                                         # D20 62T (W35a; was 60T): 5 mm web between a Ø56 hub and a 5 mm rim (as the pitch 60T)
         r_rim = E_TEETH * PITCH / math.pi / 2 - PLD - DEPTH - 5.0
         for z in (0.0, 10.5):
             big -= Pos(0, 0, z) * (Cylinder(r_rim, 5.5, align=MIN) - Cylinder(28, 5.5, align=MIN))
