@@ -11,7 +11,9 @@ probe test, and close them with $0 printed geometry where possible; a roll range
 - [x] Can any $0 printed geometry close them? **No** (numbers below). No CAD changed.
 - [x] `rnd/pinch.py --diag` (diagnostics only; snapshot of the roll run in docs/rnd/pinch_diag.md): writes pinch_diag.md with the worst cell of every tier-1 fail, its gap per
       step and its nearest reachable samples in the roll-module frame. Gate, rules and tolerances unchanged.
-- [ ] Final `python -m rnd.check --since fd62d15` (background, summary only).
+- [x] Merged claude/robot-dog-p2s-printer-j4esie (W41a) as the lead asked, then `python -m rnd.check --since fd62d15` on the merged
+      tree (52 min): 10/11 ✅ (basket, test_params, assembly_seq, spacing 0 hard, integration, assembly_check 0 interferences,
+      swept, harness_cad 0/0/0, fastener_audit 0 without a joint, run_all --quick); pinch ❌ 4 tier-1 / 0 exposed (people near 2), as on main.
 
 ## Causes (roll-module frame: y outboard of the detach plane, roll axis X through y 70, z 0; + roll lifts the arm)
 
