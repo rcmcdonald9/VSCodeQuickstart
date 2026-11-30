@@ -14,8 +14,15 @@ needed. Base: 985c523. Scratch: /tmp/claude-0/-home-user-VSCodeQuickstart/61a963
 ## Done
 - covers.ELBOW_POD: ±X and −Y walls run down to wall_z0 −117 (the dome's outside reaches |x| 52 there) and close on the dome; the
   pocket over the dome's shoulders stays hollow (the dome's inner cylinder is cut again). The top −Y edge is chamfered on the
-  plane (y −71.6, z −62.5) – (y −59.5, z −46), 2.2 mm wall parallel inside; the plugs (y −60.5, z −62) and leads are untouched.
+  plane (y −71.6, z −62.5) – (y −59.5, z −46), 2.2 mm wall parallel inside (the plugs then move +5 mm in y, below).
   lprobe: can / cap / motor 210 / 0 / 8 → 0 / 0 / 0. tgap: pitch 60 17.7 → 27.3 mm (pitch 40 34.9). Bay cover 46.37 → 50.25 cm³.
 
+- params.ARM_COVERS: cover_elbow_bay (+ node pod) 0.05914 → 0.06381 kg (FROM CAD, 50.25 cm³ × 1.27), centroid (0, −64.0, −106.1):
+  +4.7 g per arm, +9.3 g the pair.
+- Export + checker 11,15,16 (scratch chk1.log): 16.2 3 rows, the pod's chamfer inner face × the ELB XT30 socket (14.5 wide in y,
+  its −Y edge at y −68.8, top z −58.1) 1.1 mm. harness_cad.ELBOW_PLUGS y −60.5 → −55.5 (both plugs; the socket's +Y edge −47.2,
+  3 mm off the fence), 1.5 mm under the chamfer's inner face. harness_cad: 0 / 0 / 0 (static, sweep < 1, < 2 mm). Checker 11,15,16
+  (chk2.log): 0 interferences (11.7 4 plug probes 0, 16.2 0).
+
 ## Next
-- Re-export, harness_cad, checker 11/15/16, rnd.pinch, rnd.stiffness, then rnd.check --since 985c523.
+- rnd.pinch, rnd.stiffness, then rnd.check --since 985c523.

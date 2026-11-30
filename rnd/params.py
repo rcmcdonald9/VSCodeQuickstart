@@ -193,7 +193,7 @@ W26A_DM = dict(bone_mass_upper=0.0164, bone_mass_fore=0.0351, gripper_mech_mass=
 ARM_COVERS = {
     "roll":  [("cover_yaw (hood)", 0.10560, (-104.3, 70.1, -1.4)), ("cover_yaw_tpu_skirt", 0.03102, (-65.4, 23.9, -2.3)),
               ("cover_roll_front (collar)", 0.04489, (36.7, 70.0, 0.0)), ("yaw_band node shelf (W33c)", 0.02136, (-146.8, 70.8, -55.2))],
-    "upper": [("cover_elbow_bay (+ node pod)", 0.05914, (0.0, -64.7, -104.3)), ("cover_collar_door", 0.00961, (52.8, -20.5, -129.5)),
+    "upper": [("cover_elbow_bay (+ node pod)", 0.06381, (0.0, -64.0, -106.1)), ("cover_collar_door", 0.00961, (52.8, -20.5, -129.5)),
               ("upper_bone node fence (W33c)", 0.00673, (0.0, -43.0, -61.8))],
     "fore":  [("cover_forearm_f + _r", 0.04138, (0.0, 105.5, -142.9)), ("cover_elbow_cap", 0.01529, (0.0, 102.5, 0.0)),
               ("cover_wrist_f + _r (boot)", 0.08951, (1.0, 75.2, -282.6))],
