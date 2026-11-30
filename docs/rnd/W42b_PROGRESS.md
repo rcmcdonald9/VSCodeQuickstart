@@ -25,8 +25,12 @@ belts.py STOCK_TEETH / D26_OFFSET / STAGES yaw centre. Off: every number bit-equ
       through it (2 exposed). Final (covers._round_front): round front above flange + 9 mm, rv 22.2 box skirt below over
       the ears (3.0 mm clear): **roll full range 3 (yaw_block, yaw_band, cover_yaw × ferrule 15.8 at −15° only), people
       near 0, 0 exposed** (main 4 / 2). The D31 skirt has nothing left to guard → off under the switch (−31 g).
-- [ ] full pinch on (all joints) with the final hood: running → scratch pinch_final
-- [ ] stow, R2 / R2c / R2d, spacing, assembly_seq, assembly_check, integration, harness_cad, swept on: running (seq_on.sh)
+- [x] full pinch on (all joints), final hood: 3 / 0 full range, **0 people near** (main 4 / 2); pitch / yaw rows unchanged.
+- [x] on: R2 / R2c / R2d rows identical (R2 error w/o encoders 4.1 → 4.3); spacing 0 / 12 (main 0 / 13); swept, assembly_seq
+      (roll + yaw swaps), integration identical; assembly_check no clashes, 98/98 prints fit; harness_cad 0/0/0 (L-YEN, L-SND
+      +17.9 mm); test_params 36/36. Stow: stow.py's own search misses (559 mm, 5 mm wrist pair) but main's pose re-evaluated in
+      the switch-on twin is 563 mm, gaps 25.0, approach via 25.0 ✅.
+- [x] docs/rnd/yaw_aft_study.md written (recommendation: adopt, proposal 1 separately)
 - [ ] yaw_aft_study.md, rnd.check --since 132c414 (switch off)
 
 ## Log
