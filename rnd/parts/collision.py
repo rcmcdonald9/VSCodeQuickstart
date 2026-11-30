@@ -13,7 +13,7 @@ from build123d import Box, Cylinder, Plane, Pos, Rot, export_stl, mirror
 from . import arm, cartridge_m as cm, roll
 from .kx import KX74
 
-OUT = Path(__file__).resolve().parents[1] / "out" / (("collision" if not roll.INLINE else "collision_inline") + ("_d20" if arm.D20 else ""))   # D24: one hull set per roll drive, D20: per arm-motor set (= twin.COLL)
+OUT = Path(__file__).resolve().parents[1] / "out" / (("collision" if not roll.INLINE else "collision_inline") + ("_d20" if arm.D20 else "") + ("_yawaft" if roll.YAW_DX else ""))   # W42b: own set with PIP_YAW_AFT=on (not committed). D24: one hull set per roll drive, D20: per arm-motor set (= twin.COLL)
 
 
 def arm_sh_x():
@@ -47,8 +47,9 @@ def _roll_inline():
     x1 = roll.X_PL1 + 8
     zt = roll.P1[1] + 1.5
     zc = roll.ZF + roll.ZC + 2.0                   # D24 bolted yaw cartridge: rear cap top (was 36 with the KX74 can)
-    return {"yawblock": Pos((-130 + x1) / 2, 0, (-roll.YAW_DROP + zt) / 2) * Box(x1 + 130, 100, zt + roll.YAW_DROP),
-            "yawcart": Pos((-132 + roll.X_ARM_R[1]) / 2, 0, (zt + zc) / 2) * Box(roll.X_ARM_R[1] + 132, 106, zc - zt),
+    xb, xc = -130 - roll.YAW_DX, -132 - roll.YAW_DX                    # W42b: the block's / cartridge's aft ends (PIP_YAW_AFT)
+    return {"yawblock": Pos((xb + x1) / 2, 0, (-roll.YAW_DROP + zt) / 2) * Box(x1 - xb, 100, zt + roll.YAW_DROP),
+            "yawcart": Pos((xc + roll.X_ARM_R[1]) / 2, 0, (zt + zc) / 2) * Box(roll.X_ARM_R[1] - xc, 106, zc - zt),
             "xarm": Pos(sum(roll.X_ARM_F) / 2, 0, (zt + roll.R_ARM) / 2) * Box(roll.X_ARM_F[1] - roll.X_ARM_F[0], 2 * roll.R_ARM, roll.R_ARM - zt)}
 
 

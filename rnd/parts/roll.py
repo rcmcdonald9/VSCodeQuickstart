@@ -516,6 +516,7 @@ SEAT_GAP = 0.3
 ROLL_SUPPORT = dict(float=0.3, e_worst=0.25, e_rss=0.15, k_r=(1.6e3, 3.2e3))
 if INLINE:
     _ycx = max(p.bounding_box().max.X for _, p, _c in _stage(YAW_T, 20) if p.bounding_box().max.Z > P1[1])
+    _ycx += YAW_DX                    # W42b (PIP_YAW_AFT=on): the roll motor stack stays where main has it; the cartridge moves aft alone
     X_ARM_R = (math.ceil((_ycx + 1.2) * 2) / 2, math.ceil((_ycx + 1.2) * 2) / 2 + 8.0)   # 1.2 mm past the yaw cartridge (its can, D24)
     X_PLATE = (X_ARM_R[1] + 2.5, X_ARM_R[1] + 2.5 + REAR_SCREW["plate_t"])      # Neon 6b/6d: the 7075 rear plate
     X_FLOOR = (X_PLATE[0], X_PLATE[1] + REAR_SCREW["floor_t"])     # floor span incl. the plate (its −X face is the plate's: the screw heads)

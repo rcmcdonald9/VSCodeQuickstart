@@ -20,6 +20,7 @@ from scipy.spatial import cKDTree  # noqa: E402
 
 from .budget import mass_budget  # noqa: E402
 from .params import BASELINE, Design, act  # noqa: E402
+from .params import YAW_AFT as _YAW_AFT  # noqa: E402  (W42b)
 
 JR = {  # joint ranges (deg). Conventions: arm hangs straight down at 0.
     # pitch about +Y: NEGATIVE swings the arm forward/up.  roll: positive = abduct outward.
@@ -77,7 +78,7 @@ def actuator_model(joint, config_dir=None):
 
 
 COLL = Path(__file__).resolve().parent / "out" /(("collision" if BASELINE.arm.roll_drive == "belt" else f"collision_{BASELINE.arm.roll_drive}")
-                                                 + ("_d20" if BASELINE.arm.arm_motors == "d20" else ""))   # D24: one hull set per roll drive; D20: per arm-motor set
+                                                 + ("_d20" if BASELINE.arm.arm_motors == "d20" else "") + ("" if _YAW_AFT == "off" else "_yawaft"))   # W42b: = collision.OUT. D24: one hull set per roll drive; D20: per arm-motor set
 GEOMETRY = "cad"     # "cad": arm collision from the CAD hulls (rnd/parts/collision.py); "capsule": twin v0 primitives
 
 

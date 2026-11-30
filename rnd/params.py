@@ -56,7 +56,9 @@ assert WEDGE_GUARD in ("none", "skirt"), "PIP_WEDGE_GUARD must be none | skirt"
 # covers.arm_covers(), switch on − off).
 YAW_AFT = os.environ.get("PIP_YAW_AFT", "off")
 YAW_AFTS = {"off": dict(belt_teeth=63, centre=81.48, yaw_stage_dm=0.0, roll_stage_dm=0.0),
-            "on": dict(belt_teeth=70, centre=99.33, yaw_stage_dm=0.0, roll_stage_dm=0.0)}
+            "on": dict(belt_teeth=70, centre=99.33, yaw_stage_dm=0.0239, roll_stage_dm=0.0)}
+# on, yaw_stage_dm FROM CAD: printed block + plates + posts (roll.masses, 60 % fill) 0.2356 → 0.2542 (+18.6 g), band 65.2 → 67.7
+# cm³ solid (+3.2 g), belt + 35 mm at 60 g/m (+2.1 g). The hood / skirt / shelf changes are in ARM_COVERS (roll term).
 assert YAW_AFT in YAW_AFTS, f"PIP_YAW_AFT must be one of {list(YAW_AFTS)}"
 ROLL_DRIVES = {
     # 2026-11-27 (wave 2, roll track): both roll-side stages on D24 bolted cartridges (roll 0.72 → 0.68: −65 g KX74 sockets/forks,
@@ -216,6 +218,10 @@ ARM_COVERS = {
     "fore":  [("cover_forearm_f + _r", 0.04138, (0.0, 105.5, -142.9)), ("cover_elbow_cap", 0.01529, (0.0, 102.5, 0.0)),
               ("cover_wrist_f + _r (boot)", 0.08951, (1.0, 75.2, -282.6))],
 }
+if YAW_AFT == "on":   # W42b FROM CAD (PIP_YAW_AFT=on, covers._yaw_hood / wedge_skirt, same rule): the hood hugs the can, 83.15 → 92.57 cm³
+    # (fewer swept cuts: it keeps out of the static stack), skirt 26.61 → 25.36 cm³, both and the node shelf 17.85 mm aft
+    ARM_COVERS["roll"] = [("cover_yaw (hood)", 0.10560 + 9.42 * 1.27e-3, (-115.2, 70.1, -2.5)), ("cover_yaw_tpu_skirt", 0.03102 - 1.25 * 1.22e-3, (-83.5, 23.9, -2.3)),
+                          ARM_COVERS["roll"][2], ("yaw_band node shelf (W33c)", 0.02136, (-164.65, 70.8, -55.2))]
 ARM_COVERS_COUNTED = {"fore": 0.0110 * 1.27}       # kg already in a mass term before W32a (the boot's W26a growth)
 COVERS_DM = {k: round(sum(m for _, m, _ in v) - ARM_COVERS_COUNTED.get(k, 0.0), 4) for k, v in ARM_COVERS.items()}
 
