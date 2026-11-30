@@ -110,6 +110,17 @@ def build_xml(d: Design, geometry: str | None = None) -> str:
     if b.power_board_mass > 0:                                # A10 v2: the A5 v2 power stage on the belly (base.power_board)
         ballast_xml += f'<geom type="box" size="0.045 0.028 0.0225" pos="{b.power_board_xyz[0]} {b.power_board_xyz[1]} {b.power_board_xyz[2]}" mass="{b.power_board_mass}" rgba=".2 .2 .2 1" contype="0" conaffinity="0"/>'
     m = {j: act(n)["mass"] for j, (n, _) in a.joints.items()}
+    from .inline_study import DIMS                            # actuator Ø × length (actuators.yaml), as the inline study's cylinders
+    e_od, e_len = DIMS.get(a.joints["elbow"][0], (0.086, 0.05))
+
+    def e_motor(s):
+        """W44a: a belt set's elbow motor in the upper-arm housing at its CAD centroid (params Arm.elbow_motor_at /
+        elbow_motor_y; the right arm mirrored in Y as the CAD hulls are). A mass carrier only: no contact (the hulls / the
+        bone capsule are the housing's collision shape)."""
+        if a.elbow_motor_at is None:
+            return ""
+        return (f'<geom type="cylinder" size="{e_od / 2} {e_len / 2}" pos="0 {s * a.elbow_motor_y:.5f} {-(a.elbow_motor_at - a.yaw_drop):.5f}" '
+                f'euler="90 0 0" mass="{m["elbow"]}" rgba=".1 .1 .1 1" contype="0" conaffinity="0" group="3"/>')
 
     def arm(side):
         s = -1 if side == "r" else 1
@@ -124,7 +135,7 @@ def build_xml(d: Design, geometry: str | None = None) -> str:
             <joint name="yaw_{side}" axis="0 0 1" range="{JR['yaw'][0]} {JR['yaw'][1]}"/>
             <geom type="sphere" size="0.03" pos="0 0 0" mass="{m['upper_yaw'] + a.yaw_stage_mass}" rgba=".1 .1 .1 1"/>
             <geom type="capsule" fromto="0 0 0 0 0 {-(a.l_upper-a.yaw_drop)}" size="0.032" mass="{a.bone_mass_upper}" rgba=".9 .9 .9 1"{cap}/>{hull("upper", side)}
-            {f'<geom type="cylinder" size="0.043 0.025" pos="0 0 {-(a.elbow_motor_at-a.yaw_drop)}" euler="90 0 0" mass="{m["elbow"]}" rgba=".1 .1 .1 1"/>' if a.elbow_motor_at else ''}
+            {e_motor(s)}
             <body name="fore_{side}" pos="0 0 {-(a.l_upper-a.yaw_drop)}">
               <joint name="elbow_{side}" axis="0 1 0" range="{JR['elbow'][0]} {JR['elbow'][1]}"/>
               <geom type="sphere" size="0.036" mass="{m['elbow'] if a.elbow_motor_at is None else a.elbow_hub_mass}" rgba=".1 .1 .1 1"/>

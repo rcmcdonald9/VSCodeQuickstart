@@ -35,8 +35,11 @@ def point_masses(d: Design, reach: float | None = None):
     pts = [("roll stage", a.roll_stage_mass, 0.03), ("shoulder_roll", m["shoulder_roll"], a.roll_offset_y * 0.5),
            ("yaw stage", a.yaw_stage_mass, a.yaw_drop * 0.8), ("upper_yaw", m["upper_yaw"], a.yaw_drop * 0.6),
            ("upper bone", a.bone_mass_upper - sum(p[1] for p in cu), 0.5 * lu), *cu,
+           # W44a: a belt set's elbow motor at its CAD place in the upper-arm housing (params Arm.elbow_motor_at); the elbow
+           # pulley hub + bearings are in bone_mass_upper (elbow_hub_mass 0, listed only if a set books extra there)
            *((("elbow", m["elbow"], lu),) if a.elbow_motor_at is None else
-             (("elbow motor (remote)", m["elbow"], a.elbow_motor_at), ("elbow hub", a.elbow_hub_mass, lu))),
+             (("elbow motor (upper-arm housing)", m["elbow"], a.elbow_motor_at),
+              *((("elbow hub", a.elbow_hub_mass, lu),) if a.elbow_hub_mass else ()))),
            ("fore bone", a.bone_mass_fore - sum(p[1] for p in cf), fx(0.5 * lf)), *cf, ("wrist_pitch", m["wrist_pitch"], fx(lf)),
            ("wrist_roll", m["wrist_roll"], fx(lf + 0.04)),
            ("gripper", m["gripper"] + a.gripper_mech_mass + a.wrist_cam_mass, fx(lf + 0.08)),

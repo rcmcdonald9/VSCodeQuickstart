@@ -247,7 +247,8 @@ YAW_INLINE_COVER = (0.046, 0.056)   # m: collision cylinder of the coaxial J4340
 def study_xml(d, geometry=None, build=None):
     """twin.build_xml(d) with the actuator masses on the bodies that carry them (Astra #3 Part A): the twin puts every
     actuator as a sphere on its joint's child body at the axis. Here: elbow belt motor (ratio ≠ 1) on the upper arm at
-    elbow_belt_c above the elbow axis; inline elbow: housing on the upper arm, output on the forearm; belt yaw cartridge on
+    its CAD centroid (W44a: the twin itself does this now for the CAD sets, params Arm.elbow_motor_at / elbow_motor_y, so the
+    study and every other twin user book it the same way); inline elbow: housing on the upper arm, output on the forearm; belt yaw cartridge on
     the roll output at YAW_BELT_POS; inline yaw: housing on the roll output coaxial above the yaw interface, output on
     the upper arm; inline roll: housing on the pitch body; wrist pitch: housing on the forearm. Cylinders, so MuJoCo
     gives each its own COM and inertia; the rotor's spin inertia enters as armature J_r·N² where effective mass is
@@ -279,13 +280,10 @@ def study_xml(d, geometry=None, build=None):
         n, r = a.joints["elbow"]
         me = act(n)["mass"]; D, L = DIMS.get(n, (0.08, 0.05))
         g = first_sphere(fore)
-        if a.elbow_motor_at is None:
-            if r != 1.0:
-                g.set("mass", "1e-6")
-                cyl(up, me, D, L, (0, 0, z_el + a.elbow_belt_c), "y")
-            else:
-                g.set("mass", f"{(1 - F_HOUSING) * me:.5f}")
-                cyl(up, F_HOUSING * me, D, L, (0, 0, z_el), "y")
+        if a.elbow_motor_at is None:      # W44a: belt sets carry params elbow_motor_y and the twin books their motor at its CAD place
+            assert r == 1.0, f"belt elbow without a CAD motor position (params ARM_MOTOR_SETS elbow_motor_y): {a.arm_motors}"
+            g.set("mass", f"{(1 - F_HOUSING) * me:.5f}")
+            cyl(up, F_HOUSING * me, D, L, (0, 0, z_el), "y")
         # yaw
         n, r = a.joints["upper_yaw"]
         my = act(n)["mass"]; D, L = DIMS.get(n, (0.08, 0.05))
@@ -641,9 +639,11 @@ def _checks(d, quick=False):
     r["arm_moment_point_nm"] = sum(m * 9.81 * x for n, m, x in pts if n != "payload")   # the first version's point-mass figure
     r["elbow_node_kg"] = act(d.arm.joints["elbow"][0])["mass"]
     n_el, r_el = d.arm.joints["elbow"]
-    r["elbow_split"] = (dict(upper=r["elbow_node_kg"], fore=0.0, where=f"{d.arm.elbow_belt_c * 1000:.0f} mm up the upper arm") if r_el != 1.0 else
+    r["elbow_split"] = (dict(upper=r["elbow_node_kg"], fore=0.0, where=f"{d.arm.elbow_motor_dz * 1000:.0f} mm up the upper arm") if r_el != 1.0 else
                         dict(upper=F_HOUSING * r["elbow_node_kg"], fore=(1 - F_HOUSING) * r["elbow_node_kg"], where="on the elbow axis"))
-    r["outboard_elbow_kg"] = sum(m for n, m, x in pts if x >= d.arm.l_upper - 1e-9 and n != "payload") - r["elbow_node_kg"] + r["elbow_split"]["fore"]
+    # W44a: point_masses books a belt set's elbow motor up the upper arm (x < l_upper) already; an inline one sits at the axis
+    at_axis = r["elbow_node_kg"] if d.arm.elbow_motor_at is None else 0.0
+    r["outboard_elbow_kg"] = sum(m for n, m, x in pts if x >= d.arm.l_upper - 1e-9 and n != "payload") - at_axis + r["elbow_split"]["fore"]
     r["pitch_side_kg"] = d.arm.pitch_module_mass + act(d.arm.joints["shoulder_pitch"][0])["mass"]
     r["speed_rpm"] = {j: act(d.arm.joints[j][0])["speed"] / d.arm.joints[j][1] * 60 / (2 * math.pi) for j in BIG}
     # thermal: worst 1 kg static hold and the R2c hug in the mount the BOM pays for (thermal.mount_of), with the band

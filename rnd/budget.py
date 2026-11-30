@@ -12,7 +12,7 @@ def arm_items(d: Design):
     items += [("arm bones+shells", a.bone_mass_upper + a.bone_mass_fore),
               ("gripper mechanism", a.gripper_mech_mass), ("wrist camera", a.wrist_cam_mass)]
     items.append(("upper-arm yaw belt stage", a.yaw_stage_mass))
-    if a.elbow_motor_at is not None:
+    if a.elbow_motor_at is not None and a.elbow_hub_mass:   # W44a: 0 for the CAD sets (the hub is in bone_mass_upper)
         items.append(("elbow pulley hub (remote motor)", a.elbow_hub_mass))
     return items
 
