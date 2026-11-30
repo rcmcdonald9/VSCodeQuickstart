@@ -20,8 +20,13 @@ belts.py STOCK_TEETH / D26_OFFSET / STAGES yaw centre. Off: every number bit-equ
 - [x] roll motor stack: roll.X_ARM_R was derived from the yaw cartridge's front; pinned to main's place under the switch.
 - [x] belts: 350-5M exact 98.71, CAD 99.33, ring band 133–222 N ✅ (off 134–220), span f 237–318 Hz, TIM 8.75 → 8.98, sf same.
 - [x] R2b stiffness on: 5.923 → 5.931 mm (yaw block 0.385 → 0.392) ✅ ≤ 6.
-- [ ] pinch (roll, yaw, pitch) on, --diag
-- [ ] R2b stiffness, stow, belts, R2 / R2c / R2d, spacing, assembly_seq, assembly_check, harness_cad, swept on
+- [x] pinch roll on, --diag (scratch): box hood hugging the can: still 4 / 2 (people near) — its front-inboard box corner
+      met the link 13.9 mm at 30°. Semicircular front: people near 0, but the can's ±50° flange ears (r 53.5) stood
+      through it (2 exposed). Final (covers._round_front): round front above flange + 9 mm, rv 22.2 box skirt below over
+      the ears (3.0 mm clear): **roll full range 3 (yaw_block, yaw_band, cover_yaw × ferrule 15.8 at −15° only), people
+      near 0, 0 exposed** (main 4 / 2). The D31 skirt has nothing left to guard → off under the switch (−31 g).
+- [ ] full pinch on (all joints) with the final hood: running → scratch pinch_final
+- [ ] stow, R2 / R2c / R2d, spacing, assembly_seq, assembly_check, integration, harness_cad, swept on: running (seq_on.sh)
 - [ ] yaw_aft_study.md, rnd.check --since 132c414 (switch off)
 
 ## Log
