@@ -23,11 +23,13 @@ OUT = ROOT / "hardware" / "safety_board" / "out" / "fit.json"
 PITCH = 2.0
 R_IN = 247.0                      # skirt inner wall (base.R_SHELL − 2) less 1 mm
 SKIP = {"power_board", "rim", "coupling", "cam_lever", "lidar", "bumper_light", "ballast_lid_l", "ballast_lid_r"}   # above the deck / outside the skirt
+SKIP |= {"logic_board"}
+SKIP_PREFIX = ("power_board",)    # W36c / W38a: the W31a stack itself (power_board*, logic_board) is what the fit probes for
 
 
 def solids():
     from .parts import base, covers
-    out = [(n, p) for n, p, _ in base.module() if n not in SKIP and not n.startswith("skirt")]
+    out = [(n, p) for n, p, _ in base.module() if n not in SKIP and not n.startswith(("skirt",) + SKIP_PREFIX)]
     out += [(n, p) for n, p, _ in covers.base_frame() if n.startswith(("liner", "belly"))]
     return out, base
 
