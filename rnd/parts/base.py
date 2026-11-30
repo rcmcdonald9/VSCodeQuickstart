@@ -895,9 +895,9 @@ BRACKET = dict(x=(-105.0, -46.0), y=(115.0, 176.0), floor=6.0, wall=(-52.0, -46.
 F1 = dict(c=(-92.5, 145.5), base=(25.0, 58.0, 22.0), studs=((0.0, -17.0), (0.0, 17.0)), stud=(5.0, 12.0), screws=((0.0, -26.0), (0.0, 26.0)))
 # 60 A MIDI bolt-down fuse in its holder (Littelfuse 498 class, electrical.py MAIN_FUSE): ≈ 58 × 25 × 22 + 2 × M5 studs, 2 × M3 — ESTIMATE
 R5 = dict(c=(-65.1, 141.4), z0=50.0)             # RH-50 standing: body x −78.2 … −52 (26.2 off the wall), y c ± 23.4, z z0 … z0 + 49.2
-XT90 = dict(face=-14.0, y=52.0, z=60.0, s=(39.0, 21.5, 10.8))
+XT90 = dict(face=-14.0, y=58.0, z=55.0, s=(39.0, 21.5, 10.8))   # its finger room clears the tray wall's top edge and runs under the BMS drop's
 # W38a: the mated XT90 pair is no longer on the bracket: it lies flat along x over the battery tray's +y wall (belly_4, top z 48) beside
-# the pack's +y face (mating face x −14, axis y 52, z 60), outside the pack but at the bay's edge, so battery service (base on its
+# the pack's +y face (mating face x −14, axis y 58, z 55), outside the pack but at the bay's edge, so battery service (base on its
 # side, tray lowered) unplugs it right at the opening. The pack half (B-BAT, x −14 … 25) plugs in toward −x into the chassis half
 # (x −53 … −14), whose 10 AWG leads run back along x −52 to F1's input stud (+) and to J3 (−); both halves are drawn by the harness
 # (rnd/parts/harness_cad.py B-BAT, rnd/harness.py XT90 39 × 21.5 × 10.8).

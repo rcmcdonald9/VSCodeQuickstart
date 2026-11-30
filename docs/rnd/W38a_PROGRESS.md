@@ -25,7 +25,7 @@ Base commit: e206d0f (this worktree's branch). Scratch: /tmp/claude-0/-home-user
   standing on a 6 mm wall along the +x side (terminal axis vertical, z 39–110). 2 × M3 csk from below (as before); bench F1 / R5
   screws are now group `bracket_bench`. Clash 0 against every base part.
 - R5 → J6: 0.29 m straight (≤ 0.3 m); F1 → J2 ≈ 0.25 m.
-- **XT90 pair off the bracket:** flat on the battery tray's +y wall beside the pack's +y face (mating face x −14, y 52, z 60, over the tray wall's top z 48):
+- **XT90 pair off the bracket:** flat on the battery tray's +y wall beside the pack's +y face (mating face x −14, y 58, z 55, over the tray wall's top z 48):
   the pack half plugs toward −x, its finger room runs +x to x 80 (clear of the w0 can, the tray, the cradle); battery service
   unplugs it right at the bay's edge. Chassis half → F1 (+) and J3 (−), 10 AWG, not drawn.
 - Clamp plates (item 3): everything 4 mm outward (u 128–222, R1 / R3 at 149.4, R2 / R7 at 198.6, TH1 u 134): the R1 / R3 corner

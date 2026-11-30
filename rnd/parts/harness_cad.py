@@ -484,7 +484,7 @@ def base_routes():
     # W36c: the leads end on the W31a boards' terminals (docs/rnd/safety_board_kicad.md, base.PB_STUDS / LB_HEADERS): lugs on the
     # power board's studs (from above; under the logic board they are fitted before it goes on, the leads running between the boards
     # at z ≈ 66–76 and leaving the stack over the strip), plugs into the logic board's top-edge headers (from above, z 104)
-    R.append(_mk("B-RING", {"14s": 2, "26tp": 1, "22e": 2, "26c": 2}, [(-13.4, -69.0, 54.0), (6.0, -57.4, 85.0), (20.0, -46.0, 96.0),
+    R.append(_mk("B-RING", {"14s": 2, "26tp": 1, "22e": 2, "26c": 2}, [(-13.4, -69.0, 57.0), (6.0, -57.4, 86.0), (20.0, -46.0, 96.0),
                  (38.0, -46.0, 104.0), (50.0, -30.0, 124.0)] + ring, group="base trunk",   # meets the ring start along its tangent
                  # W38a: the J20 / J21 lugs are fitted from inboard and above (up and +x, +y at ≈ 55° off the stud axis): straight up,
                  # the finger met the w270 hanger 45 mm over the studs; the lead rises inboard of the hanger, then over B-PLUG / B-SOL
@@ -503,7 +503,7 @@ def base_routes():
             end = (RING_R * math.cos(math.radians(a)) * 0.92, RING_R * math.sin(math.radians(a)) * 0.92, RING_Z - 6)
             pts = pts[:3] + [(-74.0, -44.0, 104.0), (-48.3, -40.0, 112.7), end]
         if ang == 270:                                     # W38a: its XT30 end clear of the logic board's corner (46, −46) as the board is lowered
-            pts[3] = (30.0, -70.0, 122.0)
+            pts[3] = (38.0, -57.0, 112.0)                  # its XT30 parks and is plugged from below / outboard, clear of the hanger
         R.append(_mk(f"B-W{ang:03d}", {"16s": 2, "26tp": 1}, pts, group="pigtail", skip=(3.0, 0.0)))
     from . import upper
     R.append(_mk("B-LIFT", {"16s": 2, "26tp": 1}, list(upper.LIFT_LEAD["pts"]) + [upper.LIFT_PLUG["front"]], group="pigtail", skip=(2.0, 0.0),   # W33b: behind the can, then outboard of its −Y lug to the plug pocket (upper.LIFT_PLUG)
@@ -548,7 +548,7 @@ def base_routes():
                  group="pigtail", via={"skirt": "skirt quarter: Ø5 hole for the light-ring lead", "bumper_light": "light ring: lead exit"},
                  skip=(4.0, 1.0)))   # v5: its first 4 mm are in the ring's own lead exit
     R.append(_mk("B-ESB", {"22e": 4, "26c": 1}, [(-205.0, 100.0, 158.0), (-205.0, 100.0, 136.0), (-175.0, 92.0, 138.0), (-165.0, 50.0, 138.0), (-120.0, 48.0, 138.0),
-                 (-60.0, 32.0, 106.0), (30.0, -30.0, 106.0), (70.0, -40.0, 118.0), (93.0, -54.0, 124.0), (93.0, -54.0, 104.5)], group="pigtail",   # W36c: to J15 (S2) on the logic board
+                 (-60.0, 32.0, 106.0), (24.0, -22.0, 104.0), (46.0, -32.0, 108.0), (70.0, -40.0, 118.0), (93.0, -54.0, 124.0), (93.0, -54.0, 104.5)], group="pigtail",   # W36c: to J15 (S2) on the logic board
                  via={"deck": "deck quarter: Ø10 hole under the base e-stop"}, skip=(3.0, 1.0),
                  note="base mushroom: not in the CAD; drawn on the deck at the rear left"))
     return R
