@@ -485,7 +485,7 @@ def base_routes():
     # power board's studs (from above; under the logic board they are fitted before it goes on, the leads running between the boards
     # at z ≈ 66–76 and leaving the stack over the strip), plugs into the logic board's top-edge headers (from above, z 104)
     R.append(_mk("B-RING", {"14s": 2, "26tp": 1, "22e": 2, "26c": 2}, [(-13.4, -69.0, 54.0), (-13.4, -69.0, 66.0), (10.0, -66.0, 72.0),
-                 (30.0, -64.0, 80.0), (36.0, -50.0, 112.0), (52.0, -44.0, 136.0)] + ring, group="base trunk",
+                 (30.0, -64.0, 80.0), (38.0, -46.0, 104.0), (50.0, -30.0, 124.0)] + ring, group="base trunk",   # meets the ring start along its tangent
                  skip=(3.0, 2.0), note="VBUS_B pair (F 20 A, category-1 base channel: J20 / J21 lugs in the strip, under the w270 hanger) + CAN A, T-spliced drops"))
     R.append(_mk("B-PLUG", {"14s": 4, "18s": 4, "26c": 8, "26tp": 1}, [(102.5, -147.5, 54.0), (102.5, -147.5, 70.0), (84.0, -128.0, 74.0),
                  (62.0, -90.0, 74.0), (40.0, -68.0, 76.0), (32.0, -62.0, 84.0), (30.0, -52.0, 112.0),
@@ -518,7 +518,7 @@ def base_routes():
     for k, a in enumerate((25.0, -25.0, 155.0, 205.0)):
         p0 = (215 * math.cos(math.radians(a)), 215 * math.sin(math.radians(a)), 33.0)
         sx, sy = (1 if abs(a) < 90 else -1), (1 if math.sin(math.radians(a)) > 0 else -1)
-        p1 = (185.0 * sx, 95.0 * sy, 125.0)
+        p1 = (185.0 * sx, 95.0 * sy, 125.0) if a != 25.0 else (200.0, 100.0, 125.0)   # W36c: B-CLF1 rises outboard of clamp plate a's R2
         site = NODE_ROW[k]                                 # v5: its own GH5 on the base node (was one point for all four)
         mid = [(130.0, 100.0, 128.0)] if a == 25.0 else [(150.0, -70.0, 128.0), (112.0, 30.0, 128.0)] if a == -25.0 else \
             [(-169.0, 92.0 * sy, 134.0), (-159.0, 50.0 * sy, 134.0), (-40.0, 45.0, 118.0), (40.0, 74.0, 122.0)] if sy > 0 else \
@@ -534,7 +534,7 @@ def base_routes():
                  (40.0, -20.0, 130.0), (20.0, -2.0, 134.0), (-8.0, 0.0, 134.0)], group="pigtail",   # W31b: its SM4 4 mm lower (finger room under the w0 hanger's tie tab)
                  via={"deck": "deck quarter: Ø8 grommet hole behind the lidar", "lidar": "lidar: cable exit"}, skip=(4.0, 4.0),
                  note="RPLIDAR C1 UART (5 V, GND, TX, RX) to the plug; the USB-UART adapter moves to the torso"))
-    R.append(_mk("B-BLT", {"26c": 3}, [(126.0, 220.0, 48.0), (135.0, 205.0, 60.0), (128.0, 192.0, 112.0), (100.0, 140.0, 114.0), (92.0, 112.0, 80.0),
+    R.append(_mk("B-BLT", {"26c": 3}, [(126.0, 220.0, 48.0), (120.0, 205.0, 52.0), (126.0, 194.0, 112.0), (100.0, 140.0, 114.0), (92.0, 112.0, 80.0),
                  (92.0, 112.0, 70.0)],   # W36c: over the end of clamp plate b
                  group="pigtail", via={"skirt": "skirt quarter: Ø5 hole for the light-ring lead", "bumper_light": "light ring: lead exit"},
                  skip=(4.0, 1.0)))   # v5: its first 4 mm are in the ring's own lead exit
