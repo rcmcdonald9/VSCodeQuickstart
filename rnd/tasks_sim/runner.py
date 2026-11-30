@@ -119,7 +119,7 @@ class Run:
         mujoco.mj_forward(m, D)
         self.t = 0.0
         self.segs = []
-        self.log = dict(t=[], tau={k: [] for k in self.torque_j + self.roll_j}, bound={k: [] for k in self.torque_j + self.roll_j}, lift=[], track=[], zmp_d=[], zmp_o=[],
+        self.log = dict(t=[], tau={k: [] for k in self.torque_j + self.roll_j}, bound={k: [] for k in self.torque_j + self.roll_j}, lift=[], track=[], zmp_d=[], zmp_o=[], zmp_at=[],
                         payload=[], seg=[], out_pws=[], base_v=[])
         self.fcontacts = []
         self.ocontacts = []                                  # arm (not hand) against an object: e.g. the elbow on the basket
@@ -750,6 +750,7 @@ class Run:
                     b = self.true_base()
                     rel = RB.to_robot(b, np.r_[zmp, 0])[:2]
                     L["zmp_d"].append(twin.margin(self.dia, rel)); L["zmp_o"].append(twin.margin(self.octa, rel))
+                    L["zmp_at"].append((name, round(self.t, 2)))
             self._vel_prev, self._h_prev = vel, h
         self._com_prev, self._t_prev = com, self.t
 
@@ -792,6 +793,7 @@ class Run:
         zd, zo = np.array(L["zmp_d"][5:]), np.array(L["zmp_o"][5:])
         out["zmp_dia_mm"] = float(zd.min() * 1000) if len(zd) else float("nan")
         out["zmp_oct_mm"] = float(zo.min() * 1000) if len(zo) else float("nan")
+        out["zmp_at"] = L["zmp_at"][5 + int(np.argmin(zd))] if len(zd) else None     # W45a: (segment, t) of the worst diamond sample
         out["fcontacts"] = sorted({(a, b, c) for a, b, c, _ in self.fcontacts})
         out["ocontacts"] = sorted({(a, b, c) for a, b, c, _ in self.ocontacts})
         out["ws_viol"] = [v for v in self.ws_viol if not v.get("walkin")]

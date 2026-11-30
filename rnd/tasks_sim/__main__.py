@@ -124,7 +124,7 @@ def mc_trial(job):
         wrist = {j: dict(peak=round(max(jt.get(f"{j}_{s}", {}).get("peak", 0.0) for s in "rl"), 3),
                          p90=round(max(jt.get(f"{j}_{s}", {}).get("p90", 0.0) for s in "rl"), 3)) for j in ("wpitch", "wroll")}
         return dict(ok=r["ok"], fail=r["fail"][0] if r["fail"] else None, why=(r["fail"][1][:160] if r["fail"] else ""),
-                    cycle=round(r["metrics"]["cycle"], 1), zmp=r["metrics"]["zmp_oct_mm"], track=round(r["metrics"]["track_max_deg"], 1),
+                    cycle=round(r["metrics"]["cycle"], 1), zmp=r["metrics"]["zmp_oct_mm"], zmp_dia=r["metrics"]["zmp_dia_mm"], track=round(r["metrics"]["track_max_deg"], 1),
                     peak=max((v["peak_use"] for v in jt.values()), default=0), extra=r.get("extra", {}), wrist=wrist,
                     out_pws_s=round(r["metrics"].get("out_pws_s", 0.0), 1))
     except Exception as e:
@@ -148,6 +148,7 @@ def slim(res):
                 people_iv=dict(out_pws=mt.get("out_pws_iv", []), base_fast=mt.get("base_fast_iv", []), heavy=mt.get("heavy_iv", [])),
                 zmp_dia_mm=round(mt["zmp_dia_mm"], 0) if not math.isnan(mt["zmp_dia_mm"]) else None,
                 zmp_oct_mm=round(mt["zmp_oct_mm"], 0) if not math.isnan(mt["zmp_oct_mm"]) else None,
+                zmp_at=mt.get("zmp_at"),
                 fcontacts=mt["fcontacts"][:3], ocontacts=mt["ocontacts"][:3], ws_walkin=len(mt["ws_walkin"]),
                 segs=mt["segs"], joints={k: {a: round(b, 2) for a, b in v.items()} for k, v in jt.items()}, extra=res.get("extra", {}),
                 events=res.get("events", [])[-6:])
@@ -209,6 +210,8 @@ def main(argv):
                              cycle_p90=float(np.percentile(cyc, 90)) if cyc else None,
                              examples=[t for t in trials if not t["ok"]][:4],
                              trials=[dict(ok=t["ok"], fail=t["fail"], why=t["why"][:110], track=t.get("track"), cycle=t.get("cycle"), wrist=t.get("wrist"),
+                                          zmp=None if t.get("zmp") is None or math.isnan(t["zmp"]) else round(t["zmp"]),
+                                          zmp_dia=None if t.get("zmp_dia") is None or math.isnan(t["zmp_dia"]) else round(t["zmp_dia"]),
                                           out_pws_s=t.get("out_pws_s")) for t in trials])
         data["runs"][key] = row
         jf.write_text(json.dumps(data, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
