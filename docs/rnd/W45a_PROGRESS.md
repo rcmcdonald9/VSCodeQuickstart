@@ -32,4 +32,4 @@ Base: fd2c0f7 (W44a). Files: rnd/tasks_sim/* and the task-sim docs only.
 - [x] diagnosis, fixes, commits 0f539a9, 965f917
 - [x] full runs: W44a tree 8/21, MC 186/400; W45a 8/21, MC 183/400 (kitchen 11 -> 8: tine coin-flip; dce3ee7 tree 7/21, MC 173)
 - [x] docs: task_sim_w44a.json, task_sim_w29b.json, report re-run table, findings, task_sim.md regenerated
-- [ ] rnd.check --since fd2c0f7 (background, to a file)
+- [x] rnd.check --since fd2c0f7: exit 0, "no checks cover" the changed files (rnd/tasks_sim/*, task-sim docs, filmstrips); the full task-sim run above is the verification. Done.
