@@ -34,7 +34,14 @@ Base commit: 92b20fd (W27a merged + logged; review revision then abac6de, 240 ×
     Run 9 → 6 open (TP4 / TP20 packed in the strip's corner, D24 in band A, VIN_SNS boxed in at NT3, U9 +12V, OVB_P);
     continuation 9: still 6 (and a continuation unlocks the stop path, so the final board comes from a fresh run + leftovers only).
     Run 10 (TP4 / TP18 / TP19 / TP20 by their nets, D24 by the DISC_B RC) → 7 open (VIN_SNS again, DISCB_X, U16_RC, U24_Q, +3V3).
-    Run 12 (-mp 40): the U21 Kelvin pair drawn by hand and locked (fixed_tracks), VIN_SNS pre-routed with the stop path. All imports 0 DRC errors
+    Run 12 (-mp 40, Kelvin pair drawn by hand + locked, VIN_SNS pre-routed with the stop path): 7 open (U32 / R91 / R92 had
+    landed in the strip: the strip is walled off for signals by the F1_OUT / VIN copper). Run 13 (no small-signal parts in the
+    strip; packer fix: a part a bottom-side pass left over is flipped back to the top): 11 open; a continuation with the wiring
+    kept locked loads fine (no W27a hang) but gained nothing. Run 14 (row_links: same-net pins split by another pin joined under
+    the body; OV_B divider over the VBUS_B plane; PIP_PCB_SWAPSEED): seed 5 → 4 open, seed 27 → 4 open, 0 DRC errors each.
+     Run 15 (U1's F1_OUT pins get a fixed via each; no GND row link — in the code now, NOT in the committed board, which is run 14
+    seed 27 imported): stopped unfinished at handover; its DSNs are saved (safety_power_run15s5 / s27.dsn).
+    PIP_FR_CLEAR=r (--continue): removes unlocked wiring within r mm of every open end before the continuation DSN. All imports 0 DRC errors
     except where noted. Freerouting 2.1.0 tried once: 273 unrouted after 6 passes, not used. A continuation got OOM-killed once
     (shared machine): -Xmx900m–1200m now.
   - Import lessons: Freerouting's SES carries only part of the locked ("fix") wiring → `import_dsn_fixed` adds the routed DSN's
@@ -45,10 +52,24 @@ Base commit: 92b20fd (W27a merged + logged; review revision then abac6de, 240 ×
   for the power figures and the review hash.
 - electrical.md regenerated (merged tree: caster four rows; electrical.py unchanged). Logic placement reproduces (0 diffs).
 
-## Next
-1. Power run 12: import (`--ses out/route/power/safety_power_run12.ses`), then `--patch` if needed. Fallback: 0df6d61's board (3 open).
-2. Fab outputs (`--fab-index`), delete the superseded safety_board.kicad_pcb / W27a route files, fill the «…» markers.
-3. Final checks: python -m rnd.electrical, python -m rnd.safety_board_sim, python -m rnd.check --since 92b20fd; review hash commit.
+## Next (handover: the power board is not at 0 open yet)
+1. Power board: the committed board is the best import so far (see safety_board_kicad.md «Routing status»). Each fresh run
+   leaves 3–11 open connections, a different set each time; the leftover router closes only short ones. Options, cheapest first:
+   a. finish run 15 (its DSNs match the current code): in hardware/safety_board/out/route/power, `timeout 5700 xvfb-run -a java
+      -Xmx1200m -jar ~/.cache/pip_freerouting/freerouting-1.9.0.jar -de safety_power_run15s5.dsn -do safety_power_run15s5.ses
+      -mp 40 -mt 1 -oit 100` in the background (≈ 40 min), then `PIP_PCB_SWAPSEED=5 /usr/bin/python3 -m rnd.kicad_pcb --board
+      power --ses hardware/safety_board/out/route/power/safety_power_run15s5.ses`; same with s27 / seed 27. Keep the better one
+      (the committed board, run 14 seed 27, has 4 open: +3V3 C134, PRE_N R50, Q4_DRV R15 ↔ U9, U16_Q U7 ↔ U16);
+   b. clear-and-continue on the best import: `PIP_FR_CLEAR=6 /usr/bin/python3 -m rnd.kicad_pcb --board power --continue`, copy
+      out/route/power/safety_power.dsn to safety_power_cN.dsn, Freerouting on it (route_cont-style, -mp 30, ≤ 40 min), import
+      with `--ses …/safety_power_cN.ses` and the same PIP_PCB_SWAPSEED;
+   c. more routing room: fewer bottom-side parts per area in band A / leg B (pass gaps 1.6 / 2.6 → 2.0 / 3.0), or move J30 nearer
+      band A (the 26 header nets cross leg B's crowded left half).
+   The final board must come from a fresh run (+ clear-and-continue with the wiring locked) so the stop path stays as pre-routed;
+   never PIP_FR_UNLOCK for the final board.
+2. Then: `--fab-index`, fill the doc markers («ROUTE_SUMMARY», «PCB_POWER», «DRC_POWER», «FANOUT», «ROUTING_STATUS»,
+   «POWER_HISTORY» in the scratch draft, «REVIEW_HASH»), final checks (python -m rnd.electrical, python -m rnd.safety_board_sim —
+   revert safety_board_tests.md if it changes —, python -m rnd.check --since 92b20fd), review-hash commit.
 
 ## Resume commands
 ```

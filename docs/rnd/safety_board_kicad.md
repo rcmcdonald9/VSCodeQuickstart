@@ -9,8 +9,8 @@ wait for. **W22b (owner, 2026-11-28: "Fix the safety board first, then we'll rev
 `PIP_BASE_TIMER=board`; the G9SA stays the `omron` option), U21's sense taps are a true Kelvin connection. **W31a:** the 240 × 160 mm
 board did not fit the base (the power-board envelope in rnd/parts/base.py is 90 × 56 mm) and had 32 connections open; it is now **two
 boards in the base's 315° sector**: a 4-layer power board on the belly and a 2-layer logic board stacked above it, joined by one keyed
-ribbon, both routed to «ROUTE_SUMMARY» (*W31a* below). **Review revision: commit `«REVIEW_HASH»`** (the commit after it only writes this hash
-into this page; W27a's `abac6de` and W22b's `065df47` are superseded) (the reviewers are the owner and the owner's father, D30; nothing
+ribbon, both routed to logic: 0 open / 0 DRC errors; **power: 4 connections open**, 0 other DRC errors (not finished) (*W31a* below). **Review revision: none yet** (the power board still has 4 connections open; when it is closed, the commit is written
+here; W27a's `abac6de` and W22b's `065df47` are superseded) (the reviewers are the owner and the owner's father, D30; nothing
 here is reviewed or signed). Not a certified safety function.
 
 | | Result |
@@ -20,8 +20,8 @@ here is reviewed or signed). Not a certified safety function.
 | Netlist ERC (KiCad pin matrix on the exported netlist) | 0 errors, 0 warnings ([safety_board_erc.txt](../../hardware/safety_board/safety_board_erc.txt)) |
 | Cross-check drawing ↔ model ↔ electrical.py | **0 differences**: 190/190 nets identical node-for-node; 51/51 netlist rows drawn, 211/211 net claims, 20/20 block-diagram chains ([safety_board_crosscheck.txt](../../hardware/safety_board/safety_board_crosscheck.txt)); electrical.py's caster row "Q11–Q14" is drawn as Q11, Q17–Q19 (*W31a*, electrical owner) |
 | Board sim (`python -m rnd.safety_board_sim`, ngspice) | re-run on W31a: **160/160 rows keep their verdicts** (119 ✅ / 49 ❌ counter-examples, as W27a); the numbers that moved follow the merged tree's inputs, not this revision (twin 33.3 → 34.4 kg; `PIP_CASTER_RELEASE=four`, 1.1 → 1.6 A) |
-| PCB | **power board** «PCB_POWER»; **logic board** the L (bounding box 128 × 128 mm, 12 160 mm²), 2 layers, 1 oz, 211 footprints, 2648 track segments (10.2 m), 252 vias, **0 connections open** (*W31a*, *PCB*) |
-| KiCad DRC (pcbnew 7.0.11, net classes applied) | power: «DRC_POWER» ([safety_power_drc.rpt](../../hardware/safety_board/safety_power_drc.rpt)); logic: **0 errors, 0 unconnected**; warnings only: 38 silk overlap, 6 silk edge clearance, 199 "footprint not found in library" (headless library-table artefact, as before) ([safety_logic_drc.rpt](../../hardware/safety_board/safety_logic_drc.rpt)) |
+| PCB | **power board** the L + strip (bounding box 228 × 128 mm, 14 760 mm²), 4 layers, 2 oz outer / 1 oz inner, 177 footprints, 1974 track segments (6.7 m), 280 vias, **4 connections open** (*Routing status*); **logic board** the L (bounding box 128 × 128 mm, 12 160 mm²), 2 layers, 1 oz, 211 footprints, 2643 track segments (10.2 m), 250 vias, **0 connections open** (*W31a*, *PCB*) |
+| KiCad DRC (pcbnew 7.0.11, net classes applied) | power: **0 errors besides the 4 unconnected** (+3V3 C134, PRE_N R50, Q4_DRV R15 ↔ U9, U16_Q U7 ↔ U16); warnings: 55 silk overlap, 19 silk over copper, 3 silk edge clearance, 4 dangling track ends, 177 "footprint not found in library" (headless library-table artefact) ([safety_power_drc.rpt](../../hardware/safety_board/safety_power_drc.rpt)); logic: **0 errors, 0 unconnected**; warnings only: 38 silk overlap, 6 silk edge clearance, 199 "footprint not found in library" (headless library-table artefact, as before) ([safety_logic_drc.rpt](../../hardware/safety_board/safety_logic_drc.rpt)) |
 | Fits the base | both boards' volumes are free in the current base CAD (`python -m rnd.kicad_fit --check`: 0 occupied 2 mm columns over each board's height band; *W31a, envelope*) |
 | Fabrication outputs | [hardware/safety_board/fab/](../../hardware/safety_board/fab/) `power/` and `logic/`: Gerbers (all copper layers, mask, paste, silk, edge), Excellon drill (PTH / NPTH) + drill map, front / back PDFs, pick-and-place CSV; the schematic PDF and the BOM CSV (with the Board column) at the top |
 
@@ -49,7 +49,7 @@ the harness routes are not obstacles, they follow the board):
 | (a) 4 layers alone, one board | the parts' courtyards are ≈ 9 750 mm² before any copper; the largest free level is ≈ 12 160 + 2 600 mm² | **does not fit**: 4 layers shrink routing, not the 14 studs, C1, the film caps and the TO-247 / TO-220 row |
 | (c) another place alone | no free volume in the base holds the 9 750 mm² of courtyards on one level | **does not fit** |
 | (b) power + logic split, 2 + 2 layers | power side 7 870 mm² of courtyards (6 720 of them through-hole), logic side 3 750 mm² | the logic side fits a 2-layer L easily (31 % courtyard); a 2-layer power board was laid out first (W31a_PROGRESS.md) and did not close: with the 37 A F1_OUT / VIN paths at Q6, 14 lug studs and VIN, VBUS and VBUS_B each having to reach K2 / J6, the base switch, the base outputs and the caster drivers, the outer layers ran out of room for the power copper |
-| **(b) + (c) + (a) for the power board only: chosen** | power: the 315° L + the strip (14 760 mm²), **4 layers** (In1 PGND, In2 VBUS / VBUS_B), bottom-side SMD; logic: the same L, 2 layers, stacked above | **fits** (`kicad_fit --check`), routes to «ROUTE_SUMMARY» |
+| **(b) + (c) + (a) for the power board only: chosen** | power: the 315° L + the strip (14 760 mm²), **4 layers** (In1 PGND, In2 VBUS / VBUS_B), bottom-side SMD; logic: the same L, 2 layers, stacked above | **fits** (`kicad_fit --check`), routes to logic: 0 open / 0 DRC errors; **power: 4 connections open**, 0 other DRC errors (not finished) |
 
 **Fabrication cost, 5 boards** (JLCPCB / PCBWay pages are not reachable from this environment (proxy 403); figures from web-search
 extracts of their pages, the rest **ESTIMATE**):
@@ -132,7 +132,7 @@ Base frame (mm, x forward, y left, z up from the floor, as base.py); outlines fr
    islands, the arm branch, BASE_OUT, K2_C), all clamp-loop parts and plane-net THT pins on the planes, SMD plane-net pads on a
    generator via each (*PCB*). The clamp loop now closes through the In1 / In2 plane pair (*PCB*, loop inductance).
 4. **Logic board: 2 layers**, GND poured on both sides, the harness connectors on one edge.
-5. **Routing** «ROUTE_SUMMARY» (*Routing status*); the stop path (CLAMP_CMD, BCLAMP_CMD, G_B, U8_OUT, FORCE, LATCH) pre-routed by the
+5. **Routing** logic: 0 open / 0 DRC errors; **power: 4 connections open**, 0 other DRC errors (not finished) (*Routing status*); the stop path (CLAMP_CMD, BCLAMP_CMD, G_B, U8_OUT, FORCE, LATCH) pre-routed by the
    generator and locked first.
 6. Unchanged: electrical.py (netlist v5), every value, the Kelvin pocket geometry (R79 under Q9's drain, NT3 on its pad 1), the creepage
    rules (power zones 1.0 mm / PGND-DRN 0.5 mm, 0.2 mm class track clearance: still a reviewer item), the net classes, the sim verdicts.
@@ -287,7 +287,7 @@ prepreg 0.21 / In1 35 µm / core 1.0 / In2 35 µm / prepreg 0.21 / B.Cu 70 µm),
   end and one drain island takes the Q drain and both anodes. The strip's top edge carries Q6 (ideal diode) on its own short bar, its controller U1 right beside it (VIN pin toward the drain finger).
 - **Planes:** In1 = PGND (one solid zone); In2 = VBUS_B (strip, base leg, leg B left) | VBUS (arm legs, leg B right), split between
   D7 and Q1 and at leg B's middle. Every through-hole pin of PGND / VBUS / VBUS_B is joined by its plane; every SMD pad of those nets
-  gets a short track and a via into its plane from the generator («FANOUT»); the router never sees them.
+  gets a short track and a via into its plane from the generator (21 pads; U21 pin 9 (VBUS_B, in the LM5069 pocket) is left to the router); the router never sees them.
 - **Supply (37 A):** F1_OUT from J2 to Q6's source on B.Cu (+ F.Cu round J2), VIN from Q6's drain (2 mm pin finger, 0.5 mm to the
   source pin) to J4 on F.Cu + B.Cu: the two paths cross only at Q6's pins (J2 left, J4 right). VIN continues on F.Cu / B.Cu into band A
   to R79 pad 1 (outer half only), K2 pin 1, F2 / F5 / R50.
@@ -323,7 +323,30 @@ prepreg 0.21 / In1 35 µm / core 1.0 / In2 35 µm / prepreg 0.21 / B.Cu 70 µm),
 (top side); 4 × M3 (the shared stacks). Harness connectors J13–J18 along the top edge (toward the base centre), J31 along the leg's
 bottom edge above J30; the rest shelf-packed (2.6 mm gap) and swap-optimised (W27a); GND poured on both layers.
 
-«ROUTING_STATUS»
+**Routing status (W31a): logic: 0 open / 0 DRC errors; **power: 4 connections open**, 0 other DRC errors (not finished).** Flow per board: placement (shelf packer + swap optimiser; the power board's
+small-signal parts partly on the bottom side) → (power) a fanout via for each SMD pad of a plane net → the stop path pre-routed by the
+generator's maze router and **locked** (power: CLAMP_CMD, BCLAMP_CMD, G_B, U8_OUT, FORCE + the VIN_SNS Kelvin tap, 11 connections, all
+of them, after the hand-drawn Kelvin pair and the under-body row links; logic: LATCH, U8_OUT, FORCE) → fresh **Freerouting 1.9.0** runs (each < 100 min; power: several, the layout tweaked between them) → import: Freerouting's session,
+then the routed DSN's locked wiring added back, then the generator's leftover router (A*, wide search, transactional rip-up), zone fill,
+zone-net pass, F.Cu ↔ B.Cu stitching of GND pour islands (power), DRC with the net classes.
+- **logic:** run 1 (-mp 12, 9 min) 5 open; run 2 (-mp 40, 31 min) → import → **0 open, 0 DRC errors** (`--ses out/route/logic/safety_logic_run2.ses`).
+- **power:** runs 1–14 (each a fresh run, < 100 min; the open counts after import + leftover router): 1: 98 (no vias: the 4-layer board
+  now goes out as a 2-layer DSN) → 2: 53 → 3: 31 → 4: 30 → 5: 13 → 6: 2 → 7: 10 → 8: 3 → 9: 6 → 10: 7 → 12: 7 → 13: 11 → 14: **4**
+  (seed 27; seed 5 also 4). Each layout change between runs fixed the previous run's open set (LM5069 pocket B.Cu, band-first
+  packing, CASTER_REL with the caster block beside J30, U1 beside Q6, test points by their nets, the Kelvin pair drawn by hand,
+  no small-signal parts in the strip, under-body row links, the OV_B divider over its plane), and each fresh run then left a new,
+  different handful. Continuations: with the wiring unlocked they may move the stop path (not used for the board); with it
+  locked they load fine but gained nothing (run 13); clearing 6 mm round the open ends and continuing made run 14 worse (6).
+  **Board as committed:** `PIP_PCB_SWAPSEED=27 … --ses out/route/power/safety_power_run14s27.ses`: **4 connections open**
+  (+3V3 at C134; PRE_N at R50; Q4_DRV R15 ↔ U9 pin 5, 64 mm; U16_Q U7 ↔ U16), **0 other DRC errors**; all stop-path nets,
+  the Kelvin taps and every power net complete. Not reviewable yet: see W31a_PROGRESS.md *Next*
+- **Found on the way** (both fixed in rnd/kicad_pcb.py): (1) Freerouting 1.9's session file carries only part of the locked ("fix")
+  wiring, so the import adds it back from the DSN that was routed (`import_dsn_fixed`). W27a's import had lost pieces of its locked
+  pre-route this way, which is why LATCH, U8_OUT and G_B were on its open list. (2) With whole-board wire keep-outs on In1 / In2,
+  Freerouting placed no via at all: the 4-layer board now goes out as a 2-layer DSN (its vias come back through). No continuation run
+  hung this time (W27a: 1.9 hung at load on its continuation DSNs).
+- The SES and DSN of every run used are in hardware/safety_board/out/route/<board>/ (`*_runN.ses` / `.dsn`), so an import reproduces
+  the boards exactly (placement is deterministic; checked for the logic board: 0 footprint differences).
 
 ## Tooling and how to reproduce
 
@@ -401,7 +424,7 @@ table changes in a way the drawing assumed (a part, a net, a value with no const
 
 ## What the G-SB reviewers get (and what is still open)
 
-1. **The revision to review:** commit `«REVIEW_HASH»` on this branch (W31a; gate evidence item 2): electrical.md / electrical.py netlist v5 with the D32 board timer pair, safety_board_sim.md as re-run, the KiCad project in hardware/safety_board/ (one schematic, the power and logic boards) and their fab/ outputs. Their own `python -m rnd.safety_board_sim` re-run (evidence item 5) reproduces safety_board_tests.md except T11 / T12's last digits and T19's caster text (four solenoids, ≈ 1.6 A: the merged `PIP_CASTER_RELEASE=four`) until the tests owner refreshes it.
+1. **The revision to review:** not declared yet (power board: 4 connections open; W31a_PROGRESS.md *Next*); then a commit on this branch (W31a; gate evidence item 2): electrical.md / electrical.py netlist v5 with the D32 board timer pair, safety_board_sim.md as re-run, the KiCad project in hardware/safety_board/ (one schematic, the power and logic boards) and their fab/ outputs. Their own `python -m rnd.safety_board_sim` re-run (evidence item 5) reproduces safety_board_tests.md except T11 / T12's last digits and T19's caster text (four solenoids, ≈ 1.6 A: the merged `PIP_CASTER_RELEASE=four`) until the tests owner refreshes it.
 2. **The values in *For the reviewers*** above, each with its source; the TI / Microchip numbers there come from web-search extracts and are to be re-read from the PDFs.
 3. **The W31a items:** the split and its header (J30 / J31 pin map, the "unplugged = safe" list and R128–R130), the 4-layer power board (inner-plane clearances 0.3 / 0.5 mm, VBUS_B carried in the 1 oz In2 plane at the 20 A fuse rating, the SMD plane pads on one via each, small-signal parts on the bottom side), the caster drivers Q17–Q19 / D27–D29 (and the electrical.py ref collision), the envelope above (for the base engineer).
 4. **The layout items in *PCB*:** clamp-loop inductance (ESTIMATE, now through the plane pair), the Q6 / Q9 pin necks, gate traces, the star point (NT2) and the Kelvin taps (NT1, NT3), the creepage choices (0.2 mm class track clearance: accept, or ask for 0.5 mm and a re-route), and *Routing status*.

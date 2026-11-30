@@ -466,6 +466,27 @@ def route(board_path, nets_all, passes=30, ses_in=None, dsn_only=False):
     if os.environ.get("PIP_FR_UNLOCK") == "1":   # W27a: a continuation DSN with "fix" wiring made Freerouting 1.9 hang at load
         for tr in b.GetTracks():
             tr.SetLocked(False)
+    clear_r = float(os.environ.get("PIP_FR_CLEAR", "0"))
+    if clear_r > 0:                      # W31a (--continue): unlocked wiring within clear_r mm of each open connection's ends (the
+        rpt = OUT / f"{LAY['file']}_drc.rpt"     # saved board's DRC report) is removed, so the next run has room to re-route the area
+        from shapely.geometry import LineString as _l2, Point as _p2
+        pts_o = []
+        for blk in rpt.read_text().split("[unconnected_items]")[1:]:
+            pts_o += [(float(x), float(y)) for x, y in re.findall(r"@\(([-\d.]+) mm, ([-\d.]+) mm\)", blk.split("\n[")[0])]
+        n_cl = 0
+        for tr in list(b.GetTracks()):
+            if tr.IsLocked():
+                continue
+            if tr.GetClass() == "PCB_VIA":
+                g = _p2(pcbnew.ToMM(tr.GetPosition().x), pcbnew.ToMM(tr.GetPosition().y))
+            else:
+                a = (pcbnew.ToMM(tr.GetStart().x), pcbnew.ToMM(tr.GetStart().y))
+                e = (pcbnew.ToMM(tr.GetEnd().x), pcbnew.ToMM(tr.GetEnd().y))
+                g = _l2([a, e]) if a != e else _p2(a)
+            if any(g.distance(_p2(p)) < clear_r for p in pts_o):
+                b.Delete(tr)
+                n_cl += 1
+        print(f"{LAY['name']}: unlocked wiring removed round {len(pts_o)} open-connection ends (r {clear_r} mm): {n_cl} items")
     for tr in list(b.GetTracks()):       # zero-length tracks (left by Freerouting's own SES) make Freerouting 1.9 hang on a reload
         if tr.GetClass() == "PCB_TRACK" and tr.GetStart() == tr.GetEnd():
             b.Delete(tr)
