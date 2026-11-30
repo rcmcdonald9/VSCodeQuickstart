@@ -461,8 +461,8 @@ def base_tool_access(parts=None):
     return rows
 
 
-BASE_BELOW_DECK = ("w0_", "w90_", "w180_", "w270_", "skirt", "battery", "bumper_light", "base_electronics", "caster", "ballast", "power_board",
-                   "belly_", "liner_")      # the base's parts under the deck (the deck-off probe keeps only these)
+BASE_BELOW_DECK = ("w0_", "w90_", "w180_", "w270_", "skirt", "battery", "bumper_light", "base_electronics", "caster", "ballast", "power_",
+                   "logic_board", "belly_", "liner_")   # W36c: "power_" = the board stack (power_board*) + the chassis power parts      # the base's parts under the deck (the deck-off probe keeps only these)
 
 
 BASE_GUIDE_CHANGES = [
@@ -520,12 +520,13 @@ BASE_GUIDE_CHANGES = [
 # W24b → W25d per-joint counts (owner D33, 2026-11-29: as few fasteners as possible): (screws, inserts / nuts) in W24b
 W24B_COUNTS = dict(pod_deck=(16, 16), pod_belly=(16, 16), liner=(8, 8), motor_can=(12, 0), hub_motor=(16, 0), tie=(16, 16), wheel=(24, 24),
                    hanger=(8, 8), coupling=(4, 4), caster_deck=(16, 16), caster_foot=(16, 16), caster_rod=(8, 0), solenoid=(8, 0), cradle=(4, 4),
-                   rim=(24, 24), skirt_bot=(8, 8), lidar=(3, 3), clip=(8, 8), seam=(6, 6), battery=(4, 4), electronics=(8, 0), power_board=(4, 0))
+                   rim=(24, 24), skirt_bot=(8, 8), lidar=(3, 3), clip=(8, 8), seam=(6, 6), battery=(4, 4), electronics=(8, 0), power_board=(4, 0),
+                   logic_board=(0, 0), k1=(0, 0), power_bracket=(0, 0), clamp=(0, 0))   # W36c: new joints (the W31a board pair, the chassis power parts)
 PRINTED_ROWS = dict(skirt_peg=("skirt bottom tab → belly pan", "— (pegs drop in with the skirt)"),
                     coupling_wall=("mast coupling socket, front wall (W24c plug pocket)", "—"),
                     caster_ring=("caster guide → belly (locating ring)", "— (the guide drops into it)"),
                     pod_rib=("wheel pod feet → belly (locating ribs, W31b)", "— (the plates straddle them)"))
-W24B_NOTE = dict(rim="rim 16 + skirt top tabs 8", electronics="+ 4 brass standoffs", skirt_bot="bottom tabs on Ø5 printed pegs",
+W24B_NOTE = dict(power_board="placeholder's Al plate; W36c: + 4 M3 M-F spacers", rim="rim 16 + skirt top tabs 8", electronics="+ 4 brass standoffs", skirt_bot="bottom tabs on Ø5 printed pegs",
                  liner="captured by the pod bosses, skirt, belly, deck")
 
 

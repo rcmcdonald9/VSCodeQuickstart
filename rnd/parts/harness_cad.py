@@ -481,14 +481,15 @@ def base_routes():
     """Base (world frame). The ring trunk runs r 60 at z 140 under the deck, tied to printed tie bars on the deck ribs."""
     R = []
     ring = _arc((0, 0), RING_R, RING_Z, -45, -320, 20)
-    # v5 (guide harness check): the power board's leads end on a header row on its top face (z 75), each its own site
-    # (PB_ROW, y -58: ESB XH6 x 92, SOL VH2 106, ring VH2 120, dock VH2 134; the pack's XT90 lies flat at y -88, plugging
-    # +x; the plug bundle's ring lugs at (60, -90)), each lead rising clear of its neighbours before it turns away
-    R.append(_mk("B-RING", {"14s": 2, "26tp": 1, "22e": 2, "26c": 2}, [(120.0, -58.0, 75.5), (120.0, -58.0, 104.0), (80.0, -52.0, 124.0),
-                 (52.0, -44.0, 136.0)] + ring, group="base trunk",
-                 skip=(3.0, 2.0), note="VBUS_B pair (F 20 A, category-1 base channel) + CAN A, T-spliced drops"))
-    R.append(_mk("B-PLUG", {"14s": 4, "18s": 4, "26c": 8, "26tp": 1}, [(60.0, -90.0, 75.5), (60.0, -90.0, 104.0), (30.0, -52.0, 112.0),
-                 (5.0, -15.0, 114.0), (-20.0, 0.0, 114.0), (-20.0, 0.0, 144.0)], group="base trunk", skip=(6.0, 16.0),   # W31b: housing 4 mm up (its finger room cleared the battery top by −2 mm); its last 16 mm inside the plug
+    # W36c: the leads end on the W31a boards' terminals (docs/rnd/safety_board_kicad.md, base.PB_STUDS / LB_HEADERS): lugs on the
+    # power board's studs (from above; under the logic board they are fitted before it goes on, the leads running between the boards
+    # at z ≈ 66–76 and leaving the stack over the strip), plugs into the logic board's top-edge headers (from above, z 104)
+    R.append(_mk("B-RING", {"14s": 2, "26tp": 1, "22e": 2, "26c": 2}, [(-13.4, -69.0, 54.0), (-13.4, -69.0, 66.0), (10.0, -66.0, 72.0),
+                 (30.0, -64.0, 80.0), (36.0, -44.0, 118.0), (42.0, -42.0, 136.0)] + ring, group="base trunk",
+                 skip=(3.0, 2.0), note="VBUS_B pair (F 20 A, category-1 base channel: J20 / J21 lugs in the strip, under the w270 hanger) + CAN A, T-spliced drops"))
+    R.append(_mk("B-PLUG", {"14s": 4, "18s": 4, "26c": 8, "26tp": 1}, [(102.5, -147.5, 54.0), (102.5, -147.5, 70.0), (84.0, -128.0, 74.0),
+                 (62.0, -90.0, 74.0), (40.0, -68.0, 76.0), (32.0, -62.0, 84.0), (30.0, -52.0, 112.0),
+                 (5.0, -15.0, 114.0), (-20.0, 0.0, 114.0), (-20.0, 0.0, 144.0)], group="base trunk", skip=(6.0, 16.0),   # W36c: from J11 / J12 (arm ±) under the logic board   # W31b: housing 4 mm up (its finger room cleared the battery top by −2 mm); its last 16 mm inside the plug
                  note="power board → mast-foot plug (base half): arm feeds, 12 V-input, logic, e-stop loop, safety signals, CAN A"))
     for k, ang in enumerate((0, 90, 180, 270)):
         a = ang + 25.0
@@ -502,16 +503,17 @@ def base_routes():
     from . import upper
     R.append(_mk("B-LIFT", {"16s": 2, "26tp": 1}, list(upper.LIFT_LEAD["pts"]) + [upper.LIFT_PLUG["front"]], group="pigtail", skip=(2.0, 0.0),   # W33b: behind the can, then outboard of its −Y lug to the plug pocket (upper.LIFT_PLUG)
                  via={"lift_cover": "lift cover: rear pocket for the lift pigtail's bend", "deck": "deck quarter: Ø12 grommet hole for the lift pigtail"}))
-    R.append(_mk("B-SOL", {"18s": 2}, [(0.0, 52.0, 118.0), (30.0, 20.0, 116.0), (45.0, -35.0, 114.0), (75.0, -50.0, 108.0), (104.0, -58.0, 100.0),
-                 (104.0, -58.0, 75.5)],
-                 group="pigtail", note="caster-release solenoid (one JF-1264B, D29 #9): its position is not in the CAD; drawn at the base centre"))
+    R.append(_mk("B-SOL", {"18s": 2}, [(0.0, 52.0, 118.0), (30.0, 20.0, 116.0), (34.0, -40.0, 112.0), (36.0, -62.0, 86.0), (44.0, -68.0, 72.0),
+                 (56.0, -100.0, 68.0), (64.4, -131.2, 68.0), (64.4, -131.2, 49.0)],
+                 group="pigtail", note="caster-release solenoids (D29 four: one per caster guide cavity) → J24–J27 (JST-VH, one column under the logic "
+                 "board, plugged before it goes on); drawn as one lead from the base centre to the column's top pair"))
     R.append(_mk("B-BMS", {"26tp": 1, "26c": 2}, [(55.0, 20.0, 99.5), (45.0, 36.0, 102.0), (18.9, 51.9, 103.0), (18.9, 51.9, RING_Z - 7)],
                  group="pigtail"))   # W31b (guide v5): its drop moves θ −40° → 70° (z 133), met straight from below beside the pack's +y face, so
     #                                  the finger room runs down past the pack (at θ −40° it hit the w0 can, its hanger, the pack, the w0 drop's mate
     #                                  and the lidar lead whichever way it came in)
-    R.append(_mk("B-BAT", {"10s": 2}, [(62.0, -36.0, 90.0), (66.0, -46.0, 92.0), (84.0, -80.0, 86.0), (99.0, -88.0, 86.0), (138.0, -88.0, 86.0)],   # v5: the XT90 pair in its saddle on the board lid (finger room)
+    R.append(_mk("B-BAT", {"10s": 2}, [(62.0, 36.0, 90.0), (68.0, 48.0, 93.0), (84.0, 70.0, 94.0), (77.5, 70.0, 94.0)],   # W36c: the XT90 pair in its saddle on the power bracket (left strip)
                  group="pigtail", skip=(6.0, 0.0),
-                 note="pack lead leaves the battery's −y face near its front (7 mm to the w0 can at the front face)"))
+                 note="pack lead leaves the battery's +y face near its front to the XT90 pair on the power bracket (base.XT90; chassis half → F1 and J3)"))
     R.append(_mk("B-NODE", {"26tp": 1, "18s": 2}, [(85.0, 85.0, 66.0), (60.0, 62.0, 100.0), (44.0, 44.0, RING_Z - 5)], group="pigtail"))
     for k, a in enumerate((25.0, -25.0, 155.0, 205.0)):
         p0 = (215 * math.cos(math.radians(a)), 215 * math.sin(math.radians(a)), 33.0)
@@ -523,9 +525,10 @@ def base_routes():
             [(-169.0, 92.0 * sy, 134.0), (-159.0, 50.0 * sy, 131.0), (-40.0, -45.0, 126.0), (-8.0, -30.0, 124.0), (36.0, 66.0, 126.0)]
         R.append(_mk(f"B-CLF{k + 1}", {"sh4": 1, "26c": 1}, [p0, p1] + mid + [(site[0], site[1], 100.0), (site[0], site[1], 66.5)], group="pigtail",
                      via={"belly": "belly pan: 10 × 10 window under the cliff ToF"}))
-    R.append(_mk("B-DOCK", {"18s": 2, "26c": 1}, [(176.0, 168.0, 70.0), (205.0, 118.0, 72.0), (160.0, 92.0, 128.0), (105.0, 30.0, 128.0),
-                 (108.0, -48.0, 126.0), (136.0, -58.0, 104.0), (136.0, -58.0, 75.5)], group="pigtail", skip=(12.0, 1.0),
-                 note="dock pads (+, −, ID) → ideal-diode guard / F 7.5 A on the power board; ID → base node"))
+    R.append(_mk("B-DOCK", {"18s": 2, "26c": 1}, [(176.0, 168.0, 70.0), (205.0, 118.0, 72.0), (200.0, 112.0, 116.0), (160.0, 92.0, 118.0),
+                 (100.0, 84.0, 116.0), (40.0, 84.0, 108.0), (15.0, 76.0, 95.0), (-30.0, 76.0, 88.0), (-41.0, 69.0, 76.0), (-41.0, 69.0, 68.5)],
+                 group="pigtail", skip=(12.0, 1.0),   # W36c: over the clamp plate's R2 (z ≤ 107) to F1's input stud (the supply side)
+                 note="dock pads (+, −, ID) → the supply input at F1 (power bracket; ID → base node): W36c ESTIMATE of the charge path's entry, electrical owner to confirm"))
     R.append(_mk("B-LDR", {"26c": 4}, [(160.0, 0.0, 158.0), (147.0, 0.0, 155.0), (140.0, 0.0, 138.0), (136.0, 0.0, 130.0), (116.0, -10.0, 130.0), (108.0, -30.0, 134.0), (70.0, -30.0, 136.0),
                  (40.0, -20.0, 130.0), (20.0, -2.0, 134.0), (-8.0, 0.0, 134.0)], group="pigtail",   # W31b: its SM4 4 mm lower (finger room under the w0 hanger's tie tab)
                  via={"deck": "deck quarter: Ø8 grommet hole behind the lidar", "lidar": "lidar: cable exit"}, skip=(4.0, 4.0),
@@ -534,7 +537,7 @@ def base_routes():
                  group="pigtail", via={"skirt": "skirt quarter: Ø5 hole for the light-ring lead", "bumper_light": "light ring: lead exit"},
                  skip=(4.0, 1.0)))   # v5: its first 4 mm are in the ring's own lead exit
     R.append(_mk("B-ESB", {"22e": 4, "26c": 1}, [(-205.0, 100.0, 158.0), (-205.0, 100.0, 136.0), (-175.0, 92.0, 138.0), (-165.0, 50.0, 138.0), (-120.0, 48.0, 138.0),
-                 (-60.0, 32.0, 106.0), (30.0, -30.0, 104.0), (80.0, -55.0, 100.0), (88.0, -58.0, 92.0), (88.0, -58.0, 75.5)], group="pigtail",
+                 (-60.0, 32.0, 106.0), (30.0, -30.0, 106.0), (70.0, -40.0, 118.0), (93.0, -54.0, 124.0), (93.0, -54.0, 104.5)], group="pigtail",   # W36c: to J15 (S2) on the logic board
                  via={"deck": "deck quarter: Ø10 hole under the base e-stop"}, skip=(3.0, 1.0),
                  note="base mushroom: not in the CAD; drawn on the deck at the rear left"))
     return R
@@ -984,7 +987,7 @@ OWNER = [  # part-name fragment → the file whose owner adds the feature
     (("cover", "belly", "liner", "spine_pod", "collar", "back_plate", "mast_cap", "belt_duct", "lift_cover"), "rnd/parts/covers.py"),
     (("hand_",), "rnd/parts/hand.py"), (("arm_",), "rnd/parts/arm.py"),
     (("torso_shell", "carriage", "yoke", "head_", "e_tray", "pan_sleeve", "tilt_"), "rnd/parts/upper.py"),
-    (("deck", "skirt", "plug", "coupling", "lidar", "bumper", "torque_hanger", "base_electronics", "power_board"), "rnd/parts/base.py")]
+    (("deck", "skirt", "plug", "coupling", "lidar", "bumper", "torque_hanger", "base_electronics", "power_", "logic_board"), "rnd/parts/base.py")]
 
 
 def owner_of(part):

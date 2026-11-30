@@ -1132,8 +1132,14 @@ def base_frame():
     for x, y in bt_["screws"]:                                                         # W25d: 2 of the 4 pads take the tray's screws
         cuts.append(Pos(x, y, bt_["pad_z"] - base.INS[3][1]) * Cylinder(base.INS[3][0] / 2, base.INS[3][1], align=MIN))
         cuts.append(Pos(x, y, zf) * Cylinder(base.CLR[3] / 2, bt_["pad_z"] - zf, align=MIN))
-    for x, y in base.PB_PADS:                                                          # power board pads (its plate sits 2 mm up)
-        adds.append(Pos(x, y, zf + bt) * Cylinder(4.0, base.PB_Z[0] - zf - bt, align=MIN))
+    for x, y in base.PB_POSTS:                                                         # W36c: the W31a board stack's 5 printed posts (M3 insert,
+        adds.append(Pos(x, y, zf + bt) * Cylinder(base.PB_POST_R, base.PB_Z - zf - bt, align=MIN))   # top z 34 = the power board's underside)
+        cuts.append(Pos(x, y, base.PB_Z - base.INS[3][1]) * Cylinder(base.INS[3][0] / 2, base.INS[3][1], align=MIN))
+    kd, kh = base.K1["boss"]                                                           # W36c: K1's 2 bosses (M4 inserts)
+    for fx_, fy_ in base.K1["feet"]:
+        x, y = base.K1["c"][0] + fx_, base.K1["c"][1] + fy_
+        adds.append(Pos(x, y, zf + bt) * Cylinder(kd / 2, kh, align=MIN))
+        cuts.append(Pos(x, y, zf + bt + kh - base.INS[4][1]) * Cylinder(base.INS[4][0] / 2, base.INS[4][1], align=MIN))
     eb = base.EB                                                                       # W25d: printed posts for the electronics tray
     for k, (er, et) in enumerate(base.EB_SCREWS):                                     # (were brass standoffs on countersunk screws)
         x, y = base._rz(45.0, er, et)
@@ -1162,7 +1168,7 @@ def base_frame():
     fx = base.fasteners()
     for e in fx:                                                                       # every countersunk screw driven up through the pan
         if e["kind"] == "csk" and e["axis"][2] < -0.9 and abs(e["head"][2] - zf) < 0.01 and e["group"] != "battery":
-            cuts += _csk_from_below(e["head"][0], e["head"][1], zf, 12.0)
+            cuts += _csk_from_below(e["head"][0], e["head"][1], zf, 12.0, int(e["d"]))
     pan = pan - cuts
     for q in range(4):                                                                 # W24b: quarters split on the wheel axes (each pod splices two)
         quarter = pan & (Rot(0, 0, 90 * q) * Pos(base.R_SHELL / 2 + 0.15, base.R_SHELL / 2 + 0.15, zf) * Box(base.R_SHELL, base.R_SHELL, 40))
