@@ -189,6 +189,10 @@ def ensure_web_meshes(log=print, env="PIP_NO_EXPORT"):
         stl = [WEB / f"{l.split()[0]}.stl" for l in pt.read_text().split("\n") if l.strip()]
         oldest = min((f.stat().st_mtime if f.exists() else 0.0) for f in stl) if stl else 0.0
         stale = max(f.stat().st_mtime for f in src) > oldest
+        from ..video.web_export_cad import design_switches
+        sw = WEB / "switches.txt"
+        if (sw.read_text() if sw.exists() else "") != design_switches():
+            stale = True   # W42b: exported under other PIP_* switches (a missing stamp is a pre-stamp export: re-export once)
     skip = os.environ.get(env) == "1" or os.environ.get("PIP_AUDIT_NO_EXPORT") == "1"
     if not pt.exists() or (stale and not skip):
         log(f"rnd/out/web {'is older than the CAD' if pt.exists() else 'missing'}: exporting the robot CAD "

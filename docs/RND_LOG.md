@@ -1802,3 +1802,14 @@ One long push instead of half-hour runs. In order:
     - the e-stop drift test now bounds each joint's physical coast, |v|·τ(1 − e^(−t/τ)), instead of a fixed 0.12 s × speed.
     This is a test-oracle correction: the torque-off timing (SW2, test_s1) is unchanged.
   - **Known limit:** a cube near x 0.41 needs wrist pitch past 120° for a 0.15 m lift (W14a's case).
+- **W42b (yaw-aft option behind `PIP_YAW_AFT`, default off): merged.** See docs/rnd/yaw_aft_study.md.
+  - **With it on:**
+    - the yaw cartridge sits 17.85 mm aft on a stock 350-5M belt;
+    - the hood is round in plan round the can, and the D31 skirt is dropped;
+    - R17 with people near goes 2 → **0**, rigid, 0 exposed;
+    - over the full range, 3 rows remain, all at roll −15° only;
+    - with the +5° hard roll limit, **the whole R17 gate passes**.
+  - **Costs:** R2b 5.923 → 5.931 mm, yaw block +18 mm (still prints), net −0.1 g per arm, $0. R2 / R2c / R2d, stow (main's pose), spacing, swaps and harness_cad all hold.
+  - **Follow-ups if adopted:** stow seed, belt and kit text, guide hood steps, committing the hull set.
+  - **Lead fix for the trap W42b hit:** `rnd/out/web` now records the PIP_* design switches it was exported under (`switches.txt`). `harness_cad.ensure_web_meshes` re-exports when they differ, because the stale-mesh check only compared file times. The first check after this change re-exports once (≈ 5–10 min).
+  - **Owner decision:** adopt yaw-aft (flip the default), and separately the +5° hard roll limit (R16 71 → 49 %).

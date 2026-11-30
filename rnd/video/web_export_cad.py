@@ -31,6 +31,20 @@ POSES = {"l": dict(pitch=-15, elbow=-70, wrist=-20), "r": dict(pitch=-70, elbow=
 LIFT = 0.75
 
 
+def design_switches():
+    """The PIP_* design switches set in the environment, one per line. The exported meshes depend on them, so
+    harness_cad.ensure_web_meshes re-exports when they differ from the export's (W42b). Only names that the geometry
+    sources (rnd/params.py, rnd/belts.py, rnd/parts/*.py) read count; pip's own PIP_* settings and run flags don't."""
+    import os, re
+    root = Path(__file__).resolve().parents[2] / "rnd"
+    names = set()
+    for f in [root / "params.py", root / "belts.py", *(root / "parts").glob("*.py")]:
+        if f.exists():
+            names |= set(re.findall(r"[\"'](PIP_[A-Z0-9_]+)[\"']", f.read_text()))
+    names -= {"PIP_NO_EXPORT", "PIP_AUDIT_NO_EXPORT"}
+    return "".join(f"{k}={os.environ[k]}\n" for k in sorted(names) if k in os.environ)
+
+
 def export_parts():
     from build123d import export_stl
     from rnd.parts import robot
@@ -41,6 +55,7 @@ def export_parts():
         export_stl(p, str(OUT / f"{n}.stl"), tolerance=0.05, angular_tolerance=0.2)   # ≈ the earlier asm_cmp exports (web size)
         lines.append(f"{n} {c}")
     (OUT / "parts.txt").write_text("\n".join(lines) + "\n")
+    (OUT / "switches.txt").write_text(design_switches())   # W42b trap: the meshes depend on the PIP_* design switches too
     print(f"{len(parts)} parts -> {OUT}")
 
 
