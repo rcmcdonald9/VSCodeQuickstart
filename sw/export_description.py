@@ -6,7 +6,8 @@ Writes, from the same parameters the simulations use (rnd/params.py, rnd/twin.py
   joint per body, inertials from the compiled MuJoCo model (mass, COM, principal inertia + frame), primitive
   collision/visual geometry from the MJCF geoms (capsules → cylinder + 2 spheres)
 - sw/description/joints.json          names, limits, velocity/effort limits (actuator specs) for the drivers (S1), and the
-  D25 people-near range of the joints that have one (rnd/twin.JR_PEOPLE_NEAR, applied by sw/safety.py)
+  D25 people-near range of the joints that have one (rnd/twin.JR_PEOPLE_NEAR, applied by sw/safety.py); rated/peak
+  bounded by the motor-side torque cap in sw/config/can_map.yaml (W37b: GIM8108-8 14 N·m)
 
 The URDF uses the MJCF body frames directly, so joint zeros match the twin (arm hanging straight down = 0).
 """
@@ -94,6 +95,7 @@ def main():
     from rnd.params import BASELINE, SPECS, act
     from rnd.twin import JR_PEOPLE_NEAR
     from sw.bench_env import ARM, xml
+    from sw.can_map import torque_cap
     OUT.mkdir(exist_ok=True)
     x = xml()
     (OUT / "pip_bench_arm.xml").write_text(x)
@@ -109,8 +111,14 @@ def main():
         # the rated speed. (Was rated × 420/120 for every "GIM*", which gave the inline GIM8108-36 168 rpm against 48 rated.)
         rpm_max = SPECS[an].get("max_speed_rpm")
         w_max = rpm_max * 2 * math.pi / 60 if rpm_max else s["speed"]
+        # W37b: a motor-side torque cap from can_map.yaml (torque_caps_nm; GIM8108-8 14 N·m) bounds rated and peak, so the
+        # drive's flashed torque limit (bringup step_limits) and the supervisor's bound (safety.py) never exceed it
+        cap = torque_cap(an)
+        t_r, t_p = (s["rated"], s["peak"]) if cap is None else (min(s["rated"], cap), min(s["peak"], cap))
         row = dict(name=j, actuator=an, ratio=ratio, lower=float(m.jnt_range[jid][0]), upper=float(m.jnt_range[jid][1]),
-                   rated_nm=s["rated"] * ratio, peak_nm=s["peak"] * ratio, max_speed_rad_s=w_max / ratio)
+                   rated_nm=t_r * ratio, peak_nm=t_p * ratio, max_speed_rad_s=w_max / ratio)
+        if cap is not None:
+            row["motor_torque_cap_nm"] = cap
         if j in JR_PEOPLE_NEAR:                                       # D25: soft range while a person is near (sw/safety.py)
             row["people_near"] = [math.radians(v) for v in JR_PEOPLE_NEAR[j]]
         out.append(row)

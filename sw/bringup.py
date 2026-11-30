@@ -74,7 +74,7 @@ from sw.drivers.mit import DM_J4310
 ROOT = Path(__file__).resolve().parent
 ARM = ["pitch", "roll", "yaw", "elbow", "wpitch", "wroll"]
 STEPS = ["enumerate", "limits", "safety", "calibrate", "jog", "gravity", "sysid"]
-TABLES = {"dm_j4310": DM_J4310, "gim6010": GIM6010}
+TABLES = {"dm_j4310": DM_J4310, "gim6010": GIM6010, "gim8108": GIM6010}   # W37b: D20 GIM8108-8 on the SteadyWin table (protocol family ASSUMED same, as the roll)
 KD_LIMP = 0.5                    # N·m·s/rad: joints not yet calibrated hang limp with light damping
 D2R = math.pi / 180
 
@@ -1430,7 +1430,7 @@ def build_virtual(cfg=None, gim_table=None, faults=(), seed=0, joints=None, hand
     cm = load(cfg.get("rig"))
     tables = dict(TABLES)
     if gim_table is not None:
-        tables["gim6010"] = gim_table
+        tables["gim6010"] = tables["gim8108"] = gim_table
     arm = VirtualArm(cm, cfg, tables, seed=seed, faults=faults, hand_extra_kg=hand_extra_kg, bus=bus, act=act,
                      joints=joints if rig_only else None, actuator_dir=actuator_dir)
     buses = {}

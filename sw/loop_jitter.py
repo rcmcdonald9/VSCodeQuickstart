@@ -114,7 +114,7 @@ def measure(seconds=30.0, log=print):
     from sw.virtual_arm import SIM_GIM
     cfg = load_cfg()
     cm = load()
-    tables = dict(TABLES, gim6010=SIM_GIM)
+    tables = dict(TABLES, gim6010=SIM_GIM, gim8108=SIM_GIM)
     prefix = f"jit{os.getpid()}"
     stop = threading.Event()
     th = _responder(cm, tables, prefix, stop)

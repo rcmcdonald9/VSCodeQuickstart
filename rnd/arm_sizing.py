@@ -67,11 +67,19 @@ def joint_loads_raw(pts):
     return sum(m * G * x for n, m, x in pts)
 
 
+def motor_peak(name: str) -> float:
+    """Motor-side peak torque the drive can give: the listed peak / stall, capped by the drive limit sw/config/can_map.yaml
+    sets for the model (W37b: GIM8108-8 14 N·m, flashed into the drive at bring-up)."""
+    from sw.can_map import torque_cap
+    p, cap = act(name)["peak"], torque_cap(name)
+    return p if cap is None else min(p, cap)
+
+
 def capacity(d: Design, joint: str):
     name, ratio = d.arm.joints[joint]
     a = act(name)
     eff = BELT_EFF if ratio != 1.0 else 1.0
-    return name, ratio, a["rated"] * ratio * eff, a["peak"] * ratio * eff, a["speed"] / ratio
+    return name, ratio, a["rated"] * ratio * eff, motor_peak(name) * ratio * eff, a["speed"] / ratio
 
 
 def report(d: Design = BASELINE) -> str:

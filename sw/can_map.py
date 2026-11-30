@@ -4,7 +4,9 @@ python -m sw.can_map [--rig step1]
 Checks: IDs unique per bus (command and feedback), every joint of the description (the arm: sw/description/joints.json;
 a rig: its own joint rows) appears exactly once, two terminations per bus, ratios match rnd/params.py (the arm) or the
 rig's joint description (the Step-1 rig: 1.0, bare outputs, no belt stage), and the bus load (same frame model as
-rnd/electrical.can_load) stays ≤ 50 % at the control rate.
+rnd/electrical.can_load) stays ≤ 50 % at the control rate. W37b: each joint's device kind matches its actuator in params, and
+where can_map.yaml caps that actuator (torque_caps_nm, motor side) joints.json's peak/rated bounds are ≤ cap × ratio, so the
+drive limit bring-up flashes and the supervisor's bound both stay under it (a stale description fails here).
 """
 from __future__ import annotations
 
@@ -15,6 +17,22 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent
 JOINT_PARAM = {"pitch": "shoulder_pitch", "roll": "shoulder_roll", "yaw": "upper_yaw", "elbow": "elbow", "wpitch": "wrist_pitch"}
+KIND = {"GIM6010-8": "gim6010", "GIM8108-8": "gim8108", "DM-J4310-2EC_V1.1": "dm_j4310"}   # actuator → CAN map device kind (checked where listed)
+
+
+def torque_cap(actuator, cfg=None):
+    """W37b: the motor-side torque cap (N·m at the actuator output, before any belt) can_map.yaml sets for an actuator
+    model (torque_caps_nm), or None. The single source for the drive limit (via joints.json) and for rnd's peak / stall
+    sizing (rnd/belts.py, rnd/arm_sizing.py)."""
+    caps = (cfg or _arm_cfg()).get("torque_caps_nm") or {}
+    v = caps.get(actuator)
+    return None if v is None else float(v)
+
+
+def _arm_cfg(_c={}):
+    if "cfg" not in _c:
+        _c["cfg"] = yaml.safe_load((ROOT / "config" / "can_map.yaml").read_text())
+    return _c["cfg"]
 
 
 def load(rig=None):
@@ -32,6 +50,7 @@ def check(cfg=None, bits=130, max_load=0.50):
     seen_joints = []
     rig = cfg.get("rig")
     desc = {}
+    jdesc = {} if rig else {j["name"]: j for j in json.loads((ROOT / "description" / "joints.json").read_text())}
     if rig:
         from sw.rig import description
         desc = {j["name"]: j for j in description(rig)}
@@ -50,6 +69,16 @@ def check(cfg=None, bits=130, max_load=0.50):
                     want, src = BASELINE.arm.joints[JOINT_PARAM[d["name"]]][1], "params"
                 if abs(d["ratio"] - want) > 0.01:
                     errs.append(f"{bn}/{d['name']}: ratio {d['ratio']} vs {src} {want:.3f}")
+                if not rig:
+                    an = BASELINE.arm.joints[JOINT_PARAM[d["name"]]][0]
+                    if an in KIND and d["kind"] != KIND[an]:
+                        errs.append(f"{bn}/{d['name']}: kind {d['kind']} vs params actuator {an} ({KIND[an]})")
+                    cap, jr = torque_cap(an, cfg), jdesc.get(d["name"])
+                    if cap is not None and jr is not None:
+                        for k in ("peak_nm", "rated_nm"):
+                            if jr[k] > cap * jr["ratio"] + 1e-6:
+                                errs.append(f"{bn}/{d['name']}: joints.json {k} {jr[k]:.2f} > the {cap:g} N·m motor cap × {jr['ratio']:g} "
+                                            "(re-run python -m sw.export_description)")
         if len(ids) != len(set(ids)):
             errs.append(f"{bn}: duplicate CAN IDs {ids}")
         if len(b["termination"]) != 2:

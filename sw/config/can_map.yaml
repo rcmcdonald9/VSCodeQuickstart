@@ -5,13 +5,21 @@
 # THIS IS THE ARM (Step 2). The M1 Step-1 lever rig is a different machine (bare GIM6010-8 output on a lever, ratio 1.0,
 # stops at ±100°): its map is sw/config/rig_step1.yaml, selected with `--rig step1` (Fable review 2026-11-28, C1).
 bitrate: 1000000
+# W37b: motor-side torque caps (N·m at the actuator output, before the belt), by actuator model. sw/export_description.py
+# caps joints.json peak_nm at cap × ratio, so the drive's flash-saved torque-limit register (sw/bringup.py step_limits ->
+# protocol.torque_limit_to_drive) and the supervisor's allow_peak bound (sw/safety.py) both stay under it; rnd/belts.py and
+# rnd/arm_sizing.py read the same number (torque_cap()) for every peak / stall they size against.
+# GIM8108-8 (D20 shoulder pitch + elbow, 4 per robot) 14 N·m vs its 22 N·m listed stall: closes the flange-ear tipping /
+# friction rows and the belt peak (W35a); joint peak 14 × 3.15 / 3.1 × 0.95 ≈ 41–42 N·m still covers the basket pick, carry, R2c.
+torque_caps_nm:
+  GIM8108-8: 14.0
 control_hz: 500
 buses:
   B1:
     adapter: "USB-CAN #1 (candleLight / gs_usb, SocketCAN can0)"
     termination: [adapter, shoulder_node]
     devices:
-      - {name: pitch, kind: gim6010, id: 0x01, fb_id: 0x11, ratio: 3.0, frames_per_cycle: 2}
+      - {name: pitch, kind: gim8108, id: 0x01, fb_id: 0x11, ratio: 3.15, frames_per_cycle: 2}   # D20 (W35a): GIM8108-8, 20T:63T
       - {name: roll,  kind: gim6010, id: 0x02, fb_id: 0x12, ratio: 1.0, frames_per_cycle: 2}   # D24 inline GIM8108-36 (SDC303); SteadyWin protocol family ASSUMED same as the GIM6010 table: confirm with the manual
       - {name: yaw,   kind: gim6010, id: 0x03, fb_id: 0x13, ratio: 2.0, frames_per_cycle: 2}   # arm yaw stage 20T:40T; on the Step-1 rig the same motor is 1.0 (rig_step1.yaml)
       - {name: shoulder_node, kind: rp2040_node, id: 0x30, frames_per_cycle: 1,
@@ -21,7 +29,7 @@ buses:
     adapter: "USB-CAN #2 (candleLight / gs_usb, SocketCAN can1)"
     termination: [adapter, wpitch]     # W24c / W27a: the DM-J4310 is the far end (120 Ω in its XT30(2+2) plug); the elbow node sits mid-bus, terminator off
     devices:
-      - {name: elbow,  kind: gim6010, id: 0x04, fb_id: 0x14, ratio: 2.2, frames_per_cycle: 2}
+      - {name: elbow,  kind: gim8108, id: 0x04, fb_id: 0x14, ratio: 3.1, frames_per_cycle: 2}   # D20 (W35a): GIM8108-8, 20T:62T
       - {name: wpitch, kind: dm_j4310, id: 0x05, fb_id: 0x15, ratio: 1.0, frames_per_cycle: 2}
       - {name: elbow_node, kind: rp2040_node, id: 0x31, frames_per_cycle: 3,
          ports: {can: "MCP2562 transceiver on PIO-CAN (can2040)", spi: "AS5048A × 1 (elbow joint encoder)",

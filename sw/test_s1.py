@@ -540,7 +540,11 @@ def test_power():
     assert late.min() >= I_AVG - 2.5, late.min()                # converges to the budget, not far under it
     assert inst.max() <= I_PEAK + 1e-6 and sup.counts.get("power derate", 0) > 0
     t_burst = float(np.argmax(np.array(ceil) < I_PEAK - 1.0) * dt2)   # how long the 70 A ceiling lasted before the derate
-    assert t_burst > 1.0 and inst[: int(t_burst / dt2)].max() > I_PEAK - 1.0, t_burst   # the burst was really used
+    # the burst was really used: far above the 28 A budget under the 70 A ceiling. W37b: with the D20 drive caps (GIM8108-8
+    # 14 N·m at pitch + elbow) the arm at its torque bounds peaks at ≈ 67 A at 24 V, so "≥ 69 A" is no longer reachable here
+    # (scenario 1 still drives the 70 A cap itself, at the sagged bus); the burst premise is ≥ 2 × the budget instead.
+    burst = inst[: int(t_burst / dt2)]
+    assert t_burst > 1.0 and burst.max() > 2.0 * I_AVG, (t_burst, burst.max())
     k_late = float(np.median(ks[int(t_settle / dt2):]))
 
     def light(qm):
