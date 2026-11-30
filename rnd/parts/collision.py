@@ -105,7 +105,7 @@ def pieces():
 # far from convex is clipped into slabs (clip: {axis: (lo, hi)} in the body frame), one hull each. Body frames (twin.py):
 # sh = the pitch body = the roll-module frame; roll = roll-module frame less (0, ROLL_Y, 0); upper = arm.assembly frame
 # (yaw joint); fore = elbow axis; wristb = wrist-pitch axis; hand = wristb + 40 mm (the wrist-roll body); torso = robot
-# frame at the lift height. The belt roll and the D20 sets keep the drawn boxes (pieces()).
+# frame at the lift height. The belt roll keeps the drawn boxes (pieces()); W35a: the D20 arm (the default since 2026-11-30) uses these hulls too.
 HULLS = {
     "sh": {
         "rolllink": [("mod", "roll_link", dict(x=(None, 5.0)))],          # motor cup + ferrule boss + inboard frame
@@ -257,7 +257,7 @@ def cad_hulls():
 def export():
     OUT.mkdir(parents=True, exist_ok=True)
     files = {}
-    if roll.INLINE and not arm.D20:
+    if roll.INLINE:                                            # W35a: the D20 default gets the CAD hulls (covers included) too
         import json
         import numpy as np
         import trimesh

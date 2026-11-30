@@ -18,7 +18,7 @@ gap), on the move into the stow from the default park pose too; hands ≥ 50 mm 
 reserve (rnd/tip.py reserve(), asymmetric pose) for the threshold crossing (casters released, 1.0 m/s² braking) and
 with a person near (casters locked, 0.1 m/s² + 30 N push at 1 m); static (R12 ≥ 50 mm).
 
-**Result: a door stow exists.** Driving through at the D2b threshold heading (45° to the wheels) the stowed robot is **554 mm** wide over 45° ± 2° of heading (≤ 570 mm = 650 mm clear − 2 × 40 mm: 48 mm a side in a 650 mm opening, 73 mm in a literal 700 mm one), collision-free with every cross-body gap ≥ 29 mm after the cover allowance, arm parts ≥ 123 mm off the floor, inside the supervisor bounds in both modes, tip reserve ≥ 81 mm. Sideways (90°, doors without a threshold) the arms fold inside the base: **500 mm** (the Ø500 shell). **Facing the door (0°) no pose fits:** the shoulder roll motors alone span 636 mm whatever the joints do (twin.TUCK: 846 mm). The arm hulls are convex hulls of today's CAD with the drawn covers (D31 skirt included), so no cover allowance is added; with the old 5 mm on every arm hull the same stow measures 564 mm at 45° (smallest cross-body gap 24 mm) and the forward floor 646 mm.
+**Result: a door stow exists.** Driving through at the D2b threshold heading (45° to the wheels) the stowed robot is **563 mm** wide over 45° ± 2° of heading (≤ 570 mm = 650 mm clear − 2 × 40 mm: 43 mm a side in a 650 mm opening, 68 mm in a literal 700 mm one), collision-free with every cross-body gap ≥ 25 mm after the cover allowance, arm parts ≥ 183 mm off the floor, inside the supervisor bounds in both modes, tip reserve ≥ 95 mm. Sideways (90°, doors without a threshold) the arms fold inside the base: **500 mm** (the Ø500 shell). **Facing the door (0°) no pose fits:** the shoulder roll motors alone span 636 mm whatever the joints do (twin.TUCK: 846 mm). The arm hulls are convex hulls of today's CAD with the drawn covers (D31 skirt included), so no cover allowance is added; with the old 5 mm on every arm hull the same stow measures 568 mm at 45° (smallest cross-body gap 15 mm) and the forward floor 646 mm.
 
 ## Door
 
@@ -30,7 +30,7 @@ with a person near (casters locked, 0.1 m/s² + 30 N push at 1 m); static (R12 �
 | **clear width used** | **650** | jambs less the open leaf (≈ 40 mm), measured as ADA 2010 §404.2.3 does (door open 90°, face of the door to the stop); ESTIMATE |
 | margin a side | 40 | base planner centring + sway (ESTIMATE) |
 | **width allowed** | **570** | |
-| head-jamb height | 1970 | DIN leaf 1985 (ESTIMATE); robot top in the stow 1393 ✅ |
+| head-jamb height | 1970 | DIN leaf 1985 (ESTIMATE); robot top in the stow 1423 ✅ |
 
 ## Today's park poses (mirror-symmetric, lift 0.70 m)
 
@@ -38,35 +38,35 @@ Width across the travel direction, whole robot with the cover allowance.
 
 | Pose | W(0°) forward | W(45°) threshold | W(90°) sideways | narrowest (heading) | min cross-body gap |
 |---|---|---|---|---|---|
-| twin.TUCK | 846 | 789 | 672 | 672 (90°) | 34 |
-| twin.TUCKS[1] | 885 | 752 | 614 | 614 (90°) | 25 |
-| twin.TUCKS[2] | 863 | 809 | 646 | 646 (90°) | 25 |
-| twin.TUCKS[3] | 868 | 855 | 562 | 562 (90°) | 34 |
+| twin.TUCK | 846 | 807 | 661 | 661 (90°) | 26 |
+| twin.TUCKS[1] | 885 | 814 | 661 | 661 (90°) | 12 |
+| twin.TUCKS[2] | 863 | 809 | 664 | 664 (90°) | 12 |
+| twin.TUCKS[3] | 868 | 844 | 558 | 558 (90°) | 24 |
 
 Forward floor: the pitch body (the GIM8108-36 roll motor, Ø96 on the roll axis 70 mm outboard of the shoulder at y ±200; its spring ring and roll link) only turns about Y, so its |y| is fixed: 636 mm with the cover allowance. The tip-over track's 0.70–0.78 m is this, measured facing forward.
 
 ## The door stow (ψ = 45°, valid in both supervisor modes)
 
-Search: Powell from 7 seeds over the lift + 12 arm joints inside the supervisor target bounds (limits less 3°, roll ≥ +5° + 3°); cost = max W(45° ± 2°) + penalties for gaps < 25 mm and arm parts < 50 mm off the floor (+ a small pull toward a centred COM and a low lift). Seed kept: *rolls-held stow*.
+Search: Powell from 7 seeds over the lift + 12 arm joints inside the supervisor target bounds (limits less 3°, roll ≥ +5° + 3°); cost = max W(45° ± 2°) + penalties for gaps < 25 mm and arm parts < 50 mm off the floor (+ a small pull toward a centred COM and a low lift). Seed kept: *hanging*.
 
 | Joint | Right arm | Left arm (twin sign) |
 |---|---|---|
-| pitch | +57° | -55° |
-| roll | +8° | +8° |
-| yaw | -5° | +147° |
-| elbow | -79° | -57° |
-| wpitch | -2° | -0° |
-| wroll | +17° | +18° |
-| lift (shoulder height) | 0.70 m | |
+| pitch | +39° | -156° |
+| roll | +10° | +8° |
+| yaw | +66° | -77° |
+| elbow | -61° | -22° |
+| wpitch | +117° | -0° |
+| wroll | +2° | -7° |
+| lift (shoulder height) | 0.71 m | |
 
-In words: the **right arm swings back** (pitch +57°, elbow -79°); the **left arm points forward** (pitch -55°, elbow -57°). Along the crossing diagonal the right shoulder leads and the left trails, so each arm goes to where the diagonal is short: ahead on the left, behind on the right.
+In words: the **right arm swings back** (pitch +39°, elbow -61°); the **left arm points forward** (pitch -156°, elbow -22°). Along the crossing diagonal the right shoulder leads and the left trails, so each arm goes to where the diagonal is short: ahead on the left, behind on the right.
 
-- W(ψ) round the crossing heading: 40° 595, 43° 554, 45° 550, 47° 545, 50° 538 mm.
-- Set by: robot:cylinder2 (+250 mm) and sh_cap_r (-300 mm) along the normal to the travel direction.
-- Crossing at 135° instead: the mirror pose (left ↔ right), 550 mm.
-- Heading tolerance: 15 mm threshold at the stow's mass + LOAD_KG and COM height, SW-T4 speed (rnd/threshold.py roller model, hard floor + carpet): 40° crosses 1.05×, 43° crosses 1.23×, 44° crosses 1.00×, 45° crosses 1.69×, 46° crosses 1.00×, 47° crosses 1.23×, 50° crosses 1.05× peak margin. Every heading crosses, but the 1.5× SW-T4 margin holds only at 45° itself in this model, so the base must hold 45° closely whatever the arms do; the width is taken over ± 2°. (For the threshold owner: D2b's margin is a knife edge in heading.)
-- Smallest cross-body gaps (after the cover allowance): upper_elbow_cart_r × torso:box11 29 mm; fore_wrist_l × hand_gripbase_l 34 mm; fore_wrist_r × hand_gripbase_r 34 mm.
-- Normal mode only (roll down to −12°): 554 mm (the people-near roll bound costs 0 mm here).
+- W(ψ) round the crossing heading: 40° 569, 43° 563, 45° 559, 47° 555, 50° 548 mm.
+- Set by: robot:cylinder2 (+250 mm) and sh_cap_r (-309 mm) along the normal to the travel direction.
+- Crossing at 135° instead: the mirror pose (left ↔ right), 559 mm.
+- Heading tolerance: 15 mm threshold at the stow's mass + LOAD_KG and COM height, SW-T4 speed (rnd/threshold.py roller model, hard floor + carpet): 40° crosses 1.04×, 43° crosses 1.17×, 44° crosses 1.00×, 45° crosses 1.61×, 46° crosses 1.00×, 47° crosses 1.17×, 50° crosses 1.04× peak margin. Every heading crosses, but the 1.5× SW-T4 margin holds only at 45° itself in this model, so the base must hold 45° closely whatever the arms do; the width is taken over ± 2°. (For the threshold owner: D2b's margin is a knife edge in heading.)
+- Smallest cross-body gaps (after the cover allowance): fore_wrist_l × hand_gripbase_l 25 mm; upper_elbow_cart_r × torso:box11 25 mm; fore_link_r × hand_gripbase_r 25 mm.
+- Normal mode only (roll down to −12°): 563 mm (the people-near roll bound costs 0 mm here).
 
 ## Sideways stow (ψ = 90°, doors without a threshold)
 
@@ -76,25 +76,24 @@ In words: the **right arm swings back** (pitch +57°, elbow -79°); the **left a
 
 | Check | Value | Need | |
 |---|---|---|---|
-| tip (rnd/tip.py reserve): static, wheels only (R12: ≥ 50 mm) | 143 mm (worst heading 0°) | ≥ 50 mm | ✅ |
-| tip (rnd/tip.py reserve): threshold crossing (D2b), casters released, braking 1.0 m/s² | 103 mm (worst heading 44°) | ≥ 30 mm | ✅ |
-| tip (rnd/tip.py reserve): person near: casters locked, braking 0.1 m/s² + 30 N push at 1 m | 81 mm (worst heading 24°) | ≥ 30 mm | ✅ |
-| COM | x 5, y 2, h 388 mm (32.4 kg) | | |
-| cross-body gaps in the pose | ≥ 29 mm | ≥ 25 mm (R17) | ✅ |
-| arm parts above the floor | ≥ 123 mm | ≥ 50 mm | ✅ |
-| into the stow from twin.TUCK, all joints together | gap ≥ 29 mm, ≥ 123 mm off the floor | ≥ 25 / 50 mm | ✅ |
-| into the stow, one joint group at a time (better of two orders) | gap ≥ 27 mm, ≥ 47 mm | ≥ 25 / 50 mm | ❌ |
+| tip (rnd/tip.py reserve): static, wheels only (R12: ≥ 50 mm) | 148 mm (worst heading 0°) | ≥ 50 mm | ✅ |
+| tip (rnd/tip.py reserve): threshold crossing (D2b), casters released, braking 1.0 m/s² | 105 mm (worst heading 226°) | ≥ 30 mm | ✅ |
+| tip (rnd/tip.py reserve): person near: casters locked, braking 0.1 m/s² + 30 N push at 1 m | 95 mm (worst heading 204°) | ≥ 30 mm | ✅ |
+| COM | x 0, y 0, h 430 mm (36.3 kg) | | |
+| cross-body gaps in the pose | ≥ 25 mm | ≥ 25 mm (R17) | ✅ |
+| arm parts above the floor | ≥ 183 mm | ≥ 50 mm | ✅ |
+| into the stow from twin.TUCK, all joints together | gap ≥ -13 mm, ≥ 142 mm off the floor | ≥ 25 / 50 mm | ❌ |
+| into the stow, one joint group at a time (better of two orders) | gap ≥ -77 mm, ≥ 128 mm | ≥ 25 / 50 mm | ❌ |
 
-**Not gated here: the roll output × torso wedge** (roll_yawcart_l × torso:box11: 16 mm in the stow, 16 mm in twin.TUCK). It is a pitch + roll pair that rnd/pinch.py already sweeps (rows roll_cover_yaw / roll_yaw_band × torso_shell; 17 mm at +15° with people near), it sits in the 8–25 mm band in every arms-down pose, and only a cover change closes it (a torso-side skirt that keeps it ≤ 8 mm, or a hood that keeps ≥ 25 mm). The stow is no worse than the park pose.
+**Not gated here: the roll output × torso wedge** (roll_yawcart_r × torso:box11: 15 mm in the stow, 16 mm in twin.TUCK). It is a pitch + roll pair that rnd/pinch.py already sweeps (rows roll_cover_yaw / roll_yaw_band × torso_shell; 17 mm at +15° with people near), it sits in the 8–25 mm band in every arms-down pose, and only a cover change closes it (a torso-side skirt that keeps it ≤ 8 mm, or a hood that keeps ≥ 25 mm). The stow is no worse than the park pose.
 
 rnd/pinch.py single-joint rows (docs/rnd/pinch.json, tier 1) that fail within 15° of a stow angle. They fail over the sweep whichever pose is used; listed so the pose owner knows which ones it sits near:
 
 | Sweep | Joint | Moving × static | min gap | worst at | stow within |
 |---|---|---|---|---|---|
-| all | roll | roll_cover_yaw × roll_ferrule_m | 6.0 mm | 15° | 7° |
-| people-near | roll | roll_cover_yaw × roll_roll_link | 7.8 mm | 15° | 7° |
+| people-near | roll | roll_cover_yaw × roll_roll_link | 7.6 mm | 15° | 5° |
 
-The stow needs the rolls out at +8° / +8° (held at the +8° park value it is 554 mm), so the move in crosses the roll rows above (the yaw hood closes on the ferrule near +15°). Those rows fail for any roll move through that band (every reach does it); the fix is the shoulder cover's (rnd/parts/covers.py compliant() note), not the stow.
+The stow needs the rolls out at +10° / +8° (held at the +8° park value it is 566 mm), so the move in crosses the roll rows above (the yaw hood closes on the ferrule near +15°). Those rows fail for any roll move through that band (every reach does it); the fix is the shoulder cover's (rnd/parts/covers.py compliant() note), not the stow.
 
 ## Facing the door (0°): the floor and the geometry it would take
 
@@ -102,8 +101,8 @@ W(0°) ≥ 636 mm in any pose. To fit 570 mm facing the door the roll motors' ou
 
 | shoulder_y | W(0°) floor | W(45°) stow | R1 coverage, outer columns y −0.40 / −0.325 m (twin IK, 2 seeds) |
 |---|---|---|---|
-| 0.200 (today) | 636 | 554 | counter, angled 45° grasp 100%; floor pickup 100%; dishwasher low rack 100%; table top 100%; shelf 100%; high shelf 100% |
-| 0.175 (torso shell 390 → 340 mm) | 586 | 536 | counter, angled 45° grasp 100%; floor pickup 100%; dishwasher low rack 93%; table top 94%; shelf 100%; high shelf 100% |
+| 0.200 (today) | 636 | 563 | counter, angled 45° grasp 100%; floor pickup 100%; dishwasher low rack 100%; table top 100%; shelf 100%; high shelf 100% |
+| 0.175 (torso shell 390 → 340 mm) | 586 | 545 | counter, angled 45° grasp 100%; floor pickup 100%; dishwasher low rack 93%; table top 94%; shelf 100%; high shelf 100% |
 
 R16 (rnd/dexterity.py) is computed on the bench arm in its own frame (sw/bench_env.py has no shoulder_y), so it does not change. The narrower torso is hull-level only (pitch-module hulls shifted, torso box narrowed; ESTIMATE).
 
