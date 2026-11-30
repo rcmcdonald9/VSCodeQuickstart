@@ -195,6 +195,7 @@ def upper_bone() -> Part:
     p -= bone_tie_holes()
     # bottom cap is a separate print (bone_cap()): the cassette goes in from below
     p -= Pos(0, 0, CAP_Z) * Box(200, 200, 100, align=(Align.CENTER, Align.CENTER, Align.MAX))
+    p += harness_adds("upper_bone")                                                     # W33c: the elbow-node pod's fence (NODE_FENCE)
     p -= harness_cuts("upper_bone")                                                     # W26a: axis bore, ribbon channel, elbow lead grooves, cassette inserts
     return p - _cas_notch(0.0) if not D20 else p                                        # W24a: the cassette's way past the +Y bottom corners
 
@@ -602,6 +603,24 @@ HX = {
     # … and the DM-J4310's pigtail out through that rear wall (L-WRP, Ø5.4)
     "wrp_lead": [(0.0, 93.0, -279.0), (0.0, 94.3, -276.1), (0.0, 95.4, -270.4), (0.0, 96.0, -265.8), (0.0, 96.5, -262.0), (0.0, 96.8, -258.0)],
 }
+# W33c (guide v5: the DM-J4310's XT30 sat on the forearm ribbon's end behind the can, 5 mm into the motor/can, and the wrist
+# covers slid over it): the plug moves beside the can's +X side (WRP_PLUG: front face, axis −Z, forearm frame), its lead from
+# the motor's rear over the can's rear face (WRP_WAY) and the ribbon's DM-J4310 drop round the can's +X side under its socket
+# (WRP_DROP_WAY; harness_cad L-WRP / L-TRK-D use these points). Both pass through the forearm's wrist-end web in channels cut
+# along their filleted centrelines (_route_path), Ø5.3, outside the CSI bridge's 3 mm cover relief.
+WRP_PLUG = (45.0, 88.0, -291.0)
+WRP_WAY = [(0.0, 93.5, -280.0), (0.0, 95.3, -270.0), (14.0, 95.3, -262.0), (43.0, 95.3, -256.0), (45.0, 88.0, -268.0), WRP_PLUG]
+# the drop runs 4.1 mm behind the pigtail (y 99.4, in the wrist covers' second relief, covers.WRIST_RELIEF_D) where they cross
+WRP_DROP_WAY = [(0.0, 99.4, -262.0), (12.0, 99.4, -274.0), (30.0, 99.4, -296.0), (43.5, 97.0, -301.0), (45.0, 88.0, -297.0)]
+
+
+def _route_path(way, every=2):
+    import numpy as np
+    from .harness_cad import fillet_path
+    C, _ = fillet_path(np.array(way, float), 10.0)
+    return [tuple(round(float(v), 2) for v in q) for q in C[::every]]
+
+
 # Elbow clock-spring cassette (harness.md: annulus r 35 … 52 × 17.5 on the +Y side of the elbow, between the housing's +Y face
 # and the forearm; harness.py's r 22 … 50 overlapped the Ø66 shaft). Static ring: located on the static elbow sleeve's OD
 # (r 27, 0.3 mm), bonded to the housing's +Y face (VHB ring, 0 fasteners: it carries only the spiral's reaction, ≈ 0.05 N·m),
@@ -663,13 +682,14 @@ def harness_cuts(part: str):
         c += ch(HX["bone_ribbon"], 12.0, 4.4, wdir=(1, 0, 0))
         w, h = k["win_ring"]
         c += Pos(0, (46.8 + k["y_face"] + 0.5) / 2, -ELBOW_Z + k["r_out"] - h / 2 - 0.5) * Box(w, k["y_face"] + 0.5 - 46.8, h + 3.0)   # window into the cassette
-        c += ch(HX["elb_lead"], 9.0, 4.0, wdir=(1, 0, 0)) + ch(HX["een_lead"], 2.6)
+        c += ch(HX["elb_lead"], 9.0, 4.0, wdir=(1, 0, 0))          # W33c: now the elbow-node lead's (L-TRK-E); the W26a een_lead groove is retired
         return c
     if part == "cf_neck":
         return ch(HX["bone_ribbon"][:5], 12.0, 4.4, wdir=(1, 0, 0))
     if part == "forearm":
         k, d = ESPRING, ESPRING["dog"]
-        c = ch(HX["fore_in"], 12.0, 4.4, wdir=(1, 0, 0)) + ch(HX["fore_out"], 12.0, 4.4, wdir=(1, 0, 0)) + ch(HX["wrp_lead"], 5.4)
+        c = ch(HX["fore_in"], 12.0, 4.4, wdir=(1, 0, 0)) + ch(HX["fore_out"], 12.0, 4.4, wdir=(1, 0, 0))
+        c += ch(_route_path(WRP_WAY), 5.4) + ch(_route_path(WRP_DROP_WAY), 5.4)        # W33c (the W26a wrp_lead path is retired)
         fy = FORE_Y - 11.0
         for a in d["ang"]:                                                                       # cassette dog pockets (0.3 mm round the dogs)
             t = math.radians(a)
@@ -679,8 +699,18 @@ def harness_cuts(part: str):
     return None
 
 
+# W33c: the elbow node sits on the housing's top edge on the −Y side under the bay cover's pod (covers.ELBOW_POD); the pod slides
+# on from −Y with the cover, so its +Y side is this fence on the bone (one print with it): the pod's top and ±X walls close on it.
+NODE_FENCE = dict(x=(-50.0, 50.0), y=(-44.0, -42.0), z=(-75.0, -48.5))
+
+
 def harness_adds(part: str):
-    """W26a: the CSI bridge's locating pins (Ø2 × 1.5, the board on a VHB pad; D12) on the wrist housing's rear face."""
+    """W26a: the CSI bridge's locating pins (Ø2 × 1.5, the board on a VHB pad; D12) on the wrist housing's rear face; W33c: the
+    elbow-node pod's fence on the upper bone."""
+    if part == "upper_bone":
+        k = NODE_FENCE
+        (x0, x1), (y0, y1), (z0, z1) = k["x"], k["y"], k["z"]
+        return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
     if part == "forearm":
         return sum((Pos(x, WRIST_Y1, -FORE_L - 12.0) * Rot(-90, 0, 0) * Cylinder(1.0, 1.5, align=MIN) for x in (-10.0, 10.0)), Part())
     return Part()

@@ -1,6 +1,6 @@
 {
  "summary": {
-  "pairs": 347,
+  "pairs": 343,
   "gaps": 20,
   "track_gaps": 0,
   "owner_gaps": 20,
@@ -1489,17 +1489,6 @@
    "declared_in": "rnd/parts/base.py (audit's reading)"
   },
   {
-   "a": "rim",
-   "b": "lift_cover",
-   "gap": 0.0,
-   "module_a": "base",
-   "module_b": "torso / mast / head",
-   "owner": "rnd/parts/upper.py",
-   "kind": "clear",
-   "how": "3 mm off the deck; the cover's skirt meets the rim's inner edge",
-   "declared_in": "rnd/parts/upper.py"
-  },
-  {
    "a": "battery",
    "b": "belly_4",
    "gap": 0.0,
@@ -2470,7 +2459,7 @@
   {
    "a": "roll_roll_arm_rear",
    "b": "roll_cover_yaw_tpu_skirt",
-   "gap": 0.0,
+   "gap": 0.01,
    "module_a": "roll + yaw",
    "module_b": "covers (arm)",
    "owner": "rnd/parts/roll.py",
@@ -2578,17 +2567,6 @@
    "declared_in": "rnd/parts/roll.py"
   },
   {
-   "a": "roll_yaw_block",
-   "b": "roll_cover_yaw",
-   "gap": 0.0,
-   "module_a": "roll + yaw",
-   "module_b": "covers (arm)",
-   "owner": "rnd/parts/roll.py",
-   "kind": "screw",
-   "how": "2 \u00d7 M3 \u00d7 8 through two foot tabs into inserts in the top plate (W26a, D33: the docstring's 4 \u2192 2 + 2 locating hooks under the plate's edge; not drawn)",
-   "declared_in": "rnd/parts/roll.py"
-  },
-  {
    "a": "roll_yaw_shaft",
    "b": "roll_yaw_flange",
    "gap": 0.0,
@@ -2666,17 +2644,6 @@
    "declared_in": "rnd/parts/roll.py"
   },
   {
-   "a": "roll_yaw_band",
-   "b": "roll_cover_yaw",
-   "gap": 0.0,
-   "module_a": "roll + yaw",
-   "module_b": "covers (arm)",
-   "owner": "rnd/parts/roll.py",
-   "kind": "abut",
-   "how": "touching neighbours, each held by its own joints (no load between them)",
-   "declared_in": null
-  },
-  {
    "a": "roll_yaw_can",
    "b": "roll_yaw_can_cap",
    "gap": 0.0,
@@ -2707,17 +2674,6 @@
    "owner": "rnd/parts/roll.py",
    "kind": "captured",
    "how": "ring between the can nose and wall A (clamped by the ears)",
-   "declared_in": "rnd/parts/roll.py"
-  },
-  {
-   "a": "roll_yaw_can",
-   "b": "roll_cover_yaw",
-   "gap": 0.0,
-   "module_a": "roll + yaw",
-   "module_b": "covers (arm)",
-   "owner": "rnd/parts/roll.py",
-   "kind": "clear",
-   "how": "the hood stands 3 mm round the can; the lead boss's foot meets the rear cap's rim",
    "declared_in": "rnd/parts/roll.py"
   },
   {
@@ -3713,12 +3669,12 @@
   {
    "a": "spine_pod",
    "b": "back_plate",
-   "gap": 0.0,
+   "gap": 0.3,
    "module_a": "covers (lift / torso / head)",
    "module_b": "covers (lift / torso / head)",
    "owner": "rnd/parts/covers.py",
-   "kind": "fused",
-   "how": "W26a (D33): printed with the pod (one part, drawn as two)",
+   "kind": "clip",
+   "how": "W33b: a separate print again (W26a had it fused with the pod): its floor tongue closes the pod's floor mouth from below, so it goes on after the pod (along +y, as the guide fits it); 2 snap hooks over the pod floor's edge (not drawn)",
    "declared_in": "rnd/parts/covers.py"
   },
   {

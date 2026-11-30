@@ -1683,3 +1683,12 @@ One long push instead of half-hour runs. In order:
 - Pareto of the top 25 BOM lines with their needs, 22 ideas with dated sources, and a price-risk register: 8 lines are priced below today's market (+$112 to +$349 landed), so the 15 % contingency stays. Re-checks: MT6701 encoders pass (0.9 → 1.1 mm); flat rear caps fail thermal (137 / 120 °C).
 - Packages vs $5,500: sourcing $6,806; + gate-passing spec changes $6,685 ($6,572 if T1/T2 pass); + owner questions $6,366 (two arms); **one arm for the first build $4,748**. Nothing changed in the design or BOM defaults.
 - Owner questions (docs/rnd/cost_down_v2.md): keep the 20 lb carries (R2c/R2d fail on the default motors; the honest baseline with D20 is $7,123)? One arm first? D9 trims (MT6701, 1 pad, no gripper ToF)? Fault-only wrist parts? Dock later?
+
+## 2026-11-30 D20 adopted; token profile
+- Owner: "Ok upgrade". D20 is adopted (GIM8108-8 at shoulder pitch + elbow, both arms) → W35a puts it in the CAD as the default and closes the R2c hug (1.48× → ≥ 1.5×). Purchase gate: 24 V speed + output flange from the seller.
+- Owner asked for a token profile: docs/rnd/token_profile.md. ≈ 5.7 B tokens over the period, 92 % engineers, 93 % cached-context re-reads. The drivers are context growth in long engineer runs (115 k → 300–830 k per call), large tool outputs (the top 1 % = 55 % of output text), 436 sleep polls, check re-runs on an overloaded box, and lead overhead (heartbeats + notifications + stop-hook ≈ 60 % of the lead's tokens). New RND_PLAN §1 "Token discipline" rules.
+
+## 2026-11-30 W33c arm harness + balancer merged
+- Guide v5 arm harness: 279 → 4 → 0 with the 6.2/10.1 sequence patch (folded into web_steps_v4.py by the lead). The shoulder node moves to a rear bay in the yaw hood; the elbow node sits under a bay-cover pod; WRP and ROL plug on reachable drops; harness_cad 0/0/0. Masses +60.7 g per arm (into ARM_COVERS).
+- Balancer pin B r 24, K 6.0 → pitch R2 seed band 1.50–1.54 (R2 whole 1.53×, spec 1.91×). **Spring life: 33 % of free length with the arm hanging, against the 30 % medium-life line** (the ISO 40 % max is met). The lead picks the $0 route first: a cycle-test coupon (C-bal at 39 mm) before any spring change.
+- The rear-plate pinch row is gone (hood bay); adaptive pinch sampling changes no verdict. **Open regression: the elbow pod exposes the elbow can (R17 exposed 0 → 5) and adds a pitch row vs the torso** → W36a (fresh engineer, covers.py arm functions).

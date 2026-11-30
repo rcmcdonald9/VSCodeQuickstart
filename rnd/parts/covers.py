@@ -169,6 +169,13 @@ def roll_front_collar():
 
 _HOOD = []
 _FUZZ = 1e-5          # mm
+# W33c (guide v5: the shoulder node's plugs had no room in the yaw band; the yaw pigtail lay in a closed duct on the hood top
+# that the hood could not be lowered onto): the hood runs HOOD_BAY further back over a bay for the shoulder node (on the band's
+# shelf, roll.NODE_SHELF; its three plugs go in from above before the hood) and its top stands HOOD_RAISE higher, so the yaw
+# pigtail lies under it on the can's cap (no boss). The yaw encoder lead (L-YEN) passes the front wall's foot in a notch
+# (HOOD_NOTCH: y, z centre, width, height; 2.2 × 3 mm, R17 ≤ 8). Every other face is where it was.
+HOOD_BAY, HOOD_RAISE = 30.0, 4.5
+HOOD_NOTCH = (114.8, -49.8, 3.0, 3.6)
 HOOD_FRONT = 3.5      # R17 (2026-11-28): the hood's front face this far from the (now flat) rear plate (x −29.5; was the box
                       # end 5.2 mm past the can, x −33, cut back to x −35.5 round the W13 stop bushes' sweep). Tried 6 and 4:
                       # the same two rows fail, with higher maxima (rnd/pinch.py)
@@ -197,7 +204,8 @@ def _hood_box():
         from . import roll
         can = [p for n, p, _ in roll.module() if n == "yaw_can"][0].bounding_box()
         t, g = WALL, 3.0
-        _HOOD_BOX.append((can.min.X - g - t, roll.X_PLATE[0] - HOOD_FRONT, can.min.Y - g - t, can.max.Y + g + t, roll.ZF + 0.5, can.max.Z + g + t))
+        _HOOD_BOX.append((can.min.X - g - t - HOOD_BAY, roll.X_PLATE[0] - HOOD_FRONT, can.min.Y - g - t, can.max.Y + g + t, roll.ZF + 0.5,
+                          can.max.Z + g + t + HOOD_RAISE))
     return _HOOD_BOX[0]
 
 
@@ -238,7 +246,8 @@ def _yaw_hood():
         # front corners (box round a round can) open and the probe reached the can's pigtail window (12 × 16) and the
         # motor through them. It now runs on over the can's front 10 mm to 5.2 mm past the can (its own box end),
         # cut only by the static parts swept over the roll range (+1.5 mm) and the rear clevis arm (+1.5 mm).
-        h = _yaw_lead_boss(h, (x0, x1, y0, y1, z0, z1), t)                        # W26a: raised boss over the yaw pigtail's exit
+        ny, nz, nw, nh = HOOD_NOTCH                                                  # W33c: L-YEN under the front wall's foot
+        h = _cut_main(h, Pos(x1 - t / 2, ny, z0 + nh / 2 - 0.5) * Box(t + 2, nw, nh + 1))
         from ..params import WEDGE_GUARD
         if WEDGE_GUARD == "skirt":                                                   # D31: the skirt's push-in pin holes
             h = _pin_holes(h)
@@ -247,6 +256,7 @@ def _yaw_hood():
 
 
 
+# (Retired by W33c: the hood stands HOOD_RAISE higher instead and the pigtail lies under its top; _yaw_lead_boss is unused.)
 # W26a (docs/rnd/harness.md: "yaw hood: 8 mm raised boss over the yaw cartridge's rear-cap hole"). The yaw cartridge's
 # pigtail (L-YAW, Ø3.7 bundle) leaves the rear cap upward, runs over the can's top toward +Y and down the hood's outboard
 # side wall inside it (rnd/parts/harness_cad.py arm_routes; roll-module frame); the hood wall stood on it by 0.2 … 2.8 mm.
@@ -695,6 +705,13 @@ def roll_frame():
 # Ø44 end: the openings left are ≤ 2.5 mm. 4 × M3 bosses at r 47.6 between the ears (±45°, ±135°, where the can is r 43.3);
 # their screws go into heat-set inserts in the housing's −Y wall, as the concept's (still to draw in arm.py).
 ELBOW_DOME = dict(clear=1.8, end_gap=4.0, skirt=14.0, boss_r=47.6, boss_d=7.6, boss_ang=(45.0, 135.0, 225.0, 315.0))
+# W33c (guide v5: the elbow node's two plugs had no room in the neck tube, 77 interferences): the elbow node moves out of the
+# neck onto the housing's top edge on the −Y side, and the bay cover grows a pod over it (ELBOW_POD, arm frame, outer box; the
+# housing and the bone are cut out of it as from the dome; it is open on +Y and closes on a fence on the bone, arm.NODE_FENCE,
+# because the cover slides on from −Y over the plugged node). The cartridge lead (L-ELB) and the encoder lead (L-EEN) come up the
+# bay and plug into the node's two faces along ±X, with the bay open (guide 11.7); the pod closes over them with the cover
+# (16.2). It stays inside the dome's own y span (the torso side), so it comes no nearer the torso than the dome did.
+ELBOW_POD = dict(x=(-52.0, 52.0), y=(-71.6, -44.3), z=(-78.0, -46.0), wall=2.2)   # open on +Y: it closes on the bone's fence (arm.NODE_FENCE)
 
 
 def _elbow_dome():
@@ -718,6 +735,10 @@ def _elbow_dome():
         x, z = c["boss_r"] * math.sin(t), zS - c["boss_r"] * math.cos(t)
         d += Pos(x, ye - 0.01, z) * Rot(-90, 0, 0) * Cylinder(c["boss_d"] / 2, -arm.HOUSING["y"] / 2 - 0.3 - ye, align=MIN)
         d -= Pos(x, ye - WALL - 1, z) * Rot(-90, 0, 0) * Cylinder(M3_CLEAR / 2, 40, align=MIN)
+    k = ELBOW_POD                                                                    # W33c: the elbow-node pod
+    (px0, px1), (py0, py1), (pz0, pz1), pw = k["x"], k["y"], k["z"], k["wall"]
+    pod = Pos((px0 + px1) / 2, (py0 + py1) / 2, (pz0 + pz1) / 2) * Box(px1 - px0, py1 - py0, pz1 - pz0)
+    d = (d + pod) - Pos((px0 + px1) / 2, (py0 + pw + py1 + 5) / 2, (pz0 - 18 + pz1 - pw) / 2) * Box(px1 - px0 - 2 * pw, py1 + 5 - py0 - pw, pz1 - pw - pz0 + 18)
     d -= arm._housing_solid(-0.3)
     d -= arm.upper_bone()
     for n, p in [(n, p) for n, p, _ in elbow_parts()[0]] + [(n, p) for n, p, _ in elbow_parts()[1]]:
@@ -780,10 +801,22 @@ def _wrist_boot():
     zl = r["z"][1] - r["z"][0]
     b += Pos(0, c["back"] - 0.1 + (r["depth"] + 0.1) / 2, zc) * Box(r["w"] + 2 * WALL, r["depth"] + 0.1, zl + 2 * WALL)
     b -= Pos(0, c["back"] - WALL - 0.1 + (r["depth"] + 0.1) / 2, zc) * Box(r["w"], r["depth"] + 0.1, zl)
+    # W33c: a second relief on the +X half for the forearm ribbon's DM-J4310 drop (arm.WRP_DROP_WAY), which runs behind the
+    # wrist-pitch pigtail where the two cross on their way to the plug beside the can's +X side
+    r = WRIST_RELIEF_D
+    (x0, x1), (q0, q1) = r["x"], r["z"]
+    zc, zl = -arm.FORE_L + (q0 + q1) / 2, q1 - q0
+    b += Pos((x0 + x1) / 2, c["back"] - 0.1 + (r["depth"] + 0.1) / 2, zc) * Box(x1 - x0 + 2 * WALL, r["depth"] + 0.1, zl + 2 * WALL)
+    b -= Pos((x0 + x1) / 2, c["back"] - WALL - 0.1 + (r["depth"] + 0.1) / 2, zc) * Box(x1 - x0, r["depth"] + 0.1, zl)
+    # the second relief's walls stop at the first pocket (no shelf inside it: the drop crosses the second relief's top edge
+    # inside the first pocket, and the +X half slides on along x over it, guide 16.3)
+    r = WRIST_RELIEF
+    b -= Pos(0, c["back"] - WALL - 0.1 + (r["depth"] + 0.1) / 2, -arm.FORE_L + (r["z"][0] + r["z"][1]) / 2) * Box(r["w"], r["depth"] + 0.1, r["z"][1] - r["z"][0])
     return b
 
 
-WRIST_RELIEF = dict(w=28.0, z=(-35.0, 27.0), depth=3.2)     # wrist-axis-relative z span; pocket depth past the back wall's inner face
+WRIST_RELIEF = dict(w=28.0, z=(-35.0, 27.0), depth=3.6)     # wrist-axis-relative z span; pocket depth past the back wall's inner face (W33c: 3.2 → 3.6, the DM-J4310 drop crosses behind the pigtail in it)
+WRIST_RELIEF_D = dict(x=(0.0, 58.0), z=(-27.0, 11.0), depth=4.4)   # W33c (+X half): x span from the split (no end wall the slide-on would drag over the drop), z, depth
 
 
 def forearm_frame():

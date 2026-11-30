@@ -36,6 +36,18 @@ working while the arm CAD changes:
    probe no longer fits (those are exactly the pinch steps), and a cell whose samples are all reachable is evaluated as
    before. The lift's deformers, resampled at each height, have no sample identity across steps and keep the old
    aggregation. The report lists every row the rule changes (the same sweep aggregated both ways); no tolerance moved.
+   **Adaptive static-side sampling (W33c).** A gap is the distance from a moving sample to the nearest *static sample*, so
+   at 0.35 samples/mm² (≈ 1.7 mm apart, with random holes) it reads up to ≈ 1 mm long, by an amount that changes as the
+   moving point slides past the static samples: a gap that is the same at every step can read with a ≥ 1 mm spread and
+   fail as "closing" (W32a: the yaw hood against the rear plate, a ring about the roll axis, 8.8 … 9.9 mm, while at 10 ×
+   the density every hood point in the band keeps its gap within 0.27 mm). So every cell whose verdict depends on its
+   numbers (min < OPEN + REFINE_PAD and max > CLOSED − REFINE_PAD over the sweep, REFINE_PAD 2 mm > the sampling error) is
+   measured again, at every step, against the static parts round it resampled at REFINE × the density (10 ×, ≈ 0.5 mm
+   apart: error ≈ 0.1 mm), together with the original samples, so a refined gap is never longer than the sparse one.
+   Which static parts: every part that is a cell's nearest at some step or among its 8 nearest static samples. The moving
+   side, the reach flags, the cells and every tolerance (CLOSED, OPEN, SHEAR_TOL, BOUND) are unchanged; the lift's
+   resampled deformers keep the sparse gap. The report lists every row the refinement changes (same sweep, sparse vs
+   refined), next to the W32a table.
 4. **Soft parts** (names with bellows / boot / gaiter: TPU 95A or fabric) block the probe but are not pinch
    surfaces; in a rigid joint sweep they keep their reference shape (their folding is not simulated, ESTIMATE).
    **Compliant-cover rule** (wave 5): a TPU 95A boot counts as closing the gaps it covers only if its wall is
@@ -71,26 +83,31 @@ two-joint combinations (each joint is swept with the others at the reference pos
 
 **Tiers.** Tier 1 (counted, R17): the moving body against its parent link (the joint's own nips: elbow fold, shoulder–torso, wrist–forearm, head–neck), and for the lift the carriage body against the mast, base, head and bellows. Tier 2 (listed): everything else, e.g. a hand reaching the base at an extreme yaw or a hanging arm on the base rim at the lowest lift; those are clamping zones handled by the planner's keep-outs and force limiting (D23 (5)), not by cover geometry.
 
-**Result: 5 joint-nip gap fails, 0 exposed belt / pulley / motor parts. R17 needs 0 and 0.** Also listed: 77 reach-clamping zones (tier 2) and 8 exposed shafts (warnings).
+**Result: 5 joint-nip gap fails, 5 exposed belt / pulley / motor parts. R17 needs 0 and 0.** Also listed: 79 reach-clamping zones (tier 2) and 8 exposed shafts (warnings).
 
-**People near (D25 soft limits: roll 5…100°): 3 joint-nip gap fails, 0 exposed parts** (5 → 3 on roll; 73 reach-clamping zones; exposure is reported over the full range).
+**People near (D25 soft limits: roll 5…100°): 3 joint-nip gap fails, 5 exposed parts** (4 → 2 on roll; 75 reach-clamping zones; exposure is reported over the full range).
 
-**Soft-guarded (PIP_WEDGE_GUARD=skirt, item 7; not rigid passes): 1 of the 5 joint-nip fails (1 of 3 with people near) are closed to the probe only by the TPU skirt; 4 open with no guard (2 with people near). Second barrier: the roll joint's collision trip (threshold + rel·|τ|, sw/collision.py) must stay ≤ 4.1 N·m with people near (140 N at r 29 mm, the skirt's closest root to the axis).
+**Soft-guarded (PIP_WEDGE_GUARD=skirt, item 7; not rigid passes): 1 of the 5 joint-nip fails (1 of 3 with people near) are closed to the probe only by the TPU skirt; 4 open with no guard (2 with people near). Second barrier: the roll joint's collision trip (threshold + rel·|τ|, sw/collision.py) must stay ≤ 4.6 N·m with people near (140 N at r 33 mm, the skirt's closest root to the axis).
 
-Swept: pitch, elbow, wrist, pan, tilt, roll, yaw, lift. Reference pose {"l": {"pitch": -30.0, "elbow": -60.0, "wrist": -20.0}, "r": {"pitch": -30.0, "elbow": -60.0, "wrist": -20.0}, "head": {"pan": 0.0, "tilt": 0.0}} at lift 0.75 m. Run time 35.2 min.
+Swept: pitch, elbow, wrist, pan, tilt, roll, yaw, lift. Reference pose {"l": {"pitch": -30.0, "elbow": -60.0, "wrist": -20.0}, "r": {"pitch": -30.0, "elbow": -60.0, "wrist": -20.0}, "head": {"pan": 0.0, "tilt": 0.0}} at lift 0.75 m. Run time 37.2 min.
 
 ## Exposed drive parts (accessible to the Ø12 probe at some step)
 
 | Part | Kind | Largest exposed patch (mm²) | Worst at | |
 |---|---|---|---|---|
-| w180_shaft | rotating shaft | 2643 | roll 30 | ⚠️ shaft |
-| w0_shaft | rotating shaft | 2597 | yaw 85 | ⚠️ shaft |
-| w90_shaft | rotating shaft | 2520 | pitch 60 | ⚠️ shaft |
+| w180_shaft | rotating shaft | 2626 | roll 45 | ⚠️ shaft |
+| w0_shaft | rotating shaft | 2589 | yaw -125 | ⚠️ shaft |
+| w90_shaft | rotating shaft | 2517 | pitch 60 | ⚠️ shaft |
 | w270_shaft | rotating shaft | 2426 | pitch 60 | ⚠️ shaft |
 | l_arm_e_shaft40 | rotating shaft | 1637 | lift 0.9 | ⚠️ shaft |
 | r_arm_e_shaft40 | rotating shaft | 1371 | yaw -65 | ⚠️ shaft |
-| l_roll_yaw_shaft_12 | rotating shaft | 243 | pitch -180 | ⚠️ shaft |
+| r_arm_e_can | motor can | 691 | yaw -35 | ❌ |
+| l_arm_e_can | motor can | 663 | roll 15 | ❌ |
+| l_roll_yaw_shaft_12 | rotating shaft | 243 | pitch 0 | ⚠️ shaft |
 | r_roll_yaw_shaft_12 | rotating shaft | 229 | pitch -180 | ⚠️ shaft |
+| r_arm_e_can_cap | motor can | 46 | roll 100 | ❌ |
+| r_arm_e_motor | motor | 40 | roll 100 | ❌ |
+| l_arm_e_can_cap | motor can | 34 | roll 5 | ❌ |
 
 ## Compliant covers (TPU 95A boots; rule in item 4 above)
 
@@ -106,11 +123,11 @@ Soft parts with no declared spans (kept as drawn, not judged): roll_cover_yaw_tp
 
 | Guard | Joint (range) | Wall / slot (mm) | Root points: live / trimmed / crushed | Stack margin (mm) | Largest tip opening (mm) | Deepest fin intrusion (mm, fin length) | Fin force per 10 mm (N, ESTIMATE) | Trip budget (N·m at r mm) | Mass (g) | |
 |---|---|---|---|---|---|---|---|---|---|---|
-| cover_yaw_tpu_skirt | roll (-15…100°) | 1.6 / 4.4 | 2182 / 194 / 0 | 0.1 | 68.5 | 8.2 (10.4) | 1.9 | 4.1 at 29 | 31 | ✅ judged |
+| cover_yaw_tpu_skirt | roll (-15…100°) | 1.6 / 4.4 | 2283 / 189 / 0 | 0.1 | 67.8 | 8.2 (10.4) | 1.9 | 4.6 at 33 | 32 | ✅ judged |
 
 Soft-guarded rows (fail with the guard taken out, unreachable by the probe with it in):
 
-- roll: roll_cover_yaw × roll_ferrule_m (5.8 … 8.9 mm)
+- roll: roll_cover_yaw × roll_ferrule_m (11.7 … 26.0 mm)
 
 ## Tier 1: joint nips (reachable, < 25 mm at some step; counted)
 
@@ -118,145 +135,147 @@ Min/max over the sweep for the worst 20 mm cell of the moving part against the n
 
 | Joint | Moving part | Static part | Sides | Min gap (mm) | Max gap (mm) | Min at | | People near (D25) |
 |---|---|---|---|---|---|---|---|---|
-| roll | roll_yaw_block | roll_ferrule_m | l/r | 2.6 | 12.4 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
-| roll | roll_yaw_band | roll_ferrule_m | l/r | 3.4 | 28.5 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
-| roll | roll_cover_yaw | roll_roll_link | l/r | 4.5 | 21.7 | -15 | ❌ | 7.7 … 15.4 ❌ |
-| roll | roll_cover_yaw | roll_ferrule_m | l/r | 5.8 | 8.9 | 15 | ❌ | 5.8 … 8.9 ❌ |
-| roll | roll_cover_yaw | roll_roll_gim_housing_plate | l/r | 7.3 | 8.4 | 60 | ❌ | 7.3 … 8.4 ❌ |
+| pitch | arm_cover_elbow_bay | torso_shell | l/r | 17.9 | > 40 | 60 | ❌ | same |
+| roll | roll_yaw_block | roll_ferrule_m | l/r | 2.3 | 12.3 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
+| roll | roll_yaw_band | roll_ferrule_m | l/r | 3.2 | 28.7 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
+| roll | roll_cover_yaw | roll_roll_link | l/r | 3.4 | 19.9 | -15 | ❌ | 7.6 … 14.3 ❌ |
+| roll | roll_cover_yaw | roll_ferrule_m | l/r | 11.7 | 26.0 | -15 | ❌ | 12.3 … 33.1 ❌ |
 | elbow | arm_e_shaft40 | arm_enc_magnet_holder | l/r | 0.1 | 0.7 | -120 | ✅ | same |
 | elbow | arm_forearm | arm_e_spring_ring | l/r | 0.9 | 1.2 | -30 | ✅ | same |
-| elbow | arm_cf_fore | arm_e_spring_ring | l/r | 6.8 | 7.4 | -45 | ✅ | same |
-| elbow | arm_cover_forearm_f | arm_e_spring_ring | l/r | 8.2 | 8.7 | -90 | ⚠️ shear | same |
-| elbow | arm_cover_forearm_r | arm_e_spring_ring | l/r | 8.2 | 8.7 | -90 | ⚠️ shear | same |
-| elbow | arm_forearm | arm_upper_bone | l/r | 16.7 | 17.0 | -15 | ⚠️ shear | same |
-| elbow | arm_cover_elbow_cap | arm_upper_bone | l/r | 23.3 | 23.6 | -60 | ⚠️ shear | same |
-| elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | l/r | 23.8 | 23.9 | -75 | ⚠️ shear | same |
-| lift | spine_pod | belt_duct | - | 3.0 | 3.0 | 0.35 | ✅ | same |
+| elbow | arm_cf_fore | arm_e_spring_ring | l/r | 7.3 | 8.1 | -15 | ⚠️ shear | same |
+| elbow | arm_cover_forearm_r | arm_e_spring_ring | l/r | 8.2 | 8.2 | -105 | ⚠️ shear | same |
+| elbow | arm_cover_forearm_f | arm_e_spring_ring | l/r | 8.2 | 8.2 | -150 | ⚠️ shear | same |
+| elbow | arm_forearm | arm_upper_bone | l/r | 12.2 | 12.4 | -15 | ⚠️ shear | same |
+| elbow | arm_cover_elbow_cap | arm_upper_bone | l/r | 23.3 | 23.3 | -30 | ⚠️ shear | same |
+| elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | l/r | 23.7 | 23.8 | -60 | ⚠️ shear | same |
+| lift | back_plate | belt_duct | - | 2.1 | 2.2 | 1.05 | ✅ | same |
 | lift | collar_top | belt_duct | - | 3.0 | 3.2 | 1.05 | ✅ | same |
+| lift | spine_pod | belt_duct | - | 3.0 | 3.3 | 0.35 | ✅ | same |
 | lift | carriage | ratchet | - | 4.0 | 4.5 | 0.35 | ✅ | same |
 | lift | collar_bot | ratchet | - | 5.0 | 5.1 | 1.05 | ✅ | same |
 | lift | collar_top | ratchet | - | 5.0 | 5.3 | 0.75 | ✅ | same |
 | lift | collar_top | mast | - | 5.0 | 5.1 | 0.35 | ✅ | same |
 | lift | collar_bot | mast | - | 5.0 | 5.2 | 0.9 | ✅ | same |
-| lift | spine_pod | ratchet | - | 5.1 | 5.2 | 0.35 | ✅ | same |
+| lift | spine_pod | ratchet | - | 5.2 | 5.4 | 0.55 | ✅ | same |
 | lift | collar_bot | belt_duct | - | 5.9 | 6.1 | 0.9 | ✅ | same |
 | lift | carriage | belt_duct | - | 7.2 | 7.4 | 1.05 | ✅ | same |
-| lift | torso_shell | mast | - | 15.0 | 15.1 | 0.35 | ⚠️ shear | same |
-| lift | spine_pod | mast | - | 18.2 | 18.4 | 1.05 | ⚠️ shear | same |
+| lift | torso_shell | mast | - | 15.0 | 15.0 | 0.75 | ⚠️ shear | same |
 | pan | yoke | pan_sleeve | - | 10.6 | 10.6 | -60 | ⚠️ shear | same |
 | pitch | roll_ferrule_m | sh_pitch_hub | l/r | 0.0 | 0.5 | 0 | ✅ | same |
 | pitch | roll_vband_clamp | sh_pitch_hub | l/r | 0.1 | 1.3 | -100 | ✅ | same |
-| pitch | roll_vband_clamp | torso_shell | l/r | 4.1 | 4.3 | 40 | ✅ | same |
-| pitch | roll_roll_link | sh_pitch_hub | l/r | 8.2 | 8.3 | 60 | ⚠️ shear | same |
-| pitch | roll_cover_yaw | sh_pitch_hub | l/r | 21.5 | 21.5 | -80 | ⚠️ shear | same |
-| pitch | roll_cover_roll_front | sh_pitch_hub | l/r | 24.1 | 24.2 | -200 | ⚠️ shear | same |
-| pitch | roll_yaw_block | sh_pitch_hub | l/r | 24.9 | 25.1 | -160 | ⚠️ shear | same |
+| pitch | roll_vband_clamp | torso_shell | l/r | 4.1 | 4.2 | -60 | ✅ | same |
+| pitch | roll_roll_link | sh_pitch_hub | l/r | 8.1 | 8.1 | 0 | ⚠️ shear | same |
+| pitch | roll_cover_yaw | sh_pitch_hub | l/r | 21.5 | 21.5 | -60 | ⚠️ shear | same |
+| pitch | roll_cover_roll_front | sh_pitch_hub | l/r | 24.1 | 24.1 | -60 | ⚠️ shear | same |
+| pitch | roll_yaw_block | sh_pitch_hub | l/r | 24.9 | 25.0 | -40 | ⚠️ shear | same |
 | roll | roll_roll_spring_hub | roll_roll_spring_ring | l/r | 0.5 | 0.9 | 45 | ✅ | 0.5 … 0.9 ✅ |
-| roll | roll_yaw_block | roll_cover_roll_front | l/r | 2.0 | 2.3 | 15 | ✅ | 2.0 … 2.3 ✅ |
-| roll | roll_yaw_block | roll_roll_spring_ring | l/r | 2.0 | 2.2 | 45 | ✅ | 2.0 … 2.2 ✅ |
+| roll | roll_yaw_block | roll_cover_roll_front | l/r | 2.0 | 2.3 | 0 | ✅ | 2.0 … 2.3 ✅ |
+| roll | roll_yaw_block | roll_roll_spring_ring | l/r | 2.0 | 2.2 | 0 | ✅ | 2.0 … 2.2 ✅ |
 | roll | roll_roll_arm_rear | roll_roll_gim_housing_plate | l/r | 2.5 | 2.8 | 90 | ✅ | 2.5 … 2.8 ✅ |
+| roll | roll_cover_yaw | roll_roll_gim_housing_plate | l/r | 3.5 | 3.7 | 15 | ✅ | 3.5 … 3.6 ✅ |
 | roll | roll_roll_spring_hub | roll_roll_enc_pcb | l/r | 4.5 | 5.7 | 100 | ✅ | 4.5 … 5.7 ✅ |
 | roll | roll_yaw_enc_pcb | roll_roll_gim_housing | l/r | 7.4 | 7.7 | 60 | ✅ | 7.4 … 7.7 ✅ |
-| roll | roll_yaw_enc_pcb | roll_roll_link | l/r | 7.5 | 7.7 | 30 | ✅ | 7.5 … 7.7 ✅ |
-| roll | roll_yaw_block | roll_roll_gim_housing | l/r | 8.2 | 8.4 | 90 | ⚠️ shear | 8.2 … 8.4 ⚠️ shear |
+| roll | roll_yaw_enc_pcb | roll_roll_link | l/r | 7.6 | 7.9 | 45 | ✅ | 7.6 … 7.9 ✅ |
+| roll | roll_yaw_block | roll_roll_gim_housing | l/r | 8.4 | 8.6 | 15 | ⚠️ shear | 8.4 … 8.6 ⚠️ shear |
 | roll | roll_yaw_block | roll_roll_link | l/r | 8.8 | 8.9 | 30 | ⚠️ shear | 8.8 … 8.9 ⚠️ shear |
-| roll | roll_yaw_band | roll_roll_spring_ring | l/r | 12.3 | 12.6 | 45 | ⚠️ shear | 12.3 … 12.6 ⚠️ shear |
-| roll | roll_yaw_block | roll_roll_gim_housing_plate | l/r | 15.1 | 15.8 | 60 | ⚠️ shear | 15.1 … 15.8 ⚠️ shear |
-| roll | roll_yaw_band | roll_roll_link | l/r | 22.9 | 23.0 | 15 | ⚠️ shear | 22.9 … 23.0 ⚠️ shear |
-| roll | roll_yaw_band | roll_roll_gim_housing | l/r | 22.9 | 23.0 | 0 | ⚠️ shear | 22.9 … 23.0 ⚠️ shear |
-| roll | roll_yaw_band | roll_roll_gim_housing_plate | l | 23.7 | 24.2 | 75 | ⚠️ shear | 23.7 … 23.9 ⚠️ shear |
-| roll | roll_yaw_band | roll_cover_roll_front | l | 24.8 | 25.0 | 45 | ⚠️ shear | 24.8 … 25.0 ⚠️ shear |
-| tilt | head_shell | yoke | - | 4.1 | 4.4 | 10 | ✅ | same |
-| wrist | arm_hand_palm | arm_cover_wrist_f | l/r | 1.9 | 2.1 | 60 | ✅ | same |
-| wrist | arm_hand_palm | arm_cover_wrist_r | l/r | 1.9 | 2.0 | -60 | ✅ | same |
-| wrist | arm_hand_wp_cassette_face | arm_cover_wrist_f | l/r | 6.4 | 6.5 | -60 | ✅ | same |
-| wrist | arm_hand_wp_cassette_face | arm_cover_wrist_r | l/r | 6.4 | 6.6 | 0 | ✅ | same |
-| wrist | arm_hand_wr_sleeve | arm_cover_wrist_r | l/r | 16.0 | 16.1 | 120 | ⚠️ shear | same |
-| wrist | arm_hand_wr_sleeve | arm_cover_wrist_f | l/r | 16.1 | 16.3 | -20 | ⚠️ shear | same |
-| wrist | arm_hand_palm | arm_wrist_adapter | l/r | 17.7 | 17.8 | -40 | ⚠️ shear | same |
-| yaw | arm_upper_bone | roll_yaw_plate_bot | l/r | 2.2 | 2.4 | -125 | ✅ | same |
+| roll | roll_yaw_band | roll_roll_spring_ring | l/r | 12.2 | 12.3 | 45 | ⚠️ shear | 12.2 … 12.3 ⚠️ shear |
+| roll | roll_yaw_block | roll_roll_gim_housing_plate | l/r | 13.4 | 13.5 | 90 | ⚠️ shear | 12.3 … 12.4 ⚠️ shear |
+| roll | roll_yaw_band | roll_roll_gim_housing | l/r | 22.8 | 22.9 | 0 | ⚠️ shear | 22.8 … 22.9 ⚠️ shear |
+| roll | roll_yaw_band | roll_roll_link | l/r | 22.8 | 22.9 | 45 | ⚠️ shear | 22.8 … 22.9 ⚠️ shear |
+| roll | roll_yaw_band | roll_roll_gim_housing_plate | l/r | 22.9 | 23.1 | 60 | ⚠️ shear | 22.9 … 23.1 ⚠️ shear |
+| tilt | head_shell | yoke | - | 4.1 | 4.5 | 10 | ✅ | same |
+| wrist | arm_hand_palm | arm_cover_wrist_f | l/r | 1.9 | 2.0 | 0 | ✅ | same |
+| wrist | arm_hand_palm | arm_cover_wrist_r | l/r | 1.9 | 2.1 | 60 | ✅ | same |
+| wrist | arm_hand_wp_cassette_face | arm_cover_wrist_r | l/r | 6.4 | 6.5 | 0 | ✅ | same |
+| wrist | arm_hand_wp_cassette_face | arm_cover_wrist_f | l/r | 6.4 | 6.4 | 0 | ✅ | same |
+| wrist | arm_hand_wr_sleeve | arm_cover_wrist_f | l/r | 16.0 | 16.0 | -20 | ⚠️ shear | same |
+| wrist | arm_hand_wr_sleeve | arm_cover_wrist_r | l/r | 16.1 | 16.1 | 20 | ⚠️ shear | same |
+| wrist | arm_hand_palm | arm_wrist_adapter | l/r | 17.7 | 17.8 | 120 | ⚠️ shear | same |
+| yaw | arm_upper_bone | roll_yaw_plate_bot | l/r | 2.2 | 2.3 | -125 | ✅ | same |
 
 ## Tier 2: clamping at reach (listed; planner keep-outs + force limit, D23 (5))
 
 | Joint | Moving part | Static part | Sides | Min gap (mm) | Max gap (mm) | Min at | | People near (D25) |
 |---|---|---|---|---|---|---|---|---|
 | elbow | arm_cover_wrist_f | roll_yaw_band | l/r | 14.3 | > 40 | -150 | ❌ | same |
-| elbow | arm_cover_wrist_f | roll_roll_spring_ring | l/r | 14.8 | > 40 | -150 | ❌ | same |
+| elbow | arm_cover_wrist_f | roll_roll_spring_ring | l/r | 14.6 | > 40 | -150 | ❌ | same |
 | elbow | arm_hand_palm | roll_roll_spring_ring | l/r | 18.3 | > 40 | -150 | ❌ | same |
 | elbow | arm_hand_palm | roll_yaw_band | l/r | 18.5 | > 40 | -150 | ❌ | same |
-| elbow | arm_hand_wp_cassette_face | roll_roll_spring_ring | l/r | 22.7 | > 40 | -150 | ❌ | same |
+| elbow | arm_hand_wp_cassette_face | roll_roll_spring_ring | l/r | 22.6 | > 40 | -150 | ❌ | same |
 | elbow | arm_hand_wp_cassette_face | roll_yaw_band | l/r | 23.0 | > 40 | -150 | ❌ | same |
-| lift | arm_upper_bone | rim | l/r | 0.1 | > 40 | 0.35 | ❌ | same |
-| lift | arm_cover_elbow_bay | skirt3 | r | 0.2 | > 40 | 0.35 | ❌ | same |
+| lift | arm_cover_elbow_bay | rim | l/r | 0.1 | > 40 | 0.35 | ❌ | same |
+| lift | arm_upper_bone | rim | l/r | 0.3 | > 40 | 0.35 | ❌ | same |
 | lift | arm_cover_elbow_bay | top_cover_deck_q0 | l | 0.3 | > 40 | 0.35 | ❌ | same |
-| lift | arm_cover_elbow_bay | rim | l/r | 0.3 | > 40 | 0.35 | ❌ | same |
 | lift | arm_cover_elbow_bay | top_cover_deck_q2 | r | 0.3 | > 40 | 0.35 | ❌ | same |
-| lift | arm_cover_elbow_bay | skirt0 | l | 0.4 | > 40 | 0.35 | ❌ | same |
-| lift | arm_upper_bone | skirt3 | r | 9.1 | > 40 | 0.35 | ❌ | same |
-| lift | arm_upper_bone | skirt0 | l | 10.7 | > 40 | 0.35 | ❌ | same |
+| lift | arm_cover_elbow_bay | skirt0 | l | 0.5 | > 40 | 0.35 | ❌ | same |
+| lift | arm_cover_elbow_bay | skirt3 | r | 0.5 | > 40 | 0.35 | ❌ | same |
+| lift | arm_upper_bone | skirt0 | l | 11.4 | > 40 | 0.35 | ❌ | same |
+| lift | arm_upper_bone | skirt3 | r | 13.2 | > 40 | 0.35 | ❌ | same |
 | lift | arm_enc_bracket | skirt3 | r | 15.5 | > 40 | 0.35 | ❌ | same |
 | lift | arm_enc_bracket | skirt0 | l | 15.9 | > 40 | 0.35 | ❌ | same |
-| pitch | arm_hand_grip_base | skirt2 | r | 0.2 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_grip_base | bumper_light | l/r | 0.2 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_grip_base | deck0 | l | 0.3 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_grip_base | skirt1 | l | 0.4 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_grip_base | deck2 | r | 0.6 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_grip_rod_0 | rim | l/r | 5.1 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_grip_rod_0 | skirt0 | l | 5.3 | > 40 | 40 | ❌ | same |
+| lift | arm_e_can | rim | l/r | 17.6 | > 40 | 0.35 | ❌ | same |
+| pitch | arm_hand_grip_base | skirt1 | l | 0.1 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_grip_base | skirt2 | r | 0.1 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_grip_base | bumper_light | l/r | 0.1 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_grip_base | deck0 | l | 0.1 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_grip_base | deck2 | r | 0.2 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_grip_base | top_cover_deck_q0 | l | 4.7 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_grip_base | top_cover_deck_q2 | r | 4.7 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_grip_rod_0 | rim | l/r | 5.0 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_grip_rod_0 | skirt0 | l | 5.2 | > 40 | 40 | ❌ | same |
 | pitch | arm_hand_grip_rod_0 | skirt3 | r | 5.3 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_grip_base | w270_wheel | r | 6.5 | > 40 | 40 | ❌ | same |
 | pitch | arm_hand_grip_base | w90_wheel | l | 6.5 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_grip_rod_0 | skirt1 | l | 7.2 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_grip_rod_0 | skirt2 | r | 7.9 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_grip_base | w270_wheel | r | 6.5 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_grip_rod_0 | skirt1 | l | 7.0 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_grip_rod_0 | skirt2 | r | 7.6 | > 40 | 40 | ❌ | same |
 | pitch | arm_hand_grip_base | rim | l/r | 11.2 | > 40 | 40 | ❌ | same |
 | pitch | arm_hand_grip_servo | w270_wheel | r | 14.4 | > 40 | 40 | ❌ | same |
 | pitch | arm_hand_grip_servo | w90_wheel | l | 14.4 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_wr_cap | rim | l/r | 17.2 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_palm | rim | l/r | 18.6 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_grip_base | top_cover_deck_q2 | r | 22.0 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_grip_base | top_cover_deck_q0 | l | 22.2 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_grip_rod_1 | rim | l | 23.3 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_grip_rod_1 | skirt0 | l | 23.3 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_grip_rod_1 | skirt2 | r | 23.4 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_grip_servo | bumper_light | l | 24.1 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_wr_brg_L | rim | l/r | 24.6 | > 40 | 40 | ❌ | same |
-| pitch | arm_hand_grip_rod_1 | skirt1 | l | 25.0 | > 40 | 40 | ❌ | same |
-| roll | roll_yaw_plate_bot | torso_shell | l/r | 8.7 | > 40 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
-| roll | roll_yaw_band | torso_shell | l/r | 10.7 | 38.1 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
-| roll | roll_yaw_block | torso_shell | l/r | 13.8 | > 40 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
-| roll | arm_upper_bone | torso_shell | l/r | 14.7 | > 40 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
-| roll | roll_cover_yaw | torso_shell | l/r | 21.7 | > 40 | -15 | ❌ | 24.2 … > 40 ❌ |
+| pitch | arm_hand_wr_cap | rim | l/r | 17.1 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_palm | rim | l/r | 18.3 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_grip_rod_1 | rim | l | 22.9 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_grip_rod_1 | skirt2 | r | 23.1 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_grip_rod_1 | skirt0 | l | 23.2 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_grip_rod_1 | skirt1 | l | 23.7 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_grip_servo | bumper_light | l | 24.0 | > 40 | 40 | ❌ | same |
+| pitch | arm_hand_wr_brg_L | rim | l/r | 24.3 | > 40 | 40 | ❌ | same |
+| roll | roll_yaw_plate_bot | torso_shell | l/r | 8.6 | > 40 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
+| roll | roll_yaw_band | torso_shell | l/r | 10.7 | > 40 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
+| roll | roll_yaw_block | torso_shell | l/r | 13.7 | > 40 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
+| roll | arm_upper_bone | torso_shell | l/r | 14.3 | > 40 | -15 | ❌ | ≥ 25 (or out of reach) ✅ |
+| roll | roll_cover_yaw | torso_shell | l/r | 21.5 | > 40 | -15 | ❌ | 22.6 … > 40 ❌ |
+| yaw | arm_hand_grip_base | w0_wheel | l/r | 0.0 | > 40 | -125 | ❌ | same |
+| yaw | arm_hand_grip_base | liner_w0 | r | 0.0 | > 40 | -125 | ❌ | same |
+| yaw | arm_hand_grip_shroud | top_cover_deck_q3 | l/r | 0.1 | > 40 | -125 | ❌ | same |
+| yaw | arm_hand_grip_rack | lidar | l/r | 0.1 | > 40 | -125 | ❌ | same |
 | yaw | arm_hand_grip_base | lidar | l/r | 0.1 | > 40 | -125 | ❌ | same |
-| yaw | arm_hand_grip_base | deck3 | l/r | 0.1 | > 40 | -125 | ❌ | same |
+| yaw | arm_hand_grip_base | top_cover_deck_q0 | l | 0.1 | > 40 | -155 | ❌ | same |
 | yaw | arm_hand_grip_base | deck2 | r | 0.1 | > 40 | -155 | ❌ | same |
-| yaw | arm_hand_grip_base | power_board | r | 0.1 | > 40 | -155 | ❌ | same |
-| yaw | arm_hand_grip_base | liner_w0 | l | 0.2 | > 40 | -125 | ❌ | same |
-| yaw | arm_hand_grip_base | deck0 | l | 0.2 | > 40 | -155 | ❌ | same |
-| yaw | arm_hand_grip_base | top_cover_deck_q0 | l | 0.2 | > 40 | -155 | ❌ | same |
+| yaw | arm_hand_grip_rack | top_cover_deck_q0 | l | 0.1 | > 40 | -155 | ❌ | same |
+| yaw | arm_hand_pad_moving | w270_motor | r | 0.1 | > 40 | -155 | ❌ | same |
+| yaw | arm_hand_grip_rack | top_cover_deck_q2 | r | 0.1 | > 40 | -155 | ❌ | same |
+| yaw | arm_hand_grip_base | top_cover_deck_q2 | r | 0.1 | > 40 | -155 | ❌ | same |
+| yaw | arm_hand_grip_base | deck0 | l | 0.1 | > 40 | -155 | ❌ | same |
+| yaw | arm_hand_grip_rod_1 | lidar | l/r | 0.1 | > 40 | -125 | ❌ | same |
+| yaw | arm_hand_grip_rod_0 | top_cover_deck_q0 | l | 0.1 | > 40 | -155 | ❌ | same |
+| yaw | arm_hand_grip_base | deck3 | l/r | 0.1 | > 40 | -125 | ❌ | same |
 | yaw | arm_hand_grip_rack | deck0 | l | 0.2 | > 40 | -155 | ❌ | same |
+| yaw | arm_hand_grip_shroud | lidar | l/r | 0.2 | > 40 | -125 | ❌ | same |
 | yaw | arm_hand_grip_rack | deck2 | r | 0.2 | > 40 | -155 | ❌ | same |
-| yaw | arm_hand_grip_rack | lidar | l/r | 0.2 | > 40 | -125 | ❌ | same |
+| yaw | arm_hand_pad_moving | w270_can | r | 0.2 | > 40 | -155 | ❌ | same |
+| yaw | arm_hand_pad_moving | top_cover_deck_q3 | l | 0.2 | > 40 | -125 | ❌ | same |
 | yaw | arm_hand_grip_base | base_electronics | l | 0.2 | > 40 | -155 | ❌ | same |
-| yaw | arm_hand_pad_moving | top_cover_deck_q3 | l/r | 0.2 | > 40 | -125 | ❌ | same |
-| yaw | arm_hand_grip_base | top_cover_deck_q2 | r | 0.2 | > 40 | -155 | ❌ | same |
-| yaw | arm_hand_grip_base | w0_wheel | l/r | 0.2 | > 40 | -125 | ❌ | same |
-| yaw | arm_hand_grip_rod_1 | lidar | l/r | 0.2 | > 40 | -125 | ❌ | same |
-| yaw | arm_hand_grip_rod_0 | top_cover_deck_q0 | l | 0.3 | > 40 | -155 | ❌ | same |
-| yaw | arm_hand_grip_shroud | top_cover_deck_q3 | l/r | 0.3 | > 40 | -125 | ❌ | same |
-| yaw | arm_hand_grip_rack | top_cover_deck_q2 | r | 0.3 | > 40 | -155 | ❌ | same |
-| yaw | arm_hand_grip_base | top_cover_deck_q3 | l | 0.3 | > 40 | -125 | ❌ | same |
-| yaw | arm_hand_grip_rod_0 | top_cover_deck_q2 | r | 0.4 | > 40 | -155 | ❌ | same |
-| yaw | arm_hand_grip_shroud | lidar | l/r | 0.4 | > 40 | -125 | ❌ | same |
-| yaw | arm_hand_grip_pinion | lidar | l/r | 0.5 | > 40 | -125 | ❌ | same |
-| yaw | arm_hand_grip_rod_1 | top_cover_deck_q2 | r | 0.6 | > 40 | -155 | ❌ | same |
-| yaw | arm_hand_pad_moving | w270_can | r | 0.7 | > 40 | -155 | ❌ | same |
-| yaw | arm_hand_grip_rod_1 | top_cover_deck_q0 | l | 0.9 | > 40 | -155 | ❌ | same |
-| yaw | arm_hand_grip_shroud | w270_can | r | 4.6 | > 40 | -155 | ❌ | same |
-| yaw | arm_hand_grip_rack | top_cover_deck_q0 | l | 4.7 | > 40 | -155 | ❌ | same |
-| yaw | arm_hand_wr_cap | top_cover_deck_q2 | r | 22.4 | > 40 | -155 | ❌ | same |
+| yaw | arm_hand_grip_base | power_board | r | 0.2 | > 40 | -155 | ❌ | same |
+| yaw | arm_hand_grip_shroud | deck3 | r | 0.2 | > 40 | -125 | ❌ | same |
+| yaw | arm_hand_grip_rod_0 | top_cover_deck_q2 | r | 0.3 | > 40 | -155 | ❌ | same |
+| yaw | arm_hand_grip_base | top_cover_deck_q3 | r | 0.3 | > 40 | -125 | ❌ | same |
+| yaw | arm_hand_grip_rod_1 | top_cover_deck_q2 | r | 0.4 | > 40 | -155 | ❌ | same |
+| yaw | arm_hand_grip_pinion | lidar | l | 0.5 | > 40 | -125 | ❌ | same |
+| yaw | arm_hand_grip_rod_1 | top_cover_deck_q0 | l | 0.7 | > 40 | -155 | ❌ | same |
+| yaw | arm_hand_wr_cap | top_cover_deck_q2 | r | 22.3 | > 40 | -155 | ❌ | same |
+| yaw | arm_hand_palm | top_cover_deck_q2 | r | 23.5 | > 40 | -155 | ❌ | same |
+| yaw | arm_hand_palm | top_cover_deck_q0 | l | 23.6 | > 40 | -155 | ❌ | same |
 | yaw | arm_hand_wr_cap | top_cover_deck_q0 | l | 23.7 | > 40 | -155 | ❌ | same |
-| yaw | arm_hand_palm | top_cover_deck_q2 | r | 24.2 | > 40 | -155 | ❌ | same |
-| yaw | arm_hand_palm | top_cover_deck_q0 | l | 24.4 | > 40 | -155 | ❌ | same |
 
 ## W32a aggregation rule: rows that differ from the pre-W32a rule (item 3)
 
@@ -264,13 +283,14 @@ Same sweep, two aggregations: tier-1 gap fails 6 → 5 over the full ranges, 4 �
 
 | Range | Joint | Moving part | Static part | Tier | Pre-W32a: min … max (mm) | W32a: min … max (mm) |
 |---|---|---|---|---|---|---|
-| full | elbow | arm_cf_fore | arm_e_spring_ring | 1 | 5.7 … 5.9 at -150 ✅ | 6.8 … 7.4 at -45 ✅ |
-| full | elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | 1 | 20.6 … 20.8 at -90 ⚠️ shear | 23.8 … 23.9 at -75 ⚠️ shear |
-| full | elbow | arm_cover_elbow_cap | arm_upper_bone | 1 | 20.6 … 20.8 at -135 ⚠️ shear | 23.3 … 23.6 at -60 ⚠️ shear |
+| full | elbow | arm_cf_fore | arm_e_spring_ring | 1 | 5.7 … 5.9 at -150 ✅ | 7.3 … 8.1 at -15 ⚠️ shear |
+| full | elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | 1 | 20.6 … 20.7 at -105 ⚠️ shear | 23.7 … 23.8 at -60 ⚠️ shear |
+| full | elbow | arm_cover_elbow_cap | arm_upper_bone | 1 | 20.6 … 20.6 at -90 ⚠️ shear | 23.3 … 23.3 at -30 ⚠️ shear |
 | full | elbow | arm_e_shaft40 | arm_enc_magnet_holder | 1 | 0.0 … 0.3 at -45 ✅ | 0.1 … 0.7 at -120 ✅ |
-| full | elbow | arm_forearm | arm_e_seat_cap_p | 1 | 2.0 … 2.1 at 0 ✅ | — |
-| full | elbow | arm_forearm | arm_upper_bone | 1 | 2.0 … 2.1 at -75 ✅ | 16.7 … 17.0 at -15 ⚠️ shear |
-| full | lift | back_plate | ratchet | 1 | 5.3 … 5.6 at 0.35 ✅ | — |
+| full | elbow | arm_forearm | arm_e_seat_cap_p | 1 | 2.0 … 2.1 at -105 ✅ | — |
+| full | elbow | arm_forearm | arm_upper_bone | 1 | 2.0 … 2.1 at -75 ✅ | 12.2 … 12.4 at -15 ⚠️ shear |
+| full | lift | back_plate | belt_duct | 1 | 2.0 … 2.1 at 0.55 ✅ | 2.1 … 2.2 at 1.05 ✅ |
+| full | lift | back_plate | ratchet | 1 | 5.0 … 5.2 at 0.35 ✅ | — |
 | full | lift | carriage | belt_duct | 1 | — | 7.2 … 7.4 at 1.05 ✅ |
 | full | lift | carriage | mast | 1 | 1.0 … 1.0 at 0.35 ✅ | — |
 | full | lift | carriage | ratchet | 1 | 3.0 … 3.0 at 1.05 ✅ | 4.0 … 4.5 at 0.35 ✅ |
@@ -280,71 +300,74 @@ Same sweep, two aggregations: tier-1 gap fails 6 → 5 over the full ranges, 4 �
 | full | lift | collar_top | belt_duct | 1 | 3.0 … 3.1 at 0.55 ✅ | 3.0 … 3.2 at 1.05 ✅ |
 | full | lift | collar_top | mast | 1 | 5.0 … 5.0 at 1.05 ✅ | 5.0 … 5.1 at 0.35 ✅ |
 | full | lift | collar_top | ratchet | 1 | 5.0 … 5.0 at 0.55 ✅ | 5.0 … 5.3 at 0.75 ✅ |
-| full | lift | spine_pod | belt_duct | 1 | 3.0 … 3.0 at 0.55 ✅ | 3.0 … 3.0 at 0.35 ✅ |
-| full | lift | spine_pod | mast | 1 | 16.7 … 17.0 at 1.05 ⚠️ shear | 18.2 … 18.4 at 1.05 ⚠️ shear |
-| full | lift | spine_pod | ratchet | 1 | 5.0 … 5.0 at 0.9 ✅ | 5.1 … 5.2 at 0.35 ✅ |
-| full | lift | torso_shell | mast | 1 | 15.0 … 15.0 at 0.35 ⚠️ shear | 15.0 … 15.1 at 0.35 ⚠️ shear |
-| full | pitch | roll_cover_yaw | sh_pitch_hub | 1 | 21.5 … 21.5 at -160 ⚠️ shear | 21.5 … 21.5 at -80 ⚠️ shear |
+| full | lift | spine_pod | belt_duct | 1 | 3.0 … 3.0 at 0.75 ✅ | 3.0 … 3.3 at 0.35 ✅ |
+| full | lift | spine_pod | ratchet | 1 | 5.0 … 5.0 at 0.35 ✅ | 5.2 … 5.4 at 0.55 ✅ |
+| full | lift | torso_shell | mast | 1 | 15.0 … 15.0 at 0.75 ⚠️ shear | 15.0 … 15.0 at 0.75 ⚠️ shear |
+| full | pitch | roll_cover_yaw | sh_pitch_hub | 1 | 21.5 … 21.5 at -40 ⚠️ shear | 21.5 … 21.5 at -60 ⚠️ shear |
 | full | pitch | roll_ferrule_m | sh_pitch_hub | 1 | 0.0 … 0.2 at -200 ✅ | 0.0 … 0.5 at 0 ✅ |
-| full | pitch | roll_roll_link | sh_pitch_hub | 1 | 8.0 … 8.0 at -140 ⚠️ shear | 8.2 … 8.3 at 60 ⚠️ shear |
+| full | pitch | roll_roll_link | sh_pitch_hub | 1 | 8.0 … 8.0 at 40 ⚠️ shear | 8.1 … 8.1 at 0 ⚠️ shear |
 | full | pitch | roll_vband_clamp | sh_pitch_hub | 1 | 0.0 … 0.3 at 20 ✅ | 0.1 … 1.3 at -100 ✅ |
-| full | pitch | roll_vband_clamp | torso_shell | 1 | 3.0 … 3.1 at -120 ✅ | 4.1 … 4.3 at 40 ✅ |
-| full | roll | roll_cover_yaw | roll_roll_gim_housing_plate | 1 | 3.5 … 3.5 at 75 ✅ | 7.3 … 8.4 at 60 ❌ |
-| full | roll | roll_cover_yaw | roll_roll_link | 1 | 4.5 … 20.2 at -15 ❌ | 4.5 … 21.7 at -15 ❌ |
+| full | pitch | roll_vband_clamp | torso_shell | 1 | 3.0 … 3.1 at 40 ✅ | 4.1 … 4.2 at -60 ✅ |
+| full | roll | roll_cover_yaw | roll_ferrule_m | 1 | 11.7 … 25.9 at -15 ❌ | 11.7 … 26.0 at -15 ❌ |
+| full | roll | roll_cover_yaw | roll_roll_gim_housing_plate | 1 | 3.5 … 3.5 at 30 ✅ | 3.5 … 3.7 at 15 ✅ |
+| full | roll | roll_cover_yaw | roll_roll_link | 1 | 3.4 … 19.7 at -15 ❌ | 3.4 … 19.9 at -15 ❌ |
 | full | roll | roll_roll_arm_rear | roll_roll_gim_housing_plate | 1 | 2.5 … 2.5 at 90 ✅ | 2.5 … 2.8 at 90 ✅ |
-| full | roll | roll_roll_arm_rear | roll_roll_link | 1 | 2.0 … 2.5 at 5 ✅ | — |
+| full | roll | roll_roll_arm_rear | roll_roll_link | 1 | 2.0 … 2.5 at 60 ✅ | — |
 | full | roll | roll_roll_spring_hub | roll_roll_enc_pcb | 1 | 3.0 … 3.4 at 100 ✅ | 4.5 … 5.7 at 100 ✅ |
-| full | roll | roll_yaw_band | roll_ferrule_m | 1 | 3.4 … 28.5 at -15 ❌ | 3.4 … 28.5 at -15 ❌ |
-| full | roll | roll_yaw_block | roll_cover_roll_front | 1 | 2.0 … 2.0 at 30 ✅ | 2.0 … 2.3 at 15 ✅ |
-| full | roll | roll_yaw_block | roll_roll_gim_housing | 1 | 5.0 … 5.6 at 45 ✅ | 8.2 … 8.4 at 90 ⚠️ shear |
-| full | roll | roll_yaw_block | roll_roll_gim_housing_plate | 1 | 14.2 … 15.3 at 90 ❌ | 15.1 … 15.8 at 60 ⚠️ shear |
-| full | roll | roll_yaw_block | roll_roll_link | 1 | 9.5 … 9.6 at 30 ⚠️ shear | 8.8 … 8.9 at 30 ⚠️ shear |
+| full | roll | roll_yaw_band | roll_ferrule_m | 1 | 3.2 … 28.5 at -15 ❌ | 3.2 … 28.7 at -15 ❌ |
+| full | roll | roll_yaw_band | roll_roll_spring_ring | 1 | 12.1 … 12.2 at 0 ⚠️ shear | 12.2 … 12.3 at 45 ⚠️ shear |
+| full | roll | roll_yaw_block | roll_cover_roll_front | 1 | 2.0 … 2.0 at 75 ✅ | 2.0 … 2.3 at 0 ✅ |
+| full | roll | roll_yaw_block | roll_roll_gim_housing | 1 | 5.1 … 5.5 at 45 ✅ | 8.4 … 8.6 at 15 ⚠️ shear |
+| full | roll | roll_yaw_block | roll_roll_gim_housing_plate | 1 | 5.1 … 5.4 at 5 ✅ | 13.4 … 13.5 at 90 ⚠️ shear |
+| full | roll | roll_yaw_block | roll_roll_link | 1 | 9.4 … 9.5 at 5 ⚠️ shear | 8.8 … 8.9 at 30 ⚠️ shear |
+| full | roll | roll_yaw_block | roll_roll_spring_ring | 1 | 2.0 … 2.4 at 100 ✅ | 2.0 … 2.2 at 0 ✅ |
 | full | roll | roll_yaw_enc_pcb | roll_roll_gim_housing | 1 | 3.2 … 3.5 at -15 ✅ | 7.4 … 7.7 at 60 ✅ |
-| full | roll | roll_yaw_enc_pcb | roll_roll_link | 1 | 3.3 … 3.6 at 0 ✅ | 7.5 … 7.7 at 30 ✅ |
-| full | tilt | head_shell | yoke | 1 | 3.9 … 4.1 at 0 ✅ | 4.1 … 4.4 at 10 ✅ |
-| full | wrist | arm_hand_palm | arm_cover_wrist_f | 1 | 1.9 … 2.0 at -60 ✅ | 1.9 … 2.1 at 60 ✅ |
-| full | wrist | arm_hand_palm | arm_cover_wrist_r | 1 | 1.9 … 2.0 at 0 ✅ | 1.9 … 2.0 at -60 ✅ |
-| full | wrist | arm_hand_palm | arm_forearm | 1 | 0.9 … 1.1 at -40 ✅ | — |
-| full | wrist | arm_hand_palm | arm_wrist_adapter | 1 | 7.7 … 7.8 at 100 ✅ | 17.7 … 17.8 at -40 ⚠️ shear |
-| full | wrist | arm_hand_wr_sleeve | arm_cover_wrist_f | 1 | 15.9 … 15.9 at -40 ⚠️ shear | 16.1 … 16.3 at -20 ⚠️ shear |
-| full | wrist | arm_hand_wr_sleeve | arm_cover_wrist_r | 1 | 15.9 … 15.9 at 80 ⚠️ shear | 16.0 … 16.1 at 120 ⚠️ shear |
-| full | yaw | arm_cf_neck | roll_yaw_plate_bot | 1 | 16.9 … 17.4 at -35 ⚠️ shear | — |
-| full | yaw | arm_upper_bone | roll_yaw_plate_bot | 1 | 2.2 … 2.3 at -125 ✅ | 2.2 … 2.4 at -125 ✅ |
-| full | yaw | arm_upper_bone | roll_yaw_stop_pin | 1 | 7.8 … 9.6 at -5 ❌ | — |
-| full | lift | arm_cover_elbow_bay | rim | 2 | 0.2 … > 40 at 0.35 ❌ | 0.3 … > 40 at 0.35 ❌ |
-| full | lift | arm_cover_elbow_bay | skirt0 | 2 | 0.2 … > 40 at 0.35 ❌ | 0.4 … > 40 at 0.35 ❌ |
-| full | lift | arm_upper_bone | skirt0 | 2 | 6.0 … > 40 at 0.35 ❌ | 10.7 … > 40 at 0.35 ❌ |
-| full | lift | arm_upper_bone | skirt3 | 2 | 6.5 … > 40 at 0.35 ❌ | 9.1 … > 40 at 0.35 ❌ |
-| full | pitch | arm_hand_grip_servo | bumper_light | 2 | 8.2 … > 40 at 40 ❌ | 24.1 … > 40 at 40 ❌ |
-| full | pitch | arm_hand_grip_servo | w90_wheel | 2 | 14.4 … > 40 at 40 ❌ | 14.4 … > 40 at 40 ❌ |
-| full | pitch | arm_hand_palm | deck2 | 2 | 22.4 … > 40 at 40 ❌ | — |
-| full | pitch | arm_hand_palm | rim | 2 | 18.1 … > 40 at 40 ❌ | 18.6 … > 40 at 40 ❌ |
-| full | pitch | arm_hand_wr_brg_L | rim | 2 | 21.6 … > 40 at 40 ❌ | 24.6 … > 40 at 40 ❌ |
-| full | pitch | arm_hand_wr_cap | rim | 2 | 16.7 … > 40 at 40 ❌ | 17.2 … > 40 at 40 ❌ |
-| full | roll | arm_upper_bone | torso_shell | 2 | 13.5 … > 40 at -15 ❌ | 14.7 … > 40 at -15 ❌ |
-| full | roll | roll_yaw_band | torso_shell | 2 | 10.7 … 37.3 at -15 ❌ | 10.7 … 38.1 at -15 ❌ |
-| full | roll | roll_yaw_block | torso_shell | 2 | 13.8 … 38.0 at -15 ❌ | 13.8 … > 40 at -15 ❌ |
-| full | yaw | arm_hand_grip_base | top_cover_deck_q0 | 2 | 0.1 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
-| full | yaw | arm_hand_grip_base | w0_wheel | 2 | 0.1 … > 40 at -125 ❌ | 0.2 … > 40 at -125 ❌ |
-| full | yaw | arm_hand_grip_pinion | lidar | 2 | 0.2 … > 40 at -125 ❌ | 0.5 … > 40 at -125 ❌ |
-| full | yaw | arm_hand_grip_rack | deck0 | 2 | 0.4 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
-| full | yaw | arm_hand_grip_rack | deck2 | 2 | 0.3 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
-| full | yaw | arm_hand_grip_rack | top_cover_deck_q0 | 2 | 0.1 … > 40 at -155 ❌ | 4.7 … > 40 at -155 ❌ |
-| full | yaw | arm_hand_grip_rack | top_cover_deck_q2 | 2 | 0.1 … > 40 at -155 ❌ | 0.3 … > 40 at -155 ❌ |
-| full | yaw | arm_hand_grip_shroud | deck3 | 2 | 0.2 … > 40 at -125 ❌ | — |
-| full | yaw | arm_hand_grip_shroud | lidar | 2 | 0.1 … > 40 at -125 ❌ | 0.4 … > 40 at -125 ❌ |
-| full | yaw | arm_hand_grip_shroud | liner_w0 | 2 | 0.2 … > 40 at -125 ❌ | — |
-| full | yaw | arm_hand_grip_shroud | top_cover_deck_q3 | 2 | 0.2 … > 40 at -125 ❌ | 0.3 … > 40 at -125 ❌ |
-| full | yaw | arm_hand_grip_shroud | w270_can | 2 | — | 4.6 … > 40 at -155 ❌ |
-| full | yaw | arm_hand_pad_moving | w270_can | 2 | 0.2 … > 40 at -155 ❌ | 0.7 … > 40 at -155 ❌ |
-| full | yaw | arm_hand_palm | top_cover_deck_q2 | 2 | 23.8 … > 40 at -155 ❌ | 24.2 … > 40 at -155 ❌ |
-| people near | elbow | arm_cf_fore | arm_e_spring_ring | 1 | 5.7 … 5.9 at -150 ✅ | 6.8 … 7.4 at -45 ✅ |
-| people near | elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | 1 | 20.6 … 20.8 at -90 ⚠️ shear | 23.8 … 23.9 at -75 ⚠️ shear |
-| people near | elbow | arm_cover_elbow_cap | arm_upper_bone | 1 | 20.6 … 20.8 at -135 ⚠️ shear | 23.3 … 23.6 at -60 ⚠️ shear |
+| full | roll | roll_yaw_enc_pcb | roll_roll_link | 1 | 3.3 … 3.5 at 100 ✅ | 7.6 … 7.9 at 45 ✅ |
+| full | tilt | head_shell | yoke | 1 | 3.8 … 4.0 at 15 ✅ | 4.1 … 4.5 at 10 ✅ |
+| full | wrist | arm_hand_palm | arm_cover_wrist_f | 1 | 1.9 … 2.0 at -120 ✅ | 1.9 … 2.0 at 0 ✅ |
+| full | wrist | arm_hand_palm | arm_cover_wrist_r | 1 | 1.9 … 2.0 at -60 ✅ | 1.9 … 2.1 at 60 ✅ |
+| full | wrist | arm_hand_palm | arm_forearm | 1 | 0.9 … 1.1 at -80 ✅ | — |
+| full | wrist | arm_hand_palm | arm_wrist_adapter | 1 | 7.8 … 7.8 at 40 ✅ | 17.7 … 17.8 at 120 ⚠️ shear |
+| full | wrist | arm_hand_wr_sleeve | arm_cover_wrist_f | 1 | 15.9 … 15.9 at -100 ⚠️ shear | 16.0 … 16.0 at -20 ⚠️ shear |
+| full | wrist | arm_hand_wr_sleeve | arm_cover_wrist_r | 1 | 15.9 … 15.9 at 80 ⚠️ shear | 16.1 … 16.1 at 20 ⚠️ shear |
+| full | yaw | arm_cf_neck | roll_yaw_plate_bot | 1 | 16.9 … 17.0 at -95 ⚠️ shear | — |
+| full | yaw | arm_upper_bone | roll_yaw_plate_bot | 1 | 2.2 … 2.3 at -125 ✅ | 2.2 … 2.3 at -125 ✅ |
+| full | yaw | arm_upper_bone | roll_yaw_stop_pin | 1 | 7.8 … 9.1 at -5 ❌ | — |
+| full | elbow | arm_hand_palm | roll_yaw_band | 2 | 18.5 … > 40 at -150 ❌ | 18.5 … > 40 at -150 ❌ |
+| full | lift | arm_cover_elbow_bay | skirt0 | 2 | 0.1 … > 40 at 0.35 ❌ | 0.5 … > 40 at 0.35 ❌ |
+| full | lift | arm_cover_elbow_bay | skirt3 | 2 | 0.4 … > 40 at 0.35 ❌ | 0.5 … > 40 at 0.35 ❌ |
+| full | lift | arm_e_can_cap | rim | 2 | 0.8 … > 40 at 0.35 ❌ | — |
+| full | lift | arm_e_motor | rim | 2 | 18.8 … > 40 at 0.35 ❌ | — |
+| full | lift | arm_upper_bone | skirt0 | 2 | 6.3 … > 40 at 0.35 ❌ | 11.4 … > 40 at 0.35 ❌ |
+| full | lift | arm_upper_bone | skirt3 | 2 | 6.0 … > 40 at 0.35 ❌ | 13.2 … > 40 at 0.35 ❌ |
+| full | pitch | arm_hand_grip_base | bumper_light | 2 | 0.1 … > 40 at 40 ❌ | 0.1 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_servo | bumper_light | 2 | 8.1 … > 40 at 40 ❌ | 24.0 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_servo | w270_wheel | 2 | 14.4 … > 40 at 40 ❌ | 14.4 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_palm | rim | 2 | 18.1 … > 40 at 40 ❌ | 18.3 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_wr_brg_L | rim | 2 | 21.4 … > 40 at 40 ❌ | 24.3 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_wr_cap | rim | 2 | 16.6 … > 40 at 40 ❌ | 17.1 … > 40 at 40 ❌ |
+| full | roll | arm_upper_bone | torso_shell | 2 | 12.8 … > 40 at -15 ❌ | 14.3 … > 40 at -15 ❌ |
+| full | roll | roll_yaw_band | torso_shell | 2 | 10.7 … 39.8 at -15 ❌ | 10.7 … > 40 at -15 ❌ |
+| full | yaw | arm_hand_grip_base | base_electronics | 2 | 0.1 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_base | deck0 | 2 | 0.2 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_base | power_board | 2 | 0.1 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_pinion | lidar | 2 | 0.1 … > 40 at -125 ❌ | 0.5 … > 40 at -125 ❌ |
+| full | yaw | arm_hand_grip_rack | deck0 | 2 | 0.1 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_rack | deck2 | 2 | 0.1 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_rack | top_cover_deck_q2 | 2 | 0.1 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_shroud | deck3 | 2 | 0.1 … > 40 at -125 ❌ | 0.2 … > 40 at -125 ❌ |
+| full | yaw | arm_hand_grip_shroud | lidar | 2 | 0.1 … > 40 at -125 ❌ | 0.2 … > 40 at -125 ❌ |
+| full | yaw | arm_hand_pad_moving | top_cover_deck_q3 | 2 | — | 0.2 … > 40 at -125 ❌ |
+| full | yaw | arm_hand_pad_moving | w90_can | 2 | 0.1 … > 40 at -155 ❌ | — |
+| full | yaw | arm_hand_palm | top_cover_deck_q2 | 2 | 23.5 … > 40 at -155 ❌ | 23.5 … > 40 at -155 ❌ |
+| people near | elbow | arm_cf_fore | arm_e_spring_ring | 1 | 5.7 … 5.9 at -150 ✅ | 7.3 … 8.1 at -15 ⚠️ shear |
+| people near | elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | 1 | 20.6 … 20.7 at -105 ⚠️ shear | 23.7 … 23.8 at -60 ⚠️ shear |
+| people near | elbow | arm_cover_elbow_cap | arm_upper_bone | 1 | 20.6 … 20.6 at -90 ⚠️ shear | 23.3 … 23.3 at -30 ⚠️ shear |
 | people near | elbow | arm_e_shaft40 | arm_enc_magnet_holder | 1 | 0.0 … 0.3 at -45 ✅ | 0.1 … 0.7 at -120 ✅ |
-| people near | elbow | arm_forearm | arm_e_seat_cap_p | 1 | 2.0 … 2.1 at 0 ✅ | — |
-| people near | elbow | arm_forearm | arm_upper_bone | 1 | 2.0 … 2.1 at -75 ✅ | 16.7 … 17.0 at -15 ⚠️ shear |
-| people near | lift | back_plate | ratchet | 1 | 5.3 … 5.6 at 0.35 ✅ | — |
+| people near | elbow | arm_forearm | arm_e_seat_cap_p | 1 | 2.0 … 2.1 at -105 ✅ | — |
+| people near | elbow | arm_forearm | arm_upper_bone | 1 | 2.0 … 2.1 at -75 ✅ | 12.2 … 12.4 at -15 ⚠️ shear |
+| people near | lift | back_plate | belt_duct | 1 | 2.0 … 2.1 at 0.55 ✅ | 2.1 … 2.2 at 1.05 ✅ |
+| people near | lift | back_plate | ratchet | 1 | 5.0 … 5.2 at 0.35 ✅ | — |
 | people near | lift | carriage | belt_duct | 1 | — | 7.2 … 7.4 at 1.05 ✅ |
 | people near | lift | carriage | mast | 1 | 1.0 … 1.0 at 0.35 ✅ | — |
 | people near | lift | carriage | ratchet | 1 | 3.0 … 3.0 at 1.05 ✅ | 4.0 … 4.5 at 0.35 ✅ |
@@ -354,60 +377,247 @@ Same sweep, two aggregations: tier-1 gap fails 6 → 5 over the full ranges, 4 �
 | people near | lift | collar_top | belt_duct | 1 | 3.0 … 3.1 at 0.55 ✅ | 3.0 … 3.2 at 1.05 ✅ |
 | people near | lift | collar_top | mast | 1 | 5.0 … 5.0 at 1.05 ✅ | 5.0 … 5.1 at 0.35 ✅ |
 | people near | lift | collar_top | ratchet | 1 | 5.0 … 5.0 at 0.55 ✅ | 5.0 … 5.3 at 0.75 ✅ |
-| people near | lift | spine_pod | belt_duct | 1 | 3.0 … 3.0 at 0.55 ✅ | 3.0 … 3.0 at 0.35 ✅ |
-| people near | lift | spine_pod | mast | 1 | 16.7 … 17.0 at 1.05 ⚠️ shear | 18.2 … 18.4 at 1.05 ⚠️ shear |
-| people near | lift | spine_pod | ratchet | 1 | 5.0 … 5.0 at 0.9 ✅ | 5.1 … 5.2 at 0.35 ✅ |
-| people near | lift | torso_shell | mast | 1 | 15.0 … 15.0 at 0.35 ⚠️ shear | 15.0 … 15.1 at 0.35 ⚠️ shear |
-| people near | pitch | roll_cover_yaw | sh_pitch_hub | 1 | 21.5 … 21.5 at -160 ⚠️ shear | 21.5 … 21.5 at -80 ⚠️ shear |
+| people near | lift | spine_pod | belt_duct | 1 | 3.0 … 3.0 at 0.75 ✅ | 3.0 … 3.3 at 0.35 ✅ |
+| people near | lift | spine_pod | ratchet | 1 | 5.0 … 5.0 at 0.35 ✅ | 5.2 … 5.4 at 0.55 ✅ |
+| people near | lift | torso_shell | mast | 1 | 15.0 … 15.0 at 0.75 ⚠️ shear | 15.0 … 15.0 at 0.75 ⚠️ shear |
+| people near | pitch | roll_cover_yaw | sh_pitch_hub | 1 | 21.5 … 21.5 at -40 ⚠️ shear | 21.5 … 21.5 at -60 ⚠️ shear |
 | people near | pitch | roll_ferrule_m | sh_pitch_hub | 1 | 0.0 … 0.2 at -200 ✅ | 0.0 … 0.5 at 0 ✅ |
-| people near | pitch | roll_roll_link | sh_pitch_hub | 1 | 8.0 … 8.0 at -140 ⚠️ shear | 8.2 … 8.3 at 60 ⚠️ shear |
+| people near | pitch | roll_roll_link | sh_pitch_hub | 1 | 8.0 … 8.0 at 40 ⚠️ shear | 8.1 … 8.1 at 0 ⚠️ shear |
 | people near | pitch | roll_vband_clamp | sh_pitch_hub | 1 | 0.0 … 0.3 at 20 ✅ | 0.1 … 1.3 at -100 ✅ |
-| people near | pitch | roll_vband_clamp | torso_shell | 1 | 3.0 … 3.1 at -120 ✅ | 4.1 … 4.3 at 40 ✅ |
-| people near | roll | roll_cover_yaw | roll_roll_gim_housing_plate | 1 | 3.5 … 3.5 at 30 ✅ | 7.3 … 8.4 at 60 ❌ |
+| people near | pitch | roll_vband_clamp | torso_shell | 1 | 3.0 … 3.1 at 40 ✅ | 4.1 … 4.2 at -60 ✅ |
+| people near | roll | roll_cover_yaw | roll_ferrule_m | 1 | 12.3 … 31.3 at 30 ❌ | 12.3 … 33.1 at 30 ❌ |
+| people near | roll | roll_cover_yaw | roll_roll_gim_housing_plate | 1 | 3.5 … 3.5 at 45 ✅ | 3.5 … 3.6 at 75 ✅ |
+| people near | roll | roll_cover_yaw | roll_roll_link | 1 | 7.6 … 14.1 at 15 ❌ | 7.6 … 14.3 at 15 ❌ |
 | people near | roll | roll_roll_arm_rear | roll_roll_gim_housing_plate | 1 | 2.5 … 2.5 at 90 ✅ | 2.5 … 2.8 at 90 ✅ |
-| people near | roll | roll_roll_arm_rear | roll_roll_link | 1 | 2.0 … 2.5 at 5 ✅ | — |
+| people near | roll | roll_roll_arm_rear | roll_roll_link | 1 | 2.1 … 2.5 at 15 ✅ | — |
 | people near | roll | roll_roll_spring_hub | roll_roll_enc_pcb | 1 | 3.0 … 3.4 at 100 ✅ | 4.5 … 5.7 at 100 ✅ |
-| people near | roll | roll_yaw_block | roll_cover_roll_front | 1 | 2.0 … 2.0 at 30 ✅ | 2.0 … 2.3 at 15 ✅ |
-| people near | roll | roll_yaw_block | roll_roll_gim_housing | 1 | 5.0 … 5.6 at 45 ✅ | 8.2 … 8.4 at 90 ⚠️ shear |
-| people near | roll | roll_yaw_block | roll_roll_gim_housing_plate | 1 | 14.2 … 15.3 at 90 ❌ | 15.1 … 15.8 at 60 ⚠️ shear |
-| people near | roll | roll_yaw_block | roll_roll_link | 1 | 9.5 … 9.6 at 30 ⚠️ shear | 8.8 … 8.9 at 30 ⚠️ shear |
-| people near | roll | roll_yaw_block | roll_roll_spring_ring | 1 | 2.0 … 2.1 at 45 ✅ | 2.0 … 2.2 at 45 ✅ |
+| people near | roll | roll_yaw_band | roll_roll_spring_ring | 1 | 12.1 … 12.2 at 15 ⚠️ shear | 12.2 … 12.3 at 45 ⚠️ shear |
+| people near | roll | roll_yaw_block | roll_cover_roll_front | 1 | 2.0 … 2.0 at 75 ✅ | 2.0 … 2.3 at 45 ✅ |
+| people near | roll | roll_yaw_block | roll_roll_gim_housing | 1 | 5.1 … 5.5 at 45 ✅ | 8.4 … 8.6 at 15 ⚠️ shear |
+| people near | roll | roll_yaw_block | roll_roll_gim_housing_plate | 1 | 5.1 … 5.4 at 5 ✅ | 12.3 … 12.4 at 90 ⚠️ shear |
+| people near | roll | roll_yaw_block | roll_roll_link | 1 | 9.4 … 9.5 at 5 ⚠️ shear | 8.8 … 8.9 at 30 ⚠️ shear |
+| people near | roll | roll_yaw_block | roll_roll_spring_ring | 1 | 2.0 … 2.3 at 100 ✅ | 2.0 … 2.2 at 75 ✅ |
 | people near | roll | roll_yaw_enc_pcb | roll_roll_gim_housing | 1 | 3.3 … 3.4 at 5 ✅ | 7.4 … 7.7 at 60 ✅ |
-| people near | roll | roll_yaw_enc_pcb | roll_roll_link | 1 | 3.3 … 3.6 at 100 ✅ | 7.5 … 7.7 at 30 ✅ |
-| people near | tilt | head_shell | yoke | 1 | 3.9 … 4.1 at 0 ✅ | 4.1 … 4.4 at 10 ✅ |
-| people near | wrist | arm_hand_palm | arm_cover_wrist_f | 1 | 1.9 … 2.0 at -60 ✅ | 1.9 … 2.1 at 60 ✅ |
-| people near | wrist | arm_hand_palm | arm_cover_wrist_r | 1 | 1.9 … 2.0 at 0 ✅ | 1.9 … 2.0 at -60 ✅ |
-| people near | wrist | arm_hand_palm | arm_forearm | 1 | 0.9 … 1.1 at -40 ✅ | — |
-| people near | wrist | arm_hand_palm | arm_wrist_adapter | 1 | 7.7 … 7.8 at 100 ✅ | 17.7 … 17.8 at -40 ⚠️ shear |
-| people near | wrist | arm_hand_wr_sleeve | arm_cover_wrist_f | 1 | 15.9 … 15.9 at -40 ⚠️ shear | 16.1 … 16.3 at -20 ⚠️ shear |
-| people near | wrist | arm_hand_wr_sleeve | arm_cover_wrist_r | 1 | 15.9 … 15.9 at 80 ⚠️ shear | 16.0 … 16.1 at 120 ⚠️ shear |
-| people near | yaw | arm_cf_neck | roll_yaw_plate_bot | 1 | 16.9 … 17.4 at -35 ⚠️ shear | — |
-| people near | yaw | arm_upper_bone | roll_yaw_plate_bot | 1 | 2.2 … 2.3 at -125 ✅ | 2.2 … 2.4 at -125 ✅ |
-| people near | yaw | arm_upper_bone | roll_yaw_stop_pin | 1 | 7.8 … 9.6 at -5 ❌ | — |
-| people near | lift | arm_cover_elbow_bay | rim | 2 | 0.2 … > 40 at 0.35 ❌ | 0.3 … > 40 at 0.35 ❌ |
-| people near | lift | arm_cover_elbow_bay | skirt0 | 2 | 0.2 … > 40 at 0.35 ❌ | 0.4 … > 40 at 0.35 ❌ |
-| people near | lift | arm_upper_bone | skirt0 | 2 | 6.0 … > 40 at 0.35 ❌ | 10.7 … > 40 at 0.35 ❌ |
-| people near | lift | arm_upper_bone | skirt3 | 2 | 6.5 … > 40 at 0.35 ❌ | 9.1 … > 40 at 0.35 ❌ |
-| people near | pitch | arm_hand_grip_servo | bumper_light | 2 | 8.2 … > 40 at 40 ❌ | 24.1 … > 40 at 40 ❌ |
+| people near | roll | roll_yaw_enc_pcb | roll_roll_link | 1 | 3.3 … 3.5 at 100 ✅ | 7.6 … 7.9 at 45 ✅ |
+| people near | tilt | head_shell | yoke | 1 | 3.8 … 4.0 at 15 ✅ | 4.1 … 4.5 at 10 ✅ |
+| people near | wrist | arm_hand_palm | arm_cover_wrist_f | 1 | 1.9 … 2.0 at -120 ✅ | 1.9 … 2.0 at 0 ✅ |
+| people near | wrist | arm_hand_palm | arm_cover_wrist_r | 1 | 1.9 … 2.0 at -60 ✅ | 1.9 … 2.1 at 60 ✅ |
+| people near | wrist | arm_hand_palm | arm_forearm | 1 | 0.9 … 1.1 at -80 ✅ | — |
+| people near | wrist | arm_hand_palm | arm_wrist_adapter | 1 | 7.8 … 7.8 at 40 ✅ | 17.7 … 17.8 at 120 ⚠️ shear |
+| people near | wrist | arm_hand_wr_sleeve | arm_cover_wrist_f | 1 | 15.9 … 15.9 at -100 ⚠️ shear | 16.0 … 16.0 at -20 ⚠️ shear |
+| people near | wrist | arm_hand_wr_sleeve | arm_cover_wrist_r | 1 | 15.9 … 15.9 at 80 ⚠️ shear | 16.1 … 16.1 at 20 ⚠️ shear |
+| people near | yaw | arm_cf_neck | roll_yaw_plate_bot | 1 | 16.9 … 17.0 at -95 ⚠️ shear | — |
+| people near | yaw | arm_upper_bone | roll_yaw_plate_bot | 1 | 2.2 … 2.3 at -125 ✅ | 2.2 … 2.3 at -125 ✅ |
+| people near | yaw | arm_upper_bone | roll_yaw_stop_pin | 1 | 7.8 … 9.1 at -5 ❌ | — |
+| people near | elbow | arm_hand_palm | roll_yaw_band | 2 | 18.5 … > 40 at -150 ❌ | 18.5 … > 40 at -150 ❌ |
+| people near | lift | arm_cover_elbow_bay | skirt0 | 2 | 0.1 … > 40 at 0.35 ❌ | 0.5 … > 40 at 0.35 ❌ |
+| people near | lift | arm_cover_elbow_bay | skirt3 | 2 | 0.4 … > 40 at 0.35 ❌ | 0.5 … > 40 at 0.35 ❌ |
+| people near | lift | arm_e_can_cap | rim | 2 | 0.8 … > 40 at 0.35 ❌ | — |
+| people near | lift | arm_e_motor | rim | 2 | 18.8 … > 40 at 0.35 ❌ | — |
+| people near | lift | arm_upper_bone | skirt0 | 2 | 6.3 … > 40 at 0.35 ❌ | 11.4 … > 40 at 0.35 ❌ |
+| people near | lift | arm_upper_bone | skirt3 | 2 | 6.0 … > 40 at 0.35 ❌ | 13.2 … > 40 at 0.35 ❌ |
+| people near | pitch | arm_hand_grip_base | bumper_light | 2 | 0.1 … > 40 at 40 ❌ | 0.1 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_servo | bumper_light | 2 | 8.1 … > 40 at 40 ❌ | 24.0 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_servo | w270_wheel | 2 | 14.4 … > 40 at 40 ❌ | 14.4 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_palm | rim | 2 | 18.1 … > 40 at 40 ❌ | 18.3 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_wr_brg_L | rim | 2 | 21.4 … > 40 at 40 ❌ | 24.3 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_wr_cap | rim | 2 | 16.6 … > 40 at 40 ❌ | 17.1 … > 40 at 40 ❌ |
+| people near | yaw | arm_hand_grip_base | base_electronics | 2 | 0.1 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_base | deck0 | 2 | 0.2 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_base | power_board | 2 | 0.1 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_pinion | lidar | 2 | 0.1 … > 40 at -125 ❌ | 0.5 … > 40 at -125 ❌ |
+| people near | yaw | arm_hand_grip_rack | deck0 | 2 | 0.1 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_rack | deck2 | 2 | 0.1 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_rack | top_cover_deck_q2 | 2 | 0.1 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_shroud | deck3 | 2 | 0.1 … > 40 at -125 ❌ | 0.2 … > 40 at -125 ❌ |
+| people near | yaw | arm_hand_grip_shroud | lidar | 2 | 0.1 … > 40 at -125 ❌ | 0.2 … > 40 at -125 ❌ |
+| people near | yaw | arm_hand_pad_moving | top_cover_deck_q3 | 2 | — | 0.2 … > 40 at -125 ❌ |
+| people near | yaw | arm_hand_pad_moving | w90_can | 2 | 0.1 … > 40 at -155 ❌ | — |
+| people near | yaw | arm_hand_palm | top_cover_deck_q2 | 2 | 23.5 … > 40 at -155 ❌ | 23.5 … > 40 at -155 ❌ |
+
+## W33c adaptive static-side sampling: rows that differ from the sparse static samples (item 3)
+
+Same sweep, W32a rule, gaps on the sparse static samples vs refined at 10 × the density round each cell whose verdict depends on its numbers: tier-1 gap fails 5 → 5 over the full ranges, 3 → 3 with people near. Refined: pitch 565 cells against 15 parts (largest correction 2.22 mm); elbow 440 cells against 23 parts (largest correction 1.21 mm); wrist 192 cells against 8 parts (largest correction 1.14 mm); pan 8 cells against 1 parts (largest correction 0.75 mm); tilt 308 cells against 3 parts (largest correction 1.80 mm); roll 553 cells against 17 parts (largest correction 1.44 mm); yaw 490 cells against 36 parts (largest correction 2.46 mm).
+
+| Range | Joint | Moving part | Static part | Tier | Sparse: min … max (mm) | Refined: min … max (mm) |
+|---|---|---|---|---|---|---|
+| full | elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | 1 | 23.7 … 23.8 at -75 ⚠️ shear | 23.7 … 23.8 at -60 ⚠️ shear |
+| full | elbow | arm_cover_elbow_cap | arm_upper_bone | 1 | 23.3 … 23.5 at -30 ⚠️ shear | 23.3 … 23.3 at -30 ⚠️ shear |
+| full | elbow | arm_cover_forearm_f | arm_e_spring_ring | 1 | 8.2 … 8.7 at -90 ⚠️ shear | 8.2 … 8.2 at -150 ⚠️ shear |
+| full | elbow | arm_cover_forearm_r | arm_e_spring_ring | 1 | 8.2 … 8.7 at -90 ⚠️ shear | 8.2 … 8.2 at -105 ⚠️ shear |
+| full | pan | yoke | pan_sleeve | 1 | 10.6 … 10.6 at -90 ⚠️ shear | 10.6 … 10.6 at -60 ⚠️ shear |
+| full | pitch | arm_cover_elbow_bay | torso_shell | 1 | 17.9 … > 40 at 60 ❌ | 17.9 … > 40 at 60 ❌ |
+| full | pitch | roll_cover_roll_front | sh_pitch_hub | 1 | 24.1 … 24.2 at -200 ⚠️ shear | 24.1 … 24.1 at -60 ⚠️ shear |
+| full | pitch | roll_cover_yaw | sh_pitch_hub | 1 | 21.5 … 21.5 at -200 ⚠️ shear | 21.5 … 21.5 at -60 ⚠️ shear |
+| full | pitch | roll_roll_link | sh_pitch_hub | 1 | 8.1 … 8.3 at 0 ⚠️ shear | 8.1 … 8.1 at 0 ⚠️ shear |
+| full | pitch | roll_yaw_block | sh_pitch_hub | 1 | 24.9 … 25.2 at -140 ⚠️ shear | 24.9 … 25.0 at -40 ⚠️ shear |
+| full | roll | roll_cover_yaw | roll_ferrule_m | 1 | 13.0 … 35.0 at -15 ❌ | 11.7 … 26.0 at -15 ❌ |
+| full | roll | roll_cover_yaw | roll_roll_link | 1 | 3.2 … 8.1 at -15 ❌ | 3.4 … 19.9 at -15 ❌ |
+| full | roll | roll_yaw_band | roll_ferrule_m | 1 | 3.3 … 28.8 at -15 ❌ | 3.2 … 28.7 at -15 ❌ |
+| full | roll | roll_yaw_band | roll_roll_gim_housing | 1 | 22.8 … 22.9 at 60 ⚠️ shear | 22.8 … 22.9 at 0 ⚠️ shear |
+| full | roll | roll_yaw_band | roll_roll_gim_housing_plate | 1 | 22.9 … 23.1 at 60 ⚠️ shear | 22.9 … 23.1 at 60 ⚠️ shear |
+| full | roll | roll_yaw_band | roll_roll_link | 1 | 22.9 … 23.0 at 5 ⚠️ shear | 22.8 … 22.9 at 45 ⚠️ shear |
+| full | roll | roll_yaw_band | roll_roll_spring_ring | 1 | 12.2 … 12.5 at 45 ⚠️ shear | 12.2 … 12.3 at 45 ⚠️ shear |
+| full | roll | roll_yaw_block | roll_ferrule_m | 1 | 2.4 … 12.4 at -15 ❌ | 2.3 … 12.3 at -15 ❌ |
+| full | roll | roll_yaw_block | roll_roll_gim_housing | 1 | 8.4 … 8.9 at 75 ⚠️ shear | 8.4 … 8.6 at 15 ⚠️ shear |
+| full | roll | roll_yaw_block | roll_roll_gim_housing_plate | 1 | 13.5 … 14.4 at 90 ⚠️ shear | 13.4 … 13.5 at 90 ⚠️ shear |
+| full | wrist | arm_hand_palm | arm_wrist_adapter | 1 | 17.7 … 17.9 at 20 ⚠️ shear | 17.7 … 17.8 at 120 ⚠️ shear |
+| full | wrist | arm_hand_wp_cassette_face | arm_cover_wrist_f | 1 | 6.4 … 6.6 at -60 ✅ | 6.4 … 6.4 at 0 ✅ |
+| full | wrist | arm_hand_wp_cassette_face | arm_cover_wrist_r | 1 | 6.4 … 6.6 at 0 ✅ | 6.4 … 6.5 at 0 ✅ |
+| full | wrist | arm_hand_wr_sleeve | arm_cover_wrist_f | 1 | 16.1 … 16.3 at -20 ⚠️ shear | 16.0 … 16.0 at -20 ⚠️ shear |
+| full | wrist | arm_hand_wr_sleeve | arm_cover_wrist_r | 1 | 16.0 … 16.1 at 120 ⚠️ shear | 16.1 … 16.1 at 20 ⚠️ shear |
+| full | elbow | arm_cover_wrist_f | roll_roll_spring_ring | 2 | 14.8 … > 40 at -150 ❌ | 14.6 … > 40 at -150 ❌ |
+| full | elbow | arm_cover_wrist_f | roll_yaw_band | 2 | 14.3 … > 40 at -150 ❌ | 14.3 … > 40 at -150 ❌ |
+| full | elbow | arm_hand_palm | roll_roll_spring_ring | 2 | 18.3 … > 40 at -150 ❌ | 18.3 … > 40 at -150 ❌ |
+| full | elbow | arm_hand_palm | roll_yaw_band | 2 | 18.5 … > 40 at -150 ❌ | 18.5 … > 40 at -150 ❌ |
+| full | elbow | arm_hand_wp_cassette_face | roll_roll_spring_ring | 2 | 22.7 … > 40 at -150 ❌ | 22.6 … > 40 at -150 ❌ |
+| full | elbow | arm_hand_wp_cassette_face | roll_yaw_band | 2 | 23.0 … > 40 at -150 ❌ | 23.0 … > 40 at -150 ❌ |
+| full | pitch | arm_hand_grip_base | bumper_light | 2 | 0.3 … > 40 at 40 ❌ | 0.1 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_base | deck0 | 2 | 0.4 … > 40 at 40 ❌ | 0.1 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_base | deck2 | 2 | 0.3 … > 40 at 40 ❌ | 0.2 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_base | rim | 2 | 11.3 … > 40 at 40 ❌ | 11.2 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_base | skirt0 | 2 | 11.7 … > 40 at 40 ❌ | — |
+| full | pitch | arm_hand_grip_base | skirt1 | 2 | 0.1 … > 40 at 40 ❌ | 0.1 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_base | skirt2 | 2 | 0.3 … > 40 at 40 ❌ | 0.1 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_base | top_cover_deck_q0 | 2 | 4.7 … > 40 at 40 ❌ | 4.7 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_base | top_cover_deck_q2 | 2 | 4.7 … > 40 at 40 ❌ | 4.7 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_base | w270_wheel | 2 | 6.5 … > 40 at 40 ❌ | 6.5 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_base | w90_wheel | 2 | 6.5 … > 40 at 40 ❌ | 6.5 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_rod_0 | rim | 2 | 5.1 … > 40 at 40 ❌ | 5.0 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_rod_0 | skirt0 | 2 | 5.3 … > 40 at 40 ❌ | 5.2 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_rod_0 | skirt1 | 2 | 7.2 … > 40 at 40 ❌ | 7.0 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_rod_0 | skirt2 | 2 | 7.9 … > 40 at 40 ❌ | 7.6 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_rod_0 | skirt3 | 2 | 5.3 … > 40 at 40 ❌ | 5.3 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_rod_1 | rim | 2 | 23.3 … > 40 at 40 ❌ | 22.9 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_rod_1 | skirt0 | 2 | 23.3 … > 40 at 40 ❌ | 23.2 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_rod_1 | skirt1 | 2 | 25.0 … > 40 at 40 ❌ | 23.7 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_rod_1 | skirt2 | 2 | 23.4 … > 40 at 40 ❌ | 23.1 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_servo | bumper_light | 2 | 24.1 … > 40 at 40 ❌ | 24.0 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_servo | w270_wheel | 2 | 14.4 … > 40 at 40 ❌ | 14.4 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_grip_servo | w90_wheel | 2 | 14.4 … > 40 at 40 ❌ | 14.4 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_wr_brg_L | rim | 2 | 24.3 … > 40 at 40 ❌ | 24.3 … > 40 at 40 ❌ |
+| full | pitch | arm_hand_wr_cap | rim | 2 | 17.2 … > 40 at 40 ❌ | 17.1 … > 40 at 40 ❌ |
+| full | roll | arm_upper_bone | torso_shell | 2 | 14.8 … > 40 at -15 ❌ | 14.3 … > 40 at -15 ❌ |
+| full | roll | roll_cover_yaw | torso_shell | 2 | 21.5 … > 40 at -15 ❌ | 21.5 … > 40 at -15 ❌ |
+| full | roll | roll_yaw_band | torso_shell | 2 | 10.7 … > 40 at -15 ❌ | 10.7 … > 40 at -15 ❌ |
+| full | roll | roll_yaw_block | torso_shell | 2 | 13.8 … > 40 at -15 ❌ | 13.7 … > 40 at -15 ❌ |
+| full | yaw | arm_hand_grip_base | base_electronics | 2 | — | 0.2 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_base | deck0 | 2 | 0.1 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_base | deck3 | 2 | 0.4 … > 40 at -125 ❌ | 0.1 … > 40 at -125 ❌ |
+| full | yaw | arm_hand_grip_base | lidar | 2 | 0.2 … > 40 at -125 ❌ | 0.1 … > 40 at -125 ❌ |
+| full | yaw | arm_hand_grip_base | liner_w0 | 2 | 0.1 … > 40 at -125 ❌ | 0.0 … > 40 at -125 ❌ |
+| full | yaw | arm_hand_grip_base | power_board | 2 | — | 0.2 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_base | top_cover_deck_q0 | 2 | 0.1 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_base | top_cover_deck_q2 | 2 | 0.2 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_base | top_cover_deck_q3 | 2 | 0.3 … > 40 at -125 ❌ | 0.3 … > 40 at -125 ❌ |
+| full | yaw | arm_hand_grip_base | w0_wheel | 2 | 0.1 … > 40 at -125 ❌ | 0.0 … > 40 at -125 ❌ |
+| full | yaw | arm_hand_grip_rack | deck0 | 2 | 0.2 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_rack | deck2 | 2 | 0.2 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_rack | lidar | 2 | 0.2 … > 40 at -125 ❌ | 0.1 … > 40 at -125 ❌ |
+| full | yaw | arm_hand_grip_rack | top_cover_deck_q0 | 2 | 4.7 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_rack | top_cover_deck_q2 | 2 | 0.3 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_rod_0 | top_cover_deck_q0 | 2 | 0.3 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_rod_0 | top_cover_deck_q2 | 2 | 0.4 … > 40 at -155 ❌ | 0.3 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_rod_1 | lidar | 2 | 0.2 … > 40 at -125 ❌ | 0.1 … > 40 at -125 ❌ |
+| full | yaw | arm_hand_grip_rod_1 | top_cover_deck_q0 | 2 | 0.9 … > 40 at -155 ❌ | 0.7 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_rod_1 | top_cover_deck_q2 | 2 | 0.6 … > 40 at -155 ❌ | 0.4 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_grip_shroud | deck3 | 2 | — | 0.2 … > 40 at -125 ❌ |
+| full | yaw | arm_hand_grip_shroud | lidar | 2 | 0.4 … > 40 at -125 ❌ | 0.2 … > 40 at -125 ❌ |
+| full | yaw | arm_hand_grip_shroud | top_cover_deck_q3 | 2 | 0.3 … > 40 at -125 ❌ | 0.1 … > 40 at -125 ❌ |
+| full | yaw | arm_hand_grip_shroud | w270_can | 2 | 4.6 … > 40 at -155 ❌ | — |
+| full | yaw | arm_hand_pad_moving | top_cover_deck_q3 | 2 | 0.2 … > 40 at -125 ❌ | 0.2 … > 40 at -125 ❌ |
+| full | yaw | arm_hand_pad_moving | w270_can | 2 | 0.7 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_pad_moving | w270_motor | 2 | — | 0.1 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_palm | top_cover_deck_q0 | 2 | 23.6 … > 40 at -155 ❌ | 23.6 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_palm | top_cover_deck_q2 | 2 | 23.5 … > 40 at -155 ❌ | 23.5 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_wr_cap | top_cover_deck_q0 | 2 | 23.7 … > 40 at -155 ❌ | 23.7 … > 40 at -155 ❌ |
+| full | yaw | arm_hand_wr_cap | top_cover_deck_q2 | 2 | 22.4 … > 40 at -155 ❌ | 22.3 … > 40 at -155 ❌ |
+| people near | elbow | arm_cover_elbow_cap | arm_e_seat_cap_p | 1 | 23.7 … 23.8 at -75 ⚠️ shear | 23.7 … 23.8 at -60 ⚠️ shear |
+| people near | elbow | arm_cover_elbow_cap | arm_upper_bone | 1 | 23.3 … 23.5 at -30 ⚠️ shear | 23.3 … 23.3 at -30 ⚠️ shear |
+| people near | elbow | arm_cover_forearm_f | arm_e_spring_ring | 1 | 8.2 … 8.7 at -90 ⚠️ shear | 8.2 … 8.2 at -150 ⚠️ shear |
+| people near | elbow | arm_cover_forearm_r | arm_e_spring_ring | 1 | 8.2 … 8.7 at -90 ⚠️ shear | 8.2 … 8.2 at -105 ⚠️ shear |
+| people near | pan | yoke | pan_sleeve | 1 | 10.6 … 10.6 at -90 ⚠️ shear | 10.6 … 10.6 at -60 ⚠️ shear |
+| people near | pitch | arm_cover_elbow_bay | torso_shell | 1 | 17.9 … > 40 at 60 ❌ | 17.9 … > 40 at 60 ❌ |
+| people near | pitch | roll_cover_roll_front | sh_pitch_hub | 1 | 24.1 … 24.2 at -200 ⚠️ shear | 24.1 … 24.1 at -60 ⚠️ shear |
+| people near | pitch | roll_cover_yaw | sh_pitch_hub | 1 | 21.5 … 21.5 at -200 ⚠️ shear | 21.5 … 21.5 at -60 ⚠️ shear |
+| people near | pitch | roll_roll_link | sh_pitch_hub | 1 | 8.1 … 8.3 at 0 ⚠️ shear | 8.1 … 8.1 at 0 ⚠️ shear |
+| people near | pitch | roll_yaw_block | sh_pitch_hub | 1 | 24.9 … 25.2 at -140 ⚠️ shear | 24.9 … 25.0 at -40 ⚠️ shear |
+| people near | roll | roll_cover_yaw | roll_ferrule_m | 1 | 13.2 … 33.2 at 30 ❌ | 12.3 … 33.1 at 30 ❌ |
+| people near | roll | roll_cover_yaw | roll_roll_link | 1 | 7.6 … 15.8 at 15 ❌ | 7.6 … 14.3 at 15 ❌ |
+| people near | roll | roll_yaw_band | roll_roll_gim_housing | 1 | 22.8 … 22.9 at 60 ⚠️ shear | 22.8 … 22.9 at 60 ⚠️ shear |
+| people near | roll | roll_yaw_band | roll_roll_gim_housing_plate | 1 | 22.9 … 23.1 at 60 ⚠️ shear | 22.9 … 23.1 at 60 ⚠️ shear |
+| people near | roll | roll_yaw_band | roll_roll_link | 1 | 22.9 … 23.0 at 5 ⚠️ shear | 22.8 … 22.9 at 45 ⚠️ shear |
+| people near | roll | roll_yaw_band | roll_roll_spring_ring | 1 | 12.2 … 12.5 at 45 ⚠️ shear | 12.2 … 12.3 at 45 ⚠️ shear |
+| people near | roll | roll_yaw_block | roll_roll_gim_housing | 1 | 8.4 … 8.9 at 75 ⚠️ shear | 8.4 … 8.6 at 15 ⚠️ shear |
+| people near | roll | roll_yaw_block | roll_roll_gim_housing_plate | 1 | 12.3 … 12.5 at 30 ⚠️ shear | 12.3 … 12.4 at 90 ⚠️ shear |
+| people near | wrist | arm_hand_palm | arm_wrist_adapter | 1 | 17.7 … 17.9 at 20 ⚠️ shear | 17.7 … 17.8 at 120 ⚠️ shear |
+| people near | wrist | arm_hand_wp_cassette_face | arm_cover_wrist_f | 1 | 6.4 … 6.6 at -60 ✅ | 6.4 … 6.4 at 0 ✅ |
+| people near | wrist | arm_hand_wp_cassette_face | arm_cover_wrist_r | 1 | 6.4 … 6.6 at 0 ✅ | 6.4 … 6.5 at 0 ✅ |
+| people near | wrist | arm_hand_wr_sleeve | arm_cover_wrist_f | 1 | 16.1 … 16.3 at -20 ⚠️ shear | 16.0 … 16.0 at -20 ⚠️ shear |
+| people near | wrist | arm_hand_wr_sleeve | arm_cover_wrist_r | 1 | 16.0 … 16.1 at 120 ⚠️ shear | 16.1 … 16.1 at 20 ⚠️ shear |
+| people near | elbow | arm_cover_wrist_f | roll_roll_spring_ring | 2 | 14.8 … > 40 at -150 ❌ | 14.6 … > 40 at -150 ❌ |
+| people near | elbow | arm_cover_wrist_f | roll_yaw_band | 2 | 14.3 … > 40 at -150 ❌ | 14.3 … > 40 at -150 ❌ |
+| people near | elbow | arm_hand_palm | roll_roll_spring_ring | 2 | 18.3 … > 40 at -150 ❌ | 18.3 … > 40 at -150 ❌ |
+| people near | elbow | arm_hand_palm | roll_yaw_band | 2 | 18.5 … > 40 at -150 ❌ | 18.5 … > 40 at -150 ❌ |
+| people near | elbow | arm_hand_wp_cassette_face | roll_roll_spring_ring | 2 | 22.7 … > 40 at -150 ❌ | 22.6 … > 40 at -150 ❌ |
+| people near | elbow | arm_hand_wp_cassette_face | roll_yaw_band | 2 | 23.0 … > 40 at -150 ❌ | 23.0 … > 40 at -150 ❌ |
+| people near | pitch | arm_hand_grip_base | bumper_light | 2 | 0.3 … > 40 at 40 ❌ | 0.1 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_base | deck0 | 2 | 0.4 … > 40 at 40 ❌ | 0.1 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_base | deck2 | 2 | 0.3 … > 40 at 40 ❌ | 0.2 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_base | rim | 2 | 11.3 … > 40 at 40 ❌ | 11.2 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_base | skirt0 | 2 | 11.7 … > 40 at 40 ❌ | — |
+| people near | pitch | arm_hand_grip_base | skirt1 | 2 | 0.1 … > 40 at 40 ❌ | 0.1 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_base | skirt2 | 2 | 0.3 … > 40 at 40 ❌ | 0.1 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_base | top_cover_deck_q0 | 2 | 4.7 … > 40 at 40 ❌ | 4.7 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_base | top_cover_deck_q2 | 2 | 4.7 … > 40 at 40 ❌ | 4.7 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_base | w270_wheel | 2 | 6.5 … > 40 at 40 ❌ | 6.5 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_base | w90_wheel | 2 | 6.5 … > 40 at 40 ❌ | 6.5 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_rod_0 | rim | 2 | 5.1 … > 40 at 40 ❌ | 5.0 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_rod_0 | skirt0 | 2 | 5.3 … > 40 at 40 ❌ | 5.2 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_rod_0 | skirt1 | 2 | 7.2 … > 40 at 40 ❌ | 7.0 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_rod_0 | skirt2 | 2 | 7.9 … > 40 at 40 ❌ | 7.6 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_rod_0 | skirt3 | 2 | 5.3 … > 40 at 40 ❌ | 5.3 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_rod_1 | rim | 2 | 23.3 … > 40 at 40 ❌ | 22.9 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_rod_1 | skirt0 | 2 | 23.3 … > 40 at 40 ❌ | 23.2 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_rod_1 | skirt1 | 2 | 25.0 … > 40 at 40 ❌ | 23.7 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_rod_1 | skirt2 | 2 | 23.4 … > 40 at 40 ❌ | 23.1 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_servo | bumper_light | 2 | 24.1 … > 40 at 40 ❌ | 24.0 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_grip_servo | w270_wheel | 2 | 14.4 … > 40 at 40 ❌ | 14.4 … > 40 at 40 ❌ |
 | people near | pitch | arm_hand_grip_servo | w90_wheel | 2 | 14.4 … > 40 at 40 ❌ | 14.4 … > 40 at 40 ❌ |
-| people near | pitch | arm_hand_palm | deck2 | 2 | 22.4 … > 40 at 40 ❌ | — |
-| people near | pitch | arm_hand_palm | rim | 2 | 18.1 … > 40 at 40 ❌ | 18.6 … > 40 at 40 ❌ |
-| people near | pitch | arm_hand_wr_brg_L | rim | 2 | 21.6 … > 40 at 40 ❌ | 24.6 … > 40 at 40 ❌ |
-| people near | pitch | arm_hand_wr_cap | rim | 2 | 16.7 … > 40 at 40 ❌ | 17.2 … > 40 at 40 ❌ |
-| people near | yaw | arm_hand_grip_base | top_cover_deck_q0 | 2 | 0.1 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
-| people near | yaw | arm_hand_grip_base | w0_wheel | 2 | 0.1 … > 40 at -125 ❌ | 0.2 … > 40 at -125 ❌ |
-| people near | yaw | arm_hand_grip_pinion | lidar | 2 | 0.2 … > 40 at -125 ❌ | 0.5 … > 40 at -125 ❌ |
-| people near | yaw | arm_hand_grip_rack | deck0 | 2 | 0.4 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
-| people near | yaw | arm_hand_grip_rack | deck2 | 2 | 0.3 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
-| people near | yaw | arm_hand_grip_rack | top_cover_deck_q0 | 2 | 0.1 … > 40 at -155 ❌ | 4.7 … > 40 at -155 ❌ |
-| people near | yaw | arm_hand_grip_rack | top_cover_deck_q2 | 2 | 0.1 … > 40 at -155 ❌ | 0.3 … > 40 at -155 ❌ |
-| people near | yaw | arm_hand_grip_shroud | deck3 | 2 | 0.2 … > 40 at -125 ❌ | — |
-| people near | yaw | arm_hand_grip_shroud | lidar | 2 | 0.1 … > 40 at -125 ❌ | 0.4 … > 40 at -125 ❌ |
-| people near | yaw | arm_hand_grip_shroud | liner_w0 | 2 | 0.2 … > 40 at -125 ❌ | — |
-| people near | yaw | arm_hand_grip_shroud | top_cover_deck_q3 | 2 | 0.2 … > 40 at -125 ❌ | 0.3 … > 40 at -125 ❌ |
-| people near | yaw | arm_hand_grip_shroud | w270_can | 2 | — | 4.6 … > 40 at -155 ❌ |
-| people near | yaw | arm_hand_pad_moving | w270_can | 2 | 0.2 … > 40 at -155 ❌ | 0.7 … > 40 at -155 ❌ |
-| people near | yaw | arm_hand_palm | top_cover_deck_q2 | 2 | 23.8 … > 40 at -155 ❌ | 24.2 … > 40 at -155 ❌ |
+| people near | pitch | arm_hand_wr_brg_L | rim | 2 | 24.3 … > 40 at 40 ❌ | 24.3 … > 40 at 40 ❌ |
+| people near | pitch | arm_hand_wr_cap | rim | 2 | 17.2 … > 40 at 40 ❌ | 17.1 … > 40 at 40 ❌ |
+| people near | roll | roll_cover_yaw | torso_shell | 2 | 22.7 … > 40 at 30 ❌ | 22.6 … > 40 at 30 ❌ |
+| people near | yaw | arm_hand_grip_base | base_electronics | 2 | — | 0.2 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_base | deck0 | 2 | 0.1 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_base | deck3 | 2 | 0.4 … > 40 at -125 ❌ | 0.1 … > 40 at -125 ❌ |
+| people near | yaw | arm_hand_grip_base | lidar | 2 | 0.2 … > 40 at -125 ❌ | 0.1 … > 40 at -125 ❌ |
+| people near | yaw | arm_hand_grip_base | liner_w0 | 2 | 0.1 … > 40 at -125 ❌ | 0.0 … > 40 at -125 ❌ |
+| people near | yaw | arm_hand_grip_base | power_board | 2 | — | 0.2 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_base | top_cover_deck_q0 | 2 | 0.1 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_base | top_cover_deck_q2 | 2 | 0.2 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_base | top_cover_deck_q3 | 2 | 0.3 … > 40 at -125 ❌ | 0.3 … > 40 at -125 ❌ |
+| people near | yaw | arm_hand_grip_base | w0_wheel | 2 | 0.1 … > 40 at -125 ❌ | 0.0 … > 40 at -125 ❌ |
+| people near | yaw | arm_hand_grip_rack | deck0 | 2 | 0.2 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_rack | deck2 | 2 | 0.2 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_rack | lidar | 2 | 0.2 … > 40 at -125 ❌ | 0.1 … > 40 at -125 ❌ |
+| people near | yaw | arm_hand_grip_rack | top_cover_deck_q0 | 2 | 4.7 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_rack | top_cover_deck_q2 | 2 | 0.3 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_rod_0 | top_cover_deck_q0 | 2 | 0.3 … > 40 at -155 ❌ | 0.1 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_rod_0 | top_cover_deck_q2 | 2 | 0.4 … > 40 at -155 ❌ | 0.3 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_rod_1 | lidar | 2 | 0.2 … > 40 at -125 ❌ | 0.1 … > 40 at -125 ❌ |
+| people near | yaw | arm_hand_grip_rod_1 | top_cover_deck_q0 | 2 | 0.9 … > 40 at -155 ❌ | 0.7 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_rod_1 | top_cover_deck_q2 | 2 | 0.6 … > 40 at -155 ❌ | 0.4 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_grip_shroud | deck3 | 2 | — | 0.2 … > 40 at -125 ❌ |
+| people near | yaw | arm_hand_grip_shroud | lidar | 2 | 0.4 … > 40 at -125 ❌ | 0.2 … > 40 at -125 ❌ |
+| people near | yaw | arm_hand_grip_shroud | top_cover_deck_q3 | 2 | 0.3 … > 40 at -125 ❌ | 0.1 … > 40 at -125 ❌ |
+| people near | yaw | arm_hand_grip_shroud | w270_can | 2 | 4.6 … > 40 at -155 ❌ | — |
+| people near | yaw | arm_hand_pad_moving | top_cover_deck_q3 | 2 | 0.2 … > 40 at -125 ❌ | 0.2 … > 40 at -125 ❌ |
+| people near | yaw | arm_hand_pad_moving | w270_can | 2 | 0.7 … > 40 at -155 ❌ | 0.2 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_pad_moving | w270_motor | 2 | — | 0.1 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_palm | top_cover_deck_q0 | 2 | 23.6 … > 40 at -155 ❌ | 23.6 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_palm | top_cover_deck_q2 | 2 | 23.5 … > 40 at -155 ❌ | 23.5 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_wr_cap | top_cover_deck_q0 | 2 | 23.7 … > 40 at -155 ❌ | 23.7 … > 40 at -155 ❌ |
+| people near | yaw | arm_hand_wr_cap | top_cover_deck_q2 | 2 | 22.4 … > 40 at -155 ❌ | 22.3 … > 40 at -155 ❌ |
 
 ## People-near limit scan: roll (D25)
 
@@ -415,12 +625,12 @@ Tier-1 roll fails over L…100° for each lower limit L the sweep has a pose at 
 
 | Lower limit L (°) | Tier-1 fails | Still failing (min … max mm) |
 |---|---|---|
-| -15 | 5 | roll_yaw_block × roll_ferrule_m 2.6 … 12.4; roll_yaw_band × roll_ferrule_m 3.4 … 28.5; roll_cover_yaw × roll_roll_link 4.5 … 21.7; roll_cover_yaw × roll_ferrule_m 5.8 … 8.9; roll_cover_yaw × roll_roll_gim_housing_plate 7.3 … 8.4 |
-| 0 | 5 | roll_cover_yaw × roll_ferrule_m 5.8 … 8.9; roll_cover_yaw × roll_roll_gim_housing_plate 7.3 … 8.4; roll_cover_yaw × roll_roll_link 7.7 … 15.4; roll_yaw_block × roll_ferrule_m 19.8 … 22.7; roll_yaw_band × roll_ferrule_m 23.5 … 28.5 |
-| 5 ← in use | 3 | roll_cover_yaw × roll_ferrule_m 5.8 … 8.9; roll_cover_yaw × roll_roll_gim_housing_plate 7.3 … 8.4; roll_cover_yaw × roll_roll_link 7.7 … 15.4 |
-| 15 | 3 | roll_cover_yaw × roll_ferrule_m 5.8 … 8.9; roll_cover_yaw × roll_roll_gim_housing_plate 7.3 … 8.4; roll_cover_yaw × roll_roll_link 7.7 … 15.4 |
-| 30 | 3 | roll_cover_yaw × roll_ferrule_m 6.2 … 8.0; roll_cover_yaw × roll_roll_gim_housing_plate 7.3 … 8.4; roll_cover_yaw × roll_roll_link 9.4 … 15.1 |
-| 45 | 2 | roll_cover_yaw × roll_roll_gim_housing_plate 7.3 … 8.4; roll_cover_yaw × roll_ferrule_m 17.4 … 32.1 |
-| 60 | 2 | roll_cover_yaw × roll_roll_gim_housing_plate 7.3 … 8.4; roll_cover_yaw × roll_ferrule_m 24.5 … 30.5 |
-| 75 | 1 | roll_cover_yaw × roll_roll_gim_housing_plate 7.4 … 8.4 |
+| -15 | 4 | roll_yaw_block × roll_ferrule_m 2.3 … 12.3; roll_yaw_band × roll_ferrule_m 3.2 … 28.7; roll_cover_yaw × roll_roll_link 3.4 … 19.9; roll_cover_yaw × roll_ferrule_m 11.7 … 26.0 |
+| 0 | 4 | roll_cover_yaw × roll_roll_link 7.6 … 14.3; roll_cover_yaw × roll_ferrule_m 12.3 … 33.1; roll_yaw_block × roll_ferrule_m 19.9 … 23.1; roll_yaw_band × roll_ferrule_m 23.3 … 28.4 |
+| 5 ← in use | 2 | roll_cover_yaw × roll_roll_link 7.6 … 14.3; roll_cover_yaw × roll_ferrule_m 12.3 … 33.1 |
+| 15 | 2 | roll_cover_yaw × roll_roll_link 7.6 … 14.3; roll_cover_yaw × roll_ferrule_m 12.3 … 33.1 |
+| 30 | 2 | roll_cover_yaw × roll_roll_link 9.2 … 15.5; roll_cover_yaw × roll_ferrule_m 12.3 … 33.1 |
+| 45 | 2 | roll_cover_yaw × roll_ferrule_m 13.3 … 28.1; roll_cover_yaw × roll_roll_link 20.4 … 23.9 |
+| 60 | 2 | roll_cover_yaw × roll_ferrule_m 20.0 … 27.8; roll_cover_yaw × roll_roll_link 22.6 … 23.9 |
+| 75 | 0 | — |
 | 90 | 0 | — |
