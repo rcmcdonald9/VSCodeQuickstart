@@ -480,7 +480,7 @@ BASE_GUIDE_CHANGES = [
     "(can + motor + hub + hanger) lowered in, the hub meets the shaft (W38a, the real path: down 22 mm inboard of the seat to 24 mm above it, "
     "out 22 mm, down 24 mm: the hub boss (r 148) passes inboard of the pod bridge's inner edge (r 128) while above its underside (z 137), and the "
     "can's underside (z 56.9 at 24 mm up) clears the power board strip's studs (z 53.6); the hub / shaft joint is a face joint, 0 mm engagement, "
-    "so the bridge sets the slide, not the 32 mm the animation used; service is the same path reversed with the deck off); then the 2 shaft ties from the wheel side (`fx_base_tie_*`, M4 × 55, along the "
+    "so the bridge sets the slide, not the 32 mm the animation used; service is the same path reversed with the deck off, for w270 the J20 / J21 lugs off first); then the 2 shaft ties from the wheel side (`fx_base_tie_*`, M4 × 55, along the "
     "axis, inward; was 4). Caster units: bench foot (2 × M4 × 12, was 4) + rods (`fx_base_caster_foot_*`, `fx_base_caster_rod_*`), solenoid on the "
     "guide (`fx_base_solenoid_*`; W31b: the solenoid sits inside the guide block's cavity, its 2 × M3 through the inboard pad from outside, as now); guides now stand on the belly.",
     "Step 3 (liners, wheels, skirt, deck): liners slid in as now, no screws (W25d: captured by the pod bosses, skirt, belly and deck; the old "

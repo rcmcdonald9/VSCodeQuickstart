@@ -132,23 +132,23 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 
 | Label | Module | Circuits | Wire | Length CAD / cut (m) | Connector → mates | Held by | Pre-wire at (guide step / after sub-step) |
 |---|---|---|---|---|---|---|---|
-| B-BAT-P | Battery pack + JK BMS (6S2P, base bay) | pack + / − | 2 × 10 AWG silicone | 0.10 / 0.18 | XT90 → power-board XT90 lead | XT90 pair in a printed saddle on the power-board lid, left un-mated | 0 Wheel pods, belly and battery / 3 |
+| B-BAT-P | Battery pack + JK BMS (6S2P, base bay) | pack + / − | 2 × 10 AWG silicone | 0.07 / 0.14 | XT90 → power-board XT90 lead | XT90 pair flat on the battery tray's +y wall beside the pack's +y face, left un-mated (W38a; chassis half → F1 in the rear-left cell, J3) | 0 Wheel pods, belly and battery / 3 |
 | B-BMS-C | JK BMS (CAN, NTCs) | CAN A H/L, GND | 1 × 26 AWG twisted pair, 120 Ω class, 2 × 26 AWG single core ETFE | 0.08 / 0.14 | SM4 → base-ring drop SM4 (θ 70°) | tie tab at the battery front | 0 Wheel pods, belly and battery / 3 |
 | B-W000-PC A | Wheel cartridge 0° (GIM6010-8) | VBUS_B 24 V + CAN A | 2 × 16 AWG silicone, 1 × 26 AWG twisted pair, 120 Ω class | 0.09 / 0.16 | XT30-22 → base-ring drop XT30(2+2) (θ 25°) | temporary clip on its torque hanger; the ring's tie tab at hook-up | 1 Wheel motors and casters / 1 |
 | B-W090-PC A | Wheel cartridge 90° (GIM6010-8) | VBUS_B 24 V + CAN A | 2 × 16 AWG silicone, 1 × 26 AWG twisted pair, 120 Ω class | 0.09 / 0.16 | XT30-22 → base-ring drop XT30(2+2) (θ 115°) | temporary clip on its torque hanger; the ring's tie tab at hook-up | 1 Wheel motors and casters / 1 |
 | B-W180-PC A | Wheel cartridge 180° (GIM6010-8) | VBUS_B 24 V + CAN A | 2 × 16 AWG silicone, 1 × 26 AWG twisted pair, 120 Ω class | 0.10 / 0.17 | XT30-22 → base-ring drop XT30(2+2) (θ 205°) | temporary clip on its torque hanger; the ring's tie tab at hook-up | 1 Wheel motors and casters / 1 |
 | B-W270-PC A | Wheel cartridge 270° (GIM6010-8) | VBUS_B 24 V + CAN A | 2 × 16 AWG silicone, 1 × 26 AWG twisted pair, 120 Ω class | 0.09 / 0.16 | XT30-22 → base-ring drop XT30(2+2) (θ 295°) | temporary clip on its torque hanger; the ring's tie tab at hook-up | 1 Wheel motors and casters / 1 |
 | B-LFT-PC A | Lift cartridge (GIM6010-8, on the deck) | 24 V (F 10 A) + CAN A | 2 × 16 AWG silicone, 1 × 26 AWG twisted pair, 120 Ω class | 0.12 / 0.19 | XT30-22 → deck-top drop XT30(2+2) (comes up through the deck hole; W33b: plugged +x outboard of the can, in the lift cover's plug pocket) | none: plugged as it is laid (W33b) | 4 Mast, lift drive and carriage / 2 |
-| B-CST-P | Caster-release solenoid (JF-1264B) | VBUS_B via Q11, ≈ 1.1 A | 2 × 18 AWG silicone | 0.19 / 0.27 | VH2 → power-board Q11 header | tied to the battery-box top rail | 1 Wheel motors and casters / 3 |
-| B-BND-PC A | Base sensor node (RP2040, IMU, optical flow, dock ID) | logic 24 V + CAN A (bus end, 120 Ω on) | 1 × 26 AWG twisted pair, 120 Ω class, 2 × 18 AWG silicone | 0.09 / 0.16 | SM4 → base-ring end SM4 | on the node lid | 1 Wheel motors and casters / 1 |
-| B-CLF1-S | Cliff ToF 1 (VL53L1X, belly window) | 3V3, GND, SDA, SCL, XSHUT | 1 × JST-SH 4-core, 1 × 26 AWG single core ETFE | 0.23 / 0.32 | GH5 → base-node header | tied on the path to the node | 1 Wheel motors and casters / 1 |
-| B-CLF2-S | Cliff ToF 2 (VL53L1X, belly window) | 3V3, GND, SDA, SCL, XSHUT | 1 × JST-SH 4-core, 1 × 26 AWG single core ETFE | 0.35 / 0.45 | GH5 → base-node header | tied on the path to the node | 1 Wheel motors and casters / 1 |
+| B-CST-P | Caster-release solenoid (JF-1264B) | VBUS_B via Q11, ≈ 1.1 A | 2 × 18 AWG silicone | 0.23 / 0.31 | VH2 → power-board Q11 header | tied to the battery-box top rail | 1 Wheel motors and casters / 3 |
+| B-BND-PC A | Base sensor node (RP2040, IMU, optical flow, dock ID) | logic 24 V + CAN A (bus end, 120 Ω on) | 1 × 26 AWG twisted pair, 120 Ω class, 2 × 18 AWG silicone | 0.10 / 0.17 | SM4 → base-ring end SM4 | on the node lid | 1 Wheel motors and casters / 1 |
+| B-CLF1-S | Cliff ToF 1 (VL53L1X, belly window) | 3V3, GND, SDA, SCL, XSHUT | 1 × JST-SH 4-core, 1 × 26 AWG single core ETFE | 0.25 / 0.33 | GH5 → base-node header | tied on the path to the node | 1 Wheel motors and casters / 1 |
+| B-CLF2-S | Cliff ToF 2 (VL53L1X, belly window) | 3V3, GND, SDA, SCL, XSHUT | 1 × JST-SH 4-core, 1 × 26 AWG single core ETFE | 0.35 / 0.45 | GH5 → base-node header | tied on the path to the node | 2 Wheels, skirt and deck / 3 |
 | B-CLF3-S | Cliff ToF 3 (VL53L1X, belly window) | 3V3, GND, SDA, SCL, XSHUT | 1 × JST-SH 4-core, 1 × 26 AWG single core ETFE | 0.45 / 0.55 | GH5 → base-node header | tied on the path to the node | 1 Wheel motors and casters / 1 |
 | B-CLF4-S | Cliff ToF 4 (VL53L1X, belly window) | 3V3, GND, SDA, SCL, XSHUT | 1 × JST-SH 4-core, 1 × 26 AWG single core ETFE | 0.51 / 0.62 | GH5 → base-node header | tied on the path to the node | 1 Wheel motors and casters / 1 |
-| B-DCK-P | Dock contacts (+, −, ID; skirt at 45°) | charge + / − (5 A), ID | 2 × 18 AWG silicone, 1 × 26 AWG single core ETFE | 0.35 / 0.45 | VH2 + XH2 → power-board charge input (VH2); ID to the base node (XH2) | pad carrier | 2 Wheels, skirt and deck / 2 |
+| B-DCK-P | Dock contacts (+, −, ID; skirt at 45°) | charge + / − (5 A), ID | 2 × 18 AWG silicone, 1 × 26 AWG single core ETFE | 0.45 / 0.56 | VH2 + XH2 → supply input: F1's input stud on the power bracket (rear-left cell; W36c / W38a ESTIMATE of the charge path's entry); ID to the base node (XH2) | pad carrier | 2 Wheels, skirt and deck / 2 |
 | B-LDR-S | Lidar (RPLIDAR C1, UART) | 5 V, GND, TX, RX | 4 × 26 AWG single core ETFE | 0.21 / 0.29 | SM4 → the plug housing's lidar tail (SM4, on its +x face; W27a: lidar UART on the pogo block) | under the lidar, on the deck | 3 Ballast, lidar and light ring / 1 |
-| B-BLT-S | Bumper light ring (LED strip) | 5 V, GND, DIN | 3 × 26 AWG single core ETFE | 0.12 / 0.19 | SM3 → base-node header (SM3 lead) | W25d: fed lead-first through the skirt's Ø5 hole at 60° as the skirt goes on, SM3 plugged at the base hook-up; the ring taped to the skirt until it is clipped on (step 3) | 2 Wheels, skirt and deck / 2 |
-| B-ESB-E | Base e-stop mushroom (2 × NC + sense; not in the CAD) | ch1 loop, ch2 loop, sense | 4 × 22 AWG ETFE, 1 × 26 AWG single core ETFE | 0.40 / 0.49 | XH6 → safety-board e-stop header | lead up through its deck hole as the deck goes on | 2 Wheels, skirt and deck / 2 |
+| B-BLT-S | Bumper light ring (LED strip) | 5 V, GND, DIN | 3 × 26 AWG single core ETFE | 0.19 / 0.27 | SM3 → base-node header (SM3 lead) | W25d: fed lead-first through the skirt's Ø5 hole at 60° as the skirt goes on, SM3 plugged at the base hook-up; the ring taped to the skirt until it is clipped on (step 3) | 2 Wheels, skirt and deck / 2 |
+| B-ESB-E | Base e-stop mushroom (2 × NC + sense; not in the CAD) | ch1 loop, ch2 loop, sense | 4 × 22 AWG ETFE, 1 × 26 AWG single core ETFE | 0.39 / 0.49 | XH6 → safety-board e-stop header (W31a logic board J15) | lead up through its deck hole as the deck goes on | 2 Wheels, skirt and deck / 3 |
 | L-PIT-PC B1:0x01 | Left shoulder-pitch cartridge (GIM6010-8, B1 0x01) | 24 V (arm branch) + CAN B1 | 2 × 16 AWG silicone, 1 × 26 AWG twisted pair, 120 Ω class | 0.05 / 0.11 | XT30-22 → pitch drop on the torso run of the pitch ribbon | clip on the bracket's inboard face, toward the hub tray | 6 Torso / 0 |
 | R-PIT-PC C1:0x01 | Right shoulder-pitch cartridge (GIM6010-8, C1 0x01) | 24 V (arm branch) + CAN C1 | 2 × 16 AWG silicone, 1 × 26 AWG twisted pair, 120 Ω class | 0.05 / 0.11 | XT30-22 → pitch drop on the torso run of the pitch ribbon | clip on the bracket's inboard face, toward the hub tray | 6 Torso / 0 |
 | L-PEN-S | Left pitch encoder (AS5048A, SPI) | 3V3, GND, CS, CLK, MOSI, MISO | 1 × JST-SH 4-core, 1 × 26 AWG single core ETFE | 0.14 / 0.22 | GH6 → torso node SPI header | tied to the bracket's inner wall | 6 Torso / 0 |
@@ -192,8 +192,8 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 
 | Label | Trunk | Length / cut (m, spirals incl.) | Ends | Fitted |
 |---|---|---|---|---|
-| B-RNG | Base ring trunk | 0.40 / 0.50 | power board (VH2 VBUS_B, XH4 CAN A + logic) → drops: 4 × XT30(2+2) wheels, XT30(2+2) lift (up through the deck), SM4 BMS, SM4 lidar (up through the deck), SM4 base node (end) | step 2 (Wheels, skirt and deck): laid and plugged in the base hook-up, before the deck goes on (the base is closed after it) |
-| B-PLG | Power board → mast-foot plug | 0.17 / 0.25 | power board (2 × M5 rings arm feeds, VH2 12 V-input, VH2 logic, XH6 e-stop/safety) → plug housing: 3 × XT60 + 14-pin pogo | step 1 (Wheel motors and casters): laid from the power board once the wheel cartridges are in; its plug end is pushed up through the deck pass-through and seated in the plug housing at step 4 (coupling) |
+| B-RNG | Base ring trunk | 0.41 / 0.51 | power board (W31a: J20 / J21 VBUS_B lugs in the strip, fitted from inboard under the w270 hanger; CAN A + logic) → drops: 4 × XT30(2+2) wheels, XT30(2+2) lift (up through the deck), SM4 BMS, SM4 lidar (up through the deck), SM4 base node (end) | step 2 (Wheels, skirt and deck): laid and plugged in the base hook-up, before the deck goes on (the base is closed after it) |
+| B-PLG | Power board → mast-foot plug | 0.25 / 0.33 | power board (2 × M5 rings arm feeds, VH2 12 V-input, VH2 logic, XH6 e-stop/safety) → plug housing: 3 × XT60 + 14-pin pogo | step 1 (Wheel motors and casters): laid from the power board once the wheel cartridges are in; its plug end is pushed up through the deck pass-through and seated in the plug housing at step 4 (coupling) |
 | U-UMB | Lift umbilical (flat ribbon, rolling loop on the duct's +Y face) | 1.36 / 1.55 | mast-foot plug (upper half: 3 × XT60 + 14-pin pogo) → hub tray: 2 × XT60 (arm feeds), 2 × XT30 (12 V-converter input, logic 24 V), SM4 CAN A, SM6 e-stop + safety, SM4 lidar UART | step 4 (Mast, lift drive and carriage): feed, fold former and fixed run taped on the belt duct when the duct is clipped on; torso end through the back-wall slot at step 6; both ends plugged in the hook-ups (13, 14) |
 | H-LED | Head lead (flat ribbon, rolling loop on the duct's −Y face, pan loop, neck) | 1.75 / 1.98 | hub tray: SM4 (logic 24 V, CAN A), SM3 (12 V, GND, TTL 3), USB-A (FPC) → head: SM4 face screen (CAN A end, 120 Ω), USB-C camera, STS tilt + pan | step 12 (Head): threaded through the neck bar and the −Y pivot stub with the yoke; fixed run taped on the duct; torso end plugged in hook-up 14 |
 | L-RBP | L pitch ribbon (torso run + pitch clock spring + plug torso half) | 1.15 / 1.32 | hub tray: XT60 (arm 24 V from the umbilical), 2 × GH4 (CAN B1, B2 adapters), USB-A (hub) → detach plug torso half (XT60 + 10-pin pogo); pitch drop XT30(2+2) | step 5 (Shoulder pitch modules): spiral wound into the pitch ring with the outer wall, plug torso half seated in the hub at sub-step 3; torso run tied over the bracket top; torso end plugged in hook-up 14 |
@@ -229,11 +229,11 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 
 ### CAD checks (`python -m rnd.parts.harness_cad`)
 
-- **80 routes** (base, torso, umbilical, head, both arms) as swept tubes; 65 connector bodies; 407 tie points; 12 clock-spring spirals.
+- **80 routes** (base, torso, umbilical, head, both arms) as swept tubes; 65 connector bodies; 423 tie points; 12 clock-spring spirals.
 - **Through a solid part: 0** (every crossing that remains is a declared feature the part's owner cuts: 0 crossings, listed below).
 - **Bend radius: 0 below the minimum** (fixed runs 5 × OD shielded / multi-core, 3 × OD single wires; 10 × OD on every flexing run (R15); 3 × the thickest core inside a connector's fan-out).
 - **Moving joints over their range** (twin JR, head limits, lift 0.35–1.05 m): **0 pairs under 1 mm, 0 between 1 and 2 mm** (R15 moving ≥ 2 mm); U-UMB: bend ≥ 1.02 × the minimum, length 1.36–1.36 m, H-LIFT: bend ≥ 1.30 × the minimum, length 1.32–1.32 m, H-NECK: bend ≥ 1.03 × the minimum, length 0.41–0.48 m.
-- **Question for the lead (R15 reading):** R15 says 'cable bend radius ≥ 10 × OD'. Applied to flexing runs it passes; applied to every fixed bend too, 132 of 417 corners fail (fold former, motor-lead exits, connector fan-outs). This harness reads R15 as the flexing rule.
+- **Question for the lead (R15 reading):** R15 says 'cable bend radius ≥ 10 × OD'. Applied to flexing runs it passes; applied to every fixed bend too, 141 of 433 corners fail (fold former, motor-lead exits, connector fan-outs). This harness reads R15 as the flexing rule.
 - Not checked here: the spirals inside their cassettes (capacity above; C11 coupon), the arm links in the lift sweep (they keep the guide pose, which meets the base at 0.35 m).
 - Robot pose, not harness: L-GRP × deck0 at l.pitch 40°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
 - Robot pose, not harness: L-GRP × skirt0 at l.pitch 40°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
@@ -278,19 +278,19 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 
 | Kind | Item | Qty | $ | Need |
 |---|---|---|---|---|
-| wire | 26 AWG single core ETFE (signals: heartbeat, sense, UART, TTL data) | 30.6 m | 3.67 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
+| wire | 26 AWG single core ETFE (signals: heartbeat, sense, UART, TTL data) | 31.7 m | 3.80 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 16 AWG high-flex ETFE/FEP (arm 24 V, umbilical arm feeds) | 28.6 m | 25.74 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
-| wire | 26 AWG twisted pair, 120 Ω class (CAN), unjacketed | 25.7 m | 7.71 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
+| wire | 26 AWG twisted pair, 120 Ω class (CAN), unjacketed | 25.8 m | 7.74 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | slim shielded USB 2.0 high-flex, 4-core (D12) | 12.9 m | 38.70 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | JST-SH 4-core (Qwiic / STEMMA QT) 28 AWG flat, 4.0 × 0.8 mm | 11.4 m | 28.50 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 18 AWG high-flex ETFE (umbilical 12 V-input and logic pairs, head 12 V) | 11.1 m | 6.66 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 22 AWG ETFE (head logic 24 V, e-stop loops) | 8.8 m | 2.20 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | STS3215 servo lead, 3-core 24 AWG flat (Molex 5264), 3.6 × 1.2 mm | 7.8 m | 11.70 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
-| wire | 18 AWG silicone (torso 12 V / 5 V runs, pawl, caster solenoid) | 3.4 m | 1.19 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
+| wire | 18 AWG silicone (torso 12 V / 5 V runs, pawl, caster solenoid) | 4.1 m | 1.43 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
+| wire | 14 AWG silicone (base: power board ↔ plug arm feeds, base ring) | 2.4 m | 1.68 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | USB 3.0 flat FPC cable, shielded (head RGB-D across the lift and the neck), 0.4 × 12 mm | 2.3 m | 41.40 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 16 AWG silicone (24 V motor drops in the base) | 2.2 m | 1.10 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
-| wire | 14 AWG silicone (base: power board ↔ plug arm feeds, base ring) | 2.0 m | 1.40 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
-| wire | 10 AWG silicone (pack ↔ power board) | 0.4 m | 0.64 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
+| wire | 10 AWG silicone (pack ↔ power board) | 0.3 m | 0.48 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | connector | Amass XT90 (pack, keyed) | 1 pairs | 1.20 | battery ↔ power board |
 | connector | Amass XT60 | 7 pairs | 5.60 | 3 coupling + 2 arm feeds at the hub tray + 2 arm detach plugs |
 | connector | Amass XT30(2+2): 2 power pins + 2 signal pins in one housing | 15 pairs | 15.00 | one per GIM / DM motor: 4 wheels, lift, 2 × (pitch, roll, yaw, elbow, wrist pitch) |
@@ -308,7 +308,7 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 | connector | JST-GH 6-pin (board side) | 6 pairs | 2.40 | pitch, yaw, elbow encoders × 2 |
 | connector | M5 ring terminal (power-board studs) | 4 pairs | 0.20 | arm-feed studs on the power board |
 | connector | 14-pin 2 mm pogo block (upper ↔ base; +2 pins for the lidar UART) | 1 pairs | 0.50 | 12 → 14-pin coupling block (+ lidar UART) |
-| ties | Nylon cable ties 2.5 × 100 mm | 530 | 10.60 | every tie point in harness_guide.json + 30 % |
+| ties | Nylon cable ties 2.5 × 100 mm | 550 | 11.00 | every tie point in harness_guide.json + 30 % |
 | ties | Printed tie bars / clips / saddles / fold former | ≈ 40 | 0.00 | PETG, printed with the parts ($0) |
 | sundry | Solder sleeves (T-splices for the trunk drops) | 56 | 3.36 | base ring and arm-ribbon drops (24 V + CAN at each) |
 | sundry | 120 Ω 0.25 W resistors (bus ends without an on-board terminator) | 3 | 0.06 | B2 / C2 ends in the DM-J4310 plugs, head screen if it has none |
@@ -316,6 +316,6 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 | sundry | Coloured heat-shrink bands 6 mm assortment | 1 | 3.00 | bus colour bands |
 | sundry | Braided PET sleeving Ø6 (m) | 1.2 | 0.54 | base plug bundle, torso runs (abrasion at the bracket top) |
 | sundry | PET carrier + PTFE tape for the two lift ribbons (m) | 3.0 | 3.00 | umbilical and head lead rolling loops (the arm cassettes' tape is in the ribbon-stock line) |
-| | **Total** | | **230** | |
+| | **Total** | | **231** | |
 
-Replaces three BOM lines ($132: connectors $62, drag-chain umbilical $30, ribbon stock $40); the pogo blocks (≈ $24 of the $62) are kept, so **the harness costs ≈ $254 against $132 budgeted: Δ ≈ $+122** (no contingency). Every addition closes a missing path (lidar data across the coupling, the head's USB 3 across the lift, motor drops, labels); the drag chain goes. $0 alternatives taken first: printed tie bars / clips / fold former, T-splices instead of inline connectors on the trunks, stock servo leads, the motor's own XT30(2+2).
+Replaces three BOM lines ($132: connectors $62, drag-chain umbilical $30, ribbon stock $40); the pogo blocks (≈ $24 of the $62) are kept, so **the harness costs ≈ $255 against $132 budgeted: Δ ≈ $+123** (no contingency). Every addition closes a missing path (lidar data across the coupling, the head's USB 3 across the lift, motor drops, labels); the drag chain goes. $0 alternatives taken first: printed tie bars / clips / fold former, T-splices instead of inline connectors on the trunks, stock servo leads, the motor's own XT30(2+2).

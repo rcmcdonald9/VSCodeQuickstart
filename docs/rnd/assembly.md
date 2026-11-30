@@ -7,7 +7,7 @@
 | skirt quarter | 124 × 250 × 250 | 103 | ✅ |
 | deck quarter | 26 × 246 × 246 | 243 | ✅ |
 | cover belly_1 | 10 × 232 × 232 | 96 | ✅ |
-| cover belly_2 | 10 × 232 × 232 | 96 | ✅ |
+| cover belly_2 | 12 × 232 × 232 | 98 | ✅ |
 | cover belly_3 | 10 × 232 × 232 | 97 | ✅ |
 | cover belly_0 | 11 × 232 × 232 | 97 | ✅ |
 | upper bone | 100 × 136 × 231 | 312 | ✅ |
@@ -114,8 +114,8 @@
 
 | Piece | kg |
 |---|---|
-| base | 10.19 |
+| base | 11.04 |
 | upper core | 9.26 |
 | arm (each) | 5.56 |
 | battery | 1.10 |
-| total robot | 31.66 |
+| total robot | 32.51 |

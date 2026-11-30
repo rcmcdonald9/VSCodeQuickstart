@@ -51,5 +51,30 @@ Base commit: e206d0f (this worktree's branch). Scratch: /tmp/claude-0/-home-user
 - spacing.MATE: the 3 board pairs. fastener_audit.BASE_JOINTS: the W36c pairs (+ the ribbon's two pieces). kicad_fit.SKIP:
   `power_board*` (prefix), `logic_board`.
 
-## Checks
-(pending)
+## Checks (this branch, 3cfa4c1 + audit / spacing outputs)
+- Guide checker `web_assembly_check.py --only 1,2,3,4 --jobs 2` (parts exported by harness_cad's `web_export_cad --parts` on
+  this CAD, then `--fasteners`): **0 interferences** (54 → 8 → 1 → 0 over 4 passes; the last ones: B-W270's drop end parked
+  into its hanger, the B-RING lug "mate" 0.3 mm into J21's stud base, the BMS finger probe on the parked XT90, B-ESB × B-SOL).
+- `rnd.parts.harness_cad`: **0 through a solid / 0 bend / 0 sweep hard**, 0 feature crossings.
+- `rnd.fastener_audit`: 0 base pairs without a joint (the 20 open pairs are all hand); power_clamp_a/b × liner 0.46 mm abut (as W36c).
+- `rnd.spacing`: 0 under the hard limit; base under target only caster315_guide × power_board / logic_board 0.96 mm (the
+  W31a outline vs the caster tube: kicad owner's spec, as W36c).
+- `rnd.kicad_fit --check` (SKIP now holds the stack): logic L **free**; power L / strip **BLOCKED by 39 / 10 columns = the 5
+  printed posts' top cell** (z 34: the board's seat). For the kicad owner: `check_boards` should start the band above the seat
+  (or skip the post columns); W38a may only touch SKIP. (Outputs fit.json / fit.npz not committed.)
+- `rnd.check --since e206d0f` (once): all 8 pass — harness, harness_cad, assembly_seq (base tool access 178/178), spacing,
+  integration, assembly_check, swept, fastener_audit (1242 s).
+
+## Masses (for params, the lead's)
+- Electronics + chassis power parts unchanged **1.53 kg**; centroid (0.0434, −0.0227, 0.0642) → **(0.0348, −0.0189, 0.0634) m**
+  (bracket + F1 + R5 to the rear-left cell, XT90 pair beside the pack, clamp plates 4 mm out).
+- Printed power bracket 32 → 32.6 g (structure, ≈ +0.6 g); fastener count unchanged (the bench screws regrouped as
+  `bracket_bench` / `clamp_bench`). No params edit here.
+
+## Open / for others
+- kicad owner: check_boards' post-seat cell (above); the strip needs no cut-back for the cartridge slide.
+- Electrical owner: the dock lead's entry at F1's input stud is still a W36c ESTIMATE.
+- Service note: the w270 cartridge's service path (reverse L) passes 3.3 mm over the strip's stud tips, but B-RING's lead off the
+  J20 / J21 lugs rises through the slid-in can's place (y > −60, z 57–86): for a w270 swap the two lugs come off first (finger
+  room from inboard, as fitted), and B-PLUG / B-SOL in the corridor are pushed aside. The guide (assembly) is not affected: the
+  leads go in after the cartridges.
