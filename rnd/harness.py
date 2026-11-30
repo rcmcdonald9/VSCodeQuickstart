@@ -472,26 +472,30 @@ PIGTAILS = [
     # --- arms (per side) ---
     *[x for s, (S, nm, c) in SIDES.items() for x in (
         dict(route=f"{S}-ROL", module=f"{nm.capitalize()} shoulder-roll motor (GIM8108-36, {c}1 0x02)", label=f"{S}-ROL-PC {c}1:0x02", circ=f"24 V + CAN {c}1",
-             conn="XT30-22", mate="shoulder-ribbon drop in the roll-link channel", park="roll-link channel, before the motor goes in", trunk=f"{S} shoulder ribbon",
-             step=7, sub=1, test="as the wheels"),
+             conn="XT30-22", mate="the shoulder ribbon's roll drop (its XT30 socket on the motor's outboard top, in front of the link's bridge)",
+             park="on the motor's outboard top, behind the drop's socket", trunk=f"{S} shoulder ribbon", step=7, sub=2, test="as the wheels"),
         dict(route=f"{S}-YAW", module=f"{nm.capitalize()} upper-arm yaw cartridge (GIM6010-8, {c}1 0x03)", label=f"{S}-YAW-PC {c}1:0x03", circ=f"24 V + CAN {c}1",
-             conn="XT30-22", mate="shoulder-ribbon drop at the shoulder node", park="inside the yaw band at its +X end", trunk=f"{S} shoulder ribbon",
-             step=8, sub=5, test="as the wheels"),
+             conn="XT30-22", mate="shoulder-node XT30 socket (24 V + CAN B1 through the node board)", park="above the shoulder node in the yaw hood's rear bay",
+             trunk=f"{S} shoulder node", step=8, sub=5, test="as the wheels"),
         dict(route=f"{S}-YEN", module=f"{nm.capitalize()} yaw encoder (AS5048A)", label=f"{S}-YEN-S", circ="SPI", conn="GH6", mate="shoulder-node header",
-             park="top yaw plate", trunk=f"{S} shoulder node", step=8, sub=3, test="angle reads"),
-        dict(route=f"{S}-SND", module=f"{nm.capitalize()} shoulder node (RP2040, {c}1 end, 0x30)", label=f"{S}-SND-PC {c}1:0x30", circ=f"24 V + CAN {c}1 (bus end: 120 Ω on)",
-             conn="SM4", mate="shoulder-ribbon end", park="inside the yaw band at its +X end", trunk=f"{S} shoulder ribbon", step=8, sub=2,
+             park="above the shoulder node in the yaw hood's rear bay", trunk=f"{S} shoulder node", step=8, sub=3, test="angle reads"),
+        dict(route=f"{S}-SND", module=f"{nm.capitalize()} shoulder node feed (B1 tap of the {S} shoulder ribbon to the node: RP2040, {c}1 end, 0x30)",
+             label=f"{S}-SND-PC {c}1:0x30", circ=f"24 V + CAN {c}1 (bus end: 120 Ω on; the yaw cartridge's feed goes through the node board)",
+             conn="XT30-22", mate="shoulder-node input XT30 (the node on the band's shelf in the yaw hood's rear bay)",
+             park="above the shoulder node in the yaw hood's rear bay", trunk=f"{S} shoulder ribbon", step=8, sub=2,
              test="120 Ω across H–L (terminator on)"),
         dict(route=f"{S}-REN", module=f"{nm.capitalize()} roll encoder (AS5048A PWM)", label=f"{S}-REN-S", circ="PWM (3V3 from an LDO on the 24 V pair)", conn="solder",
              mate="one core of the shoulder ribbon (28 AWG) at the roll ring", park="groove on the ring's outer face", trunk=f"{S} shoulder ribbon", step=9, sub=0,
              test="PWM duty changes with roll (scope)"),
         dict(route=f"{S}-ELB", module=f"{nm.capitalize()} elbow cartridge (GIM6010-8, {c}2 0x04)", label=f"{S}-ELB-PC {c}2:0x04", circ=f"24 V + CAN {c}2",
-             conn="XT30-22", mate="elbow-node drop at the neck tube's bottom", park="over the cartridge top, under the elbow bay dome", trunk=f"{S} elbow node",
+             conn="XT30-22", mate="elbow-node XT30 socket (node on the housing's top edge, −Y side, in the bay cover's pod)", park="in the pod, short of the node board",
+             trunk=f"{S} elbow node",
              step=10, sub=5, test="as the wheels"),
-        dict(route=f"{S}-EEN", module=f"{nm.capitalize()} elbow encoder (AS5048A)", label=f"{S}-EEN-S", circ="SPI", conn="GH6", mate="elbow-node header",
-             park="beside the elbow lead", trunk=f"{S} elbow node", step=10, sub=5, test="angle reads"),
+        dict(route=f"{S}-EEN", module=f"{nm.capitalize()} elbow encoder (AS5048A)", label=f"{S}-EEN-S", circ="SPI", conn="GH6", mate="elbow-node header (+X face)",
+             park="in the pod, short of the node board", trunk=f"{S} elbow node", step=10, sub=5, test="angle reads"),
         dict(route=f"{S}-WRP", module=f"{nm.capitalize()} wrist-pitch motor (DM-J4310, {c}2 0x05, bus end)", label=f"{S}-WRP-PC {c}2:0x05", circ=f"24 V + CAN {c}2 (120 Ω in the plug)",
-             conn="XT30-22", mate="forearm-ribbon drop at the wrist end", park="can rear, under the wrist cover", trunk=f"{S} forearm ribbon", step=11, sub=1,
+             conn="XT30-22", mate="forearm-ribbon tail socket beside the wrist can's +X side", park="above its socket beside the can, under the wrist cover",
+             trunk=f"{S} forearm ribbon", step=11, sub=1,
              test="120 Ω across H–L at the plug"),
         # W33a (guide v5 harness sweep): the hand leads plug where a Ø20 finger reaches them. WRR: out of the palm's +Y wall into
         # the ribbon's TTL tail in front of the palm; GRP / TOF / TAC: plugged (or soldered) at their part on the bench, laid in
@@ -534,8 +538,20 @@ TRUNKS = [
            ends=f"detach plug arm half → drops: roll XT30(2+2), yaw XT30(2+2), shoulder node SM4 (B1 end) → elbow node (24 V, CAN {c}2, USB through)", step=7, sub=0,
            when="arm half in the ferrule at step 7, yaw spiral at step 8, roll spiral at step 9; drops plugged as each motor goes in")
       for s, (S, nm, c) in SIDES.items()],
+    *[dict(routes=[f"{S}-TRK-RD"], name=f"{S} shoulder ribbon, roll drop (the T in the link channel → the roll motor's socket)", label=f"{S}-RBS-R",
+           ends="shoulder ribbon T in the roll-link channel → XT30(2+2) socket on the roll motor's outboard top", step=7, sub=2,
+           when="fed up the link's bridge channel once the motor is in (W33c), the roll motor's pigtail plugs into it at once")
+      for s, (S, nm, c) in SIDES.items()],
+    *[dict(routes=[f"{S}-TRK-E"], name=f"{S} elbow-node lead (node in the bay cover's pod ↔ the arm ribbon in the neck)", label=f"{S}-RBE",
+           ends=f"elbow node (24 V + CAN {c}2 in, 12 V / TTL + I²C out) ↔ the arm ribbon's tap at the neck tube's bottom", step=8, sub=4,
+           when="laid with the shoulder ribbon (W33c: the node clips on the housing's top edge, −Y side)")
+      for s, (S, nm, c) in SIDES.items()],
     *[dict(routes=[f"{S}-TRK-F"], name=f"{S} forearm ribbon (elbow node → elbow clock spring → CF tube → wrist)", label=f"{S}-RBF",
            ends="elbow node → drops: DM-J4310 XT30(2+2) (B2 end), CSI bridge (USB) → hand ribbon", step=9, sub=1, when="spiral wound into the elbow cassette; the tube run is threaded through the CF tube at step 11")
+      for s, (S, nm, c) in SIDES.items()],
+    *[dict(routes=[f"{S}-TRK-D"], name=f"{S} forearm ribbon, DM-J4310 drop (bridge tap → the wrist-pitch plug's socket)", label=f"{S}-RBF-D",
+           ends="forearm ribbon tap at the CSI bridge → XT30(2+2) socket beside the wrist can's +X side", step=11, sub=1,
+           when="dressed round the can once it is in (W33c), the wrist-pitch pigtail plugs into it at once")
       for s, (S, nm, c) in SIDES.items()],
     *[dict(routes=[f"{S}-TRK-W"], name=f"{S} hand ribbon (bridge → wrist clock springs → gripper)", label=f"{S}-RBH",
            ends="CSI bridge + elbow node's 12 V/TTL and I²C → wrist-roll servo, gripper servo, Qwiic chain (ToF, 2 tactile), camera FFC", step=11, sub=2,
@@ -554,9 +570,11 @@ def plug_at(pt):
     """When a pigtail is mated with its trunk: in the zone's hook-up, or at its own step where the next sub-step encloses
     the joint (the arm ribbon is already in place there)."""
     r = pt["route"]
-    own = {"ROL": (7, "before sub-step 2 (the front collar encloses the roll-link channel)"),
-           "YAW": (8, "before sub-step 6 (the yaw hood)"), "YEN": (8, "before sub-step 6 (the yaw hood)"), "SND": (8, "before sub-step 6 (the yaw hood)"),
-           "REN": (9, "soldered into the ribbon's spare core at once"), "WRR": (11, "at once (the palm closes)"), "GRP": (11, "at once (the gripper closes)"),
+    own = {"ROL": (7, "at once (the motor is in; the plug sits on its outboard top, open: the front collar slides on under it)"),
+           "YAW": (8, "before sub-step 6 (the yaw hood)"), "YEN": (8, "at once (on the bench: the node is on the band's shelf, the hood's rear bay open)"),
+           "SND": (8, "at once (on the bench: the node is on the band's shelf, the hood's rear bay open)"),
+           "REN": (9, "soldered into the ribbon's spare core at once"), "WRR": (11, "at once (the palm closes)"), "WRP": (11, "at once (the forearm is open; the wrist covers close over it)"),
+           "ELB": (10, "at once (the elbow bay is open; the bay cover's pod closes over the node)"), "EEN": (10, "at once (the elbow bay is open)"), "GRP": (11, "at once (the gripper closes)"),
            "TOF": (11, "at once"), "TAC": (11, "at once"), "CAM": (11, "at once"), "H-TLT": (12, "with the head shell halves (sub-step 3)"),
            "H-CAM": (12, "at sub-step 4 (face and camera)")}
     key = r if r.startswith("H-") else r.split("-", 1)[1] if r[:2] in ("L-", "R-") else ""
@@ -833,7 +851,20 @@ def w24c_lines():
           "- **Lidar on UART** (4 cores) instead of a Ø3.8 USB: it rolls in the umbilical, and crosses the coupling on 2 new pogo pins (14-pin block).",
           "- **One XT30(2+2) per motor** (24 V + CAN H/L) instead of a 2-pin VH + 4-pin GH pair; CAN T-splices in the trunk (drop stub ≤ 0.2 m, 1 Mbps).",
           "- **Shoulder ribbon: 28 AWG CAN pairs** (harness.md's own fix) so the roll encoder's PWM core fits: 2 × 1.9 + 4 × 0.8 + 2.2 + 0.8 = 10.0 mm ≤ 10.3 mm cassette height.",
-          "- **Elbow ribbon is 16 mm wide**: below the elbow node it carries 12 V/TTL and the hand's I²C pair too (harness.py's elbow bundle had no I²C).", ""]
+          "- **Elbow ribbon is 16 mm wide**: below the elbow node it carries 12 V/TTL and the hand's I²C pair too (harness.py's elbow bundle had no I²C).",
+          "- **W33c (guide v5 arm clusters):** (1) the **shoulder node** leaves the yaw band's +X end (5–6 mm round its three plugs) for a bay at the rear of the "
+          "yaw hood, on a shelf the band carries (roll.NODE_SHELF; hood +30 mm rear, +4.5 mm top, covers.HOOD_BAY / HOOD_RAISE). It is the B1 end and the yaw "
+          "cartridge's junction: its feed (L/R-SND, the shoulder ribbon's B1 + 24 V tap, now an XT30(2+2)) runs from the clevis arm through the yaw block's "
+          "channels under the top plate (roll.SND_WAY); the yaw encoder lead runs along the can's +Y side through a 3 × 3.6 mm notch in the hood's front foot; "
+          "the yaw pigtail lies on the can's cap under the raised hood top (the W26a closed duct on the hood top could not be lowered onto the lead). "
+          "SND and YEN plug in on the bench, YAW before the hood, all from above. (2) the **elbow node** leaves the neck tube for the housing's top edge on "
+          "the −Y side under a pod of the bay cover (covers.ELBOW_POD); ELB and EEN plug into its two faces along ±X with the bay open (guide 11.7), and its "
+          "lead to the ribbon in the neck (L/R-TRK-E) uses the W26a elbow-lead channel. (3) the **DM-J4310** plug sits beside the wrist can's +X side on the "
+          "forearm ribbon's tail (plugged at once, the forearm open). (4) the roll clock spring is drawn from r 25 (the hub goes in through the staged "
+          "cassette). (5) the **roll motor's XT30** leaves the gap between the ferrule and the motor (inside the link) for the motor's outboard top in "
+          "front of the link's bridge: the pigtail climbs out of the rear rim through a slot in the link's rear ring, the shoulder ribbon's roll drop "
+          "(L/R-TRK-RD) comes up through the bridge from the ribbon's T (roll.ROL_WAY / ROL_DROP_WAY); plugged along +X once the motor is in, before the "
+          "front collar slides on under it.", ""]
     L += ["### Module pigtails (fitted when the module is built)", "",
           "| Label | Module | Circuits | Wire | Length CAD / cut (m) | Connector → mates | Held by | Pre-wire at (guide step / after sub-step) |",
           "|---|---|---|---|---|---|---|---|"]

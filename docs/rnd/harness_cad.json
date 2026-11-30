@@ -8,14 +8,14 @@
   "generated_by": "python -m rnd.parts.harness_cad"
  },
  "summary": {
-  "routes": 74,
+  "routes": 80,
   "static_fail": 0,
   "bend_fail": 0,
   "features": 0,
   "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 333,
-  "corners_under_10xOD_everywhere": 90
+  "corners": 417,
+  "corners_under_10xOD_everywhere": 132
  },
  "routes": {
   "B-RING": {
@@ -688,7 +688,7 @@
    "bend_flex": 22.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    6.2,
+    6.0,
     5.699999999999999
    ],
    "bend_fail": [],
@@ -838,19 +838,39 @@
     "16e": 2,
     "26tp": 1
    },
-   "length_mm": 70.8,
+   "length_mm": 83.0,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    10.0,
+    6.7,
     5.699999999999999
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "GIM8108-36: lead leaves the driver's rear rim radially; drop to a T in the roll-link channel"
+   "note": "GIM8108-36: lead leaves the driver's rear rim radially, up through the link's rear-ring slot and forward over the housing's outboard top into the roll drop's XT30 (W33c)"
+  },
+  "L-TRK-RD": {
+   "group": "arm trunk",
+   "wires": {
+    "16e": 2,
+    "26tp": 1
+   },
+   "length_mm": 129.8,
+   "r_env": 1.86,
+   "bend_static": 5.699999999999999,
+   "bend_flex": 19.0,
+   "bend_fan": 5.699999999999999,
+   "corners_min": [
+    6.5,
+    5.699999999999999
+   ],
+   "bend_fail": [],
+   "fails": [],
+   "crossings": [],
+   "note": "shoulder ribbon's roll drop (24 V + CAN B1): from the ribbon's T in the link channel up through the bridge to its outboard face, then beside the pair into the socket's back (W33c)"
   },
   "L-REN": {
    "group": "pigtail",
@@ -877,38 +897,38 @@
     "16e": 2,
     "26tp": 1
    },
-   "length_mm": 231.0,
+   "length_mm": 132.8,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    9.0,
+    6.0,
     5.699999999999999
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "yaw cartridge: lead out of the rear cap under the hood, down beside the can, along the band's +Y wall to the shoulder node"
+   "note": "yaw cartridge: lead out of the rear cap, over the cap under the hood top (raised 4.5 mm, W33c) back into the hood's rear bay and down into the shoulder node's XT30 (24 V + CAN B1 through the node board)"
   },
   "L-YEN": {
    "group": "pigtail",
    "wires": {
     "sh4": 1
    },
-   "length_mm": 54.2,
+   "length_mm": 220.5,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    10.0,
-    4.0
+    9.7,
+    8.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": ""
+   "note": "yaw AS5048A (top plate) \u2192 the shoulder node in the hood's rear bay, along the can's +Y side on the top plate (loose in the 3 mm gap between the can and the hood wall there, under the wall foot's fillet: no tie, the hood holds it; `flex` only drops those ties); it turns in from under the fillet at z \u221249.8 before it rises (W33c: the hood comes down 8 mm behind its seat)"
   },
   "L-SND": {
    "group": "pigtail",
@@ -916,19 +936,19 @@
     "26tp": 1,
     "16e": 2
    },
-   "length_mm": 23.9,
+   "length_mm": 317.6,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    10.0,
+    6.7,
     5.699999999999999
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "shoulder node: end of CAN B1 (120 \u03a9), reads the roll + yaw encoders"
+   "note": "shoulder node feed: the shoulder ribbon's B1 tap (24 V + CAN B1; the node is the B1 end, 120 \u03a9, and carries the yaw cartridge's XT30) from the clevis arm through the yaw block to the node in the hood's rear bay"
   },
   "L-ELB": {
    "group": "pigtail",
@@ -936,38 +956,80 @@
     "18e": 2,
     "26tp": 1
    },
-   "length_mm": 117.0,
+   "length_mm": 114.9,
    "r_env": 1.4,
    "bend_static": 5.4,
    "bend_flex": 18.0,
    "bend_fan": 5.4,
    "corners_min": [
-    10.0,
+    6.3,
     5.4
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": ""
+   "note": "elbow cartridge: lead out of the rear cap, up the bay into the bay cover's pod and +X into the elbow node (W33c; loose in the 4.8 mm between the can cap and the bay cover up the bay: `flex` only drops the two ties there)"
   },
   "L-EEN": {
    "group": "pigtail",
    "wires": {
     "sh4": 1
    },
-   "length_mm": 180.5,
+   "length_mm": 169.6,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    10.0,
+    6.3,
     4.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": ""
+   "note": "elbow AS5048A: lead up the bay into the pod and \u2212X into the elbow node (W33c)"
+  },
+  "L-TRK-E": {
+   "group": "arm trunk",
+   "wires": {
+    "16e": 2,
+    "26tp": 1,
+    "sts3": 1,
+    "sh4": 1
+   },
+   "length_mm": 78.5,
+   "r_env": 1.45,
+   "bend_static": 6.0,
+   "bend_flex": 19.0,
+   "bend_fan": 5.699999999999999,
+   "corners_min": [
+    6.9,
+    6.0
+   ],
+   "bend_fail": [],
+   "fails": [],
+   "crossings": [],
+   "note": "elbow-node lead: the node (pod) \u2194 the arm ribbon in the neck: 24 V + CAN B2 in, 12 V / TTL + I\u00b2C out (W33c; in the W26a elbow-lead channel under the housing top)"
+  },
+  "L-TRK-D": {
+   "group": "arm trunk",
+   "wires": {
+    "16e": 2,
+    "26tp": 1
+   },
+   "length_mm": 67.2,
+   "r_env": 1.86,
+   "bend_static": 5.699999999999999,
+   "bend_flex": 19.0,
+   "bend_fan": 5.699999999999999,
+   "corners_min": [
+    8.5,
+    5.699999999999999
+   ],
+   "bend_fail": [],
+   "fails": [],
+   "crossings": [],
+   "note": "forearm ribbon's DM-J4310 drop: from the bridge tap round the can's +X side to the wrist-pitch plug's socket (W33c)"
   },
   "L-WRP": {
    "group": "pigtail",
@@ -975,19 +1037,19 @@
     "16e": 2,
     "26tp": 1
    },
-   "length_mm": 18.3,
+   "length_mm": 88.5,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    10.0,
+    6.9,
     5.699999999999999
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "DM-J4310: end of CAN B2 (120 \u03a9 in its plug)"
+   "note": "DM-J4310: end of CAN B2 (120 \u03a9 in its plug); W33c: lead from the can's rear over to its +X side, its XT30 pushed down into the forearm ribbon's tail socket beside the can (plugged at once, the forearm open; the wrist covers close over it)"
   },
   "L-WRR": {
    "group": "pigtail",
@@ -1141,7 +1203,7 @@
    "bend_flex": 22.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    6.2,
+    6.0,
     5.699999999999999
    ],
    "bend_fail": [],
@@ -1291,19 +1353,39 @@
     "16e": 2,
     "26tp": 1
    },
-   "length_mm": 70.8,
+   "length_mm": 83.0,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    10.0,
+    6.7,
     5.699999999999999
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "GIM8108-36: lead leaves the driver's rear rim radially; drop to a T in the roll-link channel"
+   "note": "GIM8108-36: lead leaves the driver's rear rim radially, up through the link's rear-ring slot and forward over the housing's outboard top into the roll drop's XT30 (W33c)"
+  },
+  "R-TRK-RD": {
+   "group": "arm trunk",
+   "wires": {
+    "16e": 2,
+    "26tp": 1
+   },
+   "length_mm": 129.8,
+   "r_env": 1.86,
+   "bend_static": 5.699999999999999,
+   "bend_flex": 19.0,
+   "bend_fan": 5.699999999999999,
+   "corners_min": [
+    6.5,
+    5.699999999999999
+   ],
+   "bend_fail": [],
+   "fails": [],
+   "crossings": [],
+   "note": "shoulder ribbon's roll drop (24 V + CAN B1): from the ribbon's T in the link channel up through the bridge to its outboard face, then beside the pair into the socket's back (W33c)"
   },
   "R-REN": {
    "group": "pigtail",
@@ -1330,38 +1412,38 @@
     "16e": 2,
     "26tp": 1
    },
-   "length_mm": 231.0,
+   "length_mm": 132.8,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    9.0,
+    6.0,
     5.699999999999999
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "yaw cartridge: lead out of the rear cap under the hood, down beside the can, along the band's +Y wall to the shoulder node"
+   "note": "yaw cartridge: lead out of the rear cap, over the cap under the hood top (raised 4.5 mm, W33c) back into the hood's rear bay and down into the shoulder node's XT30 (24 V + CAN B1 through the node board)"
   },
   "R-YEN": {
    "group": "pigtail",
    "wires": {
     "sh4": 1
    },
-   "length_mm": 54.2,
+   "length_mm": 220.5,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    10.0,
-    4.0
+    9.7,
+    8.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": ""
+   "note": "yaw AS5048A (top plate) \u2192 the shoulder node in the hood's rear bay, along the can's +Y side on the top plate (loose in the 3 mm gap between the can and the hood wall there, under the wall foot's fillet: no tie, the hood holds it; `flex` only drops those ties); it turns in from under the fillet at z \u221249.8 before it rises (W33c: the hood comes down 8 mm behind its seat)"
   },
   "R-SND": {
    "group": "pigtail",
@@ -1369,19 +1451,19 @@
     "26tp": 1,
     "16e": 2
    },
-   "length_mm": 23.9,
+   "length_mm": 317.6,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    10.0,
+    6.7,
     5.699999999999999
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "shoulder node: end of CAN B1 (120 \u03a9), reads the roll + yaw encoders"
+   "note": "shoulder node feed: the shoulder ribbon's B1 tap (24 V + CAN B1; the node is the B1 end, 120 \u03a9, and carries the yaw cartridge's XT30) from the clevis arm through the yaw block to the node in the hood's rear bay"
   },
   "R-ELB": {
    "group": "pigtail",
@@ -1389,38 +1471,80 @@
     "18e": 2,
     "26tp": 1
    },
-   "length_mm": 117.0,
+   "length_mm": 114.9,
    "r_env": 1.4,
    "bend_static": 5.4,
    "bend_flex": 18.0,
    "bend_fan": 5.4,
    "corners_min": [
-    10.0,
+    6.3,
     5.4
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": ""
+   "note": "elbow cartridge: lead out of the rear cap, up the bay into the bay cover's pod and +X into the elbow node (W33c; loose in the 4.8 mm between the can cap and the bay cover up the bay: `flex` only drops the two ties there)"
   },
   "R-EEN": {
    "group": "pigtail",
    "wires": {
     "sh4": 1
    },
-   "length_mm": 180.5,
+   "length_mm": 169.6,
    "r_env": 0.46,
    "bend_static": 4.0,
    "bend_flex": 8.0,
    "bend_fan": 1.7999999999999998,
    "corners_min": [
-    10.0,
+    6.3,
     4.0
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": ""
+   "note": "elbow AS5048A: lead up the bay into the pod and \u2212X into the elbow node (W33c)"
+  },
+  "R-TRK-E": {
+   "group": "arm trunk",
+   "wires": {
+    "16e": 2,
+    "26tp": 1,
+    "sts3": 1,
+    "sh4": 1
+   },
+   "length_mm": 78.5,
+   "r_env": 1.45,
+   "bend_static": 6.0,
+   "bend_flex": 19.0,
+   "bend_fan": 5.699999999999999,
+   "corners_min": [
+    6.9,
+    6.0
+   ],
+   "bend_fail": [],
+   "fails": [],
+   "crossings": [],
+   "note": "elbow-node lead: the node (pod) \u2194 the arm ribbon in the neck: 24 V + CAN B2 in, 12 V / TTL + I\u00b2C out (W33c; in the W26a elbow-lead channel under the housing top)"
+  },
+  "R-TRK-D": {
+   "group": "arm trunk",
+   "wires": {
+    "16e": 2,
+    "26tp": 1
+   },
+   "length_mm": 67.2,
+   "r_env": 1.86,
+   "bend_static": 5.699999999999999,
+   "bend_flex": 19.0,
+   "bend_fan": 5.699999999999999,
+   "corners_min": [
+    8.5,
+    5.699999999999999
+   ],
+   "bend_fail": [],
+   "fails": [],
+   "crossings": [],
+   "note": "forearm ribbon's DM-J4310 drop: from the bridge tap round the can's +X side to the wrist-pitch plug's socket (W33c)"
   },
   "R-WRP": {
    "group": "pigtail",
@@ -1428,19 +1552,19 @@
     "16e": 2,
     "26tp": 1
    },
-   "length_mm": 18.3,
+   "length_mm": 88.5,
    "r_env": 1.86,
    "bend_static": 5.699999999999999,
    "bend_flex": 19.0,
    "bend_fan": 5.699999999999999,
    "corners_min": [
-    10.0,
+    6.9,
     5.699999999999999
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "DM-J4310: end of CAN B2 (120 \u03a9 in its plug)"
+   "note": "DM-J4310: end of CAN B2 (120 \u03a9 in its plug); W33c: lead from the can's rear over to its +X side, its XT30 pushed down into the forearm ribbon's tail socket beside the can (plugged at once, the forearm open; the wrist covers close over it)"
   },
   "R-WRR": {
    "group": "pigtail",
@@ -1555,14 +1679,6 @@
    "clearance": 1.45,
    "at": 0.35,
    "kind": "feature: spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on \u2212y, +14 on +y (fold well)"
-  },
-  {
-   "joint": "l.pitch",
-   "route": "L-PEN",
-   "part": "l_sh_pitch_hub_crank",
-   "clearance": -0.54,
-   "at": -200.0,
-   "kind": "feature: pitch hub: pocket for the torso half of the detach plug in the \u00d824 bore + the ribbon from the side window"
   },
   {
    "joint": "l.pitch",
@@ -1691,14 +1807,6 @@
    "clearance": -2.29,
    "at": 90.0,
    "kind": "robot pose (the link itself meets that part)"
-  },
-  {
-   "joint": "r.pitch",
-   "route": "R-PEN",
-   "part": "r_sh_pitch_hub_crank",
-   "clearance": -0.54,
-   "at": -200.0,
-   "kind": "feature: pitch hub: pocket for the torso half of the detach plug in the \u00d824 bore + the ribbon from the side window"
   },
   {
    "joint": "r.pitch",

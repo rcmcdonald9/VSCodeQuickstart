@@ -10,9 +10,9 @@
 | cover belly_2 | 10 × 232 × 232 | 96 | ✅ |
 | cover belly_3 | 10 × 232 × 232 | 97 | ✅ |
 | cover belly_0 | 11 × 232 × 232 | 97 | ✅ |
-| upper bone | 98 × 136 × 231 | 307 | ✅ |
+| upper bone | 100 × 136 × 231 | 312 | ✅ |
 | torso_shell [1] | 180 × 195 × 230 | 303 | ✅ |
-| torso_shell [2] | 180 × 195 × 230 | 303 | ✅ |
+| torso_shell [2] | 180 × 195 × 230 | 302 | ✅ |
 | head_shell | 176 × 230 × 230 | 245 | ✅ |
 | cover forearm_f | 18 × 31 × 214 | 16 | ✅ |
 | cover forearm_r | 18 × 31 × 214 | 16 | ✅ |
@@ -26,7 +26,7 @@
 | cover belt_duct [5/5] | 16 × 27 × 189 | 29 | ✅ |
 | yaw plate bottom | 20 × 188 × 188 | 80 | ✅ |
 | shoulder bracket body | 175 × 176 × 187 | 279 | ✅ |
-| cover spine_pod | 55 × 126 × 167 | 115 | ✅ |
+| cover spine_pod | 53 × 126 × 167 | 109 | ✅ |
 | visor | 120 × 166 × 166 | 82 | ✅ |
 | carriage | 88 × 101 × 160 | 553 | ✅ |
 | cover belly_4 | 23 × 101 × 159 | 76 | ✅ |
@@ -41,23 +41,23 @@
 | cover collar_top | 2 × 110 × 148 | 22 | ✅ |
 | elbow cassette plate A | 6 × 84 × 146 | 29 | ✅ |
 | elbow pulley hub | 73 × 145 × 145 | 134 | ✅ |
+| cover yaw hood (inline roll) | 76 × 97 × 132 | 83 | ✅ |
+| cover elbow_bay | 32 × 108 × 131 | 46 | ✅ |
 | elbow cassette plate | 5 × 81 × 128 | 19 | ✅ |
-| palm | 64 × 75 × 122 | 195 | ✅ |
+| lift cover | 89 × 119 × 125 | 98 | ✅ |
+| palm | 64 × 75 × 122 | 194 | ✅ |
 | cover mast_cap_l | 54 × 122 × 122 | 34 | ✅ |
 | cover mast_cap_r | 54 × 122 × 122 | 33 | ✅ |
 | wheel pod | 51 × 80 × 121 | 133 | ✅ |
 | roll link | 110 × 113 × 121 | 190 | ✅ |
-| lift cover | 89 × 109 × 119 | 94 | ✅ |
 | forearm (ends) [1] | 72 × 98 × 117 | 48 | ✅ |
 | pulley 72T | 16 × 113 × 113 | 155 | ✅ |
-| cover wrist_f | 55 × 72 × 110 | 34 | ✅ |
-| cover wrist_r | 55 × 72 × 110 | 34 | ✅ |
+| cover wrist_f | 60 × 74 × 110 | 36 | ✅ |
+| cover wrist_r | 55 × 74 × 110 | 35 | ✅ |
 | cover collar_bot | 2 × 110 × 110 | 15 | ✅ |
 | forearm (ends) [2] | 36 × 80 × 110 | 89 | ✅ |
-| cover yaw hood (inline roll) | 90 × 100 × 106 | 67 | ✅ |
 | upper bone cap [1] | 26 × 98 × 103 | 14 | ✅ |
 | KX74 collar | 20 × 98 × 103 | 38 | ✅ |
-| cover elbow_bay | 98 × 98 × 101 | 34 | ✅ |
 | mast coupling | 40 × 100 × 100 | 213 | ✅ |
 | forearm (ends) [3] | 2 × 98 × 98 | 4 | ✅ |
 | cover collar_door [1] | 3 × 27 × 98 | 7 | ✅ |
@@ -72,9 +72,9 @@
 | small-pulley hub | 46 × 90 × 90 | 82 | ✅ |
 | lift bracket (D13 stage walls) | 40 × 82 × 89 | 64 | ✅ |
 | roll arm rear | 18 × 71 × 88 | 32 | ✅ |
+| cover yaw hood TPU skirt (PIP_WEDGE_GUARD=skirt, TPU 95A) | 39 × 69 × 87 | 27 | ✅ |
 | cartridge M can | 44 × 87 × 87 | 50 | ✅ |
 | KX56 collar | 19 × 78 × 85 | 28 | ✅ |
-| cover yaw hood TPU skirt (PIP_WEDGE_GUARD=skirt, TPU 95A) | 39 × 69 × 82 | 25 | ✅ |
 | KX74 male | 8 × 80 × 80 | 29 | ✅ |
 | cartridge M adapter | 12 × 80 × 80 | 45 | ✅ |
 | cartridge M rear cap (D24) | 4 × 80 × 80 | 18 | ✅ |
@@ -91,13 +91,13 @@
 | wheel shaft | 39 × 60 × 60 | 50 | ✅ |
 | gripper jaw_moving | 38 × 56 × 59 | 29 | ✅ |
 | KX44 hub | 13 × 56 × 56 | 24 | ✅ |
+| cover back_plate | 13 × 54 × 56 | 3 | ✅ |
 | cartridge S sleeve | 30 × 38 × 51 | 16 | ✅ |
 | cartridge D adapter | 8 × 50 × 50 | 10 | ✅ |
 | torque hanger (wheel) | 47 × 48 × 50 | 29 | ✅ |
 | KX44 male | 5 × 48 × 48 | 7 | ✅ |
 | cartridge S horn adapter | 9 × 48 × 48 | 11 | ✅ |
 | head_drive_stub | 18 × 37 × 44 | 13 | ✅ |
-| cover back_plate | 15 × 44 × 44 | 1 | ✅ |
 | eccentric bushing | 7 × 41 × 41 | 2 | ✅ |
 | fin-ray finger | 18 × 28 × 37 | 4 | ✅ |
 | elbow cassette spacer | 14 × 14 × 28 | 4 | ✅ |
@@ -116,6 +116,6 @@
 |---|---|
 | base | 10.19 |
 | upper core | 9.26 |
-| arm (each) | 5.49 |
+| arm (each) | 5.56 |
 | battery | 1.10 |
-| total robot | 31.53 |
+| total robot | 31.66 |

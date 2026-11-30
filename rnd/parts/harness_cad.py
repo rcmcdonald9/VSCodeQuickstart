@@ -712,6 +712,13 @@ ARM_VIA = {"roll_link": "roll link: internal ribbon channel 12 × 4 mm (ferrule 
            "torso_shell": "torso shell: (see the arm trunk's torso run)"}
 
 
+# W33c: the shoulder node's plug sites (roll-module frame = rollout at roll 0): each plug's front face on the node board (it lies
+# on the band's shelf, roll.NODE_SHELF, top z −52.4; board 1.6 mm), axis −z (pushed down into the board's socket from above)
+ELBOW_PLUGS = {"ELB": (-3.0, -60.5, -62.0), "EEN": (1.0, -60.5, -62.0)}   # W33c: plug front faces on the elbow node board (arm frame); ELB axis +X, EEN −X
+from .arm import WRP_PLUG          # W33c: the DM-J4310 plug's front face (forearm frame), axis −z, beside the wrist can's +X side
+NODE_PLUGS = {"YAW": (-145.0, 52.0, -50.4), "SND": (-145.0, 78.0, -50.4), "YEN": (-145.0, 104.0, -50.4)}
+
+
 def arm_routes(s):
     """One arm's harness (s = 'l' or 'r'). Frames: s.sh (torso side of pitch), s.pitch (pitch output = roll stator),
     s.rollout (roll output = yaw stator), s.yawout / s.arm (upper arm), s.fore, s.hand, s.grip."""
@@ -730,7 +737,8 @@ def arm_routes(s):
                  (f("pitch"), (0.0, -14.0, 0.0))], ribbon=True, group="arm trunk", cross={0: "spring:pitch"}, skip=(0.0, 1.0), fan=(0.0, 15.0),
                  via=ARM_VIA))
     # arm side of the plug → roll link neck → under the spring bar → roll ring (−y window)
-    roll_in = [(0.0, 14.0, 0.0), (0.0, 20.0, 1.0), (25.0, 20.0, 3.0), (52.0, 20.0, 3.0), (64.0, 25.0, 2.0), (70.7, 30.0, 0.0)]
+    # (W33c: straight out of the plug along +Y; its half sat 9° tilted in the Ø24 bore)
+    roll_in = [(0.0, 14.0, 0.0), (0.0, 20.0, 0.0), (25.0, 20.0, 3.0), (52.0, 20.0, 3.0), (64.0, 25.0, 2.0), (70.7, 30.0, 0.0)]
     R.append(_mk(f"{S}-TRK-R", ARM_RIBBON, [(f("pitch"), p) for p in roll_in], ribbon=True, group="arm trunk", skip=(1.0, 2.0), via=ARM_VIA,
                  fan=(15.0, 0.0)))
     # roll crossing → hub bore → down the +X clevis arm → yaw band → yaw ring (+X window) → yaw crossing → yaw-shaft bore
@@ -744,6 +752,7 @@ def arm_routes(s):
     R.append(_mk(f"{S}-TRK-A", {**ARM_RIBBON, "sts3": 1, "sh4": 1}, [(f("arm"), p) for p in up], ribbon=True, group="arm trunk",
                  skip=(0.0, 1.0), via=ARM_VIA, note="below the elbow node the ribbon also carries 12 V + TTL (servos) and the I²C pair (tactile, ToF)"))
     # elbow crossing → forearm's elbow end → CF tube → wrist end (DM-J4310 drop, CSI bridge)
+    from . import arm
     fore = [(f("arm"), (0.0, 49.0, -146.0)), (f("fore"), (0.0, 80.0, -30.0)), (f("fore"), (0.0, 97.5, -46.0)), (f("fore"), (0.0, 97.5, -236.0)),
             (f("fore"), (0.0, 96.0, -250.0)), (f("fore"), (0.0, 96.5, -262.0))]
     R.append(_mk(f"{S}-TRK-F", {**ARM_RIBBON, "sts3": 1, "sh4": 1}, fore, ribbon=True, group="arm trunk", cross={0: "spring:elbow"},
@@ -773,25 +782,64 @@ def arm_routes(s):
     R.append(_mk(f"{S}-PEN", {"sh4": 1, "26c": 1}, [(f("sh"), p) for p in [(-8.0, -82.0, 14.0), (-8.0, -96.0, 22.0), (-10.0, -120.0, 30.0),
                  (-16.0, -150.0, 14.0), _hub_sh_pt((28.0, 50.0, 762.0)), _hub_sh("PEN", 744.0), _hub_sh("PEN")]], group="pigtail", skip=(1.0, 0.0), via=ARM_VIA,
                  note="pitch encoder (AS5048A, SPI) → torso node: it is on the torso side of the detach plug"))
-    R.append(_mk(f"{S}-ROL", {"16e": 2, "26tp": 1}, [(f("pitch"), p) for p in [(-22.0, 70.0, 47.0), (-15.0, 48.0, 50.0), (-4.0, 30.0, 44.0),
-                 (2.0, 21.0, 20.0)]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA,
-                 note="GIM8108-36: lead leaves the driver's rear rim radially; drop to a T in the roll-link channel"))
+    # W33c: the roll motor's plug sits on the motor's outboard top in front of the link's bridge, plugged along +X once the motor
+    # is in (roll.ROL_WAY); the shoulder ribbon's roll drop comes up through the bridge to the socket (L-TRK-RD, roll.ROL_DROP_WAY)
+    from . import roll as _roll
+    R.append(_mk(f"{S}-ROL", {"16e": 2, "26tp": 1}, [(f("pitch"), p) for p in _roll.ROL_WAY], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA,
+                 note="GIM8108-36: lead leaves the driver's rear rim radially, up through the link's rear-ring slot and forward over "
+                      "the housing's outboard top into the roll drop's XT30 (W33c)"))
+    R.append(_mk(f"{S}-TRK-RD", {"16e": 2, "26tp": 1}, [(f("pitch"), p) for p in _roll.ROL_DROP_WAY], group="arm trunk", skip=(4.0, 0.0), via=ARM_VIA,
+                 note="shoulder ribbon's roll drop (24 V + CAN B1): from the ribbon's T in the link channel up through the bridge "
+                                           "to its outboard face, then beside the pair into the socket's back (W33c)"))
     R.append(_mk(f"{S}-REN", {"26c": 1}, [(f("pitch"), p) for p in [(74.0, 72.0, 7.5), (78.0, 70.0, 20.0), (78.0, 50.0, 32.0), (78.0, 34.0, 10.0), (72.0, 30.0, 3.0)]], group="pigtail",
                  skip=(1.0, 0.0), via=ARM_VIA, note="roll encoder PWM (1 core; 3V3 from an LDO on the 24 V pair) joins the ribbon at the ring"))
-    R.append(_mk(f"{S}-YAW", {"16e": 2, "26tp": 1}, [(f("rollout"), p) for p in [(-81.5, 70.0, 15.0), (-81.5, 70.0, 24.0), (-58.0, 104.0, 24.0),
-                 (-38.0, 114.0, 4.0), (-38.0, 114.0, -45.0), (-30.0, 112.0, -60.0), (40.0, 112.0, -62.0), (54.0, 96.0, -64.0)]],
-                 group="pigtail", skip=(3.0, 0.0), via={**ARM_VIA, "cover_yaw": "yaw hood: 8 mm raised boss over the yaw cartridge's rear-cap hole (the pigtail's exit bend)"},
-                 note="yaw cartridge: lead out of the rear cap under the hood, down beside the can, along the band's +Y wall to the shoulder node"))
-    R.append(_mk(f"{S}-YEN", {"sh4": 1}, [(f("rollout"), p) for p in [(6.0, 102.0, -51.0), (30.0, 110.0, -56.0), (54.0, 96.0, -64.0)]],
-                 group="pigtail", skip=(1.0, 0.0), via=ARM_VIA))
-    R.append(_mk(f"{S}-SND", {"26tp": 1, "16e": 2}, [(f("rollout"), p) for p in [(54.0, 96.0, -64.0), (56.0, 84.0, -62.0), (56.0, 74.0, -56.0)]],
-                 group="pigtail", skip=(0.0, 0.0), via=ARM_VIA, note="shoulder node: end of CAN B1 (120 Ω), reads the roll + yaw encoders"))
-    R.append(_mk(f"{S}-ELB", {"18e": 2, "26tp": 1}, [(f("arm"), p) for p in [(0.0, -66.0, -129.5), (0.0, -67.5, -125.0), (0.0, -67.5, -80.4),
-                 (0.0, -45.0, -80.4), (0.0, -30.0, -80.0), (0.0, 4.0, -74.0)]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, ribbon=True))
-    R.append(_mk(f"{S}-EEN", {"sh4": 1}, [(f("arm"), p) for p in [(0.0, -70.0, -189.0), (12.0, -67.5, -175.0), (12.0, -67.5, -83.0),
-                 (12.0, -50.0, -80.5), (4.0, -20.0, -79.0), (2.0, 4.0, -74.0)]], group="pigtail", skip=(6.0, 0.0), via=ARM_VIA))
-    R.append(_mk(f"{S}-WRP", {"16e": 2, "26tp": 1}, [(f("fore"), p) for p in [(0.0, 93.5, -280.0), (0.0, 95.5, -270.0), (0.0, 96.5, -262.0)]],
-                 group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, note="DM-J4310: end of CAN B2 (120 Ω in its plug)"))
+    # W33c: the shoulder node sits in the yaw hood's rear bay (covers.HOOD_BAY, on the band's shelf roll.NODE_SHELF) and its three
+    # plugs go into it from above (NODE_PLUGS): the yaw pigtail over the can's cap under the raised hood top, the yaw encoder lead
+    # along the can's +Y side (through the hood front wall's foot notch), the node feed (the shoulder ribbon's B1 tap) through
+    # the W26a node_lead / +Y-wall channels and on under the plate (roll.SND_WAY)
+    yx, sx, ex = NODE_PLUGS["YAW"], NODE_PLUGS["SND"], NODE_PLUGS["YEN"]
+    R.append(_mk(f"{S}-YAW", {"16e": 2, "26tp": 1}, [(f("rollout"), p) for p in [(-81.5, 70.0, 15.0), (-81.5, 70.0, 21.0), (-122.0, 66.0, 21.0),
+                 (-136.0, yx[1] + 4.0, 19.0), (yx[0], yx[1], 4.0), yx]],
+                 group="pigtail", skip=(3.0, 0.0), via=ARM_VIA,
+                 note="yaw cartridge: lead out of the rear cap, over the cap under the hood top (raised 4.5 mm, W33c) back into the hood's "
+                      "rear bay and down into the shoulder node's XT30 (24 V + CAN B1 through the node board)"))
+    R.append(_mk(f"{S}-YEN", {"sh4": 1}, [(f("rollout"), p) for p in [(6.0, 103.0, -50.2), (6.0, 108.0, -49.8), (-20.0, 114.8, -49.8),
+                 (-110.0, 114.8, -49.8), (-118.0, 111.6, -49.8), (-128.0, 111.4, -40.0), (-136.0, 110.0, -10.0), (ex[0], ex[1], -10.0), ex]],
+                 group="pigtail", skip=(2.0, 0.0), flex=(2, 3, 4), via={**ARM_VIA, "cover_yaw": "yaw hood: 3 × 3.6 mm notch in the front wall's foot (covers.HOOD_NOTCH)"},
+                 note="yaw AS5048A (top plate) → the shoulder node in the hood's rear bay, along the can's +Y side on the top plate (loose in the "
+                      "3 mm gap between the can and the hood wall there, under the wall foot's fillet: no tie, the hood holds it; `flex` only drops "
+                      "those ties); it turns in from under the fillet at z −49.8 before it rises (W33c: the hood comes down 8 mm behind its seat)"))
+    import numpy as np
+    from . import roll
+    way = [tuple(p) for p in roll.SND_WAY] + [(-132.0, 94.0, -26.0), (-136.0, sx[1] + 10.0, -6.0), (sx[0], sx[1], -6.0), sx]
+    R.append(_mk(f"{S}-SND", {"26tp": 1, "16e": 2}, [(f("rollout"), p) for p in way],
+                 group="pigtail", skip=(8.0, 0.0), via={**ARM_VIA, "yaw_block": "yaw block: node-feed channel (roll.SND_WAY: node_lead → +Y wall under the plate → up inside the hood)"},
+                 note="shoulder node feed: the shoulder ribbon's B1 tap (24 V + CAN B1; the node is the B1 end, 120 Ω, and carries the yaw "
+                      "cartridge's XT30) from the clevis arm through the yaw block to the node in the hood's rear bay"))
+    # W33c: the elbow node sits on the housing's top edge on the −Y side, under the bay cover's pod (covers.ELBOW_POD); its two
+    # plugs go in along ±X from either side of the node board with the bay open (ELBOW_PLUGS), the node joins the arm ribbon in
+    # the neck through the W26a elbow-lead channel under the housing top (L-TRK-E)
+    ex, nx = ELBOW_PLUGS["ELB"], ELBOW_PLUGS["EEN"]
+    R.append(_mk(f"{S}-ELB", {"18e": 2, "26tp": 1}, [(f("arm"), p) for p in [(0.0, -66.0, -129.5), (0.0, -67.5, -125.0), (-22.0, -67.5, -104.0),
+                 (-25.0, -67.5, -92.0), (-33.0, -66.0, -83.0), (-40.0, -65.0, -74.0), (-40.0, ex[1], ex[2] - 6.0), (-32.0, ex[1], ex[2]), ex]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, ribbon=True, flex=(1, 2, 3),
+                 note="elbow cartridge: lead out of the rear cap, up the bay into the bay cover's pod and +X into the elbow node (W33c; loose in "
+                      "the 4.8 mm between the can cap and the bay cover up the bay: `flex` only drops the two ties there)"))
+    R.append(_mk(f"{S}-EEN", {"sh4": 1}, [(f("arm"), p) for p in [(0.0, -70.0, -189.0), (12.0, -67.5, -175.0), (12.0, -67.5, -110.0),
+                 (24.0, -67.5, -94.0), (30.0, -66.0, -84.0), (36.0, -65.0, -74.0), (36.0, nx[1], nx[2] - 6.0), (28.0, nx[1], nx[2]), nx]], group="pigtail", skip=(6.0, 0.0), via=ARM_VIA,
+                 note="elbow AS5048A: lead up the bay into the pod and −X into the elbow node (W33c)"))
+    R.append(_mk(f"{S}-TRK-E", {"16e": 2, "26tp": 1, "sts3": 1, "sh4": 1}, [(f("arm"), p) for p in [(-1.0, -58.0, -66.0), (0.0, -61.0, -80.4),
+                 (0.0, -44.0, -80.4), (0.0, -30.7, -80.0), (0.0, -13.6, -77.1), (0.0, 4.0, -74.0), (0.0, 7.0, -73.5)]], ribbon=True, group="arm trunk",
+                 skip=(1.0, 2.0), via=ARM_VIA, note="elbow-node lead: the node (pod) ↔ the arm ribbon in the neck: 24 V + CAN B2 in, 12 V / TTL + I²C out "
+                                                    "(W33c; in the W26a elbow-lead channel under the housing top)"))
+    # W33c: the forearm ribbon's DM-J4310 drop (24 V + CAN B2, its bus end) leaves the ribbon at the CSI bridge's tap and runs
+    # round the can's +X side under its socket (L-TRK-D, laid with the pigtail once the can is in, guide 12.5); the pigtail's
+    # XT30 goes down into it from above (WRP_PLUG)
+    R.append(_mk(f"{S}-TRK-D", {"16e": 2, "26tp": 1}, [(f("fore"), p) for p in arm.WRP_DROP_WAY], group="arm trunk", skip=(6.0, 0.0), via=ARM_VIA,
+                 note="forearm ribbon's DM-J4310 drop: from the bridge tap round the can's +X side to the wrist-pitch plug's socket (W33c)"))
+    R.append(_mk(f"{S}-WRP", {"16e": 2, "26tp": 1}, [(f("fore"), p) for p in arm.WRP_WAY],
+                 group="pigtail", skip=(2.0, 0.0), via=ARM_VIA,
+                 note="DM-J4310: end of CAN B2 (120 Ω in its plug); W33c: lead from the can's rear over to its +X side, its XT30 pushed down "
+                      "into the forearm ribbon's tail socket beside the can (plugged at once, the forearm open; the wrist covers close over it)"))
     if GRIPPER == "rack1":                        # W33a: out of the sleeve's bus window through the palm's +Y wall (hand.WRR_SLOT), down its face,
         R.append(_mk(f"{S}-WRR", {"sts3": 1}, [(f("hand"), p) for p in [(30.0, 12.5, -44.5), (30.0, 23.0, -44.5), (24.0, 24.5, -67.5), (11.0, 25.5, -67.5),  # a service loop
                      (11.0, 46.0, -67.5), (-1.0, 46.0, -67.5), (-1.0, 27.5, -67.5)]],                                                     # out and back in (under the wrist cover's path)
@@ -1053,7 +1101,9 @@ def sweep(R, routes, log=print, quick=False):
 
 SPRINGS = {  # joint: (static frame, axis origin, axis, r_in, r_out, cavity centre along the axis) — the cassettes as drawn here
     "pitch": ("sh", (0.0, 0.0, 0.0), (0, 1, 0), 25.5, 45.0, -28.0),     # v5: cavity y −34.3 … −21.5 in the drawn ring (was −22, on its floor)
-    "roll": ("pitch", (0.0, 70.0, 0.0), (1, 0, 0), 23.0, 38.0, 70.7),     # v5: r_in 22 → 23 (the drawn spiral touched the spring hub)
+    "roll": ("pitch", (0.0, 70.0, 0.0), (1, 0, 0), 25.0, 35.0, 71.6),     # v5: r_in 22 → 23 (the drawn spiral touched the spring hub); W33c: → 25: the
+                                                                         # guide moves the hub in along the pitch frame's x, 15–70° off its own axis at the guide poses (10.1: 0.95 mm): drawn
+                                                                         # partly wound (r_out 35, 0.9 mm further from the hub's disc)
     "yaw": ("rollout", (0.0, 70.0, 0.0), (0, 0, 1), 22.5, 42.5, -82.5),
     "elbow": ("arm", (0.0, 0.0, -200.7), (0, 1, 0), 35.0, 52.0, 66.5),   # v5: W26a cassette cavity y 58.1 … 74.9 (arm.ESPRING)
     "wrist": ("fore", (0.0, 0.0, -280.0), (0, 1, 0), 32.7, 50.0, 61.5),  # v5: W26a cassette behind the rim, r 32.7 … 50, y 49.5 … 73.5 (arm.WRIST_CASS)

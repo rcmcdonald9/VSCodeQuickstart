@@ -36,6 +36,18 @@ working while the arm CAD changes:
    probe no longer fits (those are exactly the pinch steps), and a cell whose samples are all reachable is evaluated as
    before. The lift's deformers, resampled at each height, have no sample identity across steps and keep the old
    aggregation. The report lists every row the rule changes (the same sweep aggregated both ways); no tolerance moved.
+   **Adaptive static-side sampling (W33c).** A gap is the distance from a moving sample to the nearest *static sample*, so
+   at 0.35 samples/mm² (≈ 1.7 mm apart, with random holes) it reads up to ≈ 1 mm long, by an amount that changes as the
+   moving point slides past the static samples: a gap that is the same at every step can read with a ≥ 1 mm spread and
+   fail as "closing" (W32a: the yaw hood against the rear plate, a ring about the roll axis, 8.8 … 9.9 mm, while at 10 ×
+   the density every hood point in the band keeps its gap within 0.27 mm). So every cell whose verdict depends on its
+   numbers (min < OPEN + REFINE_PAD and max > CLOSED − REFINE_PAD over the sweep, REFINE_PAD 2 mm > the sampling error) is
+   measured again, at every step, against the static parts round it resampled at REFINE × the density (10 ×, ≈ 0.5 mm
+   apart: error ≈ 0.1 mm), together with the original samples, so a refined gap is never longer than the sparse one.
+   Which static parts: every part that is a cell's nearest at some step or among its 8 nearest static samples. The moving
+   side, the reach flags, the cells and every tolerance (CLOSED, OPEN, SHEAR_TOL, BOUND) are unchanged; the lift's
+   resampled deformers keep the sparse gap. The report lists every row the refinement changes (same sweep, sparse vs
+   refined), next to the W32a table.
 4. **Soft parts** (names with bellows / boot / gaiter: TPU 95A or fabric) block the probe but are not pinch
    surfaces; in a rigid joint sweep they keep their reference shape (their folding is not simulated, ESTIMATE).
    **Compliant-cover rule** (wave 5): a TPU 95A boot counts as closing the gaps it covers only if its wall is
@@ -112,6 +124,7 @@ GUARD = re.compile(r"tpu_skirt")  # soft guards (item 7): taken out for the gate
 F_PINCH = 140.0                   # N: R17 contact-force limit (ISO/TS 15066-style), the soft guards' second barrier
 TPU_WALL_MIN = 1.2                # mm: thinnest TPU 95A wall that counts as a cover (≈ 3 perimeters of a 0.4 nozzle)
 TPU_STRAIN = 0.40                 # free spans of a compliant cover stay within ±40 % of the as-printed length over the stroke
+REFINE, REFINE_PAD, REFINE_K = 10.0, 2.0, 8   # W33c (item 3): static-side resampling factor, verdict band pad (mm), nearest samples scanned for parts
 
 
 def _ranges():
@@ -243,7 +256,7 @@ class _Memo:
 
 
 # ---------------------------------------------------------------------------------------------- geometry helpers
-def _sample(part, seed):
+def _sample(part, seed, dens=None):
     import trimesh
     try:
         v, t = part.tessellate(0.4, 0.3)
@@ -256,7 +269,7 @@ def _sample(part, seed):
     if not t:
         return np.zeros((0, 3)), np.zeros((0, 3))
     m = trimesh.Trimesh(np.array([(p.X, p.Y, p.Z) for p in v]), np.array(t), process=False)
-    n = max(40, int(m.area * DENS))
+    n = max(40, int(m.area * (DENS if dens is None else dens)))
     pts, fi = trimesh.sample.sample_surface(m, n, seed=seed)
     nr = m.face_normals[fi]
     if m.volume < 0:
@@ -497,6 +510,8 @@ class Tracker:
         self.rb = rb
         self.gaps = {}      # joint -> {(cell key, static part): [list of (pose, gap, reach)]}
         self.legacy = {}    # the same under the pre-W32a aggregation (gap over all of a cell's samples), for the comparison
+        self.sparse = {}    # W33c: the W32a rule on the sparse static samples (before the adaptive refinement), for the comparison
+        self.refined = {}   # W33c: joint -> refinement stats (cells, samples, static parts resampled, largest correction)
         self.expo = {}      # part name -> (max accessible area mm², joint, pose)
         self.sets = {}      # (joint, side) -> names moving with it (the kinematic tree, from the experiments)
         self.deform = set()
@@ -542,15 +557,87 @@ def _aggregate(tr, joint, buf, poses):
     moving sample is probed, not only those near a static part; sid ≥ 0: a sample index that is the same point at every
     step; sid −1: the lift's resampled deformers, kept as before). Their reach flags and nearest static samples come from
     the same samples. The pre-W32a aggregation (every sample of the cell) goes to tr.legacy for the comparison."""
-    hist, old = tr.gaps.setdefault(joint, {}), tr.legacy.setdefault(joint, {})
+    hist, old, sp = tr.gaps.setdefault(joint, {}), tr.legacy.setdefault(joint, {}), tr.sparse.setdefault(joint, {})
     ever = np.unique(np.concatenate([b["touch"] for b in buf if "touch" in b] + [np.zeros(0, int)]))
     for b in buf:
         if "k" not in b:
             continue                                     # a touch-only record (run_lift)
+        keep = (b["sid"] < 0) | np.isin(b["sid"], ever)
         _cells(old, b)
-        _cells(hist, b, (b["sid"] < 0) | np.isin(b["sid"], ever))
-    for h in (hist, old):
+        _cells(hist, b, keep)
+        _cells(sp, dict(b, dd=b.get("dd0", b["dd"]), sp=b.get("sp0", b["sp"])), keep)   # W33c: before the refinement
+    for h in (hist, old, sp):
         h.setdefault("_poses", []).extend(poses)
+
+
+def _refine_static(rb, tr, joint, bodies, angles, buf, sidx, stree):
+    """W33c (docstring item 3): re-measure the gaps of every cell whose verdict depends on its numbers against the static
+    parts round it resampled at REFINE × DENS (plus the original samples). Rewrites buf's dd / sp in place (dd0 / sp0 keep
+    the sparse values)."""
+    from scipy.spatial import cKDTree
+    recs = [b for b in buf if "k" in b]
+    if not recs:
+        return
+    cmin, cmax, seen = {}, {}, {}
+    for b in recs:                                       # per cell: its gap at each step (nearest over its samples)
+        o = np.lexsort((b["dd"], b["k"]))
+        k, d = b["k"][o], b["dd"][o]
+        brk = np.nonzero(np.r_[True, k[1:] != k[:-1]])[0]
+        for kk, dd in zip(k[brk].tolist(), d[brk].tolist()):
+            cmin[kk] = min(cmin.get(kk, BOUND), dd)
+            cmax[kk] = max(cmax.get(kk, 0.0), dd)
+            seen[kk] = seen.get(kk, 0) + 1
+    n = len(recs)
+    cand = np.array([kk for kk in cmin if cmin[kk] < OPEN + REFINE_PAD and (cmax[kk] if seen[kk] == n else BOUND) > CLOSED - REFINE_PAD], dtype=np.int64)
+    if not len(cand):
+        tr.refined[joint] = dict(cells=0, samples=0, parts=[], shift=0.0)
+        return
+    sel = [np.isin(b["k"], cand) for b in recs]
+    body_of = {}
+    for bi, (side, mem, u, c, sense, ref) in enumerate(bodies):
+        for nm in mem:
+            body_of[rb.idx[nm]] = bi
+
+    def place(th, ids):
+        P = rb.P[ids].copy()
+        bb = np.array([body_of.get(int(i), -1) for i in rb.I[ids]])
+        for bi, (side, mem, u, c, sense, ref) in enumerate(bodies):
+            m = bb == bi
+            if m.any():
+                R = _rot(u, (th - ref) * sense)
+                P[m] = (rb.P[ids[m]] - c) @ R.T + c
+        return P
+
+    parts = set()
+    for b, m in zip(recs, sel):                          # static parts round the candidates: nearest + REFINE_K nearest samples
+        if not m.any():
+            continue
+        parts |= set(b["sp"][m].tolist())
+        _, jj = stree.query(place(b["pose"], b["sid"][m]), k=REFINE_K, distance_upper_bound=BOUND)
+        jj = jj[jj < len(sidx)]
+        parts |= set(rb.I[sidx[jj]].tolist())
+    Pd, Id = [rb.P[sidx]], [rb.I[sidx]]
+    for pi in sorted(parts):
+        name, part, _ = rb.parts[pi]
+        P_, _ = _sample(part, 700000 + pi, DENS * REFINE)
+        Pd.append(P_); Id.append(np.full(len(P_), pi))
+    Pd, Id = np.concatenate(Pd), np.concatenate(Id)
+    dtree = cKDTree(Pd)
+    shift, ns = 0.0, 0
+    for b, m in zip(recs, sel):
+        if not m.any():
+            continue
+        d, j = dtree.query(place(b["pose"], b["sid"][m]), distance_upper_bound=BOUND)
+        b["dd0"], b["sp0"] = b["dd"].copy(), b["sp"].copy()
+        ok = np.isfinite(d)
+        dd, spp = b["dd"][m], b["sp"][m]
+        shift = max(shift, float(np.max(dd[ok] - d[ok], initial=0.0)))
+        dd[ok], spp[ok] = np.minimum(dd[ok], d[ok]), np.where(d[ok] <= dd[ok], Id[np.where(ok, j, 0)][ok], spp[ok])
+        b["dd"][m], b["sp"][m] = dd, spp
+        ns += int(m.sum())
+    tr.refined[joint] = dict(cells=int(len(cand)), samples=ns, parts=sorted(rb.names[i] for i in parts), shift=round(shift, 3), static=int(len(Pd)))
+    rb.log(f"    {joint}: refined {len(cand):,} cells ({ns:,} sample-steps) against {len(parts)} static parts at {REFINE:g} × density "
+           f"({len(Pd):,} static samples); largest correction {shift:.2f} mm")
 
 
 def run_joint(rb, tr, joint, bodies, angles, quick):
@@ -599,6 +686,7 @@ def run_joint(rb, tr, joint, bodies, angles, quick):
                         ams=ams.astype(bool), ass=ass.astype(bool), touch=touch))
         rb.log(f"    {joint} {th:7.1f}: {near.sum():,} moving samples within {BOUND:.0f} mm, {int(acc_all.sum()):,} accessible"
                + (f" ({int(acc_soft.sum()):,} with the soft guards)" if rb.gmask.any() else ""))
+    _refine_static(rb, tr, joint, bodies, angles, buf, sidx, stree)        # W33c: adaptive static-side sampling (item 3)
     _aggregate(tr, joint, buf, list(angles))
 
 
@@ -715,7 +803,7 @@ def _tree(rb, tr):
     return parent, child
 
 
-def evaluate(rb, tr, window=None, joints=None, soft=False, legacy=False):
+def evaluate(rb, tr, window=None, joints=None, soft=False, legacy=False, sparse=False):
     """Rows per location (joint, moving part, static part). Tier 1 (counted, R17): the moving body against its parent
     link (the joint's own nips: elbow fold, shoulder–torso, wrist–forearm, head–neck), and for the lift the carriage
     body against the mast, base, head and bellows. Tier 2 (listed): everything else, e.g. a hand reaching the base
@@ -723,10 +811,11 @@ def evaluate(rb, tr, window=None, joints=None, soft=False, legacy=False):
     planner's keep-outs and force limiting (D23 (5)), not by cover geometry.
     window: {joint: (lo, hi)} evaluates those joints over the poses inside the window only (people-near ranges);
     joints: evaluate only these joints; soft: probe reach with the soft guards in (item 7), not the gate's;
-    legacy: the pre-W32a cell aggregation (tr.legacy: the gap over all of a cell's samples), for the comparison only."""
+    legacy: the pre-W32a cell aggregation (tr.legacy: the gap over all of a cell's samples), for the comparison only;
+    sparse: the W32a rule on the sparse static samples, before W33c's adaptive refinement (tr.sparse), for the comparison only."""
     parent, child = _tree(rb, tr)
     rows = {}
-    for joint, hist in (tr.legacy if legacy else tr.gaps).items():
+    for joint, hist in (tr.legacy if legacy else tr.sparse if sparse else tr.gaps).items():
         if joints is not None and joint not in joints:
             continue
         wlo, whi = (window or {}).get(joint, (-np.inf, np.inf))
@@ -848,6 +937,9 @@ def report(rb, tr, joints_done, skipped, t_run, quick):
     gaps_old, _ = evaluate(rb, tr, legacy=True)
     diff = _rule_diff(gaps, gaps_old)
     nf_old = sum(1 for r in gaps_old if r["tier"] == 1 and not r["ok"])
+    gaps_sp, _ = evaluate(rb, tr, sparse=True)                     # W33c: before the adaptive static-side refinement
+    diff_sp = _rule_diff(gaps, gaps_sp)
+    nf_sp = sum(1 for r in gaps_sp if r["tier"] == 1 and not r["ok"])
     t1 = [r for r in gaps if r["tier"] == 1]
     t2 = [r for r in gaps if r["tier"] == 2]
     gf = [r for r in t1 if not r["ok"]]
@@ -867,6 +959,9 @@ def report(rb, tr, joints_done, skipped, t_run, quick):
         gpn_old, _ = evaluate(rb, tr, win, legacy=True)
         diff_pn = _rule_diff(gpn, gpn_old)
         pf_old = sum(1 for r in gpn_old if r["tier"] == 1 and not r["ok"])
+        gpn_sp, _ = evaluate(rb, tr, win, sparse=True)
+        diff_pn_sp = _rule_diff(gpn, gpn_sp)
+        pf_sp = sum(1 for r in gpn_sp if r["tier"] == 1 and not r["ok"])
     sg_rows, sg_pn, sg_lines = [], [], []
     g_live = bool(rb.gmask.any())
     if rb.guards:
@@ -935,6 +1030,14 @@ def report(rb, tr, joints_done, skipped, t_run, quick):
           "| Range | Joint | Moving part | Static part | Tier | Pre-W32a: min … max (mm) | W32a: min … max (mm) |", "|---|---|---|---|---|---|---|"]
     L += [f"| {lab} | {x['joint']} | {x['moving']} | {x['static']} | {x['tier']} | {fmt(x['old'])} | {fmt(x['new'])} |"
           for lab, dl in (("full", diff), ("people near", diff_pn if pn else [])) for x in dl] or ["| — | none | | | | | |"]
+    rf = "; ".join(f"{j} {v['cells']:,} cells against {len(v['parts'])} parts (largest correction {v['shift']:.2f} mm)" for j, v in tr.refined.items())
+    L += ["", "## W33c adaptive static-side sampling: rows that differ from the sparse static samples (item 3)", "",
+          f"Same sweep, W32a rule, gaps on the sparse static samples vs refined at {REFINE:g} × the density round each cell whose verdict "
+          f"depends on its numbers: tier-1 gap fails {nf_sp} → {len(gf)} over the full ranges"
+          + (f", {pf_sp} → {len(pf)} with people near" if pn else "") + f". Refined: {rf or 'nothing'}.", "",
+          "| Range | Joint | Moving part | Static part | Tier | Sparse: min … max (mm) | Refined: min … max (mm) |", "|---|---|---|---|---|---|---|"]
+    L += [f"| {lab} | {x['joint']} | {x['moving']} | {x['static']} | {x['tier']} | {fmt(x['old'])} | {fmt(x['new'])} |"
+          for lab, dl in (("full", diff_sp), ("people near", diff_pn_sp if pn else [])) for x in dl] or ["| — | none | | | | | |"]
     for j, rows in scan.items():
         lo, hi = win[j]
         L += ["", f"## People-near limit scan: {j} (D25)", "",
@@ -951,7 +1054,10 @@ def report(rb, tr, joints_done, skipped, t_run, quick):
           "compliant": rb.compliant, "compliant_rule": {"wall_min_mm": TPU_WALL_MIN, "strain": TPU_STRAIN},
           "dropped": rb.dropped, "soft_unjudged": rb.unjudged,
           "rule_change": {"rule": "W32a: a cell's gap over its reachable samples only (item 3)", "legacy_gap_fails": nf_old,
-                          "legacy_people_near_gap_fails": pf_old if pn else None, "changed": diff, "changed_people_near": diff_pn if pn else []}}
+                          "legacy_people_near_gap_fails": pf_old if pn else None, "changed": diff, "changed_people_near": diff_pn if pn else []},
+          "refine": {"rule": "W33c: gaps re-measured against static parts resampled at REFINE x the density for cells whose verdict depends on their numbers (item 3)",
+                     "factor": REFINE, "pad_mm": REFINE_PAD, "sparse_gap_fails": nf_sp, "sparse_people_near_gap_fails": pf_sp if pn else None,
+                     "joints": tr.refined, "changed": diff_sp, "changed_people_near": diff_pn_sp if pn else []}}
     if rb.guards:
         js["soft_guard"] = {"rule": rb.guard_rule, "live": g_live, "soft_guarded": len(sg_rows), "unguarded": len(gf) - len(sg_rows),
                             "rows": [dict(joint=r["joint"], moving=r["moving"], static=r["static"], min=r["min"], max=r["max"]) for r in sg_rows],
