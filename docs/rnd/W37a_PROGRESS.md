@@ -54,6 +54,23 @@ Files: rnd/parts/arm.py, shoulder.py, covers.py (arm functions), harness_cad.py 
   ring in the 4 mm gap); 10.3 belt × bone 0.3 mm (the cassette's belt going in from below met the side layer's bottom-edge
   fillet: the layer stops at z −236.7 over the belt's band, BELT_Y ± 10.5). FEA housing term with all of it: 1.83 mm.
 
+- **Guide checker, last run (all fixes in): 0 arm rows**; the 22 rows left are all 15.2 / 15.3 hub-board plugs × the pitch
+  cans (Open 1). 10.3 also needed the D20 bone / cap split 1.5 mm higher (arm.CAP_DZ): the 62T (r 50.8) going in from below
+  met the skin's own bottom-edge fillet (opening ±50.6 at z0 + 11.5); seat-cap screw heads kept where they were.
+
+## Checks (`python -m rnd.check --since ebe5ce6`, once, 69 min; 122 files, 17 checks)
+✅ basket, test_params, assembly_seq (exit), spacing (exit), integration (module clashes 0), assembly_check, swept,
+harness_cad (0 / 0 / 0), balancer, joints, payload_study, sw.test_s1, sw.test_s2, run_all --quick, fastener_audit,
+stiffness (R2b 6.5 → 5.9 mm ✅; housing term 1.86, bracket 1.60). ❌ pinch: 5 tier-1 / 2 exposed (Open 0).
+Scorecard reads: R2c d20 1.52×, R2d pass (worst 1.03 of the rule), R2 whole workspace 1.64× (peak 2.76×), A10 16/16 (worst
+43 mm), R5 lift 1.54× / 3.5 s, R5 door stow 563 mm (approach via 25 mm, stow.json not re-planned here), R1 92 % ❌ (W35a).
+
+## Open (in this track's files, next agent)
+0. **Pinch (R17), both pre-existing on the D20 branch, not fixed here:** (a) pitch 60: arm_cover_elbow_bay × torso_shell
+   17.4 mm tier-1 (W35a D20 17.3; W36a's pod chamfer fixed it to ≥ 27 on the GIM6010 only: on D20 the bigger dome / pod is
+   nearer the torso); (b) exposed l/r_arm_e_can 57 / 83 mm² (D20 branch 111 / 169) at yaw −125 / roll 90. Find the probe's
+   entry (rnd.pinch reach points on e_can), close it in covers._elbow_dome (D20 dome / pod), re-run rnd.pinch (34 min).
+
 ## Open (not in this track's files)
 1. **Torso hub tray / hub board vs the D20 pitch cans (upper.py HUB_TRAY, harness_cad HUB_SITE: torso / W33b).** The cans'
    rear faces moved 10 mm inboard (|y| 56.6 → 46.6): (a) the pitch cartridge swap is stuck after 0.5 mm by the tray (|y| ≤
