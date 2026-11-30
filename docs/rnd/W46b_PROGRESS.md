@@ -10,4 +10,7 @@ W46a optional steps 1-2 skipped (lead decision).
   so the cause is fe4776e's BASELINE (D20) default, not rules 15-18. Not fixed (outside steps 3-5).
 - [x] 4. Findings in rnd/tasks_sim/task_sim_findings.md ("W46a findings" section + remaining-failures rows: shelf D20 geometry,
   vacuum push-pull D20). Report regenerated; docs/rnd/task_sim.json/.md committed. rnd/out PNGs restored, not committed.
-- [ ] 5. `python -m rnd.check --since 1bee70b` (background), summary only
+- [x] 5. `python -m rnd.check --since 1bee70b`: exit 0, one line: "no checks cover" the 13 changed files (all task-sim code
+  and docs). No checker ran, nothing failed; the task-sim run above is the verification for these files.
+
+Done. Head = this commit. Open item for the lead: vacuum/pushpull under the D20 default (findings §4).
