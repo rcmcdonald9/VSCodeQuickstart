@@ -14,8 +14,8 @@
   "features": 0,
   "sweep_hard": 0,
   "sweep_soft": 0,
-  "corners": 417,
-  "corners_under_10xOD_everywhere": 132
+  "corners": 431,
+  "corners_under_10xOD_everywhere": 142
  },
  "routes": {
   "B-RING": {
@@ -26,19 +26,19 @@
     "22e": 2,
     "26c": 2
    },
-   "length_mm": 399.7,
+   "length_mm": 415.6,
    "r_env": 3.15,
    "bend_static": 10.2,
    "bend_flex": 34.0,
    "bend_fan": 10.2,
    "corners_min": [
-    11.0,
+    11.4,
     10.2
    ],
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "VBUS_B pair (F 20 A, category-1 base channel) + CAN A, T-spliced drops"
+   "note": "VBUS_B pair (F 20 A, category-1 base channel: J20 / J21 lugs in the strip, under the w270 hanger) + CAN A, T-spliced drops"
   },
   "B-PLUG": {
    "group": "base trunk",
@@ -48,7 +48,7 @@
     "26c": 8,
     "26tp": 1
    },
-   "length_mm": 170.6,
+   "length_mm": 250.3,
    "r_env": 4.88,
    "bend_static": 10.2,
    "bend_flex": 34.0,
@@ -167,7 +167,7 @@
    "wires": {
     "18s": 2
    },
-   "length_mm": 187.7,
+   "length_mm": 235.2,
    "r_env": 1.63,
    "bend_static": 6.0,
    "bend_flex": 20.0,
@@ -179,7 +179,7 @@
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "caster-release solenoid (one JF-1264B, D29 #9): its position is not in the CAD; drawn at the base centre"
+   "note": "caster-release solenoids (D29 four: one per caster guide cavity) \u2192 J24\u2013J27 (JST-VH, one column under the logic board, plugged before it goes on); drawn as one lead from the base centre to the column's top pair"
   },
   "B-BMS": {
    "group": "pigtail",
@@ -206,7 +206,7 @@
    "wires": {
     "10s": 2
    },
-   "length_mm": 105.1,
+   "length_mm": 86.4,
    "r_env": 4.06,
    "bend_static": 15.0,
    "bend_flex": 50.0,
@@ -218,7 +218,7 @@
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "pack lead leaves the battery's \u2212y face near its front (7 mm to the w0 can at the front face)"
+   "note": "pack lead leaves the battery's +y face to the XT90 pair in the power bracket's saddle (base.XT90, mating face x 50; chassis half \u2192 F1 and J3, 10 AWG, not drawn)"
   },
   "B-NODE": {
    "group": "pigtail",
@@ -226,7 +226,7 @@
     "26tp": 1,
     "18s": 2
    },
-   "length_mm": 90.5,
+   "length_mm": 102.0,
    "r_env": 1.93,
    "bend_static": 6.0,
    "bend_flex": 20.0,
@@ -246,7 +246,7 @@
     "sh4": 1,
     "26c": 1
    },
-   "length_mm": 234.5,
+   "length_mm": 247.7,
    "r_env": 0.69,
    "bend_static": 4.0,
    "bend_flex": 9.0,
@@ -326,7 +326,7 @@
     "18s": 2,
     "26c": 1
    },
-   "length_mm": 352.9,
+   "length_mm": 385.4,
    "r_env": 1.71,
    "bend_static": 6.0,
    "bend_flex": 20.0,
@@ -338,7 +338,7 @@
    "bend_fail": [],
    "fails": [],
    "crossings": [],
-   "note": "dock pads (+, \u2212, ID) \u2192 ideal-diode guard / F 7.5 A on the power board; ID \u2192 base node"
+   "note": "dock pads (+, \u2212, ID) \u2192 the supply input at F1 (power bracket; ID \u2192 base node): W36c ESTIMATE of the charge path's entry, electrical owner to confirm"
   },
   "B-LDR": {
    "group": "pigtail",
@@ -364,7 +364,7 @@
    "wires": {
     "26c": 3
    },
-   "length_mm": 117.5,
+   "length_mm": 187.0,
    "r_env": 0.9,
    "bend_static": 2.7,
    "bend_flex": 9.0,
@@ -384,7 +384,7 @@
     "22e": 4,
     "26c": 1
    },
-   "length_mm": 395.3,
+   "length_mm": 394.6,
    "r_env": 1.26,
    "bend_static": 3.0,
    "bend_flex": 10.0,

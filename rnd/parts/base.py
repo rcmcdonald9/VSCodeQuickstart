@@ -622,7 +622,6 @@ BAL_X, BAL_Y, BAL_Z = (-151.0, -59.0), (63.5, 107.95), (31.0, 107.2)  # left blo
 #                                             135° caster tube (r 34 at (−145, 145)) and the w90 can; lifts out through a deck hatch.
 #                                             D26: one saw-cut 92 mm drop of 1-3/4 × 3" (44.45 × 76.2) A36 flat bar (was 7 laser-cut 1/4" plates
 #                                             102 × 43 × 71): same 2.44 kg, 1.45 mm wider, 5.2 mm taller, 10 mm shorter
-PB_X, PB_Y, PB_Z = (50.0, 140.0), (-104.0, -48.0), (30.0, 75.0)       # power board envelope, front-right sector (315°)
 
 
 def _at(az):
@@ -742,16 +741,334 @@ def ballast_lid(side=1):
     return _hatch(side, -0.6)
 
 
-def power_board():
-    """A5 v2 power stage envelope on the belly: K1 contactor, K2 + pre-charge, the clamp's Al plate (3 RH-50 + 3 IRFB7530),
-    bulk cap, fuses. Short 10 AWG runs from the battery; the clamp plate faces the belly vents (thermal: electrical.md).
-    W24b: the Al plate stands on 4 pads of the belly (2 mm) and takes 4 × M3 × 8 countersunk from below (tapped M3)."""
-    (x0, x1), (y0, y1), (z0, z1) = PB_X, PB_Y, PB_Z
-    return Pos((x0 + x1) / 2, (y0 + y1) / 2, z0) * Box(x1 - x0, y1 - y0, z1 - z0, align=MIN)
+# ---------------------------------------------------------------------------------------------------------------------
+# W36c (2026-11-30): the W31a safety board pair in the base, replacing the 90 × 56 × 45 power_board placeholder (its 4
+# PB_PADS / 2 PB_SCREWS), and the chassis power parts that were in no envelope. Spec: docs/rnd/safety_board_kicad.md
+# "Envelope for the base engineer" (outlines from rnd/kicad_layouts.py, checked free by `python -m rnd.kicad_fit --check`).
+# - POWER board (4 layers, 1.6 mm): the 315° L + the strip to the battery's −y side, underside z 34 on 6 mm printed belly
+#   posts (M3 inserts, top z 34; bottom-side SMD ≤ 3 mm), parts to z 82 over the L (C1) and z 62 over the strip.
+# - LOGIC board (2 layers): the L only, underside z 85 on 4 × M3 M-F hex spacers 49.4 mm (power top z 35.6 → 85), parts to
+#   z 104 (the vertical JST-VH harness headers along its top edge).
+# - 4 stacks (belly post → power board → spacer → logic board → M3 × 6) + 1 power-only post in the strip (M3 × 8).
+# - The two boards are drawn as their slabs plus their tall parts (C1, the 14 lug studs, J6, J24–J27, J30 / J31, F4, the
+#   logic headers) at the layout's positions, so the harness can be laid between them and every check sees them.
+# - Chassis power parts (base engineer, ≤ 0.3 m from the studs): K1 in the rear-right cell (225° side of w270), F1 + R5 (+ the
+#   pack's XT90 pair) on a printed bracket in the left strip (the strip's mirror, between the battery and the w90 can), the
+#   NH-50 clamp plate (R1–R3, R7 + TH1) on 3 printed posts above the electronics tray in the 45° sector.
+# Sizes of the bought parts are ESTIMATES (datasheet drawings not in hand): see each constant.
+PB_OUT = ((-54.0, -53.0), (46.0, -53.0), (46.0, -46.0), (174.0, -46.0), (174.0, -110.0), (108.0, -110.0), (108.0, -174.0),
+          (46.0, -174.0), (46.0, -79.0), (-54.0, -79.0))            # power board outline (world x, y), the L + the strip
+LB_OUT = ((46.0, -46.0), (174.0, -46.0), (174.0, -110.0), (108.0, -110.0), (108.0, -174.0), (46.0, -174.0))   # logic board
+PCB_T = 1.6
+PB_Z, LB_Z = 34.0, 85.0                         # board undersides
+PB_TOP = PB_Z + PCB_T                           # 35.6
+PB_PART_Z = (82.0, 62.0)                        # parts ceiling over the L / over the strip
+LB_PART_Z = 104.0
+PB_STACKS = ((50.5, -106.7), (170.5, -76.0), (104.5, -170.5), (49.5, -170.5))   # shared M3 stacks (world x, y)
+PB_POST_ONLY = (-49.5, -66.0)                   # power-only post in the strip
+PB_POSTS = PB_STACKS + (PB_POST_ONLY,)          # printed belly posts (covers.base_frame): Ø8, top z 34, M3 insert
+PB_POST_R = 4.0
+SPACER = dict(af=5.5, L=LB_Z - PB_TOP)          # M3 male-female hex spacer 49.4 mm (a 50 mm stock spacer puts the logic board at 85.6)
+BAR_A = dict(x=(46.6, 167.7), y=(-51.6, -46.6), z=(36.0, 62.0))        # band A heatsink bar (insulated Al, on the TO-220 / TO-247 tabs)
+BAR_Q6 = dict(x=(27.3, 37.8), y=(-58.6, -53.6), z=(36.0, 62.0))        # Q6's bar (strip)
+# 10 AWG lug studs (M5 PEM-style press-in, ESTIMATE: Ø11 hex base 6 high, Ø5 × 12 thread) and the other tall power-board parts
+PB_STUDS = dict(J2=(19.0, -72.0), J3=(85.0, -150.0), J4=(40.4, -72.0), J5=(78.0, -117.0), J10=(161.8, -86.0), J7=(100.3, -70.0),
+                J8=(127.9, -70.0), J9=(155.5, -70.0), J22=(72.7, -68.0), J23=(-40.0, -66.5), J11=(102.5, -142.0), J12=(102.5, -153.0),
+                J20=(-4.0, -68.0), J21=(-22.8, -70.0))
+STUD = dict(base_d=11.0, base_h=6.0, d=5.0, h=12.0)
+PB_C1 = dict(c=(140.0, -94.8), r=15.0, h=45.0)                          # 4.7 mF snap-in Ø30 × ≈ 45 (ESTIMATE): layout tl (178.5, 33.3)
+PB_J6 = dict(c=(84.5, -102.7), s=(16.0, 10.0, 14.0))                    # pre-charge R5 terminal block (2-way, 5 mm pitch, ESTIMATE)
+PB_F4 = dict(c=(-14.0, -57.0), s=(20.0, 7.0, 18.0))                     # F4 ATO holder (ESTIMATE)
+PB_CASTER_J = [(64.4, y) for y in (-126.2, -136.2, -146.2, -156.2)]     # J24–J27 JST-VH 2-pin vertical (pins x 62.4 / 66.4)
+VH2 = (10.0, 8.0, 13.0)                                                  # B2P-VH body ESTIMATE; ≈ 25 mm free above a mated plug
+HDR26 = (40.6, 8.9, 9.0)                                                 # 2 × 13 box header, 2.54 mm
+J30_C = (77.0, -167.5)                                                   # J30 (power) and J31 (logic) right above it
+LB_HEADERS = dict(J13=((55.0, -52.0), 16.0), J14=((75.0, -54.0), 16.0), J15=((93.0, -54.0), 16.0), J16=((108.5, -52.0), 10.0),
+                  J17=((120.0, -52.0), 10.0), J18=((137.0, -51.0), 20.0))   # logic top edge: (centre, width along x); 10 deep, 17 high
+LB_HDR_H = LB_PART_Z - (LB_Z + PCB_T)
+RIBBON = dict(w=33.0, t=1.2, y_out=-175.4, z_lo=70.0, z_hi=106.0, idc=(42.0, 9.0, 7.0))   # 26-way 1.27 mm, folded over the leg's edge
 
 
-PB_PADS = ((55.0, -99.0), (135.0, -99.0), (55.0, -53.0), (135.0, -53.0))       # power board's 4 belly pads (world x, y)
-PB_SCREWS = (PB_PADS[0], PB_PADS[3])                                              # W25d: 2 diagonal screws (was 4)
+def _prism(pts, z0, h):
+    from build123d import Polygon
+    p = extrude(Polygon(*pts, align=None), amount=h)
+    if p.bounding_box().min.Z < -1e-6:                         # a clockwise outline extrudes down
+        p = Pos(0, 0, h) * p
+    return Pos(0, 0, z0) * p
+
+
+def _box(x, y, z):
+    """axis box from (x0, x1), (y0, y1), (z0, z1)"""
+    return Pos((x[0] + x[1]) / 2, (y[0] + y[1]) / 2, z[0]) * Box(x[1] - x[0], y[1] - y[0], z[1] - z[0], align=MIN)
+
+
+def power_board() -> Part:
+    """W31a power board (4 layers, 2 oz outer): the L + strip slab with its 5 Ø3.2 mounting holes, and its tall parts: C1, the
+    14 lug studs, J6, F4's holder, J24–J27 (caster solenoids, under the logic board: plugged before it goes on) and J30."""
+    p = _prism(PB_OUT, PB_Z, PCB_T)
+    p -= [Pos(x, y, PB_Z) * Cylinder(1.6, PCB_T, align=MIN) for x, y in PB_POSTS]
+    p += Pos(*PB_C1["c"], PB_TOP) * Cylinder(PB_C1["r"], PB_C1["h"], align=MIN)
+    for x, y in PB_STUDS.values():
+        p += Pos(x, y, PB_TOP) * extrude(RegularPolygon(STUD["base_d"] / math.sqrt(3), 6), amount=STUD["base_h"])
+        p += Pos(x, y, PB_TOP + STUD["base_h"]) * Cylinder(STUD["d"] / 2, STUD["h"], align=MIN)
+    for c, s in ((PB_J6["c"], PB_J6["s"]), (PB_F4["c"], PB_F4["s"])):
+        p += Pos(c[0], c[1], PB_TOP) * Box(*s, align=MIN)
+    for x, y in PB_CASTER_J:
+        p += Pos(x, y, PB_TOP) * Box(*VH2, align=MIN)
+    p += Pos(*J30_C, PB_TOP) * Box(*HDR26, align=MIN)
+    return p
+
+
+def power_board_bars():
+    return [("power_board_bar_a", _box(BAR_A["x"], BAR_A["y"], BAR_A["z"])), ("power_board_bar_q6", _box(BAR_Q6["x"], BAR_Q6["y"], BAR_Q6["z"]))]
+
+
+def logic_board() -> Part:
+    """W31a logic board (2 layers): the L slab with the 4 stack holes, the harness headers along its top edge (J13 K1 coil / aux,
+    J14 / J15 mushrooms, J16 ARM, J17 TH1, J18 Pi; vertical JST-VH ≈ 17 mm) and J31 right above the power board's J30."""
+    p = _prism(LB_OUT, LB_Z, PCB_T)
+    p -= [Pos(x, y, LB_Z) * Cylinder(1.6, PCB_T, align=MIN) for x, y in PB_STACKS]
+    for (x, y), w in LB_HEADERS.values():
+        p += Pos(x, y, LB_Z + PCB_T) * Box(w, 10.0, LB_HDR_H, align=MIN)
+    p += Pos(*J30_C, LB_Z + PCB_T) * Box(*HDR26, align=MIN)
+    return p
+
+
+def board_spacer(x, y) -> Part:
+    """M3 male-female hex spacer, 5.5 AF × 49.4 (its male end through the power board into the belly post's insert)."""
+    return Pos(x, y, PB_TOP) * extrude(RegularPolygon(SPACER["af"] / math.sqrt(3), 6), amount=SPACER["L"])
+
+
+def ribbon() -> Part:
+    """J30 → J31: 26-way 1.27 mm ribbon with an IDC socket on each header, up from J30, out over the leg's bottom edge
+    (y −174) and back in to J31 from above (≈ 90 mm; fitted after the logic board is on)."""
+    r = RIBBON
+    w, t = r["w"], r["t"]
+    x0, x1 = J30_C[0] - w / 2, J30_C[0] + w / 2
+    ys = J30_C[1]
+    i0, i1 = PB_TOP + HDR26[2], LB_Z + PCB_T + HDR26[2]
+    p = Pos(J30_C[0], ys, i0) * Box(*r["idc"], align=MIN) + Pos(J30_C[0], ys, i1) * Box(*r["idc"], align=MIN)
+    yo = r["y_out"]
+    p += _box((x0, x1), (ys - t / 2, ys + t / 2), (i0 + r["idc"][2], r["z_lo"] + t))                 # up out of the J30 socket
+    p += _box((x0, x1), (yo - t / 2, ys + t / 2), (r["z_lo"], r["z_lo"] + t))                         # out under the logic board
+    p += _box((x0, x1), (yo - t / 2, yo + t / 2), (r["z_lo"], r["z_hi"]))                             # up past the leg's edge
+    p += _box((x0, x1), (yo - t / 2, ys + t / 2), (r["z_hi"] - t, r["z_hi"]))                         # back in over the board
+    p += _box((x0, x1), (ys - t / 2, ys + t / 2), (i1 + r["idc"][2], r["z_hi"]))                     # down into the J31 socket
+    return p
+
+
+# Chassis power parts (ESTIMATE sizes; leads 10 AWG to the studs above)
+K1 = dict(c=(-76.0, -142.0), flange=(64.0, 48.0, 4.0), body=(48.0, 48.0, 58.0), z0=Z0 + BELLY_T + 9.0, boss=(10.0, 9.0),
+          studs=((-12.0, 0.0), (12.0, 0.0)), stud=(12.0, 6.0, 5.0, 10.0), feet=((-28.0, 0.0), (28.0, 0.0)))
+# TE Kilovac ALEV100 (electrical.py CONTACTOR): ≈ 52 × 48 × 58 body on a 64 × 48 × 4 flange, 2 × M5 power studs on top (VIN, VBUS),
+# the coil / aux as flying leads (to J13 on the logic board), 2 mounting feet (M4) — ESTIMATE (no drawing in hand), 0.32 kg
+# (params power_board_mass note). On 2 printed belly bosses (Ø10 × 9, M4 inserts) in the rear-right cell: x −112 … −48, y −176 … −112, free to the deck.
+K1_MASS = 0.32
+NH50 = dict(body=(49.2, 46.8, 26.2), L=70.6, term=(6.0, 1.0), holes=(39.7, 36.5))
+# Vishay Dale NH-50 / RH-50 housing ≈ 49 (terminal axis) × 47 × 26, 70.6 over the solder terminals (Vishay doc 30201: the 2.781"
+# figure, letter unconfirmed), 4 Ø3.2 mounting holes, 2 of them used (diagonal, D33); ≈ 45 g each — ESTIMATE
+NH50_MASS = 0.045
+CLAMP = dict(t=4.0, az=45.0, u=(124.0, 218.0), v=(36.3, 40.3), z=(Z0 + BELLY_T, 108.0), foot=24.0, density=2.70e-3,
+             res=dict(R1=(145.4, -1), R2=(194.6, -1), R3=(145.4, 1), R7=(194.6, 1)), res_z=47.0,
+             screws=(134.0, 206.0), th1=(130.0, 78.0), notch=40.0)
+# The clamp's NH-50s on two vertical 6061 angle plates (4 mm web + 24 mm foot) either side of the electronics tray in the 45°
+# sector (local u radial 124–218, the web at |v| 36–40 just outside the tray's ±35, the resistors standing on its outer face
+# (terminal axis vertical) toward the w0 pod (plate A: R1, R2 + TH1 on its inner face) and the w90 pod (plate B: R3, R7)). The
+# base node's plug columns (NODE_ROW, |v| ≤ 14) stay open. Each plate stands on the belly on its foot: 2 × M4 × 8 countersunk
+# from below into tapped holes in the foot (no insert); the resistors (2 × M3 each) and TH1 (2 × M3) go into tapped holes in
+# the web on the bench. (A single horizontal plate over the tray was tried first: it covered the node's plug columns.)
+TH1 = dict(r=8.0, h=10.0, ear=(28.0, 8.0, 1.0), screws=12.0)
+BRACKET = dict(x=(-54.0, 72.0), y=(56.0, 82.0), floor=6.0, wall=(76.3, 82.0), wall_x=(10.0, 72.0), wall_h=Z0 + BELLY_T + 56.0,
+               screws=((-30.0, 69.0), (60.0, 66.0)), bridge=(10.0, 88.0))
+# Printed bracket in the left strip (x −54 … 72 (the electronics tray's corner), y 56–82, on the belly: the battery tray's frame ring y 49–55.5 is only 3 mm high,
+# the w90 can starts at y 82.3): F1's MIDI holder on its floor, R5 (RH-50) on its side bolted to a 5.7 mm wall at y 76.3–82
+# (bench: 2 × M3 × 10 from the resistor side into the wall's inserts), and a saddle on a bridge over R5 for the pack's XT90 pair
+# (the pack lead leaves the battery's +y face near its front; battery service unplugs it once the tray is lowered, as before).
+# 2 × M3 × 8 countersunk from below through the belly into inserts in the bracket (as the pods).
+F1 = dict(c=(-24.0, 69.0), base=(58.0, 25.0, 22.0), studs=((-17.0, 0.0), (17.0, 0.0)), stud=(5.0, 12.0), screws=((-27.0, 0.0), (27.0, 0.0)))
+# 60 A MIDI bolt-down fuse in its holder (Littelfuse 498 class, electrical.py MAIN_FUSE): ≈ 58 × 25 × 22 + 2 × M5 studs, 2 × M3 — ESTIMATE
+R5 = dict(c=(41.3, 63.2), z0=35.0)               # RH-50 on its side: terminal axis along x, base flange against the wall (+y face)
+XT90 = dict(face=50.0, y=70.0, z=92.0, s=(39.0, 21.5, 10.8), z0=Z0 + BELLY_T + 58.6)
+# the mated XT90 pair lies along x in the saddle, mating face at x 50: the pack half (x 11–50) on the pack lead from −x, the chassis
+# half (x 50–89) toward +x; both halves are drawn by the harness (rnd/parts/harness_cad.py B-BAT, rnd/harness.py XT90 39 × 21.5 × 10.8)
+
+
+def _nh50(cx, cy, z0, axis="y", flip=False) -> Part:
+    """NH-50 / RH-50 housing (base flange side at z0, body up; flip = hung under a plate: body down from z0) + 2 solder terminals."""
+    bx, by, bh = NH50["body"]
+    tw, tt = NH50["term"]
+    L = NH50["L"]
+    zb = z0 - bh if flip else z0
+    if axis == "y":
+        p = Pos(cx, cy, zb) * Box(by, bx, bh, align=MIN)
+        for s in (1, -1):
+            p += Pos(cx, cy + s * (bx / 2 + (L - bx) / 4), zb + bh / 2) * Box(tw, (L - bx) / 2, tt)
+    else:
+        p = Pos(cx, cy, zb) * Box(bx, by, bh, align=MIN)
+        for s in (1, -1):
+            p += Pos(cx + s * (bx / 2 + (L - bx) / 4), cy, zb + bh / 2) * Box((L - bx) / 2, tw, tt)
+    return p
+
+
+def k1_contactor() -> Part:
+    k = K1
+    cx, cy = k["c"]
+    fx, fy, ft = k["flange"]
+    bx, by, bh = k["body"]
+    p = Pos(cx, cy, k["z0"]) * Box(fx, fy, ft, align=MIN)
+    p += Pos(cx, cy, k["z0"] + ft) * Box(bx, by, bh, align=MIN)
+    sd, sh, d, h = k["stud"]
+    zt = k["z0"] + ft + bh
+    for sx, sy in k["studs"]:
+        p += Pos(cx + sx, cy + sy, zt) * Cylinder(sd / 2, sh, align=MIN) + Pos(cx + sx, cy + sy, zt + sh) * Cylinder(d / 2, h, align=MIN)
+    p -= [Pos(cx + x, cy + y, k["z0"]) * Cylinder(CLR[4] / 2, ft, align=MIN) for x, y in k["feet"]]
+    return p
+
+
+def _clamp_local(side):
+    """side −1: plate A (toward w0), +1: plate B (toward w90); in the az-45 frame (x = u radial, y = v tangential)"""
+    c = CLAMP
+    (u0, u1), (v0, v1), (z0, z1) = c["u"], c["v"], c["z"]
+    s = side
+    web = _box((u0, u1), (s * v0, s * v1) if s > 0 else (s * v1, s * v0), (z0, z1))
+    vf = (v1, v1 + c["foot"])
+    foot = _box((u0, u1), (s * vf[0], s * vf[1]) if s > 0 else (-vf[1], -vf[0]), (z0, z0 + c["t"]))
+    p = web + foot
+    rr = CASTER_R - c["notch"]                                                  # relief over the caster guide's belly ring (r 36.5)
+    p -= _box((rr, u1 + 1.0), (s * v0 - 0.5, s * v1 + 0.5) if s > 0 else (s * v1 - 0.5, s * v0 + 0.5), (z0, z0 + 5.0))
+    for u in c["screws"]:
+        p -= Pos(u, s * (v1 + c["foot"] / 2), z0) * Cylinder(3.3 / 2, c["t"], align=MIN)      # M4 tapped
+    return p
+
+
+def clamp_plate(side=-1) -> Part:
+    return Rot(0, 0, CLAMP["az"]) * _clamp_local(side)
+
+
+def clamp_parts():
+    """the two clamp plates with their NH-50s and TH1 (bench sub-assemblies)"""
+    c = CLAMP
+    R = Rot(0, 0, c["az"])
+    bx, by, bh = NH50["body"]
+    L = NH50["L"]
+    tw, tt = NH50["term"]
+    out = [("power_clamp_a", clamp_plate(-1), "grey"), ("power_clamp_b", clamp_plate(1), "grey")]
+    v1 = c["v"][1]
+    for ref, (u, s) in c["res"].items():
+        vc = s * (v1 + bh / 2)
+        p = Pos(u, vc, c["res_z"]) * Box(by, bh, bx, align=MIN)                               # 46.8 along u, 26.2 out, 49.2 up
+        for k in (0, 1):
+            zt = c["res_z"] - (L - bx) / 2 if k == 0 else c["res_z"] + bx
+            p += Pos(u, vc, zt) * Box(tw, tt, (L - bx) / 2, align=MIN)
+        out.append((f"power_clamp_{ref.lower()}", R * p, "dark"))
+    tu, tz = c["th1"]
+    v0 = c["v"][0]
+    th = Pos(tu, -(v0 - TH1["h"] / 2), tz) * Rot(90, 0, 0) * Cylinder(TH1["r"], TH1["h"])
+    th += Pos(tu, -(v0 - TH1["ear"][2] / 2), tz) * Box(TH1["ear"][0], TH1["ear"][2], TH1["ear"][1])
+    out.append(("power_clamp_th1", R * th, "dark"))
+    return out
+
+
+def power_bracket() -> Part:
+    b = BRACKET
+    zf = Z0 + BELLY_T
+    p = _box(b["x"], b["y"], (zf, zf + b["floor"]))
+    p += _box(b["wall_x"], b["wall"], (zf, b["wall_h"]))                     # R5's wall
+    xb0, xb1 = b["bridge"]                                                     # the XT90 saddle: a shelf cantilevered off the wall's top, over R5
+    z_s = XT90["z0"] - 3.0
+    p += _box((xb0, xb1), (b["y"][0], b["wall"][0]), (z_s, z_s + 3.0)) + _box((xb0, xb1), b["wall"], (b["wall_h"], z_s + 3.0))
+    p += _box((xb0, xb1), (b["y"][0], b["y"][0] + 2.0), (z_s, XT90["z0"] + 3.0))   # saddle lip (−y)
+    cx, cy = F1["c"]
+    for sx, sy in F1["screws"]:
+        p -= Pos(cx + sx, cy + sy, zf + b["floor"] - INS[3][1]) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN)
+    for x, y in b["screws"]:
+        p -= Pos(x, y, zf) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN)
+    for s in (1, -1):                                                          # R5's 2 inserts (diagonal of its 4 flange holes)
+        hx, hz = NH50["holes"][0] / 2 * s, NH50["holes"][1] / 2 * s
+        p -= Pos(R5["c"][0] + hx, b["wall"][0], R5["z0"] + NH50["body"][1] / 2 + hz) * Rot(-90, 0, 0) * Cylinder(INS[3][0] / 2, INS[3][1], align=MIN)
+    return p
+
+
+def f1_fuse() -> Part:
+    cx, cy = F1["c"]
+    bx, by, bh = F1["base"]
+    z0 = Z0 + BELLY_T + BRACKET["floor"]
+    p = Pos(cx, cy, z0) * Box(bx, by, bh, align=MIN)
+    for sx, sy in F1["studs"]:
+        p += Pos(cx + sx, cy + sy, z0 + bh) * Cylinder(F1["stud"][0] / 2, F1["stud"][1], align=MIN)
+    return p
+
+
+def r5_precharge() -> Part:
+    """RH-50 on its side: terminal axis along x, its base (flange) on the bracket wall's −y face"""
+    bx, by, bh = NH50["body"]
+    cx, cy = R5["c"]
+    L = NH50["L"]
+    tw, tt = NH50["term"]
+    p = Pos(cx, cy - bh / 2 + bh / 2, R5["z0"]) * Box(bx, bh, by, align=MIN)
+    for s in (1, -1):
+        p += Pos(cx + s * (bx / 2 + (L - bx) / 4), cy, R5["z0"] + by / 2) * Box((L - bx) / 2, tt, tw)
+    return p
+
+
+def power_parts():
+    """W36c: the board stack and the chassis power parts, as module() entries. Bench sub-assemblies are one part each, as the guide
+    moves them: the power board with its 2 heatsink bars and its 4 spacers (pushed through its holes, screwed into the posts in
+    place), the power bracket with F1 and R5, each clamp plate with its NH-50s (+ TH1 on plate a)."""
+    pb = power_board()
+    for _, b in power_board_bars():
+        pb += b
+    for x, y in PB_STACKS:
+        pb += board_spacer(x, y)
+    out = [("power_board", pb, "dark"), ("logic_board", logic_board(), "dark"), ("power_board_ribbon", ribbon(), "grey")]
+    out += [("power_k1", k1_contactor(), "dark"), ("power_bracket", power_bracket() + f1_fuse() + r5_precharge(), "white")]
+    cp = dict((n, p) for n, p, _ in clamp_parts())
+    for side in ("a", "b"):
+        part = cp[f"power_clamp_{side}"]
+        for n, q in cp.items():
+            if n != f"power_clamp_{side}" and ((side == "a" and n[-2:] in ("r1", "r2", "h1")) or (side == "b" and n[-2:] in ("r3", "r7"))):
+                part += q
+        out.append((f"power_clamp_{side}", part, "grey"))
+    return out
+
+
+# masses of the W36c parts, kg (bought parts ESTIMATE; Al and FR4 from the drawn volumes)
+FR4 = 1.85e-3                                                                   # g/mm³
+POWER_MASS = dict(power_board_parts=0.25, logic_board_parts=0.04, ribbon=0.008, spacers=4 * 0.003, k1=K1_MASS, f1=0.06, nh50=5 * NH50_MASS,
+                  th1=0.005, xt90_pair=0.03, leads_10awg=0.25)
+#   power board parts ≈ C1 30 g, 14 studs × 6 g, 10 TO-220 / TO-247 × 4 g, K2 10 g, the rest ≈ 85 g (ESTIMATE); logic parts ≈ 40 g;
+#   10 AWG leads: ≈ 3 m chassis runs × 75 g/m (ESTIMATE, was in the placeholder's 0.08 "K2 / fuses / 10 AWG")
+
+
+def power_masses():
+    """{item: kg} for the W36c electronics + chassis power parts (replaces params Base.power_board_mass 0.75 ESTIMATE) and the
+    printed bracket / posts that belong to the structure (struct_mass)."""
+    Al = 2.70e-3
+    pb = _prism(PB_OUT, 0, PCB_T).volume * FR4 / 1000 + POWER_MASS["power_board_parts"]
+    lb = _prism(LB_OUT, 0, PCB_T).volume * FR4 / 1000 + POWER_MASS["logic_board_parts"]
+    bars = sum(p.volume for _, p in power_board_bars()) * Al / 1000
+    plate = (clamp_plate(-1).volume + clamp_plate(1).volume) * Al / 1000
+    m = POWER_MASS
+    elec = {"power board (4 layers + parts)": pb, "logic board (2 layers + parts)": lb, "heatsink bars (Al)": bars,
+            "spacers + ribbon": m["spacers"] + m["ribbon"], "K1 (ALEV100)": m["k1"], "F1 (MIDI + holder)": m["f1"],
+            "R1–R3, R7 (NH-50) + R5 (RH-50)": m["nh50"], "TH1": m["th1"], "clamp plate (Al)": plate, "XT90 pair": m["xt90_pair"],
+            "10 AWG chassis leads": m["leads_10awg"]}
+    printed = {"power bracket (printed, solid volume × 0.6)": power_bracket().volume * 1.27e-3 * 0.6 / 1000}
+    return elec, printed
+
+
+def power_centroid():
+    """mass-weighted centroid (m, base frame) of the W36c electronics (params Base.power_board_xyz)"""
+    elec, _ = power_masses()
+    sites = {"power board (4 layers + parts)": (60.0, -95.0, 45.0), "logic board (2 layers + parts)": (95.0, -95.0, 90.0),
+             "heatsink bars (Al)": (100.0, -50.0, 49.0), "spacers + ribbon": (90.0, -130.0, 60.0), "K1 (ALEV100)": (K1["c"][0], K1["c"][1], 65.0),
+             "F1 (MIDI + holder)": (F1["c"][0], F1["c"][1], 45.0), "R1–R3, R7 (NH-50) + R5 (RH-50)": (108.0, 108.0, 70.0),
+             "TH1": (131.0, 131.0, 78.0), "clamp plate (Al)": (119.0, 119.0, 60.0), "XT90 pair": (52.0, 76.0, 95.0),
+             "10 AWG chassis leads": (40.0, -20.0, 80.0)}
+    M = sum(elec.values())
+    return M, tuple(round(sum(elec[k] * sites[k][i] for k in elec) / M / 1000, 4) for i in range(3))
+
+
 EB = dict(r=(110.0, 160.0), w=70.0, z=(Z0 + 11.0, Z0 + 41.0), standoff=8.0)      # electronics bay at 45° (local radial r, width); W24b: on 8 mm standoffs
 EB_SCREWS = ((115.0, 28.0), (155.0, -28.0), (115.0, -28.0), (155.0, 28.0))      # belly posts, local (radial, tangential) at 45°; W25d: the first
 #                                                                                   two (diagonal) take a screw, the other two only carry the tray
@@ -826,7 +1143,7 @@ def module():
         out += [(f"caster{az:.0f}_unit", caster_unit(az), "dark"), (f"caster{az:.0f}_guide", caster_guide(az), "white")]
     for side, n in ((1, "l"), (-1, "r")):                                            # A10 v2: removable rear ballast
         out += [(f"ballast_{n}", ballast(side), "dark"), (f"ballast_cradle_{n}", ballast_cradle(side), "white"), (f"ballast_lid_{n}", ballast_lid(side), "white")]
-    out.append(("power_board", power_board(), "dark"))
+    out += power_parts()                                                             # W36c: the W31a board pair + the chassis power parts
     out += deck_top_cover_parts()                                                    # W31b (owner): hides the deck-top screw heads
     return out
 
@@ -1106,9 +1423,66 @@ def fasteners():
         add("electronics", "electronics bay → belly posts", lab, "shcs", 3, 8, (x, y, EB["z"][0] + 2.0 + HEAD[3][1]), up,
             "M3 × 8 ISO 4762", "M3 insert in a printed belly post", BASE_OPEN + ("base_electronics",))
         ins("electronics", "electronics bay → belly posts", lab, 3, (x, y, EB["z"][0]), up)
-    for x, y in PB_SCREWS:
-        add("power_board", "power board (Al clamp plate) → belly pan", f"power board M3 ({x:.0f}, {y:.0f})", "csk", 3, 8, (x, y, Z0), down,
-            "M3 × 8 ISO 10642", "M3 tapped in the 5 mm Al clamp plate")
+    # W36c: the W31a board stack (docs/rnd/safety_board_kicad.md): the 4 M3 M-F spacers' male ends go through the power board
+    # into the inserts of 4 printed belly posts (the spacers are parts: power_board_spacer_*), the logic board takes 4 × M3 × 6
+    # into the spacers' tops, the strip's power-only post an M3 × 8; the chassis power parts (K1, F1 + R5 bracket, clamp plates)
+    for k, (x, y) in enumerate(PB_POSTS):
+        lab = f"board post M3 ({x:.1f}, {y:.1f})"
+        ins("power_board", "power board → printed belly posts (spacers / M3 × 8)", lab, 3, (x, y, PB_Z), up)
+        if k == len(PB_STACKS):
+            add("power_board", "power board → printed belly posts (spacers / M3 × 8)", f"power board M3 ({x:.1f}, {y:.1f})", "shcs", 3, 8,
+                (x, y, PB_TOP + HEAD[3][1]), up, "M3 × 8 ISO 4762", "M3 insert in the printed belly post", BASE_OPEN, cb=16.0)   # the hex key past J23's stud (9.5 mm off)
+    for x, y in PB_STACKS:
+        add("logic_board", "logic board → M3 spacers", f"logic board M3 ({x:.1f}, {y:.1f})", "shcs", 3, 6, (x, y, LB_Z + PCB_T + HEAD[3][1]), up,
+            "M3 × 6 ISO 4762", "the spacer's M3 female thread", BASE_OPEN)
+    for fx_, fy_ in K1["feet"]:
+        x, y = K1["c"][0] + fx_, K1["c"][1] + fy_
+        lab = f"K1 foot M4 ({x:.0f}, {y:.0f})"
+        add("k1", "K1 contactor → printed belly bosses", lab, "shcs", 4, 12, (x, y, K1["z0"] + K1["flange"][2] + HEAD[4][1]), up,
+            "M4 × 12 ISO 4762", "M4 insert in a printed belly boss", BASE_OPEN, cb=K1["body"][2] + 2.0)   # a long-arm key beside the body (head 4 mm off it)
+        ins("k1", "K1 contactor → printed belly bosses", lab, 4, (x, y, K1["z0"]), up)
+    zf = Z0 + BELLY_T
+    for x, y in BRACKET["screws"]:
+        lab = f"power bracket M3 ({x:.0f}, {y:.0f})"
+        add("power_bracket", "power bracket (F1, R5, XT90) → belly pan", lab, "csk", 3, 8, (x, y, Z0), down, "M3 × 8 ISO 10642",
+            "M3 insert set in the bracket's floor")
+        ins("power_bracket", "power bracket (F1, R5, XT90) → belly pan", lab, 3, (x, y, zf + INS[3][1]), down)
+    for sx, sy in F1["screws"]:
+        x, y = F1["c"][0] + sx, F1["c"][1] + sy
+        lab = f"F1 holder M3 ({x:.0f}, {y:.0f})"
+        add("power_bracket", "F1 holder → power bracket (bench)", lab, "shcs", 3, 10, (x, y, zf + BRACKET["floor"] + 4.0 + HEAD[3][1]), up,
+            "M3 × 10 ISO 4762", "M3 insert in the bracket's floor", ("@construction",))
+        ins("power_bracket", "F1 holder → power bracket (bench)", lab, 3, (x, y, zf + BRACKET["floor"]), up)
+    for sg in (1, -1):
+        hx, hz = NH50["holes"][0] / 2 * sg, NH50["holes"][1] / 2 * sg
+        x, z = R5["c"][0] + hx, R5["z0"] + NH50["body"][1] / 2 + hz
+        lab = f"R5 M3 ({x:.0f}, {z:.0f})"
+        yw = BRACKET["wall"][0]
+        add("power_bracket", "R5 (RH-50) → power bracket wall (bench)", lab, "shcs", 3, 10, (x, yw - 3.0 - HEAD[3][1], z), (0.0, -1.0, 0.0),
+            "M3 × 10 ISO 4762", "M3 insert in the bracket's wall", ("@construction",))
+        ins("power_bracket", "R5 (RH-50) → power bracket wall (bench)", lab, 3, (x, yw, z), (0.0, -1.0, 0.0))
+    c = CLAMP
+    a = math.radians(c["az"])
+    rz = lambda u, v: (u * math.cos(a) - v * math.sin(a), u * math.sin(a) + v * math.cos(a))
+    for side, pn in ((-1, "a"), (1, "b")):
+        n = (-math.sin(a) * side, math.cos(a) * side, 0.0)                     # outward web normal (toward the resistors)
+        for u in c["screws"]:
+            x, y = rz(u, side * (c["v"][1] + c["foot"] / 2))
+            add("clamp", "clamp plate foot → belly pan", f"clamp plate {pn} M4 ({x:.0f}, {y:.0f})", "csk", 4, 8, (x, y, Z0), down,
+                "M4 × 8 ISO 10642", "M4 tapped in the 4 mm 6061 foot")
+        for ref, (u, s_) in c["res"].items():
+            if s_ != side:
+                continue
+            for sg in (1, -1):
+                uu, zz = u + NH50["holes"][0] / 2 * sg, c["res_z"] + NH50["body"][0] / 2 + NH50["holes"][1] / 2 * sg
+                x, y = rz(uu, side * (c["v"][1] + 3.0 + HEAD[3][1]))
+                add("clamp", "NH-50 → clamp plate web (bench)", f"{ref} M3 ({uu:.0f}, {zz:.0f})", "shcs", 3, 6, (x, y, zz), n,
+                    "M3 × 6 ISO 4762", "M3 tapped in the 4 mm 6061 web", ("@construction",))   # bench: the flange holes lie outside the housing (drawn as a solid envelope)
+    for sg in (1, -1):
+        uu = c["th1"][0] + TH1["screws"] * sg
+        x, y = rz(uu, -(c["v"][0] - 1.0 - HEAD[3][1]))
+        add("clamp", "TH1 → clamp plate a (bench)", f"TH1 M3 ({uu:.0f})", "shcs", 3, 6, (x, y, c["th1"][1]), (-math.sin(a), math.cos(a), 0.0),
+            "M3 × 6 ISO 4762", "M3 tapped in the 4 mm 6061 web", ("@construction",))
     for k, e in enumerate(out):
         e["key"] = f"base_{e['group']}"
         e["name"] = f"fx_base_{e['group']}_{k:03d}"
@@ -1275,8 +1649,16 @@ def fastener_loads():
     row("battery", nbt, "M3 × 8 countersunk into M3 inserts (2 diagonal; the lips sit in the rebates all round)", f"battery 1.1 kg + tray 0.1 kg × 3 g, {nbt} screws",
         1.2 * G * 3 / nbt, C["ins"][3], "insert pull-out")
     row("electronics", 2, "M3 × 8 into inserts in 2 of the 4 printed belly posts", "0.35 kg × 3 g, 2 screws", 0.35 * G * 3 / 2, C["ins"][3], "insert pull-out")
-    row("power_board", len(PB_SCREWS), "M3 × 8 countersunk into the tapped Al plate (2 diagonal)", f"0.75 kg × 3 g, {len(PB_SCREWS)} screws",
-        0.75 * G * 3 / len(PB_SCREWS), 3.0 * BELLY_T * C["bear"], "csk in the 3 mm belly")
+    ms = 0.30 + 0.06 + 0.012                                                    # W36c: the board stack (2 boards, bars, spacers; ESTIMATE)
+    row("power_board", 5, "4 M3 M-F spacers (male end) + 1 M3 × 8 into M3 inserts in 5 printed belly posts", f"board stack {ms:.2f} kg × 3 g, 5 posts",
+        ms * G * 3 / 5, C["ins"][3], "insert pull-out")
+    row("logic_board", 4, "M3 × 6 into the spacers' female ends", "logic board 0.07 kg × 3 g + 30 N plug pull, 4 screws", (0.07 * G * 3 + 30.0) / 4,
+        C["proof"][3] * 0.3, "M3 thread in a brass spacer (≈ 30 % of the screw's proof load, ESTIMATE)")
+    row("k1", 2, "M4 × 12 into M4 inserts in 2 printed belly bosses", f"K1 {K1_MASS:.2f} kg × 3 g, 2 screws", K1_MASS * G * 3 / 2, C["ins"][4], "insert pull-out")
+    row("power_bracket", 2, "M3 × 8 countersunk from below into M3 inserts in the bracket floor", "bracket + F1 + R5 + XT90 0.2 kg × 3 g + 50 N lead pull, 2 screws",
+        (0.2 * G * 3 + 50.0) / 2, C["ins"][3], "insert pull-out")
+    row("clamp", 4, "M4 × 8 countersunk from below into the tapped 6061 foot (2 per plate)", f"plate + 2 NH-50 {0.10 + 2 * NH50_MASS:.2f} kg × 3 g + 50 N lead pull, 2 screws",
+        ((0.10 + 2 * NH50_MASS) * G * 3 + 50.0) / 2, 3.0 * BELLY_T * C["bear"] * 4 / 3, "csk bearing in the 3 mm belly (M4)")
     return rows
 
 
@@ -1304,4 +1686,5 @@ def fastener_bom():
         r["groups"].add(e["group"])
     out = [(k, v["qty"], v["price"], v["qty"] * v["price"], v["g"], ", ".join(sorted(v["groups"]))) for k, v in rows.items()]
     out.append(("25 mm hook-and-loop battery strap, 300 mm", 1, 1.00, 1.00, 15.0, "battery"))
+    out.append(("M3 × 49.4 M-F hex spacer 5.5 AF (brass, W36c board stack)", len(PB_STACKS), 0.30, 0.30 * len(PB_STACKS), 3.0 * len(PB_STACKS), "power_board"))
     return out
