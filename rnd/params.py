@@ -82,6 +82,7 @@ _RD = ROLL_DRIVES[ROLL_DRIVE]
 # elbow_belt_c: the elbow belt centre distance in the CAD (arm.BELT_C). The masses are the CAD roll-ups (arm.masses(),
 # shoulder.masses()) for that motor set.
 ARM_MOTORS = os.environ.get("PIP_ARM_MOTORS", "d20")   # W35a: D20 default (owner 2026-11-30)
+W32A_ARM_DM = 0.011 + 0.008   # W32a gim6010 bone growth: the 44T (11 g) + housing STIFF_T 5.0 → 5.3 (8 g); the inline sets carry it too (W37a)
 ARM_MOTOR_SETS = {
     # elbow_belt_c (Fable M5, 2026-11-27): the exact centre for the stock belt (rnd/belts.py centre_for: 295-5M → 70.70 mm,
     # 380-5M → 83.89 mm), so the ±1 mm eccentric sits mid-range (at 70.00 the belt used 70 % of it just to fit). D26 (2026-11-27):
@@ -92,7 +93,7 @@ ARM_MOTOR_SETS = {
     # the printed integral pulley ($0); 295-5M → 305-5M (stock-belt exact centre 69.87 + D26_OFFSET 0.55 = 70.42 mm, motor
     # 0.79 mm lower); the 44T shaft + pulley prints 10.5 g heavier (arm.elbow_pulley_hub volume × 1.27 × 0.7) + 0.6 g belt.
     "gim6010": dict(shoulder_pitch=("GIM6010-8", 3.0), elbow=("GIM6010-8", 2.2), elbow_teeth=44, elbow_belt_c=0.07042,
-                    bone_mass_upper=0.94 + 0.011 + 0.008, pitch_module_mass=1.07),   # W32a: + the 44T (11 g) + housing STIFF_T 5.0 → 5.3 (8 g)   # Astra #3 m7 (2026-11-28): integral C45+QT pinion shafts, arm.masses +0.054 (elbow stage), shoulder.masses +0.14 (the v4 roll-up never counted the 20T + Ø12 shaft)   # D26 (2026-11-27): no Oldham, C45 stub + 6001, pitch idler: CAD −34 g arm, −24 g pitch module   # merged: + Neon F3 crush sleeves (+0.05) + metal pitch Oldham hub (+0.017)   # Neon #2 (2026-11-27, cartridge track): + 6061 elbow core tube (51 g, arm.ELBOW_CORE) + metal motor-side Oldham hub (+17 g over the printed one) = 0.85 → 0.92; the pitch hub (+17 g) and the yaw hub (+17 g) are for shoulder.masses() / roll.masses() (they still count it printed)    # merged: + C1/M8 hub tie studs + ring + 608 balancer pulleys (+0.05)    # D24 v2 / Fable M5 (2026-11-27): D50 Oldham (+29 g per stage; arm.masses 1.028 → 1.055, shoulder.masses 0.791 → 0.818) + the elbow AS5048A bracket/board/magnet (+12 g, ESTIMATE): 0.81 → 0.85, 0.80 → 0.83. R2b last mile (2026-11-27): housing 238 → 349 g (arm.STIFF_T 4.3 + SIDE_T 2.8), 0.79 → 0.90, minus the yaw KX74 socket (88 g, now in the roll track's bolted yaw stage) → 0.81; shoulder.masses() 0.729 → 0.791 (balancer crank + fork + spring ring, closed bracket windows), 0.76 → 0.80
+                    bone_mass_upper=0.94 + W32A_ARM_DM, pitch_module_mass=1.07),   # W32a: + the 44T (11 g) + housing STIFF_T 5.0 → 5.3 (8 g)   # Astra #3 m7 (2026-11-28): integral C45+QT pinion shafts, arm.masses +0.054 (elbow stage), shoulder.masses +0.14 (the v4 roll-up never counted the 20T + Ø12 shaft)   # D26 (2026-11-27): no Oldham, C45 stub + 6001, pitch idler: CAD −34 g arm, −24 g pitch module   # merged: + Neon F3 crush sleeves (+0.05) + metal pitch Oldham hub (+0.017)   # Neon #2 (2026-11-27, cartridge track): + 6061 elbow core tube (51 g, arm.ELBOW_CORE) + metal motor-side Oldham hub (+17 g over the printed one) = 0.85 → 0.92; the pitch hub (+17 g) and the yaw hub (+17 g) are for shoulder.masses() / roll.masses() (they still count it printed)    # merged: + C1/M8 hub tie studs + ring + 608 balancer pulleys (+0.05)    # D24 v2 / Fable M5 (2026-11-27): D50 Oldham (+29 g per stage; arm.masses 1.028 → 1.055, shoulder.masses 0.791 → 0.818) + the elbow AS5048A bracket/board/magnet (+12 g, ESTIMATE): 0.81 → 0.85, 0.80 → 0.83. R2b last mile (2026-11-27): housing 238 → 349 g (arm.STIFF_T 4.3 + SIDE_T 2.8), 0.79 → 0.90, minus the yaw KX74 socket (88 g, now in the roll track's bolted yaw stage) → 0.81; shoulder.masses() 0.729 → 0.791 (balancer crank + fork + spring ring, closed bracket windows), 0.76 → 0.80
     # FROM CAD (2026-11-27, PIP_ARM_MOTORS=d20): elbow housing 98 → 109 wide (the Ø102.6 can), 12 mm taller at the top (belt centre
     # 70 → 84.0 mm, 76T belt: the can has to clear the −Y 61808 boss) and 16 mm deeper (the integral 60T), Ø50 Oldham,
     # Ø84 flange. CAD deltas over the GIM6010 set: arm.masses() 0.995 → 1.138 kg (+0.14: housing + seat caps +40 g, 60T +37 g,
@@ -108,15 +109,16 @@ ARM_MOTOR_SETS = {
     # rnd/inline_study.py MASS_LINES (FROM CAD removals, ESTIMATE additions); the study asserts these numbers match them.
     # Optional keys (absent = today's yaw): upper_yaw, yaw_stage_dm (kg added to the roll drive's yaw_stage_mass),
     # yaw_drop_dm (m added to the roll drive's yaw_drop; the coaxial yaw motor sits under the roll motor).
-    # I1 all SteadyWin: GIM8108-36 at pitch + elbow, GIM6010-48 at yaw.
+    # W37a: the inline masses are deltas on the gim6010 roll-up, so they carry its W32a growth too (W32A_ARM_DM; inline_study's
+    # MASS_LINES assert read 0.706 vs 0.722 without it). I1 all SteadyWin: GIM8108-36 at pitch + elbow, GIM6010-48 at yaw.
     "inline": dict(shoulder_pitch=("GIM8108-36", 1.0), elbow=("GIM8108-36", 1.0), upper_yaw=("GIM6010-48", 1.0), elbow_teeth=20,
-                   elbow_belt_c=0.07095, bone_mass_upper=0.54, pitch_module_mass=0.80, yaw_stage_dm=-0.31, yaw_drop_dm=0.025),
+                   elbow_belt_c=0.07095, bone_mass_upper=0.54 + W32A_ARM_DM, pitch_module_mass=0.80, yaw_stage_dm=-0.31, yaw_drop_dm=0.025),
     # I2a mixed: as I1 with a dual-encoder DM-J4340-2EC at yaw (40:1, 9 / 27 N·m).
     "inline_dm": dict(shoulder_pitch=("GIM8108-36", 1.0), elbow=("GIM8108-36", 1.0), upper_yaw=("DM-J4340-2EC", 1.0), elbow_teeth=20,
-                      elbow_belt_c=0.07095, bone_mass_upper=0.55, pitch_module_mass=0.80, yaw_stage_dm=-0.34, yaw_drop_dm=0.015),
+                      elbow_belt_c=0.07095, bone_mass_upper=0.55 + W32A_ARM_DM, pitch_module_mass=0.80, yaw_stage_dm=-0.34, yaw_drop_dm=0.015),
     # I2b mixed: as I2a with a dual-encoder DM-J8009-2EC at the elbow (9:1 single stage, 20 / 40 N·m).
     "inline_dm8009": dict(shoulder_pitch=("GIM8108-36", 1.0), elbow=("DM-J8009-2EC", 1.0), upper_yaw=("DM-J4340-2EC", 1.0), elbow_teeth=20,
-                          elbow_belt_c=0.07095, bone_mass_upper=0.53, pitch_module_mass=0.80, yaw_stage_dm=-0.34, yaw_drop_dm=0.015),   # Astra #3 m7: 0.54 → 0.53 (the elbow stage it removes is 0.054 heavier, MASS_LINES)
+                          elbow_belt_c=0.07095, bone_mass_upper=0.53 + W32A_ARM_DM, pitch_module_mass=0.80, yaw_stage_dm=-0.34, yaw_drop_dm=0.015),   # Astra #3 m7: 0.54 → 0.53 (the elbow stage it removes is 0.054 heavier, MASS_LINES)
     # B1y (Astra review #3 Part A, 2026-11-28: "the next variant I would study is B1 plus only the DM-J4340 yaw"): the D20 set
     # (GIM8108-8 + 3:1 belts at pitch and elbow, CAD masses as "d20") with a coaxial dual-encoder DM-J4340-2EC at upper-arm yaw
     # in place of the off-axis GIM6010-8 + 2:1 belt stage. Yaw deltas as I2a (rnd/inline_study.py YAW_LINES); the upper-bone
