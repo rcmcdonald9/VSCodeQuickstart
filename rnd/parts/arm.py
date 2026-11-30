@@ -610,6 +610,18 @@ HX = {
 # the motor's rear over the can's rear face (WRP_WAY) and the ribbon's DM-J4310 drop round the can's +X side under its socket
 # (WRP_DROP_WAY; harness_cad L-WRP / L-TRK-D use these points). Both pass through the forearm's wrist-end web in channels cut
 # along their filleted centrelines (_route_path), Ø5.3, outside the CSI bridge's 3 mm cover relief.
+# W37a (D20; rnd.parts.harness_cad: L-TRK-A through cassette plate A 0.7 mm, L-TRK-E through the can / motor 12.8 mm): the
+# paths above were drawn for the GIM6010 housing (top z −74.7, the channel under it at z −80). In the D20 housing the top is
+# at z −63 and the can's top 1.5 mm under the skin, so nothing passes under the top over the can:
+# - bone_ribbon: out of the neck tube's bottom end, under the top layer over plate A (top z −73 at x 0; 2.3 mm under the
+#   ribbon) and plate B (top z −90; corner y 42.9), then down the +Y slab's channel as before (harness_cad L-TRK-A);
+# - elb_lead: the node lead (L-TRK-E) leaves the pod through a 9 × 4 slot in the node fence (z −58), runs over the housing's
+#   top on the centre plane (2 mm over the skin, between the neck gussets at ±45°) and into the neck tube through a slot in
+#   the socket and the tube's bottom end (z −61), where it meets the arm ribbon (cut in upper_bone and cf_neck).
+if D20:
+    HX["bone_ribbon"] = [(0.0, 3.0, -45.0), (0.0, 6.0, -66.0), (0.0, 24.0, -74.0), (0.0, 49.0, -88.0), (0.0, 49.0, -149.0)]
+    HX["elb_lead"] = [(-1.0, -58.0, -61.0), (0.0, -50.0, -58.0), (0.0, -40.0, -59.5), (0.0, -30.0, -61.0), (0.0, -24.0, -61.1),
+                      (0.0, -12.0, -60.5), (0.0, 0.0, -58.0)]
 WRP_PLUG = (45.0, 88.0, -291.0)
 WRP_WAY = [(0.0, 93.5, -280.0), (0.0, 95.3, -270.0), (14.0, 95.3, -262.0), (43.0, 95.3, -256.0), (45.0, 88.0, -268.0), WRP_PLUG]
 # the drop runs 4.1 mm behind the pigtail (y 99.4, in the wrist covers' second relief, covers.WRIST_RELIEF_D) where they cross
@@ -687,6 +699,8 @@ def harness_cuts(part: str):
         c += ch(HX["elb_lead"], 9.0, 4.0, wdir=(1, 0, 0))          # W33c: now the elbow-node lead's (L-TRK-E); the W26a een_lead groove is retired
         return c
     if part == "cf_neck":
+        if D20:                                                                          # W37a: the node lead's slot at the tube's bottom end
+            return ch(HX["elb_lead"][3:], 9.0, 4.0, wdir=(1, 0, 0))
         return ch(HX["bone_ribbon"][:5], 12.0, 4.4, wdir=(1, 0, 0))
     if part == "forearm":
         k, d = ESPRING, ESPRING["dog"]

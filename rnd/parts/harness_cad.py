@@ -597,6 +597,19 @@ def _u_bottom(z_fix, Lr, lift=LIFT):
     return (z_fix + z_m - Lr) / 2
 
 
+# W37a (D20): the GIM8108-8 pitch cans' rear faces stand at |y| 46.6 (GIM6010 56.6), so the torso leads' lanes beside the
+# carriage (umbilical y 47, pawl y 53, head lead y −47) ran through them. From the shoulder tie's window (|y| 44 … 57) they
+# now drop into the 3.6 mm between the carriage's side face (|y| 43) and the cans' rear faces, once past the tie (x > −70,
+# where the cans' sleeves start at x −61 at that height): the umbilical (2.9 mm ribbon) and the pawl lead (Ø3.3) at Y_GAP,
+# the pawl lead ≥ 20 mm above the umbilical; the head lead mirrored on −y.
+Y_GAP = 44.8
+
+
+def _d20_pitch():
+    from . import cartridge_m as cm, shoulder
+    return shoulder.MOT is cm.MOTOR_8108
+
+
 def torso_routes():
     R = []
     zU = _u_bottom(UMB["fold"], UMB["Lr"])
@@ -608,7 +621,8 @@ def torso_routes():
            ("world", (DUCT_X, UMB["y_feed"], UMB["fold"] + 6)), ("world", (DUCT_X, UMB["y_fixed"], UMB["fold"] + 6)),
            ("lift~0.5", (DUCT_X, UMB["y_fixed"], zU - rU)), ("lift~0.5", (DUCT_X, UMB["y_move"], zU - rU)),
            ("lift", (DUCT_X, UMB["y_move"], zp)), ("lift", (DUCT_X, UMB["y_move"], zp + 24)), ("lift", (-112.0, 52.0, zp + 28)),
-           ("lift", (-98.0, 50.0, zp + 28)), ("lift", (-56.0, 47.0, zp + 28)), ("lift", (-8.0, 47.0, 757.0)), ("lift", (-4.0, 36.0, 757.0)),
+           ("lift", (-98.0, 50.0, zp + 28))] + ([("lift", (-66.0, 50.0, zp + 28)), ("lift", (-58.0, Y_GAP, zp + 32)), ("lift", (-20.0, Y_GAP, 750.0)), ("lift", (-8.0, Y_GAP, 757.0))]
+                                                if _d20_pitch() else [("lift", (-56.0, 47.0, zp + 28)), ("lift", (-8.0, 47.0, 757.0))]) + [("lift", (-4.0, 36.0, 757.0)),
            ("lift", _hub("UMB", 757.0)), ("lift", _hub("UMB"))]                # W33b: up past the bracket's window, over the pitch drop
     R.append(_mk("U-UMB", {"16e": 4, "18e": 4, "26tp": 1, "26c": 12}, umb, ribbon=True, group="lift umbilical",
                  cross={8: "loop:lift", 10: "loop:lift"}, flex=range(8, 11), full=(8, 10), skip=(8.0, 2.0),
@@ -620,14 +634,17 @@ def torso_routes():
     zH = _u_bottom(HEADL["top"], HEADL["Lr"])
     ycH = (HEADL["y_fixed"] + HEADL["y_move"]) / 2
     rH = (HEADL["y_fixed"] - HEADL["y_move"]) / 2
-    head = [("lift", _hub("HLIFT")), ("lift", _hub("HLIFT", 757.0)), ("lift", (-4.0, -36.0, 757.0)), ("lift", (-8.0, -47.0, 757.0)),
-            ("lift", (-56.0, -47.0, zp + 28)), ("lift", (-98.0, -50.0, zp + 28)), ("lift", (-112.0, -54.0, zp + 26)),
+    oH = 2 if _d20_pitch() else 0                  # W37a: the D20 lane adds 2 points before the loop (its index keys below)
+    head = [("lift", _hub("HLIFT")), ("lift", _hub("HLIFT", 757.0)), ("lift", (-4.0, -36.0, 757.0))] + (
+            [("lift", (-8.0, -Y_GAP, 757.0)), ("lift", (-20.0, -Y_GAP, 750.0)), ("lift", (-58.0, -Y_GAP, zp + 32)), ("lift", (-66.0, -50.0, zp + 28))]
+            if _d20_pitch() else [("lift", (-8.0, -47.0, 757.0)), ("lift", (-56.0, -47.0, zp + 28))]) + [
+            ("lift", (-98.0, -50.0, zp + 28)), ("lift", (-112.0, -54.0, zp + 26)),
             ("lift", (DUCT_X, HEADL["y_move"], zp + 24)), ("lift", (DUCT_X, HEADL["y_move"], zp)),
             ("lift~0.5", (DUCT_X, HEADL["y_move"], zH - rH)), ("lift~0.5", (DUCT_X, HEADL["y_fixed"], zH - rH)),
             ("world", (DUCT_X, HEADL["y_fixed"], HEADL["top"])), ("world", (DUCT_X, -36.0, 1185.0)), ("world", (-128.0, -36.0, 1228.0)),
             ("world", (-110.0, -34.0, 1236.0)), ("world", (-110.0, -34.0, 1244.0))]
     R.append(_mk("H-LIFT", {"18e": 2, "22e": 2, "26tp": 1, "26c": 1, "usb3f": 1}, head, ribbon=True, group="head lead",
-                 cross={8: "loop:lift", 10: "loop:lift"}, flex=range(8, 11), full=(8, 10), skip=(2.0, 2.0),   # W33b: the frame changes (were labelled 6 / 8, one off)
+                 cross={8 + oH: "loop:lift", 10 + oH: "loop:lift"}, flex=range(8 + oH, 11 + oH), full=(8 + oH, 10 + oH), skip=(2.0, 2.0),   # W33b: the frame changes (were labelled 6 / 8, one off); W37a: + oH points
                  via={"spine_pod": "spine pod: side walls out to |y| 63 + floor slots for the ribbons, duct hole +4 mm on −y, +14 on +y (fold well)",
                       "collar": "torso collars: duct hole +4 mm on −y, +14 on +y (the umbilical fold and fixed leg)", "torso_shell": "torso back wall: ribbon slot",
                       "back_plate": "back plate: ribbon slot", "mast_cap": "mast cap: floor opening beside the duct (−y) + 6 × 24 ribbon slot in its top beside the head bracket"},
@@ -645,8 +662,10 @@ def torso_routes():
                  group="pigtail", note="speaker (3 W, Ø40): not in the CAD; drawn behind the chest at the lower front"))
     R.append(_mk("T-MIC", {"usb2": 1}, [("lift", (100.0, 0.0, 851.0)), ("lift", (100.0, 0.0, 785.0)), ("lift", _hub("MIC", 785.0)), ("lift", _hub("MIC"))],
                  group="pigtail", note="USB mic array: not in the CAD; drawn under the torso top at the front; W33b: down inside the AI bay's ring and under its rear wall"))
-    R.append(_mk("T-PWL", {"18s": 2}, [("lift", (-110.0, 23.0, 741.0)), ("lift", (-108.0, 47.0, 744.0)), ("lift", (-98.0, 53.0, 744.0)),
-                 ("lift", (-56.0, 53.0, 744.0)), ("lift", (-28.0, 53.0, 764.0)), ("lift", _hub("PIT", 764.0)), ("lift", _hub("PWL", 764.0)), ("lift", _hub("PWL"))],
+    pwl = ([("lift", (-76.0, 53.0, 744.0)), ("lift", (-63.5, Y_GAP, 748.0)), ("lift", (-30.0, Y_GAP, 766.0))] if _d20_pitch() else
+           [("lift", (-56.0, 53.0, 744.0)), ("lift", (-28.0, 53.0, 764.0))])   # W37a D20: in the carriage / can gap above the umbilical
+    R.append(_mk("T-PWL", {"18s": 2}, [("lift", (-110.0, 23.0, 741.0)), ("lift", (-108.0, 47.0, 744.0)), ("lift", (-98.0, 53.0, 744.0))] + pwl + [
+                 ("lift", _hub("PIT", 764.0)), ("lift", _hub("PWL", 764.0)), ("lift", _hub("PWL"))],
                  group="pigtail", skip=(4.0, 1.0),
                  via={"torso_shell": "torso back wall: ribbon slot", "back_plate": "back plate: ribbon slot"}))
     return R
@@ -755,6 +774,9 @@ def arm_routes(s):
                  skip=(0.0, 0.0), via=ARM_VIA))
     # upper arm: down the neck tube (elbow node inside it) → over the cartridge → +Y wall channel → elbow cassette
     up = [(0.0, 0.0, -20.0), (0.0, 4.0, -45.0), (0.0, 8.0, -70.0), (0.0, 30.0, -80.0), (0.0, 49.0, -94.0), (0.0, 49.0, -146.0)]
+    from . import arm
+    if arm.D20:                                    # W37a: under the D20 housing's top over cassette plates A and B (arm.HX["bone_ribbon"])
+        up = [(0.0, 0.0, -20.0)] + [p for p in arm.HX["bone_ribbon"] if p[2] > -147.0] + [(0.0, 49.0, -146.0)]
     R.append(_mk(f"{S}-TRK-A", {**ARM_RIBBON, "sts3": 1, "sh4": 1}, [(f("arm"), p) for p in up], ribbon=True, group="arm trunk",
                  skip=(0.0, 1.0), via=ARM_VIA, note="below the elbow node the ribbon also carries 12 V + TTL (servos) and the I²C pair (tactile, ToF)"))
     # elbow crossing → forearm's elbow end → CF tube → wrist end (DM-J4310 drop, CSI bridge)
@@ -783,10 +805,13 @@ def arm_routes(s):
     R.append(_mk(f"{S}-TRK-W", {"sts3": 1, "sh4": 1, "usb2": 1} if rackg else {"sts3": 1, "sh4": 1, "csi": 1}, wr, ribbon=True, group="arm trunk", cross={0: "spring:wrist", 4: "spring:wroll"},
                  skip=(0.0, 1.0), via=wvia))
     # motor and sensor pigtails
-    R.append(_mk(f"{S}-PIT", {"16s": 2, "26tp": 1}, [(f("sh"), p) for p in [(-70.0, -144.0, 0.0), _hub_sh("PIT", 750.0), _hub_sh("PIT")]],
+    from . import shoulder as _sh, cartridge_m as _cm
+    d20p = _sh.MOT is _cm.MOTOR_8108               # W37a: the D20 pitch can's rear face is 10 mm further in (|y| 46.6, was 56.6)
+    R.append(_mk(f"{S}-PIT", {"16s": 2, "26tp": 1}, [(f("sh"), p) for p in [(-70.0, -154.0 if d20p else -144.0, 0.0), _hub_sh("PIT", 750.0), _hub_sh("PIT")]],
                  group="pigtail", skip=(2.0, 2.0)))                              # W33b: off the can's inboard face straight down onto the board
     R.append(_mk(f"{S}-PEN", {"sh4": 1, "26c": 1}, [(f("sh"), p) for p in [(-8.0, -82.0, 14.0), (-8.0, -96.0, 22.0), (-10.0, -120.0, 30.0),
-                 (-16.0, -150.0, 14.0), _hub_sh_pt((28.0, 50.0, 762.0)), _hub_sh("PEN", 744.0), _hub_sh("PEN")]], group="pigtail", skip=(1.0, 0.0), via=ARM_VIA,
+                 ] + ([(-16.0, -154.0, 14.0), _hub_sh_pt((30.0, 42.0, 760.0))] if d20p else [(-16.0, -150.0, 14.0), _hub_sh_pt((28.0, 50.0, 762.0))])
+                 + [_hub_sh("PEN", 744.0), _hub_sh("PEN")]], group="pigtail", skip=(1.0, 0.0), via=ARM_VIA,
                  note="pitch encoder (AS5048A, SPI) → torso node: it is on the torso side of the detach plug"))
     # W33c: the roll motor's plug sits on the motor's outboard top in front of the link's bridge, plugged along +X once the motor
     # is in (roll.ROL_WAY); the shoulder ribbon's roll drop comes up through the bridge to the socket (L-TRK-RD, roll.ROL_DROP_WAY)
@@ -826,15 +851,21 @@ def arm_routes(s):
     # plugs go in along ±X from either side of the node board with the bay open (ELBOW_PLUGS), the node joins the arm ribbon in
     # the neck through the W26a elbow-lead channel under the housing top (L-TRK-E)
     ex, nx = ELBOW_PLUGS["ELB"], ELBOW_PLUGS["EEN"]
-    R.append(_mk(f"{S}-ELB", {"18e": 2, "26tp": 1}, [(f("arm"), p) for p in [(0.0, -66.0, -129.5), (0.0, -67.5, -125.0), (-22.0, -67.5, -104.0),
-                 (-25.0, -67.5, -92.0), (-33.0, -66.0, -83.0), (-40.0, -65.0, -74.0), (-40.0, ex[1], ex[2] - 6.0), (-32.0, ex[1], ex[2]), ex]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, ribbon=True, flex=(1, 2, 3),
+    elb = [(0.0, -66.0, -129.5), (0.0, -67.5, -125.0), (-22.0, -67.5, -104.0), (-25.0, -67.5, -92.0), (-33.0, -66.0, -83.0), (-40.0, -65.0, -74.0)]
+    een = [(0.0, -70.0, -189.0), (12.0, -67.5, -175.0), (12.0, -67.5, -110.0), (24.0, -67.5, -94.0), (30.0, -66.0, -84.0), (36.0, -65.0, -74.0)]
+    if arm.D20:   # W37a: the D20 can's rear face is at y −75.4 (GIM6010 −65.4): both leads go up the 4 mm between it and the dome's end
+        yb = -77.4  # wall (y −79.4) inside r 51 (the dome's bosses stand at r 56), then out past the can's top into the pod at |x| 40
+        elb = [(0.0, -76.0, -117.0), (-6.0, yb, -112.0), (-20.0, yb, -96.0), (-30.0, yb, -88.0), (-40.0, yb, -80.0), (-40.0, -66.0, -77.0)]
+        een = [(0.0, -70.0, -189.0), (12.0, -67.5, -175.0), (12.0, yb, -171.0), (20.0, yb, -120.0), (30.0, yb, -88.0), (40.0, yb, -80.0), (40.0, -66.0, -77.0)]
+    R.append(_mk(f"{S}-ELB", {"18e": 2, "26tp": 1}, [(f("arm"), p) for p in elb + [(-40.0, ex[1], ex[2] - 6.0), (-32.0, ex[1], ex[2]), ex]], group="pigtail", skip=(2.0, 0.0), via=ARM_VIA, ribbon=True, flex=(1, 2, 3),
                  note="elbow cartridge: lead out of the rear cap, up the bay into the bay cover's pod and +X into the elbow node (W33c; loose in "
                       "the 4.8 mm between the can cap and the bay cover up the bay: `flex` only drops the two ties there)"))
-    R.append(_mk(f"{S}-EEN", {"sh4": 1}, [(f("arm"), p) for p in [(0.0, -70.0, -189.0), (12.0, -67.5, -175.0), (12.0, -67.5, -110.0),
-                 (24.0, -67.5, -94.0), (30.0, -66.0, -84.0), (36.0, -65.0, -74.0), (36.0, nx[1], nx[2] - 6.0), (28.0, nx[1], nx[2]), nx]], group="pigtail", skip=(6.0, 0.0), via=ARM_VIA,
+    R.append(_mk(f"{S}-EEN", {"sh4": 1}, [(f("arm"), p) for p in een + [(een[-1][0], nx[1], nx[2] - 6.0), (28.0, nx[1], nx[2]), nx]], group="pigtail", skip=(6.0, 0.0), via=ARM_VIA,
                  note="elbow AS5048A: lead up the bay into the pod and −X into the elbow node (W33c)"))
-    R.append(_mk(f"{S}-TRK-E", {"16e": 2, "26tp": 1, "sts3": 1, "sh4": 1}, [(f("arm"), p) for p in [(-1.0, -58.0, -66.0), (0.0, -61.0, -80.4),
-                 (0.0, -44.0, -80.4), (0.0, -30.7, -80.0), (0.0, -13.6, -77.1), (0.0, 4.0, -74.0), (0.0, 7.0, -73.5)]], ribbon=True, group="arm trunk",
+    trke = [(-1.0, -58.0, -66.0), (0.0, -61.0, -80.4), (0.0, -44.0, -80.4), (0.0, -30.7, -80.0), (0.0, -13.6, -77.1), (0.0, 4.0, -74.0), (0.0, 7.0, -73.5)]
+    if arm.D20:                                    # W37a: out through the node fence, over the housing top, into the neck tube (arm.HX["elb_lead"])
+        trke = list(arm.HX["elb_lead"])
+    R.append(_mk(f"{S}-TRK-E", {"16e": 2, "26tp": 1, "sts3": 1, "sh4": 1}, [(f("arm"), p) for p in trke], ribbon=True, group="arm trunk",
                  skip=(1.0, 2.0), via=ARM_VIA, note="elbow-node lead: the node (pod) ↔ the arm ribbon in the neck: 24 V + CAN B2 in, 12 V / TTL + I²C out "
                                                     "(W33c; in the W26a elbow-lead channel under the housing top)"))
     # W33c: the forearm ribbon's DM-J4310 drop (24 V + CAN B2, its bus end) leaves the ribbon at the CSI bridge's tap and runs
