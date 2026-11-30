@@ -4,8 +4,8 @@ HTD 5M, 15 mm, printed pulleys, small pulley on its own bearing hub. **Loop 13 r
 
 | Joint | Teeth | Pitch Ø small / big | Sustained pull vs working | Peak pull vs ultimate/3 | Teeth in mesh | Centre / belt length |
 |---|---|---|---|---|---|---|
-| shoulder_pitch | 20:60 (3.00:1) | 31.8 / 95.5 | 209 / 312 N → 1.5× ✅ | 691 N → 5.6× ultimate ✅ | 7.0 ✅ | 70 / 355 mm |
-| upper_yaw | 20:40 (2.00:1) | 31.8 / 63.7 | 189 / 312 N → 1.7× ✅ | 691 N → 5.6× ultimate ✅ | 8.7 ✅ | 81.48 / 316 mm |
+| shoulder_pitch | 20:60 (3.00:1) | 31.8 / 95.5 | 205 / 312 N → 1.5× ✅ | 691 N → 5.6× ultimate ✅ | 7.0 ✅ | 70 / 355 mm |
+| upper_yaw | 20:40 (2.00:1) | 31.8 / 63.7 | 189 / 312 N → 1.6× ✅ | 691 N → 5.6× ultimate ✅ | 8.7 ✅ | 81.48 / 316 mm |
 | elbow | 20:44 (2.20:1) | 31.8 / 70.0 | 200 / 312 N → 1.6× ✅ | 691 N → 5.6× ultimate ✅ | 8.3 ✅ | 70.42 / 306 mm |
 
 ## D26 direct stages: tension, teeth in mesh, motor bearing (no Oldham)
@@ -107,4 +107,4 @@ Applied moment at the actuator peak = cartridge mass × 3 g × motor mid-length 
 - If coupon tests show tooth jump or creep: switch to PU steel-cord HTD 5M (1268 N working, Mädler) at the same geometry, or to 25 mm belts.
 - **Rejected (loop 3):** remote elbow motor on a long belt.
 
-![elbow belt stage: cartridge M on its pulley hub, 20T→40T HTD 5M](img/elbow_belt_stage.png)
+![elbow belt stage: cartridge M on its pulley hub, 20T→44T HTD 5M](img/elbow_belt_stage.png)

@@ -24,21 +24,21 @@ Report: docs/rnd/fastener_audit.md + .json. Exit 1 if a pair in a track-owned fi
 non-base) has no joint; base and hand gaps are listed for their owners (OWNER_GAPS_OK) and do not fail the check until
 their owners declare them.
 
-**347 touching / stacked part pairs** among 226 parts (left arm + everything else; the right arm is its mirror). **327 have a declared joint, 20 have none: 0 in this track's files, 20 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 17.
+**343 touching / stacked part pairs** among 226 parts (left arm + everything else; the right arm is its mirror). **323 have a declared joint, 20 have none: 0 in this track's files, 20 for the base / hand owners.** Parts not held to the ground (deck0) through declared joints: 17.
 
 | Kind | Pairs |
 |---|---|
-| screw | 163 |
-| clear | 48 |
+| screw | 162 |
+| clear | 46 |
 | captured | 36 |
-| clip | 31 |
+| clip | 32 |
 | **none (gap)** | 20 |
 | bond | 19 |
 | press | 13 |
-| fused | 8 |
+| fused | 7 |
 | mesh | 3 |
-| abut | 3 |
 | bearing | 2 |
+| abut | 2 |
 | slide | 1 |
 
 ## Fastener count (D33, the track's modules; per arm for the arm modules)
@@ -241,7 +241,6 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | rim | top_cover_deck_q1a | 0.44 | clip | W31b cosmetic deck cover: snap bumps click into the 1 mm rim groove | rnd/parts/base.py (audit's reading) |
 | rim | top_cover_deck_q2 | 0.44 | clip | W31b cosmetic deck cover: snap bumps click into the 1 mm rim groove | rnd/parts/base.py (audit's reading) |
 | rim | top_cover_deck_q3 | 0.44 | clip | W31b cosmetic deck cover: snap bumps click into the 1 mm rim groove | rnd/parts/base.py (audit's reading) |
-| rim | lift_cover | 0.0 | clear | 3 mm off the deck; the cover's skirt meets the rim's inner edge | rnd/parts/upper.py |
 | skirt0 | skirt1 | 0.0 | clear | neighbouring quarters meet on their seams (each tabbed to the deck and the belly) | rnd/parts/base.py (audit's reading) |
 | skirt0 | deck3 | 0.0 | screw | 8 × M3 countersunk ('skirt top tab → deck') | rnd/parts/base.py (audit's reading) |
 | skirt0 | skirt3 | 0.0 | clear | neighbouring quarters meet on their seams (each tabbed to the deck and the belly) | rnd/parts/base.py (audit's reading) |
@@ -322,7 +321,7 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | mast_cap_l | mast_cap_r | 0.3 | screw | 1 × M3 × 16 across the split (rear boss) + 1 snap hook under the top plate (W26a, D33: was 2 × M3; hook not drawn) | rnd/parts/covers.py |
 | mast_cap_l | belt_duct | 0.0 | captured | W26a: its top end clamped line-to-line in the two cap halves' floor notches; the foot located in the lift cover's chimney (1 mm) (was 'M3 into the mast's rear face', impossible: the carriage and pod ride between them; ≈ 5 × M3) | rnd/parts/covers.py |
 | mast_cap_r | belt_duct | 0.0 | captured | W26a: its top end clamped line-to-line in the two cap halves' floor notches; the foot located in the lift cover's chimney (1 mm) (was 'M3 into the mast's rear face', impossible: the carriage and pod ride between them; ≈ 5 × M3) | rnd/parts/covers.py |
-| spine_pod | back_plate | 0.0 | fused | W26a (D33): printed with the pod (one part, drawn as two) | rnd/parts/covers.py |
+| spine_pod | back_plate | 0.3 | clip | W33b: a separate print again (W26a had it fused with the pod): its floor tongue closes the pod's floor mouth from below, so it goes on after the pod (along +y, as the guide fits it); 2 snap hooks over the pod floor's edge (not drawn) | rnd/parts/covers.py |
 | arm_hand_finray_fixed | arm_hand_pad_fixed | 0.1 | ❌ | — | — |
 | arm_hand_grip_base | arm_hand_grip_rack | 0.0 | ❌ | — | — |
 | arm_hand_grip_base | arm_hand_grip_rod_0 | 0.09 | ❌ | — | — |
@@ -363,7 +362,7 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | roll_ferrule_m | roll_cover_yaw_tpu_skirt | 0.0 | clear | TPU fins laid over the static parts (soft guard, wedge_skirt_rule) | rnd/parts/roll.py |
 | roll_roll_arm_rear | roll_yaw_block | 0.0 | screw | 2 × M5 × 12: the rear arm's foot → the top plate's inserts | rnd/parts/roll.py |
 | roll_roll_arm_rear | roll_cover_yaw | 0.0 | clear | cut 1.5 mm off the rear arm (both on the roll output) | rnd/parts/roll.py |
-| roll_roll_arm_rear | roll_cover_yaw_tpu_skirt | 0.0 | clear | TPU fins laid over the static parts (soft guard, wedge_skirt_rule) | rnd/parts/roll.py |
+| roll_roll_arm_rear | roll_cover_yaw_tpu_skirt | 0.01 | clear | TPU fins laid over the static parts (soft guard, wedge_skirt_rule) | rnd/parts/roll.py |
 | roll_roll_gim_housing | roll_roll_outflange | 0.3 | bearing | the GIM8108's own output bearing (rotor; 0.3 mm running gap) | rnd/parts/roll.py |
 | roll_roll_gim_housing | roll_cover_roll_front | 0.0 | screw | 2 × M3 × 10 radial through the collar into the stop blocks (FRONT_COLLAR) | rnd/parts/roll.py |
 | roll_roll_link | roll_roll_gim_housing | 0.0 | screw | 8 × M4 × 25 ISO 10642 10.9 from −X through the rear plate and the pressed sleeves into the motor (REAR_SCREW) | rnd/parts/roll.py |
@@ -373,19 +372,16 @@ arm_hand_finger_hook, arm_hand_finray_fixed, arm_hand_grip_pinion, arm_hand_grip
 | roll_roll_spring_hub | roll_roll_spring_ring | 0.5 | clear | the clock-spring cassette's running gap (0.5 mm) | rnd/parts/roll.py |
 | roll_roll_spring_hub | roll_yaw_block | 0.0 | captured | W26a (D33): 2 dogs into the +X clevis boss, trapped between the arm and the ring's cover (was 'screws to the clevis arm', 2 × M3 ESTIMATE, not drawn); dogs not drawn | rnd/parts/roll.py |
 | roll_roll_spring_ring | roll_roll_enc_pcb | 0.0 | screw | 2 × M2 on the ring's bridge (encoder.py) | rnd/parts/roll.py |
-| roll_yaw_band | roll_cover_yaw | 0.0 | abut | touching neighbours, each held by its own joints (no load between them) | — |
 | roll_yaw_block | roll_yaw_plate_bot | 0.0 | screw | 6 × M5 / M4: 4 M5 post bolts + 2 M4 into the end wall's inserts (END_WALL) | rnd/parts/roll.py |
 | roll_yaw_block | roll_yaw_spring_ring | 0.06 | captured | in the side walls' pocket (0.06 mm) | rnd/parts/roll.py |
 | roll_yaw_block | roll_yaw_band | 0.32 | clip | slides up over the plates' outline (0.4 mm); 4 snap lips over the top plate's edge, the bottom plate's skirt below it (W26a; lips not drawn) | rnd/parts/roll.py |
 | roll_yaw_block | roll_yaw_can | 0.0 | screw | 4 × M4 × 12 + washers + nuts: D24 v2 flange ears (site yaw) | rnd/parts/roll.py |
 | roll_yaw_block | roll_yaw_tension_ring | 0.05 | captured | clamped by the flange ears | rnd/parts/roll.py |
 | roll_yaw_block | roll_yaw_enc_pcb | 0.0 | screw | 2 × M2 into the top plate's pilots (encoder.py) | rnd/parts/roll.py |
-| roll_yaw_block | roll_cover_yaw | 0.0 | screw | 2 × M3 × 8 through two foot tabs into inserts in the top plate (W26a, D33: the docstring's 4 → 2 + 2 locating hooks under the plate's edge; not drawn) | rnd/parts/roll.py |
 | roll_yaw_brg_B_6001 | roll_yaw_brg_B_bushing | 0.02 | bond | 6001 bonded in its bushing (Loctite 638) | rnd/parts/roll.py |
 | roll_yaw_can | roll_yaw_can_cap | 0.0 | screw | 2 × M3 × 10 into the sleeve lugs' heat-set inserts | rnd/parts/roll.py |
 | roll_yaw_can | roll_yaw_motor | 0.0 | captured | motor in the can, clamped by its rear cap | rnd/parts/roll.py |
 | roll_yaw_can | roll_yaw_tension_ring | 0.0 | captured | ring between the can nose and wall A (clamped by the ears) | rnd/parts/roll.py |
-| roll_yaw_can | roll_cover_yaw | 0.0 | clear | the hood stands 3 mm round the can; the lead boss's foot meets the rear cap's rim | rnd/parts/roll.py |
 | roll_yaw_can_cap | roll_yaw_motor | 0.0 | screw | 3 × M3 × 8 DIN 7984: rear cap → motor | rnd/parts/roll.py |
 | roll_yaw_flange | roll_yaw_stop_pin | 0.25 | clear | the yaw stop: the pin runs in the flange's arc slot (0.25 mm) | rnd/parts/roll.py |
 | roll_yaw_flange | arm_upper_bone | 0.0 | screw | 6 × M3 × 45 10.9 studs + crush sleeves + nuts on the C45 ring (BONE_TIE) | rnd/parts/roll.py |
