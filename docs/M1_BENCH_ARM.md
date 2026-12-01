@@ -4,8 +4,8 @@
 
 | Scenario (with contingency) | Step 1a | Step 1b | Step 2 | Whole kit |
 |---|---|---|---|---|
-| **Today's plan**: GIM6010 at pitch + elbow, approved inline roll | $970 | $2,060 | $1,566 | **$4,596** |
-| Hold A yes (D20, with its drive parts) + inline roll | $970 | $2,060 | $1,699 | $4,729 |
+| **Today's plan**: D20 (GIM8108-8 at pitch + elbow, adopted 2026-11-30, with its drive parts) + inline roll | $970 | $2,060 | $1,699 | **$4,729** |
+| Before D20: GIM6010 at pitch + elbow, approved inline roll | $970 | $2,060 | $1,566 | $4,596 |
 | Fallback: belt roll (hold B no), GIM6010 at pitch + elbow | $970 | $2,060 | $1,231 | $4,261 |
 
 Hold A (D20) costs **+$133** against the GIM6010 lines (up to +$361 at the dearest motor listing); the inline roll +$335 against the belt roll (up to +$412). Step 1: 15 of 47 lines priced from retailer snapshots, 32 ESTIMATE. Everything except the supplies, the rig (stand, levers, discs, stops, guard), the catch, the measuring and coupon tools and the test kit is reused in the arm and the robot.

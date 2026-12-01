@@ -736,8 +736,8 @@ def main():
          f"Whole kit ${t['plan_c']:,.0f} with contingency (Fable #2 quoted ≈ $720 / ≈ $2,115 for 1a / 1b on the W16b list). "
          f"Option, not in any total: the R17 roll latch {sd(t['opt'])} per arm ({sd(t['opt_c'])} with contingency).", "",
          "| Scenario (with contingency) | Step 1a | Step 1b | Step 2 | Whole kit |", "|---|---|---|---|---|",
-         f"| **Today's plan**: GIM6010 at pitch + elbow, approved inline roll | ${t['s1a_c']:,.0f} | ${t['s1b_c']:,.0f} | ${t['s2_plan_c']:,.0f} | **${t['plan_c']:,.0f}** |",
-         f"| Hold A yes (D20, with its drive parts) + inline roll | ${t['s1a_c']:,.0f} | ${t['s1b_c']:,.0f} | ${t['s2_d20_c']:,.0f} | ${t['d20_c']:,.0f} |",
+         f"| **Today's plan**: D20 (GIM8108-8 at pitch + elbow, adopted 2026-11-30, with its drive parts) + inline roll | ${t['s1a_c']:,.0f} | ${t['s1b_c']:,.0f} | ${t['s2_d20_c']:,.0f} | **${t['d20_c']:,.0f}** |",
+         f"| Before D20: GIM6010 at pitch + elbow, approved inline roll | ${t['s1a_c']:,.0f} | ${t['s1b_c']:,.0f} | ${t['s2_plan_c']:,.0f} | ${t['plan_c']:,.0f} |",
          f"| Fallback: belt roll (hold B no), GIM6010 at pitch + elbow | ${t['s1a_c']:,.0f} | ${t['s1b_c']:,.0f} | ${t['s2_belt_c']:,.0f} | ${t['belt_c']:,.0f} |", "",
          f"Hold A (D20) costs **{sd(t['d_a'])}** against the GIM6010 lines (up to {sd(t['d_a_hi'])} at the dearest motor listing); the inline roll "
          f"{sd(t['d_b'])} against the belt roll (up to {sd(t['d_b_hi'])}). Step 1: {len(S1) - est(S1)} of {len(S1)} lines priced from retailer snapshots, "
