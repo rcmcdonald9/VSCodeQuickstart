@@ -753,7 +753,9 @@ def main():
     L += [f"{i}. {x}" for i, x in enumerate(STEP0, 1)]
     L += ["", "## Step 1a: buy now (bare-motor protocol discovery and the coupons)", "",
           "**What 1a proves:** on the bare, unloaded GIM6010-8 at a 1 A limit, alone on can0, the drive enables, takes a zero-gain then a low-gain "
-          "impedance frame, disables itself on the **CAN timeout**, and keeps a **torque limit in flash** over a power cycle (`python -m sw.gim_discover`, "
+          "impedance frame, and we find out whether it has a **CAN command timeout** and a **torque limit kept in flash** (the manual v2.0 documents "
+          "neither, W50a: if it has none, that is a recorded result, not a fail; the host watchdog + contactor are then the stop and the limit is "
+          "re-sent every boot) (`python -m sw.gim_discover`, "
           "then the vendor tool / manual registers); the DM-J4310 answers on the same bus; the CAN HAT against the two adapters; coupons C9 (bolt "
           "circles), C12 (insert pull-out), C13 (4-ear flange) and C14 (drive stub: the output's tilt stiffness, bearing layout, PCD and pilot, "
           "and the 8 × M3 joint to 1.5 × the peak on a dummy output; Fable #2 M3) ([COUPONS.md](COUPONS.md)). The procedure is docs/M1_RIG.md §3 "
