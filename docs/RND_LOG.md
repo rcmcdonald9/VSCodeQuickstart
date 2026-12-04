@@ -1854,3 +1854,9 @@ One long push instead of half-hour runs. In order:
     - task-sim totals 8/21 nominal and 210/400 Monte Carlo (W45a 183/400);
     - one pushpull trial fails the new ZMP rule at −11 mm.
   - **Wrist pitch with the grip intact:** 4.7 N·m peak against 3 N·m rated, 14 s over rated in a 102 s cycle, 41 °C winding. The same as gim6010; no hardware change needed.
+- **W48a (D36 swappable-hand interface): merged.**
+  - **Interface:** the tool change is at the wrist-roll spindle face: 4 × M3 on a 14 mm circle, plus a centring/bearing-clamp boss. The gripper already detaches there; no CAD or BOM change.
+  - **Pin budget:** 15 conductors, 12 V ≤ 3 A; fits a "hand-ready" 9.1 × 2.2 mm ribbon.
+  - **New switch:** `PIP_HAND` (default none, bit-identical).
+  - **Margins:** today's motors carry a hand no heavier than the gripper side (≈ 0.27 kg). A 0.4–0.8 kg hand fails the wrist-pitch workspace check, wrist-pitch thermal, R2c and R2b. It would need lower payload or wrist-pitch/yaw/elbow motor changes when a hand is chosen.
+  - **Found along the way (affects the gripper today):** since W25b's USB camera lead, the roll clock spring gives 223–259° of the 288° that ±120° roll needs, and harness.py's wrist-roll row is stale. → fix queued.
