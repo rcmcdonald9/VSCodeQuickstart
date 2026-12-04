@@ -412,10 +412,11 @@ class Design:
         return asdict(self)
 
 
-def with_hand(d: Design, kg: float) -> Design:
+def with_hand(d: Design, kg: float, grasp_below: float | None = None) -> Design:
     """D36: copy of d with a fingered hand of `kg` (all-in) on the wrist-roll tool plane in place of the rack gripper
     (RACK_BELOW leaves: the gripper roll-up from gripper_mech_mass, the camera from wrist_cam_mass; arm_sizing / twin drop
-    the gripper STS3215 when hand_mass > 0). The grasp point moves to the hand's (HAND_TOOL). kg = 0 returns d."""
+    the gripper STS3215 when hand_mass > 0). The grasp point moves to the hand's (HAND_TOOL, or grasp_below m under the
+    plane). kg = 0 returns d."""
     if kg <= 0:
         return d
     a = d.arm
@@ -423,7 +424,7 @@ def with_hand(d: Design, kg: float) -> Design:
         a = replace(a, hand_mass=0.0, gripper_mech_mass=a.gripper_mech_mass + RACK_BELOW["mech"], wrist_cam_mass=RACK_BELOW["cam"],
                     l_hand=GRIPPERS[GRIPPER]["l_hand"])
     t = HAND_TOOL
-    return replace(d, arm=replace(a, hand_mass=kg, hand_com=t["plane"] + t["com_below"], l_hand=t["plane"] + t["grasp_below"],
+    return replace(d, arm=replace(a, hand_mass=kg, hand_com=t["plane"] + t["com_below"], l_hand=t["plane"] + (t["grasp_below"] if grasp_below is None else grasp_below),
                                   gripper_mech_mass=a.gripper_mech_mass - RACK_BELOW["mech"], wrist_cam_mass=a.wrist_cam_mass - RACK_BELOW["cam"]))
 
 
