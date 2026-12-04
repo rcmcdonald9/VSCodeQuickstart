@@ -63,7 +63,7 @@ Source of truth: `docs/M1_BENCH_ARM.md` Step 1a. Budget **$844** (cap **$970** w
 | # | Item | Qty | Target $ | Must match |
 |---|---|---|---|---|
 | E1 | Rig fasteners: 16 × **M3 × 10 class 12.9 SHCS**; 8 × **M5 × 12**; 8 × **M6 × 35** + 8 × **Ø12 × 20 mm spacers** (6.5 mm bore); 4 × **M8 × 110**; 2 × **M8 × 65 class 8.8** + nyloc nuts; 4 × **M10 nuts**; 60 × **M4 × 8 button heads** | as listed | 20 | Class 12.9 for the M3 × 10 is required (they hold the hubs). |
-| E2 | Brass heat-set inserts **M4, SHORT: Ø5.6 mm hole × 5.7 mm long**, 100-pack | 1 | 15.93 | **MUST MATCH the length**; standard-length M4 inserts will not fit. Newark, McMaster, CNC Kitchen, Ruthex. |
+| E2 | Brass heat-set inserts **M4, short**, for a **Ø5.6 mm hole**, length **4.0–5.7 mm**, 100-pack | 1 | 15.93 | **MUST MATCH:** the hole is Ø5.6 mm and the insert is **no longer than 5.7 mm** (it goes in a 6 mm flange; the standard 8.1 mm M4 inserts do not fit). 5.7 mm is the maximum, not an exact size. **Approved:** McMaster 94459A130 (4.7 mm long). |
 | E3 | Brass heat-set inserts **M3** (for a Ø4.0–4.1 mm hole), 100-pack | 1 | 12 | |
 | E4 | Stainless screw kit: **M4 × 12 SHCS** + ISO 7089 washers + ISO 4032 nuts; M4 × 12 countersunk; M4 × 12 button heads; an M3/M4 SHCS assortment; **M5 × 30** + nyloc nuts | 1 | 25 | A2/A4 stainless. |
 | E5 | **DIN 7984 M3 × 6** low-head SHCS, class 8.8 (steel), 100-pack | 1 | 10 | **MUST MATCH DIN 7984 (low head)**; ordinary ISO 4762 heads are too tall. |
