@@ -252,6 +252,25 @@ GRIPPERS = {"pivot": dict(l_hand=0.156, gripper_dm=0.0),
             "rack2": dict(l_hand=0.156, gripper_dm=0.067)}
 assert GRIPPER in GRIPPERS, f"PIP_GRIPPER must be one of {list(GRIPPERS)}"
 
+# D36 (owner 2026-12-04; W48a, docs/rnd/hand_interface.md): a later fingered hand on the wrist-roll tool plane, kept open.
+# PIP_HAND=none (default: the rack gripper; nothing changes) | h04 | h06 | h08 swaps everything below the tool plane (the
+# spindle's lower end face, hand frame z −100.4: the gripper, its STS3215 and the camera on it) for a hand of 0.4 / 0.6 /
+# 0.8 kg all-in. with_hand(d, kg) gives the same for any mass (rnd/hand_interface.py sweeps it). No hand CAD exists: the CAD
+# keeps drawing the rack gripper whatever PIP_HAND says; only the params-driven analyses (arm_sizing, payload_study, twin,
+# spring, tip, stiffness's tube term) see the hand.
+# HAND_TOOL (m, ESTIMATE until a hand is chosen): tool plane from the wrist-pitch axis FROM CAD (gripper_rack._zb); hand COM
+# and grasp point below the plane (LEAP-class palm ≈ 100 mm, power grasp at the palm centre; a 5–6 STS3215 tendon hand
+# keeps its servos in the palm right under the plate); COM and grasp offsets off the roll axis (thumb, object in front of
+# the palm), for the wrist-roll torque.
+HAND_TOOL = dict(plane=0.1004, com_below=0.065, grasp_below=0.090, roll_com_off=0.020, roll_pay_off=0.040)
+# FROM CAD (W48a, hand.masses / gripper_rack.masses, rack1): what leaves with the gripper at the tool plane. mech = the
+# gripper roll-up (base, carriage, fingers, rack, pinion, CF rods, hook, pads, screws, ToF + tactile boards); servo = its
+# STS3215 (actuators.yaml); cam = the wrist camera on the gripper's static side (wrist_cam_mass).
+RACK_BELOW = dict(mech=0.159, servo=0.055, cam=0.050)
+HANDS = {"none": 0.0, "h04": 0.4, "h06": 0.6, "h08": 0.8}
+HAND = os.environ.get("PIP_HAND", "none")
+assert HAND in HANDS, f"PIP_HAND must be one of {list(HANDS)}"
+
 
 @dataclass
 class Arm:
@@ -291,6 +310,8 @@ class Arm:
     cf_tubes: bool = True          # carbon-tube neck + forearm (loop 9: bone-bending sag at the hand 4.1 → 1.5 mm)
     gripper_mech_mass: float = 0.28 + LOAD_CHAIN_DM["gripper_mech_mass"] + GRIPPERS[GRIPPER]["gripper_dm"] + W26A_DM["gripper_mech_mass"]  # W26a: + the wrist cassette's drum. W25b: + the PIP_GRIPPER delta (GRIPPERS). W22a: + the W21a wrist roll (6061 spindle, full-complement 6804s; LOAD_CHAIN_DM). D24 (2026-11-27, hand.masses 0.390 → 0.365): KX56 hub + collar → palm boss extension + 6 × M3. FROM CAD (loop 16 gripper v2: fin-ray TPU fingers, tactile pads, palm ToF; rnd/parts/hand.py)
     wrist_cam_mass: float = 0.05
+    hand_mass: float = 0.0         # D36 (W48a): kg of a fingered hand on the tool plane in place of the rack gripper (0 = the gripper; with_hand)
+    hand_com: float = 0.0          # D36: wrist-pitch axis → that hand's COM (m); used only when hand_mass > 0
     payload: float = 1.0           # kg at the grasp point (R2)
     # Elbow motor placement (W44a): elbow_motor_dz None = motor on the elbow axis (booked at the elbow, on the forearm);
     # a distance (m) = the motor's centroid sits that far above the elbow axis along the upper arm, elbow_motor_y (m, CAD +Y =
@@ -391,7 +412,22 @@ class Design:
         return asdict(self)
 
 
-BASELINE = Design()
+def with_hand(d: Design, kg: float) -> Design:
+    """D36: copy of d with a fingered hand of `kg` (all-in) on the wrist-roll tool plane in place of the rack gripper
+    (RACK_BELOW leaves: the gripper roll-up from gripper_mech_mass, the camera from wrist_cam_mass; arm_sizing / twin drop
+    the gripper STS3215 when hand_mass > 0). The grasp point moves to the hand's (HAND_TOOL). kg = 0 returns d."""
+    if kg <= 0:
+        return d
+    a = d.arm
+    if a.hand_mass > 0:
+        a = replace(a, hand_mass=0.0, gripper_mech_mass=a.gripper_mech_mass + RACK_BELOW["mech"], wrist_cam_mass=RACK_BELOW["cam"],
+                    l_hand=GRIPPERS[GRIPPER]["l_hand"])
+    t = HAND_TOOL
+    return replace(d, arm=replace(a, hand_mass=kg, hand_com=t["plane"] + t["com_below"], l_hand=t["plane"] + t["grasp_below"],
+                                  gripper_mech_mass=a.gripper_mech_mass - RACK_BELOW["mech"], wrist_cam_mass=a.wrist_cam_mass - RACK_BELOW["cam"]))
+
+
+BASELINE = with_hand(Design(), HANDS[HAND])     # D36: PIP_HAND=none (default) leaves Design() as it is
 
 
 def with_roll_drive(d: Design, drive: str) -> Design:

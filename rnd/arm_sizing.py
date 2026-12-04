@@ -42,7 +42,9 @@ def point_masses(d: Design, reach: float | None = None):
               *((("elbow hub", a.elbow_hub_mass, lu),) if a.elbow_hub_mass else ()))),
            ("fore bone", a.bone_mass_fore - sum(p[1] for p in cf), fx(0.5 * lf)), *cf, ("wrist_pitch", m["wrist_pitch"], fx(lf)),
            ("wrist_roll", m["wrist_roll"], fx(lf + 0.04)),
-           ("gripper", m["gripper"] + a.gripper_mech_mass + a.wrist_cam_mass, fx(lf + 0.08)),
+           # D36 (W48a, params.with_hand): a fingered hand on the tool plane replaces the gripper, its servo and camera
+           ("gripper", (0.0 if a.hand_mass > 0 else m["gripper"]) + a.gripper_mech_mass + a.wrist_cam_mass, fx(lf + 0.08)),
+           *((("hand (D36)", a.hand_mass, fx(lf + a.hand_com)),) if a.hand_mass > 0 else ()),
            ("payload", a.payload, fx(l2))]
     return pts, {"shoulder_pitch": 0.0, "elbow": lu, "wrist_pitch": fx(lf)}
 

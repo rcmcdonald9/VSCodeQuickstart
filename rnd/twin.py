@@ -124,6 +124,12 @@ def build_xml(d: Design, geometry: str | None = None) -> str:
 
     def arm(side):
         s = -1 if side == "r" else 1
+        # D36 (W48a, params.with_hand): a fingered hand's mass at its COM below the tool plane (hand body origin = wrist + 0.04);
+        # roll_com_off puts it off the roll axis along +x, as the wrist-roll torque check assumes
+        from .params import HAND_TOOL
+        hand_geom = ("" if a.hand_mass <= 0 else
+                     f'\n                  <geom type="box" size="0.045 0.02 0.045" pos="{HAND_TOOL["roll_com_off"]} 0 {-(a.hand_com - 0.04):.5f}" '
+                     f'mass="{a.hand_mass}" rgba=".3 .3 .35 1" contype="0" conaffinity="0"/>')
         return f"""
       <body name="sh_{side}" pos="{a.shoulder_x} {s*a.shoulder_y} 0">
         <joint name="pitch_{side}" axis="0 1 0" range="{JR['pitch'][0]} {JR['pitch'][1]}"/>
@@ -146,7 +152,7 @@ def build_xml(d: Design, geometry: str | None = None) -> str:
                 <geom type="sphere" size="0.028" mass="{m['wrist_pitch']}" rgba=".1 .1 .1 1"/>{hull("wristb", side)}
                 <body name="hand_{side}" pos="0 0 -0.04">
                   <joint name="wroll_{side}" axis="0 0 1" range="{JR['wroll'][0]} {JR['wroll'][1]}"/>
-                  <geom type="box" size="0.032 0.02 0.025" pos="0 0 -0.035" mass="{m['wrist_roll'] + m['gripper'] + a.gripper_mech_mass + a.wrist_cam_mass}" rgba=".15 .15 .15 1"{cap}/>
+                  <geom type="box" size="0.032 0.02 0.025" pos="0 0 -0.035" mass="{m['wrist_roll'] + (0.0 if a.hand_mass > 0 else m['gripper']) + a.gripper_mech_mass + a.wrist_cam_mass}" rgba=".15 .15 .15 1"{cap}/>{hand_geom}
                   <geom type="box" size="0.006 0.012 0.03" pos="0.022 0 -0.07" mass="0.001" rgba=".9 .9 .9 1"{cap}/>
                   <geom type="box" size="0.006 0.012 0.03" pos="-0.022 0 -0.07" mass="0.001" rgba=".9 .9 .9 1"{cap}/>
                   {hull("hand", side)}
