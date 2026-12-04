@@ -1,12 +1,17 @@
 """Table-driven CAN actuator driver (S1): one driver class, one protocol table per motor family.
 
-A protocol table is plain data: arbitration-ID expressions, 8-byte frame templates, register numbers and units. The
-DM-J4310 table (sw/drivers/mit.py `DM_J4310`) is filled; the GIM6010 table (sw/drivers/gim.py `GIM6010`) holds TODOs
-until the SteadyWin manual is in hand. `TableDriver` refuses to talk to a motor whose table still has a TODO in a field
-it needs (`missing()` lists them), so a half-filled table fails loudly at enumeration, not halfway through a move.
+A protocol table is plain data: arbitration-ID expressions, frame templates, register numbers and units. The
+DM-J4310 table (sw/drivers/mit.py `DM_J4310`) is filled; the GIM6010 table (sw/drivers/gim.py `GIM6010`) is filled from the
+SteadyWin manual v2.0 where it answers (W50a) and keeps TODOs for what only the bench can tell. `TableDriver` refuses to
+talk to a motor whose table still has a TODO in a field it needs (`missing()` lists them), so a half-filled table fails
+loudly at enumeration, not halfway through a move.
 
-Template syntax (8 tokens, space separated): a hex byte ("FF"), a placeholder ({id_lo} {id_hi} = command ID little
-endian, {reg} = register number, {v0}..{v3} = the 4-byte register value) or "*" (any byte; only in reply patterns).
+Template syntax (1 to 8 tokens, space separated; the DM-J4310 uses 8, the GIM's register frames are 3 / 7 bytes): a hex
+byte ("FF"), a placeholder ({id_lo} {id_hi} = command ID little endian, {reg} = one-byte register number, {reg_lo}
+{reg_hi} = two-byte register number, {len} = register width in bytes, {v0}..{v3} = the register value little endian,
+padded with the table's PARAM_PAD) or "*" (any byte; only in reply patterns). Register formats: u8 i8 u16 i16 u32 i32
+f32; REG_SCALE gives physical units per count. PARAM_REPLY_SIZED: the reply is just the register's bytes (told from the
+8-byte feedback by its length); PARAM_WRITE_ACK: the drive acknowledges a write instead of echoing it (then read back).
 Arbitration-ID expressions: "{id}" (command ID from the CAN map), "{fb}" (feedback/master ID), hex/decimal constants and
 "+", e.g. "0x7FF", "0x100+{id}".
 
@@ -77,25 +82,46 @@ def arb(expr, can_id, fb_id):
     return total
 
 
-def _value_bytes(value, fmt):
+FMT_SIZE = {"u8": 1, "i8": 1, "u16": 2, "i16": 2, "u32": 4, "i32": 4, "f32": 4}   # register value widths, bytes
+_FMT_STRUCT = {"u8": "<B", "i8": "<b", "u16": "<H", "i16": "<h", "u32": "<I", "i32": "<i", "f32": "<f"}
+
+
+def _value_bytes(value, fmt, pad=0x00):
+    """4 value bytes: the register value little endian in its width (FMT_SIZE), the rest `pad` (GIM: FF)."""
+    n = FMT_SIZE[fmt]
     if value is None:
-        return b"\x00\x00\x00\x00"
-    return struct.pack("<f", float(value)) if fmt == "f32" else struct.pack("<I", int(value) & 0xFFFFFFFF)
+        return bytes([0] * n + [pad] * (4 - n))
+    if fmt == "f32":
+        vb = struct.pack("<f", float(value))
+    else:
+        bits = 8 * n
+        vb = (int(value) & ((1 << bits) - 1)).to_bytes(n, "little")
+    return vb + bytes([pad] * (4 - n))
 
 
-def build(template, can_id, reg=0, value=None, fmt="u32"):
-    vb = _value_bytes(value, fmt)
+def build(template, can_id, reg=0, value=None, fmt="u32", pad=0x00):
+    """Template → frame (1 to 8 bytes). {reg} is a one-byte register number; {reg_lo} {reg_hi} a two-byte one (GIM) and
+    {len} the register width in bytes (FMT_SIZE[fmt])."""
+    vb = _value_bytes(value, fmt, pad)
     subs = {"{id_lo}": can_id & 0xFF, "{id_hi}": (can_id >> 8) & 0xFF, "{reg}": reg & 0xFF,
+            "{reg_lo}": reg & 0xFF, "{reg_hi}": (reg >> 8) & 0xFF, "{len}": FMT_SIZE[fmt],
             "{v0}": vb[0], "{v1}": vb[1], "{v2}": vb[2], "{v3}": vb[3]}
     out = []
     for tok in template.split():
         out.append(subs[tok] if tok in subs else int(tok, 16))
-    assert len(out) == 8, template
+    assert 1 <= len(out) <= 8, template
     return bytes(out)
 
 
+def sized(template, fmt):
+    """A reply template cut to a register's width: value tokens {vN} with N >= FMT_SIZE[fmt] are dropped (the GIM answers
+    a register read with exactly the register's bytes, nothing else: manual v2.0 CAN §2.3)."""
+    n = FMT_SIZE[fmt]
+    return " ".join(t for t in template.split() if not (t.startswith("{v") and int(t[2]) >= n))
+
+
 def matcher(template, can_id, reg):
-    """A reply pattern → callable(data) → bool. Value bytes and '*' match anything."""
+    """A reply pattern → callable(data) → bool. Value bytes and '*' match anything; the length must match the template."""
     want = []
     for tok in template.split():
         if tok in ("*", "{v0}", "{v1}", "{v2}", "{v3}"):
@@ -104,19 +130,22 @@ def matcher(template, can_id, reg):
             want.append(can_id & 0xFF)
         elif tok == "{id_hi}":
             want.append((can_id >> 8) & 0xFF)
-        elif tok == "{reg}":
+        elif tok in ("{reg}", "{reg_lo}"):
             want.append(reg & 0xFF)
+        elif tok == "{reg_hi}":
+            want.append((reg >> 8) & 0xFF)
         else:
             want.append(int(tok, 16))
-    return lambda d: len(d) == 8 and all(w is None or w == b for w, b in zip(want, d))
+    return lambda d: len(d) == len(want) and all(w is None or w == b for w, b in zip(want, d))
 
 
 def parse(template, data):
-    """Inverse of build(): None if a constant byte differs, else {'id': .., 'reg': .., 'value_bytes': ..}."""
-    if len(data) != 8:
+    """Inverse of build(): None if the length or a constant byte differs, else {'id': .., 'reg': .., 'value_bytes': ..}."""
+    toks = template.split()
+    if len(data) != len(toks):
         return None
-    out, vb, lo, hi = {}, [0, 0, 0, 0], None, None
-    for tok, b in zip(template.split(), data):
+    out, vb, lo, hi, rlo, rhi = {}, [0, 0, 0, 0], None, None, None, None
+    for tok, b in zip(toks, data):
         if tok == "*":
             continue
         if tok == "{id_lo}":
@@ -125,24 +154,33 @@ def parse(template, data):
             hi = b
         elif tok == "{reg}":
             out["reg"] = b
+        elif tok == "{reg_lo}":
+            rlo = b
+        elif tok == "{reg_hi}":
+            rhi = b
+        elif tok == "{len}":
+            out["len"] = b
         elif tok.startswith("{v"):
             vb[int(tok[2])] = b
         elif int(tok, 16) != b:
             return None
     if lo is not None:
         out["id"] = lo | ((hi or 0) << 8)
+    if rlo is not None:
+        out["reg"] = rlo | ((rhi or 0) << 8)
     out["value_bytes"] = bytes(vb)
     return out
 
 
 def decode_value(vb, fmt):
-    return struct.unpack("<f", vb)[0] if fmt == "f32" else struct.unpack("<I", vb)[0]
+    n = FMT_SIZE[fmt]
+    return struct.unpack(_FMT_STRUCT[fmt], bytes(vb[:n]))[0]
 
 
 def reply_value(template, data, fmt):
     toks = template.split()
-    vb = bytes(data[toks.index(f"{{v{i}}}")] for i in range(4))
-    return struct.unpack("<f", vb)[0] if fmt == "f32" else struct.unpack("<I", vb)[0]
+    vb = bytes(data[toks.index(f"{{v{i}}}")] for i in range(FMT_SIZE[fmt]))
+    return decode_value(vb, fmt)
 
 
 class TableDriver(JointDriver):
@@ -173,7 +211,7 @@ class TableDriver(JointDriver):
     def _send(self, key, reg=0, value=None, fmt="u32"):
         self._need(key)
         a, tpl = self.table[key]
-        self.bus.send(arb(a, self.id, self.fb), build(tpl, self.id, reg, value, fmt))
+        self.bus.send(arb(a, self.id, self.fb), build(tpl, self.id, reg, value, fmt, self.table.get("PARAM_PAD", 0x00)))
 
     def _fb_arb(self):
         return arb(self.table["FEEDBACK"], self.id, self.fb)
@@ -188,15 +226,19 @@ class TableDriver(JointDriver):
         tpl = self.table.get("PARAM_REPLY")
         fbs = []
         for st, d in frames:
-            if tpl and tpl[1] and self._is_param_reply(d):
+            if len(d) != 8 or (tpl and tpl[1] and self._is_param_reply(d)):    # MIT feedback is always 8 bytes
                 self._replies.append(d)
             else:
                 fbs.append((st, d))
         return fbs
 
     def _is_param_reply(self, d):
+        if self.table.get("PARAM_REPLY_SIZED"):
+            return len(d) < 8          # GIM: replies are told from 8-byte feedback by their length only (manual v2.0 CAN §2)
         tpl = self.table["PARAM_REPLY"][1]
         toks = tpl.split()
+        if len(d) != len(toks):
+            return False
         # a reply carries our command ID in the {id_lo}/{id_hi} slots and a known opcode where the template has a constant
         ok_ops = self.table.get("PARAM_REPLY_OPS", ())
         for i, tok in enumerate(toks):
@@ -270,7 +312,8 @@ class TableDriver(JointDriver):
         fresh = False
         ok = self.table.get("STATUS_OK", (0,))
         for st, d in fbs:
-            if self.table.get("FB_ID_NIBBLE", True) and (d[0] & 0x0F) != (self.id & 0x0F):
+            nib = self.table.get("FB_ID_NIBBLE", True)       # True / "id": the command ID's low nibble; "fb": the feedback ID's
+            if nib and (d[0] & 0x0F) != ((self.fb if nib == "fb" else self.id) & 0x0F):
                 continue
             new = self.decode(d)
             if not self._plausible(new, st):
@@ -302,13 +345,19 @@ class TableDriver(JointDriver):
 
     # ---- registers
     def _reg(self, name):
+        """(register number, format, scale): value in physical units = raw × scale (REG_SCALE, default 1)."""
         self._need(f"REG.{name}")
-        return self.table["REG"][name]
+        rid, fmt = self.table["REG"][name]
+        return rid, fmt, (self.table.get("REG_SCALE") or {}).get(name, 1)
 
-    def _wait_reply(self, rid, timeout):
+    def _reply_tpl(self, fmt):
+        tpl = self.table["PARAM_REPLY"][1]
+        return sized(tpl, fmt) if self.table.get("PARAM_REPLY_SIZED") else tpl
+
+    def _wait_reply(self, rid, timeout, tpl=None):
         """With `self.idle` set (sw/bringup.py does), the wait runs control cycles (heartbeat, hold commands) on the bus
         clock instead of blocking: a register reply that is late or lost then costs cycles, not a heartbeat gap."""
-        tpl = self.table["PARAM_REPLY"][1]
+        tpl = tpl or self.table["PARAM_REPLY"][1]
         m = matcher(tpl, self.id, rid)
         clock = self.bus.clock if self.idle is not None else time.monotonic
         t_end = clock() + timeout
@@ -326,22 +375,37 @@ class TableDriver(JointDriver):
                 time.sleep(0.0002)
 
     def read_reg(self, name, timeout=0.05, retries=3):
-        rid, fmt = self._reg(name)
+        rid, fmt, scale = self._reg(name)
+        tpl = self._reply_tpl(fmt)
         for _ in range(retries):
-            self._send("PARAM_READ", rid)
-            d = self._wait_reply(rid, timeout)
+            self._send("PARAM_READ", rid, None, fmt)
+            d = self._wait_reply(rid, timeout, tpl)
             if d is not None:
-                return reply_value(self.table["PARAM_REPLY"][1], d, fmt)
+                v = reply_value(tpl, d, fmt)
+                return v * scale if scale != 1 else v
         return None
 
     def write_reg(self, name, value, timeout=0.05, retries=3):
-        """Write (RAM) and return the value the drive echoes, or None."""
-        rid, fmt = self._reg(name)
+        """Write (RAM) and return the value the drive echoes, or None. A drive that only acknowledges a write
+        (PARAM_WRITE_ACK: the GIM answers 01 / 00, manual v2.0 CAN §2.4) is read back instead; a 00 (refused) is None."""
+        rid, fmt, scale = self._reg(name)
+        raw = value / scale if scale != 1 else value
+        if fmt != "f32":
+            raw = int(round(raw))
+        ack = self.table.get("PARAM_WRITE_ACK")
         for _ in range(retries):
-            self._send("PARAM_WRITE", rid, value, fmt)
+            self._send("PARAM_WRITE", rid, raw, fmt)
+            if ack:
+                d = self._wait_reply(rid, timeout, " ".join("*" for _ in ack[1].split()))   # success or refusal
+                if d is None:
+                    continue
+                if d != build(ack[1], self.id):
+                    return None
+                return self.read_reg(name, timeout, retries)
             d = self._wait_reply(rid, timeout)
             if d is not None:
-                return reply_value(self.table["PARAM_REPLY"][1], d, fmt)
+                v = reply_value(self.table["PARAM_REPLY"][1], d, fmt)
+                return v * scale if scale != 1 else v
         return None
 
     def save(self):
@@ -356,6 +420,13 @@ class TableDriver(JointDriver):
             if v is None:
                 return None
             vals[field] = float(v)
+        # Ranges are symmetric (−max..max; kp, kd 0..max). A drive with its own min registers (GIM: manual v2.0 CAN §3)
+        # must hold min = −max (kp/kd min = 0), or every frame would be scaled wrong: refuse rather than guess.
+        for field, reg in (self.table.get("RANGE_MIN_REGS") or {}).items():
+            lo = self.read_reg(reg)
+            want = 0.0 if field.startswith("k") else -vals.get(field.replace("_min", "_max"), float("nan"))
+            if lo is None or abs(lo - want) > 1e-6:
+                raise ProtocolTodo(f"{self.name}: {reg} = {lo}, expected {want} (asymmetric MIT ranges are not supported)")
         if vals:
             cur = self.r.__dict__.copy()
             cur.update(vals)
