@@ -33,10 +33,11 @@ GIM8108-8:
   role: "candidate for shoulder pitch + elbow under the owner's 20 lb two-handed requirement (R2c, 2026-11-27)"
   maker: SteadyWin
   gear_ratio: 8
-  voltage_nominal_v: 48      # most listings 48 V (12–56 V or 24–56 V range): CONFIRM 24 V operation and speed with the seller
-  rated_torque_nm: 7.5
-  peak_torque_nm: 22         # listed as stall torque
-  rated_speed_rpm: 60        # ESTIMATE at 24 V (listings give ~120 rpm class at 48 V)
+  voltage_nominal_v: 24      # aifitlab 2026-12-04: 24 V version = GDZ468 (SDC215) driver, 12–40 V range (a 48 V GDZ468H 12–52 V also exists)
+  rated_torque_nm: 6.6       # aifitlab 24 V table (48 V version: 6.71)
+  peak_torque_nm: 18.31      # stall torque, 24 V table (48 V version: 23.09)
+  rated_speed_rpm: 196       # nominal after reduction at 24 V; max 308 rpm
+  torque_constant_nm_a: 1.32 # output side, 24 V table
   mass_g: 396                # with driver (GDZ468); 375 g motor only
   outer_diameter_mm: 96      # ESTIMATE (8108 stator class); confirm with the drawing
   stages: 1
@@ -45,7 +46,7 @@ GIM8108-8:
   output_encoder: false     # output-side (after the reducer) absolute encoder in the actuator (rnd/inline_study.py)
   rotor_inertia_kgm2: 6.0e-5 # ESTIMATE (as the GIM8108-36: same motor)
   price_usd: [85, 110]       # $85 without driver (backordered at one seller); driver version ESTIMATE
-  notes: "Reseller data only, no official datasheet found (2026-11-27). Voltage ranges conflict between listings."
+  notes: "24 V figures from the aifitlab product table (2026-12-04), which also links SteadyWin drawings (GIM8108-8_Installation_Diagram.pdf / .step on cdn.shopify.com). Driver for 24 V is GDZ468 (SDC215), not SDC104."
   sources:
     - https://openelab.com/products/steadywin-gim8108-8-gearmotor-robotics
     - https://aifitlab.com/products/steadywin-gim8108-8-planetary-reducer-servo-motor
