@@ -14,8 +14,8 @@ Source of truth: `docs/M1_BENCH_ARM.md` Step 1a. Budget **$844** (cap **$970** w
 
 | # | Item | Qty | Target $ | Where | Must match |
 |---|---|---|---|---|---|
-| A1 | SteadyWin **GIM6010-8**, **24 V version with the SDC104 driver** | 1 | 90 | aifitlab.com; openelab.io/products/steadywin-gim6010-8-robot-motor; Amazon B0DKF9P4TC; Robotics Center ($70, backordered) | 24 V, SDC104 driver, CAN. **Not** the 48 V listing. Exactly ONE. |
-| A2 | Damiao **DM-J4310-2EC V1.1** | 1 | 150 | aifitlab.com/products/damiao-dm-j4310-2ec-v1-1-servo-motor ($125, backordered); Robotics Center ($150); openelab.com/products/damiao-brushless-servo-dm-j4310 | "2EC" (dual encoder) and **V1.1**. |
+| A1 | SteadyWin **GIM6010-8**, **24 V version with the SDC104 driver** | 1 | 90 | Try in this order: aifitlab.com ($90); openelab.io/products/steadywin-gim6010-8-robot-motor; Amazon B0DKF9P4TC. **Last resort:** roboticscenter.ai/store/product/steadywin-gim6010-8-planetary-reducer-servo-motor (backordered, about $135.53 shipped): **owner OK required.** | 24 V, SDC104 driver, CAN. **Not** the 48 V listing. Get the seller to confirm "24 V SDC104" in writing before paying. Exactly ONE. |
+| A2 | Damiao **DM-J4310-2EC V1.1** | 1 | 150 | **Preferred:** store.foxtech.com/dm-j4310-2ec-v1-1-mit-driven-brushless-servo-joint-motor-with-dual-encoders-gear-reduction-for-robotic-arms/ ($120–129) if it is in stock. Then Robotics Center ($150); aifitlab.com/products/damiao-dm-j4310-2ec-v1-1-servo-motor (backordered); openelab.com/products/damiao-brushless-servo-dm-j4310 | "2EC" (dual encoder) and **V1.1**. The motor comes in one 24 V version: there is no voltage option to choose. |
 | A3 | USB-CAN adapter, **candleLight / gs_usb firmware** (FYSETC UCAN, STM32F072), onboard 120 Ω termination with a jumper | 2 | 19 each | MatterHackers; FYSETC store; Amazon | Must enumerate as gs_usb on Linux (candleLight firmware). No adapters that need a vendor driver (no CANable "slcan-only", no PCAN clones). |
 | A4 | Waveshare **2-CH CAN FD HAT**, isolated, 2 × MCP2518FD, **SKU 17075** | 1 | 46.99 | waveshare.com; thepihut.com/products/2-channel-isolated-can-fd-expansion-hat-for-raspberry-pi | SKU 17075 (isolated version). |
 | A5 | Official Raspberry Pi 5 **Active Cooler** | 1 | 5 | Any Pi reseller (PiShop, CanaKit, The Pi Hut) | Official part for the Pi 5. |
@@ -39,7 +39,7 @@ Source of truth: `docs/M1_BENCH_ARM.md` Step 1a. Budget **$844** (cap **$970** w
 | C2 | 6061-T6 round bar **Ø65 mm**, 30 mm long | 1 | in C | Ø64 or larger is fine. |
 | C3 | 6061-T6 plate **12 mm**, **60 × 270 mm** | 1 | in C | |
 | C4 | 6061-T6 bar **50 × 40 mm**, 200 mm long | 1 | in C | |
-| C5 | **Tilt mandrel**: a turned 6061-T6 part, made to `rnd/out/rig/tilt_mandrel.step` (Ø50 flange, Ø25 boss, Ø12 end) | 1 | 27 incl. C6 | Get a quote by uploading the STEP file to Xometry, JLCCNC or PCBWay CNC. Material 6061-T6, standard tolerance, no finish. **If the quote is over $60, report back before ordering.** |
+| C5 | **Tilt mandrel**: a turned 6061-T6 part, made to the attached `tilt_mandrel.step` (Ø50 flange, Ø25 boss, Ø12 end) | 1 | 27 incl. C6 | Get a quote by uploading the STEP file to Xometry, JLCCNC or PCBWay CNC. Material 6061-T6, standard tolerance, no finish. **If the quote is over $60, report back before ordering.** |
 | C6 | **6001-2RS** deep-groove ball bearing (12 × 28 × 8) | 1 (buy 2) | in C5 | Any reputable brand. |
 | C7 | 6061 flat bar **40 × 6 mm, 300 mm** long | 1 | 13 incl. C8 | |
 | C8 | Digital luggage scale **50 kg, with peak hold** | 1 | in C7 | *Skip if the owner has one.* |
