@@ -77,10 +77,46 @@ _RS, _YS, CAV_H = _roll_yaw()
 def _pitch_wrist():
     from .params import BASELINE
     from .parts import shoulder
-    return shoulder.PITCH_SPR, round(2 * BASELINE.arm.wrist_roll_range_deg)
+    from .parts.hand import WP_CASS, WR_CASS
+    return shoulder.PITCH_SPR, round(2 * BASELINE.arm.wrist_roll_range_deg), WP_CASS, WR_CASS
 
 
-_PS, WR_RANGE = _pitch_wrist()
+_PS, WR_RANGE, _WP, _WR = _pitch_wrist()
+# W49a: the hand ribbon (harness_cad TRK-W: forearm → wrist-pitch clock spring → wrist-roll clock spring → gripper) as it is
+# laid up. A lane is a list of layers stacked radially; a layer is leads lying side by side. Lead: (width, thickness) mm. The
+# flex bend rule (10 × OD) uses each lead's own thickness: stacked flat leads slide on each other and bend one by one; a FFC
+# bends as ≥ 0.4 mm (bend_min). The spiral's radial thickness is the thickest lane.
+LEAD = {"sts3": (3.6, 1.2), "sh4": (4.0, 0.8), "usb2": (2.2, 2.2), "22e": (1.0, 1.0), "26c": (0.9, 0.9)}
+_R1 = [[["sts3"]], [["sh4"]], [["usb2"]]]                                          # W25b … W48a: harness_cad TRK-W as drawn
+_HR = [[["22e", "22e"]], [["26c"]], [["sh4"], ["sh4"]], [["usb2"]]]               # W48a D36 hand-ready (spare stacked on the Qwiic)
+HAND_RIBBONS = {   # key: (name, conductors, {cassette: lanes})
+    "rack1": ("today (rack1): STS lead + Qwiic + slim Ø2.2 USB (W25b camera)", 11, {"wrist pitch": _R1, "wrist roll": _R1}),
+    "hand": ("D36 hand-ready: 22 AWG pair + TTL core, Qwiic + spare stacked, slim Ø2.2 USB", 15, {"wrist pitch": _HR, "wrist roll": _HR}),
+}
+ROW_RIBBON = "rack1"          # the JOINTS rows check the ribbon that is built today; hand_interface checks the hand-ready one
+WRIST_H = {"wrist pitch": _WP["y1"] - _WP["y0"], "wrist roll": _WR["h"]}         # cassette height = the ribbon width it takes
+
+
+def layup(lanes):
+    """(width, radial thickness, thickest single lead) of a ribbon laid up as lanes of stacked layers (mm)."""
+    w = sum(max(sum(LEAD[k][0] for k in layer) for layer in lane) for lane in lanes)
+    t = max(sum(max(LEAD[k][1] for k in layer) for layer in lane) for lane in lanes)
+    od = max(max(LEAD[k][1], 0.4) if k.endswith("f") else LEAD[k][1] for lane in lanes for layer in lane for k in layer)
+    return w, t, od
+
+
+def ribbon_capacity(key, joint, S_m=None):
+    """Packed clock-spring capacity of a hand ribbon in a wrist cassette: dict(w, t, od, ri_eff, cap, best_S, best_cap, need, ok)."""
+    row = next(j for j in JOINTS if j[0] == joint)
+    rng, (ri, ro), S = row[1], row[3], S_m or row[4]
+    w, t, od = layup(HAND_RIBBONS[key][2][joint])
+    ri_eff = max(ri, BEND_K * od)
+    te = (t + TAPE_T) / PACKING
+    cap = spiral_turns(S * 1000, ri_eff, ro, te)[2] if ro > ri_eff else 0.0
+    Sb, capb = best_length(ri_eff, ro, te) if ro > ri_eff + 1 else (0, 0.0)
+    need = rng * 1.2
+    return dict(w=w, t=t, od=od, ri_eff=ri_eff, cap=cap, best_S=Sb, best_cap=capb, need=need,
+                fits_w=w <= WRIST_H[joint] - 0.15, ok=cap >= need and w <= WRIST_H[joint] - 0.15)
 # per joint crossed by the arm bundle: range (deg, from twin JR), free axial length (m) for torsion, spiral cavity
 # (r_in, r_out, mm), spiral length S (m), and where. Roll and yaw cavities are real CAD (rnd/parts/roll.py, loop 40).
 JOINTS = [
@@ -89,15 +125,18 @@ JOINTS = [
     ("shoulder roll", 115, 0.10, _RS, 0.25, "CAD: clock-spring cassette on the +X end of the roll shaft, outboard of the clevis arm (roll_spring_hub / static ring on a bar to the roll-link boss)"),
     ("upper-arm yaw", 300, 0.0, _YS, 0.75, "CAD: clock-spring cassette between the 40T yaw pulley's hub and the bottom yaw plate (yaw ±150°, hard stops ±155°)"),
     ("elbow", 150, 0.13, (22, 50), 0.60, "elbow housing, +Y side, between cassette plate B (y 26) and the +Y wall (y 53)"),
-    ("wrist pitch", 220, 0.06, (16, 30), 0.40, "wrist can end, around the DM-J4310 (Ø57 can: little room)"),
-    ("wrist roll", WR_RANGE, 0.03, (14, 24), 0.35, "palm, around the STS3215 wrist-roll servo (range ±120° since 2026-11-27: params.wrist_roll_range_deg)"),
+    # W49a: the wrist rows are the CAD cassettes (hand.WP_CASS, hand.WR_CASS) and the real hand ribbon (HAND_RIBBONS), not the
+    # loop-32 proposals (r 16 … 30 / 14 … 24) with the pre-W25b CSI bundle; wrist pitch range = twin JR wpitch ±110°
+    ("wrist pitch", 220, 0.06, (_WP["r_in"], _WP["r_out"]), 1.10, "CAD: hand.WP_CASS r 31 … 46 × 24 round the DM-J4310 can's output end (W24c)"),
+    ("wrist roll", WR_RANGE, 0.03, (_WR["r_in"], _WR["r_out"] - 0.5), 0.35, "CAD: hand.WR_CASS r 12 … 24.5 × 10 under the STS3215 roll servo, 0.5 mm off the wall (range ±120° since 2026-11-27: params.wrist_roll_range_deg)"),
 ]
 
 
 def bundle(name):
-    """Cables crossing a joint. Past the wrist only 12 V/TTL (gripper servo) + I²C (tactile, ToF) + the camera FFC go on."""
-    if name.startswith("wrist"):        # D12: the camera is MIPI-CSI on a 0.3 mm FFC through the wrist (bend r ~2 mm); bridge on the forearm
-        return {"12 V + GND + TTL (servos, 24 AWG)": (3, 1.2), "I²C 4-core (tactile + ToF)": (4, 0.8), "CSI FFC 15-way (camera)": (1, 0.3)}
+    """Cables crossing a joint. Past the wrist the hand ribbon (HAND_RIBBONS[ROW_RIBBON]): 12 V/TTL (servos), I²C, the camera's USB."""
+    if name.startswith("wrist"):        # W49a: was D12's CSI FFC set (pre-W25b); (count, thickness) per lead, for the area / stock-USB columns
+        leads = [x for ln in HAND_RIBBONS[ROW_RIBBON][2][name] for ly in ln for x in ly]
+        return {k: (leads.count(k), LEAD[k][1]) for k in dict.fromkeys(leads)}
     b = dict(CABLES)
     if name == "elbow":
         b.update(ELBOW_ON)
@@ -108,17 +147,19 @@ def analyse():
     rows = []
     for name, rng, L, (ri, ro), S, where in JOINTS:
         b = bundle(name)
-        od_max = max(od for _, od in b.values())
+        lay = layup(HAND_RIBBONS[ROW_RIBBON][2][name]) if name.startswith("wrist") else None
+        od_max = lay[2] if lay else max(od for _, od in b.values())
         r_bend = BEND_K * od_max
         torsion_ok = L > 0 and (rng / 2) <= TORSION_DEG_PER_M * L
         ri_eff = max(ri, r_bend)
         cap_thin = math.degrees(S * (1 / (ri_eff / 1000) - 1 / (ro / 1000))) if ro > ri_eff else 0.0
-        t = od_max + TAPE_T
+        t = (lay[1] if lay else od_max) + TAPE_T
         n_in, n_out, cap_ideal = spiral_turns(S * 1000, ri_eff, ro, t)
         cap = spiral_turns(S * 1000, ri_eff, ro, t / PACKING)[2] if ro > ri_eff else 0.0
-        width = sum(n * od for n, od in b.values()) if not name.startswith("wrist") else None
-        build = S * 1000 * od_max / (2 * math.pi * ri_eff)                 # radial build when wound tight on r_in (mm)
-        fits = build <= (ro - ri_eff) * 0.6 and (width is None or name not in ("shoulder roll", "upper-arm yaw") or width <= CAV_H - 1.0)
+        width = sum(n * od for n, od in b.values()) if not lay else lay[0]
+        build = S * 1000 * (t - TAPE_T) / (2 * math.pi * ri_eff)          # radial build when wound tight on r_in (mm)
+        fits = build <= (ro - ri_eff) * 0.6 and (width is None or name not in ("shoulder roll", "upper-arm yaw") or width <= CAV_H - 1.0) \
+            and (not lay or lay[0] <= WRIST_H[name] - 0.15)
         spiral_ok = cap >= rng * 1.2 and fits
         od_nousb = max(max(od for _, od in b.values()), STOCK_USB_OD)
         ri2 = max(ri, BEND_K * od_nousb)
