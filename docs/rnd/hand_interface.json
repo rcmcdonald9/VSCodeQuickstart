@@ -1,0 +1,415 @@
+{
+ "gates": [
+  {
+   "kg": 0.0,
+   "payload": 1.0,
+   "option": {},
+   "l_hand": 0.156,
+   "r2": {
+    "planar": 2.6254635630680276,
+    "planar_j": "shoulder_roll",
+    "ws_r": 1.6420437363588503,
+    "ws_r_j": "wrist_pitch",
+    "ws_p": 2.760517518945624,
+    "ws_p_j": "upper_yaw"
+   },
+   "r2c": {
+    "m": 1.5239966368375066,
+    "j": "elbow"
+   },
+   "wp": {
+    "static": 1.921432962059999,
+    "dynamic": 2.085947952585599,
+    "rated": 3.0,
+    "peak": 7.0,
+    "m_rated": 1.5613347221771672,
+    "m_peak": 3.355788427665838,
+    "hold": 1.9206381238807761,
+    "T_nom": 96.56233615908889,
+    "T_hot": 149.39079546136776,
+    "t_lo": 342.04374678594934,
+    "thermal_ok": true
+   },
+   "wr": {
+    "static": 0.4043,
+    "dynamic": 0.4149404,
+    "m_rated": 2.4239426168686617,
+    "m_peak": 7.08535490880136,
+    "x": 0.41255102040816327,
+    "thermal_ok": true,
+    "I": 0.0017734
+   },
+   "r2b": {
+    "total": 5.8906259232563505,
+    "after": 1.17812518465127,
+    "ok": 1.0,
+    "fea": 4.505235607132747,
+    "brg": 0.34009352543964183,
+    "tube": 1.0452967906839623
+   },
+   "joint": {
+    "M": 1.2462624,
+    "F_bolt": 37.41226538000954,
+    "shear": 105.0,
+    "preload": 1500.0,
+    "ok": true
+   },
+   "a10": {
+    "n_ok": 16,
+    "worst": 0.04740695405285718,
+    "ok": true
+   }
+  },
+  {
+   "kg": 0.4,
+   "payload": 1.0,
+   "option": {},
+   "l_hand": 0.1904,
+   "r2": {
+    "planar": 2.517108200021239,
+    "planar_j": "shoulder_roll",
+    "ws_r": 1.1602424956395543,
+    "ws_r_j": "wrist_pitch",
+    "ws_p": 2.3948600297969707,
+    "ws_p_j": "upper_yaw"
+   },
+   "r2c": {
+    "m": 1.4428212232574613,
+    "j": "elbow"
+   },
+   "wp": {
+    "static": 2.700739362059999,
+    "dynamic": 2.9922708965855986,
+    "rated": 3.0,
+    "peak": 7.0,
+    "m_rated": 1.1108069301851249,
+    "m_peak": 2.339360386115948,
+    "hold": 2.7137970596616747,
+    "T_nom": 157.90759956816294,
+    "T_hot": 253.41350227534437,
+    "t_lo": 135.80871427678537,
+    "thermal_ok": false
+   },
+   "wr": {
+    "static": 0.47088,
+    "dynamic": 0.48338000000000003,
+    "m_rated": 2.0812096500169894,
+    "m_peak": 6.082171376556746,
+    "x": 0.4804897959183674,
+    "thermal_ok": true,
+    "I": 0.0020833333333333333
+   },
+   "r2b": {
+    "total": 7.002152554848818,
+    "after": 1.4004305109697632,
+    "ok": 0.0,
+    "fea": 5.320567391861618,
+    "brg": 0.3567681865924367,
+    "tube": 1.3248169763947635
+   },
+   "joint": {
+    "M": 2.27592,
+    "F_bolt": 68.32214710455143,
+    "shear": 105.0,
+    "preload": 1500.0,
+    "ok": true
+   },
+   "a10": {
+    "n_ok": 16,
+    "worst": 0.04515072629589005,
+    "ok": true
+   }
+  },
+  {
+   "kg": 0.6,
+   "payload": 1.0,
+   "option": {},
+   "l_hand": 0.1904,
+   "r2": {
+    "planar": 2.369727051121686,
+    "planar_j": "shoulder_roll",
+    "ws_r": 1.0358452443947783,
+    "ws_r_j": "wrist_pitch",
+    "ws_p": 2.1780815617484994,
+    "ws_p_j": "upper_yaw"
+   },
+   "r2c": {
+    "m": 1.364906746984091,
+    "j": "elbow"
+   },
+   "wp": {
+    "static": 3.0252541620599986,
+    "dynamic": 3.3496142885855984,
+    "rated": 3.0,
+    "peak": 7.0,
+    "m_rated": 0.9916522180593242,
+    "m_peak": 2.0897928528230056,
+    "hold": 3.0395661726638465,
+    "T_nom": 189.18680415230753,
+    "T_hot": 306.453416801974,
+    "t_lo": 104.27918267041503,
+    "thermal_ok": false
+   },
+   "wr": {
+    "static": 0.51012,
+    "dynamic": 0.52407,
+    "m_rated": 1.9211166000156825,
+    "m_peak": 5.609937603755223,
+    "x": 0.5205306122448979,
+    "thermal_ok": true,
+    "I": 0.0023250000000000002
+   },
+   "r2b": {
+    "total": 7.591026758846488,
+    "after": 1.5182053517692973,
+    "ok": 0.0,
+    "fea": 5.776890600410067,
+    "brg": 0.3567681865924367,
+    "tube": 1.4573679718439845
+   },
+   "joint": {
+    "M": 2.53098,
+    "F_bolt": 75.9789394524753,
+    "shear": 105.0,
+    "preload": 1500.0,
+    "ok": true
+   },
+   "a10": {
+    "n_ok": 16,
+    "worst": 0.04332864301818028,
+    "ok": true
+   }
+  },
+  {
+   "kg": 0.8,
+   "payload": 1.0,
+   "option": {},
+   "l_hand": 0.1904,
+   "r2": {
+    "planar": 2.238650116806253,
+    "planar_j": "shoulder_roll",
+    "ws_r": 0.9358574742889973,
+    "ws_r_j": "wrist_pitch",
+    "ws_p": 1.9972903899879426,
+    "ws_p_j": "upper_yaw"
+   },
+   "r2c": {
+    "m": 1.2949761243347615,
+    "j": "elbow"
+   },
+   "wp": {
+    "static": 3.349768962059999,
+    "dynamic": 3.7069576805855986,
+    "rated": 3.0,
+    "peak": 7.0,
+    "m_rated": 0.8955841534083286,
+    "m_peak": 1.8883409531921578,
+    "hold": 3.365335285666021,
+    "T_nom": 224.00821468497946,
+    "T_hot": 365.49982360497194,
+    "t_lo": 82.9118167732405,
+    "thermal_ok": false
+   },
+   "wr": {
+    "static": 0.5493600000000001,
+    "dynamic": 0.56476,
+    "m_rated": 1.7838939857288478,
+    "m_peak": 5.205751115518096,
+    "x": 0.5605714285714286,
+    "thermal_ok": true,
+    "I": 0.0025666666666666667
+   },
+   "r2b": {
+    "total": 8.179900962844155,
+    "after": 1.6359801925688306,
+    "ok": 0.0,
+    "fea": 6.233213808958516,
+    "brg": 0.3567681865924367,
+    "tube": 1.5899189672932013
+   },
+   "joint": {
+    "M": 2.7860400000000003,
+    "F_bolt": 83.63573180039917,
+    "shear": 105.0,
+    "preload": 1500.0,
+    "ok": true
+   },
+   "a10": {
+    "n_ok": 16,
+    "worst": 0.04135140385233603,
+    "ok": true
+   }
+  },
+  {
+   "kg": 0.8,
+   "payload": 1.0,
+   "option": {
+    "wp4340": true
+   },
+   "l_hand": 0.1904,
+   "r2": {
+    "planar": 2.20534697569804,
+    "planar_j": "shoulder_roll",
+    "ws_r": 1.1958503136898977,
+    "ws_r_j": "upper_yaw",
+    "ws_p": 1.9653601449960438,
+    "ws_p_j": "upper_yaw"
+   },
+   "r2c": {
+    "m": 1.2821740334983334,
+    "j": "elbow"
+   },
+   "wp": {
+    "static": 3.349768962059999,
+    "dynamic": 3.7069576805855986,
+    "rated": 9.0,
+    "peak": 27.0,
+    "m_rated": 2.686752460224986,
+    "m_peak": 7.283600819455466,
+    "hold": 3.3653352856660215,
+    "T_nom": 56.18546729522565,
+    "T_hot": 80.90904088621552,
+    "t_lo": Infinity,
+    "thermal_ok": true
+   },
+   "wr": {
+    "static": 0.5493600000000001,
+    "dynamic": 0.56476,
+    "m_rated": 1.7838939857288478,
+    "m_peak": 5.205751115518096,
+    "x": 0.5605714285714286,
+    "thermal_ok": true,
+    "I": 0.0025666666666666667
+   },
+   "r2b": {
+    "total": 8.302483276942903,
+    "after": 1.6604966553885803,
+    "ok": 0.0,
+    "fea": 6.332402199735324,
+    "brg": 0.3567681865924367,
+    "tube": 1.6133128906151415
+   },
+   "joint": {
+    "M": 2.7860400000000003,
+    "F_bolt": 83.63573180039917,
+    "shear": 105.0,
+    "preload": 1500.0,
+    "ok": true
+   },
+   "a10": null
+  }
+ ],
+ "largest_hand": {
+  "R2 target: 1.0 kg, grasp 90 mm below the plane": {
+   "R2 planar": 1.2,
+   "R2 workspace rated": null,
+   "R2 workspace peak": 1.2,
+   "R2c hug": 0.2661865234375,
+   "wrist pitch thermal": null,
+   "wrist roll": 1.2
+  },
+  "R2 hard limit: 0.6 kg, grasp 90 mm": {
+   "R2 planar": 1.2,
+   "R2 workspace rated": 0.48125,
+   "R2 workspace peak": 1.2,
+   "R2c hug": 0.2661865234375,
+   "wrist pitch thermal": 0.40375976562500004,
+   "wrist roll": 1.2
+  },
+  "1.0 kg, compact hand (grasp at today's 0.156 m)": {
+   "R2 planar": 1.2,
+   "R2 workspace rated": 0.22996826171874998,
+   "R2 workspace peak": 1.2,
+   "R2c hug": 0.2661865234375,
+   "wrist pitch thermal": 0.15219726562500002,
+   "wrist roll": 1.2
+  },
+  "1.0 kg, grasp 90 mm, wrist pitch \u2192 DM-J4340 (option)": {
+   "R2 planar": 1.2,
+   "R2 workspace rated": 0.29650878906250006,
+   "R2 workspace peak": 1.2,
+   "R2c hug": 0.22744140624999998,
+   "wrist pitch thermal": 1.2,
+   "wrist roll": 1.2
+  }
+ },
+ "payload_left": {
+  "0.4": 0.6031494140625,
+  "0.6": 0.428466796875,
+  "0.8": 0.25341796875
+ },
+ "ribbons": [
+  {
+   "name": "today (rack1): STS lead + Qwiic + USB",
+   "conductors": 11,
+   "width": 9.8,
+   "t": 2.2,
+   "fits_width": true,
+   "cad_r": 1.6,
+   "bend_flex": 22.0,
+   "fill": 0.22523064650638164,
+   "cap": 222.87226993511166,
+   "need": 288.0,
+   "cap_ok": false,
+   "note": "harness_cad TRK-W as drawn"
+  },
+  {
+   "name": "D36 hand-ready: 2 \u00d7 22 AWG power + TTL core, Qwiic, spare 4-core stacked on the Qwiic, USB",
+   "conductors": 15,
+   "width": 9.1,
+   "t": 2.2,
+   "fits_width": true,
+   "cad_r": 1.6,
+   "bend_flex": 22.0,
+   "fill": 0.24685520447351628,
+   "cap": 222.87226993511166,
+   "need": 288.0,
+   "cap_ok": false,
+   "note": "the spare lies flat on the Qwiic (1.6 mm, under the USB's 2.2)"
+  },
+  {
+   "name": "naive: today + a 4-core spare + a 22 AWG power pair side by side",
+   "conductors": 17,
+   "width": 15.8,
+   "t": 2.2,
+   "fits_width": false,
+   "cad_r": 1.6,
+   "bend_flex": 22.0,
+   "fill": 0.3201426237431398,
+   "cap": 222.87226993511166,
+   "need": 288.0,
+   "cap_ok": false,
+   "note": "every lead in its own lane"
+  }
+ ],
+ "power": [
+  {
+   "wire": "today: the STS lead's 24 AWG pair",
+   "A": 3.0,
+   "drop": 1.1049269616,
+   "dT": 7.332158528428093,
+   "ok": true
+  },
+  {
+   "wire": "today: the STS lead's 24 AWG pair",
+   "A": 5.0,
+   "drop": 1.8415449359999996,
+   "dT": 20.367107023411368,
+   "ok": false
+  },
+  {
+   "wire": "hand-ready: 2 \u00d7 22 AWG ETFE",
+   "A": 3.0,
+   "drop": 0.695500344,
+   "dT": 4.615254180602007,
+   "ok": true
+  },
+  {
+   "wire": "hand-ready: 2 \u00d7 22 AWG ETFE",
+   "A": 5.0,
+   "drop": 1.15916724,
+   "dT": 12.820150501672241,
+   "ok": true
+  }
+ ]
+}

@@ -39,6 +39,7 @@ MAP = [  # (glob, checks)
     ("rnd/bom.py", ["rnd.bom"]),
     ("rnd/basket.py", ["rnd.basket"]),
     ("rnd/payload_study.py", ["rnd.payload_study"]),
+    ("rnd/hand_interface.py", ["rnd.hand_interface"]),
     ("rnd/specs/*", ["rnd.run_all --quick"]),
     ("sw/*", ["sw.test_s1", "sw.test_s2"]),
 ]
