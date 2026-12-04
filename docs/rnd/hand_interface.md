@@ -8,7 +8,7 @@ Owner D36 (2026-12-04): *"leave the option to build the swappable hands open in 
 - **Pins (15 conductors):** 12 V ≤ 3 A (36 W) + GND, the TTL servo bus, the I²C 4-core, **a new 4-wire spare**, USB 2.0.
 - **Mass, current motors:** the largest hand that keeps every motor gate is **none** at R2's 1.0 kg (binding: R2 workspace rated, wrist pitch thermal: the hand grasp point 34 mm further out than the pads already breaks the wrist pitch) and **0.27 kg** at the R2 hard limit 0.6 kg (binding: R2c hug); today's gripper side weighs 0.26 kg. **None of 0.4 / 0.6 / 0.8 kg passes without a motor change.**
 - **Payload left with every gate but the R2c hug:** 0.4 kg hand → 0.60 kg, 0.6 kg hand → 0.43 kg, 0.8 kg hand → 0.25 kg.
-- **Cable room:** the hand-ready ribbon (15 conductors) is 9.1 × 2.2 mm, inside today's 9.8 × 2.2 mm section: it fits the 10 mm roll cassette and the Ø8 bore, and harness_cad's envelope is unchanged. The same lines side by side (15.8 mm) do not fit.
+- **Cable room (W49a):** with the USB as a flat-flex cable the hand-ready ribbon (15 conductors) is 7.8 × 1.6 mm in the roll cassette (side by side, 15.3 × 1.0 mm, in the 24 mm wrist-pitch cassette): both wrist clock springs reach their range (W48a's 9.1 × 2.2 mm with the round USB did not, nor does today's gripper ribbon before W49a). The same lines side by side (15.8 mm) do not fit the roll cassette.
 
 ## 1. The tool-change interface (D36)
 
@@ -39,14 +39,14 @@ loaded at once; full-hand stall is 16 A). More current is a node buck change (an
 
 | Pin | Today (rack gripper) | Hand | Wire (hand-ready ribbon) |
 |---|---|---|---|
-| 1 | +12 V servo (gripper STS3215) | +12 V tool power, ≤ 3 A (5 A wire) | 22 AWG ETFE (today: the STS lead's 24 AWG) |
+| 1 | +12 V servo (gripper STS3215) | +12 V tool power, ≤ 3 A | 22 AWG ETFE (today: the STS lead's 24 AWG) |
 | 2 | GND | GND (power and signal return) | 22 AWG ETFE |
 | 3 | TTL half-duplex servo bus (Feetech, ids 1 = roll, 2 = gripper) | the same bus: an STS hand's servos are ids 3–8 on it; a LEAP hand's board takes it as its host link (or uses USB, pins 8–11) | 26 AWG |
 | 4–7 | I²C (3V3, GND, SDA, SCL): ToF + tactile (Qwiic) | the hand's tactile / sensor I²C, or a hand board's SPI / UART | Qwiic flat 4-core |
 | **S1–S4** | – (new, spare) | **4-wire spare**: e.g. RS-485 or CAN pair + 2 (a tactile array, a hand MCU's own bus), interlock / tool-ID | Qwiic flat 4-core, stacked on pins 4–7 |
-| 8–11 | USB 2.0 (camera on the gripper) | USB 2.0: the hand's camera, or a LEAP hand's USB-serial board | slim shielded USB (Ø2.2) |
+| 8–11 | USB 2.0 (camera on the gripper) | USB 2.0: the hand's camera, or a LEAP hand's USB-serial board | W49a: D+/D−/GND on a 6-way 0.5 mm shielded FFC (3.5 × 0.3), VBUS on a 26 AWG core (was slim shielded USB Ø2.2) |
 
-At the tool the ends are today's plugs (Molex 5264 3-pin, JST-SH 4-pin, the USB 1.25 mm header) plus one more JST-SH 4-pin for the
+At the tool the ends are today's plugs (Molex 5264 3-pin, JST-SH 4-pin, the USB 1.25 mm header on the FFC adapter's lead) plus one more JST-SH 4-pin for the
 spare: unplug four, undo four screws.
 
 
@@ -100,35 +100,39 @@ arm redesign, and none is bought now (cost rule 1: no hand is chosen).
 
 ## 3. Cable room through the wrist roll (rnd/harness.py, rnd/parts/harness_cad.py)
 
-Cassette r 12 … 24.5 × 10 mm under the roll servo (hand.WR_CASS), S 0.35 m, need 288° (±120° × 1.2); the Ø8 bore through the dog and the spindle. harness_cad's route envelope (`_mk`: a ribbon is its thickness + 0.5 mm a side) and flexing bend rule for each ribbon:
+Roll cassette r 12 … 24.5 × 10 mm under the roll servo (hand.WR_CASS), S 0.35 m, need 288° (±120° × 1.2); wrist-pitch cassette r 31 … 46 × 24 mm (hand.WP_CASS), S 1.10 m, need 264° (±110° × 1.2); the Ø8 bore through the dog and the spindle. Capacities are rnd/harness.py's (`ribbon_capacity`: packed, r_in raised to the flex bend radius 10 × the thickest lead). harness_cad's route envelope (`_mk`: a ribbon is its thickness + 0.5 mm a side) and flexing bend rule for each ribbon:
 
-| Ribbon | Conductors | Width / 10 mm cassette | Thickness | harness_cad envelope r / flex bend r | Ø8 bore fill | Spiral capacity (packed) / need | Note |
-|---|---|---|---|---|---|---|---|
-| today (rack1): STS lead + Qwiic + USB | 11 | 9.8 mm ✅ | 2.2 mm | 1.60 / 22 mm | 23% | 223° / 288° ❌ | harness_cad TRK-W as drawn |
-| D36 hand-ready: 2 × 22 AWG power + TTL core, Qwiic, spare 4-core stacked on the Qwiic, USB | 15 | 9.1 mm ✅ | 2.2 mm | 1.60 / 22 mm | 25% | 223° / 288° ❌ | the spare lies flat on the Qwiic (1.6 mm, under the USB's 2.2) |
-| naive: today + a 4-core spare + a 22 AWG power pair side by side | 17 | 15.8 mm ❌ | 2.2 mm | 1.60 / 22 mm | 32% | 223° / 288° ❌ | every lead in its own lane |
+| Ribbon | Conductors | Width / 10 mm cassette | Thickness | harness_cad envelope r / flex bend r | Ø8 bore fill | Roll capacity (packed) / need | Wrist-pitch section, capacity / need | Note |
+|---|---|---|---|---|---|---|---|---|
+| today as W25b … W48a (rack1): STS lead + Qwiic + slim Ø2.2 USB | 11 | 9.8 mm ✅ | 2.2 mm | 1.60 / 22 mm | 23% | 0° / 288° ❌ | 9.8 × 2.2 mm: 116° / 264° ❌ | before W49a: the round USB cannot wind at r_in 12 |
+| D36 hand-ready as W48a: 2 × 22 AWG + TTL core, Qwiic + spare stacked, slim Ø2.2 USB | 15 | 9.1 mm ✅ | 2.2 mm | 1.60 / 22 mm | 25% | 0° / 288° ❌ | 9.1 × 2.2 mm: 116° / 264° ❌ | before W49a |
+| today (rack1, W49a): STS lead + Qwiic with the USB FFC on it + VBUS core | 11 | 8.5 mm ✅ | 1.2 mm | 1.10 / 12 mm | 18% | 440° / 288° ✅ | 8.5 × 1.2 mm: 339° / 264° ✅ | harness_cad TRK-W as drawn (W49a) |
+| D36 hand-ready (W49a): 22 AWG pair + TTL + VBUS cores under the USB FFC, Qwiic + spare stacked (side by side in the pitch cassette) | 15 | 7.8 mm ✅ | 1.6 mm | 1.00 / 10 mm | 20% | 350° / 288° ✅ | 15.3 × 1.0 mm: 385° / 264° ✅ | roll section 7.8 × 1.6 mm, pitch section side by side 15.3 × 1.0 mm |
+| naive: today + a 4-core spare + a 22 AWG power pair side by side | 17 | 15.8 mm ❌ | 2.2 mm | 1.60 / 22 mm | 32% | 0° / 288° ❌ | 15.8 × 2.2 mm: 116° / 264° ❌ | every lead in its own lane |
 
-| 12 V tool rail (1.89 m ribbon, conductors at 60 °C) | Current | Drop at the tool | Ribbon rise in a cassette (≤ 20 K) |
+| 12 V tool rail (1.89 m ribbon, conductors at 60 °C) | Current | Drop at the tool | Ribbon rise in a cassette (≤ 20 K; thinnest section) |
 |---|---|---|---|
-| today: the STS lead's 24 AWG pair | 3 A | 1.10 V | 7.3 K ✅ |
-| today: the STS lead's 24 AWG pair | 5 A | 1.84 V | 20.4 K ❌ |
-| hand-ready: 2 × 22 AWG ETFE | 3 A | 0.70 V | 4.6 K ✅ |
-| hand-ready: 2 × 22 AWG ETFE | 5 A | 1.16 V | 12.8 K ✅ |
+| today: the STS lead's 24 AWG pair | 3 A | 1.10 V | 13.0 K at t 1.2 mm ✅ |
+| today: the STS lead's 24 AWG pair | 5 A | 1.84 V | 36.0 K at t 1.2 mm ❌ |
+| hand-ready: 2 × 22 AWG ETFE | 3 A | 0.70 V | 9.7 K at t 1.0 mm ✅ |
+| hand-ready: 2 × 22 AWG ETFE | 5 A | 1.16 V | 26.8 K at t 1.0 mm ❌ |
 
 **Reading.** A 16-servo daisy chain needs power + one bus, which the tool's 12 V rail and the TTL line already are; the
 additions are the 4-wire spare and, above 3 A, a heavier pair. In their own lanes they make the ribbon 15.8 mm wide, which does not
 fit the 10 mm cassette (growing it is ≈ +6 mm of palm height and l_hand: an arm change). As the **hand-ready ribbon** (the stock
-24 AWG STS lead replaced by 2 × 22 AWG ETFE + a 26 AWG TTL core, the spare Qwiic laid flat on the Qwiic) it is 15 conductors in
-9.1 × 2.2 mm: narrower than today and no thicker, so the spiral capacity and harness_cad's envelope (set by the USB) are unchanged
-and the route checks and CAD sweep stand. Its 22 AWG pair carries a 5 A rail. **Build note for Step 2: make the hand ribbon
-hand-ready** (same wire classes, ≈ $0.5 more wire, one more JST-SH socket in the bay); harness_cad's TRK-W keeps today's wire set
-until then (same envelope).
+24 AWG STS lead replaced by 2 × 22 AWG ETFE + a 26 AWG TTL core, the spare Qwiic laid flat on the Qwiic, and since W49a the USB as a
+flat-flex cable over the round cores with VBUS on its own 26 AWG core) it is 15 conductors in 7.8 × 1.6 mm through the roll and
+15.3 × 1.0 mm side by side through the 24 mm wrist-pitch cassette (restacked in the free run through the palm). harness_cad's
+envelope is set by today's STS lead (1.2 mm), so the hand-ready ribbon's 1.6 mm stack is 0.2 mm a side over the drawn envelope
+in the roll section only (inside the cassette and the Ø8 bore, both checked above). At ≤ 3 A (the pin budget) the 22 AWG pair runs
+cool; 5 A would rise ≈ 27 K in the flat 1.0 mm pitch section by the edge model (ESTIMATE: C11 measures it), so a 5 A rail needs
+that section checked first. **Build note for Step 2: make the hand ribbon hand-ready** (same wire classes, ≈ $0.5 more wire, one
+more JST-SH socket in the bay); harness_cad's TRK-W keeps today's wire set until then.
 
-**Open item found here, not D36's (for the harness owner):** with W25b's USB camera lead the ribbon is 2.3 mm thick, and the roll
-cassette (r 12 … 24.5, S 0.35 m) then gives ≈ 223° packed (259° at the best length) against the 288° that ±120° needs. rnd/harness.py's
-wrist-roll row still uses the pre-W25b bundle (1.2 mm, 302°), so its ✅ is stale. This is true for the gripper today and does not
-change with the hand. Fixes, cheapest first: limit the roll to ±105° in firmware (the jaw is 180°-symmetric; a hand would want more),
-or a flat-flex USB (≤ 1.2 mm) through the roll; C11 measures it.
+**W49a (was this study's open item):** with W25b's round Ø2.2 USB camera lead the ribbon was 2.3 mm thick with a 22 mm flex bend
+radius: it could not wind in the roll cassette (r_in 12; 223° packed even ignoring the bend rule, 259° at the best length, vs 288°)
+and gave only 116° of 264° in the wrist-pitch cassette, while rnd/harness.py's wrist rows still used the pre-W25b bundle. Fixed by
+the USB FFC above (rnd/harness.py `HAND_RIBBONS`, harness.md *W49a*): roll 440° (today) / 350° (hand-ready), pitch 339° / 385°.
 
 ## 4. What changed in the design
 

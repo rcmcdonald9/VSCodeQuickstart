@@ -15,7 +15,7 @@
   "sweep_hard": 0,
   "sweep_soft": 0,
   "corners": 452,
-  "corners_under_10xOD_everywhere": 159
+  "corners_under_10xOD_everywhere": 158
  },
  "routes": {
   "B-RING": {
@@ -792,16 +792,17 @@
    "wires": {
     "sts3": 1,
     "sh4": 1,
-    "usb2": 1
+    "usb2f": 1,
+    "26c": 1
    },
-   "length_mm": 209.3,
-   "r_env": 1.6,
-   "bend_static": 11.0,
-   "bend_flex": 22.0,
-   "bend_fan": 1.7999999999999998,
+   "length_mm": 209.4,
+   "r_env": 1.1,
+   "bend_static": 6.0,
+   "bend_flex": 12.0,
+   "bend_fan": 2.7,
    "corners_min": [
     11.6,
-    11.0
+    6.0
    ],
    "bend_fail": [],
    "fails": [],
@@ -1307,16 +1308,17 @@
    "wires": {
     "sts3": 1,
     "sh4": 1,
-    "usb2": 1
+    "usb2f": 1,
+    "26c": 1
    },
-   "length_mm": 209.7,
-   "r_env": 1.6,
-   "bend_static": 11.0,
-   "bend_flex": 22.0,
-   "bend_fan": 1.7999999999999998,
+   "length_mm": 209.8,
+   "r_env": 1.1,
+   "bend_static": 6.0,
+   "bend_flex": 12.0,
+   "bend_fan": 2.7,
    "corners_min": [
     11.6,
-    11.0
+    6.0
    ],
    "bend_fail": [],
    "fails": [],
@@ -1751,7 +1753,7 @@
    "joint": "l.yaw",
    "route": "L-TRK-W",
    "part": "mast",
-   "clearance": -2.51,
+   "clearance": -2.01,
    "at": -125.0,
    "kind": "robot pose (the link itself meets that part)"
   },
@@ -1802,14 +1804,6 @@
    "clearance": 0.11,
    "at": -90.0,
    "kind": "robot pose (the link itself meets that part)"
-  },
-  {
-   "joint": "l.wroll",
-   "route": "L-TRK-W",
-   "part": "l_arm_hand_wp_cassette_face",
-   "clearance": 1.56,
-   "at": -30.0,
-   "kind": "feature: wrist-pitch cassette face: ribbon window (hand.wp_cassette_face)"
   },
   {
    "joint": "l.wroll",
@@ -1866,14 +1860,6 @@
    "clearance": 0.11,
    "at": -90.0,
    "kind": "robot pose (the link itself meets that part)"
-  },
-  {
-   "joint": "r.wroll",
-   "route": "R-TRK-W",
-   "part": "r_arm_hand_wp_cassette_face",
-   "clearance": 1.58,
-   "at": -30.0,
-   "kind": "feature: wrist-pitch cassette face: ribbon window (hand.wp_cassette_face)"
   },
   {
    "joint": "r.wroll",

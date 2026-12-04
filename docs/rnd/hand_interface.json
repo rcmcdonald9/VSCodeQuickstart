@@ -340,7 +340,7 @@
  },
  "ribbons": [
   {
-   "name": "today (rack1): STS lead + Qwiic + USB",
+   "name": "today as W25b \u2026 W48a (rack1): STS lead + Qwiic + slim \u00d82.2 USB",
    "conductors": 11,
    "width": 9.8,
    "t": 2.2,
@@ -348,13 +348,18 @@
    "cad_r": 1.6,
    "bend_flex": 22.0,
    "fill": 0.22523064650638164,
-   "cap": 222.87226993511166,
+   "cap": 0.0,
    "need": 288.0,
    "cap_ok": false,
-   "note": "harness_cad TRK-W as drawn"
+   "w_pitch": 9.8,
+   "t_pitch": 2.2,
+   "cap_pitch": 115.73484557580258,
+   "need_pitch": 264.0,
+   "pitch_ok": false,
+   "note": "before W49a: the round USB cannot wind at r_in 12"
   },
   {
-   "name": "D36 hand-ready: 2 \u00d7 22 AWG power + TTL core, Qwiic, spare 4-core stacked on the Qwiic, USB",
+   "name": "D36 hand-ready as W48a: 2 \u00d7 22 AWG + TTL core, Qwiic + spare stacked, slim \u00d82.2 USB",
    "conductors": 15,
    "width": 9.1,
    "t": 2.2,
@@ -362,10 +367,53 @@
    "cad_r": 1.6,
    "bend_flex": 22.0,
    "fill": 0.24685520447351628,
-   "cap": 222.87226993511166,
+   "cap": 0.0,
    "need": 288.0,
    "cap_ok": false,
-   "note": "the spare lies flat on the Qwiic (1.6 mm, under the USB's 2.2)"
+   "w_pitch": 9.1,
+   "t_pitch": 2.2,
+   "cap_pitch": 115.73484557580258,
+   "need_pitch": 264.0,
+   "pitch_ok": false,
+   "note": "before W49a"
+  },
+  {
+   "name": "today (rack1, W49a): STS lead + Qwiic with the USB FFC on it + VBUS core",
+   "conductors": 11,
+   "width": 8.5,
+   "t": 1.2,
+   "fits_width": true,
+   "cad_r": 1.1,
+   "bend_flex": 12.0,
+   "fill": 0.1831509827871929,
+   "cap": 440.3589258999578,
+   "need": 288.0,
+   "cap_ok": true,
+   "w_pitch": 8.5,
+   "t_pitch": 1.2,
+   "cap_pitch": 338.9840610988992,
+   "need_pitch": 264.0,
+   "pitch_ok": true,
+   "note": "harness_cad TRK-W as drawn (W49a)"
+  },
+  {
+   "name": "D36 hand-ready (W49a): 22 AWG pair + TTL + VBUS cores under the USB FFC, Qwiic + spare stacked (side by side in the pitch cassette)",
+   "conductors": 15,
+   "width": 7.8,
+   "t": 1.6,
+   "fits_width": true,
+   "cad_r": 1.0,
+   "bend_flex": 10.0,
+   "fill": 0.20477554075432755,
+   "cap": 350.2135609928633,
+   "need": 288.0,
+   "cap_ok": true,
+   "w_pitch": 15.3,
+   "t_pitch": 1.0,
+   "cap_pitch": 384.7855985824609,
+   "need_pitch": 264.0,
+   "pitch_ok": true,
+   "note": "roll section 7.8 \u00d7 1.6 mm, pitch section side by side 15.3 \u00d7 1.0 mm"
   },
   {
    "name": "naive: today + a 4-core spare + a 22 AWG power pair side by side",
@@ -376,9 +424,14 @@
    "cad_r": 1.6,
    "bend_flex": 22.0,
    "fill": 0.3201426237431398,
-   "cap": 222.87226993511166,
+   "cap": 0.0,
    "need": 288.0,
    "cap_ok": false,
+   "w_pitch": 15.8,
+   "t_pitch": 2.2,
+   "cap_pitch": 115.73484557580258,
+   "need_pitch": 264.0,
+   "pitch_ok": false,
    "note": "every lead in its own lane"
   }
  ],
@@ -387,29 +440,33 @@
    "wire": "today: the STS lead's 24 AWG pair",
    "A": 3.0,
    "drop": 1.1049269616,
-   "dT": 7.332158528428093,
-   "ok": true
+   "dT": 12.97228047337278,
+   "ok": true,
+   "t": 1.2
   },
   {
    "wire": "today: the STS lead's 24 AWG pair",
    "A": 5.0,
    "drop": 1.8415449359999996,
-   "dT": 20.367107023411368,
-   "ok": false
+   "dT": 36.0341124260355,
+   "ok": false,
+   "t": 1.2
   },
   {
    "wire": "hand-ready: 2 \u00d7 22 AWG ETFE",
    "A": 3.0,
    "drop": 0.695500344,
-   "dT": 4.615254180602007,
-   "ok": true
+   "dT": 9.650076923076924,
+   "ok": true,
+   "t": 1.0
   },
   {
    "wire": "hand-ready: 2 \u00d7 22 AWG ETFE",
    "A": 5.0,
    "drop": 1.15916724,
-   "dT": 12.820150501672241,
-   "ok": true
+   "dT": 26.805769230769233,
+   "ok": false,
+   "t": 1.0
   }
  ]
 }

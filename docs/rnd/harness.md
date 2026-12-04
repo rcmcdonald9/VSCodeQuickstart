@@ -14,7 +14,7 @@ joint (all cable data ESTIMATE until the datasheets are in hand):
 The joint ranges come from the twin (rnd/twin.py JR). The free lengths and the cavity sizes are read off the CAD
 (module dimensions; ESTIMATE ± 10 mm).
 
-**Joints the arm bundle can cross: 6/6 with D12** (CSI flat-flex through the wrist + slim Ø2.2 USB from the forearm); 0/6 with the camera's stock Ø3.8 USB cable.
+**Joints the arm bundle can cross: 6/6 with D12 + W49a** (slim Ø2.2 USB to the forearm, the camera's USB as a flat-flex cable through both wrist cassettes); 0/6 with the camera's stock Ø3.8 USB cable.
 
 | Joint | Range | Torsion: free length / needed | Spiral cavity r_in–r_out (mm) | Bend r (10×OD) | Ribbon t | Spiral S: turns tight / loose | Capacity: zero-thickness / close-wound / packed 85 % (need) | Ribbon build / width | Method | Stock USB |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -22,8 +22,8 @@ The joint ranges come from the twin (rnd/twin.py JR). The free lengths and the c
 | shoulder roll | 115° | 100 / 160 mm ❌ | 22.0–38.0 | 22 mm | 2.3 mm | 0.25 m: 1.66 / 1.08 | 274° / 209° / **199°** (138°) | 4.0 mm / 10.0 mm | clock spring ✅ | ❌ 0° |
 | upper-arm yaw | 300° | 0 / 417 mm ❌ | 22.5–42.5 | 22 mm | 2.3 mm | 0.75 m: 4.34 / 3.06 | 899° / 461° / **400°** (360°) | 11.7 mm / 10.0 mm | clock spring ✅ | ❌ 0° |
 | elbow | 150° | 130 / 208 mm ❌ | 22–50 | 22 mm | 2.3 mm | 0.60 m: 3.65 / 2.00 | 875° / 592° / **555°** (180°) | 9.5 mm / 13.6 mm | clock spring ✅ | ❌ 36° |
-| wrist pitch | 220° | 60 / 306 mm ❌ | 16–30 | 12 mm | 1.3 mm | 0.40 m: 3.49 / 2.23 | 668° / 452° / **421°** (264°) | 4.8 mm / — | clock spring ✅ | ❌ 0° |
-| wrist roll | 240° | 30 / 333 mm ❌ | 14–24 | 12 mm | 1.3 mm | 0.35 m: 3.43 / 2.49 | 597° / 340° / **302°** (288°) | 4.8 mm / — | clock spring ✅ | ❌ 0° |
+| wrist pitch | 220° | 60 / 306 mm ❌ | 31.0–46.0 | 12 mm | 1.3 mm | 1.10 m: 5.10 / 4.04 | 663° / 384° / **339°** (264°) | 6.8 mm / 8.5 mm | clock spring ✅ | ❌ 0° |
+| wrist roll | 240° | 30 / 333 mm ❌ | 12.0–24.0 | 12 mm | 1.3 mm | 0.35 m: 3.84 / 2.49 | 836° / 487° / **440°** (288°) | 5.6 mm / 8.5 mm | clock spring ✅ | ❌ 0° |
 
 **Loop 47: clock-spring capacity with the ribbon thickness (Astra #2b finding 15).** The ribbon is as thick as its thickest cable plus the tape (Ø2.2 USB + 0.1 mm = 2.3 mm); a real ribbon packs at ≈ 85% (ESTIMATE), so the table's capacity uses t / 0.85. Astra's ideal close-wound check (400 mm, 2.2 mm, 22.5–40 mm) gives 306° for yaw; with the 2.3 mm ribbon 301°, packed 279°: **yaw is short of the 360° it needs (±150° × 1.2).**
 
@@ -35,8 +35,27 @@ The joint ranges come from the twin (rnd/twin.py JR). The free lengths and the c
 - **Yaw fix (recommended): r_out 40 → 42.5 mm with the ribbon lengthened to the best S** (Fix B); or keep r_out and go to a thinner ribbon (Fix C, needs a flat-flex USB: the 20 AWG pair alone is 1.8 mm). The ribbon length costs 24 V drop: 20 AWG ≈ 0.033 Ω/m per conductor (Astra 16), so each extra 0.4 m of loop is ≈ 0.3 V at 11 A.
 - **Roll** has margin with the current 0.25 m (packed 199° vs 138°), but its r_in 22 mm equals the USB's 10×OD bend radius: zero reserve (Astra 15). The D24 inline-roll redesign should keep r_in ≥ 24 mm.
 - **Ribbon width (new):** A14 puts **two** CAN pairs through the shoulder, so the ribbon is 10.0 mm wide, not 7.8 mm; the cassettes are 11.3 mm high (width ≤ 10.3 mm). Fix: cavity height ≥ 11.5 mm, or 28 AWG CAN pairs (OD 0.8 → 9.2 mm wide, cavity ≥ 10.7 mm).
-- **Wrist roll:** ±180° needed 432°; the 14–24 mm palm annulus gives 302° packed with its 1.3 mm bundle. **2026-11-27: wrist roll limited to ±120° (288° needed)** instead of r_out 24 → 27.5: the palm axis is taken by the servo horn, dog and spindle bearings, so a bigger cassette means an Ø74 ring around the bearing skirt or +17 mm of hand length; the parallel-jaw gripper is 180°-symmetric, so ±90° already covers every jaw orientation (params.wrist_roll_range_deg).
+- **Wrist roll:** ±180° needed 432°; the 12–24 mm palm annulus gives 440° packed with today's 1.3 mm ribbon (W49a). **2026-11-27: wrist roll limited to ±120° (288° needed)** instead of r_out 24 → 27.5: the palm axis is taken by the servo horn, dog and spindle bearings, so a bigger cassette means an Ø74 ring around the bearing skirt or +17 mm of hand length; the parallel-jaw gripper is 180°-symmetric, so ±90° already covers every jaw orientation (params.wrist_roll_range_deg).
 - C11 (10k reversals) must measure the real packing factor and the capacity at both stops; these are ideal-geometry numbers.
+
+**W49a: the wrist cassettes with the W25b USB camera lead.** W25b moved the camera onto the gripper (it rides the roll) as a USB UVC board, so the round slim Ø2.2 USB crossed both wrist clock springs; these rows still used the pre-W25b CSI bundle in the loop-32 cavities. With the real ribbon in the CAD cassettes (packed capacity / need; the flex bend rule 10 × the thickest lead sets r_in):
+
+| Ribbon | Cassette | Width / height | Thickness, bend r | S now: capacity | Best S: capacity | Need | |
+|---|---|---|---|---|---|---|---|
+| today, W25b … W48a (round Ø2.2 USB) | wrist pitch | 9.8 / 24 mm | 2.2 mm, 22 mm (r_in → 31) | 1.10 m: 116° | 0.67 m: 193° | 264° | ❌ |
+| today, W25b … W48a (round Ø2.2 USB) | wrist roll | 9.8 / 10 mm | 2.2 mm, 22 mm (r_in → 22) | 0.35 m: 0° | 0.05 m: 6° | 288° | ❌ |
+| D36 hand-ready as W48a (round Ø2.2 USB) | wrist pitch | 9.1 / 24 mm | 2.2 mm, 22 mm (r_in → 31) | 1.10 m: 116° | 0.67 m: 193° | 264° | ❌ |
+| D36 hand-ready as W48a (round Ø2.2 USB) | wrist roll | 9.1 / 10 mm | 2.2 mm, 22 mm (r_in → 22) | 0.35 m: 0° | 0.05 m: 6° | 288° | ❌ |
+| today (rack1, W49a): STS lead + Qwiic with the USB FFC on it + VBUS core | wrist pitch | 8.5 / 24 mm | 1.2 mm, 12 mm (r_in → 31) | 1.10 m: 339° | 1.19 m: 341° | 264° | ✅ |
+| today (rack1, W49a): STS lead + Qwiic with the USB FFC on it + VBUS core | wrist roll | 8.5 / 10 mm | 1.2 mm, 12 mm (r_in → 12) | 0.35 m: 440° | 0.44 m: 458° | 288° | ✅ |
+| D36 hand-ready (W49a): 22 AWG pair + TTL + VBUS cores under the USB FFC, Qwiic + spare stacked (side by side in the pitch cassette) | wrist pitch | 15.3 / 24 mm | 1.0 mm, 10 mm (r_in → 31) | 1.10 m: 385° | 1.40 m: 403° | 264° | ✅ |
+| D36 hand-ready (W49a): 22 AWG pair + TTL + VBUS cores under the USB FFC, Qwiic + spare stacked (side by side in the pitch cassette) | wrist roll | 7.8 / 10 mm | 1.6 mm, 10 mm (r_in → 12) | 0.35 m: 350° | 0.34 m: 351° | 288° | ✅ |
+
+- **Cause:** the round USB is 2.2 mm thick and needs a 22 mm flex bend radius; the roll cassette's r_in is 12 mm, so it cannot wind there at all (at r_in 12 it would give 223°, 259° at the best S, still short of 288°), and in the wrist-pitch cassette (r 31 … 46) the 2.3 mm ribbon packs too few turns (a finding W48a did not cover: the pitch row was stale too).
+- **Fix ($0 geometry + a ≈ $1 part change a hand): the USB as a flat-flex cable in the ribbon stack.** From the forearm end of the hand ribbon (the slim USB from the hub is soldered to the FFC there, in the old CSI-bridge pocket, under heat-shrink) to the tool: a 6-way 0.5 mm-pitch shielded FFC (G, D−, D+, G, G, G; 3.5 × 0.3 mm, D± flanked by grounds, the shield and the G ways tied to the ribbon's GND at both ends) and VBUS on a 26 AWG core (the FFC's ways are ≈ 1.6 Ω/m: VBUS on them would drop ≈ 0.6 V; on the core ≈ 0.2 V at 0.2 A, as the slim USB). At the tool the FFC ends on a 6-pin 0.5 mm FFC adapter with the camera's 4-pin 1.25 mm header lead (the tool-side separation stays a plug, D36).
+- **Layup:** today's ribbon puts the FFC on the Qwiic lead (8.5 × 1.2 mm, thickest lead the STS lead's 1.2: bend 12 mm = r_in). The hand-ready ribbon lays the FFC over the 22 AWG pair + TTL + VBUS cores and keeps the spare on the Qwiic in the roll section (7.8 × 1.6 mm, inside W48a's 9.1 × 2.2 envelope), and lays every lead side by side in the 24 mm wrist-pitch cassette (15.3 × 1.0 mm): the leads are taped to the carrier, so the restack is made in the free run through the palm between the cassettes ($0, a build step). Stacked in the pitch cassette too (t 1.6) it would give 249° of 264°.
+- **Clock spring length:** unchanged. Roll S 0.35 m is the hand-ready ribbon's optimum (0.34 m) and gives today's ribbon 440°; pitch S 1.10 m is within 5 % of the best for both. No cassette or JR change; ±120° roll and ±110° pitch are kept.
+- **Risk (ESTIMATE until the bench):** USB 2.0 HS over ≈ 1.9 m of FFC (0.5 mm G-S-S-G, shielded ≈ 90–100 Ω differential; loss ≈ 1–2 dB at 240 MHz). C11 already streams the wrist camera at 60 fps through the cassettes and logs re-enumerations. Fallbacks, same layup rules: a 30 AWG ETFE twisted pair for D± (t ≈ 1.0, any length, ≈ 110–120 Ω: out of the 90 Ω ± 15 % spec but usually fine at this length) or the FFC only through each cassette with solder splices in the palm. 0.5 mm FFC over 1 m is usually a made-to-length item.
 
 **Findings (loop 32):**
 - **No joint can rely on torsion through its bore.** The free axial lengths are 30–200 mm, and the ranges need 160–500 mm at ±360°/m. The old electrical note ('cables through the hollow shafts, no slip rings') needs **clock-spring spirals** at each joint.
@@ -221,8 +240,8 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 | roll | clock spring (CAD) | 22.0–38.0 | 2.3 mm, 10.0 mm | 196° / 138° (best S 0.53 m: 267°) | ✅ |
 | yaw | clock spring (CAD) | 22.5–42.5 | 2.3 mm, 10.0 mm | 383° / 360° (best S 0.72 m: 383°) | ✅ |
 | elbow | clock spring (proposed: not in the CAD) | 35.0–52.0 | 2.3 mm, 16.0 mm | 195° / 180° (best S 0.82 m: 210°) | ✅ |
-| wrist pitch | clock spring (proposed: round the J4310 can) | 31.0–46.0 | 1.3 mm, 22.8 mm | 316° / 264° (best S 1.10 m: 316°) | ✅ |
-| wrist roll | clock spring (proposed: under the servo) | 12.0–24.0 | 1.3 mm, 6.8 mm | 417° / 288° (best S 0.41 m: 426°) | ✅ |
+| wrist pitch | clock spring (CAD: hand.WP_CASS round the J4310 can) | 31.0–46.0 | 1.2 mm, 8.5 mm | 339° / 264° (best S 1.19 m: 341°) | ✅ |
+| wrist roll | clock spring (CAD: hand.WR_CASS under the servo) | 12.0–24.0 | 1.2 mm, 8.5 mm | 440° / 288° (best S 0.44 m: 458°) | ✅ |
 | lift | 2 rolling loops on the belt duct | R 19.4 (umbilical), 23.4 (head) | 1.9 / 1.5 mm | stroke 0.70 m, L 1.28 / 1.25 m | ✅ CAD sweep |
 | head pan | free loop over the mast cap | – | 1.5 mm | ±90°, loop 0.36–0.42 m | ✅ CAD sweep |
 | head tilt | torsion on the −Y pivot axis | – | – | ±12.5° over 40 mm (≈ 310°/m) | ✅ ≤ 360°/m |
@@ -233,7 +252,7 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 - **Through a solid part: 0** (every crossing that remains is a declared feature the part's owner cuts: 0 crossings, listed below).
 - **Bend radius: 0 below the minimum** (fixed runs 5 × OD shielded / multi-core, 3 × OD single wires; 10 × OD on every flexing run (R15); 3 × the thickest core inside a connector's fan-out).
 - **Moving joints over their range** (twin JR, head limits, lift 0.35–1.05 m): **0 pairs under 1 mm, 0 between 1 and 2 mm** (R15 moving ≥ 2 mm); U-UMB: bend ≥ 1.02 × the minimum, length 1.36–1.36 m, H-LIFT: bend ≥ 1.30 × the minimum, length 1.32–1.32 m, H-NECK: bend ≥ 1.03 × the minimum, length 0.41–0.48 m.
-- **Question for the lead (R15 reading):** R15 says 'cable bend radius ≥ 10 × OD'. Applied to flexing runs it passes; applied to every fixed bend too, 159 of 452 corners fail (fold former, motor-lead exits, connector fan-outs). This harness reads R15 as the flexing rule.
+- **Question for the lead (R15 reading):** R15 says 'cable bend radius ≥ 10 × OD'. Applied to flexing runs it passes; applied to every fixed bend too, 158 of 452 corners fail (fold former, motor-lead exits, connector fan-outs). This harness reads R15 as the flexing rule.
 - Not checked here: the spirals inside their cassettes (capacity above; C11 coupon), the arm links in the lift sweep (they keep the guide pose, which meets the base at 0.35 m).
 - Robot pose, not harness: L-GRP × deck0 at l.pitch 40°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
 - Robot pose, not harness: L-GRP × skirt0 at l.pitch 40°: the link carrying the lead meets that part itself (one joint swept, the others at the guide pose); a planner limit, nothing for the harness to change.
@@ -278,15 +297,16 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 
 | Kind | Item | Qty | $ | Need |
 |---|---|---|---|---|
-| wire | 26 AWG single core ETFE (signals: heartbeat, sense, UART, TTL data) | 31.7 m | 3.80 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
+| wire | 26 AWG single core ETFE (signals: heartbeat, sense, UART, TTL data) | 35.5 m | 4.26 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 16 AWG high-flex ETFE/FEP (arm 24 V, umbilical arm feeds) | 28.5 m | 25.65 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 26 AWG twisted pair, 120 Ω class (CAN), unjacketed | 25.7 m | 7.71 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
-| wire | slim shielded USB 2.0 high-flex, 4-core (D12) | 12.9 m | 38.70 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | JST-SH 4-core (Qwiic / STEMMA QT) 28 AWG flat, 4.0 × 0.8 mm | 11.4 m | 28.50 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 18 AWG high-flex ETFE (umbilical 12 V-input and logic pairs, head 12 V) | 11.1 m | 6.66 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
+| wire | slim shielded USB 2.0 high-flex, 4-core (D12) | 9.2 m | 27.60 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 22 AWG ETFE (head logic 24 V, e-stop loops) | 8.9 m | 2.23 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | STS3215 servo lead, 3-core 24 AWG flat (Molex 5264), 3.6 × 1.2 mm | 7.8 m | 11.70 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 18 AWG silicone (torso 12 V / 5 V runs, pawl, caster solenoid) | 4.9 m | 1.72 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
+| wire | USB 2.0 FFC 6-way 0.5 mm pitch, shielded, G-D−-D+-G-G-G, 3.5 × 0.3 mm (W49a: wrist camera through the wrist cassettes) | 3.8 m | 7.60 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 14 AWG silicone (base: power board ↔ plug arm feeds, base ring) | 2.4 m | 1.68 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | USB 3.0 flat FPC cable, shielded (head RGB-D across the lift and the neck), 0.4 × 12 mm | 2.3 m | 41.40 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
 | wire | 16 AWG silicone (24 V motor drops in the base) | 2.2 m | 1.10 | routes in harness_cad.json × (1 + 10 %) + 30 mm per end |
@@ -316,6 +336,7 @@ Every powered module gets its **pigtail** (lead + labelled connector) when it is
 | sundry | Coloured heat-shrink bands 6 mm assortment | 1 | 3.00 | bus colour bands |
 | sundry | Braided PET sleeving Ø6 (m) | 1.2 | 0.54 | base plug bundle, torso runs (abrasion at the bracket top) |
 | sundry | PET carrier + PTFE tape for the two lift ribbons (m) | 3.0 | 3.00 | umbilical and head lead rolling loops (the arm cassettes' tape is in the ribbon-stock line) |
-| | **Total** | | **231** | |
+| sundry | 6-pin 0.5 mm FFC adapter board (ZIF), ESTIMATE | 2 | 0.80 | W49a: the wrist camera's USB FFC at the tool (camera 4-pin 1.25 mm header lead), one a hand; the forearm end is a solder splice to the slim USB |
+| | **Total** | | **229** | |
 
-Replaces three BOM lines ($132: connectors $62, drag-chain umbilical $30, ribbon stock $40); the pogo blocks (≈ $24 of the $62) are kept, so **the harness costs ≈ $255 against $132 budgeted: Δ ≈ $+123** (no contingency). Every addition closes a missing path (lidar data across the coupling, the head's USB 3 across the lift, motor drops, labels); the drag chain goes. $0 alternatives taken first: printed tie bars / clips / fold former, T-splices instead of inline connectors on the trunks, stock servo leads, the motor's own XT30(2+2).
+Replaces three BOM lines ($132: connectors $62, drag-chain umbilical $30, ribbon stock $40); the pogo blocks (≈ $24 of the $62) are kept, so **the harness costs ≈ $253 against $132 budgeted: Δ ≈ $+121** (no contingency). Every addition closes a missing path (lidar data across the coupling, the head's USB 3 across the lift, motor drops, labels); the drag chain goes. $0 alternatives taken first: printed tie bars / clips / fold former, T-splices instead of inline connectors on the trunks, stock servo leads, the motor's own XT30(2+2).

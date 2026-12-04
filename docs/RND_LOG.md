@@ -1860,3 +1860,17 @@ One long push instead of half-hour runs. In order:
   - **New switch:** `PIP_HAND` (default none, bit-identical).
   - **Margins:** today's motors carry a hand no heavier than the gripper side (≈ 0.27 kg). A 0.4–0.8 kg hand fails the wrist-pitch workspace check, wrist-pitch thermal, R2c and R2b. It would need lower payload or wrist-pitch/yaw/elbow motor changes when a hand is chosen.
   - **Found along the way (affects the gripper today):** since W25b's USB camera lead, the roll clock spring gives 223–259° of the 288° that ±120° roll needs, and harness.py's wrist-roll row is stale. → fix queued.
+- **W49a (wrist clock springs vs the W25b USB camera lead): done.**
+  - **Cause:** W25b put the camera on the gripper as a USB board, so its round Ø2.2 slim USB crossed both wrist clock springs (2.3 mm ribbon, 22 mm flex bend radius). harness.py's wrist rows still used the pre-W25b CSI bundle in the loop-32 cavities, so their ✅ was stale.
+  - **Real numbers before the fix:**
+    - roll: the lead cannot wind at r_in 12 (223° packed even ignoring the bend rule, 259° at the best S, vs 288°);
+    - **wrist pitch (new): 116° of 264° (best S 193°).**
+  - **Fix:** through both cassettes the USB is a 6-way 0.5 mm shielded FFC (G D− D+ G G G, 3.5 × 0.3) with VBUS on a 26 AWG core. It is spliced to the slim USB at the forearm end; a 6-pin FFC adapter at the tool takes the camera's header lead.
+  - **Layup:** today's ribbon is 8.5 × 1.2 mm. The hand-ready ribbon is 7.8 × 1.6 mm in the roll cassette and side by side (15.3 × 1.0 mm) in the 24 mm pitch cassette, restacked in the palm. Both stay inside W48a's 9.1 × 2.2 mm envelope.
+  - **After:** roll 440° today / 350° hand-ready (need 288°); pitch 339° / 385° (need 264°).
+  - **Unchanged:** S (0.35 / 1.10 m), the cassettes and JR. ±120° roll is kept.
+  - **Harness line:** −$2 (FFC $2/m + adapters replace 3.7 m of slim USB). Cost since D29: −$2.
+  - **Open (bench):**
+    - C11 checks USB 2.0 HS over ≈ 1.9 m of FFC. Fallback: a 30 AWG twisted pair, same layup.
+    - The hand-ready 22 AWG pair at 5 A rises ≈ 27 K in the flat pitch section (edge model). The 3 A pin budget stands.
+  - **Checks:** `rnd.check --since 024c0e6` 10/10 green; harness 6/6, CAD 0/0/0.
