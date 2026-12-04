@@ -39,7 +39,7 @@ Source of truth: `docs/M1_BENCH_ARM.md` Step 1a. Budget **$844** (cap **$970** w
 | C2 | 6061-T6 round bar **Ø65 mm**, 30 mm long | 1 | in C | Ø64 or larger is fine. |
 | C3 | 6061-T6 plate **12 mm**, **60 × 270 mm** | 1 | in C | |
 | C4 | 6061-T6 bar **50 × 40 mm**, 200 mm long | 1 | in C | |
-| C5 | **Tilt mandrel**: a turned 6061-T6 part, made to the attached `tilt_mandrel.step` (Ø50 flange, Ø25 boss, Ø12 end) | 1 | ~80 landed (was 27: underestimated) | JLCCNC preliminary quote 2026-12-04: $53.21 + $25.51 shipping = $78.72 before tax, 6061-T6, standard tolerance, no finish. Also get PCBWay CNC and Xometry quotes and take the cheapest. **Up to $85 landed needs the owner's OK** (over the $60 rule). Standard tolerance is fine: the 6001-2RS goes on the Ø12 end with Loctite 641/603 if it is loose. |
+| C5 | **Tilt mandrel**: a turned 6061-T6 part, made to the attached `tilt_mandrel.step` (Ø50 flange, Ø25 boss, Ø12 end) | 1 | ~80 landed (was 27: underestimated) | JLCCNC preliminary quote 2026-12-04: $53.21 + $25.51 shipping = $78.72 before tax, 6061-T6, standard tolerance, no finish. Also get PCBWay CNC and Xometry quotes and take the cheapest. **Up to $85 landed needs the owner's OK** (over the $60 rule). The STEP is a **blank flange with no bolt holes**: that is intended (the builder drills each motor's measured pattern), so do not ask the shop to add holes. Standard tolerance is fine: the 6001-2RS goes on the Ø12 end with Loctite 641/603 if it is loose. |
 | C6 | **6001-2RS** deep-groove ball bearing (12 × 28 × 8) | 1 (buy 2) | in C5 | Any reputable brand. |
 | C7 | 6061 flat bar **40 × 6 mm, 300 mm** long | 1 | 13 incl. C8 | |
 | C8 | Digital luggage scale **50 kg, with peak hold** | 1 | in C7 | *Skip if the owner has one.* |

@@ -369,7 +369,10 @@ def stall_arm() -> Part:
 
 def tilt_mandrel() -> Part:
     """1a (Fable M3): 6061-T6 turned mandrel on the GIM output (8 × M3 on the measured PCD): Ø50 × 8 flange, Ø25 boss to
-    92 mm, Ø12 × 10 end for a 6001-2RS loading bearing; the side load goes on that bearing at 97 mm from the output face."""
+    92 mm, Ø12 × 10 end for a 6001-2RS loading bearing; the side load goes on that bearing at 97 mm from the output face.
+    NOTE (2026-12-04): the hole cut below removes nothing (volume unchanged), so the exported STEP is a BLANK flange; that is
+    what gets quoted and ordered. The builder drills the bolt holes on the measured output pattern of each motor tested
+    (the GIM6010-8 8 x M3 now; the GIM8108 patterns later fit inside the Ø50 flange too)."""
     p = Cylinder(25, 8, align=MIN) + Pos(0, 0, 8) * Cylinder(12.5, 84, align=MIN) + Pos(0, 0, 92) * Cylinder(6, 10, align=MIN)
     for k in range(8):
         a = 2 * math.pi * k / 8 + math.pi / 8
