@@ -67,6 +67,14 @@ Add one line after the USB-CAN adapter line (`("Electronics (A14)", "USB-CAN ada
 
 Step 1: $1,189 → **$1,236** before contingency, $1,368 → **$1,421** with 15 %.
 
+## GIM CAN from manual v2.0 (W50a, 2026-12-04)
+
+The SteadyWin GIM manual v2.0 settles the GIM side of this choice: the default CAN protocol is MIT at **1 Mbit/s,
+classic CAN, standard 11-bit frames** (CAN §2 p42; the optional private protocol uses 29-bit extended frames), so both
+interfaces fit and CAN FD is not needed. Frames are 1, 3, 7 or 8 bytes (the message type is the data length), commands on
+register ID (7), answers on CAN_ID (14). What is known vs what step 1a must still confirm (CAN timeout, torque limit,
+flash persistence, enable state in the feedback) is in [gim_protocol_notes.md](gim_protocol_notes.md#gim-can-from-manual-v20-w50a-2026-12-04).
+
 ## Sources
 
 - [Waveshare 2-CH CAN FD HAT](https://www.waveshare.com/2-CH-CAN-FD-HAT.htm) ($46.99, MCP2518FD, isolated) · [The Pi Hut listing](https://thepihut.com/products/2-channel-isolated-can-fd-expansion-hat-for-raspberry-pi) · [Waveshare wiki](https://waveshare.com/wiki/2-CH_CAN_FD_HAT)

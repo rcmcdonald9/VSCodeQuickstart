@@ -12,7 +12,9 @@ it also accepted NaN or stale feedback and released most faults on the next cycl
    current limit (day-1 checklist): this is the software half. W37b: joints.json's rated / peak already carry the motor-side
    torque caps of sw/config/can_map.yaml (torque_caps_nm: GIM8108-8 14 N·m × the belt ratio, pitch 44.1 / elbow 43.4 N·m),
    and bring-up flashes the same number into the drive's torque-limit register (step_limits), so the cap holds in the
-   drive even if this process dies; sw.can_map fails on a description that exceeds it.
+   drive even if this process dies; sw.can_map fails on a description that exceeds it. (GIM: manual v2.0 names no
+   torque-limit register and no CAN flash save, W50a; until step 1a finds them the GIM joints stay BLOCKED in bring-up,
+   and a dead process is covered by the heartbeat → contactor path, not by the drive.)
 3. **Joint limits, velocity, workspace.** Targets clamped to the limits (margin 3°) and slewed at v_max; a target that takes
    the hand outside the workspace box is rejected (hold the last target, τ_ff = 0).
 4. **Faults, latched:** watchdog (no tick for 50 ms), e-stop, motor error flag, over-temperature (TEMP_C, driver/case
@@ -151,6 +153,10 @@ from sw.power import BmsReading, CurrentModel, K_MIN, PackBudget, REST_A, fit_fa
 WATCHDOG_S, FB_MAX_AGE, TEMP_C = 0.050, 0.020, 70.0     # TEMP_C: driver/case sensor (thermal.md: winding ≤ 69 °C on a task day)
 # FB_MAX_AGE 10 → 20 ms (2026-11-27, docs/sw/bus_realism.md): with 0–9 ms of bus delay each way the feedback age reached 16 ms
 # in normal running (p99.9 12 ms) and 10 ms false-tripped; a dead bus is still stopped in 22–30 ms (frames already in flight keep it fresh), next to the drive's own 30 ms timeout
+# W50a: the GIM's CAN-command timeout is NOT documented (SteadyWin manual v2.0; sw/drivers/gim.py GIM_KNOWN), so nothing here
+# relies on a drive timeout: a stop is this supervisor's watchdog / stale-feedback latch → STOP + heartbeat dropped → the
+# A5 hardware watchdog opens the contactor (drive power off). A dead process stops the heartbeat the same way. A drive
+# timeout, where step 1a finds one (the DM-J4310 has one), is a second layer only.
 V_FAULT, TRACK_FAULT = 4.0, 0.35                          # rad/s measured, rad tracking error
 KP_MAX, KD_MAX = 60.0, 3.0
 LOAD_KG = 1.0
