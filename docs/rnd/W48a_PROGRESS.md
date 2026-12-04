@@ -20,4 +20,7 @@ Findings so far (quick run, no A10):
   naive side-by-side 15.8 mm does not. Pre-existing: the roll cassette with W25b's USB (t 2.3) reaches 259° at the best S
   vs 288° needed; harness.py's wrist bundle is stale (still the CSI/1.2 mm set).
 
-Next: finish the md report text from the full run, run `python -m rnd.check --since 844733f` in the background, report.
+DONE (2026-12-04): full run in docs/rnd/hand_interface.md / .json. A10 16/16 at every mass (worst 41 mm at 0.8 kg); wrist
+roll passes; R2 workspace (wrist pitch) + its thermal, R2c (elbow) and R2b raw fail at 0.4–0.8 kg. Largest hand on today's
+motors ≈ 0.27 kg (R2c-bound, at payload 0.6); none at payload 1.0. `rnd.check --since 844733f`: hand_interface, basket,
+test_params, run_all --quick all ✅ (run_all --quick's coarse-grid SCORECARD / twin.md rewrites were reverted, not real changes).
