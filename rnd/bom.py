@@ -236,7 +236,8 @@ def items(d=BASELINE, timer=None):
     A("Compute & sensors", "Wrist camera (D12): global-shutter OV9281-class MIPI-CSI module + FFC through the wrist + CSI→USB (UVC) bridge on the forearm + slim 4-core high-flex USB (OD ≤ 2.2 mm). "
       "**Pending the electrical owner (W27a):** W25b's rack1 puts the camera on the gripper's static side as a USB UVC OV9281 board (the CSI FFC cannot wind in the "
       "roll cassette), net ≈ $0–15 a hand (gripper_rack.md §5); the FFC and slim USB are now also priced from CAD lengths in the harness line (overlap ≈ $3–8 a hand, "
-      "settled with the swap)", 2, 55.0, "T01: USB versions $60–155; CSI module + bridge ESTIMATE")
+      "settled with the swap). W49a: through the two wrist clock springs the camera's USB is a 6-way 0.5 mm shielded FFC + a 26 AWG VBUS core "
+      "(the round Ø2.2 lead cannot wind there), priced in the harness line (FFC $2 / m, a 6-pin FFC adapter at the tool $0.40)", 2, 55.0, "T01: USB versions $60–155; CSI module + bridge ESTIMATE")
     # --- sensor pack v2 (owner, loop 15: favour accuracy + dexterity over cost) ---
     enc = "MT6701 (D29 #6)" if K.JOINT_ENCODER == "mt6701" else "AS5048A"
     A("Sensor pack v2", f"Joint-side absolute encoders {enc} + diametric magnets on the shaft ends ({ns} arm belt joints + lift) → hand error 4.3 → "

@@ -856,7 +856,7 @@ def arm_routes(s):
                 "wr_dog": "wrist-roll dog: Ø8 bore", "grip_base": "gripper base: Ø8 wire pass (exists)",
                 "wr_cap": "wrist-roll cap: centre hole",
                 "wp_cassette_face": "wrist-pitch cassette face: ribbon window (hand.wp_cassette_face)"}
-    R.append(_mk(f"{S}-TRK-W", {"sts3": 1, "sh4": 1, "usb2": 1} if rackg else {"sts3": 1, "sh4": 1, "csi": 1}, wr, ribbon=True, group="arm trunk", cross={0: "spring:wrist", 4: "spring:wroll"},
+    R.append(_mk(f"{S}-TRK-W", {"sts3": 1, "sh4": 1, "usb2f": 1, "26c": 1} if rackg else {"sts3": 1, "sh4": 1, "csi": 1}, wr, ribbon=True, group="arm trunk", cross={0: "spring:wrist", 4: "spring:wroll"},
                  skip=(0.0, 1.0), via=wvia))
     # motor and sensor pigtails
     from . import shoulder as _sh, cartridge_m as _cm

@@ -202,40 +202,40 @@ def bisect(f, lo, hi, n=12):
 
 
 # --------------------------------------------------------------------------------------------------------- cable room
-SEG_W = {"sts3": 3.6, "sh4": 4.0, "usb2": 2.2, "22e": 1.0, "26c": 0.9}   # mm across the ribbon (flat leads' width, singles' OD)
-SEG_T = {"sts3": 1.2, "sh4": 0.8, "usb2": 2.2, "22e": 1.0, "26c": 0.9}
-SEG_A = {"sts3": 3.6 * 1.2, "sh4": 4.0 * 0.8, "usb2": math.pi * 1.1 ** 2, "22e": math.pi * 0.5 ** 2, "26c": math.pi * 0.45 ** 2}
+# W49a: widths / thicknesses and the layup are rnd/harness.py's (LEAD, layup, HAND_RIBBONS); area for the bore fill
+SEG_A = {"sts3": 3.6 * 1.2, "sh4": 4.0 * 0.8, "usb2": math.pi * 1.1 ** 2, "22e": math.pi * 0.5 ** 2, "26c": math.pi * 0.45 ** 2, "usb2f": 3.5 * 0.3}
 BORE_D = 8.0          # the dog's and the spindle's wire bore (hand.wrist_roll_parts)
 LEN_M = 1.89          # the hand ribbon's cut length (harness.md L/R-RBH)
-RIBBONS = {
-    # name: (lanes: list of stacks, each a list of wire keys laid on each other), conductors, note
-    "today (rack1): STS lead + Qwiic + USB": ([["sts3"], ["sh4"], ["usb2"]], 11, "harness_cad TRK-W as drawn"),
-    "D36 hand-ready: 2 × 22 AWG power + TTL core, Qwiic, spare 4-core stacked on the Qwiic, USB":
-        ([["22e", "22e"], ["26c"], ["sh4", "sh4"], ["usb2"]], 15, "the spare lies flat on the Qwiic (1.6 mm, under the USB's 2.2)"),
-    "naive: today + a 4-core spare + a 22 AWG power pair side by side": ([["sts3"], ["sh4"], ["sh4"], ["22e"], ["22e"], ["usb2"]], 17, "every lead in its own lane"),
-}
+def _ribbons():
+    """name: ({cassette: lanes in rnd/harness.py's layup form}, conductors, note). W49a: the layups live in harness.HAND_RIBBONS."""
+    from . import harness as H
+    both = lambda ln: {"wrist pitch": ln, "wrist roll": ln}
+    return {
+        "today as W25b … W48a (rack1): STS lead + Qwiic + slim Ø2.2 USB": (both(H.R1_W25B), 11, "before W49a: the round USB cannot wind at r_in 12"),
+        "D36 hand-ready as W48a: 2 × 22 AWG + TTL core, Qwiic + spare stacked, slim Ø2.2 USB": (both(H.HR_W48A), 15, "before W49a"),
+        H.HAND_RIBBONS["rack1"][0]: (H.HAND_RIBBONS["rack1"][2], 11, "harness_cad TRK-W as drawn (W49a)"),
+        H.HAND_RIBBONS["hand"][0]: (H.HAND_RIBBONS["hand"][2], 15, "roll section 7.8 × 1.6 mm, pitch section side by side 15.3 × 1.0 mm"),
+        "naive: today + a 4-core spare + a 22 AWG power pair side by side": (both([[["sts3"]], [["sh4"]], [["sh4"]], [["22e"]], [["22e"]], [["usb2"]]]), 17,
+                                                                              "every lead in its own lane"),
+    }
 
 
 def ribbon_rows():
     from . import harness as H
     from .parts import harness_cad as HC
-    from .parts.hand import WR_CASS
-    need = 1.2 * 2 * BASELINE.arm.wrist_roll_range_deg
-    ri, ro, h = WR_CASS["r_in"], WR_CASS["r_out"] - 0.5, WR_CASS["h"]
     rows = []
-    for name, (lanes, nc, note) in RIBBONS.items():
-        # a 22 AWG pair lies side by side in its lane (2 × OD wide, one OD thick); other stacks lie on each other
-        w = sum((len(st) * SEG_W[st[0]] if st[0] == "22e" else max(SEG_W[k] for k in st)) for st in lanes)
-        t = max((SEG_T[st[0]] if st[0] == "22e" else sum(SEG_T[k] for k in st)) for st in lanes)
+    for name, (lanes, nc, note) in _ribbons().items():
         wires = {}
-        for st in lanes:
-            for k in st:
-                wires[k] = wires.get(k, 0) + 1
+        for ln in lanes["wrist roll"]:
+            for ly in ln:
+                for k in ly:
+                    wires[k] = wires.get(k, 0) + 1
         rt = HC._mk("X-TRK-W", wires, [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0)], ribbon=True)     # harness_cad's route envelope + bend rules
         area = sum(SEG_A[k] * n for k, n in wires.items())
-        cap = H.spiral_turns(350.0, ri, ro, (t + H.TAPE_T) / H.PACKING)[2]
-        rows.append(dict(name=name, conductors=nc, width=w, t=t, fits_width=w <= h - 0.15, cad_r=rt.r, bend_flex=rt.bend_f,
-                         fill=area / (math.pi * BORE_D ** 2 / 4), cap=cap, need=need, cap_ok=cap >= need, note=note))
+        cr, cp = H.ribbon_capacity(lanes["wrist roll"], "wrist roll"), H.ribbon_capacity(lanes["wrist pitch"], "wrist pitch")
+        rows.append(dict(name=name, conductors=nc, width=cr["w"], t=cr["t"], fits_width=cr["fits_w"], cad_r=rt.r, bend_flex=rt.bend_f,
+                         fill=area / (math.pi * BORE_D ** 2 / 4), cap=cr["cap"], need=cr["need"], cap_ok=cr["ok"],
+                         w_pitch=cp["w"], t_pitch=cp["t"], cap_pitch=cp["cap"], need_pitch=cp["need"], pitch_ok=cp["ok"], note=note))
     return rows
 
 
@@ -243,13 +243,15 @@ def power_rows():
     """The tool's 12 V rail through the hand ribbon: drop at the tool and the ribbon's rise in the cassettes (rnd/harness.py's
     edge-conduction model) at the currents of interest."""
     from . import harness as H
-    G_rib = 2 * H.K_AIR * (2.2 + H.TAPE_T) / 1000 / H.GAP
     out = []
-    for awg, lab in ((24, "today: the STS lead's 24 AWG pair"), (22, "hand-ready: 2 × 22 AWG ETFE")):
+    for awg, lab, key in ((24, "today: the STS lead's 24 AWG pair", "rack1"), (22, "hand-ready: 2 × 22 AWG ETFE", "hand")):
+        # W49a: edge conduction scales with the ribbon's thickness, now per cassette (the thinnest section is the hottest)
+        t = min(H.layup(H.HAND_RIBBONS[key][2][j])[1] for j in ("wrist pitch", "wrist roll"))
+        G_rib = 2 * H.K_AIR * (t + H.TAPE_T) / 1000 / H.GAP
         r = H.OHM_PER_M[awg] * H.HOT
         for amps in (3.0, 5.0):
             q = 2 * r * amps ** 2
-            out.append(dict(wire=lab, A=amps, drop=2 * LEN_M * r * amps, dT=q / G_rib, ok=q / G_rib <= H.T_MAX - H.T_AMB))
+            out.append(dict(wire=lab, A=amps, drop=2 * LEN_M * r * amps, dT=q / G_rib, ok=q / G_rib <= H.T_MAX - H.T_AMB, t=t))
     return out
 
 
@@ -283,14 +285,14 @@ loaded at once; full-hand stall is 16 A). More current is a node buck change (an
 
 | Pin | Today (rack gripper) | Hand | Wire (hand-ready ribbon) |
 |---|---|---|---|
-| 1 | +12 V servo (gripper STS3215) | +12 V tool power, ≤ 3 A (5 A wire) | 22 AWG ETFE (today: the STS lead's 24 AWG) |
+| 1 | +12 V servo (gripper STS3215) | +12 V tool power, ≤ 3 A | 22 AWG ETFE (today: the STS lead's 24 AWG) |
 | 2 | GND | GND (power and signal return) | 22 AWG ETFE |
 | 3 | TTL half-duplex servo bus (Feetech, ids 1 = roll, 2 = gripper) | the same bus: an STS hand's servos are ids 3–8 on it; a LEAP hand's board takes it as its host link (or uses USB, pins 8–11) | 26 AWG |
 | 4–7 | I²C (3V3, GND, SDA, SCL): ToF + tactile (Qwiic) | the hand's tactile / sensor I²C, or a hand board's SPI / UART | Qwiic flat 4-core |
 | **S1–S4** | – (new, spare) | **4-wire spare**: e.g. RS-485 or CAN pair + 2 (a tactile array, a hand MCU's own bus), interlock / tool-ID | Qwiic flat 4-core, stacked on pins 4–7 |
-| 8–11 | USB 2.0 (camera on the gripper) | USB 2.0: the hand's camera, or a LEAP hand's USB-serial board | slim shielded USB (Ø2.2) |
+| 8–11 | USB 2.0 (camera on the gripper) | USB 2.0: the hand's camera, or a LEAP hand's USB-serial board | W49a: D+/D−/GND on a 6-way 0.5 mm shielded FFC (3.5 × 0.3), VBUS on a 26 AWG core (was slim shielded USB Ø2.2) |
 
-At the tool the ends are today's plugs (Molex 5264 3-pin, JST-SH 4-pin, the USB 1.25 mm header) plus one more JST-SH 4-pin for the
+At the tool the ends are today's plugs (Molex 5264 3-pin, JST-SH 4-pin, the USB 1.25 mm header on the FFC adapter's lead) plus one more JST-SH 4-pin for the
 spare: unplug four, undo four screws.
 """
 
@@ -316,8 +318,9 @@ def report(res, lim, pay, ribs, pw, base_tip):
          f"(binding: {', '.join(bind[sc[0]])}{': the hand grasp point 34 mm further out than the pads already breaks the wrist pitch' if best[sc[0]] is None else ''}) and **{f2(best[sc[1]])} kg** at the R2 hard limit 0.6 kg (binding: {', '.join(bind[sc[1]])}); "
          f"today's gripper side weighs 0.26 kg. **None of 0.4 / 0.6 / 0.8 kg passes without a motor change.**",
          "- **Payload left with every gate but the R2c hug:** " + ", ".join(f"{kg:.1f} kg hand → {f2(pay[kg])} kg" for kg in MASSES) + ".",
-         "- **Cable room:** the hand-ready ribbon (15 conductors) is 9.1 × 2.2 mm, inside today's 9.8 × 2.2 mm section: it fits the 10 mm "
-         "roll cassette and the Ø8 bore, and harness_cad's envelope is unchanged. The same lines side by side (15.8 mm) do not fit.", "",
+         "- **Cable room (W49a):** with the USB as a flat-flex cable the hand-ready ribbon (15 conductors) is 7.8 × 1.6 mm in the roll cassette "
+         "(side by side, 15.3 × 1.0 mm, in the 24 mm wrist-pitch cassette): both wrist clock springs reach their range (W48a's 9.1 × 2.2 mm with the round "
+         "USB did not, nor does today's gripper ribbon before W49a). The same lines side by side (15.8 mm) do not fit the roll cassette.", "",
          INTERFACE, ""]
     j = [r["joint"] for r in rows]
     L += [f"**The interface joint** (hand horizontal, × 2 for 1 g, tipping about the Ø20 face's edge): moment at the plane "
@@ -364,16 +367,18 @@ def report(res, lim, pay, ribs, pw, base_tip):
           "the grasp point: it is the hand's own mass at the end of the forearm during the hug.", ""]
     L += [READING_MASS, ""]
     L += ["## 3. Cable room through the wrist roll (rnd/harness.py, rnd/parts/harness_cad.py)", "",
-          f"Cassette r 12 … 24.5 × 10 mm under the roll servo (hand.WR_CASS), S 0.35 m, need {ribs[0]['need']:.0f}° (±120° × 1.2); "
-          f"the Ø{BORE_D:.0f} bore through the dog and the spindle. harness_cad's route envelope (`_mk`: a ribbon is its thickness + 0.5 mm "
-          "a side) and flexing bend rule for each ribbon:", "",
-          "| Ribbon | Conductors | Width / 10 mm cassette | Thickness | harness_cad envelope r / flex bend r | Ø8 bore fill | Spiral capacity (packed) / need | Note |",
-          "|---|---|---|---|---|---|---|---|"]
+          f"Roll cassette r 12 … 24.5 × 10 mm under the roll servo (hand.WR_CASS), S 0.35 m, need {ribs[0]['need']:.0f}° (±120° × 1.2); "
+          f"wrist-pitch cassette r 31 … 46 × 24 mm (hand.WP_CASS), S 1.10 m, need {ribs[0]['need_pitch']:.0f}° (±110° × 1.2); "
+          f"the Ø{BORE_D:.0f} bore through the dog and the spindle. Capacities are rnd/harness.py's (`ribbon_capacity`: packed, r_in raised to the "
+          "flex bend radius 10 × the thickest lead). harness_cad's route envelope (`_mk`: a ribbon is its thickness + 0.5 mm a side) and flexing bend rule for each ribbon:", "",
+          "| Ribbon | Conductors | Width / 10 mm cassette | Thickness | harness_cad envelope r / flex bend r | Ø8 bore fill | Roll capacity (packed) / need | Wrist-pitch section, capacity / need | Note |",
+          "|---|---|---|---|---|---|---|---|---|"]
     for r in ribs:
         L.append(f"| {r['name']} | {r['conductors']} | {r['width']:.1f} mm {yn(r['fits_width'])} | {r['t']:.1f} mm | {r['cad_r']:.2f} / {r['bend_flex']:.0f} mm | "
-                 f"{r['fill']:.0%} | {r['cap']:.0f}° / {r['need']:.0f}° {yn(r['cap_ok'])} | {r['note']} |")
-    L += ["", "| 12 V tool rail (1.89 m ribbon, conductors at 60 °C) | Current | Drop at the tool | Ribbon rise in a cassette (≤ 20 K) |", "|---|---|---|---|"]
-    L += [f"| {p['wire']} | {p['A']:.0f} A | {p['drop']:.2f} V | {p['dT']:.1f} K {yn(p['ok'])} |" for p in pw]
+                 f"{r['fill']:.0%} | {r['cap']:.0f}° / {r['need']:.0f}° {yn(r['cap_ok'])} | {r['w_pitch']:.1f} × {r['t_pitch']:.1f} mm: "
+                 f"{r['cap_pitch']:.0f}° / {r['need_pitch']:.0f}° {yn(r['pitch_ok'])} | {r['note']} |")
+    L += ["", "| 12 V tool rail (1.89 m ribbon, conductors at 60 °C) | Current | Drop at the tool | Ribbon rise in a cassette (≤ 20 K; thinnest section) |", "|---|---|---|---|"]
+    L += [f"| {p['wire']} | {p['A']:.0f} A | {p['drop']:.2f} V | {p['dT']:.1f} K at t {p.get('t', 2.2):.1f} mm {yn(p['ok'])} |" for p in pw]
     L += ["", READING_CABLE, "", CHANGES]
     return "\n".join(L)
 
@@ -395,17 +400,19 @@ arm redesign, and none is bought now (cost rule 1: no hand is chosen)."""
 READING_CABLE = """**Reading.** A 16-servo daisy chain needs power + one bus, which the tool's 12 V rail and the TTL line already are; the
 additions are the 4-wire spare and, above 3 A, a heavier pair. In their own lanes they make the ribbon 15.8 mm wide, which does not
 fit the 10 mm cassette (growing it is ≈ +6 mm of palm height and l_hand: an arm change). As the **hand-ready ribbon** (the stock
-24 AWG STS lead replaced by 2 × 22 AWG ETFE + a 26 AWG TTL core, the spare Qwiic laid flat on the Qwiic) it is 15 conductors in
-9.1 × 2.2 mm: narrower than today and no thicker, so the spiral capacity and harness_cad's envelope (set by the USB) are unchanged
-and the route checks and CAD sweep stand. Its 22 AWG pair carries a 5 A rail. **Build note for Step 2: make the hand ribbon
-hand-ready** (same wire classes, ≈ $0.5 more wire, one more JST-SH socket in the bay); harness_cad's TRK-W keeps today's wire set
-until then (same envelope).
+24 AWG STS lead replaced by 2 × 22 AWG ETFE + a 26 AWG TTL core, the spare Qwiic laid flat on the Qwiic, and since W49a the USB as a
+flat-flex cable over the round cores with VBUS on its own 26 AWG core) it is 15 conductors in 7.8 × 1.6 mm through the roll and
+15.3 × 1.0 mm side by side through the 24 mm wrist-pitch cassette (restacked in the free run through the palm). harness_cad's
+envelope is set by today's STS lead (1.2 mm), so the hand-ready ribbon's 1.6 mm stack is 0.2 mm a side over the drawn envelope
+in the roll section only (inside the cassette and the Ø8 bore, both checked above). At ≤ 3 A (the pin budget) the 22 AWG pair runs
+cool; 5 A would rise ≈ 27 K in the flat 1.0 mm pitch section by the edge model (ESTIMATE: C11 measures it), so a 5 A rail needs
+that section checked first. **Build note for Step 2: make the hand ribbon hand-ready** (same wire classes, ≈ $0.5 more wire, one
+more JST-SH socket in the bay); harness_cad's TRK-W keeps today's wire set until then.
 
-**Open item found here, not D36's (for the harness owner):** with W25b's USB camera lead the ribbon is 2.3 mm thick, and the roll
-cassette (r 12 … 24.5, S 0.35 m) then gives ≈ 223° packed (259° at the best length) against the 288° that ±120° needs. rnd/harness.py's
-wrist-roll row still uses the pre-W25b bundle (1.2 mm, 302°), so its ✅ is stale. This is true for the gripper today and does not
-change with the hand. Fixes, cheapest first: limit the roll to ±105° in firmware (the jaw is 180°-symmetric; a hand would want more),
-or a flat-flex USB (≤ 1.2 mm) through the roll; C11 measures it."""
+**W49a (was this study's open item):** with W25b's round Ø2.2 USB camera lead the ribbon was 2.3 mm thick with a 22 mm flex bend
+radius: it could not wind in the roll cassette (r_in 12; 223° packed even ignoring the bend rule, 259° at the best length, vs 288°)
+and gave only 116° of 264° in the wrist-pitch cassette, while rnd/harness.py's wrist rows still used the pre-W25b bundle. Fixed by
+the USB FFC above (rnd/harness.py `HAND_RIBBONS`, harness.md *W49a*): roll 440° (today) / 350° (hand-ready), pitch 339° / 385°."""
 
 CHANGES = """## 4. What changed in the design
 

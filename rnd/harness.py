@@ -86,12 +86,20 @@ _PS, WR_RANGE, _WP, _WR = _pitch_wrist()
 # laid up. A lane is a list of layers stacked radially; a layer is leads lying side by side. Lead: (width, thickness) mm. The
 # flex bend rule (10 × OD) uses each lead's own thickness: stacked flat leads slide on each other and bend one by one; a FFC
 # bends as ≥ 0.4 mm (bend_min). The spiral's radial thickness is the thickest lane.
-LEAD = {"sts3": (3.6, 1.2), "sh4": (4.0, 0.8), "usb2": (2.2, 2.2), "22e": (1.0, 1.0), "26c": (0.9, 0.9)}
-_R1 = [[["sts3"]], [["sh4"]], [["usb2"]]]                                          # W25b … W48a: harness_cad TRK-W as drawn
-_HR = [[["22e", "22e"]], [["26c"]], [["sh4"], ["sh4"]], [["usb2"]]]               # W48a D36 hand-ready (spare stacked on the Qwiic)
+LEAD = {"sts3": (3.6, 1.2), "sh4": (4.0, 0.8), "usb2": (2.2, 2.2), "22e": (1.0, 1.0), "26c": (0.9, 0.9), "usb2f": (3.5, 0.3)}
+# W25b … W48a (round slim Ø2.2 USB: t 2.3, flex bend r 22 > the roll cassette's r_in 12): roll 0° (223° ignoring the bend rule),
+# pitch 116° (best S 193°): both fail. Kept for the before/after columns.
+R1_W25B = [[["sts3"]], [["sh4"]], [["usb2"]]]
+HR_W48A = [[["22e", "22e"]], [["26c"]], [["sh4"], ["sh4"]], [["usb2"]]]
+# W49a fix: from the forearm end of the hand ribbon to the tool the camera's USB is a 6-way 0.5 mm-pitch shielded FFC
+# (G, D−, D+, G, G, G; 3.5 × 0.3 mm) laid on a flat lead, and VBUS a 26 AWG core (the FFC's thin ways would drop ≈ 0.6 V).
+_R1 = [[["sts3"]], [["sh4"], ["usb2f"]], [["26c"]]]                               # 8.5 × 1.2 mm: the FFC lies on the Qwiic lead
+_HR_ROLL = [[["22e", "22e", "26c", "26c"], ["usb2f"]], [["sh4"], ["sh4"]]]         # 7.8 × 1.6: FFC over the round cores, spare on the Qwiic
+_HR_PITCH = [[["22e", "22e"]], [["26c"]], [["26c"]], [["sh4"]], [["sh4"]], [["usb2f"]]]   # 15.3 × 1.0: side by side in the 24 mm cassette
 HAND_RIBBONS = {   # key: (name, conductors, {cassette: lanes})
-    "rack1": ("today (rack1): STS lead + Qwiic + slim Ø2.2 USB (W25b camera)", 11, {"wrist pitch": _R1, "wrist roll": _R1}),
-    "hand": ("D36 hand-ready: 22 AWG pair + TTL core, Qwiic + spare stacked, slim Ø2.2 USB", 15, {"wrist pitch": _HR, "wrist roll": _HR}),
+    "rack1": ("today (rack1, W49a): STS lead + Qwiic with the USB FFC on it + VBUS core", 11, {"wrist pitch": _R1, "wrist roll": _R1}),
+    "hand": ("D36 hand-ready (W49a): 22 AWG pair + TTL + VBUS cores under the USB FFC, Qwiic + spare stacked (side by side in the pitch cassette)",
+             15, {"wrist pitch": _HR_PITCH, "wrist roll": _HR_ROLL}),
 }
 ROW_RIBBON = "rack1"          # the JOINTS rows check the ribbon that is built today; hand_interface checks the hand-ready one
 WRIST_H = {"wrist pitch": _WP["y1"] - _WP["y0"], "wrist roll": _WR["h"]}         # cassette height = the ribbon width it takes
@@ -105,11 +113,12 @@ def layup(lanes):
     return w, t, od
 
 
-def ribbon_capacity(key, joint, S_m=None):
-    """Packed clock-spring capacity of a hand ribbon in a wrist cassette: dict(w, t, od, ri_eff, cap, best_S, best_cap, need, ok)."""
+def ribbon_capacity(lanes, joint, S_m=None):
+    """Packed clock-spring capacity of a hand ribbon (a HAND_RIBBONS key or lanes) in a wrist cassette:
+    dict(w, t, od, ri_eff, cap, best_S, best_cap, need, ok)."""
     row = next(j for j in JOINTS if j[0] == joint)
     rng, (ri, ro), S = row[1], row[3], S_m or row[4]
-    w, t, od = layup(HAND_RIBBONS[key][2][joint])
+    w, t, od = layup(HAND_RIBBONS[lanes][2][joint] if isinstance(lanes, str) else lanes)
     ri_eff = max(ri, BEND_K * od)
     te = (t + TAPE_T) / PACKING
     cap = spiral_turns(S * 1000, ri_eff, ro, te)[2] if ro > ri_eff else 0.0
@@ -205,11 +214,51 @@ def loop47(rows):
           "The D24 inline-roll redesign should keep r_in ≥ 24 mm.",
           f"- **Ribbon width (new):** A14 puts **two** CAN pairs through the shoulder, so the ribbon is {w:.1f} mm wide, not 7.8 mm; the cassettes are {CAV_H} mm high "
           f"(width ≤ {CAV_H - 1:.1f} mm). Fix: cavity height ≥ {w + 1.5:.1f} mm, or 28 AWG CAN pairs (OD 0.8 → {w - 0.8:.1f} mm wide, cavity ≥ {w - 0.8 + 1.5:.1f} mm).",
-          f"- **Wrist roll:** ±180° needed 432°; the 14–24 mm palm annulus gives {rows[5]['spiral_cap']:.0f}° packed with its 1.3 mm bundle. "
+          f"- **Wrist roll:** ±180° needed 432°; the 12–24 mm palm annulus gives {rows[5]['spiral_cap']:.0f}° packed with today's {rows[5]['t']:.1f} mm ribbon (W49a). "
           f"**2026-11-27: wrist roll limited to ±{WR_RANGE // 2}° ({WR_RANGE * 1.2:.0f}° needed)** instead of r_out 24 → 27.5: the palm axis is taken by "
           "the servo horn, dog and spindle bearings, so a bigger cassette means an Ø74 ring around the bearing skirt or +17 mm of hand length; the "
           "parallel-jaw gripper is 180°-symmetric, so ±90° already covers every jaw orientation (params.wrist_roll_range_deg).",
-          "- C11 (10k reversals) must measure the real packing factor and the capacity at both stops; these are ideal-geometry numbers."]
+          "- C11 (10k reversals) must measure the real packing factor and the capacity at both stops; these are ideal-geometry numbers.",
+          *w49a_lines()]
+    return L
+
+
+def w49a_lines():
+    """W49a: the hand ribbon through the two wrist cassettes, before (W25b round USB) and after (USB FFC + VBUS core)."""
+    L = ["", "**W49a: the wrist cassettes with the W25b USB camera lead.** W25b moved the camera onto the gripper (it rides the roll) as a "
+         "USB UVC board, so the round slim Ø2.2 USB crossed both wrist clock springs; these rows still used the pre-W25b CSI bundle in the "
+         "loop-32 cavities. With the real ribbon in the CAD cassettes (packed capacity / need; the flex bend rule 10 × the thickest lead sets r_in):", "",
+         "| Ribbon | Cassette | Width / height | Thickness, bend r | S now: capacity | Best S: capacity | Need | |", "|---|---|---|---|---|---|---|---|"]
+    cases = [("today, W25b … W48a (round Ø2.2 USB)", {"wrist pitch": R1_W25B, "wrist roll": R1_W25B}),
+             ("D36 hand-ready as W48a (round Ø2.2 USB)", {"wrist pitch": HR_W48A, "wrist roll": HR_W48A})] + \
+            [(HAND_RIBBONS[k][0], HAND_RIBBONS[k][2]) for k in HAND_RIBBONS]
+    for nm, lanes in cases:
+        for j in ("wrist pitch", "wrist roll"):
+            c = ribbon_capacity(lanes[j], j)
+            L.append(f"| {nm} | {j} | {c['w']:.1f} / {WRIST_H[j]:.0f} mm | {c['t']:.1f} mm, {BEND_K * c['od']:.0f} mm (r_in → {c['ri_eff']:.0f}) | "
+                     f"{next(x[4] for x in JOINTS if x[0] == j):.2f} m: {c['cap']:.0f}° | {c['best_S'] / 1000:.2f} m: {c['best_cap']:.0f}° | {c['need']:.0f}° | {'✅' if c['ok'] else '❌'} |")
+    i = [x[0] for x in JOINTS].index("wrist roll")
+    ri, ro = JOINTS[i][3]
+    L += ["", f"- **Cause:** the round USB is 2.2 mm thick and needs a 22 mm flex bend radius; the roll cassette's r_in is {ri:.0f} mm, so it cannot wind "
+          f"there at all (at r_in {ri:.0f} it would give {spiral_turns(350, ri, ro, 2.3 / PACKING)[2]:.0f}°, {best_length(ri, ro, 2.3 / PACKING)[1]:.0f}° at the best S, still short of 288°), "
+          "and in the wrist-pitch cassette (r 31 … 46) the 2.3 mm ribbon packs too few turns (a finding W48a did not cover: the pitch row was stale too).",
+          "- **Fix ($0 geometry + a ≈ $1 part change a hand): the USB as a flat-flex cable in the ribbon stack.** From the forearm end of the hand ribbon (the "
+          "slim USB from the hub is soldered to the FFC there, in the old CSI-bridge pocket, under heat-shrink) to the tool: a 6-way 0.5 mm-pitch shielded FFC "
+          "(G, D−, D+, G, G, G; 3.5 × 0.3 mm, D± flanked by grounds, the shield and the G ways tied to the ribbon's GND at both ends) and VBUS on a 26 AWG core "
+          "(the FFC's ways are ≈ 1.6 Ω/m: VBUS on them would drop ≈ 0.6 V; on the core ≈ 0.2 V at 0.2 A, as the slim USB). At the tool the FFC ends on a "
+          "6-pin 0.5 mm FFC adapter with the camera's 4-pin 1.25 mm header lead (the tool-side separation stays a plug, D36).",
+          "- **Layup:** today's ribbon puts the FFC on the Qwiic lead (8.5 × 1.2 mm, thickest lead the STS lead's 1.2: bend 12 mm = r_in). The hand-ready ribbon "
+          "lays the FFC over the 22 AWG pair + TTL + VBUS cores and keeps the spare on the Qwiic in the roll section (7.8 × 1.6 mm, inside W48a's 9.1 × 2.2 "
+          "envelope), and lays every lead side by side in the 24 mm wrist-pitch cassette (15.3 × 1.0 mm): the leads are taped to the carrier, so the "
+          "restack is made in the free run through the palm between the cassettes ($0, a build step). Stacked in the pitch cassette too (t 1.6) it "
+          f"would give {ribbon_capacity(_HR_ROLL, 'wrist pitch')['cap']:.0f}° of 264°.",
+          f"- **Clock spring length:** unchanged. Roll S 0.35 m is the hand-ready ribbon's optimum ({ribbon_capacity('hand', 'wrist roll')['best_S'] / 1000:.2f} m) and "
+          f"gives today's ribbon {ribbon_capacity('rack1', 'wrist roll')['cap']:.0f}°; pitch S 1.10 m is within 5 % of the best for both. "
+          "No cassette or JR change; ±120° roll and ±110° pitch are kept.",
+          "- **Risk (ESTIMATE until the bench):** USB 2.0 HS over ≈ 1.9 m of FFC (0.5 mm G-S-S-G, shielded ≈ 90–100 Ω differential; loss ≈ 1–2 dB at "
+          "240 MHz). C11 already streams the wrist camera at 60 fps through the cassettes and logs re-enumerations. Fallbacks, same layup rules: a 30 AWG "
+          "ETFE twisted pair for D± (t ≈ 1.0, any length, ≈ 110–120 Ω: out of the 90 Ω ± 15 % spec but usually fine at this length) or the FFC only "
+          "through each cassette with solder splices in the palm. 0.5 mm FFC over 1 m is usually a made-to-length item."]
     return L
 
 
@@ -367,6 +416,7 @@ WIRES = {
     "usb2": ("slim shielded USB 2.0 high-flex, 4-core (D12)", 2.2, "shielded", 3.00),
     "usb3f": ("USB 3.0 flat FPC cable, shielded (head RGB-D across the lift and the neck), 0.4 × 12 mm", 0.4, "ffc", 18.0),
     "csi": ("CSI-2 FFC 15-way 1.0 mm pitch, 0.3 × 16 mm (wrist camera)", 0.3, "ffc", 4.0),
+    "usb2f": ("USB 2.0 FFC 6-way 0.5 mm pitch, shielded, G-D−-D+-G-G-G, 3.5 × 0.3 mm (W49a: wrist camera through the wrist cassettes)", 0.3, "ffc", 2.00),
     "sh4": ("JST-SH 4-core (Qwiic / STEMMA QT) 28 AWG flat, 4.0 × 0.8 mm", 0.8, "multi", 2.50),
     "sts3": ("STS3215 servo lead, 3-core 24 AWG flat (Molex 5264), 3.6 × 1.2 mm", 1.2, "multi", 1.50),
 }
@@ -880,6 +930,8 @@ SUNDRY = [  # (item, qty, unit $, need)
     ("Coloured heat-shrink bands 6 mm assortment", 1, 3.0, "bus colour bands"),
     ("Braided PET sleeving Ø6 (m)", 1.2, 0.45, "base plug bundle, torso runs (abrasion at the bracket top)"),
     ("PET carrier + PTFE tape for the two lift ribbons (m)", 3.0, 1.0, "umbilical and head lead rolling loops (the arm cassettes' tape is in the ribbon-stock line)"),
+    ("6-pin 0.5 mm FFC adapter board (ZIF), ESTIMATE", 2, 0.40, "W49a: the wrist camera's USB FFC at the tool (camera 4-pin 1.25 mm header lead), one a hand; "
+     "the forearm end is a solder splice to the slim USB"),
 ]
 EXISTING_LINES = {"Connectors (Neon #2 F10): XT90, 5 × XT60, pogo blocks, JST-GH/VH, wire": 62.0,
                   "Lift umbilical: drag chain 15 × 30 R 50 + wires": 30.0, "Clock-spring ribbon stock": 40.0}
@@ -973,8 +1025,8 @@ def w24c_lines():
     L += ["### Joint crossings", "", "| Joint | How | Cassette r_in–r_out (mm) | Ribbon (t, width) | Capacity packed / need | |", "|---|---|---|---|---|---|"]
     prop = [("pitch", "clock spring (CAD)", 25.5, 45.0, 2.3, 10.0, 0.80, 312), ("roll", "clock spring (CAD)", 22.0, 38.0, 2.3, 10.0, 0.25, 138),
             ("yaw", "clock spring (CAD)", 22.5, 42.5, 2.3, 10.0, 0.75, 360), ("elbow", "clock spring (proposed: not in the CAD)", 35.0, 52.0, 2.3, 16.0, 0.60, 180),
-            ("wrist pitch", "clock spring (proposed: round the J4310 can)", 31.0, 46.0, 1.3, 22.8, 1.10, 264),
-            ("wrist roll", "clock spring (proposed: under the servo)", 12.0, 24.0, 1.3, 6.8, 0.35, 288)]
+            ("wrist pitch", "clock spring (CAD: hand.WP_CASS round the J4310 can)", 31.0, 46.0, layup(_R1)[1], layup(_R1)[0], 1.10, 264),
+            ("wrist roll", "clock spring (CAD: hand.WR_CASS under the servo)", 12.0, 24.0, layup(_R1)[1], layup(_R1)[0], 0.35, 288)]   # W49a: today's ribbon
     for j, how, ri, ro, t, w, S, need in prop:
         rb = max(ri, BEND_K * (2.2 if t > 2 else 1.2))
         cap = spiral_turns(S * 1000, rb, ro, (t + TAPE_T) / PACKING)[2]
@@ -1076,7 +1128,7 @@ def main():
     n_ok = sum(r["torsion_ok"] or r["spiral_ok"] for r in rows)
     n_ok2 = sum(r["torsion_ok"] or r["ok_nousb"] for r in rows)        # with the stock USB cable
     L = ["# Cable routing across the joints (generated by `python -m rnd.harness`)", "", __doc__.split("\n\n", 1)[1].strip(), "",
-         f"**Joints the arm bundle can cross: {n_ok}/{len(rows)} with D12** (CSI flat-flex through the wrist + slim Ø2.2 USB from the forearm); "
+         f"**Joints the arm bundle can cross: {n_ok}/{len(rows)} with D12 + W49a** (slim Ø2.2 USB to the forearm, the camera's USB as a flat-flex cable through both wrist cassettes); "
          f"{n_ok2}/{len(rows)} with the camera's stock Ø3.8 USB cable.", "",
          "| Joint | Range | Torsion: free length / needed | Spiral cavity r_in–r_out (mm) | Bend r (10×OD) | Ribbon t | Spiral S: turns tight / loose | Capacity: zero-thickness / close-wound / packed 85 % (need) | Ribbon build / width | Method | Stock USB |",
          "|---|---|---|---|---|---|---|---|---|---|---|"]
