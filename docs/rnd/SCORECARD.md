@@ -6,11 +6,11 @@
 |---|---|---|---|
 | R17 pinch (HARD GATE; rnd/pinch.py): joint-nip fails / exposed drive parts (12 mm probe; every moving gap ≤ 8 mm or ≥ 25 mm over its range) | 4 / 0 | 0 / 0 | ❌ |
 | A10 tip-over (HARD GATE; rnd/tip.py): 16 cases (1 / 2.5 kg, load at a wheel / between, braking, 30 N push at 1 m), ZMP reserve over every heading, with the rules sw/safety.py enforces | 16/16 (worst 47 mm); 16/16 (worst 47 mm) once SW-T1 person within reach, SW-T2 caster lock (D18b), SW-T4 threshold speed (D2b), SW-T6 person approaching (A10 real states), SW-T7 basket carry are in the supervisor | 16/16 ≥ 30 mm | ✅ |
-| R1 reach coverage, collision-free (6 target sets; counter = top-down or 45°) | 95% | ≥ 95 % | ✅ |
+| R1 reach coverage, collision-free (6 target sets; counter = top-down or 45°) | 92% | ≥ 95 % | ❌ |
 | R2 two-handed tasks feasible | 4/4 | all | ✅ |
-| R12 min tip-over margin, 1 kg at reach | 95 mm | ≥ 50 mm | ✅ |
+| R12 min tip-over margin, 1 kg at reach | 103 mm | ≥ 50 mm | ✅ |
 | R2 min joint margin at spec load (rated, planar check) | 2.63× | ≥ 1.5× | ✅ |
-| R2c 20 lb two-handed hug, held close (4.54 kg per forearm at ≤ 0.25 m from the elbow): min rated margin, shoulder pitch / elbow (rnd/payload_study.py) | d20: 1.52× (0.20 m: 1.80×); D20 (on hold): 1.52× → pass | ≥ 1.5× rated (a hold), default config | ✅ |
+| R2c 20 lb two-handed hug, held close (4.54 kg per forearm at ≤ 0.25 m from the elbow): min rated margin, shoulder pitch / elbow (rnd/payload_study.py) | d20: 1.34× (0.20 m: 1.58×) ❌; D20 (on hold): 1.34× → fails with D20 too | ≥ 1.5× rated (a hold), default config | ❌ |
 | R2d 20 lb laundry basket, floor → carry → bed (rnd/basket.py: peak ≥ 1.5× pick / ≥ 2× and ≤ 15 K over a 2-min carry, tip ≥ 30 mm) | d20: pass (worst 1.04 of the rule); D20 (on hold, basket.json): pass | pass, default config | ✅ |
 | R3 upper core (arms detached) | 9.4 kg | ≤ 10 kg | ✅ |
 | R3 each arm (detaches at the shoulder KX) | 5.7 kg | ≤ 10 kg | ✅ |
@@ -33,7 +33,7 @@
 | R6 base speed at rated motor rpm | 0.96 m/s | ≥ 0.8 m/s | ✅ |
 | R4 15 mm threshold: peak torque margin (transient < 1 s) | 1.4× (7.8 of 11 N·m peak) | ≥ 1.5× | ❌ |
 | R10 first-build hands-on time (estimate, BUILD_v4.md): tracked, no hard target (owner 2026-11-26); lower is a priority | 25 h | minimise | — |
-| R8 cost from the itemised BOM (BOM_v4.md) | $7,003 | ≤ $5,500 limit (owner 2026-11-27; aim $4,000) | ❌ |
+| R8 cost from the itemised BOM (BOM_v4.md) | $7,001 | ≤ $5,500 limit (owner 2026-11-27; aim $4,000) | ❌ |
 | R13 printed pieces that fit the P2S (256 mm) | 99/99 | all | ✅ |
 | R13 cross-module clashes > 1 cm³ (3 lift heights) | 0 | 0 | ✅ |
 | Twin v1: drive + pick from floor + place on table (dynamic, real actuator limits) | success | success | ✅ |
@@ -58,6 +58,7 @@
 | R15 swept spacing over the roll and yaw ranges: pairs under the hard limit (rnd/swept.py) | 0 (min roll 0.3 / yaw 1.0 mm) | 0 | ✅ |
 | R2b hand deflection, full compliance chain (P2 FEA + bearing play + tubes), 1 kg straight out: raw / after gravity model | 5.9 / 1.2 mm | ≤ 6 / ≤ 2 mm | ✅ |
 | A6 printed can wall, non-stop task day (enclosed +10 K): ASA limit 75 °C | 44 °C | ≤ 75 °C (ASA) | ✅ |
+| SW6 synthetic demos: expert success / rate (sw/gen_demos.py, LeRobot format) | 98% / 887 per h | ≥ 95 % / ≥ 500 per h | ✅ |
 | S0.4a pipeline dry run: BC policy from scratch, closed-loop success in the twin (info) | 10% (200 demos, CPU) | runs end to end | — |
 | Load path: cartridge torque pins landing in structure | 17/17 | all | ✅ |
 | Clashes inside modules (> 50 mm³, fused interfaces excluded) | 0 | 0 | ✅ |

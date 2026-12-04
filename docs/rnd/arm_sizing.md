@@ -6,18 +6,18 @@ Arm 0.30 + 0.28 + 0.16 m, payload 1.0 kg, shoulder balancer K = 6.0 N·m (τ = K
 
 | Joint | Cartridge × ratio | Need static / dynamic (N·m) | Rated / peak available | Margin rated (static) | Margin peak (dynamic) | Joint speed (rad/s) |
 |---|---|---|---|---|---|---|
-| shoulder_pitch | GIM8108-8 × 3.15 | 12.38 / 18.52 | 22.4 / 43.4 | 1.81 | 2.34 ✅ | 2.0 |
+| shoulder_pitch | GIM8108-8 × 3.15 | 12.38 / 18.52 | 19.8 / 43.4 | 1.59 | 2.34 ✅ | 6.5 |
 | shoulder_roll | GIM8108-36 × 1 | 18.38 / 24.52 | 35.1 / 102.9 | 1.91 | 4.20 ✅ | 5.0 |
-| elbow | GIM8108-8 × 3.1 | 7.65 / 9.41 | 22.1 / 42.7 | 2.89 | 4.54 ✅ | 2.0 |
+| elbow | GIM8108-8 × 3.1 | 7.65 / 9.41 | 19.4 / 42.7 | 2.54 | 4.54 ✅ | 6.6 |
 | wrist_pitch | DM-J4310-2EC_V1.1 × 1 | 1.92 / 2.09 | 3.0 / 7.0 | 1.56 | 3.36 ✅ | 12.6 |
 
 ## Spec case R2: payload at 0.45 m horizontal reach
 
 | Joint | Cartridge × ratio | Need static / dynamic (N·m) | Rated / peak available | Margin rated (static) | Margin peak (dynamic) | Joint speed (rad/s) |
 |---|---|---|---|---|---|---|
-| shoulder_pitch | GIM8108-8 × 3.15 | 7.37 / 10.11 | 22.4 / 43.4 | 3.05 | 4.29 ✅ | 2.0 |
+| shoulder_pitch | GIM8108-8 × 3.15 | 7.37 / 10.11 | 19.8 / 43.4 | 2.68 | 4.29 ✅ | 6.5 |
 | shoulder_roll | GIM8108-36 × 1 | 13.37 / 16.11 | 35.1 / 102.9 | 2.63 | 6.39 ✅ | 5.0 |
-| elbow | GIM8108-8 × 3.1 | 2.63 / 2.84 | 22.1 / 42.7 | 8.40 | 15.04 ✅ | 2.0 |
+| elbow | GIM8108-8 × 3.1 | 2.63 / 2.84 | 19.4 / 42.7 | 7.39 | 15.04 ✅ | 6.6 |
 | wrist_pitch | DM-J4310-2EC_V1.1 × 1 | 0.66 / 0.68 | 3.0 / 7.0 | 4.54 | 10.29 ✅ | 12.6 |
 
 ## Gripper
