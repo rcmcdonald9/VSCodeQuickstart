@@ -31,7 +31,7 @@ Kit and go/no-go: [M1_BENCH_ARM.md](M1_BENCH_ARM.md), [M1_READINESS.md](M1_READI
 | Hard stops | Natural-rubber buffers (60 Sh A, Ø50 × 50, type D, M10 stud) that the **disc rim** strikes at the weight radius. The bar never touches them (CAD check). The **reference stop is at −15°**, just past hanging, on 6061 blocks on the side rails. The **span stop is at +100°**, under the crossbar. Software range is −10° … +90°. |
 | Stand | An H base: two 40×40 side rails, 900 mm, directly under the lever planes, so a lower-stop hit pushes along a rail and puts no torsion on a joint. Two 40×40 cross members (172 mm), a 469 mm centre post and leg, and a 40×80 crossbar (360 mm). Joints are M8 core-bore screws plus corner brackets. The −X rail ends reach 200 mm past the guard and carry the two bench clamps. |
 | Guard | A lift-off five-sided box of **3 mm polycarbonate** on printed PETG edge clips and corners (M4 heat-set inserts, M4 × 8 button heads). Inner size −240 … +380 (x) × ±178 (y) × 597 (z) mm; outer 626 × 362 × 600 mm; 1.39 m² of sheet. It is ≥ 40 mm outside every swept part. The side rails pass through 44 × 42 notches (≤ 2 mm gap). Cables leave through a 15 × 60 mm slot in the top, 149 mm above the swept volume (ISO 13857 Table 4: a 12–20 mm slot needs ≥ 120 mm). A **magnetic safety switch** sits on a printed riser on the crossbar, with its actuator under the lid, and is wired in series with the e-stop mushrooms. Lifting the box opens the contactor. |
-| Step-1a fixtures | **Index disc**: printed Ø90 dial with a pointer, on the hub. **Stall arm**: printed, 130 mm, luggage-scale hook at r = 100 mm. **Tilt mandrel**: turned 6061, Ø50 flange on the output's 8 × M3, Ø25 boss, Ø12 end for a 6001-2RS loading bearing at 97 mm. |
+| Step-1a fixtures | **Index disc**: printed Ø90 dial with a pointer, on the hub. **Stall arm**: printed, 130 mm, luggage-scale hook at r = 100 mm. **Tilt mandrel** (stock parts, owner 2026-12-06): a 25 mm rigid flange shaft coupling drilled to the output's 8 × M3, a Ø25 steel rod in it, and a 6005-2RS loading bearing on the rod at 97 mm. (The turned mandrel, `rnd/out/rig/tilt_mandrel.step`, remains the fallback.) |
 
 **CAD checks** (`python -m rnd.parts.rig`, all pass):
 
@@ -149,20 +149,21 @@ The 1a tool writes docs/sw/rig_1a_<date>_<joint>.md / .json. **1a is done when 1
 **Fixture:**
 
 - The GIM on its rig motor plate, on the stand, **unpowered and unplugged**.
-- The **tilt mandrel** on the output (8 × M3 × 10, Loctite 222, removable): a Ø25 boss with a 6001-2RS on its Ø12 end, 97 mm from the output face.
-- **Load:** a Dyneema loop around the 6001's outer ring, perpendicular to the motor axis, through the luggage scale and an M6 turnbuckle to an anchor on the stand's leg. The bearing passes the load through the axis, so there is no torque on the output.
+- The **tilt mandrel** on the output: a 25 mm rigid flange shaft coupling (steel, flange ≥ Ø50, clamp hub preferred) with the motor's 8 × M3 drilled on the measured PCD (8 × M3 × 10, Loctite 222, removable). The flange's back face must sit flat on the output face and clear the housing. A Ø25 steel rod (≈ 130 mm) in the hub, its end short of the flange's back face. A 6005-2RS on the rod (Loctite 641 if loose), centred 97 mm from the output face. The rod bends ≈ 0.02 mm at 200 N.
+- **Why the reading moves to the flange:** a set-screw hub can rock on the rod. Read on the rod, that slop looks like a hinged output, which is the unsafe mistake (it keeps the 6001 support on a rigid motor). The flange is bolted solid to the output, so its tilt is the output's tilt.
+- **Load:** a Dyneema loop around the 6005's outer ring, perpendicular to the motor axis, through the luggage scale and an M6 turnbuckle to an anchor on the stand's leg. The bearing passes the load through the axis, so there is no torque on the output.
 - **Steps:** 0, 25, 50, 100, 150, 200 N and back to 0. Then repeat with the anchor moved to the opposite side (reversed load). 200 N × 0.103 m ≈ 21 N·m, below the 800 N radial listing.
 
 **Gauges:**
 
-- Two **0.01 mm dial indicators** on magnetic bases. The bases sit on a 6 mm steel flat bar clamped **to the motor plate**, so the reading is relative to the motor, not the bench. They read the Ø25 boss at 20 mm and 80 mm from the output face.
+- Two **0.01 mm dial indicators** on magnetic bases. The bases sit on a 6 mm steel flat bar clamped **to the motor plate**, so the reading is relative to the motor, not the bench. They read the **flange's front face axially at r = ± 20 mm**, in the plane of the load (the tilt). Then move them to the rod at 20 mm and 80 mm from the output face: the difference from the flange's tilt is the coupling's slop, recorded but not used.
 - A third indicator on the motor housing rim, to subtract the plate's and housing's own tilt.
-- An **optical lever** for the small tilts: a 10 mm mirror glued to the mandrel's end face, a laser pointer 2.0 m away, and the spot on mm paper beside it. Tilt θ = Δspot / (2 × 2.0 m), so 1 mm of spot = 0.25 mrad (0.86′).
+- An **optical lever** for the small tilts: a 10 mm mirror glued to the flange's front face (outside the hub), a laser pointer 2.0 m away, and the spot on mm paper beside it. Tilt θ = Δspot / (2 × 2.0 m), so 1 mm of spot = 0.25 mrad (0.86′).
 - Calipers.
 
 **Analysis:**
 
-- Tilt θ = (d₈₀ − d₂₀) / 60 mm, minus the housing's tilt. Cross-check with the optical lever.
+- Tilt θ = (a₊₂₀ − a₋₂₀) / 40 mm from the flange indicators (0.01 mm = 0.25 mrad), minus the housing's tilt. The optical lever decides below ≈ 1 mrad.
 - Moment M = F × (97 + e) mm, where e is the bearing's distance behind the output face: 6 mm ESTIMATE. Fit e from the radial deflection extrapolated to the face.
 - Read off the slope k_t = ΔM / Δθ over 5–20 N·m, the **dead band** (the loop's width at zero load: internal clearance), and the radial stiffness.
 - Also measure axial play: ±50 N push/pull, indicator on the end face.
@@ -207,7 +208,7 @@ The 1a tool writes docs/sw/rig_1a_<date>_<joint>.md / .json. **1a is done when 1
 |---|---|---|---|---|
 | 1a | Stand: 40×40 B-type slot-8 profile cut to 2 × 900, 2 × 172, 2 × 469 (2.88 m); 40×80 × 360; 10 corner brackets; M6 / M8 T-nuts and screws; 4 × M8 core-bore screws | 1 | 75 | **replaces** "Bench stand: 2 × 40×40 × 400 + brackets + 2 bench clamps" ($30); keep its 2 bench clamps (Δ +45) |
 | 1a | 6061-T6 stock: 10 mm plate 300 × 150 (2 motor plates); Ø65 round bar 30 mm (2 hubs); 12 mm plate 60 × 270 (upper stop plate); 50 × 40 bar 200 mm (2 lower stop blocks) | 1 | 35 | drilled and tapped on a drill press; a lathe or printed centring ring for the hub pilot |
-| 1a | Tilt mandrel, 6061-T6 turned (rnd/out/rig/tilt_mandrel.step) + 6001-2RS | 1 | 27 | quote from the STEP |
+| 1a | Tilt mandrel kit: 25 mm rigid flange shaft coupling + Ø25 steel rod ≈ 130 mm + 6005-2RS | 1 | 40 | stock parts (owner 2026-12-06); the turned mandrel quoted $78.72 landed |
 | 1a | 2 × dial indicator 0.01 mm / 10 mm + 2 magnetic bases; 6 × 50 × 300 steel flat bar | 1 | 46 | skip what the owner has |
 | 1a | Optical lever: laser pointer + 10 mm mirror; M6 turnbuckle + Dyneema cord | 1 | 13 | |
 | 1a | Kitchen scale 5 kg / 1 g | 1 | 12 | K from weighed masses (±1 g) |

@@ -273,11 +273,13 @@ def step1a():
         ("Step-1 rig (W17a)", "6061-T6 stock: 10 mm plate **300 × 210** (2 motor plates 130 × 150 + the 60 × 60 C14 dummy output); Ø65 round bar 30 mm "
          "(2 hubs Ø64 × 10); 12 mm plate 60 × 270 (upper stop plate); 50 × 40 bar 200 mm (2 lower stop blocks 94 mm)", 1, *RIG_STOCK[:1],
          "drilled and tapped on a drill press; a lathe or a printed centring ring for the hub pilot. One cut order for the rig and the C14 dummy output", RIG_STOCK[1]),
-        ("Step-1 rig (W17a)", "Tilt mandrel, 6061-T6 turned (rnd/out/rig/tilt_mandrel.step: Ø50 flange on the output's 8 × M3, Ø25 boss, Ø12 end) + 6001-2RS "
-         "loading bearing at 97 mm", 1, 27.0, "1a-11 (= C14 (a)): the GIM output's tilt stiffness k_t and dead band under a 0–200 N radial load (Fable #2 M3)",
-         "ESTIMATE: quote from the STEP (W17a)"),
+        ("Step-1 rig (W17a)", "Tilt mandrel kit, stock parts (owner 2026-12-06): rigid flange shaft coupling, 25 mm bore, flange ≥ Ø50, steel, clamp hub "
+         "preferred (the motor's 8 × M3 drilled on the measured PCD) + Ø25 h6 steel rod ≈ 130 mm + 6005-2RS (25×47×12) loading bearing at 97 mm", 1, 40.0,
+         "1a-11 (= C14 (a)): the GIM output's tilt stiffness k_t and dead band under a 0–200 N radial load (Fable #2 M3); the tilt is read on the flange, "
+         "so the coupling's own slop on the rod does not count",
+         "ESTIMATE (coupling $15–25, rod $10–15, bearing $5; replaces the turned mandrel, JLCCNC quote $78.72 landed)"),
         ("Step-1 rig tools (tools)", "2 × dial indicator 0.01 mm / 10 mm + 2 magnetic bases; 6 × 50 × 300 steel flat bar (the bases' reference, clamped to "
-         "the motor plate)", 1, 46.0, "1a-11: the Ø25 boss read at 20 and 80 mm from the output face; skip what the owner has", "ESTIMATE (W17a)"),
+         "the motor plate)", 1, 46.0, "1a-11: the flange face read axially at ± 20 mm (the tilt), then the rod at 20 and 80 mm (the coupling's slop); skip what the owner has", "ESTIMATE (W17a)"),
         ("Step-1 rig (W17a)", "Optical lever: laser pointer + 10 mm mirror; M6 turnbuckle + Dyneema cord", 1, 13.0,
          "1a-11: 1 mm of spot = 0.25 mrad at 2.0 m (decides a moment-rigid output); the radial load through the luggage scale to an anchor on the stand's leg. "
          "Also the C14 optical lever (it was in the dial-test-indicator line)", "ESTIMATE (W17a)"),
@@ -578,6 +580,10 @@ def items():
 
 
 CHANGES = [
+    "**Tilt mandrel from stock parts (owner, 2026-12-06).** The turned 6061 mandrel ($27 estimate; JLCCNC quoted $78.72 landed) is replaced by a "
+    "25 mm rigid flange shaft coupling drilled to the motor's 8 × M3, a Ø25 steel rod and a 6005-2RS loading bearing at 97 mm (≈ $40, ESTIMATE). "
+    "The rod bends ≈ 0.02 mm at 200 N. A set-screw hub can rock on the rod and make a rigid output look hinged (the unsafe direction), so "
+    "docs/M1_RIG.md 1a-11 now reads the tilt on the coupling's flange (bolted solid to the output), not on the rod.",
     "**W17a / W17b (2026-11-28): the Step-1 rig priced, safety board v4.** The $0 rig placeholder in 1b is replaced by W17a's lines "
     "(docs/M1_RIG.md §5, ESTIMATE): in 1a the rig stand ($75, replaces the $30 stand line and keeps its 2 bench clamps), the 6061 stock, the turned "
     "tilt mandrel + 6001-2RS, two 0.01 mm dial indicators with bases and a flat bar, the optical lever + turnbuckle + Dyneema, a 5 kg / 1 g kitchen "

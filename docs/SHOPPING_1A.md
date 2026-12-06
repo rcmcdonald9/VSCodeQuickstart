@@ -1,10 +1,10 @@
 # Step 1a shopping list (for a shopping agent)
 
-Source of truth: `docs/M1_BENCH_ARM.md` Step 1a. Budget **$844** (cap **$970** with 15 % contingency). Ship-to: the owner's address. Prices are December 2026 targets; you may pay up to +20 % on any one line if the total stays under $970.
+Source of truth: `docs/M1_BENCH_ARM.md` Step 1a. Budget **$857** (cap **$985** with 15 % contingency). Ship-to: the owner's address. Prices are December 2026 targets; you may pay up to +20 % on any one line if the total stays under $985.
 
 ## Rules for the agent
 
-1. **Ask before paying** for anything over $100, and before any order that would push the total over $970.
+1. **Ask before paying** for anything over $100, and before any order that would push the total over $985.
 2. Items marked **MUST MATCH** must match exactly. If the exact version is not available, stop and report back. Do not substitute.
 3. Every other item can be substituted with an equivalent part that meets the spec written in the row.
 4. **Skip** any tool the owner already has: the bench supply, dial indicators, magnetic bases, kitchen scale, luggage scale, laser pointer, and the 2 bench clamps (these are not bought; the owner keeps the ones they have). Confirm this list with the owner first.
@@ -39,8 +39,8 @@ Source of truth: `docs/M1_BENCH_ARM.md` Step 1a. Budget **$844** (cap **$970** w
 | C2 | 6061-T6 round bar **Ø65 mm**, 30 mm long | 1 | in C | Ø64 or larger is fine. |
 | C3 | 6061-T6 plate **12 mm**, **60 × 270 mm** | 1 | in C | |
 | C4 | 6061-T6 bar **50 × 40 mm**, 200 mm long | 1 | in C | |
-| C5 | **Tilt mandrel**: a turned 6061-T6 part, made to the attached `tilt_mandrel.step` (Ø50 flange, Ø25 boss, Ø12 end) | 1 | ~80 landed (was 27: underestimated) | JLCCNC preliminary quote 2026-12-04: $53.21 + $25.51 shipping = $78.72 before tax, 6061-T6, standard tolerance, no finish. Also get PCBWay CNC and Xometry quotes and take the cheapest. **Up to $85 landed needs the owner's OK** (over the $60 rule). The STEP is a **blank flange with no bolt holes**: that is intended (the builder drills each motor's measured pattern), so do not ask the shop to add holes. Standard tolerance is fine: the 6001-2RS goes on the Ø12 end with Loctite 641/603 if it is loose. |
-| C6 | **6001-2RS** deep-groove ball bearing (12 × 28 × 8) | 1 (buy 2) | in C5 | Any reputable brand. |
+| C5 | **Tilt mandrel kit** (stock parts, owner 2026-12-06): a **rigid flange shaft coupling, 25 mm bore**, steel, flange ≥ Ø50 with a flat back face, clamp hub preferred over set screws; plus a **Ø25 mm steel rod** (h6 / ground preferred) ≈ 130–150 mm | 1 + 1 | ≈ 35 | Amazon/AliExpress "25mm rigid flange coupling" ($15–25) and "25mm linear shaft" ($10–15). The flange comes **without the motor's holes**: the builder drills 8 × Ø3.4 on the motor's measured PCD. Replaces the turned mandrel (JLCCNC quoted $78.72 landed); do not order that. |
+| C6 | **6005-2RS** deep-groove ball bearing (25 × 47 × 12) | 1 (buy 2) | ≈ 5 | Any reputable brand. Slides on the Ø25 rod; Loctite 641 if loose. |
 | C7 | 6061 flat bar **40 × 6 mm, 300 mm** long | 1 | 13 incl. C8 | |
 | C8 | Digital luggage scale **50 kg, with peak hold** | 1 | in C7 | *Skip if the owner has one.* |
 
@@ -81,10 +81,10 @@ Source of truth: `docs/M1_BENCH_ARM.md` Step 1a. Budget **$844** (cap **$970** w
 |---|---|
 | A. Motors and electronics | 395.70 |
 | B. Rig stand | 75.00 |
-| C. Metal and the machined part | ≈ 131 (mandrel quote) |
+| C. Metal and the mandrel kit | ≈ 91 (stock parts) |
 | D. Measuring and test tools | 107.00 |
 | E. Fasteners and inserts | 82.93 |
 | F. Consumables | 105.00 |
-| **Total** | **≈ $897** (cap $970) |
+| **Total** | **≈ $857** (cap $985) |
 
 Not in Step 1a and **not to be bought now**: the GIM8108-8 and GIM8108-36 motors, the battery, the safety board, and any hand parts (D36).
