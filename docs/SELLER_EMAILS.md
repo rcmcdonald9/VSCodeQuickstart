@@ -11,6 +11,8 @@ Neither email blocks the Step 1a order: the answers are needed before the GIM810
 
 ## Email 1: SteadyWin (GIM6010-8, GIM8108-8, GIM8108-36)
 
+**Status 2026-12-06:** sent to aifitlab (service@aifitlab.com) as a reply in the GIM6010-8 stock thread: written 24 V / SDC104 + SKU confirmation, output bearing type and ratings (GIM6010-8, GIM8108-36) with tilt stiffness, SDC104 max voltage, CAN command timeout. Awaiting reply. If the bearing is a crossed roller or a preloaded pair, treat the output as moment-rigid (1a-11). If it is a single deep-groove row, the measurement still decides.
+
 *Trimmed 2026-12-04: the published specs, drawings and CAN manual v2.0 answer the rest (the 24 V GIM8108-8 ships with the GDZ468 driver, 6.6 N·m rated / 18.31 N·m stall, 196 rpm; MIT mode is the default at 1 Mbit/s). Only the three questions below are still open.*
 
 **Subject:** Three technical questions before ordering: GIM6010-8 (SDC104), GIM8108-8 (GDZ468), GIM8108-36 (SDC303) at 24 V
