@@ -4,7 +4,7 @@
 
 **Step-1 coupons (M1 exit criterion 6, Fable review #2 M4): C12 insert pull-out, C13 4-ear flange, C14 drive stub**, plus C9 (the bolt circles C14 needs). Pass numbers come from the repo's load cases (`rnd/coupons.py step1_coupons()`).
 
-**Total:** 467 g, 36.8 h with PrusaSlicer's generic profile ≈ **12.9 h on the P2S** (ESTIMATE).
+**Total:** 468 g, 36.8 h with PrusaSlicer's generic profile ≈ **12.9 h on the P2S** (ESTIMATE).
 
 STLs: `rnd/out/coupons/`.
 
@@ -22,7 +22,7 @@ STLs: `rnd/out/coupons/`.
 | C14_stub_template | PETG | 0.3 | 3 | Drilling template / stand-in flange: 8 × Ø3.4 on MOTOR['out_pcd'] + Ø20 pilot; re-generate after C9 |
 | C15_creep_tube | PETG | 2.7 | 42 | The pitch tube's wall r 11–20 × 69.6, axis vertical (as the tube), 4 perimeters |
 | C20_bond_sleeve | PETG | 1.7 | 22 | The elbow shaft's Ø40 tube over the 16 mm bond + a 36 AF hex collar; axis vertical (as the shaft) |
-| C21_ferrule_male | PETG | 2.6 | 39 | Arm-side KX-V ferrule with the 0.2 mm land relief; face down |
+| C21_ferrule_male | PETG | 2.7 | 40 | Arm-side KX-V ferrule with the 0.2 mm land relief; face down |
 | C21_ferrule_female | PETG | 2.7 | 40 | Pitch-side KX-V ferrule (as the pitch hub's); face down |
 | C22_skirt_pin_strip | TPU 95A | 0.4 | 4 | 6 push-in pins on a 1.6 mm TPU strip (the skirt's sheet), pins straight up, as the skirt prints |
 | C22_skirt_pin_plate | PETG | 0.5 | 5 | 2.2 mm plate (the hood wall), 6 × Ø3.2 holes; flat, holes vertical: print a second one on its edge (holes horizontal, as most of the hood's) and ream both to Ø3.2 |
@@ -81,7 +81,7 @@ STLs: `rnd/out/coupons/`.
 - (b) on the dummy output: no slip (witness ≤ 0.05 mm at r 17) at **16.5 N·m**, 10 × each way, with a **360 N** radial pull at the flange (the motor bearing's share of the 1158 N shaft load at the peak, belts.md hinged); breakaway of each screw ≥ its build torque after (the model holds 27.2 N·m: μ 0.2 × 8 × 1.0 kN × r 17, 2.47×)
 - (c) 1b, on the rig: the drive at its 11 N·m peak against the hard stop, 10 ×: no slip (witness mark)
 
-**Print and test:** (a) As docs/M1_RIG.md step 1a-11: motor unpowered on its rig plate, the turned tilt mandrel on the output, a radial load of 0–200 N through a 6001 at 97 mm (Dyneema cord, luggage scale, turnbuckle), no torque about the axis. Read the tilt on the output flange itself, not on the lever (the 6 mm bar bends millimetres): the optical lever first (a small mirror on the flange, a laser spot on a wall 3 m away, 1′ ≈ 1.75 mm of spot), or a 0.002 mm dial test indicator on the flange rim at r ≈ 20 (near its resolution); the same reading on the housing, subtracted; turn the lever 180° and repeat. Note the free play (tilt at ± 0.5 N·m) separately. (b) The dummy output: the 6061 offcut drilled and tapped through `C14_stub_template` on the measured PCD, in a vise; the lever stock counterbored to leave 1.8 mm under the heads (as the stub flange), 8 × M3 × 6 + 243 at ≈ 0.6 N·m (1.0 kN, K 0.2), cured 24 h; 6.7 kg at r 250 is 16.4 N·m; the radial pull with a ratchet strap and the luggage scale at the hub. (c) On the 1b rig.
+**Print and test:** (a) As docs/M1_RIG.md step 1a-11: motor unpowered on its rig plate, the tilt mandrel (flange coupling + Ø25 rod) on the output, a radial load of 0–200 N through a 6005 at 97 mm (Dyneema cord, luggage scale, turnbuckle), no torque about the axis. Read the tilt on the output flange itself, not on the lever (the 6 mm bar bends millimetres): the optical lever first (a small mirror on the flange, a laser spot on a wall 3 m away, 1′ ≈ 1.75 mm of spot), or a 0.002 mm dial test indicator on the flange rim at r ≈ 20 (near its resolution); the same reading on the housing, subtracted; turn the lever 180° and repeat. Note the free play (tilt at ± 0.5 N·m) separately. (b) The dummy output: the 6061 offcut drilled and tapped through `C14_stub_template` on the measured PCD, in a vise; the lever stock counterbored to leave 1.8 mm under the heads (as the stub flange), 8 × M3 × 6 + 243 at ≈ 0.6 N·m (1.0 kN, K 0.2), cured 24 h; 6.7 kg at r 250 is 16.4 N·m; the radial pull with a ratchet strap and the luggage scale at the hub. (c) On the 1b rig.
 
 **Updates:** belts.py stub support rule (hinged or overhung pinion), cartridge_m.MOTOR out_pcd, belt_stage.STUB pilot; the pinion quote.
 
@@ -118,7 +118,7 @@ Pass numbers from the load-chain rows of [rnd/joints.md](rnd/joints.md) (`rnd/co
 
 **Pass:**
 
-- pitch hub ↔ tube: no gap (≤ 5 µm at the tension edge) at **31 N·m** (the worst service row), gap onset ≥ 39 N·m (0.7 × the model's 56 N·m at the life preload); yaw flange ↔ tube: no gap (≤ 5 µm at the tension edge) at **33 N·m** (the worst service row), gap onset ≥ 37 N·m (0.7 × the model's 54 N·m at the life preload); bone ↔ yaw flange: no gap (≤ 5 µm at the tension edge) at **33 N·m** (the worst service row), gap onset ≥ 105 N·m (0.7 × the model's 151 N·m at the life preload)
+- pitch hub ↔ tube: no gap (≤ 5 µm at the tension edge) at **32 N·m** (the worst service row), gap onset ≥ 39 N·m (0.7 × the model's 56 N·m at the life preload); yaw flange ↔ tube: no gap (≤ 5 µm at the tension edge) at **34 N·m** (the worst service row), gap onset ≥ 37 N·m (0.7 × the model's 54 N·m at the life preload); bone ↔ yaw flange: no gap (≤ 5 µm at the tension edge) at **34 N·m** (the worst service row), gap onset ≥ 105 N·m (0.7 × the model's 151 N·m at the life preload)
 - after 72 h at 50 °C under the preload alone, the same no-gap moment within 10 % and each nut's breakaway ≥ its build torque
 
 **Print and test:** Assemble each joint on its real printed parts (pitch tube + hub; yaw tube + flange; the upper bone's top piece + the yaw flange) with the bought studs, sleeves and rings at the build torque. Clamp the metal side in the vise, hang the luggage scale on a 300 mm lever bolted to the printed side, a dial test indicator across the interface at the far edge from the load: the gap moment is where the reading leaves the linear (closed-joint) slope.
@@ -136,8 +136,8 @@ Pass numbers from the load-chain rows of [rnd/joints.md](rnd/joints.md) (`rnd/co
 
 **Pass:**
 
-- yaw tie (8.3 mm engaged, ISO 4762 12.9): strip ≥ **3.6 kN** (1.5 × the 2.38 kN fault bolt force; model 14.3)
-- bone studs (3.4 mm tapped through the recess floor, DIN 976 10.9 + Loctite 270): strip ≥ **3.0 kN** (1.5 × 1.97; model 4.9), and the stud does not turn at 2 × its 0.8 N·m nut torque after 24 h cure
+- yaw tie (8.3 mm engaged, ISO 4762 12.9): strip ≥ **3.5 kN** (1.5 × the 2.35 kN fault bolt force; model 14.3)
+- bone studs (3.4 mm tapped through the recess floor, DIN 976 10.9 + Loctite 270): strip ≥ **2.9 kN** (1.5 × 1.96; model 4.9), and the stud does not turn at 2 × its 0.8 N·m nut torque after 24 h cure
 
 **Print and test:** Tap a 7075 offcut 5 mm thick through (the bone floor: face it to 3.6 mm) and blind 8.3 mm (the yaw tie) with the production tap; pull each screw / stud through a steel spacer with the 5:1 lever and the water bucket (as C12) or a press with the luggage scale; three of each.
 
@@ -189,7 +189,7 @@ Pass numbers from the load-chain rows of [rnd/joints.md](rnd/joints.md) (`rnd/co
 
 **Pass:**
 
-- torque-out of the 16 mm bond ≥ **68 N·m** (3 MPa: the fault row's 62.7 N·m elbow peak, 86% in the core, needs 2.37 MPa under the 40T)
+- torque-out of the 16 mm bond ≥ **68 N·m** (3 MPa: the fault row's 42.7 N·m elbow peak, 86% in the core, needs 1.61 MPa under the 40T)
 - sustained: 23 N·m (1 MPa) held 72 h at 50 °C: no rotation (witness line ≤ 0.1 mm at r 20)
 - the failure is cohesive in the print or the adhesive, not a clean peel off the abraded bore (else: a knurled core, or the D-flat key)
 
@@ -208,7 +208,7 @@ Pass numbers from the load-chain rows of [rnd/joints.md](rnd/joints.md) (`rnd/co
 
 **Pass:**
 
-- stack to its stop: T-bolt **410 N** (stack height on the calibration curve, ± 10 %); the face (outer land r 41–45.5) shows no gap at the rim (dial, ≤ 5 µm) up to **27.0 N·m** (the hug row × 1.5), fresh and after 72 h at 50 °C (the model keeps 1.39 kN, gap at 29 N·m)
+- stack to its stop: T-bolt **410 N** (stack height on the calibration curve, ± 10 %); the face (outer land r 41–45.5) shows no gap at the rim (dial, ≤ 5 µm) up to **28.1 N·m** (the hug row × 1.5), fresh and after 72 h at 50 °C (the model keeps 1.39 kN, gap at 29 N·m)
 - stack height after the hold: ≥ the stop minus 0.5 mm (the creep budget of the 2.7 mm stroke)
 - fault: 184 N·m for 10 s (the stall row): no disengagement, no lip crack, the faces re-close
 - as designed (D29 wing nut, no stack, full face): record the gap moment fresh at a light hand and after the hold (the model: 13 N·m fresh, ≈ 0 after)

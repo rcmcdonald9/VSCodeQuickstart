@@ -1,6 +1,6 @@
 {
- "hours_p2s": 12.870666666666667,
- "grams": 466.78,
+ "hours_p2s": 12.892541666666666,
+ "grams": 468.06,
  "step1": [
   {
    "id": "C12",
@@ -47,7 +47,7 @@
    "id": "C16",
    "name": "Sleeved tie joints: moment to gap (C1 pitch + yaw ties, the bone tie)",
    "passes": [
-    "pitch hub \u2194 tube: no gap (\u2264 5 \u00b5m at the tension edge) at **31 N\u00b7m** (the worst service row), gap onset \u2265 39 N\u00b7m (0.7 \u00d7 the model's 56 N\u00b7m at the life preload); yaw flange \u2194 tube: no gap (\u2264 5 \u00b5m at the tension edge) at **33 N\u00b7m** (the worst service row), gap onset \u2265 37 N\u00b7m (0.7 \u00d7 the model's 54 N\u00b7m at the life preload); bone \u2194 yaw flange: no gap (\u2264 5 \u00b5m at the tension edge) at **33 N\u00b7m** (the worst service row), gap onset \u2265 105 N\u00b7m (0.7 \u00d7 the model's 151 N\u00b7m at the life preload)",
+    "pitch hub \u2194 tube: no gap (\u2264 5 \u00b5m at the tension edge) at **32 N\u00b7m** (the worst service row), gap onset \u2265 39 N\u00b7m (0.7 \u00d7 the model's 56 N\u00b7m at the life preload); yaw flange \u2194 tube: no gap (\u2264 5 \u00b5m at the tension edge) at **34 N\u00b7m** (the worst service row), gap onset \u2265 37 N\u00b7m (0.7 \u00d7 the model's 54 N\u00b7m at the life preload); bone \u2194 yaw flange: no gap (\u2264 5 \u00b5m at the tension edge) at **34 N\u00b7m** (the worst service row), gap onset \u2265 105 N\u00b7m (0.7 \u00d7 the model's 151 N\u00b7m at the life preload)",
     "after 72 h at 50 \u00b0C under the preload alone, the same no-gap moment within 10 % and each nut's breakaway \u2265 its build torque"
    ]
   },
@@ -55,8 +55,8 @@
    "id": "C17",
    "name": "Tapped M3 threads in the 7075 flange (yaw tie, bone studs)",
    "passes": [
-    "yaw tie (8.3 mm engaged, ISO 4762 12.9): strip \u2265 **3.6 kN** (1.5 \u00d7 the 2.38 kN fault bolt force; model 14.3)",
-    "bone studs (3.4 mm tapped through the recess floor, DIN 976 10.9 + Loctite 270): strip \u2265 **3.0 kN** (1.5 \u00d7 1.97; model 4.9), and the stud does not turn at 2 \u00d7 its 0.8 N\u00b7m nut torque after 24 h cure"
+    "yaw tie (8.3 mm engaged, ISO 4762 12.9): strip \u2265 **3.5 kN** (1.5 \u00d7 the 2.35 kN fault bolt force; model 14.3)",
+    "bone studs (3.4 mm tapped through the recess floor, DIN 976 10.9 + Loctite 270): strip \u2265 **2.9 kN** (1.5 \u00d7 1.96; model 4.9), and the stud does not turn at 2 \u00d7 its 0.8 N\u00b7m nut torque after 24 h cure"
    ]
   },
   {
@@ -78,7 +78,7 @@
    "id": "C20",
    "name": "Elbow core bond: 6061 tube in the printed shaft (Neon #2 finding 7)",
    "passes": [
-    "torque-out of the 16 mm bond \u2265 **68 N\u00b7m** (3 MPa: the fault row's 62.7 N\u00b7m elbow peak, 86% in the core, needs 2.37 MPa under the 40T)",
+    "torque-out of the 16 mm bond \u2265 **68 N\u00b7m** (3 MPa: the fault row's 42.7 N\u00b7m elbow peak, 86% in the core, needs 1.61 MPa under the 40T)",
     "sustained: 23 N\u00b7m (1 MPa) held 72 h at 50 \u00b0C: no rotation (witness line \u2264 0.1 mm at r 20)",
     "the failure is cohesive in the print or the adhesive, not a clean peel off the abraded bore (else: a knurled core, or the D-flat key)"
    ]
@@ -87,7 +87,7 @@
    "id": "C21",
    "name": "Arm detach V-band clamp on the printed ferrules (D29 + W21 disc stack)",
    "passes": [
-    "stack to its stop: T-bolt **410 N** (stack height on the calibration curve, \u00b1 10 %); the face (outer land r 41\u201345.5) shows no gap at the rim (dial, \u2264 5 \u00b5m) up to **27.0 N\u00b7m** (the hug row \u00d7 1.5), fresh and after 72 h at 50 \u00b0C (the model keeps 1.39 kN, gap at 29 N\u00b7m)",
+    "stack to its stop: T-bolt **410 N** (stack height on the calibration curve, \u00b1 10 %); the face (outer land r 41\u201345.5) shows no gap at the rim (dial, \u2264 5 \u00b5m) up to **28.1 N\u00b7m** (the hug row \u00d7 1.5), fresh and after 72 h at 50 \u00b0C (the model keeps 1.39 kN, gap at 29 N\u00b7m)",
     "stack height after the hold: \u2265 the stop minus 0.5 mm (the creep budget of the 2.7 mm stroke)",
     "fault: 184 N\u00b7m for 10 s (the stall row): no disengagement, no lip crack, the faces re-close",
     "as designed (D29 wing nut, no stack, full face): record the gap moment fresh at a light hand and after the hold (the model: 13 N\u00b7m fresh, \u2248 0 after)",
