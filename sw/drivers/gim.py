@@ -21,6 +21,7 @@ What manual v2.0 settles (details in docs/sw/gim_protocol_notes.md, "GIM CAN fro
 - **Faults:** the MIT feedback byte 0 high nibble is "motor fault" (no code list); the full fault byte is register 495,
   bits: 0 supply voltage, 4 FOC timeout, 5 overload, 6 motor over-temperature, 7 temperature-sensor fault, 1-3 reserved
   (CAN §1.2 p36). `decode_faults()` names them; the status query (0x02) returns an ErrorCode byte (CAN §2.2 p43).
+- **Seller (aifitlab, 2026-12-07):** the driver has a command timeout, parameter `break_timeout`; "the host must send commands periodically". Default, units, CAN register and flash persistence not given: step 1a finds them.
 - **Not in the manual:** a CAN command-loss timeout (none documented; "FOC timeout" is a fault bit, not a command
   watchdog), a current / torque limit register, a save-to-flash command over CAN (the GUI's whole-table download is
   RS-485 only, GUI §5.4 p16), a clear-fault frame, the factory IDs. Step 1a measures them (checklist below).
@@ -96,7 +97,7 @@ GIM6010 = {
         "t_max": (338, "i16"), "t_min": (340, "i16"), "kp_max": (342, "i16"), "kp_min": (344, "i16"),
         "kd_max": (346, "i16"), "kd_min": (348, "i16"), "kp_ctrl": (350, "i16"), "kd_ctrl": (352, "i16"),   # CAN §3 p48
         "fw_version": TODO,   # no register in manual v2.0: PING (1 byte 0x01) answers fw major.minor.patch (CAN §2.1 p42-43)
-        "can_timeout": TODO,  # no CAN-command timeout in manual v2.0
+        "can_timeout": TODO,  # exists per seller (2026-12-07): `break_timeout`; register, default and units found in step 1a
     },
     "REG_SCALE": {"p_max": 0.01, "p_min": 0.01, "v_max": 0.01, "v_min": 0.01, "t_max": 0.002, "t_min": 0.002,
                   "kp_max": 0.01, "kp_min": 0.01, "kd_max": 0.01, "kd_min": 0.01, "kp_ctrl": 0.01, "kd_ctrl": 0.01},

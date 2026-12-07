@@ -247,7 +247,8 @@ if _YAW_AFT != "off":                # W42b: the CAD centre over the 350-5M's ex
 
 GIM6010_OUT_BRG_N = 800.0            # GIM6010-8 output: "max radial load 800 N, max axial 200 N" (OpenELAB reseller listing, found
                                      # 2026-11-27, https://openelab.io/a/s/products/steadywin-gim6010-8-robot-motor; load point not stated,
-                                     # no SteadyWin datasheet reached from this session: ESTIMATE until the seller confirms)
+                                     # CONFIRMED by the seller (aifitlab, 2026-12-07): thin-section deep-groove ball bearing,
+                                     # max radial 800 N, max axial 200 N; load point and tilting moment still not given)
 GIM8108_OUT_BRG_N = None             # GIM8108-8: not published (seller question, as the GIM8108-36's)
 
 
