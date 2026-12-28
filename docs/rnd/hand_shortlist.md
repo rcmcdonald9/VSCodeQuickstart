@@ -31,3 +31,5 @@ The hook also closes most of R2c's gap: the load moves from 0.25 m to ≤ 0.15 m
 
 ORCA's forearm would replace our forearm, wrist-pitch motor and roll servo; the DM-J4310 moves to the elbow end as forearm roll. Hand calculation, all geometry ESTIMATE (1.3 kg, centre of mass 0.21 m and grasp 0.35 m from the elbow): with 1 kg in the fingers the elbow has 3.07× and the upper-arm yaw 1.50× (limit 1.5); a forearm hook at 0.15 m holds 6.8 kg per arm. Reach is ≈ 85 mm shorter than today; adding it back with an extension drops the yaw to 1.14× at 1 kg (1.54× at 0.5 kg).
 Costs: a new forearm and elbow end, a rework of the wrist analyses, and one wrist axis fewer than an ideal wrist (ORCA has 1). ORCA's own wrist is not included and may be the real limit: its servo is listed at 1.9 N·m stall† (belt ratio unknown), while 1 kg at 0.10 m plus the hand (ESTIMATE 0.35 kg at 0.06 m) needs ≈ 1.2 N·m palm-level. Check before committing to route B.
+
+**Superseded 2026-12-28:** the route B figures above are now measured from ORCA's CAD, and its wrist is not the limit feared here (27:42 belt, stronger servo in the same case): see [forearm_orca.md](forearm_orca.md).

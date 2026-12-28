@@ -46,6 +46,7 @@ def _mesh_part(part, h=3.0, heal=False):
         export_step(part, str(stp))
         gmsh.initialize()
         gmsh.option.setNumber("General.Terminal", 0)
+        gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)     # meshio cannot read the 4.1 files of newer gmsh builds
         if heal:
             for opt in ("Geometry.OCCFixDegenerated", "Geometry.OCCFixSmallEdges", "Geometry.OCCFixSmallFaces", "Geometry.OCCSewFaces"):
                 gmsh.option.setNumber(opt, 1)
