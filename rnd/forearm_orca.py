@@ -103,10 +103,14 @@ def strength(case):
     from . import fea
     m = fea.mesh_part(fo.forearm(), 5.0)
     fixed = lambda x: (np.hypot(x[0], x[2]) < 20.6) & (x[1] > 79)
-    if case == "hook":
+    if case == "hook lip":                               # forearm hanging straight down: the strap pulls on the lip's inner face
+        h, F = fo.HOOK, 6.5 * G * SF
+        z = -(h["z"][1] - h["t"])
+        loads = [(lambda x: (np.abs(x[2] - z) < 0.3) & (x[0] < -h["drop"] + h["t"] + h["lip"] - 5) & (x[0] > -h["drop"] + h["t"]) & (np.abs(x[1]) < h["y"] / 2), (0, 0, -F))]
+    elif case == "hook":
         h, F = fo.HOOK, 6.5 * G * SF
         top = -h["drop"] + h["t"]
-        loads = [(lambda x: (np.abs(x[0] - top) < 0.3) & (x[2] < -(h["z"][0] + h["t"] + 3)) & (x[2] > -(h["z"][1] - h["t"])), (-F, 0, 0))]
+        loads = [(lambda x: (np.abs(x[0] - top) < 0.3) & (np.abs(x[1]) < h["y"] / 2) & (x[2] < -(h["z"][0] + h["t"])) & (x[2] > -(h["z"][1] - h["t"])), (-F, 0, 0))]
     else:                                                 # hand level with 1 kg, arm level: shear + tilting on the can
         M = G * (1.3 * 0.103 + (GRASP + 0.0)) * SF
         W, L = 2.3 * G * SF, 0.036
@@ -124,7 +128,7 @@ def _job(a):
 
 def main():
     jobs = [("m", (dict(payload=p, scale=s), "")) for s in (1.0, 1.3 / 1.1253) for p in (0.5, 0.75, 1.0)]
-    jobs += [("m", (dict(payload=1.0, scale=1.0, extra=((0.45, BASE + WRIST),)), "")), ("f", None), ("s", "hook"), ("s", "hand")]
+    jobs += [("m", (dict(payload=1.0, scale=1.0, extra=((0.45, BASE + WRIST),)), "")), ("f", None), ("s", "hook"), ("s", "hook lip"), ("s", "hand")]
     out = dict(margins=[], strength={})
     with get_context("spawn").Pool(3) as P:
         for (k, v), r in P.imap(_job, jobs):
