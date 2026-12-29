@@ -1,5 +1,7 @@
 # Touch module for the ORCA fingertips (D37, first pass, 2026-12-29)
 
+**2026-12-29: fallback only.** An off-the-shelf sensor fits the same bay and is now preferred: [touch_paxini.md](touch_paxini.md).
+
 CAD `rnd/parts/touch_tip.py`, checks `python3 -m rnd.touch_tip <orcahand_hardware clone>` (about 45 s; touch_tip.json).
 
 ![Touch module, assembled and apart](img/touch_tip.png)
