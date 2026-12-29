@@ -19,7 +19,7 @@ from . import forearm_orca as fj
 from . import twin
 from .parts import forearm_orca as fo
 
-ROLL = 120.0
+ROLL = 90.0                                  # software range; hard stops at ±95 (roll_cable). ±120 reached nothing more in orca_reach
 WRIST = (-65.0, 35.0)                       # deg, + = toward the palm
 PLATE = fj.BASE                              # m, elbow → ORCA's base
 ORCA_KG = 1.1253

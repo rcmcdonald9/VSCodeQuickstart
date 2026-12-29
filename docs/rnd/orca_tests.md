@@ -35,3 +35,6 @@
 - ORCA is modelled as boxes. In the reach comparison both arms must clear the table by 5 mm; the gripper scores low there partly because its hull is coarse, so don't read those rows as "ORCA is better".
 - Whether ORCA's fingers can hold 4.5 kg each on a basket handle is not published in anything we could read.
 - Not tested: falls, tendon wear, cable bending at the roll joint, strap retention, belt strength, layer strength of real prints.
+
+## Re-run 2026-12-29 (real motor, ±90° roll)
+Loads, heat, collisions, tipping, basket and flex re-run on the changed forearm: no result moved from pass to miss. Local stress peak with the hand blocked 6.4 → 9.8 MPa (limit 12); basket carry at 0.35 m 1.16 → 1.09. Reach re-run at ±75, 90 and 105°: no loss at ±90.

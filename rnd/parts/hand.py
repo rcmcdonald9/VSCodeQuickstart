@@ -21,7 +21,8 @@ from .soft import soft_box
 from .kx import KX44, KX56, collar, hub_pip as hub, male
 
 MIN = (Align.CENTER, Align.CENTER, Align.MIN)
-J4310 = dict(od=57.0, h=46.0, out_holes=6, out_pcd=24.0, rear_holes=4, rear_pcd=46.0)   # PCDs ESTIMATE
+J4310 = dict(od=57.0, h=46.0, out_holes=6, out_pcd=27.0, rear_holes=4, rear_pcd=38.0,   # maker's drawing 2026-11-30
+             front_holes=6, front_pcd=50.0, out_depth=5.0, rear_depth=4.0, front_depth=5.0, plug=(16.5, 7.5))   # github.com/dmBots/DM-J4310-2EC @ db4e8cb; plug: w, reach from the rear face
 WALL, FLOOR, NECK = 2.4, 3.0, 4.0
 SLEEVE_TOP = -32.0            # palm: wrist-roll sleeve floor (flipped, horn pointing -Z)
 from ..params import BASELINE as _D, GRIPPER
