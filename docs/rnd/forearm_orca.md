@@ -40,6 +40,7 @@ Read from its CAD: 27T on the servo, 42T on the palm, 2 mm pitch, 6 mm belt. 1 k
 Chosen: the servo swap. Open: the belt then carries about 79 N. Published working loads for this belt disagree (26 or 120 N at 6 mm; breaking about 516 N), so **the belt may be the weak point**. Test it before trusting 1 kg palm-level.
 
 ## Not done
+- Full test set (reach, heat, tipping, stalls, flex): done, see [orca_tests.md](orca_tests.md).
 - Fingertips: see [touch_tip.md](touch_tip.md).
 - Cable loop across the forearm roll; roll end stops; covers; wrist camera.
 - Reach and task study with the new joint order (roll before wrist, one wrist axis), 120° fold and 50 mm less reach.
