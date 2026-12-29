@@ -8,3 +8,5 @@ trimesh
 gmsh            # needs libglu1-mesa
 meshio
 scikit-fem
+networkx
+lxml
