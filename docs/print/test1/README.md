@@ -15,6 +15,6 @@ The hook here prints on its side, which is stronger than it will be on the arm, 
 `orca_finger_M_IP_Touch.stl` is ORCA Dexterity's part, unchanged (orcahand_hardware, CC BY 4.0). The rest is ours; the dummy sensor is a rough shape from the sensor's catalogue size.
 
 ## Results
-- 2026-12-31, generic PLA, 58 g, 2 h 8 min: hook good (owner). T1-4 curled at the corners, rough top: reprint alone with a brim on a washed plate; do not read hole sizes from this one. Finger fit: open.
+- 2026-12-31, generic PLA, 58 g, 2 h 8 min: hook good (owner). T1-4 curled at the corners, rough top: reprint alone with a brim on a washed plate; do not read hole sizes from this one. Finger fit: good (owner). Gauge reprinted with a 5 mm brim on a washed plate: good (owner).
 
 ![Finger assembly](finger_assembly.png)
