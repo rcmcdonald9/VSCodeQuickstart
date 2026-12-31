@@ -85,7 +85,7 @@ def main():
     for n, m in M.items():
         lo, hi = m.bounds
         m.apply_translation([-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]])
-        m.export(OUT / f"{n}.stl")
+        m.export(OUT / ("T1-4_hole_gauge.stl" if n == "hole_gauge" else f"{n}.stl"))
         q = m.copy(); q.apply_translation([128 + at[n][0], 110 + at[n][1], 0])
         sc.add_geometry(q, node_name=f"{num[n]}_{n}", geom_name=f"{num[n]}_{n}")
         print(n, np.round(m.extents, 1), "watertight", m.is_watertight, round(abs(m.volume) / 1000, 1), "cm3, on bed", np.round(q.bounds[:, :2], 0).tolist())
