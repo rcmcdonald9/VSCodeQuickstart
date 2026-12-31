@@ -1,18 +1,22 @@
 """D37 test print 1 (2026-12-29): the bag hook on a hand grip, one ORCA touch finger with our sensor holder and a dummy sensor, a hole gauge.
-python -m rnd.test_print <ORCA M-IP-Touch.stl>  →  docs/print/test1/*.stl and test1.3mf (all pieces laid out, print side down)."""
+python -m rnd.test_print <ORCA M-IP-Touch.stl>  →  docs/print/test1/*.stl and T1_test_print.3mf (all pieces laid out, print side down)."""
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
 import numpy as np
-from build123d import (Align, Box, Cylinder, Part, Plane, Polygon, Pos, Rot, chamfer, extrude)
+from build123d import (Align, Box, Cylinder, FontStyle, Part, Plane, Polygon, Pos, Rot, Text, chamfer, extrude)
 
 from .parts import forearm_orca as fo
 from .parts import touch_paxini as px
 
 OUT = Path(__file__).resolve().parent.parent / "docs/print/test1"
 MIN = (Align.CENTER, Align.CENTER, Align.MIN)
+
+
+def _label(t, plane, size, depth=0.6):
+    return extrude(plane * Text(t, size, font_style=FontStyle.BOLD), -depth)
 
 
 def hook_tester() -> Part:
@@ -29,7 +33,8 @@ def hook_tester() -> Part:
     e = [q for q in p.edges() if abs(q.center().Y - (z0 + z1) / 2) < 12 and abs(q.center().X - xf) < 0.01 and q.length > 15]
     p = chamfer(e, 3.0) if e else p
     g = [q for q in p.edges() if q.center().X > -20 and abs(abs(q.center().Z - h["y"] / 2) - h["y"] / 2) < 0.01 and q.length > 60]
-    return chamfer(g, 2.0) if g else p
+    p = chamfer(g, 2.0) if g else p
+    return p - _label("T1-1", Plane((15, z0 + 3, h["y"])), 8)
 
 
 def dummy_sensor() -> Part:
@@ -42,12 +47,12 @@ def dummy_sensor() -> Part:
     for x, y in s["holes"]:
         for q in (-1, 1):
             p -= Pos(x, q * y, -0.01) * Cylinder(0.6, 2.6, align=MIN)
-    return p
+    return p - _label("T1-3", Plane((0, 0, 4.6), x_dir=(0, -1, 0), z_dir=(-1, 0, 0)), 4.6)
 
 
 def gauge() -> Part:
     """Holes from tight to loose, left to right: M1.4 self-tap pilots, M3 and M5 clearance. One notch marks the tight end."""
-    p = Box(66, 34, 4, align=MIN)
+    p = Pos(0, -4, 0) * Box(66, 42, 4, align=MIN) - _label("T1-4", Plane((0, -19, 4)), 7)
     for i, d in enumerate((1.0, 1.1, 1.2, 1.3, 1.4)):
         p -= Pos(-24 + 12 * i, 11, -1) * Cylinder(d / 2, 6, align=MIN)
     for i, d in enumerate((3.0, 3.2, 3.4, 3.6, 3.8)):
@@ -74,16 +79,17 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     M = dict(hook_tester=mesh(hook_tester()), sensor_holder=mesh(Rot(180, 0, 0) * holder_flat()), dummy_sensor=mesh(dummy_sensor()), hole_gauge=mesh(gauge()),
              orca_finger_M_IP_Touch=trimesh.load(sys.argv[1]))
-    at = dict(hook_tester=(0, 0), sensor_holder=(-60, 55), dummy_sensor=(-25, 55), hole_gauge=(35, 60), orca_finger_M_IP_Touch=(-92, 55))
+    at = dict(hook_tester=(0, 0), sensor_holder=(-60, 55), dummy_sensor=(-25, 55), hole_gauge=(35, 63), orca_finger_M_IP_Touch=(-92, 55))
+    num = dict(hook_tester="T1-1", sensor_holder="T1-2", dummy_sensor="T1-3", hole_gauge="T1-4", orca_finger_M_IP_Touch="T1-5")
     sc = trimesh.Scene()
     for n, m in M.items():
         lo, hi = m.bounds
         m.apply_translation([-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]])
         m.export(OUT / f"{n}.stl")
         q = m.copy(); q.apply_translation([128 + at[n][0], 110 + at[n][1], 0])
-        sc.add_geometry(q, node_name=n, geom_name=n)
+        sc.add_geometry(q, node_name=f"{num[n]}_{n}", geom_name=f"{num[n]}_{n}")
         print(n, np.round(m.extents, 1), "watertight", m.is_watertight, round(abs(m.volume) / 1000, 1), "cm3, on bed", np.round(q.bounds[:, :2], 0).tolist())
-    sc.export(OUT / "test1.3mf")
+    sc.export(OUT / "T1_test_print.3mf")
 
 
 if __name__ == "__main__":
